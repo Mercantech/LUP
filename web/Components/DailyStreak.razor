@@ -11,30 +11,25 @@
     @if (DailyGameProgressCatalog.NextBadge(BestStreak) is int next)
     {
         <div class="streak-goal">
-            <a href="@BadgePath(next)"><img class="streak-emblem" src="@($"/images/badges/daily/{Game}.webp")" width="32" height="32" alt="" /> Emblem for @Days(next)</a>
+            <a href="@BadgePath(next)">
+                <img class="streak-emblem" src="@DailyGameProgressCatalog.BadgeArtPath(Game, next)" width="44" height="44" alt="" />
+                <span><small>Næste emblem</small><b>@DailyGameProgressCatalog.BadgeTierName(next)</b> · @Days(next)</span>
+            </a>
             <span>@Days(next - Streak) igen</span>
         </div>
         <progress value="@Streak" max="@next" aria-label="Dage i træk mod næste emblem"></progress>
     }
     else
     {
-        <p class="streak-finished"><UiIcon Name="check" /> Alle fem emblemer er optjent</p>
+        var last = DailyGameProgressCatalog.BadgeMilestones[^1];
+        <a class="streak-finished" href="@BadgePath(last)">
+            <img class="streak-emblem" src="@DailyGameProgressCatalog.BadgeArtPath(Game, last)" width="44" height="44" alt="" />
+            Alle fem emblemer er optjent
+        </a>
     }
-    @if (ShowMilestones)
+    @if (ShowMilestones && DailyGameProgressCatalog.Find(Game) is { } definition)
     {
-        <details>
-            <summary>Emblemer for @DailyGameProgressCatalog.Find(Game)?.Title</summary>
-            <ul>
-                @foreach (var days in DailyGameProgressCatalog.BadgeMilestones)
-                {
-                    var earned = BestStreak >= days;
-                    <li>
-                        <a href="@BadgePath(days)"><UiIcon Name="@(earned ? "shield" : "lock")" /> @Days(days)</a>
-                        <span>@(earned ? "Optjent" : "Ikke optjent")</span>
-                    </li>
-                }
-            </ul>
-        </details>
+        <DailyBadgeSteps Game="definition" BestStreak="BestStreak" />
     }
 </div>
 

@@ -126,6 +126,7 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
     {
         int[] expected = [100, 250, 365, 500, 1000];
         Assert.Equal(expected, DailyGameProgressCatalog.BadgeMilestones);
+        Assert.Equal(["Lille", "Mellem", "Stor", "Mega", "Ultra mega"], expected.Select(DailyGameProgressCatalog.BadgeTierName));
         for (var i = 0; i < expected.Length; i++)
         {
             Assert.Equal(expected[i], DailyGameProgressCatalog.NextBadge(expected[i] - 1));
@@ -135,6 +136,9 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         var ids = DailyGameProgressCatalog.Games.SelectMany(game =>
             expected.Select(days => DailyGameProgressCatalog.BadgeId(game.Id, days)));
         Assert.Equal(expected.Length * DailyGameProgressCatalog.Games.Count, ids.Distinct().Count());
+        foreach (var game in DailyGameProgressCatalog.Games)
+            foreach (var days in expected)
+                Assert.Equal($"/images/badges/daily/{game.Id}-{days}.webp", DailyGameProgressCatalog.BadgeArtPath(game.Id, days));
     }
 
     [Fact]

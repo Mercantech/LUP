@@ -1,3 +1,7 @@
+.badge-title { display: flex; align-items: center; min-width: 0; gap: clamp(.7rem, 2vw, 1.25rem); }
+.badge-title > div { min-width: 0; }
+.selected-badge-art { flex: none; width: clamp(4.75rem, 12vw, 7.5rem); height: auto; aspect-ratio: 1; object-fit: contain; }
+
 .game-badge-rules {
     max-width: 65ch;
     margin-block: 1rem 0;

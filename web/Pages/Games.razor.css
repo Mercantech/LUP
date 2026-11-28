@@ -88,6 +88,8 @@
 
 .daily-game-tracking a { justify-self: start; color: var(--ink); font-weight: 700; text-underline-offset: .2em; }
 .daily-game-tracking a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.daily-game-tracking .daily-tier-target { display: inline-flex; align-items: center; gap: .35rem; font-weight: 500; }
+.daily-tier-target img { object-fit: contain; }
 
 .daily-game-preview span {
     display: grid;

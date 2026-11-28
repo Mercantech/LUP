@@ -23,7 +23,7 @@
     letter-spacing: -.025em;
 }
 
-.activity-heading p, .activity-unavailable, .goal-label, .days-left {
+.activity-heading p, .activity-unavailable, .streak-goal {
     margin: 0;
     color: var(--muted);
     font-size: .85rem;
@@ -75,16 +75,21 @@
     border-top: 1px solid var(--rule);
 }
 
-.streak-goal {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .55rem;
+.activity-milestone h3 {
+    margin: 0 0 .5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
 }
-.streak-goal img { width: 2.4rem; height: 2.4rem; object-fit: contain; }
-.goal-label { display: block; margin-bottom: .1rem; }
+.streak-goal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .25rem .6rem;
+    margin-top: .8rem;
+}
 .streak-goal a { color: var(--blue); font-weight: 700; text-underline-offset: .14em; }
-.days-left { align-self: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.days-left { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .activity-milestone progress {
     display: block;
     appearance: none;
@@ -99,40 +104,8 @@
 .activity-milestone progress::-moz-progress-bar { border-radius: inherit; background: var(--blue); }
 .activity-milestone progress::-webkit-progress-bar { border-radius: inherit; background: var(--tint); }
 .activity-milestone progress::-webkit-progress-value { border-radius: inherit; background: var(--blue); }
-.all-earned { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--green); font-weight: 700; }
+.all-earned { display: flex; align-items: center; gap: .35rem; margin: .8rem 0 0; color: var(--green); font-weight: 700; }
 .all-earned ::deep .ui-icon { width: 1.2rem; height: 1.2rem; }
 
-.activity-milestone summary {
-    width: fit-content;
-    padding-block: .7rem;
-    cursor: pointer;
-    color: var(--blue);
-    font-size: .9rem;
-    font-weight: 650;
-}
-.milestone-levels { margin: 0; padding: 0; list-style: none; }
-.milestone-levels a {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .25rem .55rem;
-    min-height: 2.75rem;
-    border-top: 1px solid var(--rule);
-    color: var(--muted);
-    font-size: .85rem;
-    text-decoration: none;
-}
-.milestone-levels strong { color: var(--ink); }
-.milestone-levels a span:last-child { margin-inline-start: auto; }
-.milestone-levels .earned { color: var(--green); font-weight: 650; }
-.milestone-levels a:hover strong, .streak-goal a:hover { color: var(--blue); text-decoration: underline; }
-.activity-panel :is(a, summary):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-
-@container (max-width: 20rem) {
-    .streak-goal {
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: .1rem .65rem;
-    }
-    .streak-goal img { grid-row: span 2; }
-    .days-left { grid-column: 2; }
-}
+.streak-goal a:hover { text-decoration: underline; }
+.streak-goal a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

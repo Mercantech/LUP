@@ -63,17 +63,29 @@ public sealed class PublicLibraryNavigationTests
         Assert.Equal(DailyGameProgressCatalog.Games.Select(game => game.Id), families.Select(family => family.Instance.Game.Id));
         foreach (var family in families)
         {
-            var milestoneLinks = DailyGameProgressCatalog.BadgeMilestones.Select(days =>
-                "/badges/" + DailyGameProgressCatalog.BadgeId(family.Instance.Game.Id, days)).ToArray();
-            Assert.Equal(milestoneLinks, family.FindAll("a[href^='/badges/']").Select(link => link.GetAttribute("href")));
-            Assert.All(milestoneLinks, href => Assert.Single(catalogue.FindAll($"a[href='{href}']")));
+            var game = family.Instance.Game;
+            Assert.Equal(new[] { "Lille", "Mellem", "Stor", "Mega", "Ultra mega" },
+                family.FindAll(".level-link .level-name").Select(name => name.TextContent));
+            Assert.Equal(5, family.FindAll("a[href^='/badges/']").Count);
+            foreach (var days in DailyGameProgressCatalog.BadgeMilestones)
+            {
+                var href = "/badges/" + DailyGameProgressCatalog.BadgeId(game.Id, days);
+                var link = Assert.Single(catalogue.FindAll($"a[href='{href}']"));
+                Assert.Equal(DailyGameProgressCatalog.BadgeArtPath(game.Id, days), link.QuerySelector("img")?.GetAttribute("src"));
+            }
+            Assert.Empty(family.FindAll(".is-earned, .is-next, [aria-current]"));
         }
         var milestoneId = DailyGameProgressCatalog.BadgeId(DailyGameIds.Numbers, 1000);
         var milestone = context.Render<PublicBadgeRequirements>(p => p.Add(x => x.BadgeId, milestoneId));
         var selected = Assert.Single(milestone.FindComponents<GameBadgeFamily>());
         Assert.Equal(DailyGameIds.Numbers, selected.Instance.Game.Id);
         Assert.Equal(1000, selected.Instance.SelectedDays);
-        Assert.Equal("Taljagt – 1.000 dage i træk", milestone.Find("h1").TextContent);
+        var artwork = DailyGameProgressCatalog.BadgeArtPath(DailyGameIds.Numbers, 1000);
+        Assert.Equal(artwork, milestone.Find("header .selected-badge-art").GetAttribute("src"));
+        Assert.Equal(artwork, selected.Find("a[aria-current='page'] img").GetAttribute("src"));
+        Assert.Equal("Taljagt – Ultra mega", milestone.Find("h1").TextContent);
+        Assert.Equal("Taljagt – Ultra mega", milestone.Find(".breadcrumbs [aria-current='page']").TextContent);
+        Assert.Contains("1.000 dage i træk", milestone.Find(".page-title p").TextContent);
         Assert.Contains("både sejre og nederlag", milestone.Find(".game-badge-rules").TextContent, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(milestone.FindComponents<BadgeMark>());
         Assert.Equal("Spil Taljagt", milestone.Find("a[href='/games/taljagt']").TextContent);

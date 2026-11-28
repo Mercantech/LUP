@@ -54,7 +54,10 @@
                                 <a href="@($"{GamesCatalog.ProgressPath}?game={game.Id}")">@DailyStreak.Days(progress.Streak) i træk</a>
                                 @if (DailyGameProgressCatalog.NextBadge(progress.BestStreak) is int next)
                                 {
-                                    <span>@DailyStreak.Days(next - progress.Streak) til næste emblem</span>
+                                    <a class="daily-tier-target" href="@($"/badges/{DailyGameProgressCatalog.BadgeId(game.Id, next)}")">
+                                        <img src="@DailyGameProgressCatalog.BadgeArtPath(game.Id, next)" width="28" height="28" alt="" />
+                                        <span>@DailyStreak.Days(next - progress.Streak) til @DailyGameProgressCatalog.BadgeTierName(next)</span>
+                                    </a>
                                 }
                                 else
                                 {

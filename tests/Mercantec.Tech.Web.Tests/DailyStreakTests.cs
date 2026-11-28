@@ -26,6 +26,31 @@ public sealed class DailyStreakTests
         Assert.Equal("2", panel.Find("progress").GetAttribute("value"));
         Assert.Equal("250", panel.Find("progress").GetAttribute("max"));
         Assert.Contains("Optjent", panel.Find("li").TextContent);
+        Assert.Equal("/images/badges/daily/dagens-ord-250.webp", panel.Find(".streak-emblem").GetAttribute("src"));
+    }
+
+    [Fact]
+    public void ActivityAlwaysShowsEveryNamedTierAndThePlayersNextTarget()
+    {
+        using var context = new BunitContext();
+        var game = DailyGameProgressCatalog.Find(DailyGameIds.Numbers)!;
+        var history = new DailyHistory([], 120, 50, 2, 101, 1, false) { AsOf = new DateOnly(2026, 11, 28) };
+        var panel = context.Render<DailyGameActivityPanel>(p => p.Add(x => x.Game, game).Add(x => x.History, history));
+
+        var levels = panel.Find(".milestone-levels");
+        Assert.Null(levels.Closest("details"));
+        var links = levels.QuerySelectorAll("li > a");
+        Assert.Equal(5, links.Length);
+        for (var i = 0; i < links.Length; i++)
+        {
+            var days = DailyGameProgressCatalog.BadgeMilestones[i];
+            Assert.Equal(DailyGameProgressCatalog.BadgeTierName(days), links[i].QuerySelector(".level-name")?.TextContent);
+            Assert.Equal(DailyGameProgressCatalog.BadgeArtPath(game.Id, days), links[i].QuerySelector("img")?.GetAttribute("src"));
+            Assert.Equal("/badges/" + DailyGameProgressCatalog.BadgeId(game.Id, days), links[i].GetAttribute("href"));
+        }
+        Assert.Equal("Lille", panel.Find("li.is-earned .level-name").TextContent);
+        Assert.Equal("Mellem", panel.Find("li.is-next .level-name").TextContent);
+        Assert.Contains("248 dage igen", panel.Find(".streak-goal").TextContent);
     }
 
     [Fact]
@@ -53,8 +78,12 @@ public sealed class DailyStreakTests
     [InlineData("1000 Taljagt", "/badges/taljagt-1000-dage")]
     [InlineData("Wordle niveau 2", "/badges/wordle-250-dage")]
     [InlineData("Dagens Wordle – 365 dage i træk", "/badges/wordle-365-dage")]
+    [InlineData("Dagens Wordle – Mega", "/badges/wordle-500-dage")]
     [InlineData("Dagens ord", "/badges#spil-dagens-ord")]
     [InlineData("Dagens ord 365", "/badges/dagens-ord-365-dage")]
+    [InlineData("Taljagt lille", "/badges/taljagt-100-dage")]
+    [InlineData("Mega Dagens ord", "/badges/dagens-ord-500-dage")]
+    [InlineData("Wordle ultra mega", "/badges/wordle-1000-dage")]
     public void SearchGroupsGamesAndReturnsAnExactMilestoneWhenSpecified(string query, string path)
     {
         var result = Assert.Single(PublicCatalog.Search(query), hit => hit.Kind == "Badgekrav");

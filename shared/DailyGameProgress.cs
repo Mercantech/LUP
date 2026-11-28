@@ -4,7 +4,18 @@ public static class DailyGameProgressCatalog
 {
     public const string Wordle = "wordle";
 
-    public static IReadOnlyList<int> BadgeMilestones { get; } = Array.AsReadOnly<int>([100, 250, 365, 500, 1000]);
+    private static readonly Dictionary<int, string> BadgeTiers = new()
+    {
+        [100] = "Lille",
+        [250] = "Mellem",
+        [365] = "Stor",
+        [500] = "Mega",
+        [1000] = "Ultra mega"
+    };
+
+    public static IReadOnlyList<int> BadgeMilestones { get; } = Array.AsReadOnly(BadgeTiers.Keys.Order().ToArray());
+    public static string BadgeTierName(int days) => BadgeTiers[days];
+    public static string BadgeArtPath(string game, int days) => FormattableString.Invariant($"/images/badges/daily/{game}-{days}.webp");
 
     public static string BadgeId(string game, int days) => FormattableString.Invariant($"{game}-{days}-dage");
 

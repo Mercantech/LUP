@@ -1,48 +1,12 @@
-@using System.Globalization
-
 <article id="@($"spil-{Game.Id}")" class="game-badge-family @Game.Id" aria-labelledby="@($"badgenavn-{Game.Id}")">
-    <div class="family-layout">
-        <header class="family-heading">
-            <div class="family-art">
-                <img src="@($"/images/badges/daily/{Game.Id}.webp")" alt="" width="128" height="128" />
-                @if (DisplayRank > 0)
-                {
-                    <span class="family-rank v3-rank-@DisplayRank" aria-hidden="true">@RomanRanks[DisplayRank - 1]</span>
-                }
-            </div>
-            <div class="family-name">
-                <h3 id="@($"badgenavn-{Game.Id}")">@Game.Title</h3>
-                @if (BestStreak.HasValue)
-                {
-                    <p>@EarnedCount af @DailyGameProgressCatalog.BadgeMilestones.Count niveauer optjent</p>
-                }
-            </div>
-        </header>
-        <div class="family-progression">
-            <p class="levels-label">Dage i træk</p>
-            <ol aria-label="@($"Emblemniveauer for {Game.Title}")">
-                @for (var i = 0; i < DailyGameProgressCatalog.BadgeMilestones.Count; i++)
-                {
-                    var days = DailyGameProgressCatalog.BadgeMilestones[i];
-                    var rank = i + 1;
-                    var earned = BestStreak >= days;
-                    var dayLabel = days.ToString("N0", Danish);
-                    var state = BestStreak.HasValue ? (earned ? ", optjent" : ", ikke optjent") : "";
-                    <li class="v3-rank-@rank">
-                        <a href="@($"/badges/{DailyGameProgressCatalog.BadgeId(Game.Id, days)}")"
-                           class="level-link" aria-current="@(SelectedDays == days ? "page" : null)"
-                           aria-label="@($"{Game.Title}, niveau {rank}, {dayLabel} dage i træk{state}")">
-                            <span class="level-medal" aria-hidden="true">
-                                @RomanRanks[i]
-                                @if (earned) { <span class="level-check">✓</span> }
-                            </span>
-                            <span class="level-days" aria-hidden="true">@dayLabel</span>
-                        </a>
-                    </li>
-                }
-            </ol>
-        </div>
-    </div>
+    <header class="family-heading">
+        <h3 id="@($"badgenavn-{Game.Id}")"><UiIcon Name="@Game.Icon" />@Game.Title</h3>
+        @if (BestStreak.HasValue)
+        {
+            <span>@EarnedCount af @DailyGameProgressCatalog.BadgeMilestones.Count niveauer optjent</span>
+        }
+    </header>
+    <DailyBadgeSteps Game="Game" BestStreak="BestStreak" SelectedDays="SelectedDays" />
 </article>
 
 @code {
@@ -50,10 +14,5 @@
     [Parameter] public int? BestStreak { get; set; }
     [Parameter] public int? SelectedDays { get; set; }
 
-    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
-    private static readonly string[] RomanRanks = ["I", "II", "III", "IV", "V"];
     private int EarnedCount => DailyGameProgressCatalog.BadgeMilestones.Count(days => BestStreak >= days);
-    private int DisplayRank => SelectedDays is int selected
-        ? DailyGameProgressCatalog.BadgeMilestones.Count(days => days <= selected)
-        : EarnedCount;
 }

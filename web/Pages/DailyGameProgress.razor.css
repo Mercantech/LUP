@@ -82,7 +82,6 @@
 }
 .progress-today.dagens-ord { --game-start: #34305c; --game-end: #574678; --game-glow: #d5bbff; }
 .progress-today.taljagt { --game-start: #193551; --game-end: #285473; --game-glow: #a3d8ff; }
-.progress-overview:has(details[open]) .progress-today { align-self: start; }
 .today-intro {
     align-self: center;
     padding: clamp(1.1rem, 2.35vw, 1.85rem) 0 clamp(.95rem, 2vw, 1.45rem) clamp(1.1rem, 2.35vw, 1.85rem);

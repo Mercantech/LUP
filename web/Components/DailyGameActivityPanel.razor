@@ -39,14 +39,12 @@
     </div>
 
     <div class="activity-milestone">
+        <h3>Emblemer</h3>
+        <DailyBadgeSteps Game="Game" BestStreak="History.BestStreak" />
         @if (DailyGameProgressCatalog.NextBadge(History.BestStreak) is { } next)
         {
             <div class="streak-goal">
-                <img src="@($"/images/badges/daily/{Game.Id}.webp")" alt="" width="44" height="44" />
-                <div>
-                    <span class="goal-label">Næste emblem</span>
-                    <a href="@BadgePath(next)">@DailyStreak.Days(next) i træk</a>
-                </div>
+                <span>Næste emblem <a href="@BadgePath(next)">@DailyGameProgressCatalog.BadgeTierName(next)</a></span>
                 <span class="days-left">@DailyStreak.Days(next - History.Streak) igen</span>
             </div>
             <progress value="@History.Streak" max="@next" aria-label="Dage i træk mod næste emblem"></progress>
@@ -55,23 +53,6 @@
         {
             <p class="all-earned"><UiIcon Name="check" /> Alle fem niveauer er optjent</p>
         }
-        <details @key="Game.Id">
-            <summary>Se alle fem niveauer</summary>
-            <ol class="milestone-levels" aria-label="@($"Emblemniveauer for {Game.Title}")">
-                @for (var i = 0; i < DailyGameProgressCatalog.BadgeMilestones.Count; i++)
-                {
-                    var days = DailyGameProgressCatalog.BadgeMilestones[i];
-                    var earned = History.BestStreak >= days;
-                    <li>
-                        <a href="@BadgePath(days)">
-                            <span>Niveau @(i + 1)</span>
-                            <strong>@DailyStreak.Days(days)</strong>
-                            <span class="@(earned ? "earned" : null)">@(earned ? "Optjent" : "Ikke optjent")</span>
-                        </a>
-                    </li>
-                }
-            </ol>
-        </details>
     </div>
 </section>
 

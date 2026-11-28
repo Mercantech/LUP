@@ -51,7 +51,7 @@ public static class PublicCatalog
                 from days in DailyGameProgressCatalog.BadgeMilestones
                 let count = days.ToString("N0", CultureInfo.GetCultureInfo("da-DK"))
                 select new PublicBadge(DailyGameProgressCatalog.BadgeId(game.Id, days),
-                    $"{game.Title} – {count} dage i træk", "Daglige spil",
+                    $"{game.Title} – {DailyGameProgressCatalog.BadgeTierName(days)}", "Daglige spil",
                     $"Gennemfør dagens runde i {game.Title} {count} dage i træk.", game.Icon, true, game.Id, days))
         .ToArray();
 
@@ -83,6 +83,8 @@ public static class PublicCatalog
     {
         var danish = CultureInfo.GetCultureInfo("da-DK");
         var query = string.Join(' ', words);
+        var namedTier = DailyGameProgressCatalog.BadgeMilestones.Reverse().FirstOrDefault(days =>
+            (" " + query + " ").Contains(" " + DailyGameProgressCatalog.BadgeTierName(days) + " ", StringComparison.OrdinalIgnoreCase));
         var namedGames = DailyGameProgressCatalog.Games.Where(game => query.Contains(game.Title, StringComparison.OrdinalIgnoreCase)).ToArray();
         var byLevel = words.Any(word => word.Equals("niveau", StringComparison.OrdinalIgnoreCase)
             || word.Equals("trin", StringComparison.OrdinalIgnoreCase));
@@ -93,6 +95,7 @@ public static class PublicCatalog
             foreach (var badge in Badges.Where(badge => badge.Game == game.Id))
             {
                 level++;
+                if (namedTier != 0 && badge.Days != namedTier) continue;
                 var terms = $"{game.Title} {badge.Name} {badge.Description} {badge.Id} Badgekrav badges daglige spil emblemer dage i streg streak niveauer trin";
                 if (words.All(word => int.TryParse(word, NumberStyles.AllowThousands, danish, out var number)
                     ? badge.Days == number || (byLevel && level == number) : terms.Contains(word, StringComparison.OrdinalIgnoreCase)))

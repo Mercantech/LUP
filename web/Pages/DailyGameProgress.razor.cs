@@ -36,7 +36,17 @@ public partial class DailyGameProgress
 
     private bool CanView => Auth.IsAuthenticated && Auth.Subject is not null;
     private DailyGameProgressDefinition Selected => DailyGameProgressCatalog.Find(Game) ?? DailyGameProgressCatalog.Games[0];
-    private string Art => $"/images/badges/daily/{Selected.Id}.webp";
+    private string Art
+    {
+        get
+        {
+            var best = CanView ? _history?.BestStreak ?? 0 : 0;
+            var earned = DailyGameProgressCatalog.BadgeMilestones.LastOrDefault(days => best >= days);
+            return earned > 0
+                ? DailyGameProgressCatalog.BadgeArtPath(Selected.Id, earned)
+                : $"/images/badges/daily/{Selected.Id}.webp";
+        }
+    }
 
     protected override void OnInitialized()
     {

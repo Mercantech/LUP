@@ -1,5 +1,5 @@
 .daily-streak { color: var(--ink); }
-.daily-streak header, .streak-goal, .daily-streak li {
+.daily-streak header, .streak-goal {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -10,19 +10,16 @@
 .streak-total { display: block; font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.2; }
 .streak-record { font-size: .85rem; color: var(--muted); }
 .streak-record b { color: var(--ink); }
-.streak-goal { margin-top: .8rem; }
-.streak-emblem { width: 2rem; height: 2rem; object-fit: contain; }
+.streak-goal { margin-top: .8rem; align-items: center; }
+.streak-emblem { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 .daily-streak a, .streak-finished { display: inline-flex; align-items: center; gap: .35rem; }
 .daily-streak a { color: var(--blue); font-weight: 650; text-underline-offset: .18em; }
-.daily-streak ::deep .ui-icon { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
-.streak-goal, .daily-streak li { font-size: .88rem; }
-.streak-goal span, .daily-streak li span { color: var(--muted); }
+.streak-goal { font-size: .88rem; }
+.streak-goal small { display: block; font-weight: 500; color: var(--muted); }
+.streak-goal > span { color: var(--muted); }
 .daily-streak progress { display: block; appearance: none; width: 100%; height: .45rem; margin: .45rem 0 .75rem; border: 0; border-radius: 1rem; background: var(--tint); color: var(--blue); }
 .daily-streak progress::-webkit-progress-bar { background: var(--tint); border-radius: 1rem; }
 .daily-streak progress::-webkit-progress-value { background: var(--blue); border-radius: 1rem; }
 .daily-streak progress::-moz-progress-bar { background: var(--blue); border-radius: 1rem; }
-.daily-streak summary { padding-block: .65rem; font-weight: 650; cursor: pointer; }
-.daily-streak ul { margin: 0; padding: 0; list-style: none; }
-.daily-streak li { padding-block: .55rem; border-top: 1px solid var(--rule); }
-.daily-streak :is(a, summary):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.streak-finished { color: var(--green); }
+.daily-streak a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.daily-streak .streak-finished { margin-top: .8rem; color: var(--green); }

@@ -4,7 +4,14 @@
     <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=badges">Oversigt</a><span>›</span><a href="/badges">Badges og krav</a><span>›</span><span aria-current="page">@badge.Name</span></nav>
     var game = DailyGameProgressCatalog.Find(badge.Game);
     <header class="page-title">
-        <div><h1>@badge.Name</h1><p>@badge.Description</p></div>
+        <div class="badge-title">
+            @if (game is not null && badge.Days is int tierDays)
+            {
+                <img class="selected-badge-art" src="@DailyGameProgressCatalog.BadgeArtPath(game.Id, tierDays)"
+                     width="120" height="120" alt="" />
+            }
+            <div><h1>@badge.Name</h1><p>@badge.Description</p></div>
+        </div>
         @if (game is not null)
         {
             <a class="secondary" href="@($"/games/{game.Id}")">Spil @game.Title</a>
