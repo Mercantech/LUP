@@ -208,6 +208,7 @@ public sealed class AssignmentsStudentTests
             {
                 if (path == "quests/holds") return Json(new LearningHold[] { new(OtherHoldId, "Et andet hold", Teacher), new(HoldId, "H2 Web", Teacher) });
                 if (path == $"quests/{Quest.Id}") return Json(Quest);
+                if (path == $"github-classroom/quests/{Quest.Id}") return new(HttpStatusCode.NoContent);
                 if (path == $"quests?holdId={HoldId}") return Json(new[] { Quest, Quest with { Id = Guid.NewGuid(), Title = "En anden quest" } });
                 if (path == $"materials?holdId={HoldId}") return Json(Array.Empty<CourseMaterialView>());
                 if (path == $"groups?holdId={HoldId}") return Json(Array.Empty<LearningGroupView>());

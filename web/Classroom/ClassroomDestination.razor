@@ -1,0 +1,80 @@
+@using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Navigation
+@inherits ClassroomComponent
+@inject LearningClient Learning
+@inject AuthRedirect Redirect
+
+<ClassroomSurface Label="GitHub">
+@if (Token is not null)
+{
+    <h1>@(_assignment?.Title ?? "Invitation til GitHub-opgave")</h1>
+    @if (_assignment is { } item)
+    {
+        <p>@ClassroomHold.ModeLabel(item.SubmissionMode) · @item.Organization · @(item.TemplateFullName ?? "Tomt repository")</p>
+        <a href="@Quest(item)">Åbn questen og dens aflevering</a>
+        @if (!item.CanManage)
+        {
+            <ClassroomStudent Assignment="item" Groups="_groups" SubmissionHref="@(id => WorkspaceNavigation.Quest(item.QuestId, holdId: item.HoldId, submissionId: id))" OnChanged="@(value => _assignment = value)" />
+        }
+    }
+}
+else if (RepositoryId is not null)
+{
+    <h1>Åbn repository</h1>
+    @if (_repo is not null) { <a href="@_repo">Fortsæt til GitHub</a> }
+}
+else
+{
+    <div class="gh-head"><h1>Mine repositories</h1><a href="/afleveringer">Mine afleveringer</a></div>
+    @if (_mine.Length != 0)
+    {
+        <ul class="gh-list">@foreach (var item in _mine)
+        {
+            <li><div><strong><a href="@Quest(item)">@item.Title</a></strong><p class="gh-detail">@item.Organization · @Status(item.Enrollment?.Status)</p></div>
+            <div class="actions">@if (RepoUrl(item.Enrollment?.RepositoryUrl) is { } repo) { <a href="@repo" target="_blank" rel="noopener noreferrer">@item.Enrollment?.RepositoryFullName</a> }
+            @if (item.Enrollment?.SubmissionId is Guid id)
+            {
+                <a class="secondary" href="@WorkspaceNavigation.Quest(item.QuestId, holdId: item.HoldId, submissionId: id)">Åbn aflevering</a>
+            }</div></li>
+        }</ul>
+    }
+    else if (!Busy && Error is null) { <p>Her vises dine repositories, når du har accepteret en GitHub-opgave på dit hold.</p> }
+}
+@if (Busy) { <p role="status">Henter GitHub-oplysninger…</p> }
+@if (Error is not null) { <p role="alert">@Error</p><button type="button" class="secondary" disabled="@Busy" @onclick="Load">Prøv igen</button> }
+</ClassroomSurface>
+@if (Token is null && RepositoryId is null && Redirect.ShowsTeacherChrome) { <ClassroomTeacherOverview /> }
+
+@code {
+    [Parameter] public string? Token { get; set; }
+    [Parameter] public Guid? RepositoryId { get; set; }
+    private GitHubClassroomAssignment? _assignment;
+    private GitHubClassroomAssignment[] _mine = [];
+    private LearningGroupView[] _groups = [];
+    private string? _repo;
+    protected override Task OnInitializedAsync() => Load();
+    private static string Quest(GitHubClassroomAssignment item) => WorkspaceNavigation.Quest(item.QuestId, holdId: item.HoldId);
+    private Task Load() => Run(async ct =>
+    {
+        if (RepositoryId is Guid id)
+        {
+            var link = await Request<GitHubClassroomRepositoryLink>(HttpMethod.Get, $"workspaces/{id}/repository", ct);
+            _repo = RepoUrl(link?.Url) ?? throw new ClassroomException("Repositoryets adresse kunne ikke bekræftes.");
+            Nav.NavigateTo(_repo, forceLoad: true, replace: true);
+        }
+        else if (Token is not null)
+        {
+            var item = await Request<GitHubClassroomAssignment>(HttpMethod.Get, $"invite/{Uri.EscapeDataString(Token)}", ct)
+                ?? throw new ClassroomException("Invitationen findes ikke længere.");
+            if (!item.CanManage && item.SubmissionMode != "individual" && (item.Enrollment?.Status != "active" && !item.Archived))
+            {
+                var quest = await Learning.Quest(item.QuestId, ct);
+                var groups = await Learning.Groups(item.HoldId, ct);
+                _groups = groups.Where(g => (quest.GroupSetId is null || g.GroupSetId == quest.GroupSetId) &&
+                    (quest.AllowedGroupIds is null || quest.AllowedGroupIds.Contains(g.Id))).ToArray();
+            }
+            _assignment = item;
+        }
+        else _mine = await Request<GitHubClassroomAssignment[]>(HttpMethod.Get, "mine", ct) ?? [];
+    });
+}

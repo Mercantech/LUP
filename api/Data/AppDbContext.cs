@@ -26,6 +26,8 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureHomeGame(modelBuilder);
         ConfigureStudentDirectory(modelBuilder);
         ConfigureProfilePhotos(modelBuilder);
+        ConfigureGitHubClassroom(modelBuilder);
+        ConfigureClassroomRosters(modelBuilder);
         modelBuilder.Entity<GitHubAccountProfile>(e =>
         {
             e.ToTable("github_account_profiles");

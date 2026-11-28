@@ -1,0 +1,82 @@
+@using Mercantec.Tech.Web.Navigation
+@inherits ClassroomComponent
+@inject IJSRuntime Js
+
+@if (_assignment is not null || CanManage || Error is not null)
+{
+    <div id="github-opgave" tabindex="-1">
+    <ClassroomSurface Label="GitHub til questen">
+        <div class="gh-head"><h2>GitHub-repository</h2>
+            @if (CanManage && !_editing)
+            {
+                <button type="button" class="secondary" disabled="@Busy" @onclick="() => _editing = true">@(_assignment is null ? "Tilføj GitHub til questen" : "Redigér GitHub-opgave")</button>
+            }
+        </div>
+        @if (!Busy && _assignment is null && !_editing && CanManage && Error is null)
+        {
+            <p>Lad eleverne oprette et repository fra en skabelon eller starte med et tomt repository.</p>
+        }
+        @if (_assignment is { } assignment)
+        {
+            <p><strong>@assignment.Organization</strong> · @(assignment.IsPrivate ? "Privat repository" : "Offentligt repository") · @(assignment.TemplateFullName ?? "Tomt repository")</p>
+            @if (assignment.Archived) { <p role="status">GitHub-opgaven er arkiveret.</p> }
+            @if (CanManage && !_editing)
+            {
+                @if (Quest.Published && !assignment.Archived && InviteUrl is { } invite)
+                {
+                    <label class="field">Invitationslink<input readonly value="@invite" /></label>
+                    <div class="actions"><button type="button" class="secondary" @onclick="CopyInvite">Kopiér link</button>
+                    <button type="button" class="secondary" aria-expanded="@_showQr" @onclick="() => _showQr = !_showQr">@(_showQr ? "Skjul QR-kode" : "Vis QR-kode")</button></div>
+                    @if (_showQr) { <ShareQr Address="@invite" Alt="QR-kode til GitHub-opgaven" /> }
+                }
+                else if (!Quest.Published) { <p>Udgiv questen for at dele den med eleverne.</p> }
+                <button type="button" class="secondary" aria-expanded="@_dashboard" @onclick="() => _dashboard = !_dashboard">@(_dashboard ? "Luk repositoryoverblik" : "Se deltagere og aktivitet")</button>
+                @if (_dashboard) { <ClassroomDashboard QuestId="Quest.Id" /> }
+            }
+            else if (!CanManage)
+            {
+                <ClassroomStudent Assignment="assignment" Groups="Groups" SubmissionHref="SubmissionHref" OnChanged="Update" />
+            }
+        }
+        @if (_editing && CanManage)
+        {
+            <ClassroomAssignmentEditor Quest="Quest" Assignment="_assignment" HoldHref="@HoldHref" OnSaved="Update" OnClose="() => _editing = false" />
+        }
+        @if (Error is not null) { <p role="alert">@Error</p><button type="button" class="secondary" disabled="@Busy" @onclick="Reload">Prøv igen</button> }
+        @if (Notice is not null) { <p role="status">@Notice</p> }
+    </ClassroomSurface>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public QuestView Quest { get; set; } = null!;
+    [Parameter] public bool CanManage { get; set; }
+    [Parameter] public LearningGroupView[] Groups { get; set; } = [];
+    [Parameter, EditorRequired] public string HoldHref { get; set; } = "";
+    [Parameter, EditorRequired] public Func<Guid, string> SubmissionHref { get; set; } = null!;
+    private GitHubClassroomAssignment? _assignment;
+    private bool _editing, _showQr, _dashboard, _focusedSection;
+    private string? InviteUrl => (_assignment?.Slug is { Length: > 0 } slug ? slug : _assignment?.InviteToken) is { Length: > 0 } token
+        ? Nav.ToAbsoluteUri("github/invite/" + Uri.EscapeDataString(token)).AbsoluteUri : null;
+    protected override Task OnInitializedAsync() => Reload();
+    private Task Reload() => Run(async ct =>
+    {
+        _assignment = await Request<GitHubClassroomAssignment>(HttpMethod.Get, $"quests/{Quest.Id}", ct);
+        _editing = CanManage && _assignment is null && Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#github-opgave";
+    });
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusedSection || Busy || !CanManage && _assignment is null || Nav.ToAbsoluteUri(Nav.Uri).Fragment != "#github-opgave") return;
+        _focusedSection = true;
+        await Js.InvokeVoidAsync("lupSectionUi.scrollToSection", "github-opgave", Nav.Uri);
+    }
+    private void Update(GitHubClassroomAssignment? value)
+    {
+        _assignment = value; _editing = _showQr = _dashboard = false; Notice = null;
+    }
+    private async Task CopyInvite()
+    {
+        if (InviteUrl is null) return;
+        Notice = await Js.InvokeAsync<bool>("courseCode.copy", InviteUrl) ? "Invitationslinket er kopieret." : "Markér linket i feltet, og kopiér det.";
+    }
+}

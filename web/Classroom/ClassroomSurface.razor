@@ -1,0 +1,8 @@
+<section class="classroom panel" aria-label="@Label">
+    @ChildContent
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+}

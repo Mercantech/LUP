@@ -46,7 +46,8 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
         if (request.HoldId != group.HoldId) return BadRequest(new { error = "invalid_group" });
         var setId = request.GroupSetId ?? group.GroupSetId;
         if (!await ValidSet(group.HoldId, setId, ct)) return BadRequest(new { error = "invalid_group_set" });
-        if (setId != group.GroupSetId && await db.QuestSubmissions.AnyAsync(s => s.GroupId == id, ct))
+        if (setId != group.GroupSetId && (await db.QuestSubmissions.AnyAsync(s => s.GroupId == id, ct) ||
+            await db.ClassroomWorkspaces.AnyAsync(w => w.GroupId == id, ct)))
             return Conflict(new { error = "group_set_in_use" });
         var members = await ValidMembers(request, ct);
         if (members is null) return BadRequest(new { error = "invalid_group" });

@@ -2,6 +2,7 @@
 @page "/quests/{QuestId:guid}"
 @page "/quests/{QuestId:guid}/submit"
 @using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Navigation
 @implements IDisposable
 
 <PageTitle>@(_quest?.Title ?? "Quests og afleveringer") · LUP</PageTitle>
@@ -25,6 +26,7 @@ else
         <header class="assignment-header">
             <div><h1>@(_quest?.Title ?? "Quests og afleveringer")</h1><p>@(_quest is null ? "Find din opgave, fortsæt en kladde, og læs feedback fra din underviser." : CanManage ? "Se elevernes afleveringer, og giv feedback." : "Læs opgaven, og arbejd med din aflevering her.")</p></div>
             <button type="button" class="secondary" disabled="@_busy" @onclick="Refresh">Opdatér</button>
+            @if (!ViewAs.IsActive && QuestId == Guid.Empty) { <a class="secondary" href="/github/repos">Mine GitHub-repositories</a> }
         </header>
         @if (_error is not null) { <div class="assignment-error" role="alert">@_error</div> }
         @if (_notice is not null) { <p class="assignment-notice" role="status">@_notice</p> }
@@ -83,6 +85,7 @@ else
             </section>
             @if (!ViewAs.IsActive)
             {
+                <ClassroomQuest @key="(_quest.Id, Auth.Subject, CanManage)" Quest="_quest" Groups="SubmissionGroups.ToArray()" CanManage="CanManage" HoldHref="@WorkspaceHref("github")" SubmissionHref="@(id => WorkspaceNavigation.Quest(_quest.Id, _returnContext?.WorkspaceId, _returnContext?.CourseId, _holdId, id))" />
                 <section class="assignment-panel assignment-work" aria-labelledby="submission-title">
                     <h2 id="submission-title">@(CanManage ? "Afleveringer" : "Din aflevering")</h2>
                     @if (!CanManage && _quest.Published)
@@ -138,7 +141,15 @@ else
                         {
                             <details class="assignment-revision" open="@_openRevisions.Contains(revision.Id)">
                                 <summary @onclick="() => ToggleRevision(revision.Id)" @onclick:preventDefault>Version @revision.Number · @HoldTime.Display(revision.SubmittedAtUtc)</summary><p class="assignment-help">Deltagere: @string.Join(", ", revision.Participants.Select(p => p.DisplayName))</p><p class="emoji-prose"><EmojiText Text="@revision.Text" /></p>
-                                @foreach (var file in revision.Files) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }
+                                  @if (revision.GitHubCommitUrl is { } commitUrl)
+                                  {
+                                      <p><a href="@commitUrl" target="_blank" rel="noopener noreferrer">Åbn det afleverede GitHub-commit</a></p>
+                                  }
+                                  else if (revision.GitHubCaptureStatus is "empty" or "unavailable")
+                                  {
+                                      <p class="assignment-help">@(revision.GitHubCaptureStatus == "empty" ? "Der var ingen commits i repositoryet ved aflevering." : "GitHub kunne ikke bekræfte et commit ved aflevering.")</p>
+                                  }
+                                  @foreach (var file in revision.Files) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }
                                 @if (revision.Feedback.Length > 0) { <h4>Feedback fra din underviser</h4> }
                                 @foreach (var feedback in revision.Feedback.OrderBy(f => f.CreatedAtUtc))
                                 {

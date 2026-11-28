@@ -55,6 +55,7 @@ else if (_busy)
     <p role="status">Henter dine GitHub-konti…</p>
 }
 <div class="github-actions">
+    <a class="secondary" href="/github/repos">Mine opgaverepositories</a>
     <a class="action" href="@LinkUrl">@(_accounts.Count > 0 ? "Tilknyt en GitHub-konto mere" : "Tilknyt GitHub-konto")</a>
     <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshPublicProfile">Opdater oplysninger</button>
     <a @ref="_manageLink" href="@(Authority + "/Account/LinkedAccounts")" target="_blank" rel="noopener noreferrer">Administrer konti hos Mercantec Auth</a>

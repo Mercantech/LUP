@@ -40,6 +40,7 @@ public partial class Detail
     {
         "submissions" when !CanManage => "quests",
         "settings" when !CanManage => "groups",
+        "github" when ViewAs.IsActive => "quests",
         var view => view
     };
     private string ActiveSection => WorkspaceNavigation.PrimarySection(ActiveView);

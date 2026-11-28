@@ -13,6 +13,7 @@ using Mercantec.Tech.Api.Storage.CharacterOriginals;
 using Mercantec.Tech.Api.Mcp;
 using Mercantec.Tech.Api.Wordle;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -91,7 +92,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         options.KnownProxies.Add(System.Net.IPAddress.Parse(address));
 });
 
-builder.Services.AddDataProtection();
+var protection = builder.Services.AddDataProtection();
+if (builder.Configuration["DataProtection:KeyDirectory"] is { Length: > 0 } keyDirectory)
+    protection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
 builder.Services.AddScoped<Mercantec.Tech.Api.Learning.CourseAccess>();
 builder.Services.AddScoped<Mercantec.Tech.Api.Learning.FileAuthorization>();
 builder.Services.Configure<Mercantec.Tech.Api.Speech.RouletteSpeechOptions>(
@@ -234,6 +237,8 @@ var authAudience = builder.Configuration["AUTH_AUDIENCE"]
     ?? "mercantec-apps";
 
 builder.Services.AddScoped<GitHubProfileSources>();
+builder.Services.AddGitHubClassroom();
+builder.Services.AddMemoryCache();
 builder.Services.AddRateLimiter(options => options.AddPolicy("github-profile-sync", context =>
     RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));

@@ -1,0 +1,143 @@
+@using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Navigation
+@inherits ClassroomComponent
+@inject LearningClient Learning
+@inject IJSRuntime Js
+
+<ClassroomSurface Label="Holdets GitHub-opgaver">
+    <div class="gh-head"><h2>GitHub-opgaver</h2>
+        <div class="actions">
+            @if (CanManage)
+            {
+                <a class="action" href="@(WorkspaceNavigation.View(WorkspaceId, "quests", CourseId, create: true) + "#opret-github")">Opret GitHub-opgave</a>
+                <a class="secondary" href="/github/repos">GitHub på tværs af mine hold</a>
+            }
+            <button type="button" class="secondary" disabled="@Busy" @onclick="Reload">Opdater</button>
+        </div>
+    </div>
+    @if (_assignments.Length > 0)
+    {
+        <ul class="gh-list">
+        @foreach (var item in _assignments)
+        {
+            <li><div><strong><a href="@QuestHref(item.QuestId)">@item.Title</a></strong>
+            <p class="gh-detail">@(item.TemplateFullName ?? "Tomt repository") · @ModeLabel(item.SubmissionMode) @(item.Archived ? "· Arkiveret" : "")</p></div>
+            @if (RepoUrl(item.Enrollment?.RepositoryUrl) is { } url) { <a href="@url" target="_blank" rel="noopener noreferrer">Åbn repository</a> }
+            else if (!CanManage) { <a href="@QuestHref(item.QuestId)">Åbn opgave</a> }</li>
+        }
+        </ul>
+    }
+    else if (!Busy && Error is null) { <p>Der er ingen GitHub-opgaver på holdet endnu.</p> }
+    @if (CanManage && _quests.Length > 0)
+    {
+        <div class="gh-fields">
+            <label class="field">Føj GitHub til en eksisterende quest
+                <select @bind="_selectedQuest"><option value="">Vælg quest</option>@foreach (var quest in _quests) { <option value="@quest.Id">@quest.Title</option> }</select>
+            </label>
+            @if (_selectedQuest is Guid selected) { <a href="@QuestHref(selected)">Åbn questens GitHub-opsætning</a> }
+        </div>
+    }
+    @if (CanManage && _assignments.Length > 0)
+    {
+        <button type="button" class="secondary" aria-expanded="@_showDashboard" @onclick="() => _showDashboard = !_showDashboard">@(_showDashboard ? "Luk holdets repositoryoverblik" : "Se aktivitet på tværs af quests")</button>
+        @if (_showDashboard) { <ClassroomDashboard HoldId="HoldId" Assignments="_assignments" /> }
+    }
+    @if (Busy) { <p role="status">Henter GitHub-oplysninger…</p> }
+    @if (Error is not null) { <p role="alert">@Error</p> }
+    @if (Notice is not null) { <p role="status">@Notice</p> }
+</ClassroomSurface>
+@if (CanManage)
+{
+    <ClassroomSurface Label="GitHub-organisationer">
+        <h2>GitHub-organisationer</h2>
+        @if (_organizations.Length > 0)
+        {
+            <ul class="gh-list">@foreach (var org in _organizations)
+            {
+                <li><strong>@org.Login</strong><div class="actions">
+                    <button type="button" class="secondary" disabled="@Busy" @onclick="() => EditOrg(org.Login)">Skift token</button>
+                    <button type="button" class="secondary" disabled="@Busy" @onclick="() => RemoveOrg(org)">Fjern fra holdet</button>
+                </div></li>
+            }</ul>
+        }
+        <button type="button" class="secondary" disabled="@Busy" @onclick="() => EditOrg(null)">Forbind organisation</button>
+        @if (_edit)
+        {
+            <form @onsubmit="Bind" @onsubmit:preventDefault autocomplete="off">
+                <fieldset disabled="@Busy">
+                    @if (_accounts.Length == 0) { <p><a href="/profile#github">Tilknyt din GitHub-konto på profilen</a> for at forbinde en organisation.</p> }
+                    else
+                    {
+                        <div class="gh-fields">
+                            <label class="field">Din GitHub-konto<select @bind="_githubId" required>@foreach (var account in _accounts) { <option value="@account.Id">@AccountLabel(account)</option> }</select></label>
+                            <label class="field">Organisationens GitHub-navn<input @bind="_orgLogin" required maxlength="39" /></label>
+                            <label class="field">Personligt GitHub-token<input type="password" @bind="_token" required autocomplete="off" spellcheck="false" /></label>
+                        </div>
+                        <p>Brug et personligt token fra den valgte konto. Din konto skal være aktivt medlem og kunne oprette repositories og teams i organisationen.</p>
+                        <details><summary>Hvilke rettigheder skal tokenet have?</summary>
+                            <p>Ved et fine-grained token vælger du organisationen under <strong>Resource owner</strong> og giver adgang til både skabeloner og nye repositories. Vælg <strong>Administration</strong> med skriveadgang, <strong>Contents</strong> med læseadgang og <strong>Members</strong> med skriveadgang til teams.</p>
+                            <p>GitHub knytter et fine-grained token til én ejer. Til private skabeloner på tværs af organisationer kan du bruge et classic token, som begge organisationer tillader.</p>
+                        </details>
+                        <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Opret token på GitHub</a></p>
+                        <button class="action" type="submit">Bekræft og gem</button>
+                    }
+                    <button class="secondary" type="button" @onclick="CancelOrg">Annuller</button>
+                </fieldset>
+            </form>
+        }
+    </ClassroomSurface>
+    <ClassroomRosterEditor HoldId="HoldId" Changed="Reload" />
+}
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public Guid WorkspaceId { get; set; }
+    [Parameter] public Guid? CourseId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+    private GitHubClassroomAssignment[] _assignments = [];
+    private QuestView[] _quests = [];
+    private GitHubClassroomOrganization[] _organizations = [];
+    private GitHubAccountSummary[] _accounts = [];
+    private Guid? _selectedQuest;
+    private long _githubId;
+    private string _orgLogin = "", _token = "";
+    private bool _edit, _showDashboard;
+    private string QuestHref(Guid id) => WorkspaceNavigation.Quest(id, WorkspaceId, CourseId, HoldId) + "#github-opgave";
+    internal static string ModeLabel(string mode) => mode switch { "group" => "Gruppe", "either" => "Individuel eller gruppe", _ => "Individuel" };
+    protected override Task OnInitializedAsync() => Reload();
+    private Task Reload() => Run(async ct =>
+    {
+        _assignments = await Request<GitHubClassroomAssignment[]>(HttpMethod.Get, $"holds/{HoldId}/assignments", ct) ?? [];
+        if (CanManage)
+        {
+            var quests = await Learning.Quests(HoldId, ct);
+            _quests = quests.Where(q => !_assignments.Any(a => a.QuestId == q.Id)).OrderBy(q => q.Title).ToArray();
+            _organizations = await Request<GitHubClassroomOrganization[]>(HttpMethod.Get, $"organizations?holdId={HoldId}", ct) ?? [];
+        }
+    });
+    private Task EditOrg(string? login) => Run(async ct =>
+    {
+        CancelOrg();
+        _accounts = await Accounts(ct);
+        _githubId = _accounts.FirstOrDefault()?.Id ?? 0;
+        _orgLogin = login ?? "";
+        _edit = true;
+    });
+    private void CancelOrg() { _edit = false; _token = _orgLogin = ""; }
+    private Task Bind() => Run(async ct =>
+    {
+        var credentials = new BindClassroomOrganization(_orgLogin.Trim(), _githubId, _token.Trim());
+        _token = "";
+        await Request<GitHubClassroomOrganization>(HttpMethod.Post, $"organizations?holdId={HoldId}", ct, credentials);
+        _organizations = await Request<GitHubClassroomOrganization[]>(HttpMethod.Get, $"organizations?holdId={HoldId}", ct) ?? [];
+        CancelOrg();
+        Notice = "Organisationen er forbundet.";
+    });
+    private Task RemoveOrg(GitHubClassroomOrganization org) => Run(async ct =>
+    {
+        if (!await Js.InvokeAsync<bool>("confirm", ct, $"Fjern organisationen {org.Login} fra dette hold?")) return;
+        await Request<object>(HttpMethod.Delete, $"organizations/{org.Id}?holdId={HoldId}", ct);
+        _organizations = _organizations.Where(o => o.Id != org.Id).ToArray();
+        Notice = "Organisationen er fjernet fra holdet.";
+    });
+}

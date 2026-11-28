@@ -1,0 +1,29 @@
+.classroom {
+    min-width: 0;
+    margin-block: 16px;
+    overflow-wrap: anywhere;
+}
+.classroom ::deep h2, .classroom ::deep h3 { margin: 0 0 .6rem; }
+.classroom ::deep .gh-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    align-items: end;
+    gap: 12px 20px;
+    margin-block: 12px;
+}
+.classroom ::deep fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.classroom ::deep .field { min-width: 0; }
+.classroom ::deep .field input, .classroom ::deep .field select { width: 100%; min-width: 0; max-width: 100%; }
+.classroom ::deep .gh-list { list-style: none; margin: 0; padding: 0; }
+.classroom ::deep .gh-list li, .classroom ::deep .gh-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px;
+}
+.classroom ::deep .gh-list li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.classroom ::deep .gh-detail { color: var(--muted); font-size: .9rem; }
+.classroom ::deep .gh-scroll { overflow-x: auto; }
+.classroom ::deep table { width: 100%; border-collapse: collapse; }
+.classroom ::deep th, .classroom ::deep td { text-align: left; padding: 9px; border-bottom: 1px solid var(--rule); }
+.classroom ::deep details { margin-block: 12px; }
+.classroom ::deep summary { cursor: pointer; font-weight: 600; }
+.classroom ::deep [role="alert"] { border-inline-start: 3px solid var(--ink); padding-inline-start: 10px; }
+.classroom ::deep img { max-width: 100%; height: auto; }

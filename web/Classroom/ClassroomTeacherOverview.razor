@@ -1,0 +1,37 @@
+@using Mercantec.Tech.Web.Navigation
+@inherits ClassroomComponent
+
+<ClassroomSurface Label="GitHub på mine hold">
+    <h2 id="gh-holds-title">GitHub på mine hold</h2>
+    @if (Busy) { <p role="status">Henter hold…</p> }
+    else if (Error is not null)
+    {
+        <p role="alert">@Error</p><button type="button" class="secondary" @onclick="Load">Prøv igen</button>
+    }
+    else if (_holds.Length == 0)
+    {
+        <p>Åbn et af dine hold og vælg GitHub for at forbinde en organisation.</p>
+    }
+    else
+    {
+        <div class="gh-scroll"><table>
+            <caption>GitHub-opgaver på dine hold</caption>
+            <thead><tr><th>Hold</th><th>Quests</th><th>Repositories</th><th>Aktive elever</th><th>Fejlede tilmeldinger</th></tr></thead>
+            <tbody>
+                @foreach (var hold in _holds)
+                {
+                    <tr @key="hold.HoldId">
+                        <th scope="row"><a href="@WorkspaceNavigation.Hold(hold.HoldId, "github")">@hold.Name</a></th>
+                        <td>@hold.AssignmentCount</td><td>@hold.RepositoryCount</td><td>@hold.StudentCount</td><td>@hold.FailedCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</ClassroomSurface>
+
+@code {
+    private ClassroomHoldSummary[] _holds = [];
+    protected override Task OnInitializedAsync() => Load();
+    private Task Load() => Run(async ct => _holds = await Request<ClassroomHoldSummary[]>(HttpMethod.Get, "teacher/holds", ct) ?? []);
+}

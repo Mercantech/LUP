@@ -102,6 +102,8 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object? homeGame = null;
         object? profilePhoto = null;
         object[] githubAccounts = [];
+        object[] classroomEnrollments = [];
+        object[] classroomOrganizations = [];
         object[] studentDirectoryDetails = [];
         object[] pollResponses = [];
         object[] liveCourseAnswers = [];
@@ -158,6 +160,11 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 account.ProfileUpdatedAtUtc, account.LastProfileAttemptAtUtc,
                 publicProfile = account.PublicProfileJson is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(account.PublicProfileJson)
             }).ToArray();
+            classroomEnrollments = await db.ClassroomEnrollments.AsNoTracking().Where(e => e.UserSub == giftSub)
+                .Select(e => (object)new { e.Id, e.QuestId, e.GitHubId, e.Status, e.Workspace.GroupId,
+                    e.Workspace.SubmissionId, e.Workspace.RepositoryId }).ToArrayAsync(ct);
+            classroomOrganizations = await db.ClassroomBindings.AsNoTracking().Where(b => b.TeacherSub == giftSub)
+                .Select(b => (object)new { b.HoldId, b.OrganizationId, b.Login, b.TeacherGitHubId }).ToArrayAsync(ct);
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
@@ -268,6 +275,8 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 homeGame,
                 profilePhoto,
                 githubAccounts,
+                classroomEnrollments,
+                classroomOrganizations,
                 studentDirectoryDetails,
                 uploadedGames,
                 wordlePlays,

@@ -96,6 +96,8 @@ public sealed class SubmissionRevision
     public string Text { get; set; } = "";
     public Guid SubmittedBySub { get; set; }
     public DateTimeOffset SubmittedAtUtc { get; set; }
+    public string? GitHubCommitUrl { get; set; }
+    public string? GitHubCaptureStatus { get; set; }
     public ICollection<SubmissionRevisionFile> Files { get; set; } = new List<SubmissionRevisionFile>();
     public ICollection<SubmissionParticipant> Participants { get; set; } = new List<SubmissionParticipant>();
     public ICollection<SubmissionFeedback> Feedback { get; set; } = new List<SubmissionFeedback>();

@@ -42,11 +42,15 @@ else
                 <a href="@ViewHref("polls")" class="@(ActiveView == "polls" ? "is-current" : null)" aria-current="@(ActiveView == "polls" ? "page" : null)">Afstemninger</a>
             </nav>
         }
-        else if (ActiveSection == "quests" && CanManage)
+        else if (ActiveSection == "quests" && !ViewAs.IsActive)
         {
             <nav class="hold-subnav" aria-label="Opgaver">
                 <a href="@ViewHref("quests")" class="@(ActiveView == "quests" ? "is-current" : null)" aria-current="@(ActiveView == "quests" ? "page" : null)">Quests</a>
-                <a href="@ViewHref("submissions")" class="@(ActiveView == "submissions" ? "is-current" : null)" aria-current="@(ActiveView == "submissions" ? "page" : null)">Til vurdering @if (_workspace.PendingReviews > 0) { <span>@_workspace.PendingReviews</span> }</a>
+                <a href="@ViewHref("github")" class="@(ActiveView == "github" ? "is-current" : null)" aria-current="@(ActiveView == "github" ? "page" : null)">GitHub</a>
+                @if (CanManage)
+                {
+                    <a href="@ViewHref("submissions")" class="@(ActiveView == "submissions" ? "is-current" : null)" aria-current="@(ActiveView == "submissions" ? "page" : null)">Til vurdering @if (_workspace.PendingReviews > 0) { <span>@_workspace.PendingReviews</span> }</a>
+                }
             </nav>
         }
         else if (ActiveSection == "groups" && CanManage)
@@ -56,7 +60,11 @@ else
                 <a href="@ViewHref("settings")" class="@(ActiveView == "settings" ? "is-current" : null)" aria-current="@(ActiveView == "settings" ? "page" : null)">Holdindstillinger</a>
             </nav>
         }
-        @if (ActiveView == "overview")
+        @if (ActiveView == "github")
+        {
+            <ClassroomHold @key="(_workspace.HoldId, Auth.Subject, SelectedCourseId)" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" CanManage="CanManage" />
+        }
+        else if (ActiveView == "overview")
         {
             @if (CanManage && _workspace.Progress is SubmissionProgress progress)
             {

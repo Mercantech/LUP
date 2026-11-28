@@ -1,0 +1,34 @@
+@page "/github/invite/{Token}"
+@page "/github/repo/{RepositoryId:guid}"
+@page "/github/repos"
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>@Title · LUP</PageTitle>
+@if (!Auth.IsInitialized) { <p role="status">Indlæser konto…</p> }
+else if (!Auth.IsAuthenticated)
+{
+    <h1>@Title</h1><a class="action" href="@Auth.LoginPath()">Log ind med Mercantec Auth</a>
+}
+else if (ViewAs.IsActive)
+{
+    <h1>@Title</h1><p>Afslut elevvisning for at arbejde med GitHub fra din egen konto.</p><button class="secondary" @onclick="ViewAs.Exit">Afslut elevvisning</button>
+}
+else
+{
+    <ClassroomDestination @key="(Auth.Subject, Token, RepositoryId)" Token="@Token" RepositoryId="RepositoryId" />
+}
+@code {
+    [Parameter] public string? Token { get; set; }
+    [Parameter] public Guid? RepositoryId { get; set; }
+    private string Title => Token is not null ? "Invitation til GitHub-opgave" : RepositoryId is not null ? "Åbn repository" : "Mine repositories";
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        Token = null; RepositoryId = null;
+        return base.SetParametersAsync(parameters);
+    }
+    protected override void OnInitialized() { Auth.AuthStateChanged += Changed; ViewAs.Changed += Changed; }
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() { Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; }
+}

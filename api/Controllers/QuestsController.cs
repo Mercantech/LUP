@@ -136,7 +136,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         if (!await ValidAudience(request.HoldId, request.GroupSetId, audience, oldAudience.GroupIds ?? [], ct))
             return BadRequest(new { error = "invalid_quest_audience" });
         if ((request.SubmissionMode != quest.SubmissionMode || request.GroupSetId != quest.GroupSetId || !SameAudience(oldAudience, audience))
-            && await db.QuestSubmissions.AnyAsync(s => s.QuestId == id, ct))
+            && (await db.QuestSubmissions.AnyAsync(s => s.QuestId == id, ct) || await db.ClassroomWorkspaces.AnyAsync(w => w.QuestId == id, ct)))
             return Conflict(new { error = "submission_mode_in_use" });
         quest.Title = request.Title.Trim(); quest.Description = request.Description; quest.Published = request.Published;
         quest.SubmissionMode = request.SubmissionMode; quest.DeadlineUtc = request.DeadlineUtc?.ToUniversalTime();

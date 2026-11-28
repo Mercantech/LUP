@@ -26,7 +26,7 @@ public sealed record SubmissionFeedbackView(Guid Id, Guid TeacherSub, Guid? File
     string? Decision, DateTimeOffset CreatedAtUtc, SubmissionFileView[] Attachments);
 public sealed record SubmissionRevisionView(Guid Id, int Number, string Text, Guid SubmittedBySub,
     DateTimeOffset SubmittedAtUtc, SubmissionFileView[] Files, SubmissionParticipantView[] Participants,
-    SubmissionFeedbackView[] Feedback);
+    SubmissionFeedbackView[] Feedback, string? GitHubCommitUrl = null, string? GitHubCaptureStatus = null);
 public sealed record SubmissionView(Guid Id, Guid QuestId, Guid? GroupId, string State, int Version,
     string DraftText, SubmissionFileView[] DraftFiles, SubmissionRevisionView[] Revisions, bool CanEdit, bool CanReview);
 public sealed record StartSubmission(Guid QuestId, Guid? GroupId);

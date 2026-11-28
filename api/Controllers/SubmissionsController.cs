@@ -2,6 +2,7 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/submissions")]
-public sealed class SubmissionsController(AppDbContext db, CourseAccess access) : ControllerBase
+public sealed class SubmissionsController(AppDbContext db, CourseAccess access, GitHubClassroomClient? github = null) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(Guid questId, CancellationToken ct)
@@ -171,6 +172,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access) 
         foreach (var member in members)
             revision.Participants.Add(new() { MembershipId = member.Id, UserSub = member.UserSub,
                 DisplayName = member.DisplayName ?? "Elev" });
+        await CaptureGitHubCommit(submission, revision, ct);
         db.SubmissionRevisions.Add(revision);
         submission.State = "submitted";
         submission.Version++;
@@ -180,6 +182,33 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access) 
         await transaction.CommitAsync(ct);
         db.ChangeTracker.Clear();
         return await Get(id, ct);
+    }
+
+    private async Task CaptureGitHubCommit(QuestSubmission submission, SubmissionRevision revision, CancellationToken ct)
+    {
+        if (github is null) return;
+        var context = await (from workspace in db.ClassroomWorkspaces.AsNoTracking()
+            join assignment in db.ClassroomAssignments on workspace.QuestId equals assignment.QuestId
+            where workspace.SubmissionId == submission.Id && workspace.QuestId == submission.QuestId &&
+                workspace.OwnerKey == submission.OwnerKey && workspace.RepositoryId != null &&
+                db.ClassroomEnrollments.Any(e => e.WorkspaceId == workspace.Id && e.Status == "active")
+            select new { Id = workspace.RepositoryId!.Value, assignment.Binding }).SingleOrDefaultAsync(ct);
+        if (context is null) return;
+        var binding = context.Binding;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(6));
+        try
+        {
+            revision.GitHubCommitUrl = await github.GetSubmissionCommitAsync(new(binding.OrganizationId,
+                binding.Login, binding.TeacherGitHubId, binding.TeacherSub, binding.ProtectedToken), context.Id, deadline.Token);
+            revision.GitHubCaptureStatus = revision.GitHubCommitUrl is null ? "empty" : "captured";
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested &&
+            ex is ClassroomGitHubException or OperationCanceledException or HttpRequestException or System.Text.Json.JsonException)
+        {
+            // Preserve the student's on-time submission even if GitHub cannot return HEAD.
+            revision.GitHubCaptureStatus = "unavailable";
+        }
     }
 
     [HttpPost("{id:guid}/feedback")]
@@ -270,6 +299,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access) 
                     r.SubmittedAtUtc, r.Files.Select(f => FileView(f.FileAsset)).ToArray(),
                     r.Participants.Select(p => new SubmissionParticipantView(p.MembershipId, p.UserSub, p.DisplayName)).ToArray(),
                     r.Feedback.OrderBy(f => f.CreatedAtUtc).Select(f => new SubmissionFeedbackView(f.Id, f.TeacherSub,
-                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray())).ToArray())).ToArray(),
+                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray())).ToArray(),
+                    r.GitHubCommitUrl, r.GitHubCaptureStatus)).ToArray(),
             edit, manage && s.Revisions.Count != 0);
 }
