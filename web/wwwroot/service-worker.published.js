@@ -23,7 +23,8 @@ const offlinePageAssets = [
     'offline/offline.css',
     'offline/retry.js',
     pixelLogoPath,
-    'images/characters/lupp/reactions/explaining.webp'
+    'images/characters/lupp/reactions/explaining.webp',
+    'images/characters/gummianden/reactions/pair-debugging.webp'
 ];
 
 function isRouletteRuntimeAsset(url) {
