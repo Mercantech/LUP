@@ -1,0 +1,105 @@
+/* Hallmark v2.0.0 | scope: app screen | direction: existing LUP theme */
+/* LUPP's portrait and the recovery action share one panel. */
+:root {
+    color-scheme: light dark;
+    --background: light-dark(#f3f6fb, #101b2c);
+    --surface: light-dark(#fff, #1a2940);
+    --sky: light-dark(#e8f2ff, #233c57);
+    --halo: light-dark(#f8fbff, #334e70);
+    --ink: light-dark(#17243b, #eaf0ff);
+    --muted: light-dark(#52627b, #a8b8d0);
+    --border: light-dark(#dfe7f2, #33445e);
+    --accent: light-dark(#2452e8, #9ab5ff);
+    --accent-text: light-dark(#fff, #12254e);
+    --body-font: 'DM Sans', system-ui, sans-serif;
+    --heading-font: 'Space Grotesk', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+
+body {
+    min-height: 100svh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vw, 40px);
+    background: var(--background);
+    color: var(--ink);
+    font: 1rem/1.6 var(--body-font);
+}
+
+.offline { width: min(100%, 850px); }
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px 4px;
+    font: 700 1.2rem/1 var(--heading-font);
+}
+
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: clip;
+}
+
+.portrait {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle closest-side, var(--halo) 97%, transparent 100%) center / 80% 84% no-repeat, var(--sky);
+}
+
+.portrait img {
+    display: block;
+    width: min(100%, 280px);
+    height: auto;
+}
+
+.message {
+    align-self: center;
+    padding: clamp(24px, 5vw, 60px);
+}
+
+h1 {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    font: 700 clamp(2.25rem, 5.2vw, 3.65rem)/1.04 var(--heading-font);
+    letter-spacing: -0.055em;
+}
+
+p {
+    max-width: 31ch;
+    margin: 16px 0 24px;
+    color: var(--muted);
+}
+
+.retry {
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 8px 20px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.retry:hover { text-decoration: underline; text-underline-offset: 3px; }
+.retry:active { transform: translateY(1px); }
+.retry:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+@media (max-width: 600px) {
+    .panel { grid-template-columns: minmax(0, 1fr); }
+    .portrait { padding: 8px; }
+    .portrait img { width: min(57%, 176px); }
+}
