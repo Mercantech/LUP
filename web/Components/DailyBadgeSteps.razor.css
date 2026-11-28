@@ -9,6 +9,10 @@
     list-style: none;
 }
 
+@container (min-width: 20rem) {
+    .family-levels { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr); }
+}
+
 .family-levels li { min-width: 0; }
 
 .level-link {
@@ -38,7 +42,7 @@
 
 .level-link[aria-current="page"] { border-color: var(--blue); box-shadow: inset 0 -2px var(--blue); }
 .level-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.level-art { position: relative; width: min(100%, 5.75rem); align-self: center; }
+.level-art { position: relative; width: min(100%, 15cqi, 4.5rem); align-self: center; }
 .level-art img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .personal li:not(.is-earned, .is-next) .level-link:not(:hover, :focus, [aria-current="page"]) img {
     filter: saturate(.62);
