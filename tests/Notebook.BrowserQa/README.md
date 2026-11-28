@@ -38,10 +38,13 @@ kontrollerer, at hints, facit og resultat følger den fiktive konto efter genåb
 `node editor/tests/qa-daily-progress-browser.mjs` bruger en frisk fixture til
 at afprøve privat spilhistorik, holdadgang og frivillig deltagelse på ranglister.
 
-`node editor/tests/qa-daily-route-browser.mjs` spiller Dagens rute fra en frisk
-fixture på desktop og 320 px mobil. En elev tager en omvej og prøver derefter den
-korteste vej i øverunden. En anden elev spiller den korteste rute. Testen
-sammenholder deres rejser med de gemte grænsekryds, point og placeringer.
+`node editor/tests/qa-daily-route-browser.mjs` spiller Dagens rute på desktop og
+320 px mobil fra en frisk fixture. Testen søger i den globale landeliste, prøver
+et forkert land i regionen og en fjern østat og kontrollerer, hvornår landene
+afsløres på kortet. Den følger en officiel returrejse, en privat øverunde og en
+anden elevs korteste rute gennem genindlæsninger, historik og ranglister. Den
+beregner testens vej fra serverens regionale datagrundlag. Sæt
+`DAILY_ROUTE_QA_SCREENSHOTS` til en lokal mappe for at gemme skærmbilleder.
 
 `node editor/tests/qa-references-browser.mjs` bruger samme fixture og fjerde fiktive bruger
 uden hold til at teste oprettelse af teori via oversigten, rigtige globale mentions,

@@ -17,7 +17,7 @@
                 <time datetime="@dated.Date.ToString("yyyy-MM-dd")">@dated.Date.ToString("d. MMMM yyyy", Danish)</time>
             }
         </div>
-        <p>Find vej fra start til mål med så få grænsekryds som muligt.</p>
+        <p>Gæt et land, du kan krydse grænsen til. Find den korteste vej til målet.</p>
     </header>
 
     @if (_day?.Route is not { } puzzle)
@@ -34,6 +34,8 @@
     {
         var trail = Trail;
         var current = trail[^1];
+        var guesses = Guesses;
+        var lastGuess = guesses.LastOrDefault();
         <div class="route-layout">
             <div class="route-atlas route-card">
                 <header class="route-endpoints" aria-label="Dagens rejse">
@@ -41,7 +43,8 @@
                     <span class="route-direction" aria-hidden="true">→</span>
                     <div><span><i class="goal-dot" aria-hidden="true"></i>Mål</span><strong>@Name(puzzle.GoalCode)</strong></div>
                 </header>
-                <DailyRouteMap Puzzle="puzzle" Trail="trail" Selected="@_selected" CanChoose="@(CanMove && !_submitting)" SelectCountry="Choose" />
+                <DailyRouteMap Puzzle="puzzle" Trail="trail" GuessedCodes="@guesses.Select(guess => guess.CountryCode).ToArray()"
+                               LastGuess="@lastGuess?.CountryCode" />
             </div>
 
             <section class="route-card route-control" aria-labelledby="route-control-heading">
@@ -49,7 +52,7 @@
                 {
                     <span class="route-kicker">Dagens rejse</span>
                     <h2 id="route-control-heading">Klar til afgang?</h2>
-                    <p>Du starter i @Name(puzzle.StartCode). Vælg ét naboland ad gangen, og bekræft hvert grænsekryds.</p>
+                    <p>Du starter i @Name(puzzle.StartCode). Vælg et land fra verdenslisten. Når du bekræfter dit gæt, kan du se, om du kan rejse dertil.</p>
                     <p>@(_loginRequired ? "Log ind igen for at fortsætte." : "Log ind for at gemme din rute og din streak.")</p>
                     <a class="route-action" href="@Auth.LoginPath()">Log ind og spil</a>
                 }
@@ -69,18 +72,33 @@
                     {
                         <h2 id="route-control-heading" tabindex="-1" @ref="_controlHeading">Du er i @Name(current)</h2>
                         <p class="route-count">@CountLabel(trail.Count - 1) · Mål i @Name(puzzle.GoalCode)</p>
-                        <div class="choice-instruction"><h3>Vælg naboland</h3><p>Tryk på kortet eller vælg fra listen.</p></div>
-                        <div class="route-choices" role="group" aria-label="Vælg naboland">
-                            @foreach (var option in Neighbours(current))
-                            {
-                                <button type="button" @key="option.Code" data-choice="@option.Code" aria-pressed="@(option.Code == _selected ? "true" : "false")"
-                                        disabled="@_submitting" @onclick="() => Choose(option.Code)">@option.Name</button>
-                            }
+                    }
+                    @if (lastGuess is not null)
+                    {
+                        <div class="route-feedback" data-guess="@lastGuess.CountryCode" data-correct="@(lastGuess.IsNeighbor ? "true" : "false")"
+                             role="status" aria-atomic="true">
+                            <span class="feedback-symbol" aria-hidden="true">@(lastGuess.IsNeighbor ? "✓" : "×")</span>
+                            <div><strong>@(lastGuess.IsNeighbor ? "Rigtigt gæt" : "Forkert gæt")</strong>
+                                <p>@(lastGuess.IsNeighbor
+                                     ? $"Du krydsede grænsen fra {Name(lastGuess.FromCode)} til {Name(lastGuess.CountryCode)}."
+                                     : lastGuess.FromCode == lastGuess.CountryCode ? $"Du er allerede i {Name(current)}."
+                                     : $"Du kan ikke rejse fra {Name(lastGuess.FromCode)} til {Name(lastGuess.CountryCode)} på dagens rute.")</p>
+                            </div>
                         </div>
-                        <button type="button" class="route-action route-confirm" disabled="@(_selected is null || _submitting)" @onclick="TravelAsync">
-                            @(_submitting ? "Krydser grænsen …" : _selected is { } selection ? $"Rejs til {Name(selection)}" : "Vælg et naboland")
+                    }
+                    @if (!Arrived && puzzle.Catalog is { Count: > 0 } catalog)
+                    {
+                        <RouteCountryPicker Countries="catalog" Selected="@_selected" Disabled="_submitting"
+                                            SelectedChanged="Choose" SelectionCompleted="FocusConfirm" />
+                        <button type="button" class="route-action route-confirm" @ref="_confirmButton" disabled="@(_selected is null || _submitting)" @onclick="TravelAsync">
+                            @(_submitting ? "Tjekker dit gæt …" : _selected is { } selection ? $"Gæt på {Name(selection)}" : "Bekræft gæt")
                             <span aria-hidden="true">→</span>
                         </button>
+                    }
+                    else if (!Arrived)
+                    {
+                        <p role="status">Landelisten kunne ikke hentes.</p>
+                        <button type="button" class="route-plain" @onclick="LoadAsync">Hent landelisten igen</button>
                     }
                     else
                     {
@@ -113,6 +131,21 @@
                         <li aria-current="@(index == trail.Count - 1 ? "step" : null)"><span>@Name(trail[index])</span></li>
                     }
                 </ol>
+                @if (guesses.Count > 0)
+                {
+                    <details class="route-guesses">
+                        <summary>Alle gæt (@guesses.Count)</summary>
+                        <ol class="route-guess-log" reversed>
+                            @foreach (var guess in guesses.Reverse())
+                            {
+                                <li data-guess="@guess.CountryCode" data-correct="@(guess.IsNeighbor ? "true" : "false")">
+                                    <span>@Name(guess.FromCode) → <strong>@Name(guess.CountryCode)</strong></span>
+                                    <span>@(guess.IsNeighbor ? "Krydset" : "Forkert gæt")</span>
+                                </li>
+                            }
+                        </ol>
+                    </details>
+                }
             </section>
             @if (_round is { } result)
             {

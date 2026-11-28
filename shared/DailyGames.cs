@@ -21,9 +21,11 @@ public static class DailyGameHosts
 public enum DailyGameStatus { Playing, Won, Lost }
 
 public sealed record DailyRouteCountry(string Code, string Name, IReadOnlyList<string> Borders);
+public sealed record DailyRouteOption(string Code, string Name);
+public sealed record DailyRouteGuess(string FromCode, string CountryCode, bool IsNeighbor);
 
 public sealed record DailyRouteDay(string RegionId, string RegionName, string StartCode, string GoalCode,
-    IReadOnlyList<DailyRouteCountry> Countries);
+    IReadOnlyList<DailyRouteCountry> Countries, IReadOnlyList<DailyRouteOption>? Catalog = null);
 
 public sealed record DailyGameDay(
     DateOnly Date, DateTimeOffset NextRoundAt, string HostSlug, string Theme,
@@ -36,7 +38,7 @@ public sealed record DailyGameRound(
     string? Answer = null, string? Explanation = null, string? Example = null,
     int? Value = null, int? Distance = null, int? Score = null,
     string? Expression = null, string? Error = null, IReadOnlyList<string>? RoutePath = null,
-    int? ShortestCrossings = null);
+    int? ShortestCrossings = null, IReadOnlyList<DailyRouteGuess>? RouteGuesses = null);
 
 public sealed record DailyGameMove(DateOnly Date, int Version, Guid RequestId, string? Word = null,
     IReadOnlyList<string>? Tokens = null, string? CountryCode = null);

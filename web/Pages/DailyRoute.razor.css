@@ -15,10 +15,12 @@
 .route-title h1 { margin: 0; font-size: clamp(2.35rem, 5vw, 3.65rem); line-height: 1; letter-spacing: -.055em; }
 .route-title time { font-size: .88rem; color: var(--muted); }
 .route-heading p, .route-control p { margin: 0; color: var(--muted); line-height: 1.45; }
-.route-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: clamp(.75rem, 2vw, 1.35rem); align-items: start; }
+.route-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); grid-template-areas: "atlas control" "atlas log" "atlas streak"; gap: clamp(.75rem, 2vw, 1.35rem); align-items: start; }
 .route-card { min-width: 0; border: 1px solid var(--rule); border-radius: 1.15rem; background: var(--paper); }
 .route-control, .route-log, .route-streak, .route-wait { padding: clamp(.95rem, 2vw, 1.45rem); }
-.route-atlas { overflow: hidden; }
+.route-atlas { grid-area: atlas; position: sticky; top: .4rem; z-index: 2; overflow: hidden; }
+.route-log { grid-area: log; }
+.route-streak { grid-area: streak; }
 .route-endpoints { display: grid; grid-template-columns: minmax(0, auto) auto minmax(0, 1fr); gap: clamp(.55rem, 2vw, 1.4rem); align-items: center; padding: clamp(.8rem, 2vw, 1.4rem); }
 .route-endpoints div { display: grid; gap: .25rem; }
 .route-endpoints div > span, .route-kicker { color: var(--muted); font-weight: 700; font-size: .73rem; letter-spacing: .04em; }
@@ -28,24 +30,20 @@
 .start-dot { border-radius: 50%; background: var(--route-green); }
 .goal-dot { background: var(--route-goal); transform: rotate(45deg) scale(.85); }
 .route-direction { color: var(--muted); font: 400 1.5rem/1 system-ui, sans-serif; }
-.route-control { display: grid; gap: .8rem; }
+.route-control { grid-area: control; display: grid; gap: .8rem; }
 .route-control h2, .route-log h2 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.65rem); line-height: 1.15; letter-spacing: -.035em; }
 .route-control h2:focus { outline: none; }
 .route-control h2:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .route-control .route-kicker { color: var(--route-green); margin-bottom: -.35rem; }
 .route-count { font-size: .88rem; }
-.choice-instruction { margin-top: .35rem; padding-top: .95rem; border-top: 1px solid var(--rule); }
-.choice-instruction h3 { font-size: 1rem; margin: 0 0 .1rem; }
-.choice-instruction p, .route-hint { font-size: .86rem; }
-.route-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
-.route-choices button, .route-action, .route-plain { cursor: pointer; font: inherit; }
-.route-choices button {
-    max-width: 100%; min-height: 2.75rem; padding: .35rem .75rem;
-    border-radius: .6rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
-    font-size: .9rem; line-height: 1.2; overflow-wrap: anywhere;
-}
-.route-choices button:hover, .route-choices button[aria-pressed=true] { border-color: var(--route-green); background: var(--route-green-light); }
-.route-choices button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--route-green); color: var(--route-green); }
+.route-hint { font-size: .86rem; }
+.route-feedback { display: flex; align-items: start; gap: .5rem; padding: .65rem .75rem; border-radius: .6rem; background: var(--route-green-light); }
+.route-feedback[data-correct=false] { background: var(--peach); }
+.feedback-symbol { color: var(--route-green); font-weight: 800; }
+.route-feedback[data-correct=false] .feedback-symbol { color: var(--route-goal); }
+.route-feedback strong { display: block; font-size: .88rem; }
+.route-feedback p { color: var(--ink); font-size: .86rem; }
+.route-action, .route-plain { cursor: pointer; font: inherit; }
 .route-action {
     display: flex; justify-content: center; align-items: center; gap: .6rem; min-height: 2.9rem;
     border: 0; border-radius: .65rem; padding: .55rem .9rem; text-decoration: none; text-align: center;
@@ -67,10 +65,23 @@
 .route-itinerary li { display: inline-flex; gap: .35rem; align-items: center; min-width: 0; max-width: 100%; font-size: .9rem; overflow-wrap: anywhere; }
 .route-itinerary li + li::before { content: "→"; color: var(--muted); }
 .route-itinerary li[aria-current=step] span { color: var(--route-green); font-weight: 750; border-bottom: 2px solid var(--route-green); }
+.route-guesses { margin-top: .8rem; border-top: 1px solid var(--rule); }
+.route-guesses summary { padding: .7rem 0 .25rem; min-height: 2.5rem; color: var(--blue); font-weight: 650; font-size: .88rem; cursor: pointer; }
+.route-guess-log { margin: 0; padding-inline-start: 1.4rem; color: var(--muted); font-size: .82rem; }
+.route-guess-log li { padding: .4rem 0; }
+.route-guess-log li > span:first-child { color: var(--ink); }
+.route-guess-log li > span:last-child { display: block; font-size: .77rem; }
 .route-streak > a { display: inline-block; margin-top: .9rem; font-size: .88rem; }
 .daily-route button:focus-visible, .daily-route a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 52rem) {
-    .route-layout { grid-template-columns: minmax(0, 1fr); }
+    .route-layout { display: block; }
+    .route-layout > * + * { margin-top: .75rem; }
+    .route-atlas { top: var(--route-visual-top, 0px); box-shadow: 0 .15rem .5rem color-mix(in srgb, var(--ink) 12%, transparent); }
+    .route-endpoints { padding: .5rem .75rem; }
+    .route-endpoints div { gap: .15rem; }
+    .route-low-space .route-endpoints div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .3rem; }
+    .route-low-space .route-endpoints { padding-block: .3rem; }
+    .route-control ::deep input, .route-control button { scroll-margin-top: calc(var(--route-sticky-height, 44dvh) + 2rem); }
     .route-heading { padding-block: 1rem; }
     .route-heading p { font-size: .94rem; }
 }

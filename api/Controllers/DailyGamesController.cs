@@ -18,6 +18,7 @@ namespace Mercantec.Tech.Api.Controllers;
 public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IConfiguration configuration) : ControllerBase
 {
     private enum Action { Guess, Hint, Submit, Travel }
+    private bool GuessMode => Request.Query["mode"] == "guess";
 
     [AllowAnonymous, HttpGet("daily")]
     public async Task<IActionResult> Daily(string game, CancellationToken ct)
@@ -108,13 +109,13 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         return Ok(await ToRound(game, subject, today, puzzle, play, ct));
     }
 
-    private static (DailyGameStatus Status, string? Error) ApplyMove(DailyPuzzleData puzzle, DailyPlayState state,
+    private (DailyGameStatus Status, string? Error) ApplyMove(DailyPuzzleData puzzle, DailyPlayState state,
         DailyGameMove request, Action action)
     {
         switch (action)
         {
             case Action.Travel:
-                return DailyRouteRules.Travel(puzzle, state, request.CountryCode);
+                return DailyRouteRules.Travel(puzzle, state, request.CountryCode, GuessMode);
             case Action.Guess:
                 if (DailyGameRules.NormalizeWord(request.Word) is not { } word)
                     return (DailyGameStatus.Playing, "invalid_word");
@@ -206,10 +207,11 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         var path = puzzle.Route is { } route ? state.RoutePath ?? [route.StartCode] : null;
         if (path is not null && state.ShortestCrossings is int shortest)
             score = DailyGameScoring.Route(path.Count - 1, shortest);
-        return new(ToDay(date, puzzle, state.HintCount), play?.Version ?? 0, status, streaks.Current, streaks.Best,
+        return new(ToDay(date, puzzle, state.HintCount, finished), play?.Version ?? 0, status, streaks.Current, streaks.Best,
             state.Guesses, hints, finished ? puzzle.Answer : null, finished ? puzzle.Explanation : null,
             finished ? puzzle.Example : null, state.Value, distance, score,
-            state.Expression, error, path, state.ShortestCrossings);
+            state.Expression, error, path, state.ShortestCrossings,
+            path is not null && GuessMode ? state.GetRouteGuesses() : null);
     }
 
     internal static DailyPlayState ReadState(DailyGamePlay? play) => play is null ? new DailyPlayState() :
@@ -218,9 +220,10 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
     private static DailyPuzzleData DeserializePuzzle(string data) =>
         JsonSerializer.Deserialize<DailyPuzzleData>(data) ?? throw new InvalidDataException("Invalid daily puzzle.");
 
-    private static DailyGameDay ToDay(DateOnly date, DailyPuzzleData puzzle, int hints = 0) =>
+    private DailyGameDay ToDay(DateOnly date, DailyPuzzleData puzzle, int hints = 0, bool finished = false) =>
         new(date, WordleRules.NextRound(date), puzzle.Host, puzzle.Theme, puzzle.Clue, puzzle.Tiles, puzzle.Target,
-            DailyGameRules.WordPattern(puzzle.Answer, hints), puzzle.Route);
+            DailyGameRules.WordPattern(puzzle.Answer, hints), puzzle.Route is { } route && GuessMode
+                ? DailyRouteRules.ForGuessing(route, finished) : puzzle.Route);
 
     private IActionResult NotStarted() => StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "game_not_started" });
 }

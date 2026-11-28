@@ -14,6 +14,8 @@ internal static class DailyRouteRules
     private sealed record Board(Region Region, Pair[] Pairs);
 
     private static readonly Board[] Boards = LoadBoards();
+    private static readonly IReadOnlyList<DailyRouteOption> WorldCountries = LoadData<DailyRouteOption[]>("route-countries");
+    private static readonly HashSet<string> GuessCodes = WorldCountries.Select(country => country.Code).ToHashSet(StringComparer.Ordinal);
 
     internal static DailyPuzzleData Create(int dayNumber, byte[] key)
     {
@@ -29,12 +31,24 @@ internal static class DailyRouteRules
 
     private static Board[] LoadBoards()
     {
-        using var stream = typeof(DailyRouteRules).Assembly.GetManifestResourceStream("daily-games/route-regions.json")
-            ?? throw new InvalidDataException("Rutekortet mangler.");
-        var regions = JsonSerializer.Deserialize<Region[]>(stream, JsonSerializerOptions.Web);
-        if (regions is null || regions.Length == 0) throw new InvalidDataException("Rutekortet er tomt.");
+        var regions = LoadData<Region[]>("route-regions");
+        if (regions.Length == 0) throw new InvalidDataException("Rutekortet er tomt.");
         return regions.Select(CreateBoard).ToArray();
     }
+
+    private static T LoadData<T>(string name)
+    {
+        using var stream = typeof(DailyRouteRules).Assembly.GetManifestResourceStream($"daily-games/{name}.json")
+            ?? throw new InvalidDataException($"Rutefilen {name} mangler.");
+        return JsonSerializer.Deserialize<T>(stream, JsonSerializerOptions.Web)
+            ?? throw new InvalidDataException($"Rutefilen {name} er tom.");
+    }
+
+    internal static DailyRouteDay ForGuessing(DailyRouteDay route, bool finished) => route with
+    {
+        Catalog = WorldCountries,
+        Countries = finished ? route.Countries : route.Countries.Select(country => country with { Borders = [] }).ToArray()
+    };
 
     private static Board CreateBoard(Region region)
     {
@@ -61,18 +75,27 @@ internal static class DailyRouteRules
         return new Board(region, pairs.ToArray());
     }
 
-    internal static (DailyGameStatus, string?) Travel(DailyPuzzleData puzzle, DailyPlayState state, string? destination)
+    internal static (DailyGameStatus, string?) Travel(DailyPuzzleData puzzle, DailyPlayState state,
+        string? destination, bool guessMode)
     {
         var route = puzzle.Route!;
         var path = state.RoutePath ?? [route.StartCode];
         var current = route.Countries.First(country => country.Code == path[^1]);
+        if (destination is null) return (DailyGameStatus.Playing, guessMode ? "unknown_country" : "invalid_border");
         var next = route.Countries.FirstOrDefault(country => country.Code == destination);
-        if (next is null || !current.Borders.Contains(next.Code) || !next.Borders.Contains(current.Code))
-            return (DailyGameStatus.Playing, "invalid_border");
+        var neighbor = next is not null && current.Borders.Contains(next.Code) && next.Borders.Contains(current.Code);
+        if (!neighbor)
+        {
+            if (!guessMode) return (DailyGameStatus.Playing, "invalid_border");
+            if (!GuessCodes.Contains(destination)) return (DailyGameStatus.Playing, "unknown_country");
+        }
 
-        path.Add(next.Code);
+        state.RouteGuesses ??= state.GetRouteGuesses();
+        state.RouteGuesses.Add(new(current.Code, destination, neighbor));
         state.RoutePath = path;
-        if (next.Code != route.GoalCode) return (DailyGameStatus.Playing, null);
+        if (!neighbor) return (DailyGameStatus.Playing, null);
+        path.Add(destination);
+        if (destination != route.GoalCode) return (DailyGameStatus.Playing, null);
         state.ShortestCrossings = puzzle.ShortestCrossings;
         return (DailyGameStatus.Won, null);
     }

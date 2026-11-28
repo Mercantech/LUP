@@ -27,8 +27,8 @@
     <EmbeddedResource Include="Updates/Notes/*.json" LogicalName="platform-updates/notes/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Wordle/Data/answers.json" LogicalName="wordle/answers.json" />
     <EmbeddedResource Include="Wordle/Data/guesses.txt" LogicalName="wordle/guesses.txt" />
-    <Content Remove="DailyGames/Data/route-regions.json" />
-    <EmbeddedResource Include="DailyGames/Data/route-regions.json" LogicalName="daily-games/route-regions.json" />
+    <Content Remove="DailyGames/Data/*.json" />
+    <EmbeddedResource Include="DailyGames/Data/*.json" LogicalName="daily-games/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Storage/CharacterOriginals/manifest.json" LogicalName="character-originals/manifest.json" />
     <EmbeddedResource Include="Integrations\OpenAI\editor-block-prompt.txt">
       <LogicalName>Mercantec.Tech.Api.EditorBlockPrompt.txt</LogicalName>

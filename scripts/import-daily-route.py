@@ -55,17 +55,27 @@ def polygons(geometry):
 
 
 def read_shapes(filename, countries):
-    result = {}
+    parts = {}
     with shapefile.Reader(str(filename)) as reader:
         for feature in reader.iterShapeRecords():
             record = feature.record
-            code = next((key for key in (record["ISO_A3_EH"], record["ADM0_A3"])
-                         if key in countries), None)
-            if not code:
-                continue
             geometry = shape(feature.shape.__geo_interface__)
-            result[code] = geometry if geometry.is_valid else make_valid(geometry)
-    return result
+            if not geometry.is_valid:
+                geometry = make_valid(geometry)
+            admin = record["ADM0_A3"]
+            if admin == "IOA":
+                # Natural Earth groups Christmas Island and the Cocos Islands in one record.
+                for island in polygons(geometry):
+                    lon = island.representative_point().x
+                    code = min(("CXR", "CCK"), key=lambda candidate: abs(countries[candidate]["latlng"][1] - lon))
+                    parts.setdefault(code, []).append(island)
+                continue
+            # Preserve other mapped land as neutral geography, even without a catalog entry.
+            code = next((key for key in (record["ISO_A3_EH"], admin) if key in countries),
+                        "UNK" if admin == "KOS" else admin)
+            parts.setdefault(code, []).append(geometry)
+    return {code: geometries[0] if len(geometries) == 1 else unary_union(geometries)
+            for code, geometries in parts.items()}
 
 
 def outline(geometry):
@@ -123,7 +133,10 @@ def build_region(region, countries, shapes):
         label = mainland.representative_point()
         x, y = pixel(label.x, label.y)
         path = outline(transform(visible, pixel, interleaved=False))
-        map_countries.append(dict(code=code, path=path, x=round(x, 1), y=round(y, 1)))
+        area = dict(code=code, path=path, x=round(x, 1), y=round(y, 1))
+        if code in projected:
+            area["regional"] = True
+        map_countries.append(area)
         if code not in projected:
             continue
         country = countries[code]
@@ -140,11 +153,46 @@ def build_region(region, countries, shapes):
         viewBox=f"0 0 {MAP_WIDTH} {MAP_HEIGHT}", countries=map_countries)
 
 
+def build_world(countries, shapes):
+    def pixel(lon, lat):
+        return (lon + 180) * MAP_WIDTH / 360, MAP_HEIGHT / 2 - lat * MAP_WIDTH / 360
+
+    artwork = []
+    for code in sorted(countries.keys() | shapes.keys()):
+        geometry = shapes.get(code)
+        if geometry is None:
+            # Some islands and territories have no separate 1:50m outline. A map
+            # marker uses their coordinates. Two upstream latitudes have lost a minus sign.
+            # https://npolar.no/en/themes/bouvetoya/
+            # https://www.ga.gov.au/scientific-topics/national-location-information/geography/external-territories
+            lat, lon = countries[code]["latlng"]
+            if code in {"BVT", "CCK"}:
+                lat = -abs(lat)
+            x, y = pixel(lon, lat)
+            path = ""
+        else:
+            largest = max(polygons(geometry), key=lambda polygon: polygon.area)
+            point = largest.representative_point()
+            x, y = pixel(point.x, point.y)
+            path = outline(transform(geometry, pixel, interleaved=False))
+        artwork.append(dict(code=code, x=round(x, 2), y=round(y, 2), path=path))
+    return dict(viewBox=f"0 0 {MAP_WIDTH} {MAP_HEIGHT}", countries=artwork)
+
+
 def write_json(path, value, pretty=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(value, ensure_ascii=False, indent=2 if pretty else None,
                       separators=None if pretty else (",", ":"))
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def write_guess_catalog(countries):
+    # Islands and territories remain valid guesses even without a border or a map outline.
+    # CLDR's Danish label for BQ also describes the former, larger Netherlands Antilles.
+    names = {"BES": "Bonaire, Sint Eustatius og Saba"}
+    catalog = [dict(code=code, name=names.get(code, DANISH.territories[country["cca2"]]))
+               for code, country in sorted(countries.items())]
+    write_json(ROOT / "api/DailyGames/Data/route-countries.json", catalog, pretty=True)
 
 
 def main():
@@ -154,7 +202,9 @@ def main():
     args = parser.parse_args()
     countries = {row["cca3"]: row for row in json.loads(args.countries.read_text(encoding="utf-8-sig"))
                  if row.get("cca3")}
+    write_guess_catalog(countries)
     shapes = read_shapes(args.shapefile, countries)
+    write_json(ROOT / "web/wwwroot/images/games/route/world.json", build_world(countries, shapes))
     regions = []
     for source, region in REGIONS.items():
         members = {code: row for code, row in countries.items() if region_of(row) == source}

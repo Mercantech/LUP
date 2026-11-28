@@ -9,7 +9,8 @@
         "borders": [
           "GRC",
           "MKD",
-          "MNE"
+          "MNE",
+          "UNK"
         ]
       },
       {
@@ -275,7 +276,8 @@
           "ALB",
           "BGR",
           "GRC",
-          "SRB"
+          "SRB",
+          "UNK"
         ]
       },
       {
@@ -285,7 +287,8 @@
           "ALB",
           "BIH",
           "HRV",
-          "SRB"
+          "SRB",
+          "UNK"
         ]
       },
       {
@@ -367,7 +370,8 @@
           "HUN",
           "MKD",
           "MNE",
-          "ROU"
+          "ROU",
+          "UNK"
         ]
       },
       {
@@ -410,6 +414,16 @@
           "ROU",
           "RUS",
           "SVK"
+        ]
+      },
+      {
+        "code": "UNK",
+        "name": "Kosovo",
+        "borders": [
+          "ALB",
+          "MKD",
+          "MNE",
+          "SRB"
         ]
       },
       {

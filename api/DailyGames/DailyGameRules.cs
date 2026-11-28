@@ -22,6 +22,16 @@ internal sealed class DailyPlayState
     public int? Value { get; set; }
     public List<string>? RoutePath { get; set; }
     public int? ShortestCrossings { get; set; }
+    public List<DailyRouteGuess>? RouteGuesses { get; set; }
+
+    // Games saved before guessing was introduced recorded successful crossings in order.
+    internal List<DailyRouteGuess> GetRouteGuesses()
+    {
+        if (RouteGuesses is not null) return RouteGuesses;
+        return RoutePath is { } path
+            ? path.Zip(path.Skip(1), (from, to) => new DailyRouteGuess(from, to, true)).ToList()
+            : [];
+    }
 }
 
 internal static partial class DailyGameRules

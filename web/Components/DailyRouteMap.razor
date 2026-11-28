@@ -4,12 +4,18 @@
 
 <figure class="route-figure">
     <div class="map-heading">
-        <h2><span class="map-compass" aria-hidden="true">✥</span> @Puzzle.RegionName</h2>
+        <h2><span class="map-compass" aria-hidden="true">✥</span> @MapName</h2>
         @if (_map is not null)
         {
-            <button type="button" @onclick="() => _closeView = !_closeView" aria-pressed="@(_closeView ? "true" : "false")">
-                <span aria-hidden="true">@(_closeView ? "−" : "+")</span> @(_closeView ? "Hele regionen" : "Nærområde")
-            </button>
+            <div class="map-actions">
+                @if (!_worldView)
+                {
+                    <button type="button" @onclick="() => _closeView = !_closeView" aria-pressed="@(_closeView ? "true" : "false")">
+                        <span aria-hidden="true">@(_closeView ? "−" : "+")</span> @(_closeView ? "Hele regionen" : "Nærområde")
+                    </button>
+                }
+                <button type="button" @onclick="ToggleWorldAsync">@(_worldView ? $"Vis {Puzzle.RegionName}" : "Verdenskort")</button>
+            </div>
         }
     </div>
     @if (_map is null)
@@ -29,13 +35,13 @@
     else
     {
         var current = Trail[^1];
-        var neighbours = _countries[current].Borders;
-        var traveled = Trail.ToHashSet();
+        var visited = Trail.ToHashSet();
+        var guessed = GuessedCodes.ToHashSet();
         var routeLine = RouteLine();
-        <svg class="route-map" viewBox="@ViewBox" style="@($"--map-unit:{Coord(Bounds.Width / 800)}")" preserveAspectRatio="xMidYMid meet"
+        <svg class="route-map" data-view="@(_worldView ? "world" : "region")" viewBox="@ViewBox" style="@($"--map-unit:{Coord(Bounds.Width / 800)}")" preserveAspectRatio="xMidYMid meet"
              role="img" aria-labelledby="route-map-title route-map-desc">
-            <title id="route-map-title">Kort over @Puzzle.RegionName</title>
-            <desc id="route-map-desc">Du er i @Name(current). Målet er @Name(Puzzle.GoalCode). Du kan også vælge land i listen Vælg naboland.</desc>
+            <title id="route-map-title">Kort over @MapName</title>
+            <desc id="route-map-desc">Du er i @Name(current). Målet er @Name(Puzzle.GoalCode). @if (LastGuess is { } last) { <text>Seneste gæt er @Name(last).</text> }</desc>
             <defs>
                 <pattern id="route-grid" width="40" height="40" patternUnits="userSpaceOnUse">
                     <path class="map-grid-line" d="M40 0H0V40" fill="none" />
@@ -46,14 +52,11 @@
                 @foreach (var land in _map.Countries)
                 {
                     var code = land.Code;
-                    var isNeighbour = neighbours.Contains(code);
-                    var kind = code == Selected ? "selected" : code == current ? "current" :
-                        code == Puzzle.GoalCode ? "goal" : code == Puzzle.StartCode ? "origin" :
-                        isNeighbour && current != Puzzle.GoalCode ? "neighbour" : traveled.Contains(code) ? "visited" :
-                        _countries.ContainsKey(code) ? "playable" : "context";
-                    <path @key="code" class="land @kind @(isNeighbour && CanChoose ? "can-choose" : null)"
-                          data-country="@(code)" d="@land.Path" @onclick="() => SelectAsync(code)">
-                        <title>@Name(code)</title>
+                    var kind = code == current ? "current" : code == Puzzle.GoalCode ? "goal" :
+                        code == Puzzle.StartCode ? "origin" : visited.Contains(code) ? "visited" :
+                        guessed.Contains(code) ? "guessed" : "unknown";
+                    <path @key="code" class="land @kind" data-country="@(kind == "unknown" ? null : code)" d="@land.Path">
+                        @if (kind != "unknown") { <title>@Name(code)</title> }
                     </path>
                 }
             </g>
@@ -64,22 +67,14 @@
                     <path class="trail-line" d="@routeLine" />
                 </g>
             }
-            @if (CanChoose)
-            {
-                <g class="map-neighbour-points">
-                    @foreach (var code in neighbours)
-                    {
-                        if (!_shapes.TryGetValue(code, out var centre)) continue;
-                        <g class="map-choice-point @(Selected == code ? "is-selected" : null)" data-map-choice="@(code)"
-                           transform="@PointTransform(centre)" @onclick="() => SelectAsync(code)">
-                            <title>@Name(code)</title>
-                            <circle class="choice-hit" r="6.5" />
-                            <circle class="choice-dot" r="2.6" />
-                        </g>
-                    }
-                </g>
-            }
             <g class="map-markers">
+                @foreach (var code in guessed)
+                {
+                    if (visited.Contains(code) || code == Puzzle.GoalCode || !_shapes.TryGetValue(code, out var found)) continue;
+                    <g transform="@PointTransform(found)" class="guess-point" data-guess="@(code)">
+                        <path class="pin-symbol guess-diamond" d="M0 -4.4L4.4 0 0 4.4 -4.4 0Z" />
+                    </g>
+                }
                 @foreach (var code in MarkerCodes)
                 {
                     if (!_shapes.TryGetValue(code, out var point)) continue;
@@ -114,10 +109,17 @@
                 </g>
             }
         </svg>
+        @if (_worldError && !_worldView)
+        {
+            <div class="map-retry" role="status">Verdenskortet kunne ikke hentes. <button type="button" @onclick="ToggleWorldAsync">Prøv igen</button></div>
+        }
         <figcaption class="map-legend">
             <span><i class="key-location"></i>Du er her</span>
-            <span><i class="key-neighbour"></i>Naboland</span>
             <span><i class="key-goal"></i>Mål</span>
+            @if (guessed.Except(visited).Any(code => code != Puzzle.GoalCode))
+            {
+                <span><i class="key-guess"></i>Dit gæt</span>
+            }
             <small>Landefakta fra Mercantec API · Kort fra Natural Earth</small>
         </figcaption>
     }
@@ -126,19 +128,30 @@
 @code {
     [Parameter, EditorRequired] public DailyRouteDay Puzzle { get; set; } = null!;
     [Parameter, EditorRequired] public IReadOnlyList<string> Trail { get; set; } = [];
-    [Parameter] public string? Selected { get; set; }
-    [Parameter] public bool CanChoose { get; set; }
-    [Parameter] public EventCallback<string> SelectCountry { get; set; }
+    [Parameter] public IReadOnlyList<string> GuessedCodes { get; set; } = [];
+    [Parameter] public string? LastGuess { get; set; }
 
     private sealed record RegionMap(string ViewBox, List<MapCountry> Countries);
-    private sealed record MapCountry(string Code, string Path, double X, double Y);
+    private sealed record MapCountry(string Code, string Path, double X, double Y, bool Regional = false);
     private sealed record MapLabel(string Name, double X, double Y, string Anchor);
     private readonly HttpClient _assets = new();
     private readonly CancellationTokenSource _lifetime = new();
     private DailyRouteDay? _indexedPuzzle;
-    private RegionMap? _map;
-    private Dictionary<string, DailyRouteCountry> _countries = [];
-    private Dictionary<string, MapCountry> _shapes = [];
+    private sealed class Atlas(RegionMap map)
+    {
+        public RegionMap Map { get; } = map;
+        public Dictionary<string, MapCountry> Shapes { get; } = map.Countries.ToDictionary(land => land.Code);
+    }
+    private Atlas? _regional, _world;
+    private bool _worldView, _worldError;
+    private int _viewRequest;
+    private string? _seenGuess;
+    private int _guessCount;
+    private Atlas? Active => _worldView ? _world : _regional;
+    private RegionMap? _map => Active?.Map;
+    private Dictionary<string, MapCountry> _shapes => Active!.Shapes;
+    private string MapName => _worldView ? "Verden" : Puzzle.RegionName;
+    private Dictionary<string, string> _names = [];
     private string? _region;
     private bool _closeView;
     private bool _loadFailed;
@@ -148,28 +161,34 @@
     {
         if (_indexedPuzzle != Puzzle)
         {
-            _countries = Puzzle.Countries.ToDictionary(country => country.Code);
+            _names = Puzzle.Catalog?.ToDictionary(country => country.Code, country => country.Name)
+                ?? Puzzle.Countries.ToDictionary(country => country.Code, country => country.Name);
             _indexedPuzzle = Puzzle;
         }
-        if (_region == Puzzle.RegionId) return;
-        _region = Puzzle.RegionId;
-        _closeView = false;
-        await LoadMapAsync();
+        if (_region != Puzzle.RegionId)
+        {
+            _region = Puzzle.RegionId;
+            ++_viewRequest;
+            _regional = null;
+            _worldView = _worldError = _closeView = false;
+            _seenGuess = null;
+            _guessCount = 0;
+            await LoadMapAsync();
+        }
+        else await FollowGuessAsync();
     }
 
     private async Task LoadMapAsync()
     {
         var region = _region!;
         var ct = _lifetime.Token;
-        _map = null;
         _loadFailed = false;
         try
         {
-            var uri = new Uri(new Uri(Navigation.BaseUri), $"images/games/route/{Uri.EscapeDataString(region)}.json");
-            var map = await _assets.GetFromJsonAsync<RegionMap>(uri, ct);
+            var atlas = await ReadAtlasAsync(region, ct);
             if (ct.IsCancellationRequested || region != _region) return;
-            _map = map ?? throw new HttpRequestException("Kortet mangler.");
-            _shapes = map.Countries.ToDictionary(country => country.Code);
+            _regional = atlas;
+            await FollowGuessAsync();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
@@ -178,9 +197,47 @@
         }
     }
 
-    private string Name(string code) => _countries.TryGetValue(code, out var country) ? country.Name : code;
-    private Task SelectAsync(string code) => CanChoose && _countries[Trail[^1]].Borders.Contains(code)
-        ? SelectCountry.InvokeAsync(code) : Task.CompletedTask;
+    private async Task<Atlas> ReadAtlasAsync(string id, CancellationToken ct)
+    {
+        var uri = new Uri(new Uri(Navigation.BaseUri), $"images/games/route/{Uri.EscapeDataString(id)}.json");
+        var map = await _assets.GetFromJsonAsync<RegionMap>(uri, ct);
+        return new(map ?? throw new HttpRequestException("Kortet mangler."));
+    }
+
+    private async Task FollowGuessAsync()
+    {
+        if (_regional is null || (_seenGuess == LastGuess && _guessCount == GuessedCodes.Count)) return;
+        _seenGuess = LastGuess;
+        _guessCount = GuessedCodes.Count;
+        await SetWorldAsync(LastGuess is { } code && (!_regional.Shapes.TryGetValue(code, out var shape) ||
+            (!shape.Regional && !Puzzle.Countries.Any(country => country.Code == code))));
+        if (LastGuess is { } guessed && _regional.Shapes.TryGetValue(guessed, out var point))
+        {
+            var (x, y, width, height) = Bounds;
+            if (point.X < x || point.X > x + width || point.Y < y || point.Y > y + height) _closeView = false;
+        }
+    }
+
+    private Task ToggleWorldAsync() => SetWorldAsync(!_worldView);
+
+    private async Task SetWorldAsync(bool world)
+    {
+        var request = ++_viewRequest;
+        var ct = _lifetime.Token;
+        _worldError = false;
+        try
+        {
+            if (world) _world ??= await ReadAtlasAsync("world", ct);
+            if (!ct.IsCancellationRequested && request == _viewRequest) _worldView = world;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+        {
+            if (request == _viewRequest) _worldError = true;
+        }
+    }
+
+    private string Name(string code) => _names.GetValueOrDefault(code, code);
     private static string Coord(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     private static string PointTransform(MapCountry point) => $"translate({Coord(point.X)} {Coord(point.Y)})";
 
@@ -188,16 +245,10 @@
     {
         get
         {
-            if (!_closeView || !_shapes.TryGetValue(Trail[^1], out var point)) return (0, 0, 800, 500);
-            var near = _countries[point.Code].Borders.Where(_shapes.ContainsKey).Select(code => _shapes[code]).Append(point).ToList();
-            var left = near.Min(place => place.X);
-            var right = near.Max(place => place.X);
-            var top = near.Min(place => place.Y);
-            var bottom = near.Max(place => place.Y);
-            var width = Math.Clamp(Math.Max(right - left + 82, (bottom - top + 76) * 1.6), 228, 800);
-            var height = width / 1.6;
-            return (Math.Clamp((right + left - width) / 2, 0, 800 - width),
-                    Math.Clamp((top + bottom - height) / 2, 0, 500 - height), width, height);
+            if (_worldView || !_closeView || !_shapes.TryGetValue(Trail[^1], out var point)) return (0, 0, 800, 500);
+            const double width = 360, height = 225;
+            return (Math.Clamp(point.X - width / 2, 0, 800 - width),
+                    Math.Clamp(point.Y - height / 2, 0, 500 - height), width, height);
         }
     }
 
@@ -216,7 +267,7 @@
         var (left, top, width, height) = Bounds;
         var scale = width / 800 * (compact ? 2.1 : 1.1);
         var placed = new List<(double X, double Y, double Width)>();
-        foreach (var code in new[] { Trail[^1], Puzzle.GoalCode, Puzzle.StartCode }.Distinct())
+        foreach (var code in new[] { Trail[^1], Puzzle.GoalCode, LastGuess, Puzzle.StartCode }.OfType<string>().Distinct())
         {
             if (!_shapes.TryGetValue(code, out var point)) continue;
             if (point.X < left || point.Y < top || point.X > left + width || point.Y > top + height) continue;

@@ -3,10 +3,10 @@
     --grid: light-dark(#b5d1d3, #26484b);
     --border: light-dark(#a8ac96, #5a695e);
     --land: light-dark(#eeeeda, #45574e);
-    --context: light-dark(#e3e6d7, #3c4b46);
-    --near: light-dark(#aacda5, #5d8b6b);
+    --visited: light-dark(#b9d9c1, #426c5a);
+    --guess-fill: light-dark(#c9bfde, #796b92);
+    --guess-ink: light-dark(#604777, #e4d8ff);
     --current: light-dark(#438a74, #5ea28d);
-    --selected: light-dark(#74ad84, #7cb894);
     --target: light-dark(#efb583, #be815c);
     --point: light-dark(#174e46, #0e302a);
     --trail: light-dark(#20645a, #134a40);
@@ -20,6 +20,7 @@
 .map-heading, .map-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .8rem; }
 .map-heading { padding: .38rem clamp(.6rem, 1.5vw, 1.2rem); justify-content: space-between; border-bottom: 1px solid var(--grid); }
 .map-heading h2 { display: flex; gap: .4rem; align-items: center; margin: 0; font-size: .92rem; font-weight: 700; letter-spacing: .01em; color: var(--map-label); }
+.map-actions { display: flex; align-items: center; flex-wrap: wrap; }
 .map-compass { font: 400 1.18rem/1 Georgia, serif; }
 .map-heading button, .map-placeholder button {
     display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
@@ -34,20 +35,16 @@
 .route-map { display: block; width: 100%; aspect-ratio: 8/5; background: var(--sea); }
 .map-grid-line { stroke: var(--grid); stroke-width: .75; }
 .land { fill: var(--land); stroke: var(--border); stroke-width: .85; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.land.context { fill: var(--context); }
-.land.visited, .land.origin { fill: color-mix(in srgb, var(--near) 55%, var(--land)); }
-.land.neighbour { fill: var(--near); stroke: color-mix(in srgb, var(--point) 45%, var(--border)); }
+.land.unknown { pointer-events: none; }
+.land.visited, .land.origin { fill: var(--visited); }
+.land.guessed { fill: var(--guess-fill); }
 .land.goal { fill: var(--target); }
 .land.current { fill: var(--current); }
-.land.can-choose, .map-choice-point { cursor: pointer; touch-action: manipulation; }
-.land.can-choose:hover, .land.selected { fill: var(--selected); stroke: var(--point); stroke-width: 1.3; }
 .route-overlay, .map-markers, .map-labels { pointer-events: none; }
 .route-overlay path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .trail-casing { stroke: var(--map-halo); stroke-width: 3.8; }
 .trail-line { stroke: var(--trail); stroke-width: 2; stroke-dasharray: 5 3; }
-.choice-hit { fill: transparent; }
-.choice-dot { fill: var(--point); stroke: #f8f7ea; stroke-width: 1; }
-.is-selected .choice-dot { stroke-width: 2.2; }
+.guess-diamond { fill: var(--guess-ink); stroke: var(--map-halo); stroke-width: 1.4; }
 .pin-symbol { transform: scale(calc(var(--map-unit) * 1.1)); }
 .position-ring { fill: var(--point); stroke: #fffbed; stroke-width: 2.2; }
 .position-core { fill: #fffbed; }
@@ -64,16 +61,21 @@
 .map-legend i { width: .64rem; height: .64rem; display: inline-block; }
 .map-legend small { margin-inline-start: auto; font-size: .66rem; line-height: 1.4; }
 .key-location { border-radius: 50%; background: var(--point); border: 2px solid var(--map-halo); box-shadow: 0 0 0 1px var(--point); }
-.key-neighbour { border-radius: .15rem; background: var(--near); border: 1px solid var(--point); }
+.key-guess { transform: rotate(45deg) scale(.73); background: var(--guess-ink); }
+.map-retry { padding: .3rem .65rem; font-size: .8rem; color: var(--map-label); }
+.map-retry button { color: inherit; font: inherit; text-decoration: underline; background: transparent; border: 0; cursor: pointer; }
 .key-goal { background: var(--goal-ink); clip-path: polygon(10% 0, 100% 15%, 28% 55%, 28% 100%, 10% 100%); }
-@media (max-width: 38rem) {
+@media (max-width: 52rem) {
+    .route-map { max-height: min(31svh, calc(var(--route-visible-height, 100dvh) * .31), 15rem); }
     .wide-labels { display: none; }
     .compact-labels { display: inline; }
     .map-labels text { font-size: calc(29.4px * var(--map-unit)); stroke-width: calc(7px * var(--map-unit)); }
     .pin-symbol { transform: scale(calc(var(--map-unit) * 2.1)); }
 }
 @media (max-width: 25rem) {
-    .map-heading { padding-block: 0; }
+    .map-heading { padding: 0 .5rem; gap: 0 .15rem; }
+    .map-heading button { padding-inline: .35rem; font-size: .75rem; }
+    .map-heading h2 { font-size: .82rem; gap: .2rem; }
     .map-legend { gap: .35rem .65rem; }
     .map-legend small { flex-basis: 100%; }
 }

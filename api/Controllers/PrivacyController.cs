@@ -172,7 +172,8 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                     return (object)new
                     {
                         play.Game, play.Date, status = play.Status.ToString(), routePath = path,
-                        crossings = path.Count - 1, shortestCrossings = state.ShortestCrossings
+                        crossings = path.Count - 1, shortestCrossings = state.ShortestCrossings,
+                        routeGuesses = state.GetRouteGuesses()
                     };
                 return (object)new
                 {

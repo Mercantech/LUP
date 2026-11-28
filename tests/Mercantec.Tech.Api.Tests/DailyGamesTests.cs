@@ -118,6 +118,88 @@ public sealed class DailyGamesTests : IAsyncLifetime
     private static DailyGameMove Travel(int version, string code) => new(Day, version, Guid.NewGuid(), CountryCode: code);
 
     [Fact]
+    public async Task WorldGuessCatalogHidesBordersAndWrongGuessesSurviveReloadWithoutMoving()
+    {
+        await using var db = Open();
+        var player = Controller(db, _user);
+        player.Request.QueryString = new QueryString("?mode=guess");
+        var publicDay = Assert.IsType<DailyGameDay>(Assert.IsType<OkObjectResult>(await player.Daily(Route, default)).Value);
+        var route = publicDay.Route!;
+        var catalog = route.Catalog!.ToDictionary(country => country.Code, country => country.Name);
+        Assert.Equal(250, catalog.Count);
+        Assert.Equal("Island", catalog["ISL"]);
+        Assert.Equal("Japan", catalog["JPN"]);
+        Assert.Equal("Antarktis", catalog["ATA"]);
+        Assert.Equal("Grønland", catalog["GRL"]);
+        Assert.Equal("Tuvalu", catalog["TUV"]);
+        Assert.All(route.Countries, country => Assert.Empty(country.Borders));
+        var start = Ok(await player.Round(Route, default));
+        Assert.Empty(start.RouteGuesses!);
+
+        var unknown = Assert.IsType<UnprocessableEntityObjectResult>(await player.Travel(Route, Travel(0, "ZZZ"), default));
+        var rejected = Assert.IsType<DailyGameRound>(unknown.Value);
+        Assert.Equal("unknown_country", rejected.Error);
+        Assert.Equal(0, rejected.Version);
+        var guess = Travel(0, "ISL");
+        var wrong = Ok(await player.Travel(Route, guess, default));
+        Assert.Equal(1, wrong.Version);
+        Assert.Equal(new(route.StartCode, "ISL", false), Assert.Single(wrong.RouteGuesses!));
+        Assert.Equal([route.StartCode], wrong.RoutePath);
+        Assert.Equal((0, null), (wrong.Streak, wrong.Score));
+        Assert.Equal(DailyGameStatus.Playing, wrong.Status);
+        Assert.Null(wrong.Error);
+        Assert.All(wrong.Day.Route!.Countries, country => Assert.Empty(country.Borders));
+        Assert.Equal(wrong.Version, Ok(await player.Travel(Route, guess, default)).Version);
+        Assert.IsType<ConflictObjectResult>(await player.Travel(Route, Travel(0, "JPN"), default));
+
+        await using var reopened = Open();
+        var samePlayer = Controller(reopened, _user);
+        samePlayer.Request.QueryString = new QueryString("?mode=guess");
+        var restored = Ok(await samePlayer.Round(Route, default));
+        Assert.Equal(wrong.RouteGuesses, restored.RouteGuesses);
+        Assert.Equal(wrong.RoutePath, restored.RoutePath);
+        using var export = JsonDocument.Parse(Assert.IsType<FileContentResult>(
+            await new PrivacyController(reopened) { ControllerContext = samePlayer.ControllerContext }.Export(default)).FileContents);
+        var own = Assert.Single(export.RootElement.GetProperty("PlatformRecords").GetProperty("dailyGamePlays").EnumerateArray());
+        Assert.Equal("ISL", Assert.Single(own.GetProperty("routeGuesses").EnumerateArray()).GetProperty("CountryCode").GetString());
+        Assert.Equal(0, own.GetProperty("crossings").GetInt32());
+    }
+
+    [Fact]
+    public async Task LegacySavedPathBecomesGuessHistoryAndOnlyFinishedRoundGetsPracticeBorders()
+    {
+        await using var db = Open();
+        var route = new DailyRouteDay("europa", "Europa", "DNK", "AUT",
+            [new("DNK", "Danmark", ["DEU"]), new("DEU", "Tyskland", ["DNK", "AUT"]), new("AUT", "Østrig", ["DEU"])]);
+        db.DailyGamePuzzles.Add(new() { Game = Route, Date = Day,
+            DataJson = JsonSerializer.Serialize(new DailyPuzzleData(DailyGameHosts.Route, "Europa", Route: route, ShortestCrossings: 2)) });
+        db.DailyGamePlays.Add(new() { Game = Route, Date = Day, UserSub = _user, Version = 1, Status = DailyGameStatus.Playing,
+            StateJson = """{"RoutePath":["DNK","DEU"]}""" });
+        await db.SaveChangesAsync();
+        var player = Controller(db, _user);
+        var legacy = Ok(await player.Round(Route, default));
+        Assert.Null(legacy.RouteGuesses);
+        Assert.Contains("DEU", legacy.Day.Route!.Countries[0].Borders);
+        player.Request.QueryString = new QueryString("?mode=guess");
+        var restored = Ok(await player.Round(Route, default));
+        Assert.Equal(new("DNK", "DEU", true), Assert.Single(restored.RouteGuesses!));
+        var incorrect = Ok(await player.Travel(Route, Travel(1, "TUV"), default));
+        Assert.Equal(2, incorrect.Version);
+        Assert.Equal(["DNK", "DEU"], incorrect.RoutePath);
+        var finished = Ok(await player.Travel(Route, Travel(2, "AUT"), default));
+        Assert.Equal(DailyGameStatus.Won, finished.Status);
+        Assert.Equal(100, finished.Score);
+        Assert.Equal(1, finished.Streak);
+        Assert.Equal(["DNK", "DEU", "AUT"], finished.RoutePath);
+        Assert.Equal(new DailyRouteGuess[] { new("DNK", "DEU", true), new("DEU", "TUV", false), new("DEU", "AUT", true) },
+            finished.RouteGuesses);
+        Assert.Contains("DEU", finished.Day.Route!.Countries[0].Borders);
+        Assert.Equal(finished.Version, Ok(await player.Travel(Route, Travel(3, "ISL"), default)).Version);
+        var publicDay = Assert.IsType<DailyGameDay>(Assert.IsType<OkObjectResult>(await player.Daily(Route, default)).Value);
+        Assert.All(publicDay.Route!.Countries, country => Assert.Empty(country.Borders));
+    }
+
+    [Fact]
     public void WordPuzzlesRotatePublishedHostsAndHaveUniqueTermsAndExamples()
     {
         var answers = Enumerable.Range(0, 55)
