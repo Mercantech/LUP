@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const base = 'http://localhost:9098';
-const fixture = 'http://127.0.0.1:8088';
+const base = 'http://localhost:' + (process.env.NOTEBOOK_BROWSER_QA_WEB_PORT || 9098);
+const fixture = 'http://127.0.0.1:' + (process.env.NOTEBOOK_BROWSER_QA_API_PORT || 8088);
 assert.equal((await (await fetch(fixture + '/_qa/health')).json()).fixture, 'fictional-notebook-browser-qa');
 const accounts = Object.fromEntries((await (await fetch(fixture + '/_qa/identities')).json()).map(row => [row.key, row]));
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE
@@ -16,6 +16,8 @@ const browser = await chromium.launch();
 const errors = [];
 const screenshotFolder = process.env.DAILY_BADGE_QA_SCREENSHOTS;
 if (screenshotFolder) await mkdir(screenshotFolder, { recursive: true });
+const progressScreens = process.env.DAILY_PROGRESS_QA_SCREENSHOTS;
+if (progressScreens) await mkdir(progressScreens, { recursive: true });
 
 function request(account, path, method = 'GET', body) {
   return fetch(fixture + '/api/' + path, {
@@ -55,6 +57,76 @@ async function completeNumbers(account, tokens) {
   return json(account, 'games/daily/taljagt/submit', 'POST', {
     date: round.day.date, version: round.version, requestId: randomUUID(), tokens
   });
+}
+
+async function signIn(page, identity) {
+  await page.goto(base + '/_qa/login?user=' + identity);
+  await page.waitForURL(url => !url.pathname.startsWith('/_qa/'));
+}
+
+function exampleTokens(round) {
+  const remainingTiles = [...round.day.tiles];
+  return round.example.split(' ').map(token => {
+    if (!/^\d+$/.test(token)) return token;
+    const index = remainingTiles.indexOf(Number(token));
+    assert.notEqual(index, -1);
+    remainingTiles[index] = null;
+    return String(index);
+  });
+}
+
+async function changePeriod(page, name, value) {
+  const button = page.getByRole('group', { name: 'Periode' }).getByRole('button', { name, exact: true });
+  const response = page.waitForResponse(result => {
+    const url = new URL(result.url());
+    return url.pathname.endsWith('/taljagt/leaderboard') && url.searchParams.get('period') === value && result.ok();
+  });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await response;
+  assert.equal(await button.getAttribute('aria-pressed'), 'true');
+  assert.equal(await button.evaluate(element => element === document.activeElement), true);
+}
+
+async function checkToday(page, game, title, status, action) {
+  const picker = page.getByRole('navigation', { name: 'Vælg spil' });
+  await picker.locator('a[aria-current="page"][href="/games/fremskridt?game=' + game + '"]').waitFor();
+  assert.equal(await picker.locator('a[aria-current="page"]').count(), 1);
+  const today = page.locator('.progress-today');
+  await today.getByRole('heading', { name: title, exact: true }).waitFor();
+  await today.locator('.today-state').filter({ hasText: status }).waitFor();
+  assert.equal(await today.getByRole('link', { name: action, exact: true }).getAttribute('href'), '/games/' + game);
+}
+
+async function captureProgress(page, width, view) {
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, width + 'px ' + view);
+  if (progressScreens) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.screenshot({ path: resolve(progressScreens, 'fremskridt-' + width + '-' + view + '.png'), fullPage: true });
+  }
+}
+
+async function checkProgressLayout(page, width) {
+  const ranking = page.getByRole('table', { name: /Placeringer i Taljagt/ });
+  const own = ranking.locator('tr.is-me');
+  await own.getByText('QA Taljæger', { exact: true }).waitFor();
+  await own.getByText('Dig', { exact: true }).waitFor();
+  assert.equal(await own.count(), 1);
+  assert.equal(await ranking.locator('tbody tr').count(), 2);
+  const switcher = page.getByRole('navigation', { name: 'Vælg visning' });
+  if (width <= 390) {
+    await captureProgress(page, width, 'rangliste');
+    await switcher.getByRole('button', { name: 'Historik' }).tap();
+    await page.getByRole('heading', { name: 'Din historik' }).waitFor();
+    assert.equal(await ranking.isVisible(), false);
+    await captureProgress(page, width, 'historik');
+    await switcher.getByRole('button', { name: 'Rangliste' }).tap();
+    await own.waitFor();
+  } else {
+    assert.equal(await switcher.isVisible(), false);
+    await page.getByRole('heading', { name: 'Din historik' }).waitFor();
+    await captureProgress(page, width, 'oversigt');
+  }
 }
 
 const milestones = [100, 250, 365, 500, 1000];
@@ -155,7 +227,11 @@ try {
   await guest.getByRole('heading', { name: 'Dine daglige spil' }).waitFor();
   const login = guest.getByRole('link', { name: /Log ind/ }).last();
   assert.equal(new URL(await login.getAttribute('href'), base).searchParams.get('returnUrl'), '/games/fremskridt');
-  await verifyGameEmblems(guest);
+  await guest.getByRole('navigation', { name: 'Vælg spil' }).getByRole('link', { name: 'Dagens ord' }).click();
+  await guest.waitForURL(url => url.searchParams.get('game') === 'dagens-ord');
+  assert.equal(new URL(await login.getAttribute('href'), base).searchParams.get('returnUrl'), '/games/fremskridt?game=dagens-ord');
+  assert.equal(await guest.getByRole('heading', { name: 'Din historik' }).count(), 0);
+  if (process.env.DAILY_PROGRESS_QA_ONLY !== '1') await verifyGameEmblems(guest);
 
   const [pupil, peer, outsider] = [accounts.pupil, accounts.peer, accounts.outsider];
   const settingsPath = 'games/progress/settings';
@@ -168,8 +244,7 @@ try {
   assert.ok([403, 404].includes(otherBoard.status));
 
   const draftPage = await client();
-  await draftPage.goto(base + '/_qa/login?user=outsider');
-  await draftPage.waitForURL(url => !url.pathname.startsWith('/_qa/'));
+  await signIn(draftPage, 'outsider');
   await draftPage.goto(base + '/games');
   const numbersCard = draftPage.locator('.daily-game-numbers');
   await numbersCard.getByText('Klar til spil').waitFor();
@@ -179,47 +254,77 @@ try {
   await numbersCard.getByText('I gang', { exact: true }).waitFor();
   await numbersCard.getByRole('link', { name: 'Fortsæt runden i Taljagt' }).click();
   assert.notEqual(await draftPage.getByLabel('Dit regnestykke').inputValue(), '');
+  await draftPage.getByRole('link', { name: 'Historik og ranglister' }).click();
+  await checkToday(draftPage, 'taljagt', 'Taljagt', 'Runden er i gang', 'Fortsæt runden');
+  await draftPage.context().close();
 
   for (const [account, name] of [[pupil, 'QA Taljæger'], [peer, 'QA Regnemester']])
     await json(account, 'me/profile', 'PUT', { displayName: name });
-  const play = await completeNumbers(pupil, ['0', '+', '1']);
-  await completeNumbers(peer, ['0', '+', '1']);
+  const example = await completeNumbers(accounts.teacher, ['0', '+', '1']);
+  const winningTokens = exampleTokens(example);
+  const play = await completeNumbers(pupil, winningTokens);
+  assert.equal(play.score, 100);
+  await completeNumbers(peer, winningTokens);
   await json(peer, settingsPath, 'PUT', { visible: true });
   const before = await json(pupil, boardPath + '?period=day');
   assert.deepEqual(before.entries.map(entry => entry.name), ['QA Regnemester']);
   assert.equal(before.own, null);
 
-  const phone = await client({ viewport: { width: 340, height: 844 }, isMobile: true, hasTouch: true });
-  await phone.goto(base + '/_qa/login?user=pupil');
-  await phone.waitForURL(url => !url.pathname.startsWith('/_qa/'));
+  const phone = await client({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await signIn(phone, 'pupil');
   await phone.goto(base + '/games');
   const card = phone.locator('.daily-game-numbers');
   await card.getByText('Gennemført i dag').waitFor();
   await card.getByRole('link', { name: 'Se dit resultat i Taljagt' }).waitFor();
   await card.getByRole('link', { name: '1 dag i træk' }).tap();
+  await checkToday(phone, 'taljagt', 'Taljagt', 'Dagens runde er gennemført', 'Se dit resultat');
   await phone.getByRole('heading', { name: 'Din historik' }).waitFor();
-  await phone.getByRole('heading', { name: 'Rangliste', exact: true }).waitFor();
+  assert.equal(await phone.getByRole('heading', { name: 'Rangliste', exact: true }).isVisible(), false);
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const history = await json(pupil, 'games/progress/taljagt/history');
   assert.equal(history.entries.length, 1);
   assert.equal(history.entries[0].score, play.score);
   assert.equal(history.entries[0].distance, play.distance);
   assert.equal(history.streak, 1);
+  const historyTable = phone.getByRole('table', { name: 'Dine runder i Taljagt' });
+  await historyTable.getByRole('cell', { name: String(play.score), exact: true }).waitFor();
+  await historyTable.getByText('Løst', { exact: true }).waitFor();
   await phone.getByText('99 dage igen').waitFor();
   assert.equal(await phone.locator('.game-progress-week li').count(), 7);
   assert.equal(await phone.locator('.game-progress-week .is-done[aria-current="date"]').count(), 1);
-  await phone.getByText('Emblemer for Taljagt', { exact: true }).tap();
-  assert.equal(await phone.locator('.daily-streak details a').count(), 5);
-  await phone.locator('.daily-streak details').getByRole('link', { name: '100 dage', exact: true }).tap();
+  const levels = phone.locator('details').filter({ has: phone.getByText('Se alle fem niveauer', { exact: true }) });
+  await levels.locator('summary').tap();
+  assert.equal(await levels.locator('a[href$="-dage"]').count(), 5);
+  await levels.locator('a[href="/badges/taljagt-100-dage"]').tap();
   await phone.getByRole('heading', { name: 'Taljagt – 100 dage i træk' }).waitFor();
   await phone.goBack();
+  await phone.getByRole('navigation', { name: 'Vælg visning' }).getByRole('button', { name: 'Rangliste' }).tap();
   await phone.getByRole('button', { name: 'Vis mig på ranglister' }).tap();
   await phone.getByRole('button', { name: 'Skjul mig på ranglister' }).waitFor();
-  await phone.getByLabel('Periode').selectOption('week');
+  await changePeriod(phone, 'Måned', 'month');
+  await changePeriod(phone, 'Uge', 'week');
   await phone.getByLabel('Vis rangliste for').selectOption(holdId);
   const ranking = phone.getByRole('table', { name: /Placeringer/ });
   await ranking.getByText('QA Regnemester', { exact: false }).waitFor();
   await ranking.getByText('QA Taljæger', { exact: false }).waitFor();
+  await checkProgressLayout(phone, 390);
+  await phone.setViewportSize({ width: 320, height: 844 });
+  await checkProgressLayout(phone, 320);
+
+  const desktop = await client({ viewport: { width: 1440, height: 960 } });
+  await signIn(desktop, 'pupil');
+  await desktop.goto(base + '/games/fremskridt?game=wordle');
+  await checkToday(desktop, 'wordle', 'Dagens Wordle', 'Klar til at spille', 'Spil dagens runde');
+  const picker = desktop.getByRole('navigation', { name: 'Vælg spil' });
+  await picker.locator('a[aria-current="page"]').focus();
+  await desktop.keyboard.press('Tab');
+  assert.equal(await desktop.evaluate(() => document.activeElement.getAttribute('href')), '/games/fremskridt?game=dagens-ord');
+  await desktop.keyboard.press('Enter');
+  await desktop.waitForURL(url => url.searchParams.get('game') === 'dagens-ord');
+  await checkToday(desktop, 'dagens-ord', 'Dagens ord', 'Klar til at spille', 'Spil dagens runde');
+  await picker.getByRole('link', { name: 'Taljagt', exact: true }).click();
+  await checkToday(desktop, 'taljagt', 'Taljagt', 'Dagens runde er gennemført', 'Se dit resultat');
+  await checkProgressLayout(desktop, 1440);
 
   for (const period of ['day', 'week', 'month']) {
     const board = await json(pupil, boardPath + '?period=' + period + '&holdId=' + holdId);
@@ -234,8 +339,15 @@ try {
   const after = await json(peer, boardPath + '?period=day');
   assert.deepEqual(after.entries.map(entry => entry.name), ['QA Regnemester']);
   assert.equal((await json(pupil, 'games/progress/taljagt/history')).entries.length, 1);
+  await signIn(desktop, 'outsider');
+  await desktop.goto(base + '/games/fremskridt?game=taljagt');
+  await checkToday(desktop, 'taljagt', 'Taljagt', 'Klar til at spille', 'Spil dagens runde');
+  await desktop.getByText('Din første gennemførte runde vises her.').waitFor();
+  assert.equal(await desktop.locator('.ranking-table tr.is-me').count(), 0);
+  assert.equal(await desktop.getByText('QA Taljæger', { exact: true }).count(), 0);
+  assert.equal(await desktop.locator('.game-progress-week .is-done').count(), 0);
   assert.deepEqual(errors, []);
-  console.log('Tre spilfamilier og 15 emblemniveauer bestod på desktop og mobil. Historik, privat adgang og ranglister bestod.');
+  console.log('Fremskridt med fiktive resultater, privat historik, periodevalg, til- og fravalg og egen ranglisterække bestod på desktop og mobil.');
 } finally {
   await browser.close();
 }

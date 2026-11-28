@@ -1,0 +1,147 @@
+.daily-ranking {
+    min-width: 0;
+    padding: clamp(1rem, 2.4vw, 1.5rem);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.ranking-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    margin-block-end: 1rem;
+}
+
+.ranking-heading h2, .ranking-visibility h3 {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.ranking-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); }
+.ranking-visibility h3 { font-size: 1rem; }
+.ranking-dates, .control-label, .player-rounds, .ranking-table thead th { color: var(--muted); font-size: .8rem; }
+
+.ranking-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: .6rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.ranking-filters > div { min-width: 0; }
+.control-label { display: block; margin-bottom: .3rem; font-weight: 650; }
+
+.ranking-periods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: .125rem;
+    gap: .125rem;
+    border-radius: .65rem;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+}
+
+.ranking-periods button {
+    min-height: 2.75rem;
+    padding: .3rem .2rem;
+    border: 0;
+    border-radius: .45rem;
+    background: transparent;
+    color: var(--muted);
+    font-size: .91rem;
+    font-weight: 650;
+}
+
+.ranking-periods button:hover { background: var(--tint); color: var(--ink); }
+.ranking-periods [aria-pressed="true"], .ranking-periods [aria-pressed="true"]:hover {
+    background: var(--blue);
+    color: var(--on-blue);
+}
+
+.ranking-filters select {
+    display: block;
+    min-height: 3.125rem;
+    width: 100%;
+    padding: .4rem .55rem;
+    border: 1px solid var(--rule);
+    border-radius: .65rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+.ranking-table {
+    width: 100%;
+    color: var(--ink);
+    text-align: left;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking-table :is(th, td) { padding: .55rem .5rem; vertical-align: middle; }
+.ranking-table :is(th, td):first-child { width: 3.3rem; text-align: center; }
+.ranking-table :is(th, td):last-child { width: 4.1rem; text-align: right; }
+.ranking-table thead th { font-weight: 600; }
+.ranking-table tbody tr { border-top: 1px solid var(--rule); }
+.rank-number { font-weight: 650; }
+.player-name { overflow-wrap: anywhere; }
+.player-rounds { display: block; font-weight: 400; }
+.player-points { font-weight: 750; font-size: 1.04rem; }
+.ranking-table .is-me { background: var(--tint); }
+.ranking-table .extra-place { border-top: 1px dashed var(--muted); }
+
+.player-me {
+    display: inline-block;
+    margin-inline-start: .2rem;
+    padding: .08rem .4rem;
+    border-radius: 2rem;
+    background: var(--paper);
+    color: var(--blue);
+    vertical-align: middle;
+    font-size: .75rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.ranking-empty {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem;
+    background: var(--bg);
+    border-radius: .65rem;
+}
+
+.ranking-empty ::deep .ui-icon { flex: 0 0 1.4rem; height: 1.4rem; color: var(--muted); }
+.ranking-empty p, .ranking-visibility p, .ranking-rules p, .ranking-message { font-size: .9rem; color: var(--muted); }
+.ranking-empty p { margin: .15rem 0 0; }
+
+.ranking-rules { border-bottom: 1px solid var(--rule); margin-block: .4rem .9rem; }
+.ranking-rules summary { padding-block: .65rem; font-weight: 600; cursor: pointer; }
+.ranking-rules p { margin-bottom: .65rem; }
+.ranking-visibility p, .ranking-message { margin: .3rem 0 .65rem; }
+.ranking-visibility strong { overflow-wrap: anywhere; }
+
+.ranking-button, .ranking-rows-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    padding: .4rem .7rem;
+    border-radius: .55rem;
+    font: inherit;
+    font-weight: 650;
+}
+
+.ranking-button { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+.ranking-button ::deep .ui-icon { width: 1rem; height: 1rem; }
+.ranking-rows-button { width: 100%; margin-top: .35rem; border: 0; color: var(--blue); background: var(--bg); }
+.ranking-button:hover, .ranking-rows-button:hover { background: var(--tint); }
+.ranking-button:disabled { opacity: .65; cursor: wait; }
+.daily-ranking :is(a, button, select, summary):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

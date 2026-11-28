@@ -1,0 +1,96 @@
+@using System.Globalization
+
+<section class="activity-panel" aria-labelledby="activity-week-title">
+    <div class="game-progress-week">
+        <header class="activity-heading">
+            <h2 id="activity-week-title">De seneste syv dage</h2>
+            @if (History.AsOf != default)
+            {
+                <p>Spillet @_completed.Count af 7 dage</p>
+            }
+        </header>
+        @if (History.AsOf != default)
+        {
+            <ol aria-label="Dine seneste syv spilledage">
+                @for (var offset = 6; offset >= 0; offset--)
+                {
+                    var date = History.AsOf.AddDays(-offset);
+                    var today = offset == 0;
+                    var done = _completed.Contains(date);
+                    var playing = today && !done && History.DayStatus == DailyGameDayStatus.Playing;
+                    var status = done ? "Gennemført" : playing ? "I gang" : today ? "Ikke startet" : "Ingen afsluttet runde";
+                    var description = $"{date.ToString("dddd 'den' d. MMMM yyyy", Danish)}, {status}";
+                    <li class="@(done ? "is-done" : playing ? "is-playing" : null)"
+                        aria-current="@(today ? "date" : null)" title="@description">
+                        <time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                            <span class="visually-hidden">@description</span>
+                            <span class="weekday" aria-hidden="true">@(today ? "I dag" : date.ToString("ddd", Danish).TrimEnd('.'))</span>
+                            <span class="day-number" aria-hidden="true">@date.Day</span>
+                        </time>
+                        <span class="day-mark" aria-hidden="true">@(done ? "✓" : playing ? "◐" : "–")</span>
+                    </li>
+                }
+            </ol>
+        }
+        else
+        {
+            <p class="activity-unavailable">Datoerne for ugens runder mangler.</p>
+        }
+    </div>
+
+    <div class="activity-milestone">
+        @if (DailyGameProgressCatalog.NextBadge(History.BestStreak) is { } next)
+        {
+            <div class="streak-goal">
+                <img src="@($"/images/badges/daily/{Game.Id}.webp")" alt="" width="44" height="44" />
+                <div>
+                    <span class="goal-label">Næste emblem</span>
+                    <a href="@BadgePath(next)">@DailyStreak.Days(next) i træk</a>
+                </div>
+                <span class="days-left">@DailyStreak.Days(next - History.Streak) igen</span>
+            </div>
+            <progress value="@History.Streak" max="@next" aria-label="Dage i træk mod næste emblem"></progress>
+        }
+        else
+        {
+            <p class="all-earned"><UiIcon Name="check" /> Alle fem niveauer er optjent</p>
+        }
+        <details @key="Game.Id">
+            <summary>Se alle fem niveauer</summary>
+            <ol class="milestone-levels" aria-label="@($"Emblemniveauer for {Game.Title}")">
+                @for (var i = 0; i < DailyGameProgressCatalog.BadgeMilestones.Count; i++)
+                {
+                    var days = DailyGameProgressCatalog.BadgeMilestones[i];
+                    var earned = History.BestStreak >= days;
+                    <li>
+                        <a href="@BadgePath(days)">
+                            <span>Niveau @(i + 1)</span>
+                            <strong>@DailyStreak.Days(days)</strong>
+                            <span class="@(earned ? "earned" : null)">@(earned ? "Optjent" : "Ikke optjent")</span>
+                        </a>
+                    </li>
+                }
+            </ol>
+        </details>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public DailyGameProgressDefinition Game { get; set; } = default!;
+    [Parameter, EditorRequired] public DailyHistory History { get; set; } = default!;
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private readonly HashSet<DateOnly> _completed = [];
+
+    protected override void OnParametersSet()
+    {
+        _completed.Clear();
+        if (History.AsOf == default) return;
+        var first = History.AsOf.AddDays(-6);
+        foreach (var entry in History.Entries)
+            if (entry.Date >= first && entry.Date <= History.AsOf) _completed.Add(entry.Date);
+        if (History.DayStatus == DailyGameDayStatus.Completed) _completed.Add(History.AsOf);
+    }
+
+    private string BadgePath(int days) => "/badges/" + DailyGameProgressCatalog.BadgeId(Game.Id, days);
+}

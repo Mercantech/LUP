@@ -45,6 +45,8 @@ public sealed record DailyHistory(IReadOnlyList<DailyHistoryEntry> Entries, int 
     int Streak, int BestStreak, int Page, bool HasMore)
 {
     public DateOnly AsOf { get; init; }
+    public DailyGameDayStatus DayStatus { get; init; }
+    public DateTimeOffset NextRoundAt { get; init; }
 }
 
 public sealed record DailyHistoryEntry(DateOnly Date, bool Won, int Score, int? Attempts, int? Hints, int? Distance);

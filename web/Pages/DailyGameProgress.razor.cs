@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Games;
 using Microsoft.AspNetCore.Components;
 
 namespace Mercantec.Tech.Web.Pages;
@@ -11,6 +12,7 @@ public partial class DailyGameProgress
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private readonly CancellationTokenSource _lifetime = new();
     private readonly List<DailyHistoryEntry> _entries = [];
+    private CancellationTokenSource? _midnight;
     private DailyHistory? _history;
     private DailyLeaderboard? _ranking;
     private DailyRankingSettings? _settings;
@@ -28,11 +30,13 @@ public partial class DailyGameProgress
     private bool _loadingRanking;
     private bool _saving;
     private bool _disposed;
+    private bool _showRanking;
 
     [SupplyParameterFromQuery(Name = "game")] public string? Game { get; set; }
 
     private bool CanView => Auth.IsAuthenticated && Auth.Subject is not null;
     private DailyGameProgressDefinition Selected => DailyGameProgressCatalog.Find(Game) ?? DailyGameProgressCatalog.Games[0];
+    private string Art => $"/images/badges/daily/{Selected.Id}.webp";
 
     protected override void OnInitialized()
     {
@@ -54,7 +58,7 @@ public partial class DailyGameProgress
     private Task LoadMoreAsync() => _loadingHistory || _history is not { HasMore: true } history
         ? Task.CompletedTask : LoadHistoryAsync(history.Page + 1);
 
-    private Task RetryHistoryAsync() => _history is null ? LoadHistoryAsync(1) : LoadMoreAsync();
+    private Task RetryHistoryAsync() => LoadHistoryAsync(1);
 
     private async Task LoadHistoryAsync(int page)
     {
@@ -66,18 +70,39 @@ public partial class DailyGameProgress
         _historyError = null;
         if (page == 1)
         {
+            CancelMidnightRefresh();
             _history = null;
             _entries.Clear();
         }
         try
         {
-            var history = await Progress.HistoryAsync(Selected.Id, page, ct);
-            if (IsCurrent(version, _historyVersion, subject))
+            var game = Selected.Id;
+            var history = await Progress.HistoryAsync(game, page, ct);
+            if (!IsCurrent(version, _historyVersion, subject)) return;
+            if (page > 1 && _history is { } first)
             {
-                _history = history;
-                var loadedDates = _entries.Select(entry => entry.Date).ToHashSet();
-                _entries.AddRange(history.Entries.Where(entry => loadedDates.Add(entry.Date)));
+                if (history.AsOf != first.AsOf || history.Completed != first.Completed)
+                {
+                    await Task.WhenAll(LoadHistoryAsync(1), LoadRankingAsync());
+                    return;
+                }
+                _history = first with { Page = history.Page, HasMore = history.HasMore };
             }
+            else
+            {
+                var status = history.DayStatus;
+                if (status == DailyGameDayStatus.NotStarted && subject is not null &&
+                    !string.IsNullOrWhiteSpace(DailyGameDraft.Read(JS, game, subject, history.AsOf, 0)))
+                    status = DailyGameDayStatus.Playing;
+                _history = history with { DayStatus = status };
+                if (history.NextRoundAt != default)
+                {
+                    _midnight = new();
+                    _ = RefreshAtMidnightAsync(history.NextRoundAt, _midnight.Token);
+                }
+            }
+            var loadedDates = _entries.Select(entry => entry.Date).ToHashSet();
+            _entries.AddRange(history.Entries.Where(entry => loadedDates.Add(entry.Date)));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (IsReadError(ex))
@@ -177,6 +202,31 @@ public partial class DailyGameProgress
     private bool IsCurrent(int version, int currentVersion, string? subject) =>
         !_disposed && version == currentVersion && subject == Auth.Subject;
 
+    private async Task RefreshAtMidnightAsync(DateTimeOffset midnight, CancellationToken token)
+    {
+        try
+        {
+            var delay = midnight - DateTimeOffset.UtcNow + TimeSpan.FromSeconds(1);
+            await Task.Delay(delay > TimeSpan.Zero ? delay : TimeSpan.FromMinutes(1), token);
+            await InvokeAsync(async () =>
+            {
+                if (token.IsCancellationRequested || _disposed) return;
+                var refresh = Task.WhenAll(LoadHistoryAsync(1), LoadRankingAsync());
+                StateHasChanged();
+                await refresh;
+                if (!_disposed) StateHasChanged();
+            });
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    private void CancelMidnightRefresh()
+    {
+        _midnight?.Cancel();
+        _midnight?.Dispose();
+        _midnight = null;
+    }
+
     private void OnAuthChanged()
     {
         if (_disposed || _subject == Auth.Subject) return;
@@ -184,6 +234,7 @@ public partial class DailyGameProgress
         _ = InvokeAsync(async () =>
         {
             if (_disposed) return;
+            CancelMidnightRefresh();
             _loadedGame = null;
             _history = null;
             _entries.Clear();
@@ -203,8 +254,19 @@ public partial class DailyGameProgress
 
     private static bool IsReadError(Exception ex) => ex is HttpRequestException or JsonException or TaskCanceledException;
     private static string FormatDate(DateOnly date) => date.ToString("d. MMM yyyy", Danish);
-    private static string FormatPeriod(DateOnly from, DateOnly to) =>
-        from == to ? FormatDate(from) : $"{FormatDate(from)} – {FormatDate(to)}";
+    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static string StatusText(DailyGameDayStatus status) => status switch
+    {
+        DailyGameDayStatus.Completed => "Dagens runde er gennemført",
+        DailyGameDayStatus.Playing => "Runden er i gang",
+        _ => "Klar til at spille"
+    };
+    private static string ActionText(DailyGameDayStatus status) => status switch
+    {
+        DailyGameDayStatus.Completed => "Se dit resultat",
+        DailyGameDayStatus.Playing => "Fortsæt runden",
+        _ => "Spil dagens runde"
+    };
     private static string Rounds(int count) => count == 1 ? "1 runde" : $"{count} runder";
     private static string Wins(int count) => count == 1 ? "1 sejr" : $"{count} sejre";
 
@@ -220,6 +282,7 @@ public partial class DailyGameProgress
     public void Dispose()
     {
         _disposed = true;
+        CancelMidnightRefresh();
         Auth.AuthStateChanged -= OnAuthChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();

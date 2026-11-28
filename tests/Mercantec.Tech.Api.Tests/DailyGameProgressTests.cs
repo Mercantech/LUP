@@ -45,6 +45,8 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         var controller = Controller(db, me);
         var first = Ok<DailyHistory>(await controller.History(DailyGameProgressCatalog.Wordle, default));
         Assert.Equal(Today, first.AsOf);
+        Assert.Equal(DailyGameDayStatus.Completed, first.DayStatus);
+        Assert.Equal(new DateTimeOffset(2026, 11, 23, 23, 0, 0, TimeSpan.Zero), first.NextRoundAt);
         Assert.Equal((31, 31, 31, 31), (first.Completed, first.Wins, first.Streak, first.BestStreak));
         Assert.True(first.HasMore);
         Assert.Equal(Today, first.Entries[0].Date);
@@ -52,8 +54,22 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         Assert.DoesNotContain("facit", JsonSerializer.Serialize(first));
         Assert.DoesNotContain("hemmelighed", JsonSerializer.Serialize(first));
         var last = Ok<DailyHistory>(await controller.History(DailyGameProgressCatalog.Wordle, default, 2));
+        Assert.Equal((first.AsOf, first.DayStatus, first.NextRoundAt), (last.AsOf, last.DayStatus, last.NextRoundAt));
         Assert.Equal(Today.AddDays(-30), Assert.Single(last.Entries).Date);
         Assert.False(last.HasMore);
+        var nextDay = Controller(db, me, first.NextRoundAt);
+        var retriedPage = Ok<DailyHistory>(await nextDay.History(DailyGameProgressCatalog.Wordle, default, 2));
+        Assert.Equal(Today.AddDays(1), retriedPage.AsOf);
+        Assert.Equal(DailyGameDayStatus.NotStarted, retriedPage.DayStatus);
+        Assert.Equal(first.NextRoundAt.AddDays(1), retriedPage.NextRoundAt);
+        Assert.Equal(last.Entries.ToArray(), retriedPage.Entries);
+        db.WordlePuzzles.Add(new() { Date = retriedPage.AsOf });
+        db.WordlePlays.Add(new() { UserSub = me, Date = retriedPage.AsOf, Status = WordleStatus.Playing, Attempts = 1 });
+        await db.SaveChangesAsync();
+        var started = Ok<DailyHistory>(await nextDay.History(DailyGameProgressCatalog.Wordle, default));
+        Assert.Equal(DailyGameDayStatus.Playing, started.DayStatus);
+        Assert.Equal(first.Completed, started.Completed);
+        Assert.Equal(first.Entries.ToArray(), started.Entries);
         Assert.Empty(Ok<DailyHistory>(await controller.History(DailyGameIds.Word, default)).Entries);
         Assert.IsType<BadRequestObjectResult>(await controller.History(DailyGameIds.Word, default, 0));
     }
@@ -91,6 +107,12 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
             row => Assert.Equal(new(DailyGameProgressCatalog.Wordle, DailyGameDayStatus.NotStarted, 0, 100, 100), row),
             row => Assert.Equal(new(DailyGameIds.Word, DailyGameDayStatus.Playing, 1, 1, 1), row),
             row => Assert.Equal(new(DailyGameIds.Numbers, DailyGameDayStatus.Completed, 1, 1, 1), row));
+        foreach (var game in overview.Games)
+        {
+            var history = Ok<DailyHistory>(await controller.History(game.Game, default, 2));
+            Assert.Equal((overview.Date, overview.NextRoundAt, game.Status, game.Completed, game.Streak),
+                (history.AsOf, history.NextRoundAt, history.DayStatus, history.Completed, history.Streak));
+        }
         var wordle = overview.Games[0];
         Assert.Equal(250, DailyGameProgressCatalog.NextBadge(wordle.BestStreak));
         var repeated = Ok<DailyGamesOverview>(await controller.Overview(default));

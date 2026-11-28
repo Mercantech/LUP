@@ -1,237 +1,206 @@
 .game-progress {
-    max-width: 73rem;
+    width: min(100%, 72rem);
     margin-inline: auto;
+    padding-block: clamp(.5rem, 2vw, 1.5rem) 2.5rem;
     color: var(--ink);
 }
 
-.game-progress-heading {
-    padding-block: clamp(1.125rem, 4vw, 2rem);
-}
-
-.game-progress a {
-    color: var(--blue);
-}
-
-.game-progress-heading h1 {
-    margin: .5rem 0 .25rem;
-    font-size: clamp(2.1rem, 6vw, 4rem);
-    line-height: 1.05;
+.progress-heading { margin-bottom: 1rem; }
+.progress-heading h1 {
+    margin: .1rem 0 0;
+    font-size: clamp(1.9rem, 4.3vw, 3.35rem);
+    line-height: 1.06;
     letter-spacing: -.045em;
 }
 
-.game-progress-heading p, .game-progress-period, .game-progress-detail {
-    margin: 0;
-    color: var(--muted);
-}
-
-.game-progress-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .45rem;
-    margin-block-end: .85rem;
-}
-
-.game-progress-picker a, .game-progress-secondary, .game-progress a.game-progress-action {
+.back-link, .round-action, .game-progress-picker a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: .5rem;
     min-height: 2.75rem;
-    padding: .45rem .8rem;
-    border: 1px solid var(--rule);
-    border-radius: .65rem;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
     font-weight: 700;
     text-decoration: none;
 }
+.back-link { color: var(--muted); font-size: .87rem; }
+.back-link ::deep svg { width: 1rem; transform: rotate(180deg); }
+.back-link:hover { color: var(--blue); }
 
-.game-progress-picker a[aria-current="page"], .game-progress a.game-progress-action {
-    border-color: var(--blue);
-    background: var(--blue);
+.game-progress-picker {
+    display: flex;
+    gap: .35rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: .25rem;
+    margin-bottom: 1rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: .9rem;
+}
+.game-progress-picker a, .pane-picker button {
+    justify-content: center;
+    padding: .4rem 1rem;
+    border: 0;
+    border-radius: .62rem;
+    color: var(--muted);
+    line-height: 1.2;
+}
+.game-progress-picker a ::deep svg { width: 1.05rem; height: 1.05rem; }
+.game-progress-picker a:hover, .pane-picker button:hover { background: var(--bg); color: var(--ink); }
+.game-progress-picker a[aria-current="page"], .pane-picker button[aria-pressed="true"] {
     color: var(--on-blue);
+    background: var(--blue);
 }
 
-.game-progress :is(a, button, summary, select):focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
-}
-
-.game-progress-grid {
+.progress-overview, .progress-results {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(.75rem, 2.5vw, 1.5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.8rem, 2vw, 1.25rem);
     align-items: start;
 }
-
-.game-progress-panel {
+.progress-results { margin-top: clamp(.8rem, 2vw, 1.25rem); }
+.progress-overview { align-items: stretch; }
+.progress-panel, .progress-today {
     min-width: 0;
-    padding: clamp(.8rem, 2.7vw, 1.5rem);
     border: 1px solid var(--rule);
     border-radius: 1rem;
     background: var(--paper);
 }
-
-.progress-section-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .5rem;
-    margin-bottom: .8rem;
-}
-
-.game-progress h2, .game-progress h3 {
-    margin: 0;
-    letter-spacing: -.025em;
-}
-
-.game-progress h2 {
-    font-size: 1.35rem;
-}
-
-.game-progress h3 {
-    font-size: 1.05rem;
-}
-
-.game-progress-summary {
+.progress-panel { padding: clamp(1rem, 2vw, 1.6rem); }
+.game-progress h2 { margin: 0; font-size: 1.35rem; line-height: 1.18; letter-spacing: -.03em; }
+.progress-today {
+    --game-start: #123f43;
+    --game-end: #125c56;
+    --game-glow: #7ce3bd;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .4rem;
-    margin: 0 0 .85rem;
+    grid-template-columns: minmax(0, 1fr) minmax(4rem, 32%);
+    grid-template-rows: 1fr auto;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(112deg, var(--game-start), var(--game-end));
+    border-color: transparent;
+    color: #fff;
 }
-
-.game-progress-summary div {
-    padding: .55rem .65rem;
+.progress-today.dagens-ord { --game-start: #34305c; --game-end: #574678; --game-glow: #d5bbff; }
+.progress-today.taljagt { --game-start: #193551; --game-end: #285473; --game-glow: #a3d8ff; }
+.progress-overview:has(details[open]) .progress-today { align-self: start; }
+.today-intro {
+    align-self: center;
+    padding: clamp(1.1rem, 2.35vw, 1.85rem) 0 clamp(.95rem, 2vw, 1.45rem) clamp(1.1rem, 2.35vw, 1.85rem);
+    z-index: 1;
+}
+.today-date, .today-state { display: flex; align-items: center; gap: .45rem; font-size: .86rem; line-height: 1.4; }
+.today-date { color: #e1efef; }
+.today-date time::first-letter { text-transform: uppercase; }
+.today-date ::deep svg { width: .95rem; height: .95rem; }
+.progress-today h2 {
+    margin: .5rem 0 .4rem;
+    color: inherit;
+    font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+    letter-spacing: -.045em;
+}
+.today-state { color: #f2f8f7; }
+.status-mark { color: var(--game-glow); font-weight: 800; }
+.round-action {
     border-radius: .6rem;
-    background: var(--tint);
-}
-
-.game-progress-summary dt, .game-progress-detail, .game-progress-period {
-    font-size: .85rem;
-}
-
-.game-progress-summary dd {
-    margin: .15rem 0 0;
-    color: var(--blue);
-    font-size: 1.15rem;
-    font-weight: 700;
-}
-
-.game-progress-table {
-    width: 100%;
-    margin: .35rem 0 .85rem;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: .95rem;
-}
-
-.game-progress-table tbody tr {
-    border-top: 1px solid var(--rule);
-}
-
-.game-progress-table :is(th, td) {
-    padding: .55rem .35rem;
-    vertical-align: top;
-}
-
-.game-progress-table thead th {
-    color: var(--muted);
-    font-size: .85rem;
-}
-
-.game-progress-history th[scope=row] {
-    white-space: nowrap;
-}
-
-.game-progress-table :is(th, td):last-child {
-    text-align: right;
-}
-
-.game-progress-ranking th[scope=row] {
-    overflow-wrap: anywhere;
-}
-
-.game-progress-value {
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-}
-
-.game-progress-detail {
-    display: block;
-    font-weight: 400;
-}
-
-.game-progress-own-row {
-    background: var(--tint);
-}
-
-.game-progress-you {
-    font-size: .8rem;
-    color: var(--blue);
-}
-
-.game-progress-own {
-    border-radius: .65rem;
-    background: var(--tint);
-    padding: .65rem;
-}
-
-.game-progress-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
-    margin: 0 0 .65rem;
-}
-
-.game-progress-filters label {
-    display: block;
-    margin: 0 0 .2rem;
-    color: var(--muted);
+    padding: .45rem .9rem;
+    color: var(--game-start, var(--on-blue));
+    background: #fff;
     font-size: .9rem;
+    line-height: 1.25;
 }
+.today-intro .round-action { margin-top: 1rem; }
+.round-action:hover { background: #e7f6f0; }
+.round-action ::deep svg { width: 1rem; height: 1rem; }
+.today-art {
+    position: relative;
+    display: grid;
+    align-self: stretch;
+    align-items: center;
+    justify-items: center;
+    padding-right: clamp(.4rem, 1.8vw, 1.4rem);
+}
+.today-art::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 190%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 17%, rgba(255,255,255,.12) 17.2% 17.6%, transparent 17.8% 24%);
+}
+.today-art img {
+    width: min(100%, 10.25rem); height: auto;
+    transform: rotate(4deg);
+    filter: drop-shadow(0 .45rem .55rem #061b2666);
+}
+.streak-stats {
+    grid-column: 1 / -1;
+    display: flex;
+    margin: 0;
+    padding: .8rem clamp(1.1rem, 2.35vw, 1.85rem);
+    border-top: 1px solid #ffffff31;
+    background: rgba(0, 0, 0, .16);
+}
+.streak-stats div { min-width: 0; padding-right: clamp(1.1rem, 3.3vw, 2.6rem); }
+.streak-stats div + div { padding: 0 0 0 clamp(1.1rem, 3.3vw, 2.6rem); border-left: 1px solid #ffffff40; }
+.streak-stats dt { color: #deebeb; font-size: .8rem; }
+.streak-stats dd { margin: 0; font-size: clamp(1.2rem, 2.3vw, 1.75rem); font-weight: 750; line-height: 1.3; font-variant-numeric: tabular-nums; }
 
-.game-progress-filters select {
+.history-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem .85rem; }
+.history-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); }
+.history-heading p, .history-detail, .empty-history { color: var(--muted); }
+.history-heading p { margin: 0; font-size: .85rem; }
+.history-heading p span { padding-inline: .2rem; }
+.history-table { border-collapse: collapse; width: 100%; margin-top: 1rem; text-align: left; font-size: .9rem; }
+.history-table th, .history-table td { padding: .7rem .4rem; vertical-align: middle; }
+.history-table :is(th,td):first-child { padding-left: 0; }
+.history-table :is(th,td):last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.history-table thead { border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .78rem; }
+.history-table tbody tr + tr { border-top: 1px solid var(--rule); }
+.history-table tbody th, .history-table td:last-child { font-weight: 700; }
+.result-label { display: inline-flex; align-items: center; gap: .2rem; font-weight: 650; }
+.result-label.won { color: var(--green); }
+.result-label ::deep svg { width: 1rem; height: 1rem; }
+.history-detail { display: block; font-size: .8rem; }
+.secondary-action {
     min-height: 2.75rem;
-    width: 100%;
     border: 1px solid var(--rule);
     border-radius: .65rem;
-    padding-inline: .45rem;
-    color: var(--ink);
-    background: var(--bg);
-    font: inherit;
+    padding: .45rem .8rem;
+    background: var(--paper); color: var(--ink);
+    font: inherit; font-weight: 650; cursor: pointer;
 }
-
-.game-progress-visibility {
-    margin-top: 1rem;
-    padding-top: .9rem;
-    border-top: 1px solid var(--rule);
-}
-
-.game-progress-visibility p, .game-progress-rules p, .game-progress-guest p {
-    margin: .45rem 0;
-    color: var(--muted);
-}
-
-.game-progress-rules summary {
-    min-height: 2.75rem;
-    padding-block: .55rem;
-    cursor: pointer;
-}
-
-.game-progress-secondary:disabled {
-    opacity: .65;
-}
+.secondary-action:hover { border-color: var(--blue); }
+.progress-history .secondary-action { width: 100%; margin-top: .7rem; }
+.progress-notice p { margin: 0; }
+.progress-notice button { margin-top: .5rem; }
+.guest { text-align: center; padding-block: 2rem; }
+.guest p { color: var(--muted); }
+.guest .round-action { color: var(--on-blue); background: var(--blue); }
+.guest img { margin: 0 auto .75rem; }
+.pane-picker { display: none; }
+.game-progress :is(a, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.progress-today .round-action:focus-visible { outline-color: white; }
 
 @media (max-width: 48rem) {
-    .game-progress-grid {
-        grid-template-columns: minmax(0, 1fr);
+    .progress-overview, .progress-results { grid-template-columns: minmax(0, 1fr); }
+    .pane-picker {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .25rem;
+        margin: 1rem 0 .55rem; padding: .22rem;
+        border: 1px solid var(--rule); border-radius: .85rem; background: var(--paper);
     }
+    .pane-picker button { min-height: 2.75rem; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+    .progress-results { margin-top: 0; }
+    .show-history .progress-ranking-pane, .show-ranking .progress-history { display: none; }
+    .game-progress-picker { width: 100%; }
+    .game-progress-picker a { flex: 1; font-size: .9rem; padding-inline: .4rem; }
 }
-
-.game-progress-week { margin: 1rem 0; }
-.game-progress-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; list-style: none; padding: 0; margin: .5rem 0; }
-.game-progress-week li { display: grid; justify-items: center; gap: .25rem; padding-block: .4rem; border-radius: .5rem; color: var(--muted); font-size: .8rem; }
-.game-progress-week li[aria-current=date] { outline: 1px solid var(--rule); }
-.day-mark { display: grid; place-items: center; width: 1.55rem; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
-.is-done .day-mark { background: var(--green-tint); color: var(--green); font-weight: 750; }
+@media (max-width: 32rem) {
+    .game-progress-picker { gap: .12rem; }
+    .game-progress-picker a { font-size: .81rem; gap: .2rem; }
+    .game-progress-picker a ::deep svg { display: none; }
+    .progress-today { grid-template-columns: minmax(0, 1fr) 27%; }
+    .today-date, .today-state { font-size: .8rem; }
+    .history-table { font-size: .82rem; }
+    .history-table th, .history-table td { padding-inline: .2rem; }
+}
