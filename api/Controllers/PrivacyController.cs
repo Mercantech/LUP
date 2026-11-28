@@ -177,12 +177,22 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             dailyGamePlays = dailyRounds.Select(play =>
             {
                 var state = DailyGamesController.ReadState(play);
+                if (play.Game == DailyGameIds.Route && state.RevealedCodes is { } revealed)
+                    return (object)new
+                    {
+                        play.Game, play.Date, status = play.Status.ToString(), revealedCodes = revealed,
+                        routePath = state.RoutePath, routeGuesses = state.RouteGuesses,
+                        crossings = state.RoutePath is { Count: > 0 } connected ? connected.Count - 1 : (int?)null,
+                        shortestCrossings = state.ShortestCrossings,
+                        extraGuesses = play.Status == DailyGameStatus.Won ? state.GetExtraGuesses() : (int?)null
+                    };
                 if (play.Game == DailyGameIds.Route && state.RoutePath is { } path)
                     return (object)new
                     {
                         play.Game, play.Date, status = play.Status.ToString(), routePath = path,
                         crossings = path.Count - 1, shortestCrossings = state.ShortestCrossings,
-                        routeGuesses = state.GetRouteGuesses()
+                        routeGuesses = state.GetRouteGuesses(),
+                        extraGuesses = play.Status == DailyGameStatus.Won ? state.GetExtraGuesses() : (int?)null
                     };
                 return (object)new
                 {

@@ -36,19 +36,20 @@
 .map-grid-line { stroke: var(--grid); stroke-width: .75; }
 .land { fill: var(--land); stroke: var(--border); stroke-width: .85; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .land.unknown { pointer-events: none; }
-.land.visited, .land.origin { fill: var(--visited); }
+.land.visited { fill: var(--visited); }
 .land.guessed { fill: var(--guess-fill); }
 .land.goal { fill: var(--target); }
-.land.current { fill: var(--current); }
+.land.origin { fill: var(--current); }
 .route-overlay, .map-markers, .map-labels { pointer-events: none; }
 .route-overlay path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .trail-casing { stroke: var(--map-halo); stroke-width: 3.8; }
 .trail-line { stroke: var(--trail); stroke-width: 2; stroke-dasharray: 5 3; }
+.complete .trail-line { stroke-width: 2.6; stroke-dasharray: none; }
 .guess-diamond { fill: var(--guess-ink); stroke: var(--map-halo); stroke-width: 1.4; }
+.route-stop { fill: var(--trail); stroke: var(--map-halo); stroke-width: 1.5; }
 .pin-symbol { transform: scale(calc(var(--map-unit) * 1.1)); }
 .position-ring { fill: var(--point); stroke: #fffbed; stroke-width: 2.2; }
 .position-core { fill: #fffbed; }
-.origin-ring { fill: var(--map-halo); stroke: var(--trail); stroke-width: 2.4; }
 .goal-flag { fill: var(--goal-ink); stroke: #fff6dc; stroke-width: 3.4; stroke-linejoin: round; paint-order: stroke fill; }
 .pin-goal ellipse { fill: var(--goal-ink); }
 .compact-labels { display: none; }

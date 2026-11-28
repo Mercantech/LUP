@@ -51,9 +51,15 @@
         {
             var shown = _expanded ? ranking.Entries : ranking.Entries.Take(PreviewCount).ToArray();
             var extra = ranking.Own is { } own && !shown.Any(row => row.IsMe) ? own : null;
-            <table class="ranking-table">
+            <table class="ranking-table @(IsRoute ? "route-ranking" : null)">
                 <caption class="visually-hidden">Placeringer i @Game.Title</caption>
-                <thead><tr><th scope="col">Plads</th><th scope="col">Spiller</th><th scope="col">@(ByCrossings ? "Grænsekryds" : "Point")</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th scope="col">Plads</th><th scope="col">Spiller</th>
+                        <th scope="col">@(ByCrossings ? "Grænsekryds" : "Point")</th>
+                        @if (IsRoute) { <th scope="col">Ekstra gæt</th> }
+                    </tr>
+                </thead>
                 <tbody>
                     @foreach (var player in extra is null ? shown : shown.Append(extra))
                     {
@@ -65,6 +71,7 @@
                                 <span class="player-rounds">@RoundSummary(player)</span>
                             </th>
                             <td class="player-points">@(ByCrossings ? player.Crossings?.ToString("N0", Danish) ?? "–" : player.Score.ToString("N0", Danish))</td>
+                            @if (IsRoute) { <td class="player-extra">@(player.ExtraGuesses?.ToString("N0", Danish) ?? "–")</td> }
                         </tr>
                     }
                 </tbody>
@@ -86,11 +93,15 @@
         <p class="ranking-message" role="status">Henter rangliste …</p>
     }
     <details class="ranking-rules">
-        <summary>@(ByCrossings ? "Sådan beregnes placeringen" : "Sådan beregnes point")</summary>
+        <summary>@(IsRoute ? "Sådan beregnes placeringen" : "Sådan beregnes point")</summary>
         <p>@Game.ScoreDescription</p>
         @if (ByCrossings)
         {
-            <p>Spillere med lige mange grænsekryds deler placeringen.</p>
+            <p>Færrest grænsekryds vinder. Ved lige mange kryds kommer spilleren med færrest ekstra gæt først. Er begge tal ens, deler spillerne placeringen.</p>
+        }
+        else if (IsRoute)
+        {
+            <p>Flest point i perioden vinder. Ved lige mange point kommer spilleren med færrest ekstra gæt i perioden først. Er begge tal ens, deler spillerne placeringen.</p>
         }
         else
         {
@@ -157,7 +168,8 @@
     private bool _expanded;
 
     private string PeriodInSentence => Period switch { "week" => "denne uge", "month" => "denne måned", _ => "i dag" };
-    private bool ByCrossings => Game.Id == DailyGameIds.Route && Period == "day";
+    private bool IsRoute => Game.Id == DailyGameIds.Route;
+    private bool ByCrossings => IsRoute && Period == "day";
 
     protected override void OnParametersSet()
     {

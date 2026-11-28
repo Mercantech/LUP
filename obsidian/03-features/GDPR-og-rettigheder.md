@@ -28,7 +28,9 @@ Brugere (elever/undervisere) skal kunne forstå, hvilke personoplysninger platfo
 - [x] Links fra nav/profil
 - [x] ADR + denne note
 
-Wordle, Dagens ord, Taljagt og Dagens rute gemmer den officielle rundes dato, træk og status med spillerens Auth-sub. Dagens rute gemmer de besøgte lande i rækkefølge og hvert gæt med udgangspunkt, valgt land og om det førte til et grænsekryds. Brugeren kan hente sine egne runder med privatlivseksporten. Ved en verificeret sletteanmodning skal drift også slette rækker fra `wordle_plays` og `daily_game_plays`, der matcher brugerens `UserSub`. Dagens fælles opgaver og planlægningsnøgler er fælles driftsdata uden brugeroplysninger.
+Wordle, Dagens ord, Taljagt og Dagens rute gemmer den officielle rundes dato, træk og status med spillerens Auth-sub. Dagens rute gemmer start, mål og de lande, spilleren har afsløret. Ved gennemførelse gemmes den fundne rute. Eksporten viser også antallet af grænsekryds og ekstra gæt. Ældre runder bevarer de registrerede rejsetrin og gæt fra den tidligere spilform.
+
+Brugeren kan hente sine egne runder med privatlivseksporten. Ved en verificeret sletteanmodning skal drift også slette rækker fra `wordle_plays` og `daily_game_plays`, der matcher brugerens `UserSub`. Dagens fælles opgaver og planlægningsnøgler er fælles driftsdata uden brugeroplysninger.
 
 Ranglister i minispil kræver, at spilleren aktivt vælger at vise sit LUP-visningsnavn og sine scoretal. Valget gælder for den fælles rangliste og brugerens hold. Indstillingen fremgår af privatlivseksporten. Slet spillerens række i `daily_game_ranking_preferences` ved en verificeret sletteanmodning. Sletning af det valgte profilnavn fjerner også tilmeldingen.
 

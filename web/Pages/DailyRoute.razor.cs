@@ -17,7 +17,7 @@ public partial class DailyRoute
     private Dictionary<string, DailyRouteCountry> _countries = [];
     private Dictionary<string, DailyRouteOption> _catalog = [];
     private List<string>? _practice;
-    private List<DailyRouteGuess> _practiceGuesses = [];
+    private IReadOnlyList<string> _practicePath = [];
     private DailyGameMove? _pending;
     private string? _selected;
     private string? _notice;
@@ -31,12 +31,14 @@ public partial class DailyRoute
     private ElementReference _confirmButton;
     private bool _focusConfirm;
 
-    private IReadOnlyList<string> Trail => (IReadOnlyList<string>?)_practice ??
-        (_round?.RoutePath is { Count: > 0 } path ? path : [_day!.Route!.StartCode]);
-    private bool Arrived => Trail[^1] == _day!.Route!.GoalCode;
+    private IReadOnlyList<string> Trail => _practice is not null ? _practicePath : _round?.RoutePath ?? [];
+    private IReadOnlyList<string> RevealedCodes => _practice is not null ? _practice :
+        _round?.RevealedCodes ?? [_day!.Route!.StartCode, _day.Route.GoalCode];
+    private bool Arrived => _practice is not null ? _practicePath.Count > 0 : _round?.Status == DailyGameStatus.Won;
+    private int? ExtraGuesses => _practice is not null ?
+        DailyRouteConnections.CountExtra(_practice, _practicePath) : _round?.ExtraGuesses;
     private bool CanPlay => Auth.IsAuthenticated && !_loginRequired;
     private bool CanMove => CanPlay && (_practice is not null || _round?.Status == DailyGameStatus.Playing) && !Arrived;
-    private IReadOnlyList<DailyRouteGuess> Guesses => _practice is not null ? _practiceGuesses : _round?.RouteGuesses ?? [];
     private string Name(string code) => _catalog.TryGetValue(code, out var option) ? option.Name :
         _countries.TryGetValue(code, out var country) ? country.Name : code;
     private static string CountLabel(int count) => $"{count.ToString("N0", Danish)} grænsekryds";
@@ -102,7 +104,7 @@ public partial class DailyRoute
         _countries = day?.Route?.Countries.ToDictionary(country => country.Code) ?? [];
         _catalog = day?.Route?.Catalog?.ToDictionary(country => country.Code) ?? [];
         _practice = null;
-        _practiceGuesses = [];
+        _practicePath = [];
         _pending = null;
         _selected = null;
     }
@@ -164,11 +166,21 @@ public partial class DailyRoute
     {
         if (!CanMove || _submitting || _selected is not { } target || !_catalog.ContainsKey(target) ||
             _round is not { } round || Auth.Subject is not { } subject) return;
+        if (RevealedCodes.Contains(target))
+        {
+            _notice = $"{Name(target)} er allerede på kortet.";
+            _selected = null;
+            if (_practice is null) WriteDraft(DailyGameIds.Route, null);
+            _focusHeading = true;
+            return;
+        }
         if (_practice is not null)
         {
-            AddPracticeGuess(target);
-            WriteDraft(PracticeSlot, "g/" + string.Join(',', _practiceGuesses.Select(guess => guess.CountryCode)));
+            _practice.Add(target);
+            _practicePath = DailyRouteConnections.FindPath(round.Day.Route!, _practice);
+            WriteDraft(PracticeSlot, "c/" + string.Join(',', _practice.Skip(2)));
             _selected = null;
+            _notice = null;
             _focusHeading = true;
             return;
         }
@@ -214,17 +226,17 @@ public partial class DailyRoute
     private void StartPractice()
     {
         if (_round?.Status != DailyGameStatus.Won || _day?.Route is not { } puzzle) return;
-        _practice = [puzzle.StartCode];
-        _practiceGuesses = [];
+        _practice = [puzzle.StartCode, puzzle.GoalCode];
+        _practicePath = [];
         _selected = _notice = null;
-        WriteDraft(PracticeSlot, "g/");
+        WriteDraft(PracticeSlot, "c/");
         _focusHeading = true;
     }
 
     private void EndPractice()
     {
         _practice = null;
-        _practiceGuesses = [];
+        _practicePath = [];
         _selected = _notice = null;
         WriteDraft(PracticeSlot, null);
         _focusHeading = true;
@@ -233,28 +245,12 @@ public partial class DailyRoute
     private void RestorePractice()
     {
         if (_day?.Route is not { } puzzle || ReadDraft(PracticeSlot) is not { } saved) return;
-        // Older tab drafts store only the successful route, beginning in the start country.
-        var isGuessDraft = saved.StartsWith("g/", StringComparison.Ordinal);
-        var codes = (isGuessDraft ? saved[2..] : saved).Split(',', StringSplitOptions.RemoveEmptyEntries);
-        if (!isGuessDraft && codes.FirstOrDefault() != puzzle.StartCode) return;
-        _practice = [puzzle.StartCode];
-        foreach (var code in isGuessDraft ? codes : codes.Skip(1))
-        {
-            if (Arrived || !_catalog.ContainsKey(code) || (!isGuessDraft && !_countries[Trail[^1]].Borders.Contains(code)))
-            {
-                EndPractice();
-                break;
-            }
-            AddPracticeGuess(code);
-        }
-    }
-
-    private void AddPracticeGuess(string target)
-    {
-        var from = _practice![^1];
-        var correct = _countries[from].Borders.Contains(target);
-        _practiceGuesses.Add(new DailyRouteGuess(from, target, correct));
-        if (correct) _practice.Add(target);
+        // Earlier drafts contain either ordered guesses ("g/") or the old path starting at the origin.
+        var hasPrefix = saved.StartsWith("c/", StringComparison.Ordinal) || saved.StartsWith("g/", StringComparison.Ordinal);
+        var codes = (hasPrefix ? saved[2..] : saved).Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (!hasPrefix && codes.FirstOrDefault() != puzzle.StartCode) return;
+        _practice = new[] { puzzle.StartCode, puzzle.GoalCode }.Concat(codes.Where(_catalog.ContainsKey)).Distinct().ToList();
+        _practicePath = DailyRouteConnections.FindPath(puzzle, _practice);
     }
 
     private string? ReadDraft(string slot) => _round is { } round && Auth.Subject is { } subject

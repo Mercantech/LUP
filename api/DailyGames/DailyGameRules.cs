@@ -23,6 +23,14 @@ internal sealed class DailyPlayState
     public List<string>? RoutePath { get; set; }
     public int? ShortestCrossings { get; set; }
     public List<DailyRouteGuess>? RouteGuesses { get; set; }
+    public List<string>? RevealedCodes { get; set; }
+
+    internal List<string> GetRevealedCodes(DailyRouteDay route) => RevealedCodes ??
+        new[] { route.StartCode, route.GoalCode }.Concat(GetRouteGuesses().Select(guess => guess.CountryCode))
+            .Concat(RoutePath ?? []).Distinct(StringComparer.Ordinal).ToList();
+
+    internal int GetExtraGuesses() => DailyRouteConnections.CountExtra(
+        RevealedCodes ?? GetRouteGuesses().Select(guess => guess.CountryCode), RoutePath ?? []);
 
     // Games saved before guessing was introduced recorded successful crossings in order.
     internal List<DailyRouteGuess> GetRouteGuesses()

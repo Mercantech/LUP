@@ -34,5 +34,5 @@ public sealed class DailyGamesClient(HttpClient http)
         ?? throw new HttpRequestException("Spillets svar mangler.");
 
     private static string Path(string game, string action) =>
-        $"games/daily/{game}/{action}" + (game == DailyGameIds.Route ? "?mode=guess" : "");
+        $"games/daily/{game}/{action}" + (game == DailyGameIds.Route ? "?mode=connect" : "");
 }

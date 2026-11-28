@@ -266,7 +266,7 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         Assert.All(month.Entries, entry => Assert.Null(entry.Crossings));
         var history = Ok<DailyHistory>(await controller.History(game, default));
         var entry = Assert.Single(history.Entries);
-        Assert.Equal((1, 103), (entry.Score, entry.Crossings));
+        Assert.Equal((1, 103, 0), (entry.Score, entry.Crossings, entry.ExtraGuesses));
         Assert.Equal((1, 1, 1), (history.Streak, history.Wins, history.Completed));
 
         DailyGamePlay Result(Guid subject, DateOnly date, int crossings) => new()
@@ -279,6 +279,72 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
                 ShortestCrossings = 3
             })
         };
+    }
+
+    [Fact]
+    public async Task RouteBreaksTiesByExtraGuessesAcrossHoldsPeriodsAndTheTop50Boundary()
+    {
+        await using var db = Open();
+        var game = DailyGameIds.Route;
+        var date = Today.AddDays(1);
+        var me = Guid.NewGuid();
+        var peer = Guid.NewGuid();
+        var hold = new Hold { Id = Guid.NewGuid(), Name = "Rutehold", Forloeb = new Forloeb { Id = Guid.NewGuid(), Name = "H1" } };
+        db.Hold.Add(hold);
+        db.DailyGamePuzzles.AddRange(new DailyGamePuzzle { Game = game, Date = Today },
+            new DailyGamePuzzle { Game = game, Date = date });
+
+        void AddPlayer(Guid subject, string name, bool inHold)
+        {
+            db.ProfileNames.Add(new ProfileName { UserSub = subject, DisplayName = name });
+            db.DailyGameRankingPreferences.Add(new() { UserSub = subject });
+            if (inHold) db.Memberships.Add(new Membership { Hold = hold, UserSub = subject });
+        }
+
+        void AddResult(Guid subject, DateOnly played, DailyPlayState state)
+        {
+            state.RoutePath = ["DNK", "DEU", "AUT"];
+            state.ShortestCrossings = 2;
+            db.DailyGamePlays.Add(new() { Game = game, Date = played, UserSub = subject, Status = DailyGameStatus.Won,
+                StateJson = JsonSerializer.Serialize(state) });
+        }
+
+        for (var i = 0; i < 50; i++)
+        {
+            var subject = Guid.NewGuid();
+            AddPlayer(subject, $"Spiller {i:D2}", i == 0);
+            AddResult(subject, date, new() { RevealedCodes = ["DNK", "AUT", "DEU"] });
+        }
+        AddPlayer(me, "Vera", true);
+        AddPlayer(peer, "Bo", true);
+        // The older travel game allowed repeated guesses. Its stored route and score stay official.
+        AddResult(me, date, new() { RouteGuesses = [new("DNK", "ISL", false), new("DNK", "ISL", false),
+            new("DNK", "DEU", true), new("DEU", "AUT", true)] });
+        AddResult(peer, date, new() { RevealedCodes = ["DNK", "AUT", "SGP", "DEU"] });
+        AddResult(me, Today, new() { RevealedCodes = ["DNK", "AUT", "NZL", "DEU"] });
+        AddResult(peer, Today, new() { RevealedCodes = ["DNK", "AUT", "NZL", "SWE", "DEU"] });
+        await db.SaveChangesAsync();
+
+        var controller = Controller(db, me, new DateTimeOffset(2026, 11, 24, 12, 0, 0, TimeSpan.Zero));
+        var global = Ok<DailyLeaderboard>(await controller.Leaderboard(game, default));
+        Assert.Equal(50, global.Entries.Count);
+        Assert.All(global.Entries, row => Assert.Equal((1, 2, 0), (row.Rank, row.Crossings, row.ExtraGuesses)));
+        Assert.DoesNotContain(global.Entries, row => row.IsMe);
+        Assert.Equal((51, 2, 1), (global.Own!.Rank, global.Own.Crossings, global.Own.ExtraGuesses));
+
+        var group = Ok<DailyLeaderboard>(await controller.Leaderboard(game, default, "day", hold.Id));
+        Assert.Equal([("Spiller 00", 1), ("Bo", 2), ("Vera", 2)], group.Entries.Select(row => (row.Name, row.Rank)));
+        Assert.Equal(group.Own, group.Entries.Last());
+        foreach (var period in new[] { "week", "month" })
+        {
+            var board = Ok<DailyLeaderboard>(await controller.Leaderboard(game, default, period, hold.Id));
+            Assert.Equal([("Vera", 200, 2, 1), ("Bo", 200, 3, 2), ("Spiller 00", 100, 0, 3)],
+                board.Entries.Select(row => (row.Name, row.Score, row.ExtraGuesses!.Value, row.Rank)));
+            Assert.All(board.Entries, row => Assert.Null(row.Crossings));
+        }
+        var history = Ok<DailyHistory>(await controller.History(game, default));
+        Assert.Equal([date, Today], history.Entries.Select(row => row.Date));
+        Assert.All(history.Entries, row => Assert.Equal((2, 1, 100), (row.Crossings, row.ExtraGuesses, row.Score)));
     }
 
     private AppDbContext Open() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);

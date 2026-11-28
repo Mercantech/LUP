@@ -199,6 +199,91 @@ public sealed class DailyGamesTests : IAsyncLifetime
         Assert.All(publicDay.Route!.Countries, country => Assert.Empty(country.Borders));
     }
 
+    private static DailyRouteDay ConnectionMap() => new("europa", "Europa", "DNK", "ITA",
+        [new("DNK", "Danmark", ["DEU"]), new("DEU", "Tyskland", ["DNK", "FRA", "AUT"]),
+            new("FRA", "Frankrig", ["DEU", "ITA"]), new("AUT", "Østrig", ["DEU", "ITA"]), new("ITA", "Italien", ["AUT", "FRA"])]);
+
+    private static void AddConnectionPuzzle(AppDbContext db) => db.DailyGamePuzzles.Add(new()
+    {
+        Game = Route, Date = Day, DataJson = JsonSerializer.Serialize(
+            new DailyPuzzleData(DailyGameHosts.Route, "Europa", Route: ConnectionMap(), ShortestCrossings: 3))
+    });
+
+    [Fact]
+    public async Task ConnectFindsShortestPathAcrossRevealedCountriesAndLocksDistinctExtraGuesses()
+    {
+        await using var db = Open();
+        AddConnectionPuzzle(db);
+        await db.SaveChangesAsync();
+        var player = Controller(db, _user);
+        player.Request.QueryString = new("?mode=connect");
+        var empty = Ok(await player.Round(Route, default));
+        Assert.Equal(["DNK", "ITA"], empty.RevealedCodes);
+        Assert.Empty(empty.RoutePath!);
+        Assert.Null(empty.ExtraGuesses);
+        Assert.Equal(0, Ok(await player.Travel(Route, Travel(0, "ITA"), default)).Version);
+        Assert.Empty(db.DailyGamePlays);
+        var firstMove = Travel(0, "FRA");
+        var first = Ok(await player.Travel(Route, firstMove, default));
+        Assert.Equal(["DNK", "ITA", "FRA"], first.RevealedCodes);
+        Assert.Equal(["ITA"], first.Day.Route!.Countries.Single(country => country.Code == "FRA").Borders);
+        Assert.Empty(first.Day.Route!.Countries.Single(country => country.Code == "DEU").Borders);
+        Assert.Equal(first.Version, Ok(await player.Travel(Route, firstMove, default)).Version);
+        Assert.Equal(first.Version, Ok(await player.Travel(Route, Travel(1, "FRA"), default)).Version);
+        var worldGuess = Ok(await player.Travel(Route, Travel(1, "JPN"), default));
+        Assert.Null(worldGuess.Error);
+        Assert.Null(worldGuess.ExtraGuesses);
+        Assert.Empty(worldGuess.RoutePath!);
+        Assert.IsType<UnprocessableEntityObjectResult>(await player.Travel(Route, Travel(2, "ZZZ"), default));
+        Assert.IsType<ConflictObjectResult>(await player.Travel(Route, Travel(1, "AUT"), default));
+        await using var reopened = Open();
+        var samePlayer = Controller(reopened, _user);
+        samePlayer.Request.QueryString = new("?mode=guess");
+        Assert.IsType<ConflictObjectResult>(await samePlayer.Travel(Route, Travel(2, "DEU"), default));
+        samePlayer.Request.QueryString = new("?mode=connect");
+        Assert.Equal(worldGuess.RevealedCodes, Ok(await samePlayer.Round(Route, default)).RevealedCodes);
+        await samePlayer.Travel(Route, Travel(2, "AUT"), default);
+        var won = Ok(await samePlayer.Travel(Route, Travel(3, "DEU"), default));
+        Assert.Equal(DailyGameStatus.Won, won.Status);
+        Assert.Equal(["DNK", "DEU", "AUT", "ITA"], won.RoutePath);
+        Assert.Equal(["DNK", "ITA", "FRA", "JPN", "AUT", "DEU"], won.RevealedCodes);
+        Assert.Equal((2, 100, 1, 4), (won.ExtraGuesses, won.Score, won.Streak, won.Version));
+        Assert.Equal(won.RoutePath, DailyRouteConnections.FindPath(won.Day.Route!, won.RevealedCodes!));
+        Assert.Equal(2, DailyRouteConnections.CountExtra(won.RevealedCodes!, won.RoutePath!));
+        Assert.Equal(won.RevealedCodes, Ok(await samePlayer.Travel(Route, Travel(4, "ISL"), default)).RevealedCodes);
+        var publicDay = Assert.IsType<DailyGameDay>(Assert.IsType<OkObjectResult>(await samePlayer.Daily(Route, default)).Value);
+        Assert.All(publicDay.Route!.Countries, country => Assert.Empty(country.Borders));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConnectMigratesActiveRoundsAndKeepsAnExistingOfficialWin(bool alreadyWon)
+    {
+        await using var db = Open();
+        AddConnectionPuzzle(db);
+        var state = new DailyPlayState
+        {
+            RoutePath = alreadyWon ? ["DNK", "DEU", "DNK", "DEU", "AUT", "ITA"] : ["DNK", "DEU"],
+            RouteGuesses = [new("DNK", "AUT", false), new("DNK", "JPN", false), new("DNK", "JPN", false),
+                new("DNK", "DEU", true)],
+            ShortestCrossings = alreadyWon ? 3 : null
+        };
+        db.DailyGamePlays.Add(new() { Game = Route, Date = Day, UserSub = _user, Version = 7,
+            Status = alreadyWon ? DailyGameStatus.Won : DailyGameStatus.Playing, StateJson = JsonSerializer.Serialize(state) });
+        await db.SaveChangesAsync();
+        var player = Controller(db, _user);
+        player.Request.QueryString = new("?mode=connect");
+        var round = Ok(await player.Round(Route, default));
+        Assert.Equal(DailyGameStatus.Won, round.Status);
+        Assert.Equal(alreadyWon ? 7 : 8, round.Version);
+        Assert.Equal(alreadyWon ? state.RoutePath : ["DNK", "DEU", "AUT", "ITA"], round.RoutePath);
+        Assert.Equal(alreadyWon ? 98 : 100, round.Score);
+        Assert.Equal(1, round.ExtraGuesses);
+        Assert.Equal(round.Version, Ok(await player.Round(Route, default)).Version);
+        Assert.Equal(DailyGameStatus.Won, (await db.DailyGamePlays.AsNoTracking().SingleAsync()).Status);
+    }
+
     [Fact]
     public void WordPuzzlesRotatePublishedHostsAndHaveUniqueTermsAndExamples()
     {

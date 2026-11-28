@@ -282,7 +282,8 @@ public partial class DailyGameProgress
 
     private static string? EntryDetail(DailyHistoryEntry entry)
     {
-        if (entry.Crossings is int crossings) return $"{crossings} grænsekryds";
+        if (entry.Crossings is int crossings)
+            return entry.ExtraGuesses is int extra ? $"{crossings} grænsekryds · {extra} ekstra gæt" : $"{crossings} grænsekryds";
         if (entry.Distance is int distance)
             return distance == 0 ? "Præcis på målet" : $"{distance} fra måltallet";
         if (entry.Attempts is not int attempts) return null;

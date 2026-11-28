@@ -26,6 +26,8 @@
                 {
                     var country = _matches[index];
                     <button type="button" role="option" tabindex="-1" data-country-option="@country.Code"
+                            data-revealed="@(Revealed.Contains(country.Code) ? "true" : null)" aria-label="@country.Name"
+                            aria-description="@(Revealed.Contains(country.Code) ? "Allerede på kortet" : null)"
                             id="@("route-option-" + country.Code)" aria-selected="@(Selected == country.Code ? "true" : "false")"
                             class="@(index == _active ? "is-active" : null)" @onmousedown:preventDefault
                             @onclick="() => PickAsync(country)">@country.Name</button>
@@ -41,6 +43,7 @@
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<DailyRouteOption> Countries { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlySet<string> Revealed { get; set; } = new HashSet<string>();
     [Parameter] public string? Selected { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback<string?> SelectedChanged { get; set; }

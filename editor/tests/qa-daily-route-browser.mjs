@@ -49,7 +49,7 @@ async function player(mobile = false) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     const url = new URL(request.url());
-    if (url.pathname.includes(roundPath + '/') && url.searchParams.get('mode') !== 'guess')
+    if (url.pathname.includes(roundPath + '/') && url.searchParams.get('mode') !== 'connect')
       unfilteredRequests.push(url.pathname);
   });
   return page;
@@ -142,7 +142,7 @@ async function choose(page, country, day, mobile = false) {
   if (!mobile) assert.equal(await confirmation.evaluate(button => button === document.activeElement), true);
 }
 
-async function confirmGuess(page, country, { mobile, practice, correct = true } = {}) {
+async function confirmGuess(page, country, { mobile, practice } = {}) {
   const confirm = page.locator('button.route-confirm');
   const reply = practice ? null : page.waitForResponse(response => isTravel(response.request()));
   if (mobile) await confirm.tap();
@@ -151,9 +151,12 @@ async function confirmGuess(page, country, { mobile, practice, correct = true } 
     const response = await reply;
     assert.equal(response.status(), 200);
     const round = await response.json();
-    assert.equal(round.routeGuesses.at(-1).countryCode, country);
-    assert.equal(round.routeGuesses.at(-1).isNeighbor, correct);
-    if (correct) assert.equal(round.routePath.at(-1), country);
+    assert.ok(round.revealedCodes.includes(country));
+    if (round.status === 0) {
+      const known = new Set(round.revealedCodes);
+      assert.ok(round.day.route.countries.every(land => land.borders.every(border => known.has(land.code) && known.has(border))));
+      assert.equal(round.extraGuesses, null);
+    }
     return round;
   }
 }
@@ -228,20 +231,19 @@ async function checkMapWhileGuessing(page) {
 
 const restore = [];
 try {
-  const route = await api(null, roundPath + '/daily?mode=guess');
-  const day = route.route;
-  assert.ok(day.countries.every(country => country.borders.length === 0), 'Dagens svar skal være skjult indtil ankomst');
+  const daily = await api(null, roundPath + '/daily?mode=connect');
+  const day = daily.route;
+  assert.ok(day.countries.every(country => country.borders.length === 0));
   const boards = JSON.parse(await readFile(new URL('../../api/DailyGames/Data/route-regions.json', import.meta.url), 'utf8'));
   const region = boards.find(board => board.id === day.regionId);
   const shortest = shortestPath(day, region.countries);
-  const neighbors = region.countries.find(country => country.code === day.startCode).borders;
-  const wrong = region.countries.find(country => country.code !== day.startCode && country.code !== day.goalCode
-    && !neighbors.includes(country.code)).code;
-  const overseas = 'NZL';
+  const interior = shortest.slice(1, -1);
+  assert.ok(interior.length >= 3, 'Fixturen kræver et land midt på ruten uden kontakt til start eller mål');
+  const middle = interior[Math.floor(interior.length / 2)];
+  const extras = ['NZL', region.countries.find(country => !shortest.includes(country.code)
+    && !country.borders.some(border => shortest.includes(border))).code];
   const endpoints = [day.startCode, day.goalCode];
-  assert.ok(shortest.length >= 3);
-  const first = shortest[1];
-  const detour = [shortest[0], first, ...shortest];
+  const crossingCount = shortest.length - 1;
 
   const guest = await player();
   await guest.goto(base + '/games');
@@ -250,166 +252,138 @@ try {
   const login = guest.getByRole('link', { name: 'Log ind og spil' });
   assert.equal(new URL(await login.getAttribute('href'), base).searchParams.get('returnUrl'), playPath);
   assert.equal(await picker(guest).count(), 0);
-  await checkLayout(guest, 'dagens-rute-gaest');
-  assert.equal((await fetch(fixture + '/api' + roundPath + '/round?mode=guess')).status, 401);
+  assert.equal((await fetch(fixture + '/api' + roundPath + '/round?mode=connect')).status, 401);
   const pupil = accounts.pupil;
   const peer = accounts.peer;
   for (const account of [pupil, peer]) {
-    const initial = await api(account, roundPath + '/round?mode=guess');
+    const initial = await api(account, roundPath + '/round?mode=connect');
     assert.equal(initial.version, 0, 'Start en frisk lokal fixture');
-    assert.equal(initial.shortestCrossings, null);
-    assert.deepEqual(initial.routePath, [day.startCode]);
-    assert.deepEqual(initial.routeGuesses, []);
+    assert.deepEqual([...initial.revealedCodes].sort(), [...endpoints].sort());
+    assert.equal(initial.extraGuesses, null);
   }
+
   await signIn(guest, 'pupil');
   await guest.goto(base + playPath);
   await picker(guest).waitFor();
-  await checkMap(guest, endpoints, day);
-  assert.equal(await guest.locator('button.route-confirm').isDisabled(), true);
-  await checkLayout(guest, 'dagens-rute-desktop');
-
+  await checkCatalog(guest, day);
   let confirmed = 0;
   guest.on('request', request => { if (isTravel(request)) confirmed++; });
-  await checkCatalog(guest, day);
   const blank = await guest.locator('.route-map').innerHTML();
-  await choose(guest, overseas, day);
-  assert.equal(await guest.locator('.route-map').innerHTML(), blank, 'Et ubekræftet valg må ikke optræde på kortet');
+  await choose(guest, middle, day);
+  assert.equal(await guest.locator('.route-map').innerHTML(), blank);
   assert.equal(confirmed, 0);
-  const failedFar = await confirmGuess(guest, overseas, { correct: false });
-  assert.deepEqual(failedFar.routePath, [day.startCode]);
-  await guest.locator('.route-feedback[data-guess="' + overseas + '"][data-correct="false"]').waitFor();
-  await guest.locator('.route-map[data-view="world"] .land.guessed[data-country="' + overseas + '"]').waitFor();
-  await visibleLabels(guest).filter({ hasText: nameOf(day, overseas) }).waitFor();
-  await checkMap(guest, [...endpoints, overseas], day);
+  const started = await confirmGuess(guest, middle);
+  assert.equal(started.status, 0);
+  await checkMap(guest, [...endpoints, middle], day);
+  assert.equal(await guest.locator('.route-overlay').count(), 0);
+  await checkLog(guest, [middle]);
+  await checkLayout(guest, 'dagens-rute-midten');
+
+  for (const code of [middle, day.goalCode]) {
+    await choose(guest, code, day);
+    await guest.locator('button.route-confirm').click();
+    await guest.locator('.route-notice').filter({ hasText: 'allerede på kortet' }).waitFor();
+  }
+  assert.equal(confirmed, 1);
+  await guess(guest, extras[0], day);
+  await guest.locator('.route-map[data-view="world"] .land.guessed[data-country="' + extras[0] + '"]').waitFor();
+  await visibleLabels(guest).filter({ hasText: nameOf(day, extras[0]) }).waitFor();
   await guest.reload();
-  await guest.locator('.route-map[data-view="world"] .land.guessed[data-country="' + overseas + '"]').waitFor();
-  await checkLog(guest, [overseas]);
-  await guest.getByRole('button', { name: 'Vis ' + day.regionName, exact: true }).click();
-  await guest.locator('.route-map[data-view="region"]').waitFor();
-  await checkMap(guest, endpoints, day);
-  await choose(guest, wrong, day);
-  await checkMap(guest, endpoints, day);
-  const failedNear = await confirmGuess(guest, wrong, { correct: false });
-  assert.deepEqual(failedNear.routePath, [day.startCode]);
-  await guest.locator('.route-feedback[data-guess="' + wrong + '"][data-correct="false"]').waitFor();
-  await guest.locator('.route-map .land.guessed[data-country="' + wrong + '"]').waitFor();
-  await visibleLabels(guest).filter({ hasText: nameOf(day, wrong) }).waitFor();
-  await checkMap(guest, [...endpoints, wrong], day);
-  await itinerary(guest, [day.startCode], day);
-  await checkLayout(guest, 'dagens-rute-forkert-gaet');
-  await guest.reload();
-  await guest.locator('.route-map .land.guessed[data-country="' + wrong + '"]').waitFor();
-  await checkLog(guest, [overseas, wrong]);
-  await choose(guest, first, day);
-  await checkMap(guest, [...endpoints, wrong], day);
-  await confirmGuess(guest, first);
-  await guest.locator('.route-feedback[data-guess="' + first + '"][data-correct="true"]').waitFor();
-  await guest.locator('.route-map .land.current[data-country="' + first + '"]').waitFor();
-  await checkMap(guest, [...endpoints, wrong, first], day);
-  await itinerary(guest, [day.startCode, first], day);
+  await guest.locator('.route-map[data-view="world"] .land.guessed[data-country="' + extras[0] + '"]').waitFor();
+  await checkMap(guest, [...endpoints, middle, extras[0]], day);
+  await guess(guest, extras[1], day);
+  await guest.locator('.route-map[data-view="region"] .land.guessed[data-country="' + extras[1] + '"]').waitFor();
+  await checkMap(guest, [...endpoints, middle, extras[1]], day);
   await guest.goto(base + '/games');
-  await guest.locator('.daily-game-route').getByText('I gang', { exact: true }).waitFor();
   await guest.locator('.daily-game-route').getByRole('link', { name: 'Fortsæt runden i Dagens rute' }).click();
-  await itinerary(guest, [day.startCode, first], day);
+  await checkLog(guest, [middle, ...extras]);
+
+  // Build back from the goal. The final guess fills the gap next to the start.
+  const rest = interior.filter(code => code !== middle).reverse();
   let official;
-  for (const country of detour.slice(2)) official = await guess(guest, country, day);
-  await guest.getByRole('heading', { name: 'Du er fremme!' }).waitFor();
-  await itinerary(guest, detour, day);
-  const officialGuessCount = detour.length + 1; // Two misses in addition to the crossings.
-  assert.equal(confirmed, officialGuessCount);
-  assert.deepEqual(official.routeGuesses.map(attempt => attempt.countryCode), [overseas, wrong, ...detour.slice(1)]);
-  assert.deepEqual(official.routePath, detour);
-  assert.equal(official.shortestCrossings, shortest.length - 1);
-  assert.equal(official.score, 98);
+  for (const code of rest) {
+    official = await guess(guest, code, day);
+    if (code !== rest.at(-1)) {
+      assert.equal(official.status, 0);
+      await guest.locator('.route-overlay.discovered .trail-line').waitFor();
+    }
+  }
+  await guest.getByRole('heading', { name: 'Ruten er forbundet!' }).waitFor();
+  await itinerary(guest, shortest, day);
+  await guest.locator('.route-overlay.complete').waitFor();
+  await guest.locator('.route-map .land.guessed[data-country="' + extras[1] + '"]').waitFor();
+  assert.deepEqual(official.routePath, shortest);
+  assert.equal(official.status, 1);
+  assert.equal(official.extraGuesses, 2);
+  assert.equal(official.score, 100);
+  assert.equal(confirmed, interior.length + 2);
   const history = await api(pupil, progressPath + '/history');
   assert.equal(history.completed, 1);
   assert.equal(history.streak, 1);
-  assert.equal(history.entries[0].score, 98);
-  assert.equal(history.entries[0].crossings, detour.length - 1);
-
+  assert.equal(history.entries[0].extraGuesses, 2);
+  assert.equal(history.entries[0].crossings, crossingCount);
+  await checkLayout(guest, 'dagens-rute-forbindelse');
   await guest.getByRole('button', { name: 'Start øverunde' }).click();
-  await itinerary(guest, [day.startCode], day);
   await checkMap(guest, endpoints, day);
-  await guess(guest, wrong, day, { practice: true, correct: false });
-  await guest.locator('.route-map .land.guessed[data-country="' + wrong + '"]').waitFor();
-  await itinerary(guest, [day.startCode], day);
-  await guess(guest, first, day, { practice: true });
+  await guess(guest, middle, day, { practice: true });
   await guest.reload();
-  await itinerary(guest, [day.startCode, first], day);
-  await checkLog(guest, [wrong, first]);
-  for (const country of shortest.slice(2)) await guess(guest, country, day, { practice: true });
+  await checkMap(guest, [...endpoints, middle], day);
+  for (const code of rest) await guess(guest, code, day, { practice: true });
   await guest.getByRole('button', { name: 'Start ny øverunde' }).waitFor();
   await itinerary(guest, shortest, day);
+  const extraScore = guest.locator('.route-score div').filter({ has: guest.getByText('Ekstra gæt', { exact: true }) });
+  assert.equal(await extraScore.locator('dd').textContent(), '0');
   await guest.getByRole('button', { name: 'Afslut øverunde' }).click();
-  await itinerary(guest, detour, day);
-  assert.equal(confirmed, officialGuessCount, 'Øverunden skal være lokal');
+  assert.equal(await extraScore.locator('dd').textContent(), '2');
+  assert.equal(confirmed, interior.length + 2, 'Øverunden skal være lokal');
   assert.deepEqual(await api(pupil, progressPath + '/history'), history);
-  const saved = await api(pupil, roundPath + '/round?mode=guess');
-  assert.deepEqual(saved.routePath, detour);
-  assert.deepEqual(saved.routeGuesses, official.routeGuesses);
-  await guest.goto(base + '/games');
-  await guest.locator('.daily-game-route').getByRole('link', { name: 'Se dit resultat i Dagens rute' }).click();
-  await itinerary(guest, detour, day);
 
   const phone = await player(true);
   await signIn(phone, 'peer');
   await phone.goto(base + playPath);
   await picker(phone).waitFor();
-  const mapLabel = phone.locator('.route-map .map-labels text:visible').first();
-  await mapLabel.waitFor();
-  const labelHeight = await mapLabel.evaluate(label => {
-    const transform = label.getScreenCTM();
-    return parseFloat(getComputedStyle(label).fontSize) * Math.hypot(transform.a, transform.b);
-  });
-  assert.ok(labelHeight >= 10, 'Kortets landenavne er kun ' + labelHeight.toFixed(1) + ' px på telefonen');
-  await checkLayout(phone, 'dagens-rute-mobil');
   let best;
-  for (const [index, country] of shortest.slice(1).entries()) {
-    if (index === 0) await phone.setViewportSize({ width: 320, height: 560 });
-    await picker(phone).tap();
-    await picker(phone).fill(nameOf(day, country));
-    await phone.getByRole('option').and(phone.locator('[data-country-option="' + country + '"]')).waitFor();
-    await checkMapWhileGuessing(phone);
-    if (index === 0) await checkLayout(phone, 'dagens-rute-mobil-gaet', false);
-    await choose(phone, country, day, true);
-    best = await confirmGuess(phone, country, { mobile: true });
+  for (const [index, code] of [...interior].reverse().entries()) {
+    if (index === 0) {
+      await phone.setViewportSize({ width: 320, height: 560 });
+      await picker(phone).tap();
+      await picker(phone).fill(nameOf(day, code));
+      await phone.getByRole('option').and(phone.locator('[data-country-option="' + code + '"]')).waitFor();
+      await checkMapWhileGuessing(phone);
+      await checkLayout(phone, 'dagens-rute-mobil-forbindelse', false);
+    }
+    best = await guess(phone, code, day, { mobile: true });
     if (index === 0) await phone.setViewportSize({ width: 320, height: 800 });
   }
-  await phone.getByRole('heading', { name: 'Du er fremme!' }).waitFor();
-  assert.equal(best.score, 100);
+  await phone.getByRole('heading', { name: 'Ruten er forbundet!' }).waitFor();
+  assert.equal(best.extraGuesses, 0);
   assert.deepEqual(best.routePath, shortest);
-  await checkLayout(phone, 'dagens-rute-resultat-mobil');
-
   for (const [account, name] of [[pupil, 'QA Rutegænger'], [peer, 'QA Stifinder']])
     restore.push([account, await enableRanking(account, name)]);
   const board = await api(pupil, progressPath + '/leaderboard?period=day');
-  assert.deepEqual(board.entries.map(entry => [entry.rank, entry.crossings, entry.isMe]),
-    [[1, shortest.length - 1, false], [2, detour.length - 1, true]]);
-  const weekly = await api(pupil, progressPath + '/leaderboard?period=week');
-  assert.deepEqual(weekly.entries.map(entry => entry.score), [100, 98]);
+  assert.deepEqual(board.entries.map(entry => [entry.rank, entry.crossings, entry.extraGuesses, entry.isMe]),
+    [[1, crossingCount, 0, false], [2, crossingCount, 2, true]]);
   await guest.goto(base + '/games/fremskridt?game=dagens-rute');
   const log = guest.getByRole('table', { name: 'Dine runder i Dagens rute' });
-  await log.getByText((detour.length - 1) + ' grænsekryds', { exact: true }).waitFor();
+  await log.getByText(new RegExp(crossingCount + ' grænsekryds')).first().waitFor();
   const ranking = guest.getByRole('table', { name: 'Placeringer i Dagens rute' });
   await ranking.getByRole('columnheader', { name: 'Grænsekryds' }).waitFor();
-  await ranking.locator('tr.is-me').getByRole('cell', { name: String(detour.length - 1), exact: true }).waitFor();
+  await ranking.getByRole('columnheader', { name: 'Ekstra gæt' }).waitFor();
+  assert.equal((await ranking.locator('tr.is-me td.player-extra').innerText()).trim(), '2');
   for (const [name, period] of [['Uge', 'week'], ['Måned', 'month']]) {
     const loaded = guest.waitForResponse(response => {
       const url = new URL(response.url());
       return url.pathname.endsWith(progressPath + '/leaderboard') && url.searchParams.get('period') === period;
     });
     await guest.getByRole('group', { name: 'Periode' }).getByRole('button', { name, exact: true }).click();
-    assert.equal((await loaded).status(), 200);
+    const data = await (await loaded).json();
+    assert.deepEqual(data.entries.map(entry => [entry.rank, entry.score, entry.extraGuesses]), [[1, 100, 0], [2, 100, 2]]);
     await ranking.getByRole('columnheader', { name: 'Point' }).waitFor();
-    await ranking.locator('tr.is-me').getByRole('cell', { name: '98', exact: true }).waitFor();
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(unfilteredRequests, []);
-  console.log(day.catalog.length + ' lande og områder i vælgeren. Gæt på ' + nameOf(day, wrong) + ' og '
-    + nameOf(day, overseas) + ' blev gemt uden grænsekryds. ' + day.regionName + ': '
-    + shortest[0] + ' → ' + shortest.at(-1) + ', ' + (detour.length - 1)
-    + ' officielle kryds med returrejse, ' + (shortest.length - 1) + ' i øverunden og på mobil.'
-    + ' Mobilkortets landenavne er ' + labelHeight.toFixed(1) + ' px. Historik og ranglister godkendt.');
+  console.log(nameOf(day, middle) + ' var første gæt. ' + shortest.map(code => nameOf(day, code)).join(' → ')
+    + ': ' + crossingCount + ' grænsekryds for begge spillere. 0 ekstra gæt slog 2. Øverunde, mobil og ranglister bestået.');
 } finally {
   try {
     for (const [account, visible] of restore)

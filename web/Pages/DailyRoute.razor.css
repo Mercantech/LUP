@@ -35,13 +35,9 @@
 .route-control h2:focus { outline: none; }
 .route-control h2:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .route-control .route-kicker { color: var(--route-green); margin-bottom: -.35rem; }
-.route-count { font-size: .88rem; }
 .route-hint { font-size: .86rem; }
 .route-feedback { display: flex; align-items: start; gap: .5rem; padding: .65rem .75rem; border-radius: .6rem; background: var(--route-green-light); }
-.route-feedback[data-correct=false] { background: var(--peach); }
 .feedback-symbol { color: var(--route-green); font-weight: 800; }
-.route-feedback[data-correct=false] .feedback-symbol { color: var(--route-goal); }
-.route-feedback strong { display: block; font-size: .88rem; }
 .route-feedback p { color: var(--ink); font-size: .86rem; }
 .route-action, .route-plain { cursor: pointer; font: inherit; }
 .route-action {
@@ -64,12 +60,13 @@
 .route-itinerary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .35rem; padding: 0; margin: .85rem 0 0; list-style: none; }
 .route-itinerary li { display: inline-flex; gap: .35rem; align-items: center; min-width: 0; max-width: 100%; font-size: .9rem; overflow-wrap: anywhere; }
 .route-itinerary li + li::before { content: "→"; color: var(--muted); }
-.route-itinerary li[aria-current=step] span { color: var(--route-green); font-weight: 750; border-bottom: 2px solid var(--route-green); }
+.route-itinerary li:is(:first-child, :last-child) span { color: var(--route-green); font-weight: 750; }
+.route-log-empty { margin: .65rem 0 0; color: var(--muted); font-size: .88rem; }
 .route-guesses { margin-top: .8rem; border-top: 1px solid var(--rule); }
 .route-guesses summary { padding: .7rem 0 .25rem; min-height: 2.5rem; color: var(--blue); font-weight: 650; font-size: .88rem; cursor: pointer; }
 .route-guess-log { margin: 0; padding-inline-start: 1.4rem; color: var(--muted); font-size: .82rem; }
 .route-guess-log li { padding: .4rem 0; }
-.route-guess-log li > span:first-child { color: var(--ink); }
+.route-guess-log li strong { color: var(--ink); }
 .route-guess-log li > span:last-child { display: block; font-size: .77rem; }
 .route-streak > a { display: inline-block; margin-top: .9rem; font-size: .88rem; }
 .daily-route button:focus-visible, .daily-route a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }

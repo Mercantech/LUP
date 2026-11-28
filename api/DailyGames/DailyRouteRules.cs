@@ -44,11 +44,45 @@ internal static class DailyRouteRules
             ?? throw new InvalidDataException($"Rutefilen {name} er tom.");
     }
 
-    internal static DailyRouteDay ForGuessing(DailyRouteDay route, bool finished) => route with
+    internal static DailyRouteDay ForGuessing(DailyRouteDay route, bool finished, IReadOnlyList<string>? revealed = null) => route with
     {
         Catalog = WorldCountries,
-        Countries = finished ? route.Countries : route.Countries.Select(country => country with { Borders = [] }).ToArray()
+        Countries = finished ? route.Countries : route.Countries.Select(country => country with
+        {
+            Borders = revealed?.Contains(country.Code) == true ? country.Borders.Where(revealed.Contains).ToArray() : []
+        }).ToArray()
     };
+
+    internal static DailyGameStatus ConvertToConnection(DailyPuzzleData puzzle, DailyPlayState state)
+    {
+        state.RouteGuesses ??= state.GetRouteGuesses();
+        state.RevealedCodes = state.GetRevealedCodes(puzzle.Route!);
+        return ResolveConnection(puzzle, state);
+    }
+
+    internal static (DailyGameStatus? Status, string? Error) Connect(DailyPuzzleData puzzle, DailyPlayState state, string? code)
+    {
+        if (code is null || !GuessCodes.Contains(code)) return (null, "unknown_country");
+        if (state.RevealedCodes is null && state.RoutePath is not null)
+        {
+            // A client may submit directly before reloading a legacy round.
+            var converted = ConvertToConnection(puzzle, state);
+            if (converted == DailyGameStatus.Won || state.RevealedCodes!.Contains(code)) return (converted, null);
+        }
+        state.RevealedCodes ??= state.GetRevealedCodes(puzzle.Route!);
+        if (state.RevealedCodes.Contains(code)) return (null, null);
+        state.RevealedCodes.Add(code);
+        return (ResolveConnection(puzzle, state), null);
+    }
+
+    private static DailyGameStatus ResolveConnection(DailyPuzzleData puzzle, DailyPlayState state)
+    {
+        var route = puzzle.Route!;
+        state.RoutePath = DailyRouteConnections.FindPath(route, state.RevealedCodes!).ToList();
+        if (state.RoutePath.Count == 0) return DailyGameStatus.Playing;
+        state.ShortestCrossings = puzzle.ShortestCrossings;
+        return DailyGameStatus.Won;
+    }
 
     private static Board CreateBoard(Region region)
     {

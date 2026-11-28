@@ -100,7 +100,8 @@ internal sealed class DailyGameProgressService(AppDbContext db)
             where play.Finished && play.Date >= startDate && play.Date <= today && !profile.DisplayName.Contains("@")
             select new { Play = play, Name = profile.DisplayName })
             .ToArrayAsync(ct);
-        var rankByCrossings = game == DailyGameIds.Route && period == "day";
+        var isRoute = game == DailyGameIds.Route;
+        var rankByCrossings = isRoute && period == "day";
         var totals = rows.Select(row => new { row.Play.Subject, row.Name, Result = Games[game](row.Play) })
             .GroupBy(row => (row.Subject, row.Name))
             .Select(group => new
@@ -109,27 +110,28 @@ internal sealed class DailyGameProgressService(AppDbContext db)
                 group.Key.Name,
                 Score = group.Sum(row => row.Result.Score),
                 Crossings = rankByCrossings ? group.Single().Result.Crossings : null,
+                ExtraGuesses = isRoute ? group.Sum(row => row.Result.ExtraGuesses) : null,
                 Played = group.Count(),
                 Wins = group.Count(row => row.Result.Won)
             })
-            .OrderBy(row => row.Crossings)
-            .ThenByDescending(row => row.Score)
+            .OrderBy(row => row.Crossings ?? -row.Score)
+            .ThenBy(row => row.ExtraGuesses)
             .ThenBy(row => row.Name, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true))
             .ThenBy(row => row.Subject);
 
         var entries = new List<DailyLeaderboardEntry>(RankLimit);
         DailyLeaderboardEntry? own = null;
-        int? previousResult = null;
+        (int Primary, int? ExtraGuesses)? previousResult = null;
         var rank = 0;
         var position = 0;
         foreach (var row in totals)
         {
             position++;
-            var result = row.Crossings ?? row.Score;
+            var result = (row.Crossings ?? -row.Score, row.ExtraGuesses);
             if (result != previousResult) rank = position;
             previousResult = result;
             var entry = new DailyLeaderboardEntry(rank, row.Name, row.Score, row.Played, row.Wins,
-                row.Subject == subject, row.Crossings);
+                row.Subject == subject, row.Crossings, row.ExtraGuesses);
             if (entries.Count < RankLimit) entries.Add(entry);
             if (entry.IsMe) own = entry;
             if (entries.Count == RankLimit && own is not null) break;
@@ -236,7 +238,7 @@ internal sealed class DailyGameProgressService(AppDbContext db)
         var state = ReadState(play.State);
         var crossings = state.RoutePath!.Count - 1;
         return new(play.Date, play.Won, DailyGameScoring.Route(crossings, state.ShortestCrossings!.Value),
-            null, null, null, crossings);
+            null, null, null, crossings, state.GetExtraGuesses());
     }
 
     private static DailyPlayState ReadState(string? value) =>

@@ -38,7 +38,8 @@ public sealed record DailyGameRound(
     string? Answer = null, string? Explanation = null, string? Example = null,
     int? Value = null, int? Distance = null, int? Score = null,
     string? Expression = null, string? Error = null, IReadOnlyList<string>? RoutePath = null,
-    int? ShortestCrossings = null, IReadOnlyList<DailyRouteGuess>? RouteGuesses = null);
+    int? ShortestCrossings = null, IReadOnlyList<DailyRouteGuess>? RouteGuesses = null,
+    IReadOnlyList<string>? RevealedCodes = null, int? ExtraGuesses = null);
 
 public sealed record DailyGameMove(DateOnly Date, int Version, Guid RequestId, string? Word = null,
     IReadOnlyList<string>? Tokens = null, string? CountryCode = null);

@@ -34,14 +34,14 @@
     }
     else
     {
-        var current = Trail[^1];
         var visited = Trail.ToHashSet();
         var guessed = GuessedCodes.ToHashSet();
-        var routeLine = RouteLine();
+        var finished = Trail.Count > 1;
+        var routeLine = finished ? RouteLine() : DiscoveredLines(guessed);
         <svg class="route-map" data-view="@(_worldView ? "world" : "region")" viewBox="@ViewBox" style="@($"--map-unit:{Coord(Bounds.Width / 800)}")" preserveAspectRatio="xMidYMid meet"
              role="img" aria-labelledby="route-map-title route-map-desc">
             <title id="route-map-title">Kort over @MapName</title>
-            <desc id="route-map-desc">Du er i @Name(current). Målet er @Name(Puzzle.GoalCode). @if (LastGuess is { } last) { <text>Seneste gæt er @Name(last).</text> }</desc>
+            <desc id="route-map-desc">Start i @Name(Puzzle.StartCode), mål i @Name(Puzzle.GoalCode). @if (LastGuess is { } last) { <text>Seneste gæt er @Name(last).</text> }</desc>
             <defs>
                 <pattern id="route-grid" width="40" height="40" patternUnits="userSpaceOnUse">
                     <path class="map-grid-line" d="M40 0H0V40" fill="none" />
@@ -52,7 +52,7 @@
                 @foreach (var land in _map.Countries)
                 {
                     var code = land.Code;
-                    var kind = code == current ? "current" : code == Puzzle.GoalCode ? "goal" :
+                    var kind = code == Puzzle.GoalCode ? "goal" :
                         code == Puzzle.StartCode ? "origin" : visited.Contains(code) ? "visited" :
                         guessed.Contains(code) ? "guessed" : "unknown";
                     <path @key="code" class="land @kind" data-country="@(kind == "unknown" ? null : code)" d="@land.Path">
@@ -62,7 +62,7 @@
             </g>
             @if (routeLine.Length > 0)
             {
-                <g class="route-overlay">
+                <g class="route-overlay @(finished ? "complete" : "discovered")">
                     <path class="trail-casing" d="@routeLine" />
                     <path class="trail-line" d="@routeLine" />
                 </g>
@@ -70,30 +70,32 @@
             <g class="map-markers">
                 @foreach (var code in guessed)
                 {
-                    if (visited.Contains(code) || code == Puzzle.GoalCode || !_shapes.TryGetValue(code, out var found)) continue;
+                    if (code == Puzzle.StartCode || code == Puzzle.GoalCode || !_shapes.TryGetValue(code, out var found)) continue;
                     <g transform="@PointTransform(found)" class="guess-point" data-guess="@(code)">
-                        <path class="pin-symbol guess-diamond" d="M0 -4.4L4.4 0 0 4.4 -4.4 0Z" />
+                        @if (visited.Contains(code))
+                        {
+                            <circle class="pin-symbol route-stop" r="3.5" />
+                        }
+                        else
+                        {
+                            <path class="pin-symbol guess-diamond" d="M0 -4.4L4.4 0 0 4.4 -4.4 0Z" />
+                        }
                     </g>
                 }
                 @foreach (var code in MarkerCodes)
                 {
                     if (!_shapes.TryGetValue(code, out var point)) continue;
                     var isGoal = code == Puzzle.GoalCode;
-                    var isCurrent = code == current;
                     <g transform="@PointTransform(point)">
-                        <g class="pin-symbol @(isGoal ? "pin-goal" : isCurrent ? "pin-current" : "pin-origin")">
-                            @if (isCurrent)
-                            {
-                                <circle class="position-ring" r="7.5" /><circle class="position-core" r="3" />
-                            }
+                        <g class="pin-symbol @(isGoal ? "pin-goal" : "pin-origin")">
                             @if (isGoal)
                             {
                                 <path class="goal-flag" d="M0 1V-13L11 -10L0 -6" />
                                 <ellipse cx="0" cy="1" rx="3.3" ry="2" />
                             }
-                            else if (!isCurrent)
+                            else
                             {
-                                <circle class="origin-ring" r="4.5" />
+                                <circle class="position-ring" r="7.5" /><circle class="position-core" r="3" />
                             }
                         </g>
                     </g>
@@ -114,11 +116,11 @@
             <div class="map-retry" role="status">Verdenskortet kunne ikke hentes. <button type="button" @onclick="ToggleWorldAsync">Prøv igen</button></div>
         }
         <figcaption class="map-legend">
-            <span><i class="key-location"></i>Du er her</span>
+            <span><i class="key-location"></i>Start</span>
             <span><i class="key-goal"></i>Mål</span>
             @if (guessed.Except(visited).Any(code => code != Puzzle.GoalCode))
             {
-                <span><i class="key-guess"></i>Dit gæt</span>
+                <span><i class="key-guess"></i>@(finished ? "Uden for ruten" : "Gættet land")</span>
             }
             <small>Landefakta fra Mercantec API · Kort fra Natural Earth</small>
         </figcaption>
@@ -155,7 +157,7 @@
     private string? _region;
     private bool _closeView;
     private bool _loadFailed;
-    private IEnumerable<string> MarkerCodes => new[] { Puzzle.StartCode, Puzzle.GoalCode, Trail[^1] }.Distinct();
+    private IEnumerable<string> MarkerCodes => [Puzzle.StartCode, Puzzle.GoalCode];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -245,7 +247,9 @@
     {
         get
         {
-            if (_worldView || !_closeView || !_shapes.TryGetValue(Trail[^1], out var point)) return (0, 0, 800, 500);
+            if (_worldView || !_closeView) return (0, 0, 800, 500);
+            var point = LastGuess is { } last && _shapes.TryGetValue(last, out var guessed)
+                ? guessed : _shapes[Puzzle.StartCode];
             const double width = 360, height = 225;
             return (Math.Clamp(point.X - width / 2, 0, 800 - width),
                     Math.Clamp(point.Y - height / 2, 0, 500 - height), width, height);
@@ -267,7 +271,7 @@
         var (left, top, width, height) = Bounds;
         var scale = width / 800 * (compact ? 2.1 : 1.1);
         var placed = new List<(double X, double Y, double Width)>();
-        foreach (var code in new[] { Trail[^1], Puzzle.GoalCode, LastGuess, Puzzle.StartCode }.OfType<string>().Distinct())
+        foreach (var code in new[] { Puzzle.StartCode, Puzzle.GoalCode, LastGuess }.OfType<string>().Distinct())
         {
             if (!_shapes.TryGetValue(code, out var point)) continue;
             if (point.X < left || point.Y < top || point.X > left + width || point.Y > top + height) continue;
@@ -303,6 +307,23 @@
             placed.Add((xStart, y, labelWidth));
             yield return new(Name(code), x, y, alignRight ? "end" : "start");
         }
+    }
+
+    private string DiscoveredLines(HashSet<string> guessed)
+    {
+        var revealed = new HashSet<string>(guessed) { Puzzle.StartCode, Puzzle.GoalCode };
+        var lines = new System.Text.StringBuilder();
+        foreach (var country in Puzzle.Countries)
+        {
+            if (!revealed.Contains(country.Code) || !_shapes.TryGetValue(country.Code, out var from)) continue;
+            foreach (var border in country.Borders)
+            {
+                if (string.CompareOrdinal(country.Code, border) >= 0 || !revealed.Contains(border)
+                    || !_shapes.TryGetValue(border, out var to)) continue;
+                lines.Append($"M{Coord(from.X)} {Coord(from.Y)}L{Coord(to.X)} {Coord(to.Y)}");
+            }
+        }
+        return lines.ToString();
     }
 
     private string RouteLine()

@@ -19,6 +19,7 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
 {
     private enum Action { Guess, Hint, Submit, Travel }
     private bool GuessMode => Request.Query["mode"] == "guess";
+    private bool ConnectMode => Request.Query["mode"] == "connect";
 
     [AllowAnonymous, HttpGet("daily")]
     public async Task<IActionResult> Daily(string game, CancellationToken ct)
@@ -37,7 +38,8 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         var today = WordleRules.LocalDate(clock.GetUtcNow());
         if (today < DailyGameRules.Start) return NotStarted();
         var puzzle = await GetPuzzle(game, today, ct);
-        return Ok(await ToRound(game, subject, today, puzzle, await GetPlay(game, subject, today, ct), ct));
+        var play = await LoadCurrentPlay(game, subject, today, puzzle, ct);
+        return Ok(await ToRound(game, subject, today, puzzle, play, ct));
     }
 
     [HttpPost("guess"), RequestSizeLimit(4096)]
@@ -79,12 +81,16 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
             return Conflict(await ToRound(game, subject, today, puzzle, play, ct, "round_changed"));
         if (play is { Status: not DailyGameStatus.Playing })
             return Ok(await ToRound(game, subject, today, puzzle, play, ct));
+        if (state.RevealedCodes is not null && !ConnectMode)
+            return Conflict(await ToRound(game, subject, today, puzzle, play, ct, "round_changed"));
         if (request.RequestId == Guid.Empty)
             return UnprocessableEntity(await ToRound(game, subject, today, puzzle, play, ct, "invalid_request"));
 
         var (status, error) = ApplyMove(puzzle, state, request, action);
         if (error is not null)
             return UnprocessableEntity(await ToRound(game, subject, today, puzzle, play, ct, error));
+        if (status is null)
+            return Ok(await ToRound(game, subject, today, puzzle, play, ct));
 
         if (play is null)
         {
@@ -94,7 +100,7 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         state.Requests.Add(request.RequestId);
         play.StateJson = JsonSerializer.Serialize(state);
         play.Version++;
-        play.Status = status;
+        play.Status = status.Value;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException)
         {
@@ -109,11 +115,13 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         return Ok(await ToRound(game, subject, today, puzzle, play, ct));
     }
 
-    private (DailyGameStatus Status, string? Error) ApplyMove(DailyPuzzleData puzzle, DailyPlayState state,
+    private (DailyGameStatus? Status, string? Error) ApplyMove(DailyPuzzleData puzzle, DailyPlayState state,
         DailyGameMove request, Action action)
     {
         switch (action)
         {
+            case Action.Travel when ConnectMode:
+                return DailyRouteRules.Connect(puzzle, state, request.CountryCode);
             case Action.Travel:
                 return DailyRouteRules.Travel(puzzle, state, request.CountryCode, GuessMode);
             case Action.Guess:
@@ -191,6 +199,33 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         (track ? db.DailyGamePlays : db.DailyGamePlays.AsNoTracking())
             .SingleOrDefaultAsync(row => row.Game == game && row.UserSub == subject && row.Date == date, ct);
 
+    private async Task<DailyGamePlay?> LoadCurrentPlay(string game, Guid subject, DateOnly date, DailyPuzzleData puzzle,
+        CancellationToken ct)
+    {
+        var convertLegacy = game == DailyGameIds.Route && ConnectMode;
+        var play = await GetPlay(game, subject, date, ct, track: convertLegacy);
+        while (convertLegacy && play is { Status: DailyGameStatus.Playing })
+        {
+            var state = ReadState(play);
+            if (state.RevealedCodes is not null) break;
+            // Previously confirmed guesses can already form a complete connection.
+            play.Status = DailyRouteRules.ConvertToConnection(puzzle, state);
+            play.StateJson = JsonSerializer.Serialize(state);
+            play.Version++;
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                break;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                db.Entry(play).State = EntityState.Detached;
+                play = await GetPlay(game, subject, date, ct, track: true);
+            }
+        }
+        return play;
+    }
+
     private async Task<DailyGameRound> ToRound(string game, Guid subject, DateOnly date, DailyPuzzleData puzzle,
         DailyGamePlay? play, CancellationToken ct, string? error = null)
     {
@@ -204,14 +239,16 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         var hints = puzzle.ExtraHints?.Take(state.HintCount).ToArray() ?? [];
         var distance = state.Value is int value && puzzle.Target is int target ? Math.Abs(target - value) : (int?)null;
         var score = distance is int delta ? DailyGameScoring.Numbers(delta) : (int?)null;
-        var path = puzzle.Route is { } route ? state.RoutePath ?? [route.StartCode] : null;
+        var path = puzzle.Route is { } route ? (ConnectMode && !finished ? [] : state.RoutePath ?? [route.StartCode]) : null;
+        var revealed = puzzle.Route is { } board && ConnectMode ? state.GetRevealedCodes(board) : null;
         if (path is not null && state.ShortestCrossings is int shortest)
             score = DailyGameScoring.Route(path.Count - 1, shortest);
-        return new(ToDay(date, puzzle, state.HintCount, finished), play?.Version ?? 0, status, streaks.Current, streaks.Best,
+        return new(ToDay(date, puzzle, state.HintCount, finished, revealed), play?.Version ?? 0, status, streaks.Current, streaks.Best,
             state.Guesses, hints, finished ? puzzle.Answer : null, finished ? puzzle.Explanation : null,
             finished ? puzzle.Example : null, state.Value, distance, score,
             state.Expression, error, path, state.ShortestCrossings,
-            path is not null && GuessMode ? state.GetRouteGuesses() : null);
+            path is not null && GuessMode ? state.GetRouteGuesses() : null, revealed,
+            revealed is not null && finished ? state.GetExtraGuesses() : null);
     }
 
     internal static DailyPlayState ReadState(DailyGamePlay? play) => play is null ? new DailyPlayState() :
@@ -220,10 +257,11 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
     private static DailyPuzzleData DeserializePuzzle(string data) =>
         JsonSerializer.Deserialize<DailyPuzzleData>(data) ?? throw new InvalidDataException("Invalid daily puzzle.");
 
-    private DailyGameDay ToDay(DateOnly date, DailyPuzzleData puzzle, int hints = 0, bool finished = false) =>
+    private DailyGameDay ToDay(DateOnly date, DailyPuzzleData puzzle, int hints = 0, bool finished = false,
+        IReadOnlyList<string>? revealed = null) =>
         new(date, WordleRules.NextRound(date), puzzle.Host, puzzle.Theme, puzzle.Clue, puzzle.Tiles, puzzle.Target,
-            DailyGameRules.WordPattern(puzzle.Answer, hints), puzzle.Route is { } route && GuessMode
-                ? DailyRouteRules.ForGuessing(route, finished) : puzzle.Route);
+            DailyGameRules.WordPattern(puzzle.Answer, hints), puzzle.Route is { } route && (GuessMode || ConnectMode)
+                ? DailyRouteRules.ForGuessing(route, finished, revealed) : puzzle.Route);
 
     private IActionResult NotStarted() => StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "game_not_started" });
 }

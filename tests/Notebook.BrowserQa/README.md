@@ -39,11 +39,10 @@ kontrollerer, at hints, facit og resultat følger den fiktive konto efter genåb
 at afprøve privat spilhistorik, holdadgang og frivillig deltagelse på ranglister.
 
 `node editor/tests/qa-daily-route-browser.mjs` spiller Dagens rute på desktop og
-320 px mobil fra en frisk fixture. Testen søger i den globale landeliste, prøver
-et forkert land i regionen og en fjern østat og kontrollerer, hvornår landene
-afsløres på kortet. Den følger en officiel returrejse, en privat øverunde og en
-anden elevs korteste rute gennem genindlæsninger, historik og ranglister. Den
-beregner testens vej fra serverens regionale datagrundlag. Sæt
+320 px mobil fra en frisk fixture. Den faste europæiske dagsrute kan bygges fra
+midten og fra målenden. Testen følger synlige lande og delstrækninger gennem
+genindlæsning, automatisk gennemførelse og en privat øverunde. To elever løser
+samme rute med forskelligt antal ekstra gæt og får hver sin placering. Sæt
 `DAILY_ROUTE_QA_SCREENSHOTS` til en lokal mappe for at gemme skærmbilleder.
 
 `node editor/tests/qa-references-browser.mjs` bruger samme fixture og fjerde fiktive bruger

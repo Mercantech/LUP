@@ -12,4 +12,5 @@
 .country-list { max-height: min(11.25rem, calc(var(--route-visible-height, 100dvh) * .24)); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: .15rem; }
 .country-list button { display: block; width: 100%; min-height: 2.75rem; padding: .45rem .7rem; border: 0; text-align: start; color: var(--ink); background: var(--paper); font: inherit; font-size: .94rem; cursor: pointer; }
 .country-list button + button { border-top: 1px solid var(--rule); }
+.country-list button[data-revealed]::after { content: "På kortet"; margin-inline-start: .55rem; color: var(--muted); font-size: .75rem; }
 .country-list button:is(:hover, .is-active, [aria-selected=true]) { background: var(--tint); color: var(--blue); }

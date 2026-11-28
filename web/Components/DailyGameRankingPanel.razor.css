@@ -86,6 +86,10 @@
 .ranking-table :is(th, td) { padding: .55rem .5rem; vertical-align: middle; }
 .ranking-table :is(th, td):first-child { width: 3.3rem; text-align: center; }
 .ranking-table :is(th, td):last-child { width: 4.1rem; text-align: right; }
+.route-ranking :is(th, td) { padding-inline: .25rem; }
+.route-ranking :is(th, td):first-child { width: 2.4rem; }
+.route-ranking :is(th, td):nth-child(3) { text-align: right; }
+.route-ranking :is(th, td):last-child { width: 3.3rem; }
 .ranking-table thead th { font-weight: 600; }
 .ranking-table tbody tr { border-top: 1px solid var(--rule); }
 .rank-number { font-weight: 650; }
