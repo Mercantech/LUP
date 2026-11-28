@@ -59,7 +59,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
         var teacher = Subject;
         return Ok(await db.ClassroomBindings.Where(b => b.HoldId == holdId && b.TeacherSub == teacher).OrderBy(b => b.Login)
-            .Select(b => new GitHubClassroomOrganization(b.Id, b.Login)).ToArrayAsync(ct));
+            .Select(b => new GitHubClassroomOrganization(b.Id, b.Login, b.DisplayName)).ToArrayAsync(ct));
     }
 
     [HttpPost("organizations")]
@@ -82,7 +82,18 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         binding.ProtectedToken = verified.ProtectedToken;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login));
+        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName));
+    }
+
+    [HttpPatch("organizations/{id:guid}")]
+    public async Task<IActionResult> RenameOrganization(Guid holdId, Guid id, RenameClassroomOrganization body, CancellationToken ct)
+    {
+        if (!await access.CanManageAsync(holdId, User, ct) || await OwnBinding(holdId, id, ct) is not { } binding) return NotFound();
+        var name = body.DisplayName?.Trim();
+        if (name is { Length: > 120 } || name?.Any(char.IsControl) == true) throw Failure(400, "Brug et visningsnavn på højst 120 tegn.");
+        binding.DisplayName = string.IsNullOrEmpty(name) ? null : name;
+        await db.SaveChangesAsync(ct);
+        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName));
     }
 
     [HttpDelete("organizations/{id:guid}")]

@@ -27,11 +27,14 @@
                 }
             </tbody>
         </table></div>
+        <button type="button" class="secondary" aria-expanded="@_showActivity" @onclick="() => _showActivity = !_showActivity">@(_showActivity ? "Luk aktivitet på tværs af hold" : "Se aktivitet på tværs af hold")</button>
+        @if (_showActivity) { <ClassroomDashboard /> }
     }
 </ClassroomSurface>
 
 @code {
     private ClassroomHoldSummary[] _holds = [];
+    private bool _showActivity;
     protected override Task OnInitializedAsync() => Load();
     private Task Load() => Run(async ct => _holds = await Request<ClassroomHoldSummary[]>(HttpMethod.Get, "teacher/holds", ct) ?? []);
 }

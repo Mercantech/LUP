@@ -8,6 +8,7 @@ public sealed class ClassroomOrganizationBinding
     public long TeacherGitHubId { get; set; }
     public long OrganizationId { get; set; }
     public string Login { get; set; } = "";
+    public string? DisplayName { get; set; }
     public string ProtectedToken { get; set; } = "";
 }
 

@@ -12,11 +12,11 @@ else if (_loaded)
     <fieldset disabled="@Busy">
         <div class="gh-fields">
             <label class="field">Organisation<select @bind="_org" @bind:after="ChangeOrg">
-                @foreach (var org in _orgs) { <option value="@org.Id">@org.Login</option> }
+                @foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }
             </select></label>
             @if (_orgs.Length > 1)
             {
-                <label class="field">Hent skabeloner fra<select @bind="_sourceOrg" @bind:after="ChangeSource">@foreach (var org in _orgs) { <option value="@org.Id">@org.Login</option> }</select></label>
+                <label class="field">Hent skabeloner fra<select @bind="_sourceOrg" @bind:after="ChangeSource">@foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }</select></label>
             }
             <label class="field">Skabelonrepository<input @bind="_template" list="@_templateList" placeholder="ejer/repository" maxlength="150" /></label>
             <datalist id="@_templateList">@foreach (var name in _templates) { <option value="@name"></option> }</datalist>

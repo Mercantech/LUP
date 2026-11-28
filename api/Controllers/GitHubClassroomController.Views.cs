@@ -206,6 +206,6 @@ public sealed partial class GitHubClassroomController
             rows[i] = new(w.Id, w.GroupId, w.Group?.Name, w.FullName, w.Url, activity?.CommitCount, activity?.LastCommitAt,
                 activity?.CommitsByAuthor, activity?.Truncated ?? false, error, activity?.LastCommitMessage, activity?.LastCommitAuthor, activity?.LastCommitByAuthor, w.CreatedAtUtc);
         });
-        return new GitHubClassroomDashboard(id, students, rows.OrderByDescending(r => r.LastCommitAt).ToArray(), a.Quest.Title, a.Quest.HoldId, a.Binding.Login);
+        return new GitHubClassroomDashboard(id, students, rows.OrderByDescending(r => r.LastCommitAt).ToArray(), a.Quest.Title, a.Quest.HoldId, a.Binding.Login, a.Template);
     }
 }

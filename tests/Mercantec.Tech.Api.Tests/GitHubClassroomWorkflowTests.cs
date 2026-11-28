@@ -145,6 +145,10 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
         Assert.Equal(new ClassroomHoldSummary(hold, "H3", 1, 1, 1, 0),
             Assert.Single(Read<ClassroomHoldSummary[]>(await As(teacher).TeacherHolds(default))));
         Assert.IsType<ForbidResult>(await As(alice).TeacherHolds(default));
+        var renamed = Read<GitHubClassroomOrganization>(await As(teacher).RenameOrganization(hold, binding, new("Robotværkstedet"), default));
+        Assert.Equal("Robotværkstedet", renamed.DisplayName);
+        Assert.Equal("school", renamed.Login);
+        Assert.IsType<NotFoundResult>(await As(alice).RenameOrganization(hold, binding, new("Andet"), default));
     }
 
     private GitHubClassroomController As(Guid sub)

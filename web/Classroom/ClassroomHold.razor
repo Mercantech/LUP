@@ -40,7 +40,7 @@
     @if (CanManage && _assignments.Length > 0)
     {
         <button type="button" class="secondary" aria-expanded="@_showDashboard" @onclick="() => _showDashboard = !_showDashboard">@(_showDashboard ? "Luk holdets repositoryoverblik" : "Se aktivitet på tværs af quests")</button>
-        @if (_showDashboard) { <ClassroomDashboard HoldId="HoldId" Assignments="_assignments" /> }
+        @if (_showDashboard) { <ClassroomDashboard HoldId="HoldId" /> }
     }
     @if (Busy) { <p role="status">Henter GitHub-oplysninger…</p> }
     @if (Error is not null) { <p role="alert">@Error</p> }
@@ -54,10 +54,19 @@
         {
             <ul class="gh-list">@foreach (var org in _organizations)
             {
-                <li><strong>@org.Login</strong><div class="actions">
+                <li><strong>@(org.DisplayName is null ? org.Login : $"{org.DisplayName} ({org.Login})")</strong><div class="actions">
+                    <button type="button" class="secondary" disabled="@Busy" @onclick="() => StartRename(org)">Rediger visningsnavn</button>
                     <button type="button" class="secondary" disabled="@Busy" @onclick="() => EditOrg(org.Login)">Skift token</button>
                     <button type="button" class="secondary" disabled="@Busy" @onclick="() => RemoveOrg(org)">Fjern fra holdet</button>
                 </div></li>
+                @if (_renaming == org.Id)
+                {
+                    <li><form @onsubmit="Rename" @onsubmit:preventDefault>
+                        <label class="field">Visningsnavn i LUP<input @bind="_name" maxlength="120" placeholder="@org.Login" /></label>
+                        <button class="action" type="submit" disabled="@Busy">Gem navn</button>
+                        <button type="button" class="secondary" @onclick="() => _renaming = null">Annuller</button>
+                    </form></li>
+                }
             }</ul>
         }
         <button type="button" class="secondary" disabled="@Busy" @onclick="() => EditOrg(null)">Forbind organisation</button>
@@ -101,6 +110,21 @@
     private Guid? _selectedQuest;
     private long _githubId;
     private string _orgLogin = "", _token = "";
+    private Guid? _renaming;
+    private string _name = "";
+    private void StartRename(GitHubClassroomOrganization org)
+    {
+        CancelOrg();
+        _renaming = org.Id;
+        _name = org.DisplayName ?? "";
+    }
+    private Task Rename() => Run(async ct =>
+    {
+        if (_renaming is not Guid id) return;
+        var updated = await Request<GitHubClassroomOrganization>(HttpMethod.Patch, $"organizations/{id}?holdId={HoldId}", ct, new RenameClassroomOrganization(_name));
+        if (updated is not null) _organizations = _organizations.Select(org => org.Id == id ? updated : org).ToArray();
+        _renaming = null;
+    });
     private bool _edit, _showDashboard;
     private string QuestHref(Guid id) => WorkspaceNavigation.Quest(id, WorkspaceId, CourseId, HoldId) + "#github-opgave";
     internal static string ModeLabel(string mode) => mode switch { "group" => "Gruppe", "either" => "Individuel eller gruppe", _ => "Individuel" };
@@ -119,6 +143,7 @@
     {
         CancelOrg();
         _accounts = await Accounts(ct);
+        _renaming = null;
         _githubId = _accounts.FirstOrDefault()?.Id ?? 0;
         _orgLogin = login ?? "";
         _edit = true;

@@ -343,6 +343,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("HoldId")
                         .HasColumnType("uuid");
 

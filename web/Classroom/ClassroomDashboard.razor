@@ -10,19 +10,19 @@
         <label class="field">Vis aktivitet<select @bind="_filter"><option value="">Alle repositories</option><option value="active">Med commits</option><option value="idle">Uden commits</option><option value="error">Fejl ved hentning</option></select></label>
         @if (QuestId is null)
         {
-            <label class="field">Organisation<select @bind="_orgFilter"><option value="">Alle organisationer</option>@foreach (var org in Assignments.Select(a => a.Organization).Distinct().Order()) { <option value="@org">@org</option> }</select></label>
-            <label class="field">Skabelon<select @bind="_templateFilter"><option value="">Alle skabeloner</option>@foreach (var template in Assignments.Select(a => a.TemplateFullName).OfType<string>().Distinct().Order()) { <option value="@template">@template</option> }</select></label>
-            <label class="field">Quest<select @bind="_questFilter"><option value="">Alle quests</option>@foreach (var item in Assignments) { <option value="@item.QuestId">@item.Title</option> }</select></label>
+            <label class="field">Organisation<select @bind="_orgFilter"><option value="">Alle organisationer</option>@foreach (var org in _data.Select(a => a.Organization).OfType<string>().Distinct().Order()) { <option value="@org">@org</option> }</select></label>
+            <label class="field">Skabelon<select @bind="_templateFilter"><option value="">Alle skabeloner</option>@foreach (var template in _data.Select(a => a.TemplateFullName).OfType<string>().Distinct().Order()) { <option value="@template">@template</option> }</select></label>
+            <label class="field">Quest<select @bind="_questFilter"><option value="">Alle quests</option>@foreach (var item in _data) { <option value="@item.QuestId">@item.Title</option> }</select></label>
         }
     </div>
     @foreach (var data in _data.Where(ShowQuest))
     {
         var repos = data.Repositories.Where(MatchesFilter).ToArray();
-        @if (QuestId is null && Assignments.FirstOrDefault(a => a.QuestId == data.QuestId) is { } assignment)
+        @if (QuestId is null && data.HoldId is Guid hold)
         {
-            <h4><a href="@($"/quests/{data.QuestId}?hold={assignment.HoldId}#github-opgave")">@assignment.Title</a></h4>
+            <h4><a href="@($"/quests/{data.QuestId}?hold={hold}#github-opgave")">@data.Title</a></h4>
         }
-        <p>@data.Students.Count(s => s.Enrollment is not null) af @data.Students.Length elever har accepteret. @data.Repositories.Length repositories.</p>
+        <p>@data.Students.Count(s => s.Enrollment?.Status == "active") af @data.Students.Length elever har accepteret. @data.Repositories.Count(r => r.Url is not null) repositories.</p>
         @if (repos.Length > 0)
         {
             <div class="gh-scroll"><table><caption>Aktivitet i repositories</caption>
@@ -64,15 +64,14 @@ else if (!Busy && Error is null) { <p>Der er endnu ingen GitHub-opgaver at følg
 
 @code {
     [Parameter] public Guid? QuestId { get; set; }
-    [Parameter] public Guid HoldId { get; set; }
-    [Parameter] public GitHubClassroomAssignment[] Assignments { get; set; } = [];
+    [Parameter] public Guid? HoldId { get; set; }
     private GitHubClassroomDashboard[] _data = [];
     private string _filter = "", _orgFilter = "", _templateFilter = "";
     private Guid? _questFilter;
     private bool ShowQuest(GitHubClassroomDashboard data) =>
-        (_questFilter is null || data.QuestId == _questFilter) && (QuestId is not null || Assignments.Any(a =>
-            a.QuestId == data.QuestId && (_orgFilter.Length == 0 || _orgFilter == a.Organization) &&
-            (_templateFilter.Length == 0 || _templateFilter == a.TemplateFullName)));
+        (_questFilter is null || data.QuestId == _questFilter) &&
+        (_orgFilter.Length == 0 || _orgFilter == data.Organization) &&
+        (_templateFilter.Length == 0 || _templateFilter == data.TemplateFullName);
     private bool MatchesFilter(GitHubClassroomRepository repo) => _filter switch
     {
         "active" => repo.CommitCount > 0, "idle" => repo.CommitCount == 0 && repo.Error is null,
@@ -88,7 +87,7 @@ else if (!Busy && Error is null) { <p>Der er endnu ingen GitHub-opgaver at følg
             var one = await Request<GitHubClassroomDashboard>(HttpMethod.Get, $"quests/{quest}/dashboard", ct);
             _data = one is null ? [] : [one];
         }
-        else _data = await Request<GitHubClassroomDashboard[]>(HttpMethod.Get, $"holds/{HoldId}/dashboard", ct) ?? [];
+        else _data = await Request<GitHubClassroomDashboard[]>(HttpMethod.Get, HoldId is Guid hold ? $"holds/{hold}/dashboard" : "dashboard", ct) ?? [];
     }
     private Task Reopen(Guid quest, Guid enrollment) => Run(async ct =>
     {

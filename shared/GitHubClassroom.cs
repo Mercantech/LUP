@@ -4,7 +4,8 @@ public sealed record BindClassroomOrganization(string Organization, long GitHubI
 {
     public override string ToString() => Organization;
 }
-public sealed record GitHubClassroomOrganization(Guid Id, string Login);
+public sealed record GitHubClassroomOrganization(Guid Id, string Login, string? DisplayName = null);
+public sealed record RenameClassroomOrganization(string? DisplayName);
 public sealed record SaveGitHubClassroomAssignment(Guid OrganizationId, string? TemplateFullName, bool IsPrivate = true,
     Guid? RosterId = null, bool EnforceRoster = true, string? Slug = null, int? MaxTeamSize = null,
     bool AllowStudentGroups = false, bool Archived = false);
@@ -21,7 +22,7 @@ public sealed record GitHubClassroomEnrollment(Guid Id, long GitHubId, Guid? Gro
     string? RepositoryFullName, string? RepositoryUrl, Guid? SubmissionId, DateTimeOffset? StartedAtUtc = null, DateTimeOffset? AcceptedAtUtc = null,
     string? GitHubLogin = null);
 public sealed record GitHubClassroomDashboard(Guid QuestId, GitHubClassroomStudent[] Students, GitHubClassroomRepository[] Repositories,
-    string? Title = null, Guid? HoldId = null, string? Organization = null);
+    string? Title = null, Guid? HoldId = null, string? Organization = null, string? TemplateFullName = null);
 public sealed record GitHubClassroomStudent(Guid MembershipId, string DisplayName, Guid? UserSub,
     GitHubClassroomEnrollment? Enrollment);
 public sealed record GitHubClassroomRepository(Guid Id, Guid? GroupId, string? GroupName, string? FullName,
