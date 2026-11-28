@@ -1,0 +1,49 @@
+@using System.Globalization
+
+<div class="daily-streak">
+    <header>
+        <div>
+            <h2>Dage i træk</h2>
+            <strong class="streak-total">@Days(Streak)</strong>
+        </div>
+        <span class="streak-record">Rekord <b>@Days(BestStreak)</b></span>
+    </header>
+    @if (DailyGameProgressCatalog.NextBadge(BestStreak) is int next)
+    {
+        <div class="streak-goal">
+            <a href="@BadgePath(next)"><UiIcon Name="shield" /> Emblem for @Days(next)</a>
+            <span>@Days(next - Streak) igen</span>
+        </div>
+        <progress value="@Streak" max="@next" aria-label="Dage i træk mod næste emblem"></progress>
+    }
+    else
+    {
+        <p class="streak-finished"><UiIcon Name="check" /> Alle fem emblemer er optjent</p>
+    }
+    @if (ShowMilestones)
+    {
+        <details>
+            <summary>Emblemer for @DailyGameProgressCatalog.Find(Game)?.Title</summary>
+            <ul>
+                @foreach (var days in DailyGameProgressCatalog.BadgeMilestones)
+                {
+                    var earned = BestStreak >= days;
+                    <li>
+                        <a href="@BadgePath(days)"><UiIcon Name="@(earned ? "shield" : "lock")" /> @Days(days)</a>
+                        <span>@(earned ? "Optjent" : "Ikke optjent")</span>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Game { get; set; } = "";
+    [Parameter] public int Streak { get; set; }
+    [Parameter] public int BestStreak { get; set; }
+    [Parameter] public bool ShowMilestones { get; set; }
+
+    private string BadgePath(int days) => "/badges/" + DailyGameProgressCatalog.BadgeId(Game, days);
+    internal static string Days(int count) => count == 1 ? "1 dag" : count.ToString("N0", CultureInfo.GetCultureInfo("da-DK")) + " dage";
+}

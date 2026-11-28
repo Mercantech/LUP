@@ -8,13 +8,13 @@ tags:
 
 # Dagens Wordle
 
-Åbn **Spil → Dagens Wordle** for at møde dagens LUP-karakter og se temaet. Log ind for at spille. Gæt et dansk ord på fem bogstaver med det fysiske tastatur eller spillets danske skærmtastatur.
+Åbn **Spil → Dagens Wordle** for at møde dagens LUP-karakter og se temaet. Log ind, og skriv direkte i de fem felter i den aktive række. Tryk på et felt for at rette bogstavet, eller indsæt et helt ord. Du kan bruge piletasterne, mobilens tastatur eller spillets danske skærmtastatur. Send dit gæt med Enter eller **Gæt**.
 
 - **✓** Bogstavet står på den rigtige plads.
 - **↔** Bogstavet er med og står et andet sted.
 - **×** Denne forekomst af bogstavet er brugt op eller findes ikke i ordet.
 
-Du har seks forsøg. Et ord uden for gætteordlisten bruger ikke et forsøg. Efter runden vises løsningen og en kort forklaring fra karakterens fagområde. Dine accepterede gæt gemmes på din konto, så du kan fortsætte på en anden enhed samme dag.
+Du har seks forsøg. Et ord uden for gætteordlisten bruger ikke et forsøg. Efter runden vises løsningen og en kort forklaring fra karakterens fagområde. Dit ufærdige gæt bevares, hvis du genindlæser fanen. Dine accepterede gæt gemmes på din konto, så du kan fortsætte på en anden enhed samme dag.
 
 Den danske dato skifter ved midnat. Både sejr og nederlag tæller som en dag i din streak, når du gør runden færdig. Springer du en dag over, starter næste gennemførte dag en ny streak. Din rekord gemmes.
 

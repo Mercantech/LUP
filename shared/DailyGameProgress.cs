@@ -4,17 +4,37 @@ public static class DailyGameProgressCatalog
 {
     public const string Wordle = "wordle";
 
+    public static IReadOnlyList<int> BadgeMilestones { get; } = Array.AsReadOnly<int>([100, 250, 365, 500, 1000]);
+
+    public static string BadgeId(string game, int days) => FormattableString.Invariant($"{game}-{days}-dage");
+
+    public static int? NextBadge(int bestStreak)
+    {
+        foreach (var days in BadgeMilestones)
+            if (days > bestStreak) return days;
+        return null;
+    }
+
     public static IReadOnlyList<DailyGameProgressDefinition> Games { get; } = Array.AsReadOnly<DailyGameProgressDefinition>(
     [
-        new(Wordle, "Dagens Wordle", "Du får 60 point ved første rigtige gæt og 10 færre for hvert ekstra forsøg. En runde uden løsning giver 0 point."),
-        new(DailyGameIds.Word, "Dagens ord", "Du får 60 point ved første rigtige gæt. Hvert ekstra gæt koster 20 point, og hver åbnet ledetråd koster 5. En runde uden løsning giver 0 point."),
-        new(DailyGameIds.Numbers, "Taljagt", "Du får 100 point for at ramme måltallet. For hvert tal, du er fra målet, trækkes ét point. Du får mindst 0 point.")
+        new(Wordle, "Dagens Wordle", "Du får 60 point ved første rigtige gæt og 10 færre for hvert ekstra forsøg. En runde uden løsning giver 0 point.", "keyboard"),
+        new(DailyGameIds.Word, "Dagens ord", "Du får 60 point ved første rigtige gæt. Hvert ekstra gæt koster 20 point, og hver åbnet ledetråd koster 5. En runde uden løsning giver 0 point.", "book"),
+        new(DailyGameIds.Numbers, "Taljagt", "Du får 100 point for at ramme måltallet. For hvert tal, du er fra målet, trækkes ét point. Du får mindst 0 point.", "target")
     ]);
 
     public static DailyGameProgressDefinition? Find(string? id) => Games.FirstOrDefault(game => game.Id == id);
 }
 
-public sealed record DailyGameProgressDefinition(string Id, string Title, string ScoreDescription);
+public sealed record DailyGameProgressDefinition(string Id, string Title, string ScoreDescription, string Icon);
+
+public enum DailyGameDayStatus { NotStarted, Playing, Completed }
+
+public sealed record DailyGamesOverview(DateOnly Date, IReadOnlyList<DailyGameOverview> Games)
+{
+    public DateTimeOffset NextRoundAt { get; init; }
+}
+
+public sealed record DailyGameOverview(string Game, DailyGameDayStatus Status, int Streak, int BestStreak, int Completed);
 
 public static class DailyGameScoring
 {
@@ -22,7 +42,10 @@ public static class DailyGameScoring
 }
 
 public sealed record DailyHistory(IReadOnlyList<DailyHistoryEntry> Entries, int Completed, int Wins,
-    int Streak, int BestStreak, int Page, bool HasMore);
+    int Streak, int BestStreak, int Page, bool HasMore)
+{
+    public DateOnly AsOf { get; init; }
+}
 
 public sealed record DailyHistoryEntry(DateOnly Date, bool Won, int Score, int? Attempts, int? Hints, int? Distance);
 

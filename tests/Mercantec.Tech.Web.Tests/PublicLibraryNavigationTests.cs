@@ -59,6 +59,14 @@ public sealed class PublicLibraryNavigationTests
         Assert.Empty(requirements.FindAll(".v2-owned, .v2-missing, .rank-dot.achieved"));
         Assert.Equal(5, requirements.FindAll(".v2-rank").Count);
         Assert.Contains(requirements.FindAll(".breadcrumbs a"), link => link.GetAttribute("href") == "/library?category=badges" && link.TextContent == "Oversigt");
+        var milestoneId = DailyGameProgressCatalog.BadgeId(DailyGameIds.Numbers, 1000);
+        var milestoneLink = catalogue.Find($"a[href='/badges/{milestoneId}']");
+        Assert.Equal("Taljagt – 1.000 dage i træk", milestoneLink.QuerySelector("h2")?.TextContent);
+        var milestone = context.Render<PublicBadgeRequirements>(p => p.Add(x => x.BadgeId, milestoneId));
+        Assert.Equal("1.000 dage", milestone.Find(".v3-medal-ribbon").TextContent);
+        Assert.Contains("både sejre og nederlag", milestone.Find("article").TextContent, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Spil Taljagt", milestone.Find("a[href='/games/taljagt']").TextContent);
+        Assert.Empty(milestone.FindAll(".v2-rank"));
         Assert.Equal(0, avatars.Reads);
     }
 

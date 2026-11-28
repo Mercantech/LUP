@@ -44,6 +44,7 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
 
         var controller = Controller(db, me);
         var first = Ok<DailyHistory>(await controller.History(DailyGameProgressCatalog.Wordle, default));
+        Assert.Equal(Today, first.AsOf);
         Assert.Equal((31, 31, 31, 31), (first.Completed, first.Wins, first.Streak, first.BestStreak));
         Assert.True(first.HasMore);
         Assert.Equal(Today, first.Entries[0].Date);
@@ -55,6 +56,63 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         Assert.False(last.HasMore);
         Assert.Empty(Ok<DailyHistory>(await controller.History(DailyGameIds.Word, default)).Entries);
         Assert.IsType<BadRequestObjectResult>(await controller.History(DailyGameIds.Word, default, 0));
+    }
+
+    [Fact]
+    public async Task OverviewUsesOnlyTheAccountsOfficialRoundsAndKeepsEarnedBadgesAfterABreak()
+    {
+        await using var db = Open();
+        var me = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var today = new DateOnly(2030, 10, 27);
+        var tomorrow = today.AddDays(1);
+        var controller = Controller(db, me, new DateTimeOffset(2030, 10, 26, 22, 5, 0, TimeSpan.Zero));
+        for (var offset = 2; offset <= 101; offset++)
+        {
+            var date = today.AddDays(-offset);
+            db.WordlePuzzles.Add(new() { Date = date });
+            db.WordlePlays.Add(new() { Date = date, UserSub = me, Status = WordleStatus.Lost });
+        }
+        db.WordlePuzzles.AddRange(new WordlePuzzle { Date = today }, new WordlePuzzle { Date = tomorrow });
+        db.WordlePlays.AddRange(new WordlePlay { Date = today, UserSub = other, Status = WordleStatus.Won },
+            new WordlePlay { Date = tomorrow, UserSub = me, Status = WordleStatus.Won });
+        db.DailyGamePuzzles.AddRange(new DailyGamePuzzle { Date = today, Game = DailyGameIds.Word },
+            new DailyGamePuzzle { Date = today.AddDays(-1), Game = DailyGameIds.Word },
+            new DailyGamePuzzle { Date = today, Game = DailyGameIds.Numbers });
+        db.DailyGamePlays.AddRange(new DailyGamePlay { Date = today, Game = DailyGameIds.Word, UserSub = me, Status = DailyGameStatus.Playing },
+            new DailyGamePlay { Date = today.AddDays(-1), Game = DailyGameIds.Word, UserSub = me, Status = DailyGameStatus.Won },
+            new DailyGamePlay { Date = today, Game = DailyGameIds.Numbers, UserSub = me, Status = DailyGameStatus.Lost });
+        await db.SaveChangesAsync();
+
+        var overview = Ok<DailyGamesOverview>(await controller.Overview(default));
+        Assert.Equal(today, overview.Date);
+        Assert.Equal(new DateTimeOffset(2030, 10, 27, 23, 0, 0, TimeSpan.Zero), overview.NextRoundAt);
+        Assert.Collection(overview.Games,
+            row => Assert.Equal(new(DailyGameProgressCatalog.Wordle, DailyGameDayStatus.NotStarted, 0, 100, 100), row),
+            row => Assert.Equal(new(DailyGameIds.Word, DailyGameDayStatus.Playing, 1, 1, 1), row),
+            row => Assert.Equal(new(DailyGameIds.Numbers, DailyGameDayStatus.Completed, 1, 1, 1), row));
+        var wordle = overview.Games[0];
+        Assert.Equal(250, DailyGameProgressCatalog.NextBadge(wordle.BestStreak));
+        var repeated = Ok<DailyGamesOverview>(await controller.Overview(default));
+        Assert.Equal(overview.Games.ToArray(), repeated.Games);
+        controller.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<UnauthorizedResult>(await controller.Overview(default));
+    }
+
+    [Fact]
+    public void EachGameHasTheSameFiveDistinctPermanentMilestones()
+    {
+        int[] expected = [100, 250, 365, 500, 1000];
+        Assert.Equal(expected, DailyGameProgressCatalog.BadgeMilestones);
+        for (var i = 0; i < expected.Length; i++)
+        {
+            Assert.Equal(expected[i], DailyGameProgressCatalog.NextBadge(expected[i] - 1));
+            Assert.Equal(i + 1 < expected.Length ? expected[i + 1] : (int?)null,
+                DailyGameProgressCatalog.NextBadge(expected[i]));
+        }
+        var ids = DailyGameProgressCatalog.Games.SelectMany(game =>
+            expected.Select(days => DailyGameProgressCatalog.BadgeId(game.Id, days)));
+        Assert.Equal(expected.Length * DailyGameProgressCatalog.Games.Count, ids.Distinct().Count());
     }
 
     [Fact]
@@ -155,10 +213,10 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
 
     private AppDbContext Open() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);
 
-    private static DailyGameProgressController Controller(AppDbContext db, Guid subject)
+    private static DailyGameProgressController Controller(AppDbContext db, Guid subject, DateTimeOffset? instant = null)
     {
         // 23:30 UTC is already Monday in Copenhagen.
-        var clock = new FixedClock(new DateTimeOffset(2026, 11, 22, 23, 30, 0, TimeSpan.Zero));
+        var clock = new FixedClock(instant ?? new DateTimeOffset(2026, 11, 22, 23, 30, 0, TimeSpan.Zero));
         var controller = new DailyGameProgressController(db, clock)
         {
             ControllerContext = new ControllerContext

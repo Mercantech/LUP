@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const base = 'http://localhost:9098';
-const health = await fetch('http://127.0.0.1:8088/_qa/health');
+const base = 'http://localhost:' + (process.env.NOTEBOOK_BROWSER_QA_WEB_PORT || 9098);
+const health = await fetch('http://127.0.0.1:' + (process.env.NOTEBOOK_BROWSER_QA_API_PORT || 8088) + '/_qa/health');
 assert.equal((await health.json()).fixture, 'fictional-notebook-browser-qa');
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE
   || resolve(tmpdir(), 'mercantec-graph-qa/node_modules/playwright/index.mjs')).href);
@@ -50,12 +50,16 @@ try {
 
   const desktop = await client({ viewport: { width: 1440, height: 950 } });
   await signIn(desktop, 'pupil', 'dagens-ord');
-  await desktop.getByRole('textbox', { name: 'Dit gæt' }).waitFor();
+  const wordInput = desktop.getByRole('textbox', { name: 'Dit gæt' });
+  await wordInput.waitFor();
   const tiles = desktop.locator('.daily-word-tile');
   const revealed = desktop.locator('.daily-word-tile.is-revealed');
   const initialSize = await tiles.count();
   assert.ok(initialSize >= 2);
   assert.equal(await revealed.count(), 0);
+  await tiles.first().click();
+  assert.equal(await wordInput.evaluate(input => input === document.activeElement), true);
+  await wordInput.fill('kladde');
   let previousRevealCount = 0;
   for (const number of [1, 2]) {
     const hint = nextMove(desktop, 'dagens-ord', 'hint');
@@ -77,6 +81,7 @@ try {
       await desktop.reload();
       await hints.getByText(round.hints[0], { exact: false }).waitFor();
       assert.equal(await revealed.count(), currentRevealCount);
+      assert.equal(await wordInput.inputValue(), 'kladde');
     }
   }
   let finished;
@@ -89,6 +94,14 @@ try {
     assert.equal(response.status(), 200);
     finished = await response.json();
     if (finished.status !== 0) break;
+    if (word === 'banan') {
+      await input.fill(' BANAN ');
+      const duplicate = nextMove(desktop, 'dagens-ord', 'guess');
+      await input.press('Enter');
+      assert.equal((await duplicate).status(), 422);
+      await desktop.getByText(/Du har allerede prøvet det ord/).waitFor();
+      assert.equal(await desktop.getByRole('list', { name: 'Dine gæt' }).getByRole('listitem').count(), 1);
+    }
   }
   assert.equal(finished.streak, 1);
   assert.ok(finished.answer && finished.explanation && finished.example);
@@ -97,7 +110,26 @@ try {
   await desktop.reload();
   await desktop.getByText(finished.explanation, { exact: true }).waitFor();
   await desktop.goto(base + '/games/taljagt');
-  await desktop.getByRole('button', { name: /brik 1/ }).waitFor();
+  const mathInput = desktop.getByRole('textbox', { name: 'Dit regnestykke' });
+  const first = desktop.getByRole('button', { name: /brik 1/ });
+  const second = desktop.getByRole('button', { name: /brik 2/ });
+  const a = Number(await first.textContent());
+  const b = Number(await second.textContent());
+  await mathInput.fill('999');
+  await desktop.getByText('Du har ingen ledig brik med tallet 999.').waitFor();
+  assert.equal(await desktop.getByRole('button', { name: /Aflevér regnestykke/ }).isDisabled(), true);
+  const expression = '(' + a + ' + ' + b + ')';
+  await mathInput.fill(expression);
+  await desktop.getByText('= ' + (a + b), { exact: true }).waitFor();
+  await desktop.reload();
+  await mathInput.waitFor();
+  assert.equal(await mathInput.inputValue(), expression);
+  await desktop.getByRole('button', { name: 'Fortryd' }).click();
+  await desktop.getByText(/Luk parentesen/).waitFor();
+  await desktop.getByRole('button', { name: 'Slut parentes' }).click();
+  await desktop.getByText('= ' + (a + b), { exact: true }).waitFor();
+  await desktop.getByRole('button', { name: 'Ryd', exact: true }).click();
+  assert.equal(await mathInput.inputValue(), '');
 
   const mobile = await client({ viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true });
   await signIn(mobile, 'peer', 'dagens-ord');
@@ -109,6 +141,8 @@ try {
   const firstTile = mobile.getByRole('button', { name: /brik 1/ });
   await firstTile.waitFor();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const touchTarget = await firstTile.boundingBox();
+  assert.ok(touchTarget.width >= 44 && touchTarget.height >= 44);
   await firstTile.tap();
   await mobile.getByRole('button', { name: 'Plus', exact: true }).tap();
   await mobile.getByRole('button', { name: /brik 2/ }).tap();

@@ -5,7 +5,7 @@
 <div class="badge-grid">
     @foreach (var badge in PublicCatalog.Badges)
     {
-        <a class="badge-card" href="/badges/@badge.Id"><span class="v3-badge-type">@badge.Topic</span><BadgeMark Rank="1" Icon="@badge.Icon" /><h2>@badge.Name</h2><p>@badge.Description</p><span class="badge-stat">@(badge.Special ? "Se krav og oplåsning" : "Se krav for alle fem niveauer")</span></a>
+        <a class="badge-card" href="/badges/@badge.Id"><span class="v3-badge-type">@badge.Topic</span><BadgeMark Rank="1" Days="badge.Days" Icon="@badge.Icon" /><h2>@badge.Name</h2><p>@badge.Description</p><span class="badge-stat">@(badge.Special ? "Se krav og oplåsning" : "Se krav for alle fem niveauer")</span></a>
     }
 </div>
 

@@ -4,7 +4,12 @@
     <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=badges">Oversigt</a><span>›</span><a href="/badges">Badges og krav</a><span>›</span><span aria-current="page">@badge.Name</span></nav>
     <header class="page-title"><div><h1>@badge.Name</h1><p>@badge.Description</p></div></header>
     <div class="cols"><article class="panel"><h2>@(badge.Special ? "Krav" : "Krav for hvert niveau")</h2>
-        @if (badge.Special)
+        @if (badge.Game is not null)
+        {
+            <p>Både sejre og nederlag tæller, når du gennemfører den officielle runde. En ny spilledag begynder ved dansk midnat.</p>
+            <p>Du beholder emblemet, hvis din stime senere bliver brudt.</p>
+        }
+        else if (badge.Special)
         {
             <p>@badge.Description</p><p>Kriterierne aftales med underviseren.</p>
         }
@@ -15,7 +20,22 @@
                 <section class="v2-rank"><span class="rank-dot">@(i + 1)</span><div><h3>@DemoCatalog.RankNames[i]</h3><p>@DemoCatalog.RankCriteria[i]</p></div></section>
             }
         }
-    </article><aside class="panel"><BadgeMark Rank="1" Icon="@badge.Icon" /><h2>@badge.Topic</h2><a href="/subjects">Find fag og emner</a>@if (badge.Id is "hawaii" or "friday") { <p>@(badge.Id == "hawaii" ? "Hawaii-badget giver adgang til at købe Hawaii-skjorten med guld." : "Fancy Friday giver adgang til at købe Fancy Friday-sættet med guld.")</p> }</aside></div>
+    </article>
+    <aside class="panel">
+        <BadgeMark Rank="1" Days="badge.Days" Icon="@badge.Icon" /><h2>@badge.Topic</h2>
+        @if (badge.Game is { } game)
+        {
+            <a href="@($"/games/{game}")">Spil @DailyGameProgressCatalog.Find(game)?.Title</a>
+        }
+        else
+        {
+            <a href="/subjects">Find fag og emner</a>
+            @if (badge.Id is "hawaii" or "friday")
+            {
+                <p>@(badge.Id == "hawaii" ? "Hawaii-badget giver adgang til at købe Hawaii-skjorten med guld." : "Fancy Friday giver adgang til at købe Fancy Friday-sættet med guld.")</p>
+            }
+        }
+    </aside></div>
 }
 else
 {

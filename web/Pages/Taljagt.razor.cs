@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Games;
 using Microsoft.AspNetCore.Components;
 
 namespace Mercantec.Tech.Web.Pages;
@@ -28,6 +30,8 @@ public partial class Taljagt
     private string? _notice;
     private int _generation;
     private int? _draftValue;
+    private string _expression = "";
+    private string? _draftError;
     private ElementReference _resultHeading;
     private bool _focusResult;
     private bool _loginRequired;
@@ -44,10 +48,16 @@ public partial class Taljagt
     {
         get
         {
+            if (_draftError is not null) return _draftError;
             if (_draftValue is not { } value || _day?.Target is not { } target)
-                return _tokens.Count >= 3 && !NeedsNumber && !HasOpenParenthesis
-                    ? "Regnestykket skal bruge mindst to tal og give hele, ikke-negative tal undervejs."
-                    : null;
+            {
+                if (_tokens.Count == 0) return null;
+                if (NeedsNumber) return "Vælg et tal, eller skriv det i feltet.";
+                if (HasOpenParenthesis) return "Luk parentesen for at se resultatet.";
+                return _tokens.Count(DailyNumberExpression.IsTileToken) < 2
+                    ? "Vælg en regneart og en talbrik mere."
+                    : "Alle mellemresultater skal være hele tal mellem 0 og 1.000.000.";
+            }
 
             var distance = Math.Abs(value - target);
             return distance == 0 ? "Du har ramt måltallet." : $"{distance.ToString(Danish)} fra måltallet.";
@@ -82,7 +92,13 @@ public partial class Taljagt
             if (CanPlay)
             {
                 var round = await Games.GetRoundAsync(DailyGameIds.Numbers, ct);
-                if (IsCurrent(generation, subject)) SetRound(round);
+                if (IsCurrent(generation, subject))
+                {
+                    SetRound(round);
+                    if (round.Status == DailyGameStatus.Playing && subject is not null &&
+                        DailyGameDraft.Read(JS, DailyGameIds.Numbers, subject, round.Day.Date, round.Version) is { } draft)
+                        ParseExpression(draft);
+                }
             }
             else
             {
@@ -207,14 +223,14 @@ public partial class Taljagt
     {
         SetDay(round.Day);
         _round = round;
-        if (round.Status != DailyGameStatus.Playing) Clear();
+        if (round.Status != DailyGameStatus.Playing) ClearDraft();
     }
 
     private bool CanAddNumber(string token) =>
-        !_submitting && _tokens.Count < DailyNumberExpression.MaxTokens && NeedsNumber && !_tokens.Contains(token);
+        !_submitting && _draftError is null && _tokens.Count < DailyNumberExpression.MaxTokens && NeedsNumber && !_tokens.Contains(token);
 
     private bool CanAddOperator(string token) =>
-        !_submitting && _tokens.Count < DailyNumberExpression.MaxTokens && (token switch
+        !_submitting && _draftError is null && _tokens.Count < DailyNumberExpression.MaxTokens && (token switch
         {
             "(" => NeedsNumber,
             ")" => !NeedsNumber && HasOpenParenthesis,
@@ -225,27 +241,119 @@ public partial class Taljagt
     {
         if (!(DailyNumberExpression.IsTileToken(token) ? CanAddNumber(token) : CanAddOperator(token))) return;
         _tokens.Add(token);
-        DraftChanged();
+        UpdateFromTiles();
     }
 
     private void Undo()
     {
-        if (_submitting || _tokens.Count == 0) return;
-        _tokens.RemoveAt(_tokens.Count - 1);
-        DraftChanged();
+        if (_submitting) return;
+        if (_draftError is not null || _tokens.Count == 0)
+        {
+            var trimmed = _expression.TrimEnd();
+            ParseExpression(trimmed.Length > 0 ? trimmed[..^1] : "");
+            SaveDraft();
+        }
+        else
+        {
+            _tokens.RemoveAt(_tokens.Count - 1);
+            UpdateFromTiles();
+        }
     }
 
     private void Clear()
     {
         _tokens.Clear();
+        _expression = "";
+        _draftError = null;
         DraftChanged();
+    }
+
+    private void ClearDraft()
+    {
+        Clear();
+        SaveDraft();
+    }
+
+    private void SaveDraft()
+    {
+        if (_round is { } round && Auth.Subject is { } subject)
+            DailyGameDraft.Write(JS, DailyGameIds.Numbers, subject, round.Day.Date, round.Version, _expression);
+    }
+
+    private void UpdateFromTiles()
+    {
+        _expression = DisplayExpression(_day!.Tiles!);
+        DraftChanged();
+        SaveDraft();
+    }
+
+    private void EditExpression(ChangeEventArgs change)
+    {
+        if (_submitting) return;
+        ParseExpression(change.Value?.ToString() ?? "");
+        SaveDraft();
+    }
+
+    [GeneratedRegex(@"[0-9]+|\S", RegexOptions.CultureInvariant)]
+    private static partial Regex WrittenTokens();
+
+    private void ParseExpression(string expression)
+    {
+        if (_day?.Tiles is not { } tiles) return;
+        var previous = _tokens.ToArray();
+        _tokens.Clear();
+        _expression = expression;
+        _draftError = null;
+        foreach (Match match in WrittenTokens().Matches(expression))
+        {
+            var symbol = match.Value;
+            if (_tokens.Count == DailyNumberExpression.MaxTokens)
+                _draftError = "Regnestykket er for langt.";
+            else if (char.IsAsciiDigit(symbol[0]))
+            {
+                var index = FindTile(symbol, tiles, previous.ElementAtOrDefault(_tokens.Count));
+                if (index is null)
+                    _draftError = $"Du har ingen ledig brik med tallet {symbol}.";
+                else if (!NeedsNumber)
+                    _draftError = "Sæt en regneart mellem tallene.";
+                else
+                    _tokens.Add(index);
+            }
+            else
+            {
+                var op = symbol switch { "×" or "x" or "X" => "*", "÷" or ":" => "/", "−" => "-", _ => symbol };
+                if (!Operators.Any(operation => operation.Token == op))
+                    _draftError = "Brug dagens tal, regnetegn og parenteser.";
+                else if (!CanAddOperator(op))
+                    _draftError = "Tjek rækkefølgen af tal, regnetegn og parenteser.";
+                else
+                    _tokens.Add(op);
+            }
+            if (_draftError is not null) break;
+        }
+        DraftChanged();
+    }
+
+    private string? FindTile(string number, IReadOnlyList<int> tiles, string? previous)
+    {
+        // Keep the chosen physical tile when two buttons show the same value.
+        if (DailyNumberExpression.IsTileToken(previous) && !_tokens.Contains(previous!) &&
+            tiles[previous![0] - '0'].ToString(CultureInfo.InvariantCulture) == number)
+            return previous;
+        for (var index = 0; index < tiles.Count; index++)
+        {
+            var token = index.ToString(CultureInfo.InvariantCulture);
+            if (tiles[index].ToString(CultureInfo.InvariantCulture) == number && !_tokens.Contains(token))
+                return token;
+        }
+        return null;
     }
 
     private void DraftChanged()
     {
         _pending = null;
         _notice = null;
-        _draftValue = _day?.Tiles is { } tiles && DailyNumberExpression.TryEvaluate(tiles, _tokens, out var value, out _)
+        _draftValue = _draftError is null && _day?.Tiles is { } tiles && DailyNumberExpression.TryEvaluate(tiles, _tokens, out var value, out _)
             ? value : null;
     }
 
@@ -255,8 +363,6 @@ public partial class Taljagt
 
     private static string ReadableExpression(string expression) =>
         expression.Replace('*', '×').Replace('/', '÷').Replace('-', '−');
-
-    private static string DaysLabel(int days) => days == 1 ? "1 dag" : $"{days} dage";
 
     public void Dispose()
     {

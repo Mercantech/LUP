@@ -39,11 +39,31 @@
                 </header>
                 @if (_history is { } history)
                 {
+                    <DailyStreak Game="@Selected.Id" Streak="history.Streak" BestStreak="history.BestStreak" ShowMilestones="true" />
+                    @if (history.AsOf != default)
+                    {
+                        <div class="game-progress-week">
+                            <h3>De seneste syv dage</h3>
+                            <ol>
+                                @for (var offset = 6; offset >= 0; offset--)
+                                {
+                                    var date = history.AsOf.AddDays(-offset);
+                                    var played = _entries.Any(entry => entry.Date == date);
+                                    var status = played ? "Gennemført" : offset == 0 ? "Åben i dag" : "Ingen afsluttet runde";
+                                    <li class="@(played ? "is-done" : null)" aria-current="@(offset == 0 ? "date" : null)" title="@(FormatDate(date) + " · " + status)">
+                                        <time datetime="@date.ToString("yyyy-MM-dd")">
+                                            <span aria-hidden="true">@(offset == 0 ? "I dag" : date.ToString("ddd", Danish).TrimEnd('.'))</span>
+                                            <span class="visually-hidden">@FormatDate(date), @status</span>
+                                        </time>
+                                        <span class="day-mark" aria-hidden="true">@(played ? "✓" : "–")</span>
+                                    </li>
+                                }
+                            </ol>
+                        </div>
+                    }
                     <dl class="game-progress-summary">
                         <div><dt>Gennemførte</dt><dd>@history.Completed</dd></div>
                         <div><dt>Sejre</dt><dd>@history.Wins</dd></div>
-                        <div><dt>Streak</dt><dd>@Days(history.Streak)</dd></div>
-                        <div><dt>Bedste streak</dt><dd>@Days(history.BestStreak)</dd></div>
                     </dl>
                     @if (_entries.Count == 0)
                     {

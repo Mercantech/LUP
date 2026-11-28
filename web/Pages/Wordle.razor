@@ -1,9 +1,10 @@
 @page "/games/wordle"
 @using Mercantec.Tech.Web.Characters
 @using Mercantec.Tech.Web.Games
-@implements IDisposable
+@implements IAsyncDisposable
 @inject WordleClient Games
 @inject AuthService Auth
+@inject IJSRuntime JS
 
 <PageTitle>Dagens Wordle · LUP</PageTitle>
 
@@ -46,29 +47,46 @@
                         {
                             var guess = row < _round.Guesses.Count ? _round.Guesses[row] : null;
                             var active = row == _round.Guesses.Count && _round.Status == WordleStatus.Playing;
-                            <div class="wordle-row @(active ? "is-active" : null)" aria-hidden="@(guess is null ? "true" : null)">
-                                @for (var col = 0; col < 5; col++)
-                                {
-                                    var mark = guess?.Marks[col];
-                                    var letter = guess?.Word[col] ?? (active && col < _input.Length ? _input[col] : ' ');
-                                    <span class="wordle-tile @MarkClass(mark)" aria-hidden="true">
-                                        @char.ToUpperInvariant(letter)
-                                        @if (mark is not null)
-                                        {
-                                            <small>@MarkSymbol(mark.Value)</small>
-                                        }
-                                    </span>
-                                }
-                                @if (guess is not null)
-                                {
-                                    <span class="visually-hidden">Forsøg @(row + 1). @Describe(guess)</span>
-                                }
-                            </div>
+                            if (active)
+                            {
+                                <form id="wordle-entry" class="wordle-row is-active" @key="(_subject, _day.Date, row)"
+                                      aria-label="Forsøg @(row + 1) af 6" aria-describedby="wordle-feedback"
+                                      @ref="_entry" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                                    @for (var col = 0; col < 5; col++)
+                                    {
+                                        <input class="wordle-tile" type="text" data-cell aria-label="Bogstav @(col + 1) af 5"
+                                               inputmode="text" enterkeyhint="go" autocapitalize="characters"
+                                               autocomplete="off" autocorrect="off" spellcheck="false" readonly="@_submitting" />
+                                    }
+                                    <input type="hidden" data-guess @oninput="OnGuessEdited" />
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="wordle-row" aria-hidden="@(guess is null ? "true" : null)">
+                                    @for (var col = 0; col < 5; col++)
+                                    {
+                                        var mark = guess?.Marks[col];
+                                        var letter = guess?.Word[col] ?? ' ';
+                                        <span class="wordle-tile @MarkClass(mark)" aria-hidden="true">
+                                            @char.ToUpperInvariant(letter)
+                                            @if (mark is not null)
+                                            {
+                                                <small>@MarkSymbol(mark.Value)</small>
+                                            }
+                                        </span>
+                                    }
+                                    @if (guess is not null)
+                                    {
+                                        <span class="visually-hidden">Forsøg @(row + 1). @Describe(guess)</span>
+                                    }
+                                </div>
+                            }
                         }
                     </div>
                 }
 
-                <p class="wordle-feedback" role="status" aria-atomic="true">@(_error ?? _feedback)</p>
+                <p id="wordle-feedback" class="wordle-feedback @(_error is null ? null : "has-error")" role="status" aria-atomic="true">@(_error ?? _feedback ?? (_round?.Status == WordleStatus.Playing ? "Skriv direkte i felterne. Tryk på et bogstav for at rette det." : null))</p>
                 @if (!CanPlay)
                 {
                     <div class="wordle-guest">
@@ -89,13 +107,6 @@
                 }
                 else if (_round.Status == WordleStatus.Playing)
                 {
-                    <form class="wordle-entry" aria-label="Indsend et gæt" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
-                        <label class="visually-hidden" for="wordle-guess">Dit gæt på fem bogstaver</label>
-                        <input id="wordle-guess" type="text" @bind:get="_input" @bind:set="SetInput" @bind:event="oninput" @ref="_entry"
-                               placeholder="Skriv dit gæt" readonly="@_submitting"
-                               inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" />
-                        <button class="wordle-action" type="submit" disabled="@(_input.Length != 5 || _submitting)">Gæt</button>
-                    </form>
                     <div class="wordle-keyboard" role="group" aria-label="Dansk skærmtastatur">
                         @foreach (var keys in Keyboard)
                         {
@@ -105,7 +116,7 @@
                                     var mark = KeyMark(key);
                                     <button type="button" class="wordle-key @MarkClass(mark)" disabled="@_submitting"
                                             aria-label="@(mark is { } used ? $"{key}, {MarkLabel(used)}" : key.ToString())"
-                                            @onclick="() => AddLetter(key)">
+                                            @onclick="() => PressKeyAsync(key.ToString())">
                                         @key
                                         @if (mark is { } state)
                                         {
@@ -115,8 +126,10 @@
                                 }
                                 @if (keys == Keyboard[^1])
                                 {
-                                    <button type="button" class="wordle-key wordle-erase" aria-label="Slet sidste bogstav"
-                                            disabled="@_submitting" @onclick="EraseLetter">⌫</button>
+                                    <button type="button" class="wordle-key wordle-erase" aria-label="Slet bogstav"
+                                            disabled="@_submitting" @onclick='() => PressKeyAsync("Backspace")'>⌫</button>
+                                    <button class="wordle-action wordle-submit" type="submit" form="wordle-entry"
+                                            disabled="@(!HasFiveLetters || _submitting)">Gæt</button>
                                 }
                             </div>
                         }
@@ -125,7 +138,7 @@
                 else
                 {
                     <div class="wordle-result">
-                        <h3>@(_round.Status == WordleStatus.Won ? "Du fandt ordet!" : "Du brugte alle seks forsøg")</h3>
+                        <h3 tabindex="-1" @ref="_resultHeading">@(_round.Status == WordleStatus.Won ? "Du fandt ordet!" : "Du brugte alle seks forsøg")</h3>
                         <p>Dagens ord var <strong>@_round.Answer?.ToUpperInvariant()</strong>.</p>
                         <p>@_round.Explanation</p>
                         <p class="wordle-next">Næste ord <time datetime="@_day.NextRoundAt.ToString("O")">@NextRoundLabel</time> (dansk tid)</p>
@@ -157,19 +170,14 @@
                 </section>
                 @if (_round is { } progress)
                 {
-                    <section class="wordle-panel wordle-progress" aria-labelledby="wordle-progress-title">
-                        <h2 id="wordle-progress-title">Din streak</h2>
-                        <dl>
-                            <div><dt>I træk nu</dt><dd>@DaysLabel(progress.Streak)</dd></div>
-                            <div><dt>Din rekord</dt><dd>@DaysLabel(progress.BestStreak)</dd></div>
-                        </dl>
-                        <p>Både sejr og nederlag tæller, når du gør runden færdig i dag.</p>
+                    <section class="wordle-panel wordle-progress" aria-label="Din spilrække">
+                        <DailyStreak Game="@DailyGameProgressCatalog.Wordle" Streak="progress.Streak" BestStreak="progress.BestStreak" />
                         <a href="@(GamesCatalog.ProgressPath + "?game=" + DailyGameProgressCatalog.Wordle)">Historik og ranglister</a>
                     </section>
                 }
                 <details class="wordle-panel wordle-rules" open="@(!_playedBefore)" @key="_subject">
                     <summary>Sådan spiller du</summary>
-                    <p>Gæt et dansk ord på fem bogstaver. Du har seks forsøg.</p>
+                    <p>Gæt et dansk ord på fem bogstaver. Du har seks forsøg. Både sejr og nederlag tæller med i din spilrække.</p>
                     <ul>
                         <li><span class="wordle-example mark-correct" aria-hidden="true">N ✓</span> N står på den rigtige plads.</li>
                         <li><span class="wordle-example mark-present" aria-hidden="true">Ø ↔</span> Ø er med, men står et andet sted.</li>

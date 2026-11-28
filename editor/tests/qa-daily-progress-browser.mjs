@@ -72,6 +72,19 @@ try {
   const otherBoard = await request(outsider, boardPath + '?holdId=' + holdId);
   assert.ok([403, 404].includes(otherBoard.status));
 
+  const draftPage = await client();
+  await draftPage.goto(base + '/_qa/login?user=outsider');
+  await draftPage.waitForURL(url => !url.pathname.startsWith('/_qa/'));
+  await draftPage.goto(base + '/games');
+  const numbersCard = draftPage.locator('.daily-game-numbers');
+  await numbersCard.getByText('Klar til spil').waitFor();
+  await numbersCard.getByRole('link', { name: 'Spil Taljagt' }).click();
+  await draftPage.getByRole('button', { name: /brik 1/ }).click();
+  await draftPage.getByRole('link', { name: /Alle spil/ }).click();
+  await numbersCard.getByText('I gang', { exact: true }).waitFor();
+  await numbersCard.getByRole('link', { name: 'Fortsæt runden i Taljagt' }).click();
+  assert.notEqual(await draftPage.getByLabel('Dit regnestykke').inputValue(), '');
+
   for (const [account, name] of [[pupil, 'QA Taljæger'], [peer, 'QA Regnemester']])
     await json(account, 'me/profile', 'PUT', { displayName: name });
   const play = await completeNumbers(pupil, ['0', '+', '1']);
@@ -84,7 +97,11 @@ try {
   const phone = await client({ viewport: { width: 340, height: 844 }, isMobile: true, hasTouch: true });
   await phone.goto(base + '/_qa/login?user=pupil');
   await phone.waitForURL(url => !url.pathname.startsWith('/_qa/'));
-  await phone.goto(base + '/games/fremskridt?game=taljagt');
+  await phone.goto(base + '/games');
+  const card = phone.locator('.daily-game-numbers');
+  await card.getByText('Gennemført i dag').waitFor();
+  await card.getByRole('link', { name: 'Se dit resultat i Taljagt' }).waitFor();
+  await card.getByRole('link', { name: '1 dag i træk' }).tap();
   await phone.getByRole('heading', { name: 'Din historik' }).waitFor();
   await phone.getByRole('heading', { name: 'Rangliste', exact: true }).waitFor();
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -93,6 +110,14 @@ try {
   assert.equal(history.entries[0].score, play.score);
   assert.equal(history.entries[0].distance, play.distance);
   assert.equal(history.streak, 1);
+  await phone.getByText('99 dage igen').waitFor();
+  assert.equal(await phone.locator('.game-progress-week li').count(), 7);
+  assert.equal(await phone.locator('.game-progress-week .is-done[aria-current="date"]').count(), 1);
+  await phone.getByText('Emblemer for Taljagt', { exact: true }).tap();
+  assert.equal(await phone.locator('.daily-streak details a').count(), 5);
+  await phone.locator('.daily-streak details').getByRole('link', { name: '100 dage', exact: true }).tap();
+  await phone.getByRole('heading', { name: 'Taljagt – 100 dage i træk' }).waitFor();
+  await phone.goBack();
   await phone.getByRole('button', { name: 'Vis mig på ranglister' }).tap();
   await phone.getByRole('button', { name: 'Skjul mig på ranglister' }).waitFor();
   await phone.getByLabel('Periode').selectOption('week');

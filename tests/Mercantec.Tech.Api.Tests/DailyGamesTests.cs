@@ -114,8 +114,15 @@ public sealed class DailyGamesTests : IAsyncLifetime
         var account = Assert.IsType<ConflictObjectResult>(await other.Guess(Word, Move(0, "banan"), default));
         Assert.Equal("account_changed", JsonSerializer.SerializeToElement(account.Value).GetProperty("error").GetString());
 
+        var firstGuess = Ok(await player.Guess(Word, Move(2, "banan"), default));
+        var duplicate = Assert.IsType<UnprocessableEntityObjectResult>(await player.Guess(Word, Move(3, " BANAN "), default));
+        var unchanged = Assert.IsType<DailyGameRound>(duplicate.Value);
+        Assert.Equal("already_guessed", unchanged.Error);
+        Assert.Equal(firstGuess.Version, unchanged.Version);
+        Assert.Equal(["banan"], unchanged.Guesses);
+
         var correct = original.AcceptedAnswers!.FirstOrDefault() ?? original.Answer!;
-        var finished = Ok(await player.Guess(Word, Move(2, " " + correct.ToUpperInvariant() + " "), default));
+        var finished = Ok(await player.Guess(Word, Move(3, " " + correct.ToUpperInvariant() + " "), default));
         Assert.Equal(DailyGameStatus.Won, finished.Status);
         Assert.Equal(original.Answer, finished.Answer);
         Assert.Equal(original.Example, finished.Example);

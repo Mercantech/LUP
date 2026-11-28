@@ -12,9 +12,11 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class GamesCatalogTests
 {
     [Fact]
-    public void PublicCatalogListsPlayableGamesWithoutRuneRunOrStudentUploads()
+    public async Task PublicCatalogListsPlayableGamesWithoutRuneRunOrStudentUploads()
     {
-        using var context = new BunitContext();
+        using var context = await LearningUiTestContext.CreateAsync(new GuestTransport(),
+            configure: services => services.AddSingleton<DailyGameProgressClient>());
+        await context.Auth.LogoutLocalAsync();
         var page = context.Render<CatalogPage>();
         Assert.Equal("Spil", page.Find("h1").TextContent);
         Assert.Equal("/games/arena", page.Find(".arena-feature a").GetAttribute("href"));
@@ -29,6 +31,12 @@ public sealed class GamesCatalogTests
         Assert.All(page.FindAll("a"), link => Assert.True(PublicPageAccess.Allows(link.GetAttribute("href")!)));
         Assert.True(PublicPageAccess.Allows("/games"));
         Assert.False(PublicPageAccess.Allows(GamesCatalog.GameProjectsPath));
+    }
+
+    private sealed class GuestTransport : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Gæstevisningen må ikke hente personlige spilresultater.");
     }
 
     [Theory]

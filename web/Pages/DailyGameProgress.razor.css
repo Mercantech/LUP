@@ -96,7 +96,7 @@
 
 .game-progress-summary {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .4rem;
     margin: 0 0 .85rem;
 }
@@ -229,8 +229,9 @@
     }
 }
 
-@media (max-width: 34rem) {
-    .game-progress-summary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
+.game-progress-week { margin: 1rem 0; }
+.game-progress-week ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; list-style: none; padding: 0; margin: .5rem 0; }
+.game-progress-week li { display: grid; justify-items: center; gap: .25rem; padding-block: .4rem; border-radius: .5rem; color: var(--muted); font-size: .8rem; }
+.game-progress-week li[aria-current=date] { outline: 1px solid var(--rule); }
+.day-mark { display: grid; place-items: center; width: 1.55rem; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
+.is-done .day-mark { background: var(--green-tint); color: var(--green); font-weight: 750; }

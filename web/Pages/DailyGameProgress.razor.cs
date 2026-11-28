@@ -205,7 +205,6 @@ public partial class DailyGameProgress
     private static string FormatDate(DateOnly date) => date.ToString("d. MMM yyyy", Danish);
     private static string FormatPeriod(DateOnly from, DateOnly to) =>
         from == to ? FormatDate(from) : $"{FormatDate(from)} – {FormatDate(to)}";
-    private static string Days(int count) => count == 1 ? "1 dag" : $"{count} dage";
     private static string Rounds(int count) => count == 1 ? "1 runde" : $"{count} runder";
     private static string Wins(int count) => count == 1 ? "1 sejr" : $"{count} sejre";
 

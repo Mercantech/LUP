@@ -6,8 +6,11 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const base = 'http://localhost:9098';
-const health = await fetch('http://127.0.0.1:8088/_qa/health');
+const fixture = 'http://127.0.0.1:8088';
+const health = await fetch(fixture + '/_qa/health');
 assert.equal((await health.json()).fixture, 'fictional-notebook-browser-qa');
+const identities = await (await fetch(fixture + '/_qa/identities')).json();
+const pupil = identities.find(identity => identity.key === 'pupil');
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE
   || resolve(tmpdir(), 'mercantec-graph-qa/node_modules/playwright/index.mjs')).href);
 const browser = await chromium.launch();
@@ -34,13 +37,24 @@ async function signIn(page, user) {
   await page.goto(base + '/games/wordle');
 }
 
+function cells(page) {
+  return page.getByRole('textbox', { name: /^Bogstav [1-5] af 5$/ });
+}
+
+async function readCells(page) {
+  return cells(page).evaluateAll(inputs => inputs.map(input => input.value));
+}
+
 async function guess(page, word) {
-  const input = page.getByRole('textbox', { name: 'Dit gæt på fem bogstaver' });
-  await input.fill('');
-  await input.pressSequentially(word);
+  await cells(page).first().click();
+  await page.keyboard.type(word);
+  assert.equal((await readCells(page)).join(''), word.toUpperCase());
+  await page.evaluate(() => { window.wordleDocumentOpen = true; });
   const response = page.waitForResponse(res => res.url().endsWith('/api/games/wordle/guess'));
-  await input.press('Enter');
-  return response;
+  await page.keyboard.press('Enter');
+  const result = await response;
+  assert.equal(await page.evaluate(() => window.wordleDocumentOpen), true);
+  return result;
 }
 
 try {
@@ -60,15 +74,41 @@ try {
   const desktop = await newClient({ viewport: { width: 1440, height: 1000 } });
   await signIn(desktop, 'pupil');
   await desktop.getByText('0 af 6 forsøg').waitFor();
+  await cells(desktop).nth(3).click();
+  await desktop.keyboard.insertText('æ');
+  assert.deepEqual(await readCells(desktop), ['', '', '', 'Æ', '']);
+  assert.equal(await desktop.getByRole('button', { name: 'Gæt', exact: true }).isEnabled(), false);
+  await desktop.reload();
+  await desktop.waitForFunction(() => document.querySelectorAll('[data-cell]')[3]?.value === 'Æ');
+  assert.deepEqual(await readCells(desktop), ['', '', '', 'Æ', '']);
+  await cells(desktop).last().click();
+  await desktop.keyboard.press('Backspace');
+  assert.deepEqual(await readCells(desktop), ['', '', '', '', '']);
+  await desktop.evaluate(() => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', 'nøgle');
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+  });
+  await desktop.waitForFunction(() => document.querySelector('[data-guess]').value === 'NØGLE');
+  await desktop.keyboard.press('Home');
+  await desktop.keyboard.press('ArrowRight');
+  await desktop.keyboard.type('å');
+  assert.deepEqual(await readCells(desktop), ['N', 'Å', 'G', 'L', 'E']);
   assert.equal((await guess(desktop, 'ZZZZZ')).status(), 422);
   await desktop.getByText('Ordet er ikke i ordlisten.', { exact: false }).waitFor();
   assert.equal(await desktop.getByText('0 af 6 forsøg').isVisible(), true);
+  assert.deepEqual(await readCells(desktop), ['Z', 'Z', 'Z', 'Z', 'Z']);
 
   let firstResult;
   for (const word of ['tabel', 'scene', 'model', 'input', 'pixel', 'nøgle']) {
     const response = await guess(desktop, word);
     assert.equal(response.status(), 200, word);
-    const round = await response.json();
+    const saved = await fetch(fixture + '/api/games/wordle/round', {
+      headers: { Authorization: 'Bearer ' + pupil.token }
+    });
+    assert.ok(saved.ok);
+    const round = await saved.json();
+    await desktop.getByText(`${round.guesses.length} af 6 forsøg`).waitFor();
     if (!firstResult) {
       firstResult = round;
       if (round.status === 0) {
@@ -77,6 +117,7 @@ try {
         await desktop.getByText('1 af 6 forsøg').waitFor();
         await desktop.reload();
         await desktop.getByText('1 af 6 forsøg').waitFor();
+        assert.deepEqual(await readCells(desktop), ['', '', '', '', '']);
         if (screenshotFolder) await desktop.screenshot({ path: resolve(screenshotFolder, 'desktop.png'), fullPage: true });
       }
     }
@@ -96,8 +137,13 @@ try {
     await signIn(mobile, 'peer');
     await mobile.getByText('0 af 6 forsøg').waitFor();
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    for (const key of ['N', 'Ø', 'G', 'L', 'E']) await mobile.getByRole('button', { name: key, exact: true }).tap();
-    assert.equal(await mobile.getByRole('textbox', { name: 'Dit gæt på fem bogstaver' }).inputValue(), 'NØGLE');
+    await cells(mobile).first().tap();
+    assert.equal(await cells(mobile).first().getAttribute('inputmode'), 'text');
+    await mobile.keyboard.insertText('n');
+    await mobile.getByRole('button', { name: 'Å', exact: true }).tap();
+    await mobile.getByRole('button', { name: 'Slet bogstav' }).tap();
+    for (const key of ['Ø', 'G', 'L', 'E']) await mobile.getByRole('button', { name: key, exact: true }).tap();
+    assert.deepEqual(await readCells(mobile), ['N', 'Ø', 'G', 'L', 'E']);
     if (width === 390 && screenshotFolder)
       await mobile.screenshot({ path: resolve(screenshotFolder, 'mobile.png'), fullPage: true });
     if (width === 320) {

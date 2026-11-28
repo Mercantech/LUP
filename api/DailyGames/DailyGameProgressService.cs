@@ -26,6 +26,35 @@ internal sealed class DailyGameProgressService(AppDbContext db)
 
     internal static bool Supports(string game) => Games.ContainsKey(game);
 
+    internal async Task<DailyGamesOverview> Overview(Guid subject, DateOnly today, CancellationToken ct)
+    {
+        var wordle = db.WordlePlays.AsNoTracking()
+            .Where(play => play.UserSub == subject && play.Date <= today
+                && (play.Status != WordleStatus.Playing || play.Date == today))
+            .Select(play => new { Game = Wordle, play.Date, Finished = play.Status != WordleStatus.Playing });
+        var daily = db.DailyGamePlays.AsNoTracking()
+            .Where(play => play.UserSub == subject && play.Date <= today
+                && (play.Status != DailyGameStatus.Playing || play.Date == today))
+            .Select(play => new { play.Game, play.Date, Finished = play.Status != DailyGameStatus.Playing });
+
+        var plays = await wordle.Concat(daily).OrderBy(play => play.Date).ToArrayAsync(ct);
+        var byGame = plays.ToLookup(play => play.Game);
+        var games = DailyGameProgressCatalog.Games.Select(game =>
+        {
+            var rounds = byGame[game.Id];
+            var completed = rounds.Where(round => round.Finished).Select(round => round.Date).ToArray();
+            var streak = WordleRules.Streaks(completed, today);
+            var status = rounds.LastOrDefault(round => round.Date == today)?.Finished switch
+            {
+                true => DailyGameDayStatus.Completed,
+                false => DailyGameDayStatus.Playing,
+                null => DailyGameDayStatus.NotStarted
+            };
+            return new DailyGameOverview(game.Id, status, streak.Current, streak.Best, completed.Length);
+        }).ToArray();
+        return new(today, games) { NextRoundAt = WordleRules.NextRound(today) };
+    }
+
     internal async Task<DailyHistory> History(string game, Guid subject, DateOnly today, int page, CancellationToken ct)
     {
         var completed = Completed(game).Where(play => play.Subject == subject && play.Date <= today);
@@ -36,7 +65,7 @@ internal sealed class DailyGameProgressService(AppDbContext db)
         var stored = offset >= summary.Length ? [] : await completed.OrderByDescending(play => play.Date)
             .Skip(offset).Take(HistoryPageSize).ToArrayAsync(ct);
         return new(stored.Select(Games[game]).ToArray(), summary.Length, summary.Count(play => play.Won),
-            streaks.Current, streaks.Best, page, summary.Length > offset + stored.Length);
+            streaks.Current, streaks.Best, page, summary.Length > offset + stored.Length) { AsOf = today };
     }
 
     internal async Task<DailyLeaderboard?> Leaderboard(string game, string period, Guid? holdId, ClaimsPrincipal user,

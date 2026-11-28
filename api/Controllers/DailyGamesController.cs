@@ -107,6 +107,8 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
             case Action.Guess:
                 if (DailyGameRules.NormalizeWord(request.Word) is not { } word)
                     return (DailyGameStatus.Playing, "invalid_word");
+                if (state.Guesses.Contains(word, StringComparer.Ordinal))
+                    return (DailyGameStatus.Playing, "already_guessed");
                 state.Guesses.Add(word);
                 if (word == puzzle.Answer || puzzle.AcceptedAnswers?.Contains(word, StringComparer.Ordinal) == true)
                     return (DailyGameStatus.Won, null);

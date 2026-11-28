@@ -4,6 +4,7 @@
 @implements IDisposable
 @inject AuthService Auth
 @inject DailyGamesClient Games
+@inject IJSRuntime JS
 
 <PageTitle>Taljagt · LUP</PageTitle>
 
@@ -65,21 +66,18 @@
                 else if (_round.Status == DailyGameStatus.Playing)
                 {
                     <div class="tal-controls">
-                        <p class="tal-label">Dit regnestykke</p>
-                        <div class="tal-expression" role="status" aria-atomic="true">
-                            @if (_tokens.Count == 0)
+                        <label class="tal-label" for="tal-expression">Dit regnestykke</label>
+                        <div class="tal-expression">
+                            <input id="tal-expression" type="text" value="@_expression" @oninput="EditExpression"
+                                   maxlength="160" placeholder="Skriv her, eller vælg brikker"
+                                   readonly="@_submitting" autocomplete="off" autocorrect="off" spellcheck="false"
+                                   aria-describedby="tal-draft-feedback" aria-invalid="@(_draftError is null ? null : "true")" />
+                            @if (DraftValue is { } value)
                             {
-                                <span>Vælg et af dagens tal</span>
-                            }
-                            else
-                            {
-                                <strong>@DisplayExpression(tiles)</strong>
-                                @if (DraftValue is { } value)
-                                {
-                                    <span class="tal-expression-value">= @value</span>
-                                }
+                                <output for="tal-expression" class="tal-expression-value">= @value</output>
                             }
                         </div>
+                        <p id="tal-draft-feedback" class="tal-notice" role="status" aria-atomic="true">@(_notice ?? DraftFeedback)</p>
 
                         <p class="tal-label">Dagens tal</p>
                         <div class="tal-tiles" aria-label="Dagens talbrikker" role="group">
@@ -106,8 +104,8 @@
                         </div>
 
                         <div class="tal-edit">
-                            <button type="button" class="tal-secondary" disabled="@(_submitting || _tokens.Count == 0)" @onclick="Undo">Fortryd</button>
-                            <button type="button" class="tal-secondary" disabled="@(_submitting || _tokens.Count == 0)" @onclick="Clear">Ryd</button>
+                            <button type="button" class="tal-secondary" disabled="@(_submitting || _expression.Length == 0)" @onclick="Undo">Fortryd</button>
+                            <button type="button" class="tal-secondary" disabled="@(_submitting || _expression.Length == 0)" @onclick="ClearDraft">Ryd</button>
                         </div>
                         <div class="tal-submit">
                             <p>Du kan aflevere ét regnestykke om dagen. Du behøver ikke ramme måltallet præcist.</p>
@@ -115,7 +113,6 @@
                                 @(_submitting ? "Afleverer …" : "Aflevér regnestykke")
                             </button>
                         </div>
-                        <div class="tal-notice" role="status" aria-atomic="true">@(_notice ?? DraftFeedback)</div>
                     </div>
                 }
                 else
@@ -150,12 +147,8 @@
                 <DailyGameHost Day="day" />
                 @if (_round is { } progress)
                 {
-                    <section class="tal-panel tal-progress" aria-labelledby="tal-progress-title">
-                        <h2 id="tal-progress-title">Din streak</h2>
-                        <dl>
-                            <div><dt>I træk nu</dt><dd>@DaysLabel(progress.Streak)</dd></div>
-                            <div><dt>Din rekord</dt><dd>@DaysLabel(progress.BestStreak)</dd></div>
-                        </dl>
+                    <section class="tal-panel tal-progress" aria-label="Din streak i Taljagt">
+                        <DailyStreak Game="@DailyGameIds.Numbers" Streak="progress.Streak" BestStreak="progress.BestStreak" />
                         <p>En gyldig aflevering tæller med i din streak.</p>
                         <a href="@(GamesCatalog.ProgressPath + "?game=" + DailyGameIds.Numbers)">Historik og ranglister</a>
                     </section>

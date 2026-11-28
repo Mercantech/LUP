@@ -1,3 +1,5 @@
+using System.Globalization;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Courses;
 using Mercantec.Tech.Web.Demo;
 using Mercantec.Tech.Web.Characters;
@@ -44,7 +46,14 @@ public static class PublicCatalog
 
     // Public definitions omit personal ranks, ownership and award history.
     public static IReadOnlyList<PublicBadge> Badges { get; } = DemoCatalog.Badges
-        .Select(b => new PublicBadge(b.Id, b.Name, b.Topic, b.Desc, b.Icon, b.Special)).ToArray();
+        .Select(b => new PublicBadge(b.Id, b.Name, b.Topic, b.Desc, b.Icon, b.Special))
+        .Concat(from game in DailyGameProgressCatalog.Games
+                from days in DailyGameProgressCatalog.BadgeMilestones
+                let count = days.ToString("N0", CultureInfo.GetCultureInfo("da-DK"))
+                select new PublicBadge(DailyGameProgressCatalog.BadgeId(game.Id, days),
+                    $"{game.Title} – {count} dage i træk", "Daglige spil",
+                    $"Gennemfør dagens runde i {game.Title} {count} dage i træk.", game.Icon, true, game.Id, days))
+        .ToArray();
 
     public static PublicSubject? FindSubject(string? id) => Subjects.FirstOrDefault(s => s.Id == id);
     public static PublicProject? FindProject(string? id) => Projects.FirstOrDefault(p => p.Id == id);
@@ -98,7 +107,8 @@ public sealed record PublicProject(string Id, string Name, string Category, stri
     public string Path => "/explore/projects/" + Id;
     public bool IsDemo => true;
 }
-public sealed record PublicBadge(string Id, string Name, string Topic, string Description, string Icon, bool Special);
+public sealed record PublicBadge(string Id, string Name, string Topic, string Description, string Icon, bool Special,
+    string? Game = null, int? Days = null);
 public sealed record PublicSearchHit(string Kind, string Title, string Description, string Href)
 {
     public string SearchTerms { get; init; } = "";
