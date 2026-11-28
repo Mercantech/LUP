@@ -1295,6 +1295,43 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("gift_contacts", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.GitHubAccountProfile", b =>
+                {
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("GitHubId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AuthEmail")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AuthLogin")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastProfileAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastUsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ProfileUpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PublicProfileJson")
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("UserSub", "GitHubId");
+
+                    b.HasIndex("GitHubId")
+                        .IsUnique();
+
+                    b.ToTable("github_account_profiles", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Hold", b =>
                 {
                     b.Property<Guid>("Id")

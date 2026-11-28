@@ -17,6 +17,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
     public DbSet<PollRound> PollRounds => Set<PollRound>();
     public DbSet<PollResponse> PollResponses => Set<PollResponse>();
     public DbSet<ProfileName> ProfileNames => Set<ProfileName>();
+    public DbSet<GitHubAccountProfile> GitHubAccountProfiles => Set<GitHubAccountProfile>();
     public DbSet<FavoriteShortcutList> FavoriteShortcutLists => Set<FavoriteShortcutList>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -25,6 +26,13 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureHomeGame(modelBuilder);
         ConfigureStudentDirectory(modelBuilder);
         ConfigureProfilePhotos(modelBuilder);
+        modelBuilder.Entity<GitHubAccountProfile>(e =>
+        {
+            e.ToTable("github_account_profiles");
+            e.HasKey(x => new { x.UserSub, x.GitHubId });
+            e.Property(x => x.PublicProfileJson).HasColumnType("jsonb");
+            e.HasIndex(x => x.GitHubId).IsUnique();
+        });
         ConfigureUploadedGames(modelBuilder);
         ConfigureWordle(modelBuilder);
         ConfigureDailyGames(modelBuilder);

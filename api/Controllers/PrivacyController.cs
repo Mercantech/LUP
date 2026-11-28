@@ -62,7 +62,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             sub,
             nextSteps = new[]
             {
-                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto og dine favoritter, når anmodningen er verificeret.",
+                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto, dine GitHub-oplysninger og dine favoritter, når anmodningen er verificeret.",
                 "Identitetskonto (login, MFA, roller) administreres i Mercantec Auth — kontakt Auth/drift for sletning dér.",
                 "Lectio-skoleforløb ligger uden for denne app (Lectio-Collector / Lectio)."
             },
@@ -101,6 +101,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] questGoldAwards = [];
         object? homeGame = null;
         object? profilePhoto = null;
+        object[] githubAccounts = [];
         object[] studentDirectoryDetails = [];
         object[] pollResponses = [];
         object[] liveCourseAnswers = [];
@@ -149,6 +150,14 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             profilePhoto = await db.ProfilePhotos.AsNoTracking().Where(photo => photo.UserSub == giftSub)
                 .Select(photo => new { photo.ContentType, photo.SizeBytes, photo.UpdatedAtUtc,
                     downloadPath = "/api/student-photos/" + giftSub.ToString() }).SingleOrDefaultAsync(ct);
+            var linkedAccounts = await db.GitHubAccountProfiles.AsNoTracking().Where(account => account.UserSub == giftSub)
+                .OrderBy(account => account.GitHubId).ToListAsync(ct);
+            githubAccounts = linkedAccounts.Select(account => (object)new
+            {
+                account.GitHubId, account.AuthLogin, account.AuthEmail, account.LinkedAtUtc, account.LastUsedAtUtc,
+                account.ProfileUpdatedAtUtc, account.LastProfileAttemptAtUtc,
+                publicProfile = account.PublicProfileJson is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(account.PublicProfileJson)
+            }).ToArray();
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
@@ -248,6 +257,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 questGoldAwards,
                 homeGame,
                 profilePhoto,
+                githubAccounts,
                 studentDirectoryDetails,
                 uploadedGames,
                 wordlePlays,

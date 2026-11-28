@@ -33,6 +33,12 @@ Porteret fra generelle Cursor-rules — gælder Mercantec.tech.
 - 401 ugyldig token, 403 manglende rolle
 - Bruger-nøgle i DB: `sub` (GUID) — aldrig e-mail
 
+## GitHub på Min profil
+
+Mercantec Auth bekræfter ejerskabet. LUP henter brugerens tilknyttede konti fra Auth med brugerens eget bearer-token og kontrollerer, at svaret tilhører samme `sub`. Profilen afstemmer tilknytningerne med `POST /api/me/github/sync`. `GET /api/me/github` læser den senest gemte oversigt for den indloggede bruger.
+
+Brug `GitHubAccountProfiles` i LUP til opslag på det stabile numeriske `GitHubId` og på LUP-brugerens `UserSub`. En bruger kan have flere GitHub-konti. Rækken indeholder Auth-oplysninger om tilknytningen og GitHubs offentlige profilsvar i `PublicProfileJson`. `ProfileUpdatedAtUtc` angiver, hvornår det svar blev hentet. En ny tilknytning kan eksistere, mens GitHubs profiloplysninger stadig mangler. Ved behov for aktuel bekræftelse af ejerskab skal tilknytningen afstemmes med Auth igen.
+
 ## Registrering (dette projekt)
 
 - **client_id:** `mercantec-tech` (offentlig SPA, PKCE)

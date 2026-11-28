@@ -1,6 +1,7 @@
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Integrations.Azure;
+using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Integrations.OpenAI;
 using Mercantec.Tech.Api.Ai.EditorRuns;
@@ -17,6 +18,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.RateLimiting;
 
 if (args is ["character-originals", "verify"] or ["character-originals", "import", _])
 {
@@ -230,6 +232,28 @@ var authIssuer = builder.Configuration["AUTH_ISSUER"]
     ?? "https://auth.mercantec.tech";
 var authAudience = builder.Configuration["AUTH_AUDIENCE"]
     ?? "mercantec-apps";
+
+builder.Services.AddScoped<GitHubProfileSources>();
+builder.Services.AddRateLimiter(options => options.AddPolicy("github-profile-sync", context =>
+    RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));
+builder.Services.AddHttpClient(GitHubProfileSources.AuthClient, client =>
+{
+    client.BaseAddress = new Uri(authIssuer.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.MaxResponseContentBufferSize = 512 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+  .RemoveAllLoggers();
+builder.Services.AddHttpClient(GitHubProfileSources.PublicClient, client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("LUP-GitHub-Profile/1.0");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+    client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.MaxResponseContentBufferSize = 128 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+  .RemoveAllLoggers();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

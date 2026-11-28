@@ -1,0 +1,185 @@
+@using System.Globalization
+@using System.Text.Json
+@using Microsoft.Extensions.Options
+@inject IOptions<AuthOptions> Options
+@inject AuthService Auth
+@inject NavigationManager Nav
+@inject HttpClient Http
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+<p>Kobl din GitHub-konto til Mercantec Auth. LUP gemmer din offentlige GitHub-profil og de kontooplysninger, som Auth bekræfter.</p>
+@if (LinkErrorMessage is { } message)
+{
+    <p role="alert">@message</p>
+}
+@if (_accounts.Count > 0)
+{
+    <ul class="github-accounts" aria-label="GitHub-konti">
+        @foreach (var account in _accounts)
+        {
+            <li @key="account.Id">
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(account.Login))
+                    {
+                        <a href="@($"https://github.com/{Uri.EscapeDataString(account.Login)}")" target="_blank" rel="noopener noreferrer">@@@account.Login</a>
+                    }
+                    else
+                    {
+                        <strong>GitHub-konto #@account.Id</strong>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(account.Name)) { <span>@account.Name</span> }
+                </div>
+                @if (account.ProfileUpdatedAtUtc is { } updated)
+                {
+                    <small>Profil hentet <time datetime="@updated.ToString("O")">@FormatTime(updated)</time></small>
+                }
+                else
+                {
+                    <small>Tilknyttet <time datetime="@account.LinkedAtUtc.ToString("O")">@FormatTime(account.LinkedAtUtc)</time></small>
+                }
+            </li>
+        }
+    </ul>
+}
+else if (!_busy && _error is null)
+{
+    <p>Du har endnu ikke tilknyttet en GitHub-konto.</p>
+}
+@if (_error is not null)
+{
+    <p role="alert">@_error</p>
+}
+else if (_busy)
+{
+    <p role="status">Henter dine GitHub-konti…</p>
+}
+<div class="github-actions">
+    <a class="action" href="@LinkUrl">@(_accounts.Count > 0 ? "Tilknyt en GitHub-konto mere" : "Tilknyt GitHub-konto")</a>
+    <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshPublicProfile">Opdater oplysninger</button>
+    <a @ref="_manageLink" href="@(Authority + "/Account/LinkedAccounts")" target="_blank" rel="noopener noreferrer">Administrer konti hos Mercantec Auth</a>
+</div>
+
+@code {
+    [Parameter] public string? LinkError { get; set; }
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private IReadOnlyList<GitHubAccountSummary> _accounts = [];
+    private string? _subject, _error;
+    private bool _busy;
+    private bool _returnedDuringSync;
+    private ElementReference _manageLink;
+    private Task? _watchTask;
+    private IJSObjectReference? _watcher;
+    private DotNetObjectReference<ProfileGitHub>? _receiver;
+    private string Authority => Options.Value.Authority.TrimEnd('/');
+    private string LinkUrl => $"{Authority}/account/link/start?provider=github&expectedSub={Uri.EscapeDataString(_subject!)}&returnUrl={Uri.EscapeDataString(Nav.ToAbsoluteUri("profile?github=return#github").AbsoluteUri)}";
+
+    private string? LinkErrorMessage => LinkError switch
+    {
+        "account_mismatch" => "Du bruger to forskellige Mercantec-konti. Log ind med samme konto hos Mercantec Auth og i LUP, og prøv igen.",
+        "link_conflict" => "GitHub-kontoen er allerede knyttet til en anden Mercantec-konto.",
+        "cancelled" => "Du afbrød tilknytningen hos GitHub.",
+        "provider_error" => "GitHub kunne ikke bekræfte tilknytningen. Prøv igen.",
+        _ => null
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _subject = Auth.Subject;
+        await Synchronize();
+    }
+
+    private static string FormatTime(DateTimeOffset time) => time.ToLocalTime().ToString("d. MMM yyyy HH:mm", CultureInfo.GetCultureInfo("da-DK"));
+
+    private Task RefreshPublicProfile() => Synchronize(refresh: true);
+
+    private async Task Synchronize(bool refresh = false)
+    {
+        if (_busy || _lifetime.IsCancellationRequested || _subject != Auth.Subject) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var current = await Fetch(HttpMethod.Post, refresh ? "me/github/sync?refresh=true" : "me/github/sync");
+            if (current is not null)
+            {
+                _accounts = current.Accounts;
+                if (current.PublicProfileUnavailable)
+                    _error = "Mercantec Auth har bekræftet tilknytningen. Nogle offentlige GitHub-oplysninger kunne ikke opdateres.";
+            }
+            else if (!_lifetime.IsCancellationRequested && _subject == Auth.Subject)
+            {
+                var saved = await Fetch(HttpMethod.Get, "me/github");
+                if (saved is not null) _accounts = saved.Accounts;
+                _error = _accounts.Count > 0
+                    ? "Kunne ikke opdatere dine GitHub-konti. Du ser de senest gemte oplysninger."
+                    : "Kunne ikke hente dine GitHub-konti. Prøv igen.";
+            }
+        }
+        finally { _busy = false; }
+        if (_returnedDuringSync)
+        {
+            _returnedDuringSync = false;
+            await Synchronize();
+        }
+    }
+
+    private async Task<GitHubProfileState?> Fetch(HttpMethod method, string path)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        request.Headers.Add(ProfileNameRules.SubjectHeader, _subject);
+        var ct = _lifetime.Token;
+        try
+        {
+            using var response = await Http.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode) return null;
+            var state = await response.Content.ReadFromJsonAsync<GitHubProfileState>(ct);
+            return ct.IsCancellationRequested || _subject != Auth.Subject || state?.Accounts is null ? null : state;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? _watchTask = WatchForReturnAsync() : Task.CompletedTask;
+
+    private async Task WatchForReturnAsync()
+    {
+        try
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/profile-github.js");
+            if (module is null || _lifetime.IsCancellationRequested) return;
+            _receiver = DotNetObjectReference.Create(this);
+            _watcher = await module.InvokeAsync<IJSObjectReference>("watch", _manageLink, _receiver);
+        }
+        catch (JSException) { }
+    }
+
+    [JSInvokable]
+    public Task OnReturnToProfile() => InvokeAsync(async () =>
+    {
+        if (_busy)
+        {
+            _returnedDuringSync = true;
+            return;
+        }
+        await Synchronize();
+        if (!_lifetime.IsCancellationRequested) StateHasChanged();
+    });
+
+    public async ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        if (_watchTask is not null) await _watchTask;
+        if (_watcher is not null)
+        {
+            try { await _watcher.InvokeVoidAsync("dispose"); await _watcher.DisposeAsync(); }
+            catch (JSException) { }
+        }
+        _receiver?.Dispose();
+        _lifetime.Dispose();
+    }
+}
