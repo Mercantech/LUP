@@ -43,7 +43,7 @@
                 <UiIcon Name="people" />
                 <div>
                     <strong>Ingen resultater @PeriodInSentence</strong>
-                    <p>Her vises afsluttede runder fra spillere, der deler deres point.</p>
+                    <p>Her vises afsluttede runder fra spillere, som har tilvalgt ranglisten.</p>
                 </div>
             </div>
         }
@@ -53,7 +53,7 @@
             var extra = ranking.Own is { } own && !shown.Any(row => row.IsMe) ? own : null;
             <table class="ranking-table">
                 <caption class="visually-hidden">Placeringer i @Game.Title</caption>
-                <thead><tr><th scope="col">Plads</th><th scope="col">Spiller</th><th scope="col">Point</th></tr></thead>
+                <thead><tr><th scope="col">Plads</th><th scope="col">Spiller</th><th scope="col">@(ByCrossings ? "Grænsekryds" : "Point")</th></tr></thead>
                 <tbody>
                     @foreach (var player in extra is null ? shown : shown.Append(extra))
                     {
@@ -64,7 +64,7 @@
                                 @if (player.IsMe) { <span class="player-me">Dig</span> }
                                 <span class="player-rounds">@RoundSummary(player)</span>
                             </th>
-                            <td class="player-points">@player.Score.ToString("N0", Danish)</td>
+                            <td class="player-points">@(ByCrossings ? player.Crossings?.ToString("N0", Danish) ?? "–" : player.Score.ToString("N0", Danish))</td>
                         </tr>
                     }
                 </tbody>
@@ -86,9 +86,16 @@
         <p class="ranking-message" role="status">Henter rangliste …</p>
     }
     <details class="ranking-rules">
-        <summary>Sådan beregnes point</summary>
+        <summary>@(ByCrossings ? "Sådan beregnes placeringen" : "Sådan beregnes point")</summary>
         <p>@Game.ScoreDescription</p>
-        <p>Pointene lægges sammen for perioden. Spillere med lige mange point deler placeringen.</p>
+        @if (ByCrossings)
+        {
+            <p>Spillere med lige mange grænsekryds deler placeringen.</p>
+        }
+        else
+        {
+            <p>Pointene lægges sammen for perioden. Spillere med lige mange point deler placeringen.</p>
+        }
     </details>
 
     <div class="ranking-visibility">
@@ -101,7 +108,7 @@
             }
             else
             {
-                <p>Dine resultater er private. Du kan dele dit profilnavn og dine point på ranglisterne.</p>
+                <p>Dine resultater er private. Du kan dele dit profilnavn og dine spilresultater på ranglisterne.</p>
             }
             @if (preferences.Visible || !string.IsNullOrWhiteSpace(preferences.DisplayName))
             {
@@ -150,6 +157,7 @@
     private bool _expanded;
 
     private string PeriodInSentence => Period switch { "week" => "denne uge", "month" => "denne måned", _ => "i dag" };
+    private bool ByCrossings => Game.Id == DailyGameIds.Route && Period == "day";
 
     protected override void OnParametersSet()
     {

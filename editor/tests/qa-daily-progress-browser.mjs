@@ -135,7 +135,8 @@ const levelNames = ['Lille', 'Mellem', 'Stor', 'Mega', 'Ultra mega'];
 const badgeGames = [
   { id: 'wordle', title: 'Dagens Wordle', width: 1440 },
   { id: 'dagens-ord', title: 'Dagens ord', width: 390 },
-  { id: 'taljagt', title: 'Taljagt', width: 320 }
+  { id: 'taljagt', title: 'Taljagt', width: 320 },
+  { id: 'dagens-rute', title: 'Dagens rute', width: 1440 }
 ];
 const badgePath = (game, days) => '/badges/' + game + '-' + days + '-dage';
 const motifPath = (game, days) => '/images/badges/daily/' + game + '-' + days + '.webp';
@@ -212,7 +213,7 @@ async function verifyGameEmblems(desktop) {
   await desktop.goto(base + '/badges');
   const catalog = desktop.getByRole('region', { name: 'Emblemer for daglige spil' });
   await catalog.waitFor();
-  assert.equal(await catalog.getByRole('article').count(), 3);
+  assert.equal(await catalog.getByRole('article').count(), badgeGames.length);
   const artworkHashes = new Set();
   for (const { id, title } of badgeGames) {
     const family = catalog.locator('article#spil-' + id);
@@ -233,7 +234,7 @@ async function verifyGameEmblems(desktop) {
       artworkHashes.add(createHash('sha256').update(await response.body()).digest('hex'));
     }
   }
-  assert.equal(artworkHashes.size, 15, 'Hvert emblemniveau har sit eget billede');
+  assert.equal(artworkHashes.size, badgeGames.length * milestones.length, 'Hvert emblemniveau har sit eget billede');
   await captureEmblems(catalog, 'emblemer-katalog-1440.png');
 
   for (const { id, title, width } of badgeGames) {

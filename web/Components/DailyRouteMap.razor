@@ -1,0 +1,295 @@
+@using System.Globalization
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<figure class="route-figure">
+    <div class="map-heading">
+        <h2><span class="map-compass" aria-hidden="true">✥</span> @Puzzle.RegionName</h2>
+        @if (_map is not null)
+        {
+            <button type="button" @onclick="() => _closeView = !_closeView" aria-pressed="@(_closeView ? "true" : "false")">
+                <span aria-hidden="true">@(_closeView ? "−" : "+")</span> @(_closeView ? "Hele regionen" : "Nærområde")
+            </button>
+        }
+    </div>
+    @if (_map is null)
+    {
+        <div class="map-placeholder" role="status">
+            @if (_loadFailed)
+            {
+                <p>Kortet kunne ikke hentes.</p>
+                <button type="button" @onclick="LoadMapAsync">Hent kortet igen</button>
+            }
+            else
+            {
+                <p>Henter kort over @Puzzle.RegionName …</p>
+            }
+        </div>
+    }
+    else
+    {
+        var current = Trail[^1];
+        var neighbours = _countries[current].Borders;
+        var traveled = Trail.ToHashSet();
+        var routeLine = RouteLine();
+        <svg class="route-map" viewBox="@ViewBox" style="@($"--map-unit:{Coord(Bounds.Width / 800)}")" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-labelledby="route-map-title route-map-desc">
+            <title id="route-map-title">Kort over @Puzzle.RegionName</title>
+            <desc id="route-map-desc">Du er i @Name(current). Målet er @Name(Puzzle.GoalCode). Du kan også vælge land i listen Vælg naboland.</desc>
+            <defs>
+                <pattern id="route-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path class="map-grid-line" d="M40 0H0V40" fill="none" />
+                </pattern>
+            </defs>
+            <rect x="0" y="0" width="800" height="500" fill="url(#route-grid)" />
+            <g class="map-lands" fill-rule="evenodd">
+                @foreach (var land in _map.Countries)
+                {
+                    var code = land.Code;
+                    var isNeighbour = neighbours.Contains(code);
+                    var kind = code == Selected ? "selected" : code == current ? "current" :
+                        code == Puzzle.GoalCode ? "goal" : code == Puzzle.StartCode ? "origin" :
+                        isNeighbour && current != Puzzle.GoalCode ? "neighbour" : traveled.Contains(code) ? "visited" :
+                        _countries.ContainsKey(code) ? "playable" : "context";
+                    <path @key="code" class="land @kind @(isNeighbour && CanChoose ? "can-choose" : null)"
+                          data-country="@(code)" d="@land.Path" @onclick="() => SelectAsync(code)">
+                        <title>@Name(code)</title>
+                    </path>
+                }
+            </g>
+            @if (routeLine.Length > 0)
+            {
+                <g class="route-overlay">
+                    <path class="trail-casing" d="@routeLine" />
+                    <path class="trail-line" d="@routeLine" />
+                </g>
+            }
+            @if (CanChoose)
+            {
+                <g class="map-neighbour-points">
+                    @foreach (var code in neighbours)
+                    {
+                        if (!_shapes.TryGetValue(code, out var centre)) continue;
+                        <g class="map-choice-point @(Selected == code ? "is-selected" : null)" data-map-choice="@(code)"
+                           transform="@PointTransform(centre)" @onclick="() => SelectAsync(code)">
+                            <title>@Name(code)</title>
+                            <circle class="choice-hit" r="6.5" />
+                            <circle class="choice-dot" r="2.6" />
+                        </g>
+                    }
+                </g>
+            }
+            <g class="map-markers">
+                @foreach (var code in MarkerCodes)
+                {
+                    if (!_shapes.TryGetValue(code, out var point)) continue;
+                    var isGoal = code == Puzzle.GoalCode;
+                    var isCurrent = code == current;
+                    <g transform="@PointTransform(point)">
+                        <g class="pin-symbol @(isGoal ? "pin-goal" : isCurrent ? "pin-current" : "pin-origin")">
+                            @if (isCurrent)
+                            {
+                                <circle class="position-ring" r="7.5" /><circle class="position-core" r="3" />
+                            }
+                            @if (isGoal)
+                            {
+                                <path class="goal-flag" d="M0 1V-13L11 -10L0 -6" />
+                                <ellipse cx="0" cy="1" rx="3.3" ry="2" />
+                            }
+                            else if (!isCurrent)
+                            {
+                                <circle class="origin-ring" r="4.5" />
+                            }
+                        </g>
+                    </g>
+                }
+            </g>
+            @foreach (var compact in new[] { false, true })
+            {
+                <g class="map-labels @(compact ? "compact-labels" : "wide-labels")" aria-hidden="true">
+                    @foreach (var label in MapLabels(compact))
+                    {
+                        <g><text x="@Coord(label.X)" y="@Coord(label.Y)" text-anchor="@label.Anchor">@label.Name</text></g>
+                    }
+                </g>
+            }
+        </svg>
+        <figcaption class="map-legend">
+            <span><i class="key-location"></i>Du er her</span>
+            <span><i class="key-neighbour"></i>Naboland</span>
+            <span><i class="key-goal"></i>Mål</span>
+            <small>Landefakta fra Mercantec API · Kort fra Natural Earth</small>
+        </figcaption>
+    }
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public DailyRouteDay Puzzle { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyList<string> Trail { get; set; } = [];
+    [Parameter] public string? Selected { get; set; }
+    [Parameter] public bool CanChoose { get; set; }
+    [Parameter] public EventCallback<string> SelectCountry { get; set; }
+
+    private sealed record RegionMap(string ViewBox, List<MapCountry> Countries);
+    private sealed record MapCountry(string Code, string Path, double X, double Y);
+    private sealed record MapLabel(string Name, double X, double Y, string Anchor);
+    private readonly HttpClient _assets = new();
+    private readonly CancellationTokenSource _lifetime = new();
+    private DailyRouteDay? _indexedPuzzle;
+    private RegionMap? _map;
+    private Dictionary<string, DailyRouteCountry> _countries = [];
+    private Dictionary<string, MapCountry> _shapes = [];
+    private string? _region;
+    private bool _closeView;
+    private bool _loadFailed;
+    private IEnumerable<string> MarkerCodes => new[] { Puzzle.StartCode, Puzzle.GoalCode, Trail[^1] }.Distinct();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_indexedPuzzle != Puzzle)
+        {
+            _countries = Puzzle.Countries.ToDictionary(country => country.Code);
+            _indexedPuzzle = Puzzle;
+        }
+        if (_region == Puzzle.RegionId) return;
+        _region = Puzzle.RegionId;
+        _closeView = false;
+        await LoadMapAsync();
+    }
+
+    private async Task LoadMapAsync()
+    {
+        var region = _region!;
+        var ct = _lifetime.Token;
+        _map = null;
+        _loadFailed = false;
+        try
+        {
+            var uri = new Uri(new Uri(Navigation.BaseUri), $"images/games/route/{Uri.EscapeDataString(region)}.json");
+            var map = await _assets.GetFromJsonAsync<RegionMap>(uri, ct);
+            if (ct.IsCancellationRequested || region != _region) return;
+            _map = map ?? throw new HttpRequestException("Kortet mangler.");
+            _shapes = map.Countries.ToDictionary(country => country.Code);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+        {
+            if (region == _region) _loadFailed = true;
+        }
+    }
+
+    private string Name(string code) => _countries.TryGetValue(code, out var country) ? country.Name : code;
+    private Task SelectAsync(string code) => CanChoose && _countries[Trail[^1]].Borders.Contains(code)
+        ? SelectCountry.InvokeAsync(code) : Task.CompletedTask;
+    private static string Coord(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string PointTransform(MapCountry point) => $"translate({Coord(point.X)} {Coord(point.Y)})";
+
+    private (double X, double Y, double Width, double Height) Bounds
+    {
+        get
+        {
+            if (!_closeView || !_shapes.TryGetValue(Trail[^1], out var point)) return (0, 0, 800, 500);
+            var near = _countries[point.Code].Borders.Where(_shapes.ContainsKey).Select(code => _shapes[code]).Append(point).ToList();
+            var left = near.Min(place => place.X);
+            var right = near.Max(place => place.X);
+            var top = near.Min(place => place.Y);
+            var bottom = near.Max(place => place.Y);
+            var width = Math.Clamp(Math.Max(right - left + 82, (bottom - top + 76) * 1.6), 228, 800);
+            var height = width / 1.6;
+            return (Math.Clamp((right + left - width) / 2, 0, 800 - width),
+                    Math.Clamp((top + bottom - height) / 2, 0, 500 - height), width, height);
+        }
+    }
+
+    private string ViewBox
+    {
+        get
+        {
+            if (!_closeView) return _map!.ViewBox;
+            var (x, y, width, height) = Bounds;
+            return $"{Coord(x)} {Coord(y)} {Coord(width)} {Coord(height)}";
+        }
+    }
+
+    private IEnumerable<MapLabel> MapLabels(bool compact)
+    {
+        var (left, top, width, height) = Bounds;
+        var scale = width / 800 * (compact ? 2.1 : 1.1);
+        var placed = new List<(double X, double Y, double Width)>();
+        foreach (var code in new[] { Trail[^1], Puzzle.GoalCode, Puzzle.StartCode }.Distinct())
+        {
+            if (!_shapes.TryGetValue(code, out var point)) continue;
+            if (point.X < left || point.Y < top || point.X > left + width || point.Y > top + height) continue;
+            var labelWidth = Name(code).Length * 8d * scale;
+            var gap = 11 * scale;
+            var alignRight = point.X + gap + labelWidth > left + width - 3;
+            var x = alignRight ? Math.Max(left + labelWidth + 2, point.X - gap) : point.X + gap;
+            var xStart = alignRight ? x - labelWidth : x;
+            var y = Math.Clamp(point.Y + 4 * scale, top + 18 * scale, top + height - 5 * scale);
+            bool Overlaps(double start, double baseline) => placed.Any(other =>
+                Math.Abs(other.Y - baseline) < 18 * scale && start < other.X + other.Width && start + labelWidth > other.X);
+            if (Overlaps(xStart, y))
+            {
+                // Prefer the other side of the same marker before moving a name away from its country.
+                var alternate = alignRight ? point.X + gap : point.X - gap - labelWidth;
+                if (alternate >= left + 2 && alternate + labelWidth <= left + width - 2 && !Overlaps(alternate, y))
+                {
+                    alignRight = !alignRight;
+                    xStart = alternate;
+                    x = alignRight ? xStart + labelWidth : xStart;
+                }
+                else
+                {
+                    var step = 19 * scale;
+                    var nearest = placed.MinBy(other => Math.Abs(other.Y - y));
+                    var offset = nearest.Y >= y ? -step : step;
+                    var above = top + 18 * scale;
+                    var below = top + height - 5 * scale;
+                    var preferred = Math.Clamp(nearest.Y + offset, above, below);
+                    y = !Overlaps(xStart, preferred) ? preferred : Math.Clamp(nearest.Y - offset, above, below);
+                }
+            }
+            placed.Add((xStart, y, labelWidth));
+            yield return new(Name(code), x, y, alignRight ? "end" : "start");
+        }
+    }
+
+    private string RouteLine()
+    {
+        if (Trail.Count < 2) return "";
+        var line = new System.Text.StringBuilder();
+        var uses = new Dictionary<(string, string), int>();
+        for (var index = 1; index < Trail.Count; index++)
+        {
+            var from = _shapes[Trail[index - 1]];
+            var to = _shapes[Trail[index]];
+            var forward = string.CompareOrdinal(from.Code, to.Code) < 0;
+            var edge = forward ? (from.Code, to.Code) : (to.Code, from.Code);
+            var used = uses.GetValueOrDefault(edge);
+            uses[edge] = used + 1;
+            if (index == 1) line.Append($"M{Coord(from.X)} {Coord(from.Y)}");
+            if (used == 0)
+            {
+                line.Append($"L{Coord(to.X)} {Coord(to.Y)}");
+                continue;
+            }
+            // Offset repeated crossings to make a return journey visible on the same border.
+            var dx = to.X - from.X;
+            var dy = to.Y - from.Y;
+            var length = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+            var bend = Math.Min(28, Math.Min(length * .42, 12) * ((used + 1) / 2))
+                * (used % 2 == 0 ? -1 : 1) * (forward ? 1 : -1);
+            var cx = (from.X + to.X) / 2 - dy / length * bend;
+            var cy = (from.Y + to.Y) / 2 + dx / length * bend;
+            line.Append($"Q{Coord(cx)} {Coord(cy)} {Coord(to.X)} {Coord(to.Y)}");
+        }
+        return line.ToString();
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        _assets.Dispose();
+    }
+}

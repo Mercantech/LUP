@@ -31,7 +31,7 @@
 
 .daily-games-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(.65rem, 2vw, 1rem);
 }
 
@@ -54,6 +54,9 @@
 .daily-game-numbers {
     background: var(--green-tint);
 }
+
+.daily-game-route { background: var(--sky); }
+.daily-game-preview img { display: block; width: 2.75rem; height: 2.75rem; object-fit: contain; }
 
 .daily-game-preview {
     display: flex;
@@ -148,6 +151,10 @@
 .daily-game-play:focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: 3px;
+}
+
+@media (max-width: 64rem) {
+    .daily-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 44rem) {

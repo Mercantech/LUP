@@ -11,6 +11,7 @@
 
 .game-badge-family.wordle { --family-tint: var(--green-tint); }
 .game-badge-family.dagens-ord { --family-tint: var(--peach); }
+.game-badge-family.dagens-rute { --family-tint: var(--sky); }
 
 .family-heading {
     display: flex;

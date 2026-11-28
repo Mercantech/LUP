@@ -1,7 +1,9 @@
 using Bunit;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Mercantec.Tech.Web.Games;
 using Mercantec.Tech.Web.Pages;
+using Mercantec.Tech.Web.Public;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using CatalogPage = Mercantec.Tech.Web.Pages.Games;
@@ -24,8 +26,10 @@ public sealed class GamesCatalogTests
             ["/games/bomberman", "/games/wizard", "/games/tetris", "/games/pong", "/games/tower-defense"],
             page.FindAll(".classic-game a").Select(link => link.GetAttribute("href") ?? "").ToArray());
         Assert.Contains(page.FindAll("a"), link => link.GetAttribute("href") == "/games/guide");
-        Assert.Equal(["/games/wordle", "/games/dagens-ord", "/games/taljagt"],
+        Assert.Equal(["/games/wordle", "/games/dagens-ord", "/games/taljagt", "/games/dagens-rute"],
             page.FindAll("a.daily-game-play").Select(link => link.GetAttribute("href") ?? "").ToArray());
+        Assert.Contains(PublicGlobalSearch.Search("Dagens rute", GlobalSearchCategories.Games),
+            hit => hit.Href == "/games/dagens-rute" && hit.Title == "Dagens rute");
         Assert.DoesNotContain("Rune Run", page.Markup);
         Assert.Empty(page.FindAll("input[type=file]"));
         Assert.All(page.FindAll("a"), link => Assert.True(PublicPageAccess.Allows(link.GetAttribute("href")!)));

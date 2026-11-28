@@ -24,6 +24,7 @@ public sealed class DailyGamesTests : IAsyncLifetime
     private static readonly DateOnly Day = DailyGameRules.Start;
     private const string Word = DailyGameIds.Word;
     private const string Numbers = DailyGameIds.Numbers;
+    private const string Route = DailyGameIds.Route;
 
     public async Task InitializeAsync()
     {
@@ -34,6 +35,87 @@ public sealed class DailyGamesTests : IAsyncLifetime
     }
 
     public async Task DisposeAsync() => await _connection.DisposeAsync();
+
+    [Fact]
+    public void RouteRotatesFiveRegionsAndChoosesReachablePairsDeterministically()
+    {
+        var regions = new List<string>();
+        var key = new byte[32];
+        for (var day = 0; day < 50; day++)
+        {
+            var puzzle = DailyGameRules.Create(Route, Day.AddDays(day), key);
+            var route = puzzle.Route!;
+            regions.Add(route.RegionId);
+            var repeated = DailyGameRules.Create(Route, Day.AddDays(day), key).Route!;
+            Assert.Equal((route.StartCode, route.GoalCode), (repeated.StartCode, repeated.GoalCode));
+            Assert.InRange(puzzle.ShortestCrossings!.Value, 2, 6);
+            var countries = route.Countries.ToDictionary(country => country.Code);
+            var frontier = new HashSet<string> { route.StartCode };
+            for (var step = 0; step < puzzle.ShortestCrossings; step++)
+            {
+                Assert.DoesNotContain(route.GoalCode, frontier);
+                frontier = frontier.SelectMany(code => countries[code].Borders).ToHashSet();
+            }
+            Assert.Contains(route.GoalCode, frontier);
+        }
+        Assert.Equal(5, regions.Take(5).Distinct().Count());
+        Assert.Equal(regions.Take(45), regions.Skip(5));
+    }
+
+    [Fact]
+    public async Task RouteRestoresConfirmedDetoursAndLocksTheFirstArrival()
+    {
+        await using var db = Open();
+        var route = new DailyRouteDay("europa", "Europa", "DNK", "AUT",
+            [new("DNK", "Danmark", ["DEU"]), new("DEU", "Tyskland", ["DNK", "AUT"]), new("AUT", "Østrig", ["DEU"])]);
+        db.DailyGamePuzzles.Add(new() { Game = Route, Date = Day,
+            DataJson = JsonSerializer.Serialize(new DailyPuzzleData(DailyGameHosts.Route, "Europa", Route: route, ShortestCrossings: 2)) });
+        await db.SaveChangesAsync();
+        var player = Controller(db, _user);
+        var start = Ok(await player.Round(Route, default));
+        Assert.Equal(["DNK"], start.RoutePath);
+        Assert.Null(start.ShortestCrossings);
+        Assert.Equal("AUT", start.Day.Route?.GoalCode);
+        var jump = Assert.IsType<UnprocessableEntityObjectResult>(await player.Travel(Route, Travel(0, "AUT"), default));
+        Assert.Equal("invalid_border", Assert.IsType<DailyGameRound>(jump.Value).Error);
+
+        var step = Travel(0, "DEU");
+        var first = Ok(await player.Travel(Route, step, default));
+        var retried = Ok(await player.Travel(Route, step, default));
+        Assert.Equal(first.Version, retried.Version);
+        Assert.Equal(["DNK", "DEU"], first.RoutePath);
+        Assert.Equal(0, first.Streak);
+        Assert.IsType<ConflictObjectResult>(await player.Travel(Route, Travel(0, "DNK"), default));
+        await player.Travel(Route, Travel(1, "DNK"), default);
+        await using var reloadedDb = Open();
+        var reloaded = Controller(reloadedDb, _user);
+        Assert.Equal(["DNK", "DEU", "DNK"], Ok(await reloaded.Round(Route, default)).RoutePath);
+        Assert.Equal(["DNK"], Ok(await Controller(reloadedDb, Guid.NewGuid()).Round(Route, default)).RoutePath);
+        await reloaded.Travel(Route, Travel(2, "DEU"), default);
+        var won = Ok(await reloaded.Travel(Route, Travel(3, "AUT"), default));
+        Assert.Equal(DailyGameStatus.Won, won.Status);
+        Assert.Equal((2, 98, 1, 4), (won.ShortestCrossings, won.Score, won.Streak, won.Version));
+        var locked = Ok(await reloaded.Travel(Route, Travel(4, "DEU"), default));
+        Assert.Equal(won.RoutePath, locked.RoutePath);
+        Assert.Equal(won.Version, locked.Version);
+
+        await Controller(reloadedDb, Guid.NewGuid()).Travel(Route, Travel(0, "DEU"), default);
+        using var export = JsonDocument.Parse(Assert.IsType<FileContentResult>(
+            await new PrivacyController(reloadedDb) { ControllerContext = reloaded.ControllerContext }.Export(default)).FileContents);
+        var ownRoute = Assert.Single(export.RootElement.GetProperty("PlatformRecords").GetProperty("dailyGamePlays").EnumerateArray());
+        Assert.Equal(won.RoutePath, ownRoute.GetProperty("routePath").EnumerateArray().Select(code => code.GetString()));
+        Assert.Equal(4, ownRoute.GetProperty("crossings").GetInt32());
+
+        _clock.Now = new DateTimeOffset(2026, 11, 14, 23, 0, 0, TimeSpan.Zero);
+        var stale = Assert.IsType<ConflictObjectResult>(await reloaded.Travel(Route, Travel(4, "DEU"), default));
+        var nextDay = Assert.IsType<DailyGameRound>(stale.Value);
+        Assert.Equal("day_changed", nextDay.Error);
+        Assert.Equal(1, nextDay.Streak);
+        Assert.Single(nextDay.RoutePath!);
+        Assert.Null(nextDay.ShortestCrossings);
+    }
+
+    private static DailyGameMove Travel(int version, string code) => new(Day, version, Guid.NewGuid(), CountryCode: code);
 
     [Fact]
     public void WordPuzzlesRotatePublishedHostsAndHaveUniqueTermsAndExamples()

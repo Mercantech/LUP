@@ -1,0 +1,126 @@
+@page "/games/dagens-rute"
+@using Mercantec.Tech.Web.Games
+@implements IDisposable
+@inject AuthService Auth
+@inject DailyGamesClient Games
+@inject IJSRuntime JS
+
+<PageTitle>Dagens rute · LUP</PageTitle>
+
+<div class="daily-route">
+    <header class="route-heading">
+        <a class="route-back" href="@GamesCatalog.Path">← Alle spil</a>
+        <div class="route-title">
+            <h1>Dagens rute</h1>
+            @if (_day is { } dated)
+            {
+                <time datetime="@dated.Date.ToString("yyyy-MM-dd")">@dated.Date.ToString("d. MMMM yyyy", Danish)</time>
+            }
+        </div>
+        <p>Find vej fra start til mål med så få grænsekryds som muligt.</p>
+    </header>
+
+    @if (_day?.Route is not { } puzzle)
+    {
+        <section class="route-card route-wait">
+            <p role="status">@(_notice ?? "Henter dagens rute …")</p>
+            @if (_notice is not null)
+            {
+                <button class="route-action" type="button" @onclick="LoadAsync">Prøv igen</button>
+            }
+        </section>
+    }
+    else
+    {
+        var trail = Trail;
+        var current = trail[^1];
+        <div class="route-layout">
+            <div class="route-atlas route-card">
+                <header class="route-endpoints" aria-label="Dagens rejse">
+                    <div><span><i class="start-dot" aria-hidden="true"></i>Start</span><strong>@Name(puzzle.StartCode)</strong></div>
+                    <span class="route-direction" aria-hidden="true">→</span>
+                    <div><span><i class="goal-dot" aria-hidden="true"></i>Mål</span><strong>@Name(puzzle.GoalCode)</strong></div>
+                </header>
+                <DailyRouteMap Puzzle="puzzle" Trail="trail" Selected="@_selected" CanChoose="@(CanMove && !_submitting)" SelectCountry="Choose" />
+            </div>
+
+            <section class="route-card route-control" aria-labelledby="route-control-heading">
+                @if (!CanPlay)
+                {
+                    <span class="route-kicker">Dagens rejse</span>
+                    <h2 id="route-control-heading">Klar til afgang?</h2>
+                    <p>Du starter i @Name(puzzle.StartCode). Vælg ét naboland ad gangen, og bekræft hvert grænsekryds.</p>
+                    <p>@(_loginRequired ? "Log ind igen for at fortsætte." : "Log ind for at gemme din rute og din streak.")</p>
+                    <a class="route-action" href="@Auth.LoginPath()">Log ind og spil</a>
+                }
+                else if (_round is null)
+                {
+                    <h2 id="route-control-heading">Din runde</h2>
+                    <p role="status">@(_notice ?? "Henter din runde …")</p>
+                    @if (_notice is not null)
+                    {
+                        <button type="button" class="route-action" @onclick="LoadAsync">Prøv igen</button>
+                    }
+                }
+                else
+                {
+                    <span class="route-kicker">@(_practice is null ? "Dagens runde" : "Øverunde")</span>
+                    @if (!Arrived)
+                    {
+                        <h2 id="route-control-heading" tabindex="-1" @ref="_controlHeading">Du er i @Name(current)</h2>
+                        <p class="route-count">@CountLabel(trail.Count - 1) · Mål i @Name(puzzle.GoalCode)</p>
+                        <div class="choice-instruction"><h3>Vælg naboland</h3><p>Tryk på kortet eller vælg fra listen.</p></div>
+                        <div class="route-choices" role="group" aria-label="Vælg naboland">
+                            @foreach (var option in Neighbours(current))
+                            {
+                                <button type="button" @key="option.Code" data-choice="@option.Code" aria-pressed="@(option.Code == _selected ? "true" : "false")"
+                                        disabled="@_submitting" @onclick="() => Choose(option.Code)">@option.Name</button>
+                            }
+                        </div>
+                        <button type="button" class="route-action route-confirm" disabled="@(_selected is null || _submitting)" @onclick="TravelAsync">
+                            @(_submitting ? "Krydser grænsen …" : _selected is { } selection ? $"Rejs til {Name(selection)}" : "Vælg et naboland")
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <h2 id="route-control-heading" tabindex="-1" @ref="_controlHeading">Du er fremme!</h2>
+                        <p>@(_practice is null ? $"Din første ankomst til {Name(current)} er gemt." : $"Du nåede {Name(current)} i din øverunde.")</p>
+                        <dl class="route-score">
+                            <div><dt>Din rute</dt><dd>@CountLabel(trail.Count - 1)</dd></div>
+                            <div><dt>Korteste rute</dt><dd>@CountLabel(_round.ShortestCrossings ?? 0)</dd></div>
+                            @if (_practice is null && _round.Score is { } score)
+                            {
+                                <div><dt>Point</dt><dd>@score.ToString("N0", Danish)</dd></div>
+                            }
+                        </dl>
+                        <button type="button" class="route-action" @onclick="StartPractice">@(_practice is null ? "Start øverunde" : "Start ny øverunde")</button>
+                    }
+                    @if (_practice is not null)
+                    {
+                        <p class="route-hint">Øverunden er privat. Dit officielle resultat er gemt.</p>
+                        <button type="button" class="route-plain" @onclick="EndPractice">Afslut øverunde</button>
+                    }
+                    <div class="route-notice" role="status" aria-live="polite" aria-atomic="true">@_notice</div>
+                }
+            </section>
+
+            <section class="route-card route-log" aria-labelledby="route-log-title">
+                <div class="route-log-header"><h2 id="route-log-title">Din rejse</h2><span>@CountLabel(trail.Count - 1)</span></div>
+                <ol class="route-itinerary">
+                    @for (var index = 0; index < trail.Count; index++)
+                    {
+                        <li aria-current="@(index == trail.Count - 1 ? "step" : null)"><span>@Name(trail[index])</span></li>
+                    }
+                </ol>
+            </section>
+            @if (_round is { } result)
+            {
+                <section class="route-card route-streak" aria-label="Din streak i Dagens rute">
+                    <DailyStreak Game="@DailyGameIds.Route" Streak="result.Streak" BestStreak="result.BestStreak" />
+                    <a href="@($"{GamesCatalog.ProgressPath}?game={DailyGameIds.Route}")">Historik og ranglister →</a>
+                </section>
+            }
+        </div>
+    }
+</div>

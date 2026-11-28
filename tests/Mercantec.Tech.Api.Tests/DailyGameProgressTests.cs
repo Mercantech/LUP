@@ -106,7 +106,8 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         Assert.Collection(overview.Games,
             row => Assert.Equal(new(DailyGameProgressCatalog.Wordle, DailyGameDayStatus.NotStarted, 0, 100, 100), row),
             row => Assert.Equal(new(DailyGameIds.Word, DailyGameDayStatus.Playing, 1, 1, 1), row),
-            row => Assert.Equal(new(DailyGameIds.Numbers, DailyGameDayStatus.Completed, 1, 1, 1), row));
+            row => Assert.Equal(new(DailyGameIds.Numbers, DailyGameDayStatus.Completed, 1, 1, 1), row),
+            row => Assert.Equal(new(DailyGameIds.Route, DailyGameDayStatus.NotStarted, 0, 0, 0), row));
         foreach (var game in overview.Games)
         {
             var history = Ok<DailyHistory>(await controller.History(game.Game, default, 2));
@@ -235,6 +236,49 @@ public sealed class DailyGameProgressTests : IAsyncLifetime
         await db.ProfileNames.Where(name => name.UserSub == me).ExecuteDeleteAsync();
         Assert.Empty(Ok<DailyLeaderboard>(await controller.Leaderboard(DailyGameIds.Numbers, default)).Entries);
         Assert.Empty(db.DailyGameRankingPreferences);
+    }
+
+    [Fact]
+    public async Task RouteRanksActualCrossingsTodayAndAddsPointsAcrossTheMonth()
+    {
+        await using var db = Open();
+        var game = DailyGameIds.Route;
+        var me = Guid.NewGuid();
+        var peer = Guid.NewGuid();
+        var tied = Guid.NewGuid();
+        db.ProfileNames.AddRange(new ProfileName { UserSub = me, DisplayName = "Vera" },
+            new ProfileName { UserSub = peer, DisplayName = "Adam" }, new ProfileName { UserSub = tied, DisplayName = "Sofie" });
+        var yesterday = Today.AddDays(-1);
+        db.DailyGamePuzzles.AddRange(new DailyGamePuzzle { Game = game, Date = Today },
+            new DailyGamePuzzle { Game = game, Date = yesterday });
+        db.DailyGamePlays.AddRange(Result(me, Today, 103), Result(peer, Today, 105), Result(tied, Today, 103),
+            Result(peer, yesterday, 3));
+        await db.SaveChangesAsync();
+        foreach (var subject in new[] { me, peer, tied })
+            await Controller(db, subject).SetVisibility(new(true), default);
+        var controller = Controller(db, me);
+        var today = Ok<DailyLeaderboard>(await controller.Leaderboard(game, default));
+        Assert.Equal([1, 1, 3], today.Entries.Select(entry => entry.Rank));
+        Assert.Equal([103, 103, 105], today.Entries.Select(entry => entry.Crossings!.Value));
+        Assert.All(today.Entries, entry => Assert.Equal(1, entry.Score));
+        var month = Ok<DailyLeaderboard>(await controller.Leaderboard(game, default, "month"));
+        Assert.Equal(("Adam", 101, 2), (month.Entries[0].Name, month.Entries[0].Score, month.Entries[0].Played));
+        Assert.All(month.Entries, entry => Assert.Null(entry.Crossings));
+        var history = Ok<DailyHistory>(await controller.History(game, default));
+        var entry = Assert.Single(history.Entries);
+        Assert.Equal((1, 103), (entry.Score, entry.Crossings));
+        Assert.Equal((1, 1, 1), (history.Streak, history.Wins, history.Completed));
+
+        DailyGamePlay Result(Guid subject, DateOnly date, int crossings) => new()
+        {
+            Game = game, UserSub = subject, Date = date, Status = DailyGameStatus.Won,
+            StateJson = JsonSerializer.Serialize(new DailyPlayState
+            {
+                RoutePath = [.. Enumerable.Range(0, crossings - 2).Select(i => i % 2 == 0 ? "DNK" : "DEU"),
+                    "DEU", "AUT", "ITA"],
+                ShortestCrossings = 3
+            })
+        };
     }
 
     private AppDbContext Open() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);

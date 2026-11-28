@@ -82,6 +82,7 @@
 }
 .progress-today.dagens-ord { --game-start: #34305c; --game-end: #574678; --game-glow: #d5bbff; }
 .progress-today.taljagt { --game-start: #193551; --game-end: #285473; --game-glow: #a3d8ff; }
+.progress-today.dagens-rute { --game-start: #20473b; --game-end: #486242; --game-glow: #d4e3a5; }
 .today-intro {
     align-self: center;
     padding: clamp(1.1rem, 2.35vw, 1.85rem) 0 clamp(.95rem, 2vw, 1.45rem) clamp(1.1rem, 2.35vw, 1.85rem);
@@ -195,7 +196,7 @@
     .game-progress-picker a { flex: 1; font-size: .9rem; padding-inline: .4rem; }
 }
 @media (max-width: 32rem) {
-    .game-progress-picker { gap: .12rem; }
+    .game-progress-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .12rem; }
     .game-progress-picker a { font-size: .81rem; gap: .2rem; }
     .game-progress-picker a ::deep svg { display: none; }
     .progress-today { grid-template-columns: minmax(0, 1fr) 27%; }

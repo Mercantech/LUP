@@ -21,7 +21,8 @@ internal sealed class DailyGameProgressService(AppDbContext db)
         {
             [Wordle] = ScoreWordle,
             [DailyGameIds.Word] = ScoreWord,
-            [DailyGameIds.Numbers] = ScoreNumbers
+            [DailyGameIds.Numbers] = ScoreNumbers,
+            [DailyGameIds.Route] = ScoreRoute
         };
 
     internal static bool Supports(string game) => Games.ContainsKey(game);
@@ -99,30 +100,36 @@ internal sealed class DailyGameProgressService(AppDbContext db)
             where play.Finished && play.Date >= startDate && play.Date <= today && !profile.DisplayName.Contains("@")
             select new { Play = play, Name = profile.DisplayName })
             .ToArrayAsync(ct);
-        var totals = rows.GroupBy(row => (row.Play.Subject, row.Name))
+        var rankByCrossings = game == DailyGameIds.Route && period == "day";
+        var totals = rows.Select(row => new { row.Play.Subject, row.Name, Result = Games[game](row.Play) })
+            .GroupBy(row => (row.Subject, row.Name))
             .Select(group => new
             {
                 group.Key.Subject,
                 group.Key.Name,
-                Score = group.Sum(row => Games[game](row.Play).Score),
+                Score = group.Sum(row => row.Result.Score),
+                Crossings = rankByCrossings ? group.Single().Result.Crossings : null,
                 Played = group.Count(),
-                Wins = group.Count(row => row.Play.Won)
+                Wins = group.Count(row => row.Result.Won)
             })
-            .OrderByDescending(row => row.Score)
+            .OrderBy(row => row.Crossings)
+            .ThenByDescending(row => row.Score)
             .ThenBy(row => row.Name, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true))
             .ThenBy(row => row.Subject);
 
         var entries = new List<DailyLeaderboardEntry>(RankLimit);
         DailyLeaderboardEntry? own = null;
-        var previousScore = -1;
+        int? previousResult = null;
         var rank = 0;
         var position = 0;
         foreach (var row in totals)
         {
             position++;
-            if (row.Score != previousScore) rank = position;
-            previousScore = row.Score;
-            var entry = new DailyLeaderboardEntry(rank, row.Name, row.Score, row.Played, row.Wins, row.Subject == subject);
+            var result = row.Crossings ?? row.Score;
+            if (result != previousResult) rank = position;
+            previousResult = result;
+            var entry = new DailyLeaderboardEntry(rank, row.Name, row.Score, row.Played, row.Wins,
+                row.Subject == subject, row.Crossings);
             if (entries.Count < RankLimit) entries.Add(entry);
             if (entry.IsMe) own = entry;
             if (entries.Count == RankLimit && own is not null) break;
@@ -222,6 +229,14 @@ internal sealed class DailyGameProgressService(AppDbContext db)
         var target = JsonSerializer.Deserialize<DailyPuzzleData>(play.Puzzle!)?.Target;
         var distance = target is int goal && state.Value is int value ? Math.Abs(goal - value) : (int?)null;
         return new(play.Date, play.Won, distance is int delta ? DailyGameScoring.Numbers(delta) : 0, null, null, distance);
+    }
+
+    private static DailyHistoryEntry ScoreRoute(StoredPlay play)
+    {
+        var state = ReadState(play.State);
+        var crossings = state.RoutePath!.Count - 1;
+        return new(play.Date, play.Won, DailyGameScoring.Route(crossings, state.ShortestCrossings!.Value),
+            null, null, null, crossings);
     }
 
     private static DailyPlayState ReadState(string? value) =>

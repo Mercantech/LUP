@@ -10,7 +10,8 @@ namespace Mercantec.Tech.Api.DailyGames;
 internal sealed record DailyPuzzleData(
     string Host, string Theme, string? Clue = null, string? Answer = null,
     string[]? ExtraHints = null, string? Explanation = null, string? Example = null,
-    string[]? AcceptedAnswers = null, int[]? Tiles = null, int? Target = null);
+    string[]? AcceptedAnswers = null, int[]? Tiles = null, int? Target = null,
+    DailyRouteDay? Route = null, int? ShortestCrossings = null);
 
 internal sealed class DailyPlayState
 {
@@ -19,6 +20,8 @@ internal sealed class DailyPlayState
     public int HintCount { get; set; }
     public string? Expression { get; set; }
     public int? Value { get; set; }
+    public List<string>? RoutePath { get; set; }
+    public int? ShortestCrossings { get; set; }
 }
 
 internal static partial class DailyGameRules
@@ -38,11 +41,13 @@ internal static partial class DailyGameRules
         ["a", "+", "(", "b", "+", "c", ")", "*", "d", "*", "e", "-", "f"]
     ];
 
-    internal static bool IsGame(string game) => game is DailyGameIds.Word or DailyGameIds.Numbers;
+    internal static bool IsGame(string game) => game is DailyGameIds.Word or DailyGameIds.Numbers or DailyGameIds.Route;
 
     internal static DailyPuzzleData Create(string game, DateOnly date, byte[] key)
     {
         var dayNumber = date.DayNumber - Start.DayNumber;
+        if (game == DailyGameIds.Route)
+            return DailyRouteRules.Create(dayNumber, key);
         if (game == DailyGameIds.Word)
         {
             var word = DailyWordCatalog.Choose(dayNumber, key);

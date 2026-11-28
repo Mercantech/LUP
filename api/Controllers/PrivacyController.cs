@@ -168,6 +168,12 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             dailyGamePlays = dailyRounds.Select(play =>
             {
                 var state = DailyGamesController.ReadState(play);
+                if (play.Game == DailyGameIds.Route && state.RoutePath is { } path)
+                    return (object)new
+                    {
+                        play.Game, play.Date, status = play.Status.ToString(), routePath = path,
+                        crossings = path.Count - 1, shortestCrossings = state.ShortestCrossings
+                    };
                 return (object)new
                 {
                     play.Game, play.Date, status = play.Status.ToString(), guesses = state.Guesses,

@@ -1,0 +1,1598 @@
+[
+  {
+    "id": "europa",
+    "name": "Europa",
+    "countries": [
+      {
+        "code": "ALB",
+        "name": "Albanien",
+        "borders": [
+          "GRC",
+          "MKD",
+          "MNE"
+        ]
+      },
+      {
+        "code": "AND",
+        "name": "Andorra",
+        "borders": [
+          "ESP",
+          "FRA"
+        ]
+      },
+      {
+        "code": "AUT",
+        "name": "Østrig",
+        "borders": [
+          "CHE",
+          "CZE",
+          "DEU",
+          "HUN",
+          "ITA",
+          "LIE",
+          "SVK",
+          "SVN"
+        ]
+      },
+      {
+        "code": "BEL",
+        "name": "Belgien",
+        "borders": [
+          "DEU",
+          "FRA",
+          "LUX",
+          "NLD"
+        ]
+      },
+      {
+        "code": "BGR",
+        "name": "Bulgarien",
+        "borders": [
+          "GRC",
+          "MKD",
+          "ROU",
+          "SRB"
+        ]
+      },
+      {
+        "code": "BIH",
+        "name": "Bosnien-Hercegovina",
+        "borders": [
+          "HRV",
+          "MNE",
+          "SRB"
+        ]
+      },
+      {
+        "code": "BLR",
+        "name": "Belarus",
+        "borders": [
+          "LTU",
+          "LVA",
+          "POL",
+          "RUS",
+          "UKR"
+        ]
+      },
+      {
+        "code": "CHE",
+        "name": "Schweiz",
+        "borders": [
+          "AUT",
+          "DEU",
+          "FRA",
+          "ITA",
+          "LIE"
+        ]
+      },
+      {
+        "code": "CZE",
+        "name": "Tjekkiet",
+        "borders": [
+          "AUT",
+          "DEU",
+          "POL",
+          "SVK"
+        ]
+      },
+      {
+        "code": "DEU",
+        "name": "Tyskland",
+        "borders": [
+          "AUT",
+          "BEL",
+          "CHE",
+          "CZE",
+          "DNK",
+          "FRA",
+          "LUX",
+          "NLD",
+          "POL"
+        ]
+      },
+      {
+        "code": "DNK",
+        "name": "Danmark",
+        "borders": [
+          "DEU"
+        ]
+      },
+      {
+        "code": "ESP",
+        "name": "Spanien",
+        "borders": [
+          "AND",
+          "FRA",
+          "PRT"
+        ]
+      },
+      {
+        "code": "EST",
+        "name": "Estland",
+        "borders": [
+          "LVA",
+          "RUS"
+        ]
+      },
+      {
+        "code": "FIN",
+        "name": "Finland",
+        "borders": [
+          "NOR",
+          "RUS",
+          "SWE"
+        ]
+      },
+      {
+        "code": "FRA",
+        "name": "Frankrig",
+        "borders": [
+          "AND",
+          "BEL",
+          "CHE",
+          "DEU",
+          "ESP",
+          "ITA",
+          "LUX",
+          "MCO"
+        ]
+      },
+      {
+        "code": "GBR",
+        "name": "Storbritannien",
+        "borders": [
+          "IRL"
+        ]
+      },
+      {
+        "code": "GRC",
+        "name": "Grækenland",
+        "borders": [
+          "ALB",
+          "BGR",
+          "MKD"
+        ]
+      },
+      {
+        "code": "HRV",
+        "name": "Kroatien",
+        "borders": [
+          "BIH",
+          "HUN",
+          "MNE",
+          "SRB",
+          "SVN"
+        ]
+      },
+      {
+        "code": "HUN",
+        "name": "Ungarn",
+        "borders": [
+          "AUT",
+          "HRV",
+          "ROU",
+          "SRB",
+          "SVK",
+          "SVN",
+          "UKR"
+        ]
+      },
+      {
+        "code": "IRL",
+        "name": "Irland",
+        "borders": [
+          "GBR"
+        ]
+      },
+      {
+        "code": "ITA",
+        "name": "Italien",
+        "borders": [
+          "AUT",
+          "CHE",
+          "FRA",
+          "SMR",
+          "SVN",
+          "VAT"
+        ]
+      },
+      {
+        "code": "LIE",
+        "name": "Liechtenstein",
+        "borders": [
+          "AUT",
+          "CHE"
+        ]
+      },
+      {
+        "code": "LTU",
+        "name": "Litauen",
+        "borders": [
+          "BLR",
+          "LVA",
+          "POL",
+          "RUS"
+        ]
+      },
+      {
+        "code": "LUX",
+        "name": "Luxembourg",
+        "borders": [
+          "BEL",
+          "DEU",
+          "FRA"
+        ]
+      },
+      {
+        "code": "LVA",
+        "name": "Letland",
+        "borders": [
+          "BLR",
+          "EST",
+          "LTU",
+          "RUS"
+        ]
+      },
+      {
+        "code": "MCO",
+        "name": "Monaco",
+        "borders": [
+          "FRA"
+        ]
+      },
+      {
+        "code": "MDA",
+        "name": "Moldova",
+        "borders": [
+          "ROU",
+          "UKR"
+        ]
+      },
+      {
+        "code": "MKD",
+        "name": "Nordmakedonien",
+        "borders": [
+          "ALB",
+          "BGR",
+          "GRC",
+          "SRB"
+        ]
+      },
+      {
+        "code": "MNE",
+        "name": "Montenegro",
+        "borders": [
+          "ALB",
+          "BIH",
+          "HRV",
+          "SRB"
+        ]
+      },
+      {
+        "code": "NLD",
+        "name": "Nederlandene",
+        "borders": [
+          "BEL",
+          "DEU"
+        ]
+      },
+      {
+        "code": "NOR",
+        "name": "Norge",
+        "borders": [
+          "FIN",
+          "RUS",
+          "SWE"
+        ]
+      },
+      {
+        "code": "POL",
+        "name": "Polen",
+        "borders": [
+          "BLR",
+          "CZE",
+          "DEU",
+          "LTU",
+          "RUS",
+          "SVK",
+          "UKR"
+        ]
+      },
+      {
+        "code": "PRT",
+        "name": "Portugal",
+        "borders": [
+          "ESP"
+        ]
+      },
+      {
+        "code": "ROU",
+        "name": "Rumænien",
+        "borders": [
+          "BGR",
+          "HUN",
+          "MDA",
+          "SRB",
+          "UKR"
+        ]
+      },
+      {
+        "code": "RUS",
+        "name": "Rusland",
+        "borders": [
+          "BLR",
+          "EST",
+          "FIN",
+          "LTU",
+          "LVA",
+          "NOR",
+          "POL",
+          "UKR"
+        ]
+      },
+      {
+        "code": "SMR",
+        "name": "San Marino",
+        "borders": [
+          "ITA"
+        ]
+      },
+      {
+        "code": "SRB",
+        "name": "Serbien",
+        "borders": [
+          "BGR",
+          "BIH",
+          "HRV",
+          "HUN",
+          "MKD",
+          "MNE",
+          "ROU"
+        ]
+      },
+      {
+        "code": "SVK",
+        "name": "Slovakiet",
+        "borders": [
+          "AUT",
+          "CZE",
+          "HUN",
+          "POL",
+          "UKR"
+        ]
+      },
+      {
+        "code": "SVN",
+        "name": "Slovenien",
+        "borders": [
+          "AUT",
+          "HRV",
+          "HUN",
+          "ITA"
+        ]
+      },
+      {
+        "code": "SWE",
+        "name": "Sverige",
+        "borders": [
+          "FIN",
+          "NOR"
+        ]
+      },
+      {
+        "code": "UKR",
+        "name": "Ukraine",
+        "borders": [
+          "BLR",
+          "HUN",
+          "MDA",
+          "POL",
+          "ROU",
+          "RUS",
+          "SVK"
+        ]
+      },
+      {
+        "code": "VAT",
+        "name": "Vatikanstaten",
+        "borders": [
+          "ITA"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "afrika",
+    "name": "Afrika",
+    "countries": [
+      {
+        "code": "AGO",
+        "name": "Angola",
+        "borders": [
+          "COD",
+          "COG",
+          "NAM",
+          "ZMB"
+        ]
+      },
+      {
+        "code": "BDI",
+        "name": "Burundi",
+        "borders": [
+          "COD",
+          "RWA",
+          "TZA"
+        ]
+      },
+      {
+        "code": "BEN",
+        "name": "Benin",
+        "borders": [
+          "BFA",
+          "NER",
+          "NGA",
+          "TGO"
+        ]
+      },
+      {
+        "code": "BFA",
+        "name": "Burkina Faso",
+        "borders": [
+          "BEN",
+          "CIV",
+          "GHA",
+          "MLI",
+          "NER",
+          "TGO"
+        ]
+      },
+      {
+        "code": "BWA",
+        "name": "Botswana",
+        "borders": [
+          "NAM",
+          "ZAF",
+          "ZMB",
+          "ZWE"
+        ]
+      },
+      {
+        "code": "CAF",
+        "name": "Den Centralafrikanske Republik",
+        "borders": [
+          "CMR",
+          "COD",
+          "COG",
+          "SDN",
+          "SSD",
+          "TCD"
+        ]
+      },
+      {
+        "code": "CIV",
+        "name": "Elfenbenskysten",
+        "borders": [
+          "BFA",
+          "GHA",
+          "GIN",
+          "LBR",
+          "MLI"
+        ]
+      },
+      {
+        "code": "CMR",
+        "name": "Cameroun",
+        "borders": [
+          "CAF",
+          "COG",
+          "GAB",
+          "GNQ",
+          "NGA",
+          "TCD"
+        ]
+      },
+      {
+        "code": "COD",
+        "name": "Congo-Kinshasa",
+        "borders": [
+          "AGO",
+          "BDI",
+          "CAF",
+          "COG",
+          "RWA",
+          "SSD",
+          "TZA",
+          "UGA",
+          "ZMB"
+        ]
+      },
+      {
+        "code": "COG",
+        "name": "Congo-Brazzaville",
+        "borders": [
+          "AGO",
+          "CAF",
+          "CMR",
+          "COD",
+          "GAB"
+        ]
+      },
+      {
+        "code": "DJI",
+        "name": "Djibouti",
+        "borders": [
+          "ERI",
+          "ETH"
+        ]
+      },
+      {
+        "code": "DZA",
+        "name": "Algeriet",
+        "borders": [
+          "ESH",
+          "LBY",
+          "MAR",
+          "MLI",
+          "MRT",
+          "NER",
+          "TUN"
+        ]
+      },
+      {
+        "code": "EGY",
+        "name": "Egypten",
+        "borders": [
+          "LBY",
+          "SDN"
+        ]
+      },
+      {
+        "code": "ERI",
+        "name": "Eritrea",
+        "borders": [
+          "DJI",
+          "ETH",
+          "SDN"
+        ]
+      },
+      {
+        "code": "ESH",
+        "name": "Vestsahara",
+        "borders": [
+          "DZA",
+          "MAR",
+          "MRT"
+        ]
+      },
+      {
+        "code": "ETH",
+        "name": "Etiopien",
+        "borders": [
+          "DJI",
+          "ERI",
+          "KEN",
+          "SDN",
+          "SOM",
+          "SSD"
+        ]
+      },
+      {
+        "code": "GAB",
+        "name": "Gabon",
+        "borders": [
+          "CMR",
+          "COG",
+          "GNQ"
+        ]
+      },
+      {
+        "code": "GHA",
+        "name": "Ghana",
+        "borders": [
+          "BFA",
+          "CIV",
+          "TGO"
+        ]
+      },
+      {
+        "code": "GIN",
+        "name": "Guinea",
+        "borders": [
+          "CIV",
+          "GNB",
+          "LBR",
+          "MLI",
+          "SEN",
+          "SLE"
+        ]
+      },
+      {
+        "code": "GMB",
+        "name": "Gambia",
+        "borders": [
+          "SEN"
+        ]
+      },
+      {
+        "code": "GNB",
+        "name": "Guinea-Bissau",
+        "borders": [
+          "GIN",
+          "SEN"
+        ]
+      },
+      {
+        "code": "GNQ",
+        "name": "Ækvatorialguinea",
+        "borders": [
+          "CMR",
+          "GAB"
+        ]
+      },
+      {
+        "code": "KEN",
+        "name": "Kenya",
+        "borders": [
+          "ETH",
+          "SOM",
+          "SSD",
+          "TZA",
+          "UGA"
+        ]
+      },
+      {
+        "code": "LBR",
+        "name": "Liberia",
+        "borders": [
+          "CIV",
+          "GIN",
+          "SLE"
+        ]
+      },
+      {
+        "code": "LBY",
+        "name": "Libyen",
+        "borders": [
+          "DZA",
+          "EGY",
+          "NER",
+          "SDN",
+          "TCD",
+          "TUN"
+        ]
+      },
+      {
+        "code": "LSO",
+        "name": "Lesotho",
+        "borders": [
+          "ZAF"
+        ]
+      },
+      {
+        "code": "MAR",
+        "name": "Marokko",
+        "borders": [
+          "DZA",
+          "ESH"
+        ]
+      },
+      {
+        "code": "MLI",
+        "name": "Mali",
+        "borders": [
+          "BFA",
+          "CIV",
+          "DZA",
+          "GIN",
+          "MRT",
+          "NER",
+          "SEN"
+        ]
+      },
+      {
+        "code": "MOZ",
+        "name": "Mozambique",
+        "borders": [
+          "MWI",
+          "SWZ",
+          "TZA",
+          "ZAF",
+          "ZMB",
+          "ZWE"
+        ]
+      },
+      {
+        "code": "MRT",
+        "name": "Mauretanien",
+        "borders": [
+          "DZA",
+          "ESH",
+          "MLI",
+          "SEN"
+        ]
+      },
+      {
+        "code": "MWI",
+        "name": "Malawi",
+        "borders": [
+          "MOZ",
+          "TZA",
+          "ZMB"
+        ]
+      },
+      {
+        "code": "NAM",
+        "name": "Namibia",
+        "borders": [
+          "AGO",
+          "BWA",
+          "ZAF",
+          "ZMB"
+        ]
+      },
+      {
+        "code": "NER",
+        "name": "Niger",
+        "borders": [
+          "BEN",
+          "BFA",
+          "DZA",
+          "LBY",
+          "MLI",
+          "NGA",
+          "TCD"
+        ]
+      },
+      {
+        "code": "NGA",
+        "name": "Nigeria",
+        "borders": [
+          "BEN",
+          "CMR",
+          "NER",
+          "TCD"
+        ]
+      },
+      {
+        "code": "RWA",
+        "name": "Rwanda",
+        "borders": [
+          "BDI",
+          "COD",
+          "TZA",
+          "UGA"
+        ]
+      },
+      {
+        "code": "SDN",
+        "name": "Sudan",
+        "borders": [
+          "CAF",
+          "EGY",
+          "ERI",
+          "ETH",
+          "LBY",
+          "SSD",
+          "TCD"
+        ]
+      },
+      {
+        "code": "SEN",
+        "name": "Senegal",
+        "borders": [
+          "GIN",
+          "GMB",
+          "GNB",
+          "MLI",
+          "MRT"
+        ]
+      },
+      {
+        "code": "SLE",
+        "name": "Sierra Leone",
+        "borders": [
+          "GIN",
+          "LBR"
+        ]
+      },
+      {
+        "code": "SOM",
+        "name": "Somalia",
+        "borders": [
+          "ETH",
+          "KEN"
+        ]
+      },
+      {
+        "code": "SSD",
+        "name": "Sydsudan",
+        "borders": [
+          "CAF",
+          "COD",
+          "ETH",
+          "KEN",
+          "SDN",
+          "UGA"
+        ]
+      },
+      {
+        "code": "SWZ",
+        "name": "Eswatini",
+        "borders": [
+          "MOZ",
+          "ZAF"
+        ]
+      },
+      {
+        "code": "TCD",
+        "name": "Tchad",
+        "borders": [
+          "CAF",
+          "CMR",
+          "LBY",
+          "NER",
+          "NGA",
+          "SDN"
+        ]
+      },
+      {
+        "code": "TGO",
+        "name": "Togo",
+        "borders": [
+          "BEN",
+          "BFA",
+          "GHA"
+        ]
+      },
+      {
+        "code": "TUN",
+        "name": "Tunesien",
+        "borders": [
+          "DZA",
+          "LBY"
+        ]
+      },
+      {
+        "code": "TZA",
+        "name": "Tanzania",
+        "borders": [
+          "BDI",
+          "COD",
+          "KEN",
+          "MOZ",
+          "MWI",
+          "RWA",
+          "UGA",
+          "ZMB"
+        ]
+      },
+      {
+        "code": "UGA",
+        "name": "Uganda",
+        "borders": [
+          "COD",
+          "KEN",
+          "RWA",
+          "SSD",
+          "TZA"
+        ]
+      },
+      {
+        "code": "ZAF",
+        "name": "Sydafrika",
+        "borders": [
+          "BWA",
+          "LSO",
+          "MOZ",
+          "NAM",
+          "SWZ",
+          "ZWE"
+        ]
+      },
+      {
+        "code": "ZMB",
+        "name": "Zambia",
+        "borders": [
+          "AGO",
+          "BWA",
+          "COD",
+          "MOZ",
+          "MWI",
+          "NAM",
+          "TZA",
+          "ZWE"
+        ]
+      },
+      {
+        "code": "ZWE",
+        "name": "Zimbabwe",
+        "borders": [
+          "BWA",
+          "MOZ",
+          "ZAF",
+          "ZMB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "asien",
+    "name": "Asien",
+    "countries": [
+      {
+        "code": "AFG",
+        "name": "Afghanistan",
+        "borders": [
+          "CHN",
+          "IRN",
+          "PAK",
+          "TJK",
+          "TKM",
+          "UZB"
+        ]
+      },
+      {
+        "code": "ARE",
+        "name": "De Forenede Arabiske Emirater",
+        "borders": [
+          "OMN",
+          "SAU"
+        ]
+      },
+      {
+        "code": "ARM",
+        "name": "Armenien",
+        "borders": [
+          "AZE",
+          "GEO",
+          "IRN",
+          "TUR"
+        ]
+      },
+      {
+        "code": "AZE",
+        "name": "Aserbajdsjan",
+        "borders": [
+          "ARM",
+          "GEO",
+          "IRN",
+          "TUR"
+        ]
+      },
+      {
+        "code": "BGD",
+        "name": "Bangladesh",
+        "borders": [
+          "IND",
+          "MMR"
+        ]
+      },
+      {
+        "code": "BRN",
+        "name": "Brunei",
+        "borders": [
+          "MYS"
+        ]
+      },
+      {
+        "code": "BTN",
+        "name": "Bhutan",
+        "borders": [
+          "CHN",
+          "IND"
+        ]
+      },
+      {
+        "code": "CHN",
+        "name": "Kina",
+        "borders": [
+          "AFG",
+          "BTN",
+          "HKG",
+          "IND",
+          "KAZ",
+          "KGZ",
+          "LAO",
+          "MAC",
+          "MMR",
+          "MNG",
+          "NPL",
+          "PAK",
+          "PRK",
+          "TJK",
+          "VNM"
+        ]
+      },
+      {
+        "code": "GEO",
+        "name": "Georgien",
+        "borders": [
+          "ARM",
+          "AZE",
+          "TUR"
+        ]
+      },
+      {
+        "code": "HKG",
+        "name": "SAR Hongkong",
+        "borders": [
+          "CHN"
+        ]
+      },
+      {
+        "code": "IDN",
+        "name": "Indonesien",
+        "borders": [
+          "MYS",
+          "TLS"
+        ]
+      },
+      {
+        "code": "IND",
+        "name": "Indien",
+        "borders": [
+          "BGD",
+          "BTN",
+          "CHN",
+          "MMR",
+          "NPL",
+          "PAK"
+        ]
+      },
+      {
+        "code": "IRN",
+        "name": "Iran",
+        "borders": [
+          "AFG",
+          "ARM",
+          "AZE",
+          "IRQ",
+          "PAK",
+          "TKM",
+          "TUR"
+        ]
+      },
+      {
+        "code": "IRQ",
+        "name": "Irak",
+        "borders": [
+          "IRN",
+          "JOR",
+          "KWT",
+          "SAU",
+          "SYR",
+          "TUR"
+        ]
+      },
+      {
+        "code": "ISR",
+        "name": "Israel",
+        "borders": [
+          "JOR",
+          "LBN",
+          "PSE",
+          "SYR"
+        ]
+      },
+      {
+        "code": "JOR",
+        "name": "Jordan",
+        "borders": [
+          "IRQ",
+          "ISR",
+          "PSE",
+          "SAU",
+          "SYR"
+        ]
+      },
+      {
+        "code": "KAZ",
+        "name": "Kasakhstan",
+        "borders": [
+          "CHN",
+          "KGZ",
+          "TKM",
+          "UZB"
+        ]
+      },
+      {
+        "code": "KGZ",
+        "name": "Kirgisistan",
+        "borders": [
+          "CHN",
+          "KAZ",
+          "TJK",
+          "UZB"
+        ]
+      },
+      {
+        "code": "KHM",
+        "name": "Cambodja",
+        "borders": [
+          "LAO",
+          "THA",
+          "VNM"
+        ]
+      },
+      {
+        "code": "KOR",
+        "name": "Sydkorea",
+        "borders": [
+          "PRK"
+        ]
+      },
+      {
+        "code": "KWT",
+        "name": "Kuwait",
+        "borders": [
+          "IRQ",
+          "SAU"
+        ]
+      },
+      {
+        "code": "LAO",
+        "name": "Laos",
+        "borders": [
+          "CHN",
+          "KHM",
+          "MMR",
+          "THA",
+          "VNM"
+        ]
+      },
+      {
+        "code": "LBN",
+        "name": "Libanon",
+        "borders": [
+          "ISR",
+          "SYR"
+        ]
+      },
+      {
+        "code": "MAC",
+        "name": "SAR Macao",
+        "borders": [
+          "CHN"
+        ]
+      },
+      {
+        "code": "MMR",
+        "name": "Myanmar (Burma)",
+        "borders": [
+          "BGD",
+          "CHN",
+          "IND",
+          "LAO",
+          "THA"
+        ]
+      },
+      {
+        "code": "MNG",
+        "name": "Mongoliet",
+        "borders": [
+          "CHN"
+        ]
+      },
+      {
+        "code": "MYS",
+        "name": "Malaysia",
+        "borders": [
+          "BRN",
+          "IDN",
+          "THA"
+        ]
+      },
+      {
+        "code": "NPL",
+        "name": "Nepal",
+        "borders": [
+          "CHN",
+          "IND"
+        ]
+      },
+      {
+        "code": "OMN",
+        "name": "Oman",
+        "borders": [
+          "ARE",
+          "SAU",
+          "YEM"
+        ]
+      },
+      {
+        "code": "PAK",
+        "name": "Pakistan",
+        "borders": [
+          "AFG",
+          "CHN",
+          "IND",
+          "IRN"
+        ]
+      },
+      {
+        "code": "PRK",
+        "name": "Nordkorea",
+        "borders": [
+          "CHN",
+          "KOR"
+        ]
+      },
+      {
+        "code": "PSE",
+        "name": "De palæstinensiske områder",
+        "borders": [
+          "ISR",
+          "JOR"
+        ]
+      },
+      {
+        "code": "QAT",
+        "name": "Qatar",
+        "borders": [
+          "SAU"
+        ]
+      },
+      {
+        "code": "SAU",
+        "name": "Saudi-Arabien",
+        "borders": [
+          "ARE",
+          "IRQ",
+          "JOR",
+          "KWT",
+          "OMN",
+          "QAT",
+          "YEM"
+        ]
+      },
+      {
+        "code": "SYR",
+        "name": "Syrien",
+        "borders": [
+          "IRQ",
+          "ISR",
+          "JOR",
+          "LBN",
+          "TUR"
+        ]
+      },
+      {
+        "code": "THA",
+        "name": "Thailand",
+        "borders": [
+          "KHM",
+          "LAO",
+          "MMR",
+          "MYS"
+        ]
+      },
+      {
+        "code": "TJK",
+        "name": "Tadsjikistan",
+        "borders": [
+          "AFG",
+          "CHN",
+          "KGZ",
+          "UZB"
+        ]
+      },
+      {
+        "code": "TKM",
+        "name": "Turkmenistan",
+        "borders": [
+          "AFG",
+          "IRN",
+          "KAZ",
+          "UZB"
+        ]
+      },
+      {
+        "code": "TLS",
+        "name": "Timor-Leste",
+        "borders": [
+          "IDN"
+        ]
+      },
+      {
+        "code": "TUR",
+        "name": "Tyrkiet",
+        "borders": [
+          "ARM",
+          "AZE",
+          "GEO",
+          "IRN",
+          "IRQ",
+          "SYR"
+        ]
+      },
+      {
+        "code": "UZB",
+        "name": "Usbekistan",
+        "borders": [
+          "AFG",
+          "KAZ",
+          "KGZ",
+          "TJK",
+          "TKM"
+        ]
+      },
+      {
+        "code": "VNM",
+        "name": "Vietnam",
+        "borders": [
+          "CHN",
+          "KHM",
+          "LAO"
+        ]
+      },
+      {
+        "code": "YEM",
+        "name": "Yemen",
+        "borders": [
+          "OMN",
+          "SAU"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nordamerika",
+    "name": "Nordamerika",
+    "countries": [
+      {
+        "code": "BLZ",
+        "name": "Belize",
+        "borders": [
+          "GTM",
+          "MEX"
+        ]
+      },
+      {
+        "code": "CAN",
+        "name": "Canada",
+        "borders": [
+          "USA"
+        ]
+      },
+      {
+        "code": "CRI",
+        "name": "Costa Rica",
+        "borders": [
+          "NIC",
+          "PAN"
+        ]
+      },
+      {
+        "code": "DOM",
+        "name": "Den Dominikanske Republik",
+        "borders": [
+          "HTI"
+        ]
+      },
+      {
+        "code": "GTM",
+        "name": "Guatemala",
+        "borders": [
+          "BLZ",
+          "HND",
+          "MEX",
+          "SLV"
+        ]
+      },
+      {
+        "code": "HND",
+        "name": "Honduras",
+        "borders": [
+          "GTM",
+          "NIC",
+          "SLV"
+        ]
+      },
+      {
+        "code": "HTI",
+        "name": "Haiti",
+        "borders": [
+          "DOM"
+        ]
+      },
+      {
+        "code": "MAF",
+        "name": "Saint Martin",
+        "borders": [
+          "SXM"
+        ]
+      },
+      {
+        "code": "MEX",
+        "name": "Mexico",
+        "borders": [
+          "BLZ",
+          "GTM",
+          "USA"
+        ]
+      },
+      {
+        "code": "NIC",
+        "name": "Nicaragua",
+        "borders": [
+          "CRI",
+          "HND"
+        ]
+      },
+      {
+        "code": "PAN",
+        "name": "Panama",
+        "borders": [
+          "CRI"
+        ]
+      },
+      {
+        "code": "SLV",
+        "name": "El Salvador",
+        "borders": [
+          "GTM",
+          "HND"
+        ]
+      },
+      {
+        "code": "SXM",
+        "name": "Sint Maarten",
+        "borders": [
+          "MAF"
+        ]
+      },
+      {
+        "code": "USA",
+        "name": "USA",
+        "borders": [
+          "CAN",
+          "MEX"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sydamerika",
+    "name": "Sydamerika",
+    "countries": [
+      {
+        "code": "ARG",
+        "name": "Argentina",
+        "borders": [
+          "BOL",
+          "BRA",
+          "CHL",
+          "PRY",
+          "URY"
+        ]
+      },
+      {
+        "code": "BOL",
+        "name": "Bolivia",
+        "borders": [
+          "ARG",
+          "BRA",
+          "CHL",
+          "PER",
+          "PRY"
+        ]
+      },
+      {
+        "code": "BRA",
+        "name": "Brasilien",
+        "borders": [
+          "ARG",
+          "BOL",
+          "COL",
+          "GUY",
+          "PER",
+          "PRY",
+          "SUR",
+          "URY",
+          "VEN"
+        ]
+      },
+      {
+        "code": "CHL",
+        "name": "Chile",
+        "borders": [
+          "ARG",
+          "BOL",
+          "PER"
+        ]
+      },
+      {
+        "code": "COL",
+        "name": "Colombia",
+        "borders": [
+          "BRA",
+          "ECU",
+          "PER",
+          "VEN"
+        ]
+      },
+      {
+        "code": "ECU",
+        "name": "Ecuador",
+        "borders": [
+          "COL",
+          "PER"
+        ]
+      },
+      {
+        "code": "GUY",
+        "name": "Guyana",
+        "borders": [
+          "BRA",
+          "SUR",
+          "VEN"
+        ]
+      },
+      {
+        "code": "PER",
+        "name": "Peru",
+        "borders": [
+          "BOL",
+          "BRA",
+          "CHL",
+          "COL",
+          "ECU"
+        ]
+      },
+      {
+        "code": "PRY",
+        "name": "Paraguay",
+        "borders": [
+          "ARG",
+          "BOL",
+          "BRA"
+        ]
+      },
+      {
+        "code": "SUR",
+        "name": "Surinam",
+        "borders": [
+          "BRA",
+          "GUY"
+        ]
+      },
+      {
+        "code": "URY",
+        "name": "Uruguay",
+        "borders": [
+          "ARG",
+          "BRA"
+        ]
+      },
+      {
+        "code": "VEN",
+        "name": "Venezuela",
+        "borders": [
+          "BRA",
+          "COL",
+          "GUY"
+        ]
+      }
+    ]
+  }
+]

@@ -36,7 +36,14 @@
                     <article class="daily-game @card.Class">
                         <div class="daily-game-top">
                             <div class="daily-game-preview" aria-hidden="true">
-                                @foreach (var letter in card.Preview) { <span>@letter</span> }
+                                @if (card.Id == DailyGameIds.Route)
+                                {
+                                    <img src="/images/badges/daily/dagens-rute.webp" alt="" width="48" height="48" />
+                                }
+                                else
+                                {
+                                    @foreach (var letter in card.Preview) { <span>@letter</span> }
+                                }
                             </div>
                             @if (progress is not null)
                             {
@@ -102,7 +109,8 @@
     [
         (DailyGameProgressCatalog.Wordle, "", "ORD", "Gæt et ord på fem bogstaver med dagens LUP-vært.", "Spil dagens Wordle"),
         (DailyGameIds.Word, "daily-game-word", "AÅ?", "Brug karakterens ledetråde til at gætte et fagbegreb på tre forsøg.", "Spil Dagens ord"),
-        (DailyGameIds.Numbers, "daily-game-numbers", "5+7", "Byg dagens måltal med Bilbo Backend og Kamæleonen.", "Spil Taljagt")
+        (DailyGameIds.Numbers, "daily-game-numbers", "5+7", "Byg dagens måltal med Bilbo Backend og Kamæleonen.", "Spil Taljagt"),
+        (DailyGameIds.Route, "daily-game-route", "", "Rejs fra land til land og nå målet med færrest mulige grænsekryds.", "Spil Dagens rute")
     ];
 
     private static string StatusLabel(DailyGameDayStatus status) => status switch

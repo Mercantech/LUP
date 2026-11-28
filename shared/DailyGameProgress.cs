@@ -30,7 +30,8 @@ public static class DailyGameProgressCatalog
     [
         new(Wordle, "Dagens Wordle", "Du får 60 point ved første rigtige gæt og 10 færre for hvert ekstra forsøg. En runde uden løsning giver 0 point.", "keyboard"),
         new(DailyGameIds.Word, "Dagens ord", "Du får 60 point ved første rigtige gæt. Hvert ekstra gæt koster 20 point, og hver åbnet ledetråd koster 5. En runde uden løsning giver 0 point.", "book"),
-        new(DailyGameIds.Numbers, "Taljagt", "Du får 100 point for at ramme måltallet. For hvert tal, du er fra målet, trækkes ét point. Du får mindst 0 point.", "target")
+        new(DailyGameIds.Numbers, "Taljagt", "Du får 100 point for at ramme måltallet. For hvert tal, du er fra målet, trækkes ét point. Du får mindst 0 point.", "target"),
+        new(DailyGameIds.Route, "Dagens rute", "Færrest grænsekryds vinder på dagens rangliste. Den korteste rute giver 100 point til uge- og månedslisten. Hvert ekstra kryds koster ét point, og du får mindst 1 point for at nå målet.", "map")
     ]);
 
     public static DailyGameProgressDefinition? Find(string? id) => Games.FirstOrDefault(game => game.Id == id);
@@ -50,6 +51,7 @@ public sealed record DailyGameOverview(string Game, DailyGameDayStatus Status, i
 public static class DailyGameScoring
 {
     public static int Numbers(int distance) => Math.Max(0, 100 - distance);
+    public static int Route(int crossings, int shortest) => Math.Max(1, 100 - Math.Max(0, crossings - shortest));
 }
 
 public sealed record DailyHistory(IReadOnlyList<DailyHistoryEntry> Entries, int Completed, int Wins,
@@ -60,12 +62,14 @@ public sealed record DailyHistory(IReadOnlyList<DailyHistoryEntry> Entries, int 
     public DateTimeOffset NextRoundAt { get; init; }
 }
 
-public sealed record DailyHistoryEntry(DateOnly Date, bool Won, int Score, int? Attempts, int? Hints, int? Distance);
+public sealed record DailyHistoryEntry(DateOnly Date, bool Won, int Score, int? Attempts, int? Hints, int? Distance,
+    int? Crossings = null);
 
 public sealed record DailyLeaderboard(DateOnly From, DateOnly To, IReadOnlyList<DailyLeaderboardEntry> Entries,
     DailyLeaderboardEntry? Own);
 
-public sealed record DailyLeaderboardEntry(int Rank, string Name, int Score, int Played, int Wins, bool IsMe);
+public sealed record DailyLeaderboardEntry(int Rank, string Name, int Score, int Played, int Wins, bool IsMe,
+    int? Crossings = null);
 
 public sealed record DailyRankingSettings(bool Visible, string? DisplayName, IReadOnlyList<DailyRankingHold> Holds);
 

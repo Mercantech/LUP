@@ -17,7 +17,7 @@ namespace Mercantec.Tech.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IConfiguration configuration) : ControllerBase
 {
-    private enum Action { Guess, Hint, Submit }
+    private enum Action { Guess, Hint, Submit, Travel }
 
     [AllowAnonymous, HttpGet("daily")]
     public async Task<IActionResult> Daily(string game, CancellationToken ct)
@@ -48,9 +48,18 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
     [HttpPost("submit"), RequestSizeLimit(4096)]
     public Task<IActionResult> Submit(string game, DailyGameMove request, CancellationToken ct) => MakeMove(game, request, Action.Submit, ct);
 
+    [HttpPost("travel"), RequestSizeLimit(4096)]
+    public Task<IActionResult> Travel(string game, DailyGameMove request, CancellationToken ct) => MakeMove(game, request, Action.Travel, ct);
+
     private async Task<IActionResult> MakeMove(string game, DailyGameMove request, Action action, CancellationToken ct)
     {
-        if (game != (action == Action.Submit ? DailyGameIds.Numbers : DailyGameIds.Word)) return NotFound();
+        var expectedGame = action switch
+        {
+            Action.Submit => DailyGameIds.Numbers,
+            Action.Travel => DailyGameIds.Route,
+            _ => DailyGameIds.Word
+        };
+        if (game != expectedGame) return NotFound();
         if (UserClaims.GetSub(User) is not Guid subject) return Unauthorized();
         if (!Guid.TryParse(Request.Headers["X-LUP-Daily-Subject"], out var expected) || expected != subject)
             return Conflict(new { error = "account_changed" });
@@ -104,6 +113,8 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
     {
         switch (action)
         {
+            case Action.Travel:
+                return DailyRouteRules.Travel(puzzle, state, request.CountryCode);
             case Action.Guess:
                 if (DailyGameRules.NormalizeWord(request.Word) is not { } word)
                     return (DailyGameStatus.Playing, "invalid_word");
@@ -191,10 +202,14 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
         var finished = status != DailyGameStatus.Playing;
         var hints = puzzle.ExtraHints?.Take(state.HintCount).ToArray() ?? [];
         var distance = state.Value is int value && puzzle.Target is int target ? Math.Abs(target - value) : (int?)null;
+        var score = distance is int delta ? DailyGameScoring.Numbers(delta) : (int?)null;
+        var path = puzzle.Route is { } route ? state.RoutePath ?? [route.StartCode] : null;
+        if (path is not null && state.ShortestCrossings is int shortest)
+            score = DailyGameScoring.Route(path.Count - 1, shortest);
         return new(ToDay(date, puzzle, state.HintCount), play?.Version ?? 0, status, streaks.Current, streaks.Best,
             state.Guesses, hints, finished ? puzzle.Answer : null, finished ? puzzle.Explanation : null,
-            finished ? puzzle.Example : null, state.Value, distance, distance is int delta ? DailyGameScoring.Numbers(delta) : null,
-            state.Expression, error);
+            finished ? puzzle.Example : null, state.Value, distance, score,
+            state.Expression, error, path, state.ShortestCrossings);
     }
 
     internal static DailyPlayState ReadState(DailyGamePlay? play) => play is null ? new DailyPlayState() :
@@ -205,7 +220,7 @@ public sealed class DailyGamesController(AppDbContext db, TimeProvider clock, IC
 
     private static DailyGameDay ToDay(DateOnly date, DailyPuzzleData puzzle, int hints = 0) =>
         new(date, WordleRules.NextRound(date), puzzle.Host, puzzle.Theme, puzzle.Clue, puzzle.Tiles, puzzle.Target,
-            DailyGameRules.WordPattern(puzzle.Answer, hints));
+            DailyGameRules.WordPattern(puzzle.Answer, hints), puzzle.Route);
 
     private IActionResult NotStarted() => StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "game_not_started" });
 }
