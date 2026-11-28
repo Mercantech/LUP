@@ -11,7 +11,7 @@
     @if (DailyGameProgressCatalog.NextBadge(BestStreak) is int next)
     {
         <div class="streak-goal">
-            <a href="@BadgePath(next)"><UiIcon Name="shield" /> Emblem for @Days(next)</a>
+            <a href="@BadgePath(next)"><img class="streak-emblem" src="@($"/images/badges/daily/{Game}.webp")" width="32" height="32" alt="" /> Emblem for @Days(next)</a>
             <span>@Days(next - Streak) igen</span>
         </div>
         <progress value="@Streak" max="@next" aria-label="Dage i træk mod næste emblem"></progress>

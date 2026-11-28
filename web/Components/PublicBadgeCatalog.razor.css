@@ -1,0 +1,19 @@
+.catalog-section + .catalog-section {
+    margin-block-start: 2rem;
+}
+
+.catalog-section > h2 {
+    margin: 0 0 1rem;
+}
+
+.game-badge-families {
+    display: grid;
+    gap: .875rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.badge-card h3 {
+    margin: 14px 0 7px;
+    font-size: 19px;
+    letter-spacing: -.4px;
+}

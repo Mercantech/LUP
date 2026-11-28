@@ -3,7 +3,11 @@ using System.Net.Http.Json;
 using Bunit;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Components;
+using Mercantec.Tech.Web.Demo;
 using Mercantec.Tech.Web.Games;
+using Mercantec.Tech.Web.Pages;
+using Mercantec.Tech.Web.Public;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Mercantec.Tech.Web.Tests;
@@ -30,10 +34,45 @@ public sealed class DailyStreakTests
         using var context = await LearningUiTestContext.CreateAsync(new OverviewTransport(),
             configure: services => services.AddSingleton<DailyGameProgressClient>());
         var gallery = context.Render<EarnedGameBadges>();
-        var links = gallery.FindAll(".badge-card").Select(link => link.GetAttribute("href") ?? "").ToArray();
-        Assert.Equal(["/badges/wordle-100-dage", "/badges/wordle-250-dage", "/badges/taljagt-100-dage"], links);
+        var families = gallery.FindComponents<GameBadgeFamily>();
+        Assert.Equal([DailyGameProgressCatalog.Wordle, DailyGameIds.Numbers], families.Select(family => family.Instance.Game.Id));
+        Assert.Equal<int?[]>([251, 100], families.Select(family => family.Instance.BestStreak).ToArray());
+        foreach (var family in families)
+        {
+            foreach (var days in DailyGameProgressCatalog.BadgeMilestones)
+                Assert.Single(family.FindAll($"a[href='/badges/{DailyGameProgressCatalog.BadgeId(family.Instance.Game.Id, days)}']"));
+        }
         await context.Auth.LogoutLocalAsync();
-        gallery.WaitForAssertion(() => Assert.Empty(gallery.FindAll(".badge-card")));
+        gallery.WaitForAssertion(() => Assert.Empty(gallery.FindComponents<GameBadgeFamily>()));
+    }
+
+    [Theory]
+    [InlineData("Wordle", "/badges#spil-wordle")]
+    [InlineData("Taljagt 100", "/badges/taljagt-100-dage")]
+    [InlineData("Taljagt 1.000", "/badges/taljagt-1000-dage")]
+    [InlineData("1000 Taljagt", "/badges/taljagt-1000-dage")]
+    [InlineData("Wordle niveau 2", "/badges/wordle-250-dage")]
+    [InlineData("Dagens Wordle – 365 dage i træk", "/badges/wordle-365-dage")]
+    [InlineData("Dagens ord", "/badges#spil-dagens-ord")]
+    [InlineData("Dagens ord 365", "/badges/dagens-ord-365-dage")]
+    public void SearchGroupsGamesAndReturnsAnExactMilestoneWhenSpecified(string query, string path)
+    {
+        var result = Assert.Single(PublicCatalog.Search(query), hit => hit.Kind == "Badgekrav");
+        Assert.Equal(path, result.Href);
+    }
+
+    [Fact]
+    public async Task LibraryBadgeCountCountsEachVisibleFamilyOnce()
+    {
+        using var context = await LearningUiTestContext.CreateAsync(new OverviewTransport(),
+            configure: services => services.AddSingleton<LearningContext>());
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/library?category=badges");
+        var library = context.Render<Library>();
+        var families = library.FindComponents<GameBadgeFamily>();
+        Assert.Equal(DailyGameProgressCatalog.Games.Count, families.Count);
+        Assert.All(families, family => Assert.Null(family.Instance.BestStreak));
+        var count = library.Find(".library-categories button[aria-pressed='true'] .library-count");
+        Assert.Equal((library.FindAll(".library-badge").Count + families.Count).ToString(), count.TextContent);
     }
 
     private sealed class OverviewTransport : HttpMessageHandler

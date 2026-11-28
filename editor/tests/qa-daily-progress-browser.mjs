@@ -1,6 +1,7 @@
 // Start a fresh loopback notebook fixture before running this script.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,6 +14,8 @@ const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE
   || resolve(tmpdir(), 'mercantec-graph-qa/node_modules/playwright/index.mjs')).href);
 const browser = await chromium.launch();
 const errors = [];
+const screenshotFolder = process.env.DAILY_BADGE_QA_SCREENSHOTS;
+if (screenshotFolder) await mkdir(screenshotFolder, { recursive: true });
 
 function request(account, path, method = 'GET', body) {
   return fetch(fixture + '/api/' + path, {
@@ -54,6 +57,97 @@ async function completeNumbers(account, tokens) {
   });
 }
 
+const milestones = [100, 250, 365, 500, 1000];
+const badgeGames = [
+  { id: 'wordle', title: 'Dagens Wordle', width: 1440 },
+  { id: 'dagens-ord', title: 'Dagens ord', width: 390 },
+  { id: 'taljagt', title: 'Taljagt', width: 320 }
+];
+const badgePath = (game, days) => '/badges/' + game + '-' + days + '-dage';
+
+async function verifyGameEmblems(desktop) {
+  await desktop.setViewportSize({ width: 1440, height: 960 });
+  await desktop.goto(base + '/badges');
+  const catalog = desktop.getByRole('region', { name: 'Emblemer for daglige spil' });
+  await catalog.waitFor();
+  assert.equal(await catalog.getByRole('article').count(), 3);
+  for (const { id, title } of badgeGames) {
+    const family = catalog.locator('article#spil-' + id);
+    await family.getByRole('heading', { level: 3, name: title, exact: true }).waitFor();
+    const links = family.locator('a[href$="-dage"]');
+    assert.deepEqual(await links.evaluateAll(items => items.map(link => link.getAttribute('href'))),
+      milestones.map(days => badgePath(id, days)));
+    const artwork = family.locator('img[src="/images/badges/daily/' + id + '.webp"]');
+    await artwork.scrollIntoViewIfNeeded();
+    assert.equal(await artwork.evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth > 0 && img.naturalHeight > 0;
+    }), true, title + ' artwork');
+  }
+  if (screenshotFolder) await catalog.screenshot({ path: resolve(screenshotFolder, 'familier-desktop.png') });
+
+  for (const { id, title, width } of badgeGames) {
+    const touch = width !== 1440;
+    const page = touch ? await client({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true }) : desktop;
+    if (touch) {
+      await page.goto(base + '/badges');
+      const entry = page.locator('article#spil-' + id + ' a[href="' + badgePath(id, 365) + '"]');
+      await entry.waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, width + 'px katalog');
+      await entry.tap();
+      await page.waitForURL(url => url.pathname === badgePath(id, 365));
+      await page.reload();
+    } else await page.goto(base + badgePath(id, 365));
+    for (const days of [365, 500, 1000, 100, 250]) {
+      const path = badgePath(id, days);
+      const link = page.locator('a[href="' + path + '"]');
+      if (days !== 365) {
+        if (touch) await link.tap();
+        else {
+          if (days === 500) {
+            await page.locator('article#spil-' + id + ' a[aria-current="page"]').focus();
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), path);
+          } else await link.focus();
+          await page.keyboard.press('Enter');
+        }
+      }
+      await page.waitForURL(url => url.pathname === path);
+      await page.getByRole('heading', { level: 1, name: title + ' – ' + days.toLocaleString('da-DK') + ' dage i træk' }).waitFor();
+      assert.equal(await link.getAttribute('aria-current'), 'page');
+      assert.equal(await page.locator('a[href$="-dage"][aria-current="page"]').count(), 1);
+      assert.equal(await page.getByRole('link', { name: 'Spil ' + title }).getAttribute('href'), '/games/' + id);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, width + 'px ' + path);
+      if (days === 1000 && screenshotFolder)
+        await page.screenshot({ path: resolve(screenshotFolder, id + '-' + width + '.png'), fullPage: true });
+    }
+    await page.goBack();
+    await page.locator('a[href="' + badgePath(id, 100) + '"][aria-current="page"]').waitFor();
+    if (touch) await page.context().close();
+  }
+
+  await desktop.goto(base + '/library?category=badges');
+  await desktop.locator('article#spil-wordle').waitFor();
+  for (const { id } of badgeGames)
+    assert.equal(await desktop.locator('article#spil-' + id + ' a[href$="-dage"]').count(), milestones.length);
+  const search = desktop.getByRole('searchbox', { name: 'Søg i oversigten' });
+  await search.fill('Wordle');
+  const results = desktop.locator('#library-content .library-search-results a[href*="/badges"]');
+  await results.first().waitFor();
+  assert.equal(await results.count(), 1);
+  assert.equal(await results.first().getAttribute('href'), '/badges#spil-wordle');
+  await search.fill('Wordle 1.000');
+  await desktop.locator('#library-content a[href="' + badgePath('wordle', 1000) + '"]').waitFor();
+  assert.equal(await results.count(), 1);
+  await search.fill('Taljagt');
+  await desktop.locator('#library-content a[href="/badges#spil-taljagt"]').click();
+  await desktop.waitForURL(url => url.pathname === '/badges' && url.hash === '#spil-taljagt');
+  await desktop.waitForFunction(() => {
+    const box = document.getElementById('spil-taljagt')?.getBoundingClientRect();
+    return box && box.top < innerHeight && box.bottom > 0;
+  });
+}
+
 try {
   const guest = await client();
   await guest.goto(base + '/games');
@@ -61,6 +155,7 @@ try {
   await guest.getByRole('heading', { name: 'Dine daglige spil' }).waitFor();
   const login = guest.getByRole('link', { name: /Log ind/ }).last();
   assert.equal(new URL(await login.getAttribute('href'), base).searchParams.get('returnUrl'), '/games/fremskridt');
+  await verifyGameEmblems(guest);
 
   const [pupil, peer, outsider] = [accounts.pupil, accounts.peer, accounts.outsider];
   const settingsPath = 'games/progress/settings';
@@ -140,7 +235,7 @@ try {
   assert.deepEqual(after.entries.map(entry => entry.name), ['QA Regnemester']);
   assert.equal((await json(pupil, 'games/progress/taljagt/history')).entries.length, 1);
   assert.deepEqual(errors, []);
-  console.log('Historik, mobil, privat adgang, ranglisteperioder, delt placering og til-/fravalg bestod.');
+  console.log('Tre spilfamilier og 15 emblemniveauer bestod på desktop og mobil. Historik, privat adgang og ranglister bestod.');
 } finally {
   await browser.close();
 }

@@ -128,10 +128,17 @@
         }
         else if (_category == "badges")
         {
-            <div class="library-section-heading"><div><h2>Badges og krav</h2><p>Faglige badges har fem niveauer. Særlige badges har egne kriterier.</p></div><a href="/badges">Hele badgekataloget</a></div>
+            <div class="library-section-heading"><h2>Badges og krav</h2><a href="/badges">Hele badgekataloget</a></div>
+            <section class="library-game-badges" aria-label="Emblemer fra daglige spil">
+                @foreach (var game in DailyGameProgressCatalog.Games)
+                {
+                    <GameBadgeFamily Game="game" />
+                }
+            </section>
+            <h3>Faglige og særlige badges</h3>
             <details class="library-rank-guide"><summary>Sådan fungerer de fem niveauer</summary><ol>@for (var i = 0; i < DemoCatalog.RankNames.Length; i++) { <li><span class="library-rank-number">@(i + 1)</span><div><h3>@DemoCatalog.RankNames[i]</h3><p>@DemoCatalog.RankCriteria[i]</p></div></li> }</ol></details>
             <div class="library-badges">
-                @foreach (var badge in PublicCatalog.Badges)
+                @foreach (var badge in PublicCatalog.Badges.Where(badge => badge.Game is null))
                 {
                     <a class="library-badge" href="@("/badges/" + badge.Id)"><span class="library-badge-mark"><UiIcon Name="@badge.Icon" /></span><span><span class="library-badge-topic">@badge.Topic</span><strong>@badge.Name</strong><small>@badge.Description</small><span class="library-badge-requirements">@(badge.Special ? "Særlige krav og oplåsning" : "Krav for fem niveauer")</span></span><span class="library-chevron" aria-hidden="true">›</span></a>
                 }
@@ -162,15 +169,27 @@
     private bool IsSearching => !string.IsNullOrWhiteSpace(_query);
     private CourseTemplate SelectedCourse => CourseTemplateCatalog.Find(_selectedCourse)!;
     private PublicCourse? SelectedCover => PublicCatalog.FeaturedCourses.FirstOrDefault(course => course.Slug == _selectedCourse);
-    private PublicSearchHit[] SearchHits => PublicCatalog.Search(_query).ToArray();
-    private IEnumerable<PublicSearchHit> VisibleHits => SearchHits.Where(hit => _searchCategory == "all" || CategoryFor(hit) == _searchCategory);
+    private PublicSearchHit[] _searchHits = [];
+    private IEnumerable<PublicSearchHit> VisibleHits => _searchHits.Where(hit => _searchCategory == "all" || CategoryFor(hit) == _searchCategory);
     private string? SearchCategoryName => Categories.FirstOrDefault(category => category.Id == _searchCategory).Name;
     private bool IsCurrent(string category) => (IsSearching ? _searchCategory : _category) == category;
-    private int CategoryCount(string category) => IsSearching ? SearchHits.Count(hit => CategoryFor(hit) == category) : category switch { "courses" => CourseTemplateCatalog.All.Length, "subjects" => PublicCatalog.Subjects.Count, "projects" => PublicCatalog.Projects.Count, "characters" => CharacterCatalog.All.Count, _ => PublicCatalog.Badges.Count };
+    private int CategoryCount(string category) => IsSearching ? _searchHits.Count(hit => CategoryFor(hit) == category) : category switch
+    {
+        "courses" => CourseTemplateCatalog.All.Length,
+        "subjects" => PublicCatalog.Subjects.Count,
+        "projects" => PublicCatalog.Projects.Count,
+        "characters" => CharacterCatalog.All.Count,
+        _ => PublicCatalog.Badges.Count(badge => badge.Game is null) + DailyGameProgressCatalog.Games.Count
+    };
     private static string CategoryFor(PublicSearchHit hit) => hit.Kind switch { "Forløb" => "courses", "Fag" or "Emne" => "subjects", "Badgekrav" => "badges", "Karakter" => "characters", _ => "projects" };
     private static string CourseSummary(CourseTemplate course) => PublicCatalog.FeaturedCourses.FirstOrDefault(feature => feature.Slug == course.Slug)?.Subject ?? (course.Slug switch { "h4" => "Mobiludvikling", "h5" => "Linux, Docker og drift", "h6" => "Svendeprøve", "deploy-or-die" => "Containere og deployment", _ => "Data og modeller" });
     private void SelectCategory(string category) { if (IsSearching) _searchCategory = category; else NavigateLibrary(category, _selectedCourse); }
-    private void UpdateSearch(ChangeEventArgs e) { _query = e.Value?.ToString() ?? ""; _searchCategory = "all"; }
+    private void UpdateSearch(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? "";
+        _searchHits = IsSearching ? PublicCatalog.Search(_query).ToArray() : [];
+        _searchCategory = "all";
+    }
     private void ClearSearch() { _query = ""; _searchCategory = "all"; }
     private void Search() => _searchCategory = "all";
     private void SelectCourse(ChangeEventArgs e) => SelectPlan(e.Value?.ToString());

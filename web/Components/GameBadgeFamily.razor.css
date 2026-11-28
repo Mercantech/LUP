@@ -1,0 +1,102 @@
+.game-badge-family {
+    --family-tint: var(--tint);
+    container-type: inline-size;
+    min-width: 0;
+    overflow: clip;
+    scroll-margin-block-start: 5rem;
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+.game-badge-family.wordle { --family-tint: var(--green-tint); }
+.game-badge-family.dagens-ord { --family-tint: var(--peach); }
+.family-heading {
+    display: flex;
+    align-items: center;
+    gap: clamp(.8rem, 5cqi, 1.4rem);
+    padding: 1.2rem clamp(.85rem, 5cqi, 1.6rem);
+    background: linear-gradient(105deg, var(--family-tint), color-mix(in srgb, var(--family-tint) 48%, var(--paper)));
+}
+.family-art { position: relative; flex: none; }
+.family-art img {
+    display: block;
+    width: clamp(4.15rem, 23cqi, 6.1rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+.family-rank {
+    position: absolute;
+    inset: auto 0 -.15rem auto;
+    min-width: 1.75rem;
+    padding: .08rem .4rem;
+    border: 1px solid var(--rank-main);
+    border-radius: .35rem;
+    background: var(--rank-face);
+    color: var(--rank-ink);
+    text-align: center;
+    font-weight: 800;
+    font-size: .85rem;
+}
+.family-name { min-width: 0; }
+.family-name h3 { margin: 0; font-size: clamp(1.25rem, 6cqi, 1.8rem); letter-spacing: -.035em; line-height: 1.12; overflow-wrap: break-word; }
+.family-name p { margin: .35rem 0 0; color: var(--muted); font-size: .9rem; }
+.family-progression { min-width: 0; padding: .7rem clamp(.55rem, 4cqi, 1.4rem) 1rem; }
+.levels-label { margin: 0 0 .4rem; padding-inline-start: .3rem; color: var(--muted); font-size: .85rem; font-weight: 650; }
+.family-progression ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; }
+.family-progression li { min-width: 0; }
+.level-link {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: .3rem;
+    min-height: 3.9rem;
+    padding: .3rem .05rem;
+    border: 1px solid transparent;
+    border-radius: .6rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+.level-link:hover, .level-link:focus-visible, .level-link[aria-current="page"] {
+    border-color: var(--rank-main);
+    background: var(--rank-face);
+    color: var(--rank-ink);
+    text-decoration: none;
+}
+.level-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.level-link[aria-current="page"] { box-shadow: inset 0 -2px var(--rank-main); }
+.level-medal {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    border: 2px solid var(--rank-main);
+    border-radius: 50%;
+    background: var(--rank-face);
+    box-shadow: inset 0 0 0 2px var(--paper), 0 2px 0 var(--rank-shade);
+    color: var(--rank-ink);
+    font-size: .78rem;
+    font-weight: 800;
+    line-height: 1;
+}
+.level-check {
+    position: absolute;
+    inset: auto -.35rem -.2rem auto;
+    display: grid;
+    place-items: center;
+    width: .9rem;
+    height: .9rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--paper);
+    font-size: .65rem;
+}
+.level-days { font-size: .9rem; line-height: 1.25; font-weight: 750; font-variant-numeric: tabular-nums; }
+@container (min-width: 43rem) {
+    .family-layout { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(20rem, 1.35fr); align-items: stretch; }
+    .family-progression { align-self: center; padding: .8rem clamp(1rem, 3cqi, 2rem); }
+    .family-art img { width: 6rem; }
+}

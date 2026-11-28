@@ -91,6 +91,12 @@
 .library-rank-guide h3 { font-size:13px; line-height:1.5; }
 .library-rank-guide p { font-size:11px; color:var(--muted); margin-top:4px; }
 .library-badges { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:35px; }
+.library-game-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: .875rem;
+    margin-bottom: 2rem;
+}
 .library-badge { display:flex; align-items:center; gap:16px; color:var(--ink); border-bottom:1px solid var(--rule); padding:17px 4px; }
 .library-badge:hover { text-decoration:none; background:var(--paper); }
 .library-badge:hover strong { color:var(--blue); }

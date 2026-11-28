@@ -31,7 +31,13 @@ public sealed partial class ReferencesTests
 
         var badges = await GlobalSearchAs(User(student), "Badgekrav", Badges, limit: 10);
         Assert.NotEmpty(badges.Items);
-        Assert.All(badges.Items, hit => Assert.StartsWith("/badges/", hit.Href));
+        var familyLinks = DailyGameProgressCatalog.Games.Select(game => "/badges#spil-" + game.Id).ToArray();
+        Assert.All(badges.Items, hit => Assert.True(
+            hit.Href.StartsWith("/badges/", StringComparison.Ordinal) || familyLinks.Contains(hit.Href), hit.Href));
+        var family = await GlobalSearchAs(User(student), "Wordle", Badges);
+        Assert.Equal("/badges#spil-wordle", Assert.Single(family.Items).Href);
+        var milestone = await GlobalSearchAs(User(student), "Wordle 365", Badges);
+        Assert.Equal("/badges/wordle-365-dage", Assert.Single(milestone.Items).Href);
     }
 
     [Fact]

@@ -68,14 +68,46 @@ public static class PublicCatalog
             .Concat(Subjects.Select(s => new PublicSearchHit("Fag", s.Name, s.Description, s.Path)))
             .Concat(Subjects.SelectMany(s => Lessons(s).Select(l => new PublicSearchHit("Emne", l.Name, l.Lead, s.Path + "/" + l.Id))))
             .Concat(Projects.Select(p => new PublicSearchHit("Projekt · DEMO", p.Name, p.Description, p.Path)))
-            .Concat(Badges.Select(b => new PublicSearchHit("Badgekrav", b.Name, b.Description, "/badges/" + b.Id)))
+            .Concat(Badges.Where(b => b.Game is null).Select(b => new PublicSearchHit("Badgekrav", b.Name, b.Description, "/badges/" + b.Id)))
             .Concat(CharacterCatalog.All.Select(c => new PublicSearchHit("Karakter", c.Name, c.Role + " · " + c.Summary, c.Path)
             {
                 SearchTerms = CharacterSearchTerms(c)
             }));
         var words = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.Length == 0 ? hits.Take(12) : hits.Where(h => words.All(w =>
-            (h.Title + " " + h.Description + " " + h.Kind + " " + h.SearchTerms).Contains(w, StringComparison.OrdinalIgnoreCase)));
+            (h.Title + " " + h.Description + " " + h.Kind + " " + h.SearchTerms).Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .Concat(GameBadgeHits(words));
+    }
+
+    private static IEnumerable<PublicSearchHit> GameBadgeHits(string[] words)
+    {
+        var danish = CultureInfo.GetCultureInfo("da-DK");
+        var query = string.Join(' ', words);
+        var namedGames = DailyGameProgressCatalog.Games.Where(game => query.Contains(game.Title, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var byLevel = words.Any(word => word.Equals("niveau", StringComparison.OrdinalIgnoreCase)
+            || word.Equals("trin", StringComparison.OrdinalIgnoreCase));
+        foreach (var game in namedGames.Length > 0 ? namedGames : DailyGameProgressCatalog.Games)
+        {
+            var matches = new List<PublicBadge>();
+            var level = 0;
+            foreach (var badge in Badges.Where(badge => badge.Game == game.Id))
+            {
+                level++;
+                var terms = $"{game.Title} {badge.Name} {badge.Description} {badge.Id} Badgekrav badges daglige spil emblemer dage i streg streak niveauer trin";
+                if (words.All(word => int.TryParse(word, NumberStyles.AllowThousands, danish, out var number)
+                    ? badge.Days == number || (byLevel && level == number) : terms.Contains(word, StringComparison.OrdinalIgnoreCase)))
+                    matches.Add(badge);
+            }
+            if (matches.Count == 1)
+            {
+                var badge = matches[0];
+                yield return new("Badgekrav", badge.Name, badge.Description, "/badges/" + badge.Id);
+            }
+            else if (matches.Count > 1)
+            {
+                yield return new("Badgekrav", game.Title, "Fem niveauer for at gennemføre dagens runde flere dage i træk.", "/badges#spil-" + game.Id);
+            }
+        }
     }
 
     private static string CharacterSearchTerms(CharacterProfile character) => string.Join(" ",

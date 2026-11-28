@@ -59,12 +59,23 @@ public sealed class PublicLibraryNavigationTests
         Assert.Empty(requirements.FindAll(".v2-owned, .v2-missing, .rank-dot.achieved"));
         Assert.Equal(5, requirements.FindAll(".v2-rank").Count);
         Assert.Contains(requirements.FindAll(".breadcrumbs a"), link => link.GetAttribute("href") == "/library?category=badges" && link.TextContent == "Oversigt");
+        var families = catalogue.FindComponents<GameBadgeFamily>();
+        Assert.Equal(DailyGameProgressCatalog.Games.Select(game => game.Id), families.Select(family => family.Instance.Game.Id));
+        foreach (var family in families)
+        {
+            var milestoneLinks = DailyGameProgressCatalog.BadgeMilestones.Select(days =>
+                "/badges/" + DailyGameProgressCatalog.BadgeId(family.Instance.Game.Id, days)).ToArray();
+            Assert.Equal(milestoneLinks, family.FindAll("a[href^='/badges/']").Select(link => link.GetAttribute("href")));
+            Assert.All(milestoneLinks, href => Assert.Single(catalogue.FindAll($"a[href='{href}']")));
+        }
         var milestoneId = DailyGameProgressCatalog.BadgeId(DailyGameIds.Numbers, 1000);
-        var milestoneLink = catalogue.Find($"a[href='/badges/{milestoneId}']");
-        Assert.Equal("Taljagt – 1.000 dage i træk", milestoneLink.QuerySelector("h2")?.TextContent);
         var milestone = context.Render<PublicBadgeRequirements>(p => p.Add(x => x.BadgeId, milestoneId));
-        Assert.Equal("1.000 dage", milestone.Find(".v3-medal-ribbon").TextContent);
-        Assert.Contains("både sejre og nederlag", milestone.Find("article").TextContent, StringComparison.OrdinalIgnoreCase);
+        var selected = Assert.Single(milestone.FindComponents<GameBadgeFamily>());
+        Assert.Equal(DailyGameIds.Numbers, selected.Instance.Game.Id);
+        Assert.Equal(1000, selected.Instance.SelectedDays);
+        Assert.Equal("Taljagt – 1.000 dage i træk", milestone.Find("h1").TextContent);
+        Assert.Contains("både sejre og nederlag", milestone.Find(".game-badge-rules").TextContent, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(milestone.FindComponents<BadgeMark>());
         Assert.Equal("Spil Taljagt", milestone.Find("a[href='/games/taljagt']").TextContent);
         Assert.Empty(milestone.FindAll(".v2-rank"));
         Assert.Equal(0, avatars.Reads);
