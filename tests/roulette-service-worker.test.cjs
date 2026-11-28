@@ -97,7 +97,8 @@ test('navigation uses the deployed page online and the illustrated fallback offl
   app.state.failNetwork = true;
   assert.equal(await (await app.fetch(path, { headers })).text(), 'deployed:https://platform.test/offline/index.html');
   for (const asset of ['/offline/offline.css', '/offline/retry.js', '/images/branding/pixel-lup.svg',
-    '/images/characters/lupp/reactions/explaining.webp', '/images/characters/gummianden/reactions/pair-debugging.webp']) {
+    '/images/characters/lupp/reactions/explaining.webp', '/images/characters/gummianden/reactions/pair-debugging.webp',
+    '/images/characters/whale/reactions/help.webp', '/images/characters/beaver/reactions/help.webp']) {
     assert.equal((await app.fetch(asset)).status, 200, asset);
   }
   assert.deepEqual(await (await app.fetch('/api/example', { headers })).json(), { error: 'offline' });
