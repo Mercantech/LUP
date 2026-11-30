@@ -154,7 +154,7 @@
                 <ul class="house-room-list">
                     @foreach (var (floor, room) in roomResults)
                     {
-                        <li @key="room.Id">
+                        <li @key="(floor.Key, room.Id)">
                             <button type="button" aria-pressed="@(room == _selected ? "true" : "false")" @onclick="() => SelectRoom(floor, room)">
                                 <span class="house-swatch" data-kind="@room.Kind" aria-hidden="true"></span>
                                 <span class="house-list-room">

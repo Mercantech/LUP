@@ -24,7 +24,6 @@ internal static class HousePlans
             Box("01.16", "Depot", "service", 795, 121, 148, 84, 19),
             Box("01.17", "Serverrum", "service", 795, 41, 148, 80, 19),
             Box("01.18", "Open Learning Center", "undervisning", 267, 41, 528, 209, 176, labelX: 531),
-            new("01.20", "Projektområde", "projekt", "M267 250 H792 V390 H720 V531 H568 V393 H226 V325 H226 V250 H267 Z", 500, 302, 120),
             Box("01.21", "Formidling", "undervisning", 42, 41, 225, 209, 73) with { LocalName = "Steve Jobs", LocalNumber = "A30" }
         ])
     {
@@ -34,7 +33,8 @@ internal static class HousePlans
             RectanglePath(474, 393, 38, 54),
             RectanglePath(415, 393, 59, 54),
             RectanglePath(512, 417, 56, 30),
-            "M792 205 H943 V318 H846 V390 H792 Z"
+            "M792 205 H943 V318 H846 V390 H792 Z",
+            "M267 250 H792 V390 H720 V531 H568 V393 H226 V325 H226 V250 H267 Z"
         ]
     };
 
@@ -44,29 +44,33 @@ internal static class HousePlans
         "M54 36h42m24 0h52m26 0h53m23 0h51m24 0h51m24 0h45m34 0h49m28 0h45m25 0h50m28 0h45m26 0h52m28 0h50 " +
         "M54 536h47m25 0h48m24 0h48m26 0h52m26 0h47m28 0h44m35 0h43m31 0h48m27 0h49m27 0h47m28 0h48m27 0h50 M951 95v43m0 111v42",
         [
-            new("02.01", "Repos", "adgang", "M226 248 H263 V354 H228 V426 H211 V323 H226 Z", 244, 309, MapName: ""),
             new("02.02", "Formidling", "undervisning", "M42 324 H211 V426 H223 V531 H42 Z", 123, 434, 60)
                 { LocalName = "Linus Torvalds", LocalNumber = "1.41" },
             Box("02.03", "Flexrum", "undervisning", 223, 426, 193, 105, 33) with { LocalName = "Margaret Hamilton" },
-            Box("02.04", "Forrum", "adgang", 472, 426, 43, 52, mapName: ""),
-            Box("02.05", "Handicaptoilet", "service", 416, 426, 56, 52, mapName: "HC-WC"),
-            Box("02.06", "Toilet", "service", 416, 478, 58, 25, mapName: ""),
-            Box("02.07", "Toilet", "service", 416, 503, 58, 28, mapName: ""),
-            Box("02.08", "Forrum", "adgang", 474, 478, 41, 53, mapName: ""),
-            Box("02.09", "Toilet", "service", 515, 503, 58, 28, mapName: ""),
+            new("WC", "WC", "service", "M416 478 H474 V531 H416 Z M515 503 H573 V531 H515 Z", 445, 505)
+                { ShowNumber = false, DrawingNumbers = ["02.06", "02.07", "02.09"] },
             Box("02.10", "Lærertoilet", "service", 515, 478, 78, 25, mapName: ""),
             Box("02.11", "Lærergarderobe", "service", 515, 426, 79, 52, mapName: "Garderobe"),
             new("02.12", "Lærerfaciliteter", "service", "M594 426 H943 V531 H573 V503 H593 V478 H594 Z", 768, 479, 61),
             Box("02.13", "Depot", "service", 850, 318, 93, 108, 16, labelY: 391),
-            new("02.14", "Forrum med trappe og elevator", "adgang", "M796 205 H943 V318 H850 V426 H789 V354 H796 Z", 822, 290, MapName: "Forrum"),
             Box("02.15", "Projektområde", "projekt", 797, 41, 146, 164, 38) with
                 { LocalName = "Bjarne Stroustrup", LocalNumber = "A1.38" },
             Box("02.17", "Elektriker", "undervisning", 493, 41, 304, 207, 100) with
                 { LocalName = "Larry Page", LocalNumber = "A1.40", CurrentUse = "Programmerings OLC" },
             Box("02.18", "Automatik", "undervisning", 42, 41, 451, 207, 150) with
-                { LocalName = "Sergej Brin", LocalNumber = "A1.42", CurrentUse = "OLC" },
-            new("02.19", "Projektområde", "projekt", "M263 354 H789 V426 H228 V354 Z", 506, 389, 60)
-        ]);
+                { LocalName = "Sergej Brin", LocalNumber = "A1.42", CurrentUse = "OLC" }
+        ])
+    {
+        UnmarkedAreas =
+        [
+            "M226 248 H263 V354 H228 V426 H211 V323 H226 Z",
+            RectanglePath(472, 426, 43, 52),
+            RectanglePath(416, 426, 56, 52),
+            RectanglePath(474, 478, 41, 53),
+            "M796 205 H943 V318 H850 V426 H789 V354 H796 Z",
+            "M263 354 H789 V426 H228 V354 Z"
+        ]
+    };
 
     internal static readonly IReadOnlyList<Floor> Floors = [Ground, First];
 
