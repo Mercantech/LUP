@@ -8,25 +8,42 @@
 // Keep Wi-Fi and WSS activity between BLE scan windows.
 const char HOST[] = "lup.dk";
 const char GOAL_NAME[] = "RedLightGoal";
-const char VERSION[] = "PLAYER V0.5 WSS";
+const char VERSION[] = "PLAYER V0.6 WSS";
 static_assert(sizeof(RLGL_DEVICE_KEY) == 49, "Set RLGL_DEVICE_KEY in secrets.h before uploading.");
 MKRIoTCarrier carrier;
 WiFiSSLClient transport;
 WebSocketClient ws(transport, HOST, 443);
-bool carrierOK=false, bleOK=false, scanOK=false, joined=false;
+bool carrierOK=false, bleOK=false, scanOK=false, joined=false, hasServerState=false, isOut=false;
 String deviceId, light="idle";
 unsigned long interval=750, lastReport=0, lastGoalSeen=0, lastConnect=0, lastReply=0, lastWifiAttempt=0;
 const unsigned long SCAN_PAUSE=100, RETRY_DELAY=15000;
+const unsigned long RED_SETTLE_MS=350, MOTION_SAMPLE_MS=30;
+const float MIN_MOTION_G=0.20f;
+const int MOTION_SAMPLE_COUNT=3;
 float alpha=0.2f, filtered=0;
 bool first=true;
 int roundId=0, place=0;
+int redPhase=0, motionSamples=0;
+bool haveMotionReference=false, movedOnRed=false;
+unsigned long redSince=0, lastMotionSample=0;
+float referenceX=0, referenceY=0, referenceZ=0;
 unsigned long packets=0, goalPackets=0;
 int samples=0;
 long sum=0;
 
-void lights(int r,int g,int b) {
-  if (!carrierOK) return;
-  for(int i=0;i<5;i++) carrier.leds.setPixelColor(i,r,g,b);
+void updateLeds(bool found) {
+  if (!scanOK) carrier.leds.setPixelColor(0, 255, 0, 0);
+  else if (!hasServerState || !found) carrier.leds.setPixelColor(0, 255, 150, 0);
+  else carrier.leds.setPixelColor(0, 255, 255, 255);
+
+  uint32_t gameColor = 0;
+  if (hasServerState) {
+    if (isOut) gameColor = carrier.leds.Color(180, 0, 255);
+    else if (place > 0) gameColor = carrier.leds.Color(0, 0, 255);
+    else if (light == "red") gameColor = carrier.leds.Color(255, 0, 0);
+    else if (light == "green") gameColor = carrier.leds.Color(0, 255, 0);
+  }
+  for (int i = 1; i < 5; i++) carrier.leds.setPixelColor(i, gameColor);
   carrier.leds.show();
 }
 void discovered(BLEDevice d) {
@@ -42,8 +59,39 @@ void discovered(BLEDevice d) {
   samples++; sum+=r;
 }
 bool recent(unsigned long now) { return !first && now-lastGoalSeen<2000; }
+void setRedPhase(int nextPhase) {
+  if (nextPhase==redPhase) return;
+  redPhase=nextPhase;
+  redSince=millis();
+  motionSamples=0;
+  haveMotionReference=false;
+  movedOnRed=false;
+}
+void sampleMotion(unsigned long now) {
+  if (!carrierOK || redPhase==0 || isOut || place>0 || movedOnRed ||
+      now-redSince<RED_SETTLE_MS || now-lastMotionSample<MOTION_SAMPLE_MS) return;
+  lastMotionSample=now;
+  if (!carrier.IMUmodule.accelerationAvailable()) return;
+
+  float x, y, z;
+  if (!carrier.IMUmodule.readAcceleration(x, y, z)) return;
+  if (!haveMotionReference) {
+    referenceX=x; referenceY=y; referenceZ=z;
+    haveMotionReference=true;
+    return;
+  }
+
+  float dx=x-referenceX, dy=y-referenceY, dz=z-referenceZ;
+  if (dx*dx+dy*dy+dz*dz >= MIN_MOTION_G*MIN_MOTION_G) {
+    motionSamples++;
+    if (motionSamples>=MOTION_SAMPLE_COUNT) movedOnRed=true;
+  } else {
+    motionSamples=0;
+  }
+}
 void disconnectWs() {
-  ws.stop(); joined=false; light="idle"; place=0;
+  ws.stop(); joined=false; hasServerState=false; isOut=false; light="idle"; place=0;
+  setRedPhase(0);
 }
 bool sendText(const String& data) {
   if(ws.beginMessage(TYPE_TEXT)!=0) return false;
@@ -95,6 +143,7 @@ void network(unsigned long now) {
     JsonDocument state;
     if(deserializeJson(state,reply)) { disconnectWs(); return; }
     lastReply=millis();
+    hasServerState=true;
     light=state["light"] | "idle";
     int nextRound=state["round"] | 0;
     float newAlpha=state["alpha"] | 0.2f;
@@ -103,6 +152,8 @@ void network(unsigned long now) {
     if(newInterval>=500 && newInterval<=2000) interval=newInterval;
     if(nextRound!=roundId) { roundId=nextRound; first=true; }
     place=state["place"] | 0;
+    isOut=state["isOut"] | false;
+    setRedPhase(state["redPhase"] | 0);
   }
   if(!ws.connected()) { disconnectWs(); return; }
   JsonDocument report;
@@ -111,6 +162,7 @@ void network(unsigned long now) {
   report["samples"]=samples;
   report["fresh"]=samples>0 && recent(millis());
   if(!first) report["signalAgeMs"]=millis()-lastGoalSeen; else report["signalAgeMs"]=nullptr;
+  if(movedOnRed && !isOut) report["motionRedPhase"]=redPhase;
   String msg; serializeJson(report,msg);
   Serial.println(msg);
   if(!sendText(msg)) disconnectWs(); else Serial.println("WSS SENT");
@@ -118,20 +170,16 @@ void network(unsigned long now) {
 void displayStatus() {
   if(!carrierOK) return;
   bool found=recent(millis());
-  if(!scanOK) lights(255,0,0);
-  else if(place>0 && joined) lights(0,0,255);
-  else if(joined && light=="red") lights(255,0,0);
-  else if(joined && light=="green") lights(0,255,0);
-  else lights(255,180,0);
+  updateLeds(found);
   carrier.display.fillRect(30,85,180,125,0x0000);
   carrier.display.setTextColor(0xFFFF); carrier.display.setTextSize(4);
   carrier.display.setCursor(60,90);
   if(found) carrier.display.print(filtered,1); else carrier.display.print("--");
   carrier.display.setTextSize(2); carrier.display.setCursor(65,130);
-  carrier.display.print(place>0 && joined ? "WINNER" : joined ? light.c_str() : "NO LINK");
+  carrier.display.print(!hasServerState ? "NO LINK" : isOut ? "UDE" : place>0 ? "WINNER" : light.c_str());
   carrier.display.setTextSize(1); carrier.display.setCursor(45,165);
   carrier.display.print(scanOK?"BLE OK":"BLE FAILED");
-  carrier.display.print(joined?" | WSS OK":" | WSS OFF");
+  carrier.display.print(hasServerState?" | WSS OK":" | WSS OFF");
   carrier.display.setCursor(55,185); carrier.display.print("Goal: "); carrier.display.print(goalPackets);
 }
 void setup() {
@@ -164,7 +212,9 @@ void setup() {
 }
 void loop() {
   if(scanOK) BLE.poll();
-  if(millis()-lastReport<interval) return;
+  unsigned long now=millis();
+  sampleMotion(now);
+  if(now-lastReport<interval) return;
   if(scanOK) BLE.stopScan();
   network(millis());
   Serial.print(VERSION); Serial.print(" | Goal: "); Serial.print(goalPackets);

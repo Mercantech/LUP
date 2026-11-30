@@ -53,7 +53,7 @@
         {
             <div class="light @snapshot.Light">@(snapshot.Light == "green" ? "GRØNT LYS" : snapshot.Light == "red" ? "RØDT LYS" : "AFVENTER")</div>
             <p>Runde @snapshot.Round · @snapshot.Players.Count(player => player.Online) online · @snapshot.Players.Count(player => player.Place.HasValue) i mål</p>
-            <div class="scale"><span>100 · START</span><span>@snapshot.Settings.Threshold · MÅL</span></div>
+            <div class="scale"><span>−100 dBm · START</span><span>−@(snapshot.Settings.Threshold) dBm · MÅL</span></div>
             @foreach (var player in snapshot.Players)
             {
                 <div class="lane" @key="player.Number">
@@ -75,7 +75,7 @@
 @code {
     private record DeviceKey(string Key);
     private record Settings(double Threshold, double Alpha, int IntervalMs);
-    private record Player(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place);
+    private record Player(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place, bool IsOut);
     private record Snapshot(string Light, int Round, Settings Settings, Player[] Players);
 
     private readonly CancellationTokenSource _lifetime = new();
@@ -178,12 +178,12 @@
         finally { _loadingKey = false; }
     }
 
-    private static string PlayerStatus(Player player) => player.Place is int place ? place + ". plads"
+    private static string PlayerStatus(Player player) => player.IsOut ? "Ude" : player.Place is int place ? place + ". plads"
         : !player.Online ? "Offline" : !player.Fresh ? "Ingen frisk måling" : "På vej";
 
     private static string ProgressStyle(Player player, double threshold)
     {
-        var value = player.Place.HasValue ? 100 : player.Online && player.Rssi is double rssi
+        var value = player.Place.HasValue ? 100 : player.Rssi is double rssi
             ? Math.Clamp((100 + rssi) / (100 - threshold) * 100, 0, 100) : 0;
         return "width:" + value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%";
     }

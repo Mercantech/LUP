@@ -2,7 +2,7 @@
 
 LUP har én fælles bane. Åbn `/rlgl` for at følge den live. Undervisere kan åbne `/rlgl/admin`, skifte lys, ændre indstillinger og starte en ny runde. En ny runde fjerner placeringer og rydder frakoblede spillere. Arduinoer, der allerede er tilsluttet, fortsætter automatisk.
 
-Spiltilstanden ligger i API'ets hukommelse og nulstilles ved genstart. Op til 32 Arduinoer kan være på banen samtidig. Visningen bruger spillernumre, og signalstyrken viser en relativ placering på banen. En Arduino kan kun komme i mål med en frisk måling på grønt lys. Rødt lys pauser målregistreringen.
+Spiltilstanden ligger i API'ets hukommelse og nulstilles ved genstart. Op til 32 Arduinoer kan være på banen samtidig. Signalstyrken viser en relativ placering på banen, og løbestregen holder den sidste friske måling ved signaludfald. Standardmålet er −30 dBm eller stærkere ved grønt lys. Spillerens accelerometer registrerer bevægelse på rødt efter en kort bremsetid. Spilleren er ude resten af runden, medmindre spilleren allerede er kommet i mål.
 
 ## Klargør hver Arduino én gang
 
@@ -10,11 +10,13 @@ Spiltilstanden ligger i API'ets hukommelse og nulstilles ved genstart. Op til 32
 2. Kopiér `secrets.example.h` til `secrets.h`. Udfyld `SSID`, `PASS` og `RLGL_DEVICE_KEY`. En underviser kan hente den fælles nøgle under **Vis Arduino-nøgle** på `/rlgl/admin`. Brug samme nøgle til alle spillerne og hold `secrets.h` lokalt.
 3. Upload sketchen. Enheden tilslutter sig banen automatisk, når den har Wi-Fi, og prøver igen ved afbrydelse. Serial Monitor kan bruges til at se forbindelsesstatus. WiFiNINA skal have tillid til webstedets TLS-certifikat.
 
+Spillerens første LED viser status. Hvid betyder, at LUP-forbindelsen og målsignalet er tilgængelige. Gul betyder, at en af dem mangler. Rød betyder, at Bluetooth-scanningen er stoppet. De fire andre LED'er viser spillet samlet. Rød og grøn følger lyset, blå betyder mål, og lilla betyder ude. Ved stop slukker spillelyset for deltagere, der stadig er med. Mål og ude vises til næste runde. Uden forbindelse til LUP er alle fire spil-LED'er slukket.
+
 I Docker gemmes Arduino-nøglen i API'ets vedvarende nøglevolumen under `rlgl/device-key`. Den overlever nye runder og deploys. Ved kørsel uden Docker kan `DataProtection__KeyDirectory` pege på en skrivbar, vedvarende mappe. Uden den indstilling lever nøglen, indtil API-processen stopper.
 
 ## Protokol og test
 
-Arduinoen åbner `wss://lup.dk/api/rlgl/connect` og sender `{ "key": "…", "deviceId": "782184AA6E9A" }` som første tekstbesked. Derefter sender den målinger som `{ "rssi": -45.2, "rawRssi": -48, "samples": 1, "fresh": true, "signalAgeMs": 0 }`. Svaret indeholder `light`, `round`, `alpha`, `intervalMs`, `threshold` og `place`. Enheder deler nøglen, så den bør kun udleveres til dem, der klargør hardware.
+Arduinoen åbner `wss://lup.dk/api/rlgl/connect` og sender `{ "key": "…", "deviceId": "782184AA6E9A" }` som første tekstbesked. Derefter sender den målinger som `{ "rssi": -45.2, "rawRssi": -48, "samples": 1, "fresh": true, "signalAgeMs": 0 }`. Svaret indeholder `light`, `round`, `alpha`, `intervalMs`, `threshold`, `place`, `isOut` og `redPhase`. Når accelerometeret registrerer bevægelse, sender spiller-sketch V0.6 også `motionRedPhase` med fasen, hvor bevægelsen skete. Enheder deler nøglen, så den bør kun udleveres til dem, der klargør hardware.
 
 Spilsiden henter automatisk opdateringer fra `GET /api/rlgl/snapshot` med LUP-login. `POST /api/rlgl/control` og `GET /api/rlgl/device-key` kræver underviseradgang.
 

@@ -80,6 +80,20 @@ public class RlglEndpointTests
         Assert.Equal("idle", next.Light);
         Assert.Equal(2, next.Round);
         Assert.Null(next.Place);
+
+        using var red = await teacher.PostAsJsonAsync("/api/rlgl/control", new RlglControl("red"), ct);
+        red.EnsureSuccessStatusCode();
+        var unmeasured = new RlglTelemetry(null, null, 0, false, null);
+        await Send(device, unmeasured, ct);
+        var redState = await ReceiveState(device, ct);
+        Assert.NotNull(redState.RedPhase);
+        Assert.False(redState.IsOut);
+
+        await Task.Delay(250, ct);
+        await Send(device, unmeasured with { MotionRedPhase = redState.RedPhase }, ct);
+        Assert.True((await ReceiveState(device, ct)).IsOut);
+        var eliminated = await client.GetFromJsonAsync<RlglSnapshot>("/api/rlgl/snapshot", ct);
+        Assert.True(Assert.Single(eliminated!.Players).IsOut);
     }
 
     private static Task Send(ClientWebSocket socket, object message, CancellationToken ct) =>
