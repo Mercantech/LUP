@@ -21,6 +21,7 @@
     --house-map-project: oklch(92% 0.052 308);
     --house-map-access: oklch(96% 0.045 85);
     --house-map-service: oklch(94% 0.018 251);
+    --house-map-unmarked: oklch(92% 0.006 252);
     --house-radius: 14px;
     --house-control-radius: 7px;
 }
@@ -192,11 +193,17 @@ html:has(.house), body:has(.house) {
     cursor: pointer;
 }
 
-.house-room-shape {
+.house-room-shape,
+.house-unmarked-shape {
     fill: var(--house-room-fill);
     stroke: var(--house-map-edge);
     stroke-width: 1.5px;
     stroke-linejoin: round;
+}
+
+.house-unmarked-shape {
+    fill: var(--house-map-unmarked);
+    pointer-events: none;
 }
 
 .house-map-room:hover .house-room-shape {

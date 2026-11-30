@@ -5,7 +5,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>Datahouse · Plantegning · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-datahouse.css?v=2" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-datahouse.css?v=3" /></HeadContent>
 
 @{ var roomResults = RoomResults; }
 
@@ -44,17 +44,24 @@
                         </pattern>
                     </defs>
                     <path d="@_floor.Outline" class="house-outline" />
+                    @foreach (var outline in _floor.UnmarkedAreas)
+                    {
+                        <path class="house-unmarked-shape" d="@outline" />
+                    }
 
                     @foreach (var room in _floor.Rooms)
                     {
                         <g class="house-map-room" data-room="@room.Id" data-kind="@room.Kind" data-selected="@(room == _selected ? "true" : null)"
                            @onclick="() => SelectRoom(_floor, room)">
-                            <title>@room.Number @room.Title</title>
+                            <title>@(room.ShowNumber ? $"{room.Number} {room.Title}" : room.Title)</title>
                             <path class="house-room-shape" d="@room.Shape" />
-                            <text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Number</text>
+                            @if (room.ShowNumber)
+                            {
+                                <g><text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Number</text></g>
+                            }
                             @if (room.Label.Length > 0)
                             {
-                                <g><text class="house-room-name" x="@room.X" y="@(room.Y + 10)">@room.Label</text></g>
+                                <g><text class="house-room-name" x="@room.X" y="@(room.Y + (room.ShowNumber ? 10 : 4))">@room.Label</text></g>
                                 @if (room.CurrentUse is { } mapUse)
                                 {
                                     <g><text class="house-room-use" x="@room.X" y="@(room.Y + 26)">@mapUse</text></g>
@@ -90,7 +97,7 @@
 
             <figcaption class="house-caption">
                 <ul class="house-legend" aria-label="Signaturforklaring">
-                    @foreach (var (kind, label) in Categories)
+                    @foreach (var (kind, label) in Categories.Where(category => _floor.Rooms.Any(room => room.Kind == category.Kind)))
                     {
                         <li><span class="house-swatch" data-kind="@kind" aria-hidden="true"></span>@label</li>
                     }
@@ -111,7 +118,13 @@
             <div class="house-room-detail" aria-live="polite" aria-atomic="true">
                 @if (_selected is { } selected)
                 {
-                    <div class="house-room-metadata"><span>Rum @selected.Number</span><span>@_floor.Name</span></div>
+                    <div class="house-room-metadata">
+                        @if (selected.ShowNumber)
+                        {
+                            <span>Rum @selected.Number</span>
+                        }
+                        <span>@_floor.Name</span>
+                    </div>
                     <h3>@selected.Title</h3>
                     @if (selected.CurrentUse is { } currentUse)
                     {
@@ -146,7 +159,14 @@
                                 <span class="house-swatch" data-kind="@room.Kind" aria-hidden="true"></span>
                                 <span class="house-list-room">
                                     <strong>@room.Title</strong>
-                                    <small>@room.Number@if (IsSearching) {<text> / @floor.Name</text>}</small>
+                                    @if (room.ShowNumber)
+                                    {
+                                        <small>@room.Number@if (IsSearching) {<text> / @floor.Name</text>}</small>
+                                    }
+                                    else if (IsSearching)
+                                    {
+                                        <small>@floor.Name</small>
+                                    }
                                 </span>
                                 <UiIcon Name="chevron" />
                             </button>
@@ -182,6 +202,7 @@
             return floors.SelectMany(floor => floor.Rooms
                 .Where(room => terms.All(term => room.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase)
                     || room.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || room.DrawingNumbers.Any(number => number.Contains(term, StringComparison.OrdinalIgnoreCase))
                     || room.LocalName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true
                     || room.LocalNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) == true
                     || room.CurrentUse?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true))
@@ -199,7 +220,8 @@
         }
 
         var selected = floor.Rooms.FirstOrDefault(room => string.Equals(room.Number, RoomId, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(room.Id, RoomId, StringComparison.OrdinalIgnoreCase));
+            || string.Equals(room.Id, RoomId, StringComparison.OrdinalIgnoreCase)
+            || room.DrawingNumbers.Any(number => string.Equals(number, RoomId, StringComparison.OrdinalIgnoreCase)));
         _centerOnRender = _zoom > 0 && selected != _selected;
         _selected = selected;
     }
