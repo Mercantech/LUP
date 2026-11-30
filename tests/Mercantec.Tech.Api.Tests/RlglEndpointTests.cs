@@ -64,6 +64,12 @@ public class RlglEndpointTests
         using var device = new ClientWebSocket();
         await device.ConnectAsync(new UriBuilder(address) { Scheme = "ws", Path = "/api/rlgl/connect" }.Uri, ct);
         await Send(device, new { key, deviceId = "123456789ABC" }, ct);
+        for (var i = 0; i < 2; i++)
+        {
+            await Send(device, new RlglTelemetry(-20, -20, 1, true, 0), ct);
+            Assert.Null((await ReceiveState(device, ct)).Place);
+            await Task.Delay(250, ct);
+        }
         await Send(device, new RlglTelemetry(-20, -20, 1, true, 0), ct);
         var deviceState = await ReceiveState(device, ct);
         Assert.Equal("green", deviceState.Light);

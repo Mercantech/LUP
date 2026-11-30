@@ -27,7 +27,7 @@
             </div>
             <div class="controls">
                 <label>Målgrænse <input type="number" min="15" max="90" @bind="_threshold" /></label>
-                <label>EMA <input type="number" min="0.05" max="1" step="0.05" @bind="_alpha" /></label>
+                <label>Udjævning på Arduino (EMA) <input type="number" min="0.05" max="1" step="0.05" @bind="_alpha" /></label>
                 <label>Scan (ms) <input type="number" min="500" max="2000" @bind="_interval" /></label>
                 <button disabled="@ControlsDisabled" @onclick="Apply">Gem indstillinger</button>
             </div>
@@ -53,15 +53,28 @@
         {
             <div class="light @snapshot.Light">@(snapshot.Light == "green" ? "GRØNT LYS" : snapshot.Light == "red" ? "RØDT LYS" : "AFVENTER")</div>
             <p>Runde @snapshot.Round · @snapshot.Players.Count(player => player.Online) online · @snapshot.Players.Count(player => player.Place.HasValue) i mål</p>
-            <div class="scale"><span>−100 dBm · START</span><span>−@(snapshot.Settings.Threshold) dBm · MÅL</span></div>
+            @if (IsAdminRoute && snapshot.Light == "idle" && snapshot.Players.Length > 0)
+            {
+                <p>Hold spillerens Arduino ved målstregen, tryk på Kalibrér ved mål, og hold den stille, mens LUP samler fem målinger.</p>
+            }
+            <div class="scale"><span>−100 dBm · START</span><span>MÅL</span></div>
             @foreach (var player in snapshot.Players)
             {
                 <div class="lane" @key="player.Number">
                     <div><strong>Spiller @player.Number</strong> <span>@PlayerStatus(player)</span></div>
                     <div class="track" aria-label="@PlayerStatus(player)">
-                        <div class="progress" style="@ProgressStyle(player, snapshot.Settings.Threshold)"></div>
+                        <div class="progress" style="@ProgressStyle(player)"></div>
                     </div>
-                    <small>RSSI: @(player.Rssi?.ToString("F1") ?? "—") dBm · Rå: @(player.RawRssi?.ToString("F1") ?? "—")</small>
+                    <small>Signal @(player.Rssi?.ToString("F1") ?? "—") dBm · Mål @player.GoalRssi.ToString("0.#") dBm@(player.Calibrated ? " (kalibreret)" : "")</small>
+                    @if (IsAdminRoute && snapshot.Light == "idle")
+                    {
+                        <button disabled="@(ControlsDisabled || !player.Online || player.CalibrationSamples.HasValue)"
+                                @onclick="() => Control(calibratePlayer: player.Number)">Kalibrér ved mål</button>
+                        @if (player.CalibrationSamples is int samples)
+                        {
+                            <small role="status">Måler ved mål · @samples af 5</small>
+                        }
+                    }
                 </div>
             }
             @if (snapshot.Players.Length == 0)
@@ -75,7 +88,8 @@
 @code {
     private record DeviceKey(string Key);
     private record Settings(double Threshold, double Alpha, int IntervalMs);
-    private record Player(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place, bool IsOut);
+    private record Player(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place, bool IsOut,
+        double GoalRssi, bool Calibrated, int? CalibrationSamples);
     private record Snapshot(string Light, int Round, Settings Settings, Player[] Players);
 
     private readonly CancellationTokenSource _lifetime = new();
@@ -134,7 +148,7 @@
 
     private Task Apply() => Control(settings: new(_threshold, _alpha, _interval));
 
-    private async Task Control(string? light = null, bool reset = false, Settings? settings = null)
+    private async Task Control(string? light = null, bool reset = false, Settings? settings = null, int? calibratePlayer = null)
     {
         if (!IsAdminRoute || !CanManage || ControlsDisabled) return;
         _saving = true;
@@ -142,7 +156,7 @@
         var cancellationToken = _lifetime.Token;
         try
         {
-            using var response = await Http.PostAsJsonAsync("rlgl/control", new { light, reset, settings }, cancellationToken);
+            using var response = await Http.PostAsJsonAsync("rlgl/control", new { light, reset, settings, calibratePlayer }, cancellationToken);
             if (!response.IsSuccessStatusCode) _actionError = $"Ændringen blev afvist ({(int)response.StatusCode}).";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
@@ -181,10 +195,10 @@
     private static string PlayerStatus(Player player) => player.IsOut ? "Ude" : player.Place is int place ? place + ". plads"
         : !player.Online ? "Offline" : !player.Fresh ? "Ingen frisk måling" : "På vej";
 
-    private static string ProgressStyle(Player player, double threshold)
+    private static string ProgressStyle(Player player)
     {
         var value = player.Place.HasValue ? 100 : player.Rssi is double rssi
-            ? Math.Clamp((100 + rssi) / (100 - threshold) * 100, 0, 100) : 0;
+            ? Math.Clamp((100 + rssi) / (100 + player.GoalRssi) * 100, 0, 100) : 0;
         return "width:" + value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%";
     }
 

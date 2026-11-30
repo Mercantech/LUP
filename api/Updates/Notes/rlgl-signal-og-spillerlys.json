@@ -1,5 +1,5 @@
 {
   "date": "2026-11-30",
   "title": "Se spillerens placering gennem signalpauser",
-  "description": "Løbestregen holder den sidste måling, og en frisk måling på −30 dBm tæller ved standardmålet. Spillerens Arduino viser forbindelsen på sin egen LED og markerer rødt, grønt, mål og ude på de andre. Bevægelse på rødt registreres med accelerometeret i den nye spillerkode."
+  "description": "Løbestregen udjævner målingerne og holder sin position ved signalpauser. På grønt kræver mål tre målinger ved målgrænsen. Undervisere kan kalibrere hver Arduino ved den fysiske målstreg. Spillerens Arduino viser forbindelsen på sin egen LED og markerer rødt, grønt, mål og ude på de andre. Bevægelse på rødt registreres med accelerometeret i spillerkode V0.6."
 }
