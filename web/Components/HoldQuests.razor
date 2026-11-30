@@ -14,6 +14,7 @@
     <div class="hq-heading"><div><h2>Quests og afleveringer</h2><p>@(_canManage ? "Planlæg hovedopgaver, daglige øvelser og ekstra udfordringer." : ViewAs.IsActive ? "Forhåndsvisning af holdets udgivne quests. Åbn en quest for at se elevens opgavevisning; du kan ikke aflevere som eleven." : "Åbn en quest for at læse opgaven, aflevere dit arbejde og se feedback.")</p></div>
         @if (_canManage) { <button type="button" class="action" @onclick="New" disabled="@_busy"><UiIcon Name="plus" /> Opret quest</button> }
     </div>
+    @if (_canManage && !ViewAs.IsActive) { <p><a href="/projects/game-design/@HoldId">Saml tre quests i et Game Design-projekt</a></p> }
     @if (_error is not null) { <p class="hq-error" role="alert">@_error</p> }
     @if (_notice is not null) { <p role="status">@_notice</p> }
     @if (_loading) { <p role="status">Henter quests…</p> }

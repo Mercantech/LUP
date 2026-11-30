@@ -25,6 +25,7 @@ else
     <UploadedGames ShowUpload="@ShowGames" @key="ShowGames" />
     @if (!ShowGames)
     {
+        @if (!ViewAs.IsActive) { <section class="panel"><h2>Forløbsprojekter</h2><a href="/projects/game-design">Game Design · Quests og afleveringer</a></section> }
         <section class="project-examples" aria-labelledby="project-examples-title">
             <h2 id="project-examples-title">Projekteksempler</h2>
             <ProjectGallery OwnedOnly="true" />

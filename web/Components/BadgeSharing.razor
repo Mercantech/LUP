@@ -1,0 +1,44 @@
+@inject HttpClient Http
+@inject NavigationManager Nav
+<details class="panel">
+    <summary>@Badge.Name · niveau @Entry.Rank · Bevis og deling</summary>
+    <p><strong>@Entry.SharedName</strong> · @Badge.Name · Niveau @Entry.Rank</p>
+    <p>Godkendt @ApprovalDate</p>
+    <blockquote>@Entry.Evidence</blockquote>
+    @if (_token is Guid token)
+    {
+        var url = Nav.ToAbsoluteUri($"api/badge-proofs/{token:D}").AbsoluteUri;
+        <label class="field">Offentligt link<input readonly value="@url" /></label>
+        <div class="actions"><a class="secondary" href="@url" target="_blank" rel="noopener noreferrer">Åbn beviset</a>
+            <a class="action" href="@("https://www.linkedin.com/sharing/share-offsite/?url=" + Uri.EscapeDataString(url))" target="_blank" rel="noopener noreferrer">Del på LinkedIn</a>
+            <button class="secondary" disabled="@_busy" @onclick="() => Change(false)">Slå deling fra</button></div>
+    }
+    else
+    {
+        <p>Alle med linket kan se oplysningerne ovenfor. Du kan lukke linket igen.</p>
+        <button class="secondary" disabled="@_busy" @onclick="() => Change(true)">Opret offentligt link</button>
+    }
+    <p role="status">@_message</p>
+</details>
+@code {
+    [Parameter, EditorRequired] public BadgeEntry Entry { get; set; } = null!;
+    [Parameter, EditorRequired] public BadgeDefinition Badge { get; set; } = null!;
+    private Guid? _token;
+    private string _message = "";
+    private bool _busy;
+    private string ApprovalDate => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(Entry.UpdatedUtc, DateTimeKind.Utc),
+        TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen")).ToString("d. MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("da-DK"));
+    protected override void OnInitialized() => _token = Entry.ShareToken;
+    private async Task Change(bool publish)
+    {
+        _busy = true;
+        try {
+            var endpoint = $"badge-proofs/{Entry.Id}/sharing";
+            using var response = publish ? await Http.PutAsync(endpoint, null) : await Http.DeleteAsync(endpoint);
+            response.EnsureSuccessStatusCode();
+            _token = publish ? await response.Content.ReadFromJsonAsync<Guid>() : null;
+            _message = publish ? "Linket er klar." : "Delingen er slået fra.";
+        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _message = "Delingen kunne ikke opdateres. Prøv igen."; }
+        finally { _busy = false; }
+    }
+}

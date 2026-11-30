@@ -26,6 +26,7 @@ public sealed class CourseMaterial
 
 public sealed class LearningQuest
 {
+    public int? GameDesignSlot { get; set; }
     public Guid Id { get; set; }
     public Guid HoldId { get; set; }
     public string Title { get; set; } = "";

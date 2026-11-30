@@ -29,7 +29,7 @@ public static class BadgeCatalog
 }
 
 public sealed record BadgeHold(Guid Id, string Name);
-public sealed record BadgeEntry(Guid Id, string BadgeId, int Rank, string Status, string Evidence, DateTime UpdatedUtc);
+public sealed record BadgeEntry(Guid Id, string BadgeId, int Rank, string Status, string Evidence, DateTime UpdatedUtc, Guid? ShareToken = null, string? SharedName = null);
 public sealed record BadgeCollection(BadgeEntry[] Entries, BadgeHold[] Holds);
 public sealed record BadgeApplication(Guid HoldId, int Rank, string Evidence);
 public sealed record BadgeReview(Guid Id, string BadgeId, int Rank, string Evidence, string Student, string Hold);
