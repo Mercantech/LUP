@@ -1,13 +1,21 @@
-# Red Light, Green Light – LUP (test)
-Start LUP som beskrevet i repositoryets README. Efter godkendt merge bruger Dokploy den eksisterende deployment; der er ingen ekstra Docker-service eller database. Se /rlgl eller /rlgl/admin. Læreren opretter et rum og kan dele rumkode og tilskuernøgle. Enhedsnøglen er en separat hemmelighed; del den kun med Arduino-operatøren. Ingen af nøglerne placeres i URL eller Git. Rum og resultater er midlertidige (RAM), forsvinder ved deploy/genstart og udløber efter fire timers inaktivitet. Maks. 32 rum, 4 pr. lærer, 32 forskellige enheder pr. rum, 128 sockets samlet. Brug nye rum efter behov; genbrug eksisterende rum via nulstilling. Tilskuere ser nummer, ikke hardware-ID.
+# Red Light, Green Light i LUP
 
-## Arduino
-Behold den fungerende GOAL-kode og GAP.cpp-ændring. ArduinoHttpClient, ArduinoJson 7, WiFiNINA 2.x, ArduinoBLE 2.x, Arduino_MKRIoTCarrier. Spillerkode i denne mappe. Kopiér secrets.example.h til secrets.h lokalt og udfyld Wi-Fi. Brug aldrig rigtige koder i Git. Upload og send ROOM-linjen fra dashboardet via Serial Monitor (115200, Newline); den lagres kun i RAM. Efter strømafbrydelse skal linjen sendes igen. Ved Wi-Fi-tab skal Arduino genstartes; WSS genforsøges i scanpauser med interval. TLS-certifikat skal være betroet i NINA; brug Arduino IDE certificate uploader ved behov.
+LUP har én fælles bane. Åbn `/rlgl` for at følge den live. Undervisere kan åbne `/rlgl/admin`, skifte lys, ændre indstillinger og starte en ny runde. En ny runde fjerner placeringer og rydder frakoblede spillere. Arduinoer, der allerede er tilsluttet, fortsætter automatisk.
 
-## Protokol
-WSS /api/rlgl/connect: første tekstbesked {"code":"...","key":"...","deviceId":"782184AA6E9A"}, derefter telemetry {"rssi":-45.2,"rawRssi":-48,"samples":1,"fresh":true,"signalAgeMs":0}. Svaret indeholder light, round, alpha, intervalMs, threshold og place. WSS /api/rlgl/live: første tekstbesked {"code":"...","key":"..."} med separat viewKey; snapshot hvert 500 ms. Ingen browser Origin tilladt på device-endpoint. Lærerens POST endpoints kræver eksisterende JWT og ejerrettighed. Kun friske grønne målinger med -RSSI < threshold giver plads. Rødt lys stopper vinderregistrering, men bevægelseseliminering er ikke implementeret. Skalaen er relativ signalstyrke, ikke meter. En fælles nøgle pr. rum er egnet til demonstration, ikke sikker identitet pr. enhed; klienter med nøglen kan forfalske målinger.
+Spiltilstanden ligger i API'ets hukommelse og nulstilles ved genstart. Op til 32 Arduinoer kan være på banen samtidig. Visningen bruger spillernumre, og signalstyrken viser en relativ placering på banen. En Arduino kan kun komme i mål med en frisk måling på grønt lys. Rødt lys pauser målregistreringen.
 
-## Test inden merge
-dotnet test tests/Mercantec.Tech.Api.Tests --filter FullyQualifiedName~RlglRooms
-dotnet build web
-Test gæst/elev/lærer, to uafhængige rum, 10 enheder, WSS via nginx, wifi-tab, nulstil, rød/grøn og friske/forældede målinger. Test på fysisk Arduino: WSS/TLS kan blokere scanning; behold den eksisterende UDP-version som fallback. Ingen fysisk test eller build er udført i denne ændring.
+## Klargør hver Arduino én gang
+
+1. Behold GOAL-koden og den eksisterende ændring i `GAP.cpp`. Spillernes sketch ligger i `ble_player_lup` og bruger ArduinoHttpClient, ArduinoJson 7, WiFiNINA 2.x, ArduinoBLE 2.x og Arduino_MKRIoTCarrier.
+2. Kopiér `secrets.example.h` til `secrets.h`. Udfyld `SSID`, `PASS` og `RLGL_DEVICE_KEY`. En underviser kan hente den fælles nøgle under **Vis Arduino-nøgle** på `/rlgl/admin`. Brug samme nøgle til alle spillerne og hold `secrets.h` lokalt.
+3. Upload sketchen. Enheden tilslutter sig banen automatisk, når den har Wi-Fi, og prøver igen ved afbrydelse. Serial Monitor kan bruges til at se forbindelsesstatus. WiFiNINA skal have tillid til webstedets TLS-certifikat.
+
+I Docker gemmes Arduino-nøglen i API'ets vedvarende nøglevolumen under `rlgl/device-key`. Den overlever nye runder og deploys. Ved kørsel uden Docker kan `DataProtection__KeyDirectory` pege på en skrivbar, vedvarende mappe. Uden den indstilling lever nøglen, indtil API-processen stopper.
+
+## Protokol og test
+
+Arduinoen åbner `wss://lup.dk/api/rlgl/connect` og sender `{ "key": "…", "deviceId": "782184AA6E9A" }` som første tekstbesked. Derefter sender den målinger som `{ "rssi": -45.2, "rawRssi": -48, "samples": 1, "fresh": true, "signalAgeMs": 0 }`. Svaret indeholder `light`, `round`, `alpha`, `intervalMs`, `threshold` og `place`. Enheder deler nøglen, så den bør kun udleveres til dem, der klargør hardware.
+
+Spilsiden henter automatisk opdateringer fra `GET /api/rlgl/snapshot` med LUP-login. `POST /api/rlgl/control` og `GET /api/rlgl/device-key` kræver underviseradgang.
+
+Kør `dotnet test tests/Mercantec.Tech.Api.Tests --filter FullyQualifiedName~Rlgl` og `dotnet build web`. Afprøv også Wi-Fi-genforbindelse, BLE og TLS med fysisk Arduino.
