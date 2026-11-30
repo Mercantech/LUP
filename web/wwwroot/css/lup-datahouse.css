@@ -216,6 +216,7 @@ html:has(.house), body:has(.house) {
 }
 
 .house-room-id,
+.house-room-use,
 .house-lift-label {
     fill: var(--house-map-muted);
     font-size: 11px;

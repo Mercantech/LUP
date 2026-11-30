@@ -42,8 +42,9 @@ internal static class HousePlans
         "M54 536h47m25 0h48m24 0h48m26 0h52m26 0h47m28 0h44m35 0h43m31 0h48m27 0h49m27 0h47m28 0h48m27 0h50 M951 95v43m0 111v42",
         [
             new("02.01", "Repos", "adgang", "M226 248 H263 V354 H228 V426 H211 V323 H226 Z", 244, 309, MapName: ""),
-            new("02.02", "Formidling", "undervisning", "M42 324 H211 V426 H223 V531 H42 Z", 123, 434, 60),
-            Box("02.03", "Flexrum", "undervisning", 223, 426, 193, 105, 33),
+            new("02.02", "Formidling", "undervisning", "M42 324 H211 V426 H223 V531 H42 Z", 123, 434, 60)
+                { LocalName = "Linus Torvalds", LocalNumber = "1.41" },
+            Box("02.03", "Flexrum", "undervisning", 223, 426, 193, 105, 33) with { LocalName = "Margaret Hamilton" },
             Box("02.04", "Forrum", "adgang", 472, 426, 43, 52, mapName: ""),
             Box("02.05", "Handicaptoilet", "service", 416, 426, 56, 52, mapName: "HC-WC"),
             Box("02.06", "Toilet", "service", 416, 478, 58, 25, mapName: ""),
@@ -55,9 +56,12 @@ internal static class HousePlans
             new("02.12", "Lærerfaciliteter", "service", "M594 426 H943 V531 H573 V503 H593 V478 H594 Z", 768, 479, 61),
             Box("02.13", "Depot", "service", 850, 318, 93, 108, 16, labelY: 391),
             new("02.14", "Forrum med trappe og elevator", "adgang", "M796 205 H943 V318 H850 V426 H789 V354 H796 Z", 822, 290, MapName: "Forrum"),
-            Box("02.15", "Projektområde", "projekt", 797, 41, 146, 164, 38),
-            Box("02.17", "Elektriker", "undervisning", 493, 41, 304, 207, 100),
-            Box("02.18", "Automatik", "undervisning", 42, 41, 451, 207, 150),
+            Box("02.15", "Projektområde", "projekt", 797, 41, 146, 164, 38) with
+                { LocalName = "Bjarne Stroustrup", LocalNumber = "A1.38" },
+            Box("02.17", "Elektriker", "undervisning", 493, 41, 304, 207, 100) with
+                { LocalName = "Larry Page", LocalNumber = "A1.40", CurrentUse = "Programmerings OLC" },
+            Box("02.18", "Automatik", "undervisning", 42, 41, 451, 207, 150) with
+                { LocalName = "Sergej Brin", LocalNumber = "A1.42", CurrentUse = "OLC" },
             new("02.19", "Projektområde", "projekt", "M263 354 H789 V426 H228 V354 Z", 506, 389, 60)
         ]);
 
