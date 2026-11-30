@@ -1,0 +1,489 @@
+/* Hallmark · shape: app screen · system: LUP · signature: interactive floor plan traced from the building drawings */
+/* Critique: use the building footprint as the visual anchor and keep room lookup beside it. */
+
+:root {
+    --house-default-paper: white;
+    --house-default-ink: oklch(24% 0.035 252);
+    --house-default-muted: oklch(43% 0.041 250);
+    --house-default-rule: oklch(86% 0.024 245);
+    --house-default-accent: oklch(45% 0.16 253);
+    --house-default-active: oklch(93% 0.04 250);
+    --house-board: oklch(97% 0.011 243);
+    --house-grid: oklch(90% 0.017 242);
+    --house-wall: oklch(38% 0.045 248);
+    --house-map-text: oklch(29% 0.057 247);
+    --house-map-muted: oklch(42% 0.055 248);
+    --house-map-edge: oklch(65% 0.034 245);
+    --house-map-glass: oklch(56% 0.087 242);
+    --house-map-accent: oklch(46% 0.154 251);
+    --house-map-selected: oklch(79% 0.105 243);
+    --house-map-teaching: oklch(92% 0.05 222);
+    --house-map-project: oklch(92% 0.052 308);
+    --house-map-access: oklch(96% 0.045 85);
+    --house-map-service: oklch(94% 0.018 251);
+    --house-radius: 14px;
+    --house-control-radius: 7px;
+}
+
+html:has(.house), body:has(.house) {
+    overflow-x: clip;
+}
+
+.house {
+    --house-paper: var(--paper, var(--house-default-paper));
+    --house-ink: var(--ink, var(--house-default-ink));
+    --house-muted: var(--muted, var(--house-default-muted));
+    --house-rule: var(--rule, var(--house-default-rule));
+    --house-accent: var(--blue, var(--house-default-accent));
+    --house-active: var(--tint, var(--house-default-active));
+
+    max-width: 1320px;
+    margin-inline: auto;
+    color: var(--house-ink);
+}
+
+.house-heading {
+    margin-block: 0 24px;
+}
+
+.house-heading h1 {
+    margin: 0 0 4px;
+    font-size: 2.5rem;
+    font-weight: 740;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+.house-heading p {
+    margin: 0;
+    color: var(--house-muted);
+}
+
+.house-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+    gap: 16px;
+    align-items: start;
+}
+
+.house-plan,
+.house-directory {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--house-rule);
+    border-radius: var(--house-radius);
+    background: var(--house-paper);
+}
+
+.house-directory {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    contain: size;
+}
+
+.house-toolbar {
+    min-height: 62px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 12px;
+}
+
+.house-floors,
+.house-zoom {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.house button {
+    border: 0;
+    color: var(--house-ink);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.house button:focus-visible,
+.house input:focus-visible,
+.house-viewport:focus-visible {
+    outline: 2px solid var(--house-accent);
+    outline-offset: 2px;
+}
+
+.house-toolbar button {
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: var(--house-control-radius);
+    white-space: nowrap;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.house button:not(:disabled):hover,
+.house button[aria-pressed="true"] {
+    background: var(--house-active);
+    color: var(--house-ink);
+}
+
+.house button:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+.house button:disabled {
+    cursor: not-allowed;
+    background: var(--house-rule);
+    color: var(--house-muted);
+}
+
+.house-zoom button:not(.house-zoom-value) {
+    width: 44px;
+    padding-inline: 0;
+    font-size: 1.25rem;
+}
+
+.house-zoom-value {
+    min-width: 62px;
+    font-variant-numeric: tabular-nums;
+}
+
+.house-viewport {
+    direction: ltr;
+    overflow: auto;
+    aspect-ratio: 990 / 572;
+    border-block: 1px solid var(--house-rule);
+    background-color: var(--house-board);
+    background-image: linear-gradient(var(--house-grid) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--house-grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.house-viewport:focus-visible {
+    outline-offset: -2px;
+}
+
+.house-drawing {
+    display: block;
+    width: var(--house-zoom);
+    max-width: none;
+    height: auto;
+    user-select: none;
+}
+
+.house-outline {
+    fill: var(--house-map-service);
+    stroke: var(--house-wall);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+}
+
+.house [data-kind="undervisning"] { --house-room-fill: var(--house-map-teaching); }
+.house [data-kind="projekt"] { --house-room-fill: var(--house-map-project); }
+.house [data-kind="adgang"] { --house-room-fill: var(--house-map-access); }
+.house [data-kind="service"] { --house-room-fill: var(--house-map-service); }
+
+.house-map-room {
+    cursor: pointer;
+}
+
+.house-room-shape {
+    fill: var(--house-room-fill);
+    stroke: var(--house-map-edge);
+    stroke-width: 1.5px;
+    stroke-linejoin: round;
+}
+
+.house-map-room:hover .house-room-shape {
+    fill: color-mix(in oklch, var(--house-room-fill), var(--house-map-selected) 52%);
+}
+
+.house-map-room[data-selected="true"] .house-room-shape {
+    fill: var(--house-map-selected);
+    stroke: var(--house-map-accent);
+    stroke-width: 3px;
+    paint-order: stroke fill;
+}
+
+.house-drawing text {
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.house-room-id,
+.house-lift-label {
+    fill: var(--house-map-muted);
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.house-room-name {
+    fill: var(--house-map-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.house-drawing-detail {
+    pointer-events: none;
+}
+
+.house-windows,
+.house-glass,
+.house-stairs,
+.house-optional,
+.house-door,
+.house-entry {
+    fill: none;
+}
+
+.house-windows,
+.house-entry {
+    stroke: var(--house-map-glass);
+    stroke-width: 3px;
+}
+
+.house-glass,
+.house-optional {
+    stroke: var(--house-map-glass);
+    stroke-dasharray: 3 4;
+    stroke-width: 1.4px;
+}
+
+.house-optional {
+    stroke: var(--house-map-edge);
+}
+
+.house-stairs {
+    stroke: var(--house-map-muted);
+    stroke-width: 1.1px;
+}
+
+.house-door {
+    stroke: var(--house-board);
+    stroke-width: 3px;
+}
+
+.house-lift {
+    fill: var(--house-board);
+    stroke: var(--house-map-muted);
+}
+
+.house-void {
+    fill: url(#house-void);
+    stroke: var(--house-map-edge);
+    stroke-width: 1.5px;
+}
+
+.house-hatch-line {
+    stroke: var(--house-map-edge);
+    stroke-width: .8px;
+    opacity: .55;
+}
+
+.house-void-label {
+    paint-order: stroke;
+    stroke: var(--house-map-service);
+    stroke-width: 5px;
+    fill: var(--house-map-muted);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.house-caption {
+    padding: 12px 16px;
+    color: var(--house-muted);
+    font-size: .8125rem;
+}
+
+.house-caption p {
+    margin: 8px 0 0;
+}
+
+.house-legend,
+.house-room-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.house-legend {
+    display: flex;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+}
+
+.house-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.house-swatch {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
+    border-radius: 3px;
+    border: 1px solid var(--house-map-edge);
+    background: var(--house-room-fill);
+}
+
+.house-directory-header {
+    padding: 16px 16px 12px;
+}
+
+.house-directory h2 {
+    margin: 0 0 12px;
+    font-size: 1.125rem;
+    font-weight: 740;
+}
+
+.house-search {
+    position: relative;
+}
+
+.house-search .ui-icon {
+    position: absolute;
+    inset: 13px auto auto 10px;
+    width: 18px;
+    height: 18px;
+    color: var(--house-muted);
+    pointer-events: none;
+}
+
+.house-search input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--house-rule);
+    border-radius: var(--house-control-radius);
+    padding: 8px 8px 8px 36px;
+    background: var(--house-paper);
+    color: var(--house-ink);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.house-search input::placeholder {
+    color: var(--house-muted);
+}
+
+.house-room-detail {
+    margin-inline: 16px;
+    padding: 12px;
+    min-height: 64px;
+    border-radius: var(--house-control-radius);
+    background: var(--house-active);
+}
+
+.house-room-metadata {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.house-room-metadata,
+.house-room-detail p,
+.house-empty {
+    margin: 0;
+    color: var(--house-muted);
+    font-size: .875rem;
+}
+
+.house-room-detail h3 {
+    margin: 4px 0;
+    font-size: 1.125rem;
+    font-weight: 740;
+    overflow-wrap: break-word;
+}
+
+.house-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 12px 16px 0;
+    padding-block: 0 8px;
+    border-bottom: 1px solid var(--house-rule);
+    color: var(--house-muted);
+    font-size: .8125rem;
+}
+
+.house-list-heading h3 {
+    margin: 0;
+    font: inherit;
+    font-weight: 650;
+}
+
+.house-room-list {
+    overflow: auto;
+    scrollbar-width: thin;
+    flex: 1;
+    min-height: 0;
+    padding: 4px 8px;
+}
+
+.house-room-list button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    width: 100%;
+    padding: 4px 8px;
+    text-align: start;
+    line-height: 1.2;
+    border-radius: var(--house-control-radius);
+}
+
+.house-list-room {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.house-list-room strong {
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.house-list-room small {
+    color: var(--house-muted);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.house-room-list .ui-icon {
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    color: var(--house-muted);
+}
+
+.house-empty {
+    padding: 12px 16px;
+}
+
+@media (max-width: 850px) {
+    .house-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .house-directory { contain: none; }
+    .house-room-list { max-height: 295px; }
+}
+
+@media (max-width: 480px) {
+    .house-heading { margin-block-end: 16px; }
+    .house-heading h1 { font-size: 2rem; }
+    .house-toolbar { padding-inline: 8px; }
+    .house-floors button { padding-inline: 8px; }
+    .house-zoom { gap: 0; }
+    .house-toolbar .house-zoom-value { min-width: 52px; padding-inline: 4px; }
+}
