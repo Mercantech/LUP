@@ -2,10 +2,10 @@ namespace Mercantec.Tech.Api.Rlgl;
 
 public sealed record RlglSettings(double Threshold = 30, double Alpha = 0.2, int IntervalMs = 750);
 public sealed record RlglControl(string? Light = null, bool Reset = false, RlglSettings? Settings = null);
-public sealed record RlglTelemetry(double? Rssi, double? RawRssi, int Samples, bool Fresh, int? SignalAgeMs);
-public sealed record RlglPlayerView(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place);
+public sealed record RlglTelemetry(double? Rssi, double? RawRssi, int Samples, bool Fresh, int? SignalAgeMs, int? MotionRedPhase = null);
+public sealed record RlglPlayerView(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place, bool IsOut);
 public sealed record RlglSnapshot(string Light, int Round, RlglSettings Settings, RlglPlayerView[] Players);
-public sealed record RlglDeviceState(string Light, int Round, double Alpha, int IntervalMs, double Threshold, int? Place);
+public sealed record RlglDeviceState(string Light, int Round, double Alpha, int IntervalMs, double Threshold, int? Place, bool IsOut, int? RedPhase);
 
 public sealed class RlglGame
 {
@@ -14,6 +14,7 @@ public sealed class RlglGame
     private readonly Dictionary<string, Player> _players = new(StringComparer.Ordinal);
     private string _light = "idle";
     private int _round = 1;
+    private int _redPhase;
     private int _winners;
     private RlglSettings _settings = new();
 
@@ -22,9 +23,10 @@ public sealed class RlglGame
         public readonly int Number = number;
         public Guid? Session;
         public DateTimeOffset Seen = DateTimeOffset.MinValue;
-        public double? Rssi;
-        public double? Raw;
+        public double? LastRssi;
+        public double? LastRawRssi;
         public bool Fresh;
+        public bool IsOut;
         public int? Place;
     }
 
@@ -48,11 +50,14 @@ public sealed class RlglGame
                 foreach (var player in _players.Values)
                 {
                     player.Place = null;
-                    player.Rssi = player.Raw = null;
+                    player.IsOut = false;
+                    player.LastRssi = player.LastRawRssi = null;
                     player.Fresh = false;
                 }
             }
-            if (control.Light is not null) _light = control.Light;
+            var nextLight = control.Light ?? _light;
+            if (nextLight == "red" && (_light != "red" || control.Reset)) _redPhase++;
+            _light = nextLight;
             return true;
         }
     }
@@ -80,7 +85,6 @@ public sealed class RlglGame
 
             player.Session = session;
             player.Seen = DateTimeOffset.MinValue;
-            player.Rssi = player.Raw = null;
             player.Fresh = false;
             return true;
         }
@@ -106,12 +110,18 @@ public sealed class RlglGame
             if (now - player.Seen < TimeSpan.FromMilliseconds(200)) return DeviceState(player);
 
             player.Seen = now;
-            player.Rssi = telemetry.SignalAgeMs is >= 0 and < 2000 ? telemetry.Rssi : null;
-            player.Raw = telemetry.RawRssi;
-            player.Fresh = telemetry.Fresh && telemetry.Samples > 0 && telemetry.SignalAgeMs is >= 0 and < 2000 && player.Rssi.HasValue;
-            if (_light == "green" && player.Place is null && player.Fresh &&
-                player.Rssi is double rssi && -rssi < _settings.Threshold)
-                player.Place = ++_winners;
+            if (_light == "red" && telemetry.MotionRedPhase == _redPhase && player.Place is null)
+                player.IsOut = true;
+
+            player.Fresh = false;
+            if (telemetry is { Fresh: true, Samples: > 0, SignalAgeMs: >= 0 and < 2000, Rssi: double rssi })
+            {
+                player.Fresh = true;
+                player.LastRssi = rssi;
+                player.LastRawRssi = telemetry.RawRssi ?? player.LastRawRssi;
+                if (_light == "green" && !player.IsOut && player.Place is null && -rssi <= _settings.Threshold)
+                    player.Place = ++_winners;
+            }
 
             return DeviceState(player);
         }
@@ -126,7 +136,7 @@ public sealed class RlglGame
                 var age = now - player.Seen;
                 var online = player.Session.HasValue && age < TimeSpan.FromSeconds(5);
                 var fresh = online && player.Fresh && age < TimeSpan.FromSeconds(2);
-                return new RlglPlayerView(player.Number, online ? player.Rssi : null, online ? player.Raw : null, fresh, online, player.Place);
+                return new RlglPlayerView(player.Number, player.LastRssi, player.LastRawRssi, fresh, online, player.Place, player.IsOut);
             }).OrderBy(player => player.Place ?? int.MaxValue).ThenByDescending(player => player.Rssi ?? -128).ToArray();
 
             return new(_light, _round, _settings, players);
@@ -134,7 +144,8 @@ public sealed class RlglGame
     }
 
     private RlglDeviceState DeviceState(Player player) =>
-        new(_light, _round, _settings.Alpha, _settings.IntervalMs, _settings.Threshold, player.Place);
+        new(_light, _round, _settings.Alpha, _settings.IntervalMs, _settings.Threshold, player.Place, player.IsOut,
+            _light == "red" ? _redPhase : null);
 
     private static bool Valid(double? value) => !value.HasValue || (double.IsFinite(value.Value) && value.Value is >= -127 and < 0);
 }
