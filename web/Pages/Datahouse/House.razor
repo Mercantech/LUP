@@ -49,9 +49,9 @@
                     {
                         <g class="house-map-room" data-room="@room.Id" data-kind="@room.Kind" data-selected="@(room == _selected ? "true" : null)"
                            @onclick="() => SelectRoom(_floor, room)">
-                            <title>@room.Id @room.Name</title>
+                            <title>@room.Number @room.Title</title>
                             <path class="house-room-shape" d="@room.Shape" />
-                            <text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Id</text>
+                            <text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Number</text>
                             @if (room.Label.Length > 0)
                             {
                                 <g><text class="house-room-name" x="@room.X" y="@(room.Y + 10)">@room.Label</text></g>
@@ -107,8 +107,12 @@
             <div class="house-room-detail" aria-live="polite" aria-atomic="true">
                 @if (_selected is { } selected)
                 {
-                    <div class="house-room-metadata"><span>Rum @selected.Id</span><span>@_floor.Name</span></div>
-                    <h3>@selected.Name</h3>
+                    <div class="house-room-metadata"><span>Rum @selected.Number</span><span>@_floor.Name</span></div>
+                    <h3>@selected.Title</h3>
+                    @if (selected.CurrentUse is { } currentUse)
+                    {
+                        <p>@currentUse</p>
+                    }
                     @if (selected.Area is { } area)
                     {
                         <p>@area&nbsp;m² ifølge tegningen</p>
@@ -137,8 +141,8 @@
                             <button type="button" aria-pressed="@(room == _selected ? "true" : "false")" @onclick="() => SelectRoom(floor, room)">
                                 <span class="house-swatch" data-kind="@room.Kind" aria-hidden="true"></span>
                                 <span class="house-list-room">
-                                    <strong>@room.Name</strong>
-                                    <small>@room.Id@if (IsSearching) {<text> / @floor.Name</text>}</small>
+                                    <strong>@room.Title</strong>
+                                    <small>@room.Number@if (IsSearching) {<text> / @floor.Name</text>}</small>
                                 </span>
                                 <UiIcon Name="chevron" />
                             </button>
@@ -173,7 +177,10 @@
             var floors = IsSearching ? Floors : [_floor];
             return floors.SelectMany(floor => floor.Rooms
                 .Where(room => terms.All(term => room.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                    || room.Id.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                    || room.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || room.LocalName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true
+                    || room.LocalNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) == true
+                    || room.CurrentUse?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true))
                 .Select(room => (floor, room))).ToArray();
         }
     }
@@ -187,7 +194,8 @@
             _floor = floor;
         }
 
-        var selected = floor.Rooms.FirstOrDefault(room => room.Id == RoomId);
+        var selected = floor.Rooms.FirstOrDefault(room => string.Equals(room.Number, RoomId, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(room.Id, RoomId, StringComparison.OrdinalIgnoreCase));
         _centerOnRender = _zoom > 0 && selected != _selected;
         _selected = selected;
     }
@@ -210,7 +218,7 @@
         Navigator.NavigateTo(Navigator.GetUriWithQueryParameters(new Dictionary<string, object?>
         {
             ["etage"] = floor == Ground ? null : floor.Key,
-            ["rum"] = room?.Id
+            ["rum"] = room?.Number
         }));
     }
 

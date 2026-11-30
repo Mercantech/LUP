@@ -13,8 +13,9 @@ internal static class HousePlans
         "M55 536h46m35 0h38m24 0h51m38 0h35m22 0h54m22 0h48m29 0h50m27 0h43m43 0h41m34 0h38m34 0h52m30 0h41",
         [
             Box("01.01", "Forrum", "adgang", 42, 250, 184, 75, labelY: 303),
-            new("01.02", "Formidling", "undervisning", "M42 325 H226 V395 H341 V531 H42 Z", 145, 438, 86),
-            Box("01.03", "AV-rum", "undervisning", 341, 395, 74, 136, 17),
+            new("01.02", "Formidling", "undervisning", "M42 325 H226 V395 H341 V531 H42 Z", 145, 438, 86) { LocalName = "Alan Turing", LocalNumber = "A33" },
+            Box("01.03", "AV-rum", "undervisning", 341, 395, 74, 136, 17) with
+                { LocalName = "Peter Naur", LocalNumber = "A29", CurrentUse = "Mødelokale" },
             Box("01.04", "Forrum", "adgang", 474, 393, 38, 54, mapName: ""),
             Box("01.05", "Handicaptoilet", "service", 415, 393, 59, 54, mapName: "HC-WC"),
             new("01.06", "Urinalområde", "service", "M415 447 H515 V531 H415 Z", 465, 477, MapName: "Urinaler"),
@@ -23,7 +24,7 @@ internal static class HousePlans
             Box("01.09", "Toilet", "service", 515, 447, 53, 28, mapName: ""),
             Box("01.10", "Rengøring", "service", 512, 417, 56, 30, mapName: ""),
             Box("01.11", "Kontor", "service", 720, 395, 91, 136, 19),
-            Box("01.12", "Kontor", "service", 811, 395, 132, 136, 28),
+            Box("01.12", "Kontor", "service", 811, 395, 132, 136, 28) with { LocalName = "Charles Babbage", LocalNumber = "A23" },
             Box("01.13", "Kopi", "service", 846, 318, 49, 77, 5),
             Box("01.14", "Teknik", "service", 895, 318, 48, 77, 6),
             new("01.15", "Forrum med trappe og elevator", "adgang", "M792 205 H943 V318 H846 V390 H792 Z", 819, 299, MapName: "Forrum"),
@@ -31,7 +32,7 @@ internal static class HousePlans
             Box("01.17", "Serverrum", "service", 795, 41, 148, 80, 19),
             Box("01.18", "Open Learning Center", "undervisning", 267, 41, 528, 209, 176, labelX: 531),
             new("01.20", "Projektområde", "projekt", "M267 250 H792 V390 H720 V531 H568 V393 H226 V325 H226 V250 H267 Z", 500, 302, 120),
-            Box("01.21", "Formidling", "undervisning", 42, 41, 225, 209, 73)
+            Box("01.21", "Formidling", "undervisning", 42, 41, 225, 209, 73) with { LocalName = "Steve Jobs", LocalNumber = "A30" }
         ]);
 
     internal static readonly Floor First = new(
@@ -81,6 +82,11 @@ internal static class HousePlans
     internal sealed record Room(string Id, string Name, string Kind, string Shape, int X, int Y,
         int? Area = null, string? MapName = null)
     {
-        internal string Label => MapName ?? Name;
+        internal string? LocalName { get; init; }
+        internal string? LocalNumber { get; init; }
+        internal string? CurrentUse { get; init; }
+        internal string Title => LocalName ?? Name;
+        internal string Number => LocalNumber ?? Id;
+        internal string Label => MapName ?? Title;
     }
 }
