@@ -5,17 +5,18 @@
 #include <Arduino_MKRIoTCarrier.h>
 #include "secrets.h"
 
-// V0.4: same working BLE scan strategy as V0.2.
+// Keep Wi-Fi and WSS activity between BLE scan windows.
 const char HOST[] = "lup.dk";
 const char GOAL_NAME[] = "RedLightGoal";
-const char VERSION[] = "PLAYER V0.4 WSS";
+const char VERSION[] = "PLAYER V0.5 WSS";
+static_assert(sizeof(RLGL_DEVICE_KEY) == 49, "Set RLGL_DEVICE_KEY in secrets.h before uploading.");
 MKRIoTCarrier carrier;
 WiFiSSLClient transport;
 WebSocketClient ws(transport, HOST, 443);
-bool carrierOK=false, bleOK=false, scanOK=false, wifiOK=false, joined=false;
-String deviceId, room, key, input, light="idle";
-unsigned long interval=750, lastReport=0, lastGoalSeen=0, lastConnect=0, lastReply=0;
-const unsigned long SCAN_PAUSE=100;
+bool carrierOK=false, bleOK=false, scanOK=false, joined=false;
+String deviceId, light="idle";
+unsigned long interval=750, lastReport=0, lastGoalSeen=0, lastConnect=0, lastReply=0, lastWifiAttempt=0;
+const unsigned long SCAN_PAUSE=100, RETRY_DELAY=15000;
 float alpha=0.2f, filtered=0;
 bool first=true;
 int roundId=0, place=0;
@@ -44,31 +45,6 @@ bool recent(unsigned long now) { return !first && now-lastGoalSeen<2000; }
 void disconnectWs() {
   ws.stop(); joined=false; light="idle"; place=0;
 }
-bool hexString(const String& s, unsigned int n) {
-  if(s.length()!=n) return false;
-  for(unsigned int i=0;i<n;i++) if(!isxdigit((unsigned char)s[i])) return false;
-  return true;
-}
-void serialConfig() {
-  while(Serial.available()) {
-    char c=Serial.read();
-    if(c=='\r') continue;
-    if(c=='\n') {
-      input.trim();
-      if(input.startsWith("ROOM ")) {
-        int sep=input.indexOf(' ',5);
-        if(sep>0) {
-          String code=input.substring(5,sep), candidate=input.substring(sep+1);
-          if(hexString(code,12) && hexString(candidate,48)) {
-            disconnectWs(); room=code; room.toUpperCase(); key=candidate;
-            lastConnect=millis()-15000UL; Serial.println("ROOM SET (RAM)");
-          } else Serial.println("INVALID ROOM");
-        }
-      } else if(input=="STATUS") { Serial.print(VERSION); Serial.print(" | Room: "); Serial.println(room); }
-      input="";
-    } else if(input.length()<100) input+=c;
-  }
-}
 bool sendText(const String& data) {
   if(ws.beginMessage(TYPE_TEXT)!=0) return false;
   size_t written=ws.print(data);
@@ -76,18 +52,26 @@ bool sendText(const String& data) {
   return written==data.length() && result==0;
 }
 void network(unsigned long now) {
-  // Only called after BLE.stopScan(); no Wi-Fi reconnection during BLE.
-  serialConfig();
-  if(!wifiOK || room.length()!=12 || deviceId.length()!=12) return;
-  if(WiFi.status()!=WL_CONNECTED) { wifiOK=false; disconnectWs(); Serial.println("WIFI LOST - reset to retry"); return; }
+  // Only called after BLE.stopScan(); Wi-Fi reconnects in a scan pause.
+  if(deviceId.length()!=12) return;
+  if(WiFi.status()!=WL_CONNECTED) {
+    if(joined) disconnectWs();
+    if(now-lastWifiAttempt<RETRY_DELAY) return;
+    bool wifiOK=WiFi.begin(SSID,PASS)==WL_CONNECTED;
+    lastWifiAttempt=millis();
+    if(!wifiOK) { Serial.println("WIFI RETRY FAILED"); return; }
+    lastConnect=millis()-RETRY_DELAY;
+    Serial.println("WIFI RECONNECTED");
+  }
   if(joined && (!ws.connected() || now-lastReply>10000)) disconnectWs();
   if(!joined) {
-    if(millis()-lastConnect<15000) return;
+    if(millis()-lastConnect<RETRY_DELAY) return;
     lastConnect=millis();
     Serial.println("WSS CONNECTING");
     if(ws.begin("/api/rlgl/connect")!=0) { disconnectWs(); Serial.println("WSS FAILED"); return; }
     JsonDocument hello;
-    hello["code"]=room; hello["key"]=key; hello["deviceId"]=deviceId;
+    hello["key"]=RLGL_DEVICE_KEY;
+    hello["deviceId"]=deviceId;
     String msg; serializeJson(hello,msg);
     if(!sendText(msg)) { disconnectWs(); return; }
     joined=true; lastReply=millis();
@@ -161,9 +145,11 @@ void setup() {
     carrier.display.setTextSize(1); carrier.display.setCursor(65,78); carrier.display.print(VERSION);
   }
   WiFi.setTimeout(15000);
-  wifiOK=WiFi.begin(SSID,PASS)==WL_CONNECTED;
+  bool wifiOK=WiFi.begin(SSID,PASS)==WL_CONNECTED;
+  lastWifiAttempt=millis();
+  lastConnect=millis()-RETRY_DELAY;
   ws.setHttpResponseTimeout(3000);
-  Serial.println(wifiOK?"WIFI OK":"WIFI FAILED");
+  Serial.println(wifiOK?"WIFI OK":"WIFI FAILED - WILL RETRY");
   bleOK=BLE.begin();
   if(bleOK) {
     deviceId=BLE.address(); deviceId.replace(":",""); deviceId.toUpperCase();
@@ -172,7 +158,7 @@ void setup() {
   }
   Serial.print("Device: "); Serial.println(deviceId);
   Serial.println(scanOK?"SCAN OK":"SCAN FAILED");
-  Serial.println("Send ROOM <code> <deviceKey> in Serial Monitor.");
+  Serial.println("Auto-connect to LUP when Wi-Fi is available.");
   if(carrierOK) { carrier.display.setTextSize(2); carrier.display.setCursor(48,60); carrier.display.print(deviceId); }
   lastReport=millis();
 }
