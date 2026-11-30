@@ -63,27 +63,12 @@ html:has(.house), body:has(.house) {
     color: var(--house-muted);
 }
 
-.house-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
-    gap: 16px;
-    align-items: start;
-}
-
-.house-plan,
-.house-directory {
+.house-plan {
     min-width: 0;
     margin: 0;
     border: 1px solid var(--house-rule);
     border-radius: var(--house-radius);
     background: var(--house-paper);
-}
-
-.house-directory {
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    contain: size;
 }
 
 .house-toolbar {
@@ -112,7 +97,6 @@ html:has(.house), body:has(.house) {
 }
 
 .house button:focus-visible,
-.house input:focus-visible,
 .house-viewport:focus-visible {
     outline: 2px solid var(--house-accent);
     outline-offset: 2px;
@@ -206,7 +190,8 @@ html:has(.house), body:has(.house) {
     pointer-events: none;
 }
 
-.house-map-room:hover .house-room-shape {
+.house-map-room:hover .house-room-shape,
+.house-map-room:focus-visible .house-room-shape {
     fill: color-mix(in oklch, var(--house-room-fill), var(--house-map-selected) 52%);
 }
 
@@ -313,8 +298,7 @@ html:has(.house), body:has(.house) {
     margin: 8px 0 0;
 }
 
-.house-legend,
-.house-room-list {
+.house-legend {
     padding: 0;
     margin: 0;
     list-style: none;
@@ -339,152 +323,6 @@ html:has(.house), body:has(.house) {
     border-radius: 3px;
     border: 1px solid var(--house-map-edge);
     background: var(--house-room-fill);
-}
-
-.house-directory-header {
-    padding: 16px 16px 12px;
-}
-
-.house-directory h2 {
-    margin: 0 0 12px;
-    font-size: 1.125rem;
-    font-weight: 740;
-}
-
-.house-search {
-    position: relative;
-}
-
-.house-search .ui-icon {
-    position: absolute;
-    inset: 13px auto auto 10px;
-    width: 18px;
-    height: 18px;
-    color: var(--house-muted);
-    pointer-events: none;
-}
-
-.house-search input {
-    width: 100%;
-    min-height: 44px;
-    border: 1px solid var(--house-rule);
-    border-radius: var(--house-control-radius);
-    padding: 8px 8px 8px 36px;
-    background: var(--house-paper);
-    color: var(--house-ink);
-    font: inherit;
-    font-size: 1rem;
-}
-
-.house-search input::placeholder {
-    color: var(--house-muted);
-}
-
-.house-room-detail {
-    margin-inline: 16px;
-    padding: 12px;
-    min-height: 64px;
-    border-radius: var(--house-control-radius);
-    background: var(--house-active);
-}
-
-.house-room-metadata {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 2px 8px;
-    font-variant-numeric: tabular-nums;
-}
-
-.house-room-metadata,
-.house-room-detail p,
-.house-empty {
-    margin: 0;
-    color: var(--house-muted);
-    font-size: .875rem;
-}
-
-.house-room-detail h3 {
-    margin: 4px 0;
-    font-size: 1.125rem;
-    font-weight: 740;
-    overflow-wrap: break-word;
-}
-
-.house-list-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 12px 16px 0;
-    padding-block: 0 8px;
-    border-bottom: 1px solid var(--house-rule);
-    color: var(--house-muted);
-    font-size: .8125rem;
-}
-
-.house-list-heading h3 {
-    margin: 0;
-    font: inherit;
-    font-weight: 650;
-}
-
-.house-room-list {
-    overflow: auto;
-    scrollbar-width: thin;
-    flex: 1;
-    min-height: 0;
-    padding: 4px 8px;
-}
-
-.house-room-list button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    width: 100%;
-    padding: 4px 8px;
-    text-align: start;
-    line-height: 1.2;
-    border-radius: var(--house-control-radius);
-}
-
-.house-list-room {
-    display: grid;
-    flex: 1;
-    gap: 2px;
-    min-width: 0;
-    overflow-wrap: break-word;
-}
-
-.house-list-room strong {
-    font-size: .875rem;
-    font-weight: 650;
-}
-
-.house-list-room small {
-    color: var(--house-muted);
-    font-size: .75rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.house-room-list .ui-icon {
-    flex: 0 0 13px;
-    width: 13px;
-    height: 13px;
-    color: var(--house-muted);
-}
-
-.house-empty {
-    padding: 12px 16px;
-}
-
-@media (max-width: 850px) {
-    .house-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .house-directory { contain: none; }
-    .house-room-list { max-height: 295px; }
 }
 
 @media (max-width: 480px) {

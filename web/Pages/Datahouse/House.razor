@@ -5,9 +5,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>Datahouse · Plantegning · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-datahouse.css?v=3" /></HeadContent>
-
-@{ var roomResults = RoomResults; }
+<HeadContent><link rel="stylesheet" href="css/lup-datahouse.css?v=4" /></HeadContent>
 
 <div class="house">
     <header class="house-heading">
@@ -15,174 +13,102 @@
         <p>Find rundt på stueplan og 1. sal.</p>
     </header>
 
-    <div class="house-layout">
-        <figure class="house-plan">
-            <div class="house-toolbar">
-                <div class="house-floors" role="group" aria-label="Etage">
-                    @foreach (var floor in Floors)
-                    {
-                        <button type="button" aria-pressed="@(floor == _floor ? "true" : "false")" @onclick="() => SelectFloor(floor)">
-                            @floor.Name
-                        </button>
-                    }
-                </div>
-                <div class="house-zoom" role="group" aria-label="Zoom">
-                    <button type="button" aria-label="Zoom ud" title="Zoom ud" disabled="@(_zoom == 0)" @onclick="() => SetZoom(_zoom - 1)">−</button>
-                    <button type="button" class="house-zoom-value" aria-label="@($"Nulstil zoom ({ZoomLevels[_zoom]} procent)")" title="Nulstil zoom" @onclick="() => SetZoom(0)">
-                        @ZoomLevels[_zoom]%
+    <figure class="house-plan">
+        <div class="house-toolbar">
+            <div class="house-floors" role="group" aria-label="Etage">
+                @foreach (var floor in Floors)
+                {
+                    <button type="button" aria-pressed="@(floor == _floor ? "true" : "false")" @onclick="() => SelectFloor(floor)">
+                        @floor.Name
                     </button>
-                    <button type="button" aria-label="Zoom ind" title="Zoom ind" disabled="@(_zoom == ZoomLevels.Length - 1)" @onclick="() => SetZoom(_zoom + 1)">+</button>
-                </div>
-            </div>
-
-            <div @key="_floor.Key" @ref="_viewport" class="house-viewport" tabindex="@(_zoom > 0 ? "0" : null)"
-                 role="region" aria-label="@($"Plantegning for {_floor.Name}. Brug rumlisten til at vælge med tastaturet.")">
-                <svg class="house-drawing" style="@($"--house-zoom: {ZoomLevels[_zoom]}%")" viewBox="@($"0 0 {Width} {Height}")" aria-hidden="true">
-                    <defs>
-                        <pattern id="house-void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                            <line x1="0" y1="0" x2="0" y2="8" class="house-hatch-line" />
-                        </pattern>
-                    </defs>
-                    <path d="@_floor.Outline" class="house-outline" />
-                    @foreach (var outline in _floor.UnmarkedAreas)
-                    {
-                        <path class="house-unmarked-shape" d="@outline" />
-                    }
-
-                    @foreach (var room in _floor.Rooms)
-                    {
-                        <g class="house-map-room" data-room="@room.Id" data-kind="@room.Kind" data-selected="@(room == _selected ? "true" : null)"
-                           @onclick="() => SelectRoom(_floor, room)">
-                            <title>@(room.ShowNumber ? $"{room.Number} {room.Title}" : room.Title)</title>
-                            <path class="house-room-shape" d="@room.Shape" />
-                            @if (room.ShowNumber)
-                            {
-                                <g><text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Number</text></g>
-                            }
-                            @if (room.Label.Length > 0)
-                            {
-                                <g><text class="house-room-name" x="@room.X" y="@(room.Y + (room.ShowNumber ? 10 : 4))">@room.Label</text></g>
-                                @if (room.CurrentUse is { } mapUse)
-                                {
-                                    <g><text class="house-room-use" x="@room.X" y="@(room.Y + 26)">@mapUse</text></g>
-                                }
-                            }
-                        </g>
-                    }
-
-                    <g class="house-drawing-detail">
-                        <path class="house-windows" d="@_floor.Windows" />
-                        @if (_floor == Ground)
-                        {
-                            <path class="house-entry" d="M40 285v27 M950 279v30" />
-                            <path class="house-optional" d="M267 42V248 M42 325h182" />
-                            <path class="house-glass" d="M269 252H790 M269 255v94 M790 255v94" />
-                            <path class="house-door" d="M353 250h24m127 0h24m127 0h24m-453 75v19m569-139h23m-4 190h22m-94 0h28" />
-                            <path class="house-stairs" d="M76 251H127L110 278H76Z M83 251v27m7-27v27m7-27v27m7-27v27m7-27v25m7-25v14" />
-                        }
-                        else
-                        {
-                            <path class="house-void" d="M264 250H795V352H264Z M42 250H225V322H42Z" />
-                            <path class="house-glass" d="M267 253H793 M267 349H793" />
-                            <path class="house-door" d="M493 220v23m0-184v23m304 105v18m-580 147v23m10 51h24m124 0h22m195 0h22" />
-                            <path class="house-stairs" d="M76 251H225V280H76Z M83 251v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29" />
-                            <g><text class="house-void-label" x="532" y="307">Åbent til stueplan</text></g>
-                        }
-                        <path class="house-stairs" d="M850 209H940V237H850Z M850 288H940V316H850Z M859 209v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28 M859 288v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28" />
-                        <rect class="house-lift" x="851" y="241" width="54" height="42" rx="2" />
-                        <text class="house-lift-label" x="878" y="266">Elevator</text>
-                    </g>
-                </svg>
-            </div>
-
-            <figcaption class="house-caption">
-                <ul class="house-legend" aria-label="Signaturforklaring">
-                    @foreach (var (kind, label) in Categories.Where(category => _floor.Rooms.Any(room => room.Kind == category.Kind)))
-                    {
-                        <li><span class="house-swatch" data-kind="@kind" aria-hidden="true"></span>@label</li>
-                    }
-                </ul>
-                <p>Forenklet efter @_floor.Document, rev. A (@_floor.RevisionDate).</p>
-            </figcaption>
-        </figure>
-
-        <aside class="house-directory" aria-labelledby="house-directory-title">
-            <div class="house-directory-header">
-                <h2 id="house-directory-title">Find et lokale</h2>
-                <div class="house-search">
-                    <UiIcon Name="search" />
-                    <input type="search" aria-label="Søg på begge etager" placeholder="Navn eller rumnummer" @bind="_query" @bind:event="oninput" />
-                </div>
-            </div>
-
-            <div class="house-room-detail" aria-live="polite" aria-atomic="true">
-                @if (_selected is { } selected)
-                {
-                    <div class="house-room-metadata">
-                        @if (selected.ShowNumber)
-                        {
-                            <span>Rum @selected.Number</span>
-                        }
-                        <span>@_floor.Name</span>
-                    </div>
-                    <h3>@selected.Title</h3>
-                    @if (selected.CurrentUse is { } currentUse)
-                    {
-                        <p>@currentUse</p>
-                    }
-                    @if (selected.Area is { } area)
-                    {
-                        <p>@area&nbsp;m² ifølge tegningen</p>
-                    }
-                }
-                else
-                {
-                    <p>Vælg et rum på kortet eller i listen.</p>
                 }
             </div>
-
-            <div class="house-list-heading">
-                <h3>@(IsSearching ? "Søgeresultater" : $"Rum på {_floor.Name.ToLowerInvariant()}")</h3>
-                <span aria-live="polite">@roomResults.Count</span>
+            <div class="house-zoom" role="group" aria-label="Zoom">
+                <button type="button" aria-label="Zoom ud" title="Zoom ud" disabled="@(_zoom == 0)" @onclick="() => SetZoom(_zoom - 1)">−</button>
+                <button type="button" class="house-zoom-value" aria-label="@($"Nulstil zoom ({ZoomLevels[_zoom]} procent)")" title="Nulstil zoom" @onclick="() => SetZoom(0)">
+                    @ZoomLevels[_zoom]%
+                </button>
+                <button type="button" aria-label="Zoom ind" title="Zoom ind" disabled="@(_zoom == ZoomLevels.Length - 1)" @onclick="() => SetZoom(_zoom + 1)">+</button>
             </div>
-            @if (roomResults.Count == 0)
-            {
-                <p class="house-empty" role="status">Ingen rum matcher din søgning.</p>
-            }
-            else
-            {
-                <ul class="house-room-list">
-                    @foreach (var (floor, room) in roomResults)
+        </div>
+
+        <div @key="_floor.Key" @ref="_viewport" class="house-viewport" tabindex="@(_zoom > 0 ? "0" : null)"
+             role="region" aria-label="@($"Plantegning for {_floor.Name}")">
+            <svg class="house-drawing" style="@($"--house-zoom: {ZoomLevels[_zoom]}%")" viewBox="@($"0 0 {Width} {Height}")" role="group" aria-label="@($"Lokaler på {_floor.Name}")">
+                <defs>
+                    <pattern id="house-void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <line x1="0" y1="0" x2="0" y2="8" class="house-hatch-line" />
+                    </pattern>
+                </defs>
+                <path d="@_floor.Outline" class="house-outline" />
+                @foreach (var outline in _floor.UnmarkedAreas)
+                {
+                    <path class="house-unmarked-shape" d="@outline" />
+                }
+
+                @foreach (var room in _floor.Rooms)
+                {
+                    <a class="house-map-room" href="@RoomUrl(_floor, room)" data-room="@room.Id" data-kind="@room.Kind" data-selected="@(room == _selected ? "true" : null)"
+                       @onclick="() => SelectRoom(_floor, room)" @onclick:preventDefault>
+                        <title>@(room.ShowNumber ? $"{room.Number} {room.Title}" : room.Title)@(room.Area is { } area ? $" · {area} m²" : null)</title>
+                        <path class="house-room-shape" d="@room.Shape" />
+                        @if (room.ShowNumber)
+                        {
+                            <g><text class="house-room-id" x="@room.X" y="@(room.Label.Length > 0 ? room.Y - 8 : room.Y + 4)">@room.Number</text></g>
+                        }
+                        @if (room.Label.Length > 0)
+                        {
+                            <g><text class="house-room-name" x="@room.X" y="@(room.Y + (room.ShowNumber ? 10 : 4))">@room.Label</text></g>
+                            @if (room.CurrentUse is { } mapUse)
+                            {
+                                <g><text class="house-room-use" x="@room.X" y="@(room.Y + 26)">@mapUse</text></g>
+                            }
+                        }
+                    </a>
+                }
+
+                <g class="house-drawing-detail">
+                    <path class="house-windows" d="@_floor.Windows" />
+                    @if (_floor == Ground)
                     {
-                        <li @key="(floor.Key, room.Id)">
-                            <button type="button" aria-pressed="@(room == _selected ? "true" : "false")" @onclick="() => SelectRoom(floor, room)">
-                                <span class="house-swatch" data-kind="@room.Kind" aria-hidden="true"></span>
-                                <span class="house-list-room">
-                                    <strong>@room.Title</strong>
-                                    @if (room.ShowNumber)
-                                    {
-                                        <small>@room.Number@if (IsSearching) {<text> / @floor.Name</text>}</small>
-                                    }
-                                    else if (IsSearching)
-                                    {
-                                        <small>@floor.Name</small>
-                                    }
-                                </span>
-                                <UiIcon Name="chevron" />
-                            </button>
-                        </li>
+                        <path class="house-entry" d="M40 285v27 M950 279v30" />
+                        <path class="house-optional" d="M267 42V248 M42 325h182" />
+                        <path class="house-glass" d="M269 252H790 M269 255v94 M790 255v94" />
+                        <path class="house-door" d="M353 250h24m127 0h24m127 0h24m-453 75v19m569-139h23m-4 190h22m-94 0h28" />
+                        <path class="house-stairs" d="M76 251H127L110 278H76Z M83 251v27m7-27v27m7-27v27m7-27v27m7-27v25m7-25v14" />
                     }
-                </ul>
-            }
-        </aside>
-    </div>
+                    else
+                    {
+                        <path class="house-void" d="M264 250H795V352H264Z M42 250H225V322H42Z" />
+                        <path class="house-glass" d="M267 253H793 M267 349H793" />
+                        <path class="house-door" d="M493 220v23m0-184v23m304 105v18m-580 147v23m10 51h24m124 0h22m195 0h22" />
+                        <path class="house-stairs" d="M76 251H225V280H76Z M83 251v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29m9-29v29" />
+                        <g><text class="house-void-label" x="532" y="307">Åbent til stueplan</text></g>
+                    }
+                    <path class="house-stairs" d="M850 209H940V237H850Z M850 288H940V316H850Z M859 209v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28 M859 288v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28m9-28v28" />
+                    <rect class="house-lift" x="851" y="241" width="54" height="42" rx="2" />
+                    <text class="house-lift-label" x="878" y="266">Elevator</text>
+                </g>
+            </svg>
+        </div>
+
+        <figcaption class="house-caption">
+            <ul class="house-legend" aria-label="Signaturforklaring">
+                @foreach (var (kind, label) in Categories.Where(category => _floor.Rooms.Any(room => room.Kind == category.Kind)))
+                {
+                    <li><span class="house-swatch" data-kind="@kind" aria-hidden="true"></span>@label</li>
+                }
+            </ul>
+            <p>Forenklet efter @_floor.Document, rev. A (@_floor.RevisionDate).</p>
+        </figcaption>
+    </figure>
+
 </div>
 
 @code {
     private static readonly int[] ZoomLevels = [100, 150, 200, 300];
     private Floor _floor = Ground;
     private Room? _selected;
-    private string _query = "";
     private int _zoom;
     private ElementReference _viewport;
     private IJSObjectReference? _mapModule;
@@ -190,25 +116,6 @@
 
     [SupplyParameterFromQuery(Name = "etage")] public string? FloorKey { get; set; }
     [SupplyParameterFromQuery(Name = "rum")] public string? RoomId { get; set; }
-
-    private bool IsSearching => !string.IsNullOrWhiteSpace(_query);
-
-    private IReadOnlyList<(Floor Floor, Room Room)> RoomResults
-    {
-        get
-        {
-            var terms = _query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            var floors = IsSearching ? Floors : [_floor];
-            return floors.SelectMany(floor => floor.Rooms
-                .Where(room => terms.All(term => room.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                    || room.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
-                    || room.DrawingNumbers.Any(number => number.Contains(term, StringComparison.OrdinalIgnoreCase))
-                    || room.LocalName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true
-                    || room.LocalNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) == true
-                    || room.CurrentUse?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true))
-                .Select(room => (floor, room))).ToArray();
-        }
-    }
 
     protected override void OnParametersSet()
     {
@@ -228,7 +135,6 @@
 
     private void SelectFloor(Floor floor)
     {
-        _query = "";
         if (floor != _floor)
             SelectRoom(floor, null);
     }
@@ -241,12 +147,15 @@
             return;
         }
 
-        Navigator.NavigateTo(Navigator.GetUriWithQueryParameters(new Dictionary<string, object?>
+        Navigator.NavigateTo(RoomUrl(floor, room));
+    }
+
+    private string RoomUrl(Floor floor, Room? room) =>
+        Navigator.GetUriWithQueryParameters(new Dictionary<string, object?>
         {
             ["etage"] = floor == Ground ? null : floor.Key,
             ["rum"] = room?.Number
-        }));
-    }
+        });
 
     private void SetZoom(int zoom)
     {
