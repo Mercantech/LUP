@@ -23,18 +23,13 @@ internal static class HousePlans
             Box("01.14", "Teknik", "service", 895, 318, 48, 77, 6),
             Box("01.16", "Depot", "service", 795, 121, 148, 84, 19),
             Box("01.17", "Serverrum", "service", 795, 41, 148, 80, 19),
-            Box("01.18", "Open Learning Center", "undervisning", 267, 41, 528, 209, 176, labelX: 531),
+            Box("01.18", "Open Learning Center", "undervisning", 267, 41, 528, 209, 176, labelX: 531) with { LocalNumber = "A28" },
             Box("01.21", "Formidling", "undervisning", 42, 41, 225, 209, 73) with { LocalName = "Steve Jobs", LocalNumber = "A30" }
         ])
     {
         UnmarkedAreas =
         [
-            RectanglePath(42, 250, 184, 75),
-            RectanglePath(474, 393, 38, 54),
-            RectanglePath(415, 393, 59, 54),
-            RectanglePath(512, 417, 56, 30),
-            "M792 205 H943 V318 H846 V390 H792 Z",
-            "M267 250 H792 V390 H720 V531 H568 V393 H226 V325 H226 V250 H267 Z"
+            "M42 250 H795 V205 H943 V318 H846 V390 H720 V531 H568 V447 H415 V393 H226 V325 H42 Z"
         ]
     };
 
@@ -46,7 +41,7 @@ internal static class HousePlans
         [
             new("02.02", "Formidling", "undervisning", "M42 324 H211 V426 H223 V531 H42 Z", 123, 434, 60)
                 { LocalName = "Linus Torvalds", LocalNumber = "1.41" },
-            Box("02.03", "Flexrum", "undervisning", 223, 426, 193, 105, 33) with { LocalName = "Margaret Hamilton" },
+            Box("02.03", "Flexrum", "undervisning", 223, 426, 193, 105, 33) with { LocalName = "Margaret Hamilton", LocalNumber = "A1.39" },
             new("WC", "WC", "service", "M416 478 H474 V531 H416 Z M515 503 H573 V531 H515 Z", 445, 505)
                 { ShowNumber = false, DrawingNumbers = ["02.06", "02.07", "02.09"] },
             Box("02.10", "Lærertoilet", "service", 515, 478, 78, 25, mapName: ""),
@@ -63,12 +58,7 @@ internal static class HousePlans
     {
         UnmarkedAreas =
         [
-            "M226 248 H263 V354 H228 V426 H211 V323 H226 Z",
-            RectanglePath(472, 426, 43, 52),
-            RectanglePath(416, 426, 56, 52),
-            RectanglePath(474, 478, 41, 53),
-            "M796 205 H943 V318 H850 V426 H789 V354 H796 Z",
-            "M263 354 H789 V426 H228 V354 Z"
+            "M226 248 H263 V354 H796 V205 H943 V318 H850 V426 H515 V531 H474 V478 H416 V426 H211 V323 H226 Z"
         ]
     };
 
