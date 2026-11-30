@@ -22,11 +22,13 @@ public class RlglGameTests
             Assert.Null(game.Record(id, Guid.NewGuid(), new(-20, -20, 1, true, 0), now));
             Assert.Null(game.Record(id, session, new(-29, null, 0, false, 1000), now)!.Place);
             Assert.Null(game.Record(id, session, new(-31, -31, 1, true, 0), now.AddSeconds(1))!.Place);
-            Assert.Equal(i + 1, game.Record(id, session, new(-30, -30, 1, true, 0), now.AddSeconds(2))!.Place);
-            Assert.Equal(i + 1, game.Record(id, session, new(-70, -70, 1, true, 0), now.AddSeconds(3))!.Place);
+            Assert.Null(game.Record(id, session, new(-30, -30, 1, true, 0), now.AddSeconds(2))!.Place);
+            Assert.Null(game.Record(id, session, new(-30, -30, 1, true, 0), now.AddSeconds(3))!.Place);
+            Assert.Equal(i + 1, game.Record(id, session, new(-30, -30, 1, true, 0), now.AddSeconds(4))!.Place);
+            Assert.Equal(i + 1, game.Record(id, session, new(-70, -70, 1, true, 0), now.AddSeconds(5))!.Place);
         }
 
-        var view = game.Snapshot(now.AddSeconds(3));
+        var view = game.Snapshot(now.AddSeconds(5));
         Assert.Equal(10, view.Players.Length);
         Assert.All(view.Players, player => Assert.True(player.Online));
         Assert.True(game.Control(new("red", Reset: true)));
@@ -66,19 +68,19 @@ public class RlglGameTests
         var withoutSignal = Assert.Single(game.Snapshot(now.AddSeconds(2)).Players);
         Assert.True(withoutSignal.Online);
         Assert.False(withoutSignal.Fresh);
-        Assert.Equal(-49, withoutSignal.Rssi);
+        Assert.Equal(-51, withoutSignal.Rssi);
         Assert.Equal(-51, withoutSignal.RawRssi);
 
         game.Disconnect(id, session);
         var offline = Assert.Single(game.Snapshot(now.AddSeconds(3)).Players);
         Assert.False(offline.Online);
-        Assert.Equal(-49, offline.Rssi);
+        Assert.Equal(-51, offline.Rssi);
 
         var reconnect = Guid.NewGuid();
         Assert.True(game.JoinDevice(id, reconnect));
-        Assert.Equal(-49, Assert.Single(game.Snapshot(now.AddSeconds(4)).Players).Rssi);
+        Assert.Equal(-51, Assert.Single(game.Snapshot(now.AddSeconds(4)).Players).Rssi);
         Assert.NotNull(game.Record(id, reconnect, new(-35, -36, 1, true, 0), now.AddSeconds(4)));
-        Assert.Equal(-35, Assert.Single(game.Snapshot(now.AddSeconds(4)).Players).Rssi);
+        Assert.Equal(-36, Assert.Single(game.Snapshot(now.AddSeconds(4)).Players).Rssi);
         Assert.True(game.Control(new("idle", Reset: true)));
         Assert.Null(Assert.Single(game.Snapshot(now.AddSeconds(4)).Players).Rssi);
     }
@@ -95,7 +97,9 @@ public class RlglGameTests
         Assert.True(game.JoinDevice(winnerId, winner));
         Assert.True(game.JoinDevice(playerId, player));
         Assert.True(game.Control(new("green")));
-        Assert.Equal(1, game.Record(winnerId, winner, new(-30, -30, 1, true, 0), now)!.Place);
+        for (int i = 1; i <= 2; i++)
+            Assert.Null(game.Record(winnerId, winner, new(-30, -30, 1, true, 0), now.AddMilliseconds(250 * i))!.Place);
+        Assert.Equal(1, game.Record(winnerId, winner, new(-30, -30, 1, true, 0), now.AddMilliseconds(750))!.Place);
 
         Assert.True(game.Control(new("red")));
         var firstRed = game.Record(playerId, player, noSignal, now.AddSeconds(1))!;
@@ -137,7 +141,9 @@ public class RlglGameTests
         Assert.True(game.JoinDevice(id, current));
         game.Disconnect(id, previous);
 
-        var state = game.Record(id, current, new(-34, -34, 1, true, 0), now)!;
+        for (int i = 1; i <= 2; i++)
+            Assert.Null(game.Record(id, current, new(-34, -34, 1, true, 0), now.AddSeconds(i))!.Place);
+        var state = game.Record(id, current, new(-34, -34, 1, true, 0), now.AddSeconds(3))!;
         Assert.Equal("green", state.Light);
         Assert.Equal(1, state.Place);
         Assert.Equal(1, Assert.Single(game.Snapshot(now).Players).Number);
@@ -146,6 +152,65 @@ public class RlglGameTests
         Assert.False(Assert.Single(game.Snapshot(now).Players).Online);
         Assert.True(game.Control(new(Reset: true)));
         Assert.Empty(game.Snapshot(now).Players);
+    }
+
+    [Fact]
+    public void IsolatedSpikesOldPhasesAndLongGapsDoNotCountAsAFinish()
+    {
+        var game = new RlglGame();
+        const string id = "123456789ABC";
+        var session = Guid.NewGuid();
+        var start = DateTimeOffset.UtcNow;
+        RlglDeviceState Read(int second, double raw, int age = 0) =>
+            game.Record(id, session, new(-25, raw, 1, true, age), start.AddSeconds(second))!;
+
+        Assert.True(game.JoinDevice(id, session));
+        Assert.True(game.Control(new("green"), start));
+        foreach (var (second, raw) in new[] { (0, -54), (1, -53), (2, -21), (3, -55), (4, -54) })
+            Assert.Null(Read(second, raw).Place);
+        Assert.Equal(-54, Assert.Single(game.Snapshot(start.AddSeconds(4)).Players).Rssi);
+        Assert.Null(Read(5, -46).Place);
+        Assert.Null(Read(6, -25).Place);
+        Assert.True(game.Control(new("red"), start.AddSeconds(7)));
+        Assert.Null(Read(7, -25).Place);
+        Assert.True(game.Control(new("green"), start.AddSeconds(8)));
+        Assert.Null(Read(8, -25, age: 900).Place);
+        Assert.Null(Read(9, -30).Place);
+        Assert.Null(Read(15, -30).Place);
+        Assert.Null(Read(16, -47).Place);
+        Assert.Null(Read(17, -29).Place);
+        Assert.Equal(1, Read(18, -30).Place);
+    }
+
+    [Fact]
+    public void CalibrationUsesFiveNewWindowsAndSurvivesRoundsForOnlyThatDevice()
+    {
+        var game = new RlglGame();
+        var now = DateTimeOffset.UtcNow;
+        var device = Guid.NewGuid();
+        const string id = "123456789ABC";
+        RlglPlayerView View(int sec) => game.Snapshot(now.AddSeconds(sec)).Players.Single(p => p.Number == 1);
+        RlglDeviceState Read(int sec, double raw) =>
+            game.Record(id, device, new(-31, raw, 1, true, 0), now.AddSeconds(sec))!;
+        Assert.True(game.JoinDevice(id, device));
+        Assert.True(game.JoinDevice("123456789ABD", Guid.NewGuid()));
+        Read(0, -81);
+        Assert.True(game.Control(new(CalibratePlayer: 1), now.AddSeconds(1)));
+        Read(2, -45);
+        Read(3, -46);
+        game.Record(id, device, new(-20, null, 0, false, null), now.AddSeconds(4));
+        Assert.Equal(2, View(4).CalibrationSamples);
+        Read(5, -20);
+        Read(6, -46);
+        Read(7, -47);
+        Assert.True(View(7).Calibrated);
+        Assert.Equal(-48, View(7).GoalRssi);
+        Assert.Equal(-30, game.Snapshot(now.AddSeconds(7)).Players.Single(p => p.Number == 2).GoalRssi);
+        Assert.True(game.Control(new("green", Reset: true), now.AddSeconds(8)));
+        Assert.False(game.Control(new(CalibratePlayer: 1), now.AddSeconds(8)));
+        Assert.Null(Read(9, -48).Place);
+        Assert.Null(Read(10, -47).Place);
+        Assert.Equal(1, Read(11, -48).Place);
     }
 
     [Fact]
