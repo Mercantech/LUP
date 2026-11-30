@@ -17,6 +17,17 @@ const animatedPixelLogoUrl = pixelLogoPath + '?v=2';
 const base = "/";
 const baseUrl = new URL(base, self.origin);
 const manifestUrlList = self.assetsManifest.assets.map(asset => new URL(asset.url, baseUrl).href);
+const offlinePage = 'offline/index.html';
+const offlinePageAssets = [
+    offlinePage,
+    'offline/offline.css',
+    'offline/retry.js',
+    pixelLogoPath,
+    'images/characters/lupp/reactions/explaining.webp',
+    'images/characters/gummianden/reactions/pair-debugging.webp',
+    'images/characters/whale/reactions/help.webp',
+    'images/characters/beaver/reactions/help.webp'
+];
 
 function isRouletteRuntimeAsset(url) {
     return url.origin === baseUrl.origin && (
@@ -59,6 +70,7 @@ async function onInstall(event) {
     // ikke matcher manifest-hashen. App-loaderen validerer stadig selv. Ét mismatch
     // må ikke afvise hele installationen.
     const assets = self.assetsManifest.assets
+        .filter(asset => !offlinePageAssets.includes(asset.url))
         .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
         .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
         // Image editing is optional. Never download its model/WASM on every visit.
@@ -78,14 +90,18 @@ async function onInstall(event) {
             return !isRouletteRuntimeAsset(url) && !isAuthRuntimeAsset(url) && !isAvatarRuntimeModule(url);
         });
     const cache = await caches.open(cacheName);
+    // Keep the fallback complete before activating this version of the worker.
+    await Promise.all(offlinePageAssets.map(async path => {
+        const url = path === pixelLogoPath ? animatedPixelLogoUrl : path;
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Could not cache offline page asset: ${path}`);
+        if (url !== path) await cache.put(url, response.clone());
+        await cache.put(path, response);
+    }));
     await Promise.all(assets.map(async (asset) => {
         try {
-            const assetUrl = asset.url === pixelLogoPath ? animatedPixelLogoUrl : asset.url;
-            const response = await fetch(assetUrl, { cache: 'no-cache' });
-            if (!response.ok) return;
-            if (assetUrl !== asset.url)
-                await cache.put(assetUrl, response.clone());
-            await cache.put(asset.url, response);
+            const response = await fetch(asset.url, { cache: 'no-cache' });
+            if (response.ok) await cache.put(asset.url, response);
         } catch (err) {
             console.warn('Service worker: skipped', asset.url, err);
         }
@@ -143,13 +159,12 @@ async function onFetch(event) {
         || !manifestUrlList.includes(event.request.url) && (event.request.headers.get('accept') || '').includes('text/html')
     );
 
-    // SPA-ruter som /lectio findes ikke som filer. Netværk først, ellers den cachede app-skal.
-    // respondWith må ikke afvise — en afvist fetch bliver en "network error" i browseren.
-    if (isDocument) {
+    // Keep the requested SPA route so retry can reopen it when the network returns.
+    if (url.origin === baseUrl.origin && isDocument) {
         try {
             return await fetch(event.request);
         } catch {
-            return await cachedIndex();
+            return await offlineFallback();
         }
     }
 
@@ -176,12 +191,16 @@ async function onFetch(event) {
     }
 }
 
-async function cachedIndex() {
-    const cache = await caches.open(cacheName);
-    return await cache.match('index.html')
-        || await cache.match(new URL('index.html', self.location).href)
-        || new Response('Offline', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
+async function offlineFallback() {
+    try {
+        const cache = await caches.open(cacheName);
+        const page = await cache.match(new URL(offlinePage, baseUrl).href);
+        if (page) return page;
+    } catch {
+        // Storage can be cleared while the worker is still active.
+    }
+    return new Response('Du er offline. Tjek din forbindelse, og prøv igen.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
 }

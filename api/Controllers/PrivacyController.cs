@@ -62,7 +62,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             sub,
             nextSteps = new[]
             {
-                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto og dine favoritter, når anmodningen er verificeret.",
+                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto, dine GitHub-oplysninger og dine favoritter, når anmodningen er verificeret.",
                 "Identitetskonto (login, MFA, roller) administreres i Mercantec Auth — kontakt Auth/drift for sletning dér.",
                 "Lectio-skoleforløb ligger uden for denne app (Lectio-Collector / Lectio)."
             },
@@ -101,6 +101,9 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] questGoldAwards = [];
         object? homeGame = null;
         object? profilePhoto = null;
+        object[] githubAccounts = [];
+        object[] classroomEnrollments = [];
+        object[] classroomOrganizations = [];
         object[] studentDirectoryDetails = [];
         object[] pollResponses = [];
         object[] liveCourseAnswers = [];
@@ -149,6 +152,19 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             profilePhoto = await db.ProfilePhotos.AsNoTracking().Where(photo => photo.UserSub == giftSub)
                 .Select(photo => new { photo.ContentType, photo.SizeBytes, photo.UpdatedAtUtc,
                     downloadPath = "/api/student-photos/" + giftSub.ToString() }).SingleOrDefaultAsync(ct);
+            var linkedAccounts = await db.GitHubAccountProfiles.AsNoTracking().Where(account => account.UserSub == giftSub)
+                .OrderBy(account => account.GitHubId).ToListAsync(ct);
+            githubAccounts = linkedAccounts.Select(account => (object)new
+            {
+                account.GitHubId, account.AuthLogin, account.AuthEmail, account.LinkedAtUtc, account.LastUsedAtUtc,
+                account.ProfileUpdatedAtUtc, account.LastProfileAttemptAtUtc,
+                publicProfile = account.PublicProfileJson is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(account.PublicProfileJson)
+            }).ToArray();
+            classroomEnrollments = await db.ClassroomEnrollments.AsNoTracking().Where(e => e.UserSub == giftSub)
+                .Select(e => (object)new { e.Id, e.QuestId, e.GitHubId, e.Status, e.StartedAtUtc, e.AcceptedAtUtc, e.Workspace.GroupId,
+                    e.Workspace.SubmissionId, e.Workspace.RepositoryId }).ToArrayAsync(ct);
+            classroomOrganizations = await db.ClassroomBindings.AsNoTracking().Where(b => b.TeacherSub == giftSub)
+                .Select(b => (object)new { b.HoldId, b.OrganizationId, b.Login, b.DisplayName, b.TeacherGitHubId }).ToArrayAsync(ct);
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
@@ -168,6 +184,23 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             dailyGamePlays = dailyRounds.Select(play =>
             {
                 var state = DailyGamesController.ReadState(play);
+                if (play.Game == DailyGameIds.Route && state.RevealedCodes is { } revealed)
+                    return (object)new
+                    {
+                        play.Game, play.Date, status = play.Status.ToString(), revealedCodes = revealed,
+                        routePath = state.RoutePath, routeGuesses = state.RouteGuesses,
+                        crossings = state.RoutePath is { Count: > 0 } connected ? connected.Count - 1 : (int?)null,
+                        shortestCrossings = state.ShortestCrossings,
+                        extraGuesses = play.Status == DailyGameStatus.Won ? state.GetExtraGuesses() : (int?)null
+                    };
+                if (play.Game == DailyGameIds.Route && state.RoutePath is { } path)
+                    return (object)new
+                    {
+                        play.Game, play.Date, status = play.Status.ToString(), routePath = path,
+                        crossings = path.Count - 1, shortestCrossings = state.ShortestCrossings,
+                        routeGuesses = state.GetRouteGuesses(),
+                        extraGuesses = play.Status == DailyGameStatus.Won ? state.GetExtraGuesses() : (int?)null
+                    };
                 return (object)new
                 {
                     play.Game, play.Date, status = play.Status.ToString(), guesses = state.Guesses,
@@ -241,6 +274,9 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 questGoldAwards,
                 homeGame,
                 profilePhoto,
+                githubAccounts,
+                classroomEnrollments,
+                classroomOrganizations,
                 studentDirectoryDetails,
                 uploadedGames,
                 wordlePlays,

@@ -7,6 +7,9 @@ public sealed class DailyGameProgressClient(HttpClient http)
 {
     private const string Path = "games/progress";
 
+    public Task<DailyGamesOverview> OverviewAsync(CancellationToken ct) =>
+        GetAsync<DailyGamesOverview>($"{Path}/overview", ct);
+
     public Task<DailyHistory> HistoryAsync(string game, int page, CancellationToken ct) =>
         GetAsync<DailyHistory>($"{Path}/{game}/history?page={page}", ct);
 

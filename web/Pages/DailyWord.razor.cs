@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Games;
 using Microsoft.AspNetCore.Components;
 
 namespace Mercantec.Tech.Web.Pages;
@@ -59,7 +60,12 @@ public partial class DailyWord
             if (CanPlay)
             {
                 var round = await Games.GetRoundAsync(DailyGameIds.Word, ct);
-                if (IsCurrent(generation, subject)) SetRound(round);
+                if (IsCurrent(generation, subject))
+                {
+                    SetRound(round);
+                    if (round.Status == DailyGameStatus.Playing && subject is not null)
+                        _input = DailyGameDraft.Read(JS, DailyGameIds.Word, subject, round.Day.Date, round.Version) ?? "";
+                }
             }
             else
             {
@@ -109,6 +115,14 @@ public partial class DailyWord
 
     private Task RevealAsync() => MoveAsync("hint");
 
+    private void GuessEdited()
+    {
+        _error = null;
+        _feedback = null;
+        if (_round is { } round && Auth.Subject is { } subject)
+            DailyGameDraft.Write(JS, DailyGameIds.Word, subject, round.Day.Date, round.Version, _input);
+    }
+
     private async Task MoveAsync(string action, string? word = null)
     {
         if (_disposed || !CanPlay || _busy || Auth.Subject is not { } subject
@@ -137,10 +151,15 @@ public partial class DailyWord
                 "day_changed" => "En ny dag er begyndt. Her er dagens ledetråd.",
                 "round_changed" => "Runden er opdateret fra en anden fane eller enhed.",
                 "invalid_word" => "Brug 2–32 tegn. Du kan bruge bogstaver, mellemrum og bindestreger.",
+                "already_guessed" => "Du har allerede prøvet det ord. Du har stadig samme antal forsøg.",
                 "hints_exhausted" => "Du har åbnet begge ekstra ledetråde.",
                 _ => "Handlingen kunne ikke gennemføres. Prøv igen."
             };
-            if (result.Error is not null) return;
+            if (result.Error is not null)
+            {
+                _focusEntry = action == "guess";
+                return;
+            }
 
             if (action == "guess")
             {
@@ -156,8 +175,10 @@ public partial class DailyWord
             else if (result.Hints.Count > round.Hints.Count)
             {
                 _feedback = $"Ekstra ledetråd {result.Hints.Count}. {result.Hints[^1]}";
-                _focusEntry = result.Hints.Count == 2;
+                _focusEntry = true;
             }
+            DailyGameDraft.Write(JS, DailyGameIds.Word, subject, result.Day.Date, result.Version,
+                result.Status == DailyGameStatus.Playing ? _input : null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
@@ -231,8 +252,6 @@ public partial class DailyWord
             description += " Feltgrupper med " + string.Join(" og ", pattern.Split([' ', '-']).Select(word => word.Length)) + " bogstaver.";
         return description + (revealed.Length == 0 ? " Ingen bogstaver er afsløret." : " " + string.Join(". ", revealed) + ".");
     }
-
-    private static string DaysLabel(int days) => days == 1 ? "1 dag" : $"{days} dage";
 
     public void Dispose()
     {

@@ -1,3 +1,4 @@
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Games;
 
 namespace Mercantec.Tech.Web.Auth;
@@ -9,9 +10,9 @@ public static class PublicPageAccess
     {
         var path = relativePath.Split('?', '#')[0].Trim('/');
         if (path is "" or "login" or "auth/callback" or "privacy" or "help" or "sources" or "extension"
-            or "arena" or "games" or "games/arena" or "games/wordle" or "games/avatar-demo" or "games/mine" or "games/upload"
+            or "arena" or "games" or "games/arena" or "games/avatar-demo" or "games/mine" or "games/upload"
             or "games/social" or "games/social/werewolf" or "games/social/werewolf/cards"
-            or "games/dagens-ord" or "games/taljagt" or "games/fremskridt"
+            or "games/fremskridt"
             or "spil" or "library" or "search" or "explore/modules" or "subjects" or "badges" or "explore/projects" or "courses/template" or "lup" or "characters")
             return true;
 
@@ -20,6 +21,7 @@ public static class PublicPageAccess
         var parts = path.Split('/');
         return parts switch
         {
+            ["games", var game] when DailyGameProgressCatalog.Find(game) is not null => true,
             ["courses", "template", _] => true,
             ["games", "social", var code] when code.Length == 6 && code.All(char.IsAsciiDigit) => true,
             ["subjects", _] or ["subjects", _, _] => true,

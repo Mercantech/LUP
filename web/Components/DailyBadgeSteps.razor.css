@@ -1,0 +1,77 @@
+.badge-steps { min-width: 0; container-type: inline-size; }
+
+.family-levels {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(.12rem, .85cqi, .5rem);
+    margin: 0;
+    padding: clamp(.4rem, 1.75cqi, .85rem);
+    list-style: none;
+}
+
+@container (min-width: 20rem) {
+    .family-levels { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr); }
+}
+
+.family-levels li { min-width: 0; }
+
+.level-link {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    gap: .18rem;
+    height: 100%;
+    padding: .38rem .08rem;
+    border: 1px solid transparent;
+    border-radius: .65rem;
+    text-align: center;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.is-next .level-link {
+    border-color: color-mix(in srgb, var(--blue) 35%, var(--rule));
+    background: color-mix(in srgb, var(--family-tint, var(--tint)) 55%, var(--paper));
+}
+
+.level-link:hover, .level-link:focus-visible, .level-link[aria-current="page"] {
+    color: var(--ink);
+    background: var(--family-tint, var(--tint));
+    text-decoration: none;
+}
+
+.level-link[aria-current="page"] { border-color: var(--blue); box-shadow: inset 0 -2px var(--blue); }
+.level-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.level-art { position: relative; width: min(100%, 15cqi, 4.5rem); align-self: center; }
+.level-art img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.personal li:not(.is-earned, .is-next) .level-link:not(:hover, :focus, [aria-current="page"]) img {
+    filter: saturate(.62);
+}
+
+.level-state {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--muted);
+}
+
+.is-earned .level-state { background: var(--green-tint); border-color: var(--green); color: var(--green); }
+.is-next .level-state { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.level-state ::deep .ui-icon { width: .75rem; height: .75rem; stroke-width: 2.4; }
+.level-name, .level-days { line-height: 1.2; }
+.level-name { font-size: clamp(.78rem, 3cqi, 1rem); overflow-wrap: anywhere; }
+.level-days {
+    width: 100%;
+    color: var(--muted);
+    font-size: clamp(.72rem, 2.6cqi, .9rem);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+    word-break: normal;
+}

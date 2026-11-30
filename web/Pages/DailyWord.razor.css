@@ -92,14 +92,29 @@
 
 .daily-word-tiles {
     display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    gap: clamp(.12rem, .6vw, .25rem);
+}
+
+.daily-word-tiles.is-long {
     flex-wrap: wrap;
-    gap: .25rem;
+}
+
+.daily-word-tiles[for] {
+    width: fit-content;
+    cursor: text;
+}
+
+.daily-word-tiles[for]:hover .daily-word-tile:not(.is-revealed) {
+    border-color: var(--blue);
 }
 
 .daily-word-tile, .daily-word-separator {
     display: grid;
     place-items: center;
     inline-size: clamp(1.5rem, 4vw, 2.5rem);
+    min-inline-size: 0;
     block-size: clamp(1.8rem, 4.5vw, 2.75rem);
     font: 700 clamp(1rem, 2.5vw, 1.3rem)/1 "Space Grotesk", "DM Sans", sans-serif;
 }
@@ -172,6 +187,21 @@
     border-color: var(--rule);
     background: var(--paper);
     color: var(--blue);
+}
+
+.daily-word-hint-cost {
+    display: inline-block;
+    padding-inline: .4rem;
+    font-size: .85rem;
+    color: var(--muted);
+}
+
+.daily-word :is(button, a.daily-word-action):not(:disabled) {
+    cursor: pointer;
+}
+
+.daily-word :is(.daily-word-action, .daily-word-secondary):not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px currentColor;
 }
 
 .daily-word-action:disabled, .daily-word-secondary:disabled {
@@ -263,33 +293,6 @@
 
 .daily-word-progress, .daily-word-rules {
     padding: .85rem 1rem;
-}
-
-.daily-word-progress h2 {
-    font-size: 1.15rem;
-}
-
-.daily-word-progress dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .5rem;
-    margin: .6rem 0 0;
-}
-
-.daily-word-progress dl div {
-    padding: .5rem .65rem;
-    border-radius: .65rem;
-    background: var(--bg);
-}
-
-.daily-word-progress dt {
-    font-size: .85rem;
-    color: var(--muted);
-}
-
-.daily-word-progress dd {
-    margin: 0;
-    font-weight: 700;
 }
 
 .daily-word-progress-link {

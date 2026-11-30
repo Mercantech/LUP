@@ -6,6 +6,7 @@
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
 @inject IJSRuntime Js
+@inject NavigationManager Nav
 @implements IDisposable
 
 <NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="BeforeNavigation" />
@@ -43,7 +44,7 @@
                     else if (_editingOccurrence is DateOnly occurrence) { <p class="hq-help">Du redigerer kun forekomsten @occurrence.ToString("dd.MM.yyyy"). De andre datoer i serien bevares.</p> }
                     <label class="hq-check"><input type="checkbox" @bind="_required" @bind:after="MarkDirty" /> Obligatorisk aflevering</label>
                     <label class="hq-check"><input type="checkbox" @bind="_published" @bind:after="MarkDirty" /> Udgiv til modtagerne</label>
-                    <div class="actions"><button type="submit" class="action">@(_busy ? "Gemmer…" : _repeating ? $"Opret {RepeatCount} quests" : "Gem quest")</button><button type="button" class="secondary" @onclick="Cancel">Annullér</button></div>
+                    <div class="actions"><button type="submit" class="action">@(_busy ? "Gemmer…" : _repeating ? $"Opret {RepeatCount} quests" : ContinueToGitHub ? "Gem og vælg GitHub-skabelon" : "Gem quest")</button><button type="button" class="secondary" @onclick="Cancel">Annullér</button></div>
                 </fieldset>
             </form>
         }
@@ -72,6 +73,7 @@
     [Parameter] public Guid WorkspaceId { get; set; }
     [Parameter] public Guid? CourseId { get; set; }
     private string QuestHref(Guid id) => WorkspaceNavigation.Quest(id, WorkspaceId, CourseId, HoldId);
+    private bool ContinueToGitHub => StartCreating && _editing is null && new Uri(Nav.Uri).Fragment == "#opret-github";
     [Parameter] public bool StartCreating { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
     private readonly CancellationTokenSource _life = new();
@@ -197,9 +199,12 @@
                 saved = (await Client.CreateQuestSeries(new(request, plan, _seriesRequestId), _life.Token)).Quests;
             else saved = [_editing is Guid id ? await Client.UpdateQuest(id, request, _life.Token) : await Client.CreateQuest(request, _life.Token)];
             if (holdId != HoldId || subject != Auth.Subject || ViewAs.IsActive || _disposed) return;
+            var configureGitHub = ContinueToGitHub;
             var ids = saved.Select(q => q.Id).ToHashSet(); _quests = [.. _quests.Where(q => !ids.Contains(q.Id)), .. saved]; Cancel();
             _notice = saved.Length > 1 ? $"{saved.Length} separate quests er oprettet. Hver dato har sin egen aflevering." : saved[0].Published ? "Questen er gemt og udgivet til modtagerne." : "Questen er gemt som kladde.";
             await OnChanged.InvokeAsync();
+            if (configureGitHub && saved.Length == 1 && !_disposed && subject == Auth.Subject)
+                Nav.NavigateTo(QuestHref(saved[0].Id) + "#github-opgave");
         }
         catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException) { if (!_disposed) _error = ex is LearningException ? ex.Message : "Questen kunne ikke gemmes. Prøv igen."; }
         finally { _busy = false; }

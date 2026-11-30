@@ -45,7 +45,7 @@ async function worker() {
     state, requests, entries, puts,
     seed(path, text) { entries.set(new URL(path, origin).href, new Response(text)); },
     install: () => sandbox.onInstall({}),
-    fetch: path => sandbox.onFetch({ request: new Request(new URL(path, origin)) })
+    fetch: (path, options) => sandbox.onFetch({ request: new Request(new URL(path, origin), options) })
   };
 }
 
@@ -83,8 +83,25 @@ test('installation does not precache the roulette runtime or voice manifest and 
   await app.install();
 
   assert.equal(app.state.skipped, 1);
-  assert.deepEqual(app.requests, ['_framework/app.abcd.wasm', 'js/unrelated.js', 'css/app.css']);
-  assert.equal(app.entries.size, 3);
+  assert.deepEqual(app.requests.filter(path => /^(?:_framework|js|css|audio)\//.test(path)),
+    ['_framework/app.abcd.wasm', 'js/unrelated.js', 'css/app.css']);
+});
+
+test('navigation uses the deployed page online and the illustrated fallback offline', async () => {
+  const app = await worker();
+  await app.install();
+  const headers = { Accept: 'text/html' };
+  const path = '/notion/example?view=list';
+  assert.equal(await (await app.fetch(path, { headers })).text(), `deployed:https://platform.test${path}`);
+
+  app.state.failNetwork = true;
+  assert.equal(await (await app.fetch(path, { headers })).text(), 'deployed:https://platform.test/offline/index.html');
+  for (const asset of ['/offline/offline.css', '/offline/retry.js', '/images/branding/pixel-lup.svg',
+    '/images/characters/lupp/reactions/explaining.webp', '/images/characters/gummianden/reactions/pair-debugging.webp',
+    '/images/characters/whale/reactions/help.webp', '/images/characters/beaver/reactions/help.webp']) {
+    assert.equal((await app.fetch(asset)).status, 200, asset);
+  }
+  assert.deepEqual(await (await app.fetch('/api/example', { headers })).json(), { error: 'offline' });
 });
 
 test('fingerprinted framework and unrelated JavaScript keep the existing cache-first policy', async () => {

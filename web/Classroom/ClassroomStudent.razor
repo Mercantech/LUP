@@ -1,0 +1,141 @@
+@inherits ClassroomComponent
+
+@if (Assignment.Enrollment is { } enrolled)
+{
+    <p>Din tilmelding: <strong>@Status(enrolled.Status)</strong>
+    @if (Groups.FirstOrDefault(g => g.Id == enrolled.GroupId) is { } group) { <span> · @group.Name</span> }</p>
+    @if (!string.IsNullOrWhiteSpace(enrolled.Error)) { <p role="alert">@enrolled.Error</p> }
+    <div class="actions">
+        @if (RepoUrl(enrolled.RepositoryUrl) is { } repo) { <a class="action" href="@repo" target="_blank" rel="noopener noreferrer">Åbn @enrolled.RepositoryFullName</a> }
+        @if (enrolled.SubmissionId is Guid submission) { <a class="secondary" href="@SubmissionHref(submission)">Åbn afleveringen i LUP</a> }
+    </div>
+    @if (enrolled.Status == "active" && Assignment.IsPrivate)
+    {
+        <p class="gh-detail">Første gang kan GitHub bede dig acceptere en invitation. Åbn dine <a href="https://github.com/notifications" target="_blank" rel="noopener noreferrer">notifikationer på GitHub</a> med den konto, du har valgt til opgaven.</p>
+    }
+}
+@if (!Assignment.Archived && Assignment.Enrollment?.Status != "active")
+{
+    @if (Busy) { <p role="status">@(_loaded ? "GitHub klargør dit repository…" : "Henter dine GitHub-konti…")</p> }
+    @if (_loaded && !AvailableAccounts.Any())
+    {
+        <p><a href="/profile#github" target="_blank" rel="noopener noreferrer">Tilknyt @(Assignment.Enrollment is null ? "din GitHub-konto" : "den oprindeligt valgte GitHub-konto igen") på profilen</a>, og hent derefter dine konti her.</p>
+        <button type="button" class="secondary" disabled="@Busy" @onclick="Load">Hent mine GitHub-konti</button>
+    }
+    else if (_loaded)
+    {
+        <form @onsubmit="Accept" @onsubmit:preventDefault>
+            <fieldset disabled="@Busy">
+                <div class="gh-fields">
+                    <label class="field">Din GitHub-konto<select @bind="_githubId" @bind:after="ChangeAccount">@foreach (var account in AvailableAccounts) { <option value="@account.Id">@AccountLabel(account)</option> }</select></label>
+                    @if (Assignment.SubmissionMode != "individual" && Assignment.Enrollment is null)
+                    {
+                        <label class="field">Repository til<select @bind="_choice">
+                            @if (Assignment.SubmissionMode == "either") { <option value="self">Mig selv</option> }
+                            else { <option value="">Vælg en gruppe</option> }
+                            @foreach (var group in Groups) { <option value="@("own:" + group.Id)">@group.Name</option> }
+                            @if (Assignment.AllowStudentGroups)
+                            {
+                                @foreach (var team in _teams.Where(t => !Groups.Any(g => g.Id == t.Id)))
+                                {
+                                    <option value="@("join:" + team.Id)" disabled="@(team.MemberCount >= Assignment.MaxTeamSize)">Deltag i @team.Name (@team.MemberCount elever)</option>
+                                }
+                                <option value="new">Opret ny gruppe</option>
+                            }
+                        </select></label>
+                        @if (_choice == "new") { <label class="field">Gruppens navn<input required @bind="_teamName" maxlength="120" /></label> }
+                    }
+                </div>
+                @if (SelectedTeam is { } chosen)
+                {
+                    <p><strong>@chosen.Name</strong> · @chosen.MemberCount deltagere</p>
+                    @if (chosen.Members is { Length: > 0 } members)
+                    {
+                        <ul aria-label="Gruppens deltagere">@foreach (var member in members)
+                        {
+                            <li>@member.DisplayName @if (member.GitHubLogin is { Length: > 0 } login)
+                            { <a href="@($"https://github.com/{Uri.EscapeDataString(login)}")" target="_blank" rel="noopener noreferrer">@@@login</a> }</li>
+                        }</ul>
+                    }
+                }
+                @if (Assignment.SubmissionMode == "group" && Groups.Length == 0 && !Assignment.AllowStudentGroups && Assignment.Enrollment is null)
+                {
+                    <p>Din underviser skal tilføje dig til en gruppe, før du kan acceptere.</p>
+                }
+                <button type="submit" class="action" disabled="@(_choice.Length == 0 && Assignment.Enrollment is null)">@(Assignment.Enrollment is null ? "Acceptér og opret repository" : "Prøv at klargøre repository igen")</button>
+            </fieldset>
+        </form>
+    }
+}
+@if (Error is not null)
+{
+    <p role="alert">@Error</p>
+    @if (!_loaded) { <button type="button" class="secondary" @onclick="Load">Prøv igen</button> }
+}
+
+@code {
+    [Parameter, EditorRequired] public GitHubClassroomAssignment Assignment { get; set; } = null!;
+    [Parameter] public LearningGroupView[] Groups { get; set; } = [];
+    [Parameter, EditorRequired] public Func<Guid, string> SubmissionHref { get; set; } = null!;
+    [Parameter] public EventCallback<GitHubClassroomAssignment?> OnChanged { get; set; }
+    private GitHubAccountSummary[] _accounts = [];
+    private GitHubClassroomGroup[] _teams = [];
+    private long _githubId;
+    private bool _loaded;
+    private string _choice = "", _teamName = "";
+    private IEnumerable<GitHubAccountSummary> AvailableAccounts => _accounts.Where(a => Assignment.Enrollment is null || a.Id == Assignment.Enrollment.GitHubId);
+    private GitHubClassroomGroup? SelectedTeam => _choice.StartsWith("join:") && Guid.TryParse(_choice[5..], out var id) ? _teams.FirstOrDefault(t => t.Id == id) : null;
+
+    protected override Task OnInitializedAsync() => Assignment.Archived || Assignment.Enrollment?.Status == "active" ? Task.CompletedTask : Load();
+    private Task Load() => Run(async ct =>
+    {
+        _accounts = await Accounts(ct);
+        _githubId = _accounts.FirstOrDefault(a => a.Id == Assignment.Enrollment?.GitHubId)?.Id ?? _accounts.FirstOrDefault()?.Id ?? 0;
+        _choice = Assignment.SubmissionMode == "group" ? Groups.Length == 1 ? "own:" + Groups[0].Id : "" : "self";
+        _loaded = true;
+        await LoadTeams(ct);
+    });
+    private Task ChangeAccount() => Run(async ct =>
+    {
+        if (_choice.StartsWith("join:")) _choice = "";
+        await LoadTeams(ct);
+    });
+    private async Task LoadTeams(CancellationToken ct)
+    {
+        _teams = [];
+        if (_githubId != 0 && Assignment.AllowStudentGroups && Assignment.Enrollment is null)
+            _teams = await Request<GitHubClassroomGroup[]>(HttpMethod.Get, $"quests/{Assignment.QuestId}/groups?githubId={_githubId}", ct) ?? [];
+    }
+    private Task Accept() => Run(async ct =>
+    {
+        var path = $"quests/{Assignment.QuestId}";
+        string endpoint; object body;
+        if (Assignment.Enrollment is null && _choice == "new")
+        {
+            endpoint = path + "/groups"; body = new CreateGitHubClassroomGroup(_teamName.Trim(), _githubId);
+        }
+        else if (Assignment.Enrollment is null && _choice.StartsWith("join:") && Guid.TryParse(_choice[5..], out var team))
+        {
+            endpoint = $"{path}/groups/{team}/join"; body = new AcceptGitHubClassroomAssignment(_githubId);
+        }
+        else
+        {
+            var group = Assignment.Enrollment?.GroupId ?? (_choice.StartsWith("own:") && Guid.TryParse(_choice[4..], out var selected) ? selected : (Guid?)null);
+            endpoint = path + "/accept"; body = new AcceptGitHubClassroomAssignment(_githubId, group);
+        }
+        GitHubClassroomAssignment? saved;
+        try { saved = await Request<GitHubClassroomAssignment>(HttpMethod.Post, endpoint, ct, body); }
+        catch (Exception ex) when (ex is ClassroomException or HttpRequestException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            // GitHub can fail after LUP has already reserved the learner's enrollment.
+            try
+            {
+                var current = await Request<GitHubClassroomAssignment>(HttpMethod.Get, path, ct);
+                if (current is not null) await OnChanged.InvokeAsync(current);
+            }
+            catch (Exception readError) when (readError is ClassroomException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException) { }
+            throw;
+        }
+        if (saved is not null) await OnChanged.InvokeAsync(saved);
+    });
+}

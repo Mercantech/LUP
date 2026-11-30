@@ -73,4 +73,5 @@ ENV PreviewWorker__Enabled=true
 ENV PreviewWorker__Only=true
 
 FROM final AS runtime
+RUN install -d -m 0700 /var/lib/lup-keys
 COPY --from=release-info /release.json /app/release.json

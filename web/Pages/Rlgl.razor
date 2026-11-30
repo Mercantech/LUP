@@ -1,0 +1,211 @@
+@page "/rlgl"
+@page "/rlgl/admin"
+@implements IAsyncDisposable
+@inject HttpClient Http
+@inject AuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Red Light, Green Light | LUP</PageTitle>
+<section class="rlgl">
+    <h1>Red Light, Green Light</h1>
+    @if (IsAdminRoute && !CanManage)
+    {
+        <p>Kun undervisere kan styre banen.</p>
+        <a href="/rlgl">Se banen live</a>
+    }
+    else
+    {
+        <p>Arduino Oplà · Live løbebane · Signalstyrke, ikke meter</p>
+        @if (IsAdminRoute)
+        {
+            <a href="/rlgl">Se banen live</a>
+            <div class="controls">
+                <button disabled="@ControlsDisabled" @onclick='() => Control("green")'>Grønt lys</button>
+                <button disabled="@ControlsDisabled" @onclick='() => Control("red")'>Rødt lys</button>
+                <button disabled="@ControlsDisabled" @onclick='() => Control("idle")'>Stop</button>
+                <button disabled="@ControlsDisabled" @onclick='() => Control("idle", reset: true)'>Ny runde</button>
+            </div>
+            <div class="controls">
+                <label>Målgrænse <input type="number" min="15" max="90" @bind="_threshold" /></label>
+                <label>Udjævning på Arduino (EMA) <input type="number" min="0.05" max="1" step="0.05" @bind="_alpha" /></label>
+                <label>Scan (ms) <input type="number" min="500" max="2000" @bind="_interval" /></label>
+                <button disabled="@ControlsDisabled" @onclick="Apply">Gem indstillinger</button>
+            </div>
+            <div class="controls">
+                <button disabled="@_loadingKey" @onclick="ToggleDeviceKey">@(_deviceKey is null ? "Vis Arduino-nøgle" : "Skjul Arduino-nøgle")</button>
+            </div>
+            @if (_deviceKey is not null)
+            {
+                <p>Indsæt nøglen som <code>RLGL_DEVICE_KEY</code> i Arduinoens lokale <code>secrets.h</code> før upload. Brug samme nøgle i alle Arduinoer.</p>
+                <code>@_deviceKey</code>
+            }
+            @if (_actionError is not null)
+            {
+                <p role="alert">@_actionError</p>
+            }
+        }
+        else if (CanManage)
+        {
+            <a href="/rlgl/admin">Styr banen</a>
+        }
+        <p role="status">@_status</p>
+        @if (_snapshot is { } snapshot)
+        {
+            <div class="light @snapshot.Light">@(snapshot.Light == "green" ? "GRØNT LYS" : snapshot.Light == "red" ? "RØDT LYS" : "AFVENTER")</div>
+            <p>Runde @snapshot.Round · @snapshot.Players.Count(player => player.Online) online · @snapshot.Players.Count(player => player.Place.HasValue) i mål</p>
+            @if (IsAdminRoute && snapshot.Light == "idle" && snapshot.Players.Length > 0)
+            {
+                <p>Hold spillerens Arduino ved målstregen, tryk på Kalibrér ved mål, og hold den stille, mens LUP samler fem målinger.</p>
+            }
+            <div class="scale"><span>−100 dBm · START</span><span>MÅL</span></div>
+            @foreach (var player in snapshot.Players)
+            {
+                <div class="lane" @key="player.Number">
+                    <div><strong>Spiller @player.Number</strong> <span>@PlayerStatus(player)</span></div>
+                    <div class="track" aria-label="@PlayerStatus(player)">
+                        <div class="progress" style="@ProgressStyle(player)"></div>
+                    </div>
+                    <small>Signal @(player.Rssi?.ToString("F1") ?? "—") dBm · Mål @player.GoalRssi.ToString("0.#") dBm@(player.Calibrated ? " (kalibreret)" : "")</small>
+                    @if (IsAdminRoute && snapshot.Light == "idle")
+                    {
+                        <button disabled="@(ControlsDisabled || !player.Online || player.CalibrationSamples.HasValue)"
+                                @onclick="() => Control(calibratePlayer: player.Number)">Kalibrér ved mål</button>
+                        @if (player.CalibrationSamples is int samples)
+                        {
+                            <small role="status">Måler ved mål · @samples af 5</small>
+                        }
+                    }
+                </div>
+            }
+            @if (snapshot.Players.Length == 0)
+            {
+                <p>Ingen spillere endnu. Tænd de klargjorte Arduinoer for at deltage.</p>
+            }
+        }
+    }
+</section>
+
+@code {
+    private record DeviceKey(string Key);
+    private record Settings(double Threshold, double Alpha, int IntervalMs);
+    private record Player(int Number, double? Rssi, double? RawRssi, bool Fresh, bool Online, int? Place, bool IsOut,
+        double GoalRssi, bool Calibrated, int? CalibrationSamples);
+    private record Snapshot(string Light, int Round, Settings Settings, Player[] Players);
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private Task? _polling;
+    private Snapshot? _snapshot;
+    private string? _deviceKey, _actionError;
+    private string _status = "Forbinder…";
+    private double _threshold = 30, _alpha = 0.2;
+    private int _interval = 750;
+    private bool _saving, _loadingKey;
+
+    private bool IsAdminRoute => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/')
+        .Equals("rlgl/admin", StringComparison.OrdinalIgnoreCase);
+    private bool CanManage => Auth.IsAuthenticated &&
+        Auth.Roles.Any(role => new[] { "Admin", "Underviser", "Teacher", "Instructor" }.Contains(role, StringComparer.OrdinalIgnoreCase));
+    private bool ControlsDisabled => _saving || _snapshot is null;
+
+    protected override void OnParametersSet()
+    {
+        if (!IsAdminRoute) _deviceKey = null;
+        if (!IsAdminRoute || CanManage)
+            _polling ??= Poll(_lifetime.Token);
+    }
+
+    private async Task Poll(CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                var delay = TimeSpan.FromSeconds(1);
+                try
+                {
+                    if (await Http.GetFromJsonAsync<Snapshot>("rlgl/snapshot", cancellationToken) is { } snapshot)
+                    {
+                        if (_snapshot is null)
+                            (_threshold, _alpha, _interval) = (snapshot.Settings.Threshold, snapshot.Settings.Alpha, snapshot.Settings.IntervalMs);
+                        _snapshot = snapshot;
+                        _status = "Live";
+                    }
+                }
+                catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException or TimeoutException
+                    || exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+                {
+                    _status = "Forbindelsen er afbrudt. Prøver igen…";
+                    delay = TimeSpan.FromSeconds(3);
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                await InvokeAsync(StateHasChanged);
+                await Task.Delay(delay, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+    }
+
+    private Task Apply() => Control(settings: new(_threshold, _alpha, _interval));
+
+    private async Task Control(string? light = null, bool reset = false, Settings? settings = null, int? calibratePlayer = null)
+    {
+        if (!IsAdminRoute || !CanManage || ControlsDisabled) return;
+        _saving = true;
+        _actionError = null;
+        var cancellationToken = _lifetime.Token;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync("rlgl/control", new { light, reset, settings, calibratePlayer }, cancellationToken);
+            if (!response.IsSuccessStatusCode) _actionError = $"Ændringen blev afvist ({(int)response.StatusCode}).";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+            _actionError = "Ændringen kunne ikke sendes. Prøv igen.";
+        }
+        finally { _saving = false; }
+    }
+
+    private async Task ToggleDeviceKey()
+    {
+        if (!IsAdminRoute || !CanManage || _loadingKey) return;
+        if (_deviceKey is not null)
+        {
+            _deviceKey = null;
+            return;
+        }
+
+        _loadingKey = true;
+        _actionError = null;
+        var cancellationToken = _lifetime.Token;
+        try
+        {
+            var result = await Http.GetFromJsonAsync<DeviceKey>("rlgl/device-key", cancellationToken);
+            if (IsAdminRoute) _deviceKey = result?.Key;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            _actionError = "Arduino-nøglen kunne ikke hentes. Prøv igen.";
+        }
+        finally { _loadingKey = false; }
+    }
+
+    private static string PlayerStatus(Player player) => player.IsOut ? "Ude" : player.Place is int place ? place + ". plads"
+        : !player.Online ? "Offline" : !player.Fresh ? "Ingen frisk måling" : "På vej";
+
+    private static string ProgressStyle(Player player)
+    {
+        var value = player.Place.HasValue ? 100 : player.Rssi is double rssi
+            ? Math.Clamp((100 + rssi) / (100 + player.GoalRssi) * 100, 0, 100) : 0;
+        return "width:" + value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _lifetime.CancelAsync();
+        if (_polling is not null) await _polling;
+        _lifetime.Dispose();
+    }
+}

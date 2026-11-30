@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts;
 
-public sealed record BadgeDefinition(string Id, string Name, string Topic, string Description, string Icon, int Levels, bool Automatic = false)
+public sealed record BadgeDefinition(string Id, string Name, string Topic, string Description, string Icon, int Levels, bool Automatic = false, string? Game = null, int? Days = null)
 {
     public bool Special => Levels == 1;
 }
@@ -10,7 +10,7 @@ public static class BadgeCatalog
     public static readonly BadgeDefinition[] All =
     [
         new("first-submission", "Første aflevering", "Quests", "Aflevér dit arbejde på en quest for første gang.", "book", 1, true),
-        new("wordle-win", "Ordknækker", "Ordspil", "Gæt dagens ord i en officiel Wordle-runde.", "star", 1, true),
+        new("wordle-win", "Ordknækker", "Ordspil", "Vind en officiel Wordle-runde.", "star", 1, true),
         new("loop", "Core Loop", "Game Design", "Forklar, hvad spilleren gør igen og igen.", "loop", 5),
         new("playtest", "Playtester", "Game Design", "Adskil observation fra fortolkning.", "test", 5),
         new("gdd", "Game Designer", "Game Design", "Forbind pitch, scope og et afprøveligt spildesign.", "game", 5),

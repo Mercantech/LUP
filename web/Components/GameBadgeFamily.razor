@@ -1,0 +1,18 @@
+<article id="@($"spil-{Game.Id}")" class="game-badge-family @Game.Id" aria-labelledby="@($"badgenavn-{Game.Id}")">
+    <header class="family-heading">
+        <h3 id="@($"badgenavn-{Game.Id}")"><UiIcon Name="@Game.Icon" />@Game.Title</h3>
+        @if (BestStreak.HasValue)
+        {
+            <span>@EarnedCount af @DailyGameProgressCatalog.BadgeMilestones.Count niveauer optjent</span>
+        }
+    </header>
+    <DailyBadgeSteps Game="Game" BestStreak="BestStreak" SelectedDays="SelectedDays" />
+</article>
+
+@code {
+    [Parameter, EditorRequired] public DailyGameProgressDefinition Game { get; set; } = default!;
+    [Parameter] public int? BestStreak { get; set; }
+    [Parameter] public int? SelectedDays { get; set; }
+
+    private int EarnedCount => DailyGameProgressCatalog.BadgeMilestones.Count(days => BestStreak >= days);
+}

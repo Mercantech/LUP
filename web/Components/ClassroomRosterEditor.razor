@@ -1,0 +1,152 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<details class="classroom-rosters">
+    <summary>Deltagerlister fra CSV</summary>
+    <p>Brug en liste, når kun nogle af holdets elever skal kunne tage imod en GitHub-opgave.</p>
+    @if (_lists is not null)
+    {
+        @foreach (var list in _lists)
+        {
+            <div class="row" @key="list.Id">
+                <span>@list.Name · @list.MemberCount deltagere</span>
+                <button class="secondary" type="button" disabled="@_busy" @onclick="() => Edit(list.Id)">Redigér</button>
+            </div>
+        }
+        @if (!_editing)
+        {
+            <button class="secondary" type="button" disabled="@_busy" @onclick="NewList">Importér liste</button>
+        }
+    }
+    @if (_editing)
+    {
+        <label class="field">Listens navn<input @bind="_name" maxlength="120" disabled="@_busy" /></label>
+        <label class="field">Deltagere
+            <textarea rows="6" maxlength="100000" @bind="_csv" disabled="@_busy" placeholder="email,github,name"></textarea>
+        </label>
+        <p>Indsæt e-mails eller GitHub-brugernavne fra dit regneark. En CSV med overskrifter kan også indeholde navne.</p>
+        <div class="actions">
+            <button type="button" class="action" disabled="@_busy" @onclick="Save">Gem liste</button>
+            <button type="button" class="secondary" disabled="@_busy" @onclick="CloseEditor">Annullér</button>
+            @if (_id.HasValue && !_confirmDelete)
+            {
+                <button type="button" class="secondary" disabled="@_busy" @onclick="() => _confirmDelete = true">Slet liste</button>
+            }
+            @if (_confirmDelete)
+            {
+                <button type="button" class="secondary" disabled="@_busy" @onclick="Delete">Bekræft sletning af listen</button>
+            }
+        </div>
+    }
+    @if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+        @if (_lists is null)
+        {
+            <button type="button" class="secondary" disabled="@_busy" @onclick="Load">Prøv igen</button>
+        }
+    }
+    @if (_notice is not null) { <p role="status">@_notice</p> }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Guid HoldId { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+    private Guid _hold;
+    private Guid? _id;
+    private int _version;
+    private string _name = "", _csv = "";
+    private string? _error, _notice;
+    private bool _busy, _editing, _confirmDelete;
+    private ClassroomRosterSummary[]? _lists;
+    private CancellationTokenSource _lifetime = new();
+    private string Path => $"holds/{HoldId}/classroom/rosters";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_hold == HoldId) return;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        _lifetime = new();
+        _hold = HoldId;
+        _lists = null;
+        _busy = false;
+        _notice = _error = null;
+        CloseEditor();
+        await Load();
+    }
+
+    private Task Load() => Run(async token =>
+    {
+        _lists = await Http.GetFromJsonAsync<ClassroomRosterSummary[]>(Path, token) ?? [];
+    });
+
+    private void NewList()
+    {
+        _id = null;
+        _version = 0;
+        _name = "";
+        _csv = "";
+        _error = _notice = null;
+        _confirmDelete = false;
+        _editing = true;
+    }
+
+    private Task Edit(Guid id) => Run(async token =>
+    {
+        var list = await Http.GetFromJsonAsync<ClassroomRosterDetail>($"{Path}/{id}", token);
+        if (list is null || token.IsCancellationRequested) return;
+        _id = id;
+        _version = list.Version;
+        _name = list.Name;
+        _csv = "email,github,name\n" + string.Join('\n', list.Members.Select(m =>
+            string.Join(',', new[] { m.Email, m.GitHubLogin, m.Name }.Select(value => "\"" + value?.Replace("\"", "\"\"") + "\""))));
+        _editing = true;
+        _confirmDelete = false;
+    });
+
+    private void CloseEditor() => _editing = _confirmDelete = false;
+    private Task Save() => Change(false);
+    private Task Delete() => Change(true);
+
+    private Task Change(bool delete) => Run(async token =>
+    {
+        var listUrl = $"{Path}/{_id}";
+        var body = new SaveClassroomRoster(_name, _csv, _version);
+        using var response = delete ? await Http.DeleteAsync($"{listUrl}?version={_version}", token)
+            : _id.HasValue ? await Http.PutAsJsonAsync(listUrl, body, token) : await Http.PostAsJsonAsync(Path, body, token);
+        if (!response.IsSuccessStatusCode)
+        {
+            if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict)
+            {
+                var error = await response.Content.ReadFromJsonAsync<RosterError>(token);
+                _error = error?.Error ?? "Listen kunne ikke gemmes.";
+                return;
+            }
+            response.EnsureSuccessStatusCode();
+        }
+        CloseEditor();
+        _lists = await Http.GetFromJsonAsync<ClassroomRosterSummary[]>(Path, token) ?? [];
+        if (token.IsCancellationRequested) return;
+        _notice = delete ? "Listen er slettet." : "Deltagerlisten er gemt.";
+        await Changed.InvokeAsync();
+    });
+
+    private async Task Run(Func<CancellationToken, Task> action)
+    {
+        if (_busy) return;
+        var token = _lifetime.Token;
+        _error = _notice = null;
+        _busy = true;
+        try { await action(token); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (!token.IsCancellationRequested) _error = "Deltagerlisten kunne ikke hentes eller gemmes. Prøv igen.";
+        }
+        finally { if (!token.IsCancellationRequested) _busy = false; }
+    }
+
+    private sealed record RosterError(string? Error);
+    public void Dispose() { _lifetime.Cancel(); _lifetime.Dispose(); }
+}

@@ -1,0 +1,5 @@
+.earned-game-families {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: .875rem;
+}

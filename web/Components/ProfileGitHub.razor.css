@@ -1,0 +1,32 @@
+.github-accounts {
+    margin: 14px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.github-accounts li {
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+}
+
+.github-accounts li > div,
+.github-actions {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.github-accounts a {
+    font-weight: 650;
+}
+
+.github-accounts small {
+    color: var(--muted);
+}
+
+.github-actions {
+    align-items: center;
+    margin-top: 12px;
+}

@@ -4,23 +4,48 @@
 @if (PublicCatalog.FindBadge(BadgeId) is { } badge)
 {
     <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=badges">Oversigt</a><span>›</span><a href="/badges">Badges og krav</a><span>›</span><span aria-current="page">@badge.Name</span></nav>
-    <header class="page-title"><div><h1>@badge.Name</h1><p>@badge.Description</p></div></header>
-    <div class="cols"><article class="panel"><h2>@(badge.Special ? "Krav" : "Krav for hvert niveau")</h2>
-        @if (badge.Special)
-        {
-            <p>@badge.Description</p>
-        }
-        else
-        {
-            @for (var i = 0; i < badge.Levels; i++)
+    var game = DailyGameProgressCatalog.Find(badge.Game);
+    <header class="page-title">
+        <div class="badge-title">
+            @if (game is not null && badge.Days is int tierDays)
             {
-                <section class="v2-rank badge-level"><BadgeEmblem Badge="badge" Rank="@(i + 1)" /><div><h3>Niveau @(i + 1) · @DemoCatalog.RankNames[i]</h3><p>@DemoCatalog.RankCriteria[i]</p></div></section>
+                <img class="selected-badge-art" src="@DailyGameProgressCatalog.BadgeArtPath(game.Id, tierDays)"
+                     width="120" height="120" alt="" />
             }
+            <div><h1>@badge.Name</h1><p>@badge.Description</p></div>
+        </div>
+        @if (game is not null)
+        {
+            <a class="secondary" href="@($"/games/{game.Id}")">Spil @game.Title</a>
         }
-    @if (badge.Automatic) { <p>Du får automatisk badget og en notifikation, når kravet er opfyldt.</p> }
-        else if (Auth.IsAuthenticated && !ViewAs.IsActive) { <BadgeApplicationPanel @key="(Auth.Subject, badge.Id)" Badge="badge" /> }
-        else if (!Auth.IsAuthenticated) { <a class="secondary" href="@Auth.LoginPath()">Log ind for at anmode</a> }
-    </article><aside class="panel"><BadgeEmblem Badge="badge" /><h2>@badge.Topic</h2><a href="/subjects">Find fag og emner</a>@if (badge.Id is "hawaii" or "friday") { <p>@(badge.Id == "hawaii" ? "Hawaii-badget giver adgang til at købe Hawaii-skjorten med guld." : "Fancy Friday giver adgang til at købe Fancy Friday-sættet med guld.")</p> }</aside></div>
+    </header>
+    @if (game is not null)
+    {
+        <section aria-labelledby="game-badge-levels">
+            <h2 id="game-badge-levels" class="visually-hidden">Spillets fem niveauer</h2>
+            <GameBadgeFamily Game="game" SelectedDays="badge.Days" />
+        </section>
+        <p class="game-badge-rules">Både sejre og nederlag tæller, når du gennemfører dagens runde inden dansk midnat. Du beholder emblemet, hvis du senere springer en dag over.</p>
+    }
+    else
+    {
+        <div class="cols"><article class="panel"><h2>@(badge.Special ? "Krav" : "Krav for hvert niveau")</h2>
+            @if (badge.Special)
+            {
+                <p>@badge.Description</p>
+            }
+            else
+            {
+                @for (var i = 0; i < badge.Levels; i++)
+                {
+                    <section class="v2-rank badge-level"><BadgeEmblem Badge="badge" Rank="@(i + 1)" /><div><h3>Niveau @(i + 1) · @DemoCatalog.RankNames[i]</h3><p>@DemoCatalog.RankCriteria[i]</p></div></section>
+                }
+            }
+        @if (badge.Automatic) { <p>Du får automatisk badget og en notifikation, når kravet er opfyldt.</p> }
+            else if (Auth.IsAuthenticated && !ViewAs.IsActive) { <BadgeApplicationPanel @key="(Auth.Subject, badge.Id)" Badge="badge" /> }
+            else if (!Auth.IsAuthenticated) { <a class="secondary" href="@Auth.LoginPath()">Log ind for at anmode</a> }
+        </article><aside class="panel"><BadgeEmblem Badge="badge" /><h2>@badge.Topic</h2><a href="/subjects">Find fag og emner</a>@if (badge.Id is "hawaii" or "friday") { <p>@(badge.Id == "hawaii" ? "Hawaii-badget giver adgang til at købe Hawaii-skjorten med guld." : "Fancy Friday giver adgang til at købe Fancy Friday-sættet med guld.")</p> }</aside></div>
+    }
 }
 else
 {

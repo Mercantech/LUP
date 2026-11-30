@@ -1,0 +1,16 @@
+.country-picker { min-width: 0; }
+.country-picker label { display: block; margin-bottom: .4rem; color: var(--ink); font-weight: 700; font-size: .93rem; }
+.country-search { display: flex; align-items: center; border: 1px solid var(--rule); border-radius: .6rem; background: var(--paper); }
+.country-search:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
+.country-search > span { display: flex; color: var(--muted); margin-inline-start: .7rem; }
+.country-search ::deep svg { width: 1rem; height: 1rem; }
+.country-toggle ::deep svg { transform: rotate(90deg); }
+.country-search input { width: 100%; min-width: 0; min-height: 2.8rem; padding: .4rem .5rem; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; border: 0; outline: 0; }
+.country-toggle { display: grid; place-items: center; flex: none; width: 2.75rem; min-height: 2.8rem; padding: 0; color: var(--muted); background: transparent; border: 0; cursor: pointer; }
+.country-results:not([hidden]) { margin-top: .35rem; border: 1px solid var(--rule); border-radius: .6rem; overflow: hidden; }
+.country-results p { margin: 0; padding: .55rem .7rem; color: var(--muted); font-size: .88rem; }
+.country-list { max-height: min(11.25rem, calc(var(--route-visible-height, 100dvh) * .24)); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: .15rem; }
+.country-list button { display: block; width: 100%; min-height: 2.75rem; padding: .45rem .7rem; border: 0; text-align: start; color: var(--ink); background: var(--paper); font: inherit; font-size: .94rem; cursor: pointer; }
+.country-list button + button { border-top: 1px solid var(--rule); }
+.country-list button[data-revealed]::after { content: "På kortet"; margin-inline-start: .55rem; color: var(--muted); font-size: .75rem; }
+.country-list button:is(:hover, .is-active, [aria-selected=true]) { background: var(--tint); color: var(--blue); }

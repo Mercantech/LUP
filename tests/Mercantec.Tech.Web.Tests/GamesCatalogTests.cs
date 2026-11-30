@@ -1,7 +1,9 @@
 using Bunit;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Mercantec.Tech.Web.Games;
 using Mercantec.Tech.Web.Pages;
+using Mercantec.Tech.Web.Public;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using CatalogPage = Mercantec.Tech.Web.Pages.Games;
@@ -12,9 +14,11 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class GamesCatalogTests
 {
     [Fact]
-    public void PublicCatalogListsPlayableGamesWithoutRuneRunOrStudentUploads()
+    public async Task PublicCatalogListsPlayableGamesWithoutRuneRunOrStudentUploads()
     {
-        using var context = new BunitContext();
+        using var context = await LearningUiTestContext.CreateAsync(new GuestTransport(),
+            configure: services => services.AddSingleton<DailyGameProgressClient>());
+        await context.Auth.LogoutLocalAsync();
         var page = context.Render<CatalogPage>();
         Assert.Equal("Spil", page.Find("h1").TextContent);
         Assert.Equal("/games/arena", page.Find(".arena-feature a").GetAttribute("href"));
@@ -22,13 +26,21 @@ public sealed class GamesCatalogTests
             ["/games/bomberman", "/games/wizard", "/games/tetris", "/games/pong", "/games/tower-defense"],
             page.FindAll(".classic-game a").Select(link => link.GetAttribute("href") ?? "").ToArray());
         Assert.Contains(page.FindAll("a"), link => link.GetAttribute("href") == "/games/guide");
-        Assert.Equal(["/games/wordle", "/games/dagens-ord", "/games/taljagt"],
+        Assert.Equal(["/games/wordle", "/games/dagens-ord", "/games/taljagt", "/games/dagens-rute"],
             page.FindAll("a.daily-game-play").Select(link => link.GetAttribute("href") ?? "").ToArray());
+        Assert.Contains(PublicGlobalSearch.Search("Dagens rute", GlobalSearchCategories.Games),
+            hit => hit.Href == "/games/dagens-rute" && hit.Title == "Dagens rute");
         Assert.DoesNotContain("Rune Run", page.Markup);
         Assert.Empty(page.FindAll("input[type=file]"));
         Assert.All(page.FindAll("a"), link => Assert.True(PublicPageAccess.Allows(link.GetAttribute("href")!)));
         Assert.True(PublicPageAccess.Allows("/games"));
         Assert.False(PublicPageAccess.Allows(GamesCatalog.GameProjectsPath));
+    }
+
+    private sealed class GuestTransport : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Gæstevisningen må ikke hente personlige spilresultater.");
     }
 
     [Theory]

@@ -1,0 +1,111 @@
+.activity-panel {
+    container-type: inline-size;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.6rem);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.activity-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+}
+
+.activity-heading h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.activity-heading p, .activity-unavailable, .streak-goal {
+    margin: 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.game-progress-week ol {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .15rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-progress-week li {
+    display: grid;
+    justify-items: center;
+    gap: .35rem;
+    padding-block: .45rem;
+    border-radius: .55rem;
+    color: var(--muted);
+}
+
+.game-progress-week li[aria-current="date"] {
+    background: var(--tint);
+    color: var(--blue);
+}
+
+.game-progress-week time { display: grid; justify-items: center; gap: .12rem; }
+.weekday { white-space: nowrap; font-size: .77rem; }
+.day-number { font-size: 1.13rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.is-done .day-number { color: var(--ink); }
+.day-mark {
+    display: grid;
+    place-items: center;
+    width: 1.32rem;
+    height: 1.32rem;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 750;
+    line-height: 1;
+}
+.is-done .day-mark { border-radius: 50%; background: var(--green-tint); color: var(--green); }
+.is-playing .day-mark { color: var(--blue); }
+
+.activity-milestone {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+}
+
+.activity-milestone h3 {
+    margin: 0 0 .5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+.streak-goal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .25rem .6rem;
+    margin-top: .8rem;
+}
+.streak-goal a { color: var(--blue); font-weight: 700; text-underline-offset: .14em; }
+.days-left { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.activity-milestone progress {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: .38rem;
+    margin: .65rem 0 .25rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--tint);
+    color: var(--blue);
+}
+.activity-milestone progress::-moz-progress-bar { border-radius: inherit; background: var(--blue); }
+.activity-milestone progress::-webkit-progress-bar { border-radius: inherit; background: var(--tint); }
+.activity-milestone progress::-webkit-progress-value { border-radius: inherit; background: var(--blue); }
+.all-earned { display: flex; align-items: center; gap: .35rem; margin: .8rem 0 0; color: var(--green); font-weight: 700; }
+.all-earned ::deep .ui-icon { width: 1.2rem; height: 1.2rem; }
+
+.streak-goal a:hover { text-decoration: underline; }
+.streak-goal a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

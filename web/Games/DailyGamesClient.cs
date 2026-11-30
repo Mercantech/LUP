@@ -33,5 +33,6 @@ public sealed class DailyGamesClient(HttpClient http)
         await http.GetFromJsonAsync<T>(Path(game, action), ct)
         ?? throw new HttpRequestException("Spillets svar mangler.");
 
-    private static string Path(string game, string action) => $"games/daily/{game}/{action}";
+    private static string Path(string game, string action) =>
+        $"games/daily/{game}/{action}" + (game == DailyGameIds.Route ? "?mode=connect" : "");
 }

@@ -1,0 +1,30 @@
+@using Mercantec.Tech.Web.Games
+
+<section aria-labelledby="earned-game-badges">
+    <header class="page-title">
+        <h2 id="earned-game-badges">Emblemer fra daglige spil</h2>
+        <a href="@GamesCatalog.ProgressPath">Se dine spilfremskridt</a>
+    </header>
+    <DailyOverviewData Context="overview">
+        @if (overview is not null)
+        {
+            var earned = overview.Games.Where(game => game.BestStreak >= DailyGameProgressCatalog.BadgeMilestones[0]).ToArray();
+            @if (earned.Length == 0)
+            {
+                <p>Det første emblem får du ved at gennemføre det samme spil @DailyStreak.Days(DailyGameProgressCatalog.BadgeMilestones[0]) i træk.</p>
+            }
+            else
+            {
+                <div class="earned-game-families">
+                    @foreach (var gameOverview in earned)
+                    {
+                        @if (DailyGameProgressCatalog.Find(gameOverview.Game) is { } game)
+                        {
+                            <GameBadgeFamily Game="game" BestStreak="gameOverview.BestStreak" />
+                        }
+                    }
+                </div>
+            }
+        }
+    </DailyOverviewData>
+</section>

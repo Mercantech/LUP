@@ -1,0 +1,199 @@
+@using System.Globalization
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="country-picker">
+    <label for="route-country-search">Søg efter et land</label>
+    <div class="country-search">
+        <span aria-hidden="true"><UiIcon Name="search" /></span>
+        <input id="route-country-search" @ref="_input" type="text" role="combobox"
+               aria-autocomplete="list" aria-controls="route-country-list" aria-expanded="@(_open ? "true" : "false")"
+               aria-activedescendant="@ActiveId" autocomplete="off" autocorrect="off" enterkeyhint="done"
+               spellcheck="false" placeholder="Skriv et landenavn" disabled="@Disabled"
+               data-has-selection="@(Selected is null ? null : "true")"
+               value="@_text" @oninput="InputChanged" @onfocus="Open" @onclick="Open" @onkeydown="KeyDown" />
+        <button type="button" class="country-toggle" tabindex="-1" disabled="@Disabled"
+                aria-label="@(_open ? "Luk landelisten" : "Vis alle lande")" aria-controls="route-country-list"
+                @onmousedown:preventDefault @onclick="ToggleAsync">
+            <UiIcon Name="chevron" />
+        </button>
+    </div>
+    <div class="country-results" hidden="@(!_open)">
+        <div role="listbox" id="route-country-list" aria-label="Lande" class="country-list" @ref="_list">
+            @if (_open)
+            {
+                @for (var index = 0; index < _matches.Length; index++)
+                {
+                    var country = _matches[index];
+                    <button type="button" role="option" tabindex="-1" data-country-option="@country.Code"
+                            data-revealed="@(Revealed.Contains(country.Code) ? "true" : null)" aria-label="@country.Name"
+                            aria-description="@(Revealed.Contains(country.Code) ? "Allerede på kortet" : null)"
+                            id="@("route-option-" + country.Code)" aria-selected="@(Selected == country.Code ? "true" : "false")"
+                            class="@(index == _active ? "is-active" : null)" @onmousedown:preventDefault
+                            @onclick="() => PickAsync(country)">@country.Name</button>
+                }
+            }
+        </div>
+        @if (_open && _matches.Length == 0)
+        {
+            <p role="status">Ingen lande matcher din søgning.</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DailyRouteOption> Countries { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlySet<string> Revealed { get; set; } = new HashSet<string>();
+    [Parameter] public string? Selected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<string?> SelectedChanged { get; set; }
+    [Parameter] public EventCallback SelectionCompleted { get; set; }
+
+    private static readonly CompareInfo Danish = CultureInfo.GetCultureInfo("da-DK").CompareInfo;
+    private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+    private IReadOnlyList<DailyRouteOption>? _source;
+    private DailyRouteOption[] _sorted = [];
+    private DailyRouteOption[] _matches = [];
+    private string? _parameterSelection;
+    private string _text = "";
+    private bool _open;
+    private bool _scrollActive;
+    private int _active = -1;
+    private ElementReference _input;
+    private ElementReference _list;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _binding;
+    private DotNetObjectReference<RouteCountryPicker>? _self;
+    private bool _disposed;
+    private string? ActiveId => _open && _active >= 0 ? "route-option-" + _matches[_active].Code : null;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(Countries, _source))
+        {
+            _source = Countries;
+            _sorted = Countries.OrderBy(country => country.Name, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), true)).ToArray();
+            Filter("");
+        }
+        if (_parameterSelection != Selected)
+        {
+            _parameterSelection = Selected;
+            _text = _sorted.FirstOrDefault(country => country.Code == Selected)?.Name ?? "";
+            _open = false;
+        }
+        if (Disabled) _open = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/route-country-picker.js");
+            if (_disposed) { await module.DisposeAsync(); return; }
+            _module = module;
+            _self = DotNetObjectReference.Create(this);
+            var binding = await module.InvokeAsync<IJSObjectReference>("attach", _input, _self);
+            if (_disposed)
+            {
+                await binding.InvokeVoidAsync("dispose");
+                await binding.DisposeAsync();
+                return;
+            }
+            _binding = binding;
+        }
+        if (_scrollActive && _module is not null)
+        {
+            _scrollActive = false;
+            await _module.InvokeVoidAsync("showActive", _list, ActiveId);
+        }
+    }
+
+    private void Filter(string query)
+    {
+        var term = query.Trim();
+        _matches = term.Length == 0 ? _sorted : _sorted.Where(country =>
+            Danish.IndexOf(country.Name, term, SearchOptions) >= 0 ||
+            country.Code.Equals(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        _active = -1;
+        _scrollActive = true;
+    }
+
+    private void Open()
+    {
+        if (_open || Disabled) return;
+        Filter(Selected is null ? _text : "");
+        _open = true;
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (_open) { _open = false; return; }
+        Open();
+        await _input.FocusAsync(preventScroll: true);
+    }
+
+    [JSInvokable]
+    public void CloseCountryList()
+    {
+        if (_disposed || !_open) return;
+        _open = false;
+        StateHasChanged();
+    }
+
+    private async Task InputChanged(ChangeEventArgs change)
+    {
+        _text = change.Value?.ToString() ?? "";
+        Filter(_text);
+        _open = true;
+        var exact = _matches.FirstOrDefault(country => Danish.Compare(country.Name, _text.Trim(), SearchOptions) == 0 ||
+            country.Code.Equals(_text.Trim(), StringComparison.OrdinalIgnoreCase));
+        _parameterSelection = exact?.Code;
+        if (Selected != _parameterSelection) await SelectedChanged.InvokeAsync(_parameterSelection);
+    }
+
+    private async Task PickAsync(DailyRouteOption country)
+    {
+        if (Disabled) return;
+        _parameterSelection = country.Code;
+        _text = country.Name;
+        _open = false;
+        await SelectedChanged.InvokeAsync(country.Code);
+        await SelectionCompleted.InvokeAsync();
+    }
+
+    private async Task KeyDown(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown":
+            case "ArrowUp":
+                Open();
+                if (_matches.Length == 0) break;
+                _active = args.Key == "ArrowDown" ? Math.Min(_active + 1, _matches.Length - 1) :
+                    _active < 0 ? _matches.Length - 1 : Math.Max(_active - 1, 0);
+                _scrollActive = true;
+                break;
+            case "Enter" when _open && _matches.Length > 0:
+                var match = _active >= 0 ? _matches[_active] :
+                    _matches.FirstOrDefault(country => country.Code == Selected) ?? _matches[0];
+                await PickAsync(match);
+                break;
+            case "Escape":
+            case "Tab":
+                _open = false;
+                break;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_binding is not null)
+        {
+            await _binding.InvokeVoidAsync("dispose");
+            await _binding.DisposeAsync();
+        }
+        if (_module is not null) await _module.DisposeAsync();
+        _self?.Dispose();
+    }
+}

@@ -13,6 +13,10 @@
         <div class="actions">@if (_canManage) { <a class="action" href="@RouletteHref"><UiIcon Name="shuffle" /> Spin med klassen</a> }<button type="button" class="secondary" @onclick="Refresh" disabled="@(_busy || _loading)">Opdatér</button></div>
     </div>
     @if (_error is not null) { <p class="hold-groups-error" role="alert">@_error</p> }
+    @if (!ViewAs.IsActive)
+    {
+        <a href="@(WorkspaceId == Guid.Empty ? WorkspaceNavigation.Hold(HoldId, "github", CourseId) : WorkspaceNavigation.View(WorkspaceId, "github", CourseId))">Holdets GitHub-opgaver og grupperepositories</a>
+    }
     @if (_notice is not null) { <p class="hold-groups-notice" role="status">@_notice</p> }
     @if (_loading) { <p role="status">Henter elever og grupper…</p> }
     else

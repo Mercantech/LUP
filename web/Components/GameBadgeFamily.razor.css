@@ -1,0 +1,38 @@
+.game-badge-family {
+    --family-tint: var(--tint);
+    container-type: inline-size;
+    min-width: 0;
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    scroll-margin-block-start: 5rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.game-badge-family.wordle { --family-tint: var(--green-tint); }
+.game-badge-family.dagens-ord { --family-tint: var(--peach); }
+.game-badge-family.dagens-rute { --family-tint: var(--sky); }
+
+.family-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .2rem .75rem;
+    padding: .75rem clamp(.65rem, 3cqi, 1.2rem);
+    border-radius: 1rem 1rem 0 0;
+    background: var(--family-tint);
+}
+
+.family-heading h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    font-size: clamp(1.07rem, 4cqi, 1.4rem);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+}
+
+.family-heading h3 ::deep .ui-icon { width: 1.1em; height: 1.1em; }
+.family-heading > span { color: var(--muted); font-size: .83rem; }

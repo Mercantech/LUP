@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject DailyGamesClient Games
 @inject AuthService Auth
+@inject IJSRuntime JS
 
 <PageTitle>Dagens ord · LUP</PageTitle>
 
@@ -30,7 +31,7 @@
                         var board = finished ?? pattern;
                         <div class="daily-word-board">
                             <span class="daily-word-size">@board.Count(character => character == '_' || char.IsLetter(character)) bogstaver</span>
-                            <div class="daily-word-tiles" aria-hidden="true">
+                            <label class="daily-word-tiles @(board.Length > 16 ? "is-long" : null)" for="@(CanPlay && _round?.Status == DailyGameStatus.Playing ? "daily-word-input" : null)" aria-hidden="true">
                                 @foreach (var character in board)
                                 {
                                     if (character is ' ' or '-')
@@ -44,7 +45,7 @@
                                         </span>
                                     }
                                 }
-                            </div>
+                            </label>
                             <span class="visually-hidden" role="status" aria-atomic="true">@DescribePattern(board)</span>
                         </div>
                     }
@@ -72,18 +73,19 @@
                         @if (round.Status == DailyGameStatus.Playing)
                         {
                             <form class="daily-word-entry" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
-                                <label for="daily-word-input">Dit gæt</label>
+                                <label id="daily-word-label" for="daily-word-input">Dit gæt</label>
                                 <span class="daily-word-count">@(3 - round.Guesses.Count) forsøg tilbage</span>
-                                <input id="daily-word-input" type="text" @bind="_input" @bind:event="oninput"
+                                <input id="daily-word-input" type="text" aria-labelledby="daily-word-label" aria-describedby="daily-word-feedback" @bind="_input" @bind:event="oninput" @bind:after="GuessEdited"
                                        @ref="_entry" placeholder="Skriv hele ordet" readonly="@_busy" maxlength="32"
-                                       autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+                                       autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
                                 <button class="daily-word-action" type="submit" disabled="@(_busy || string.IsNullOrWhiteSpace(_input))">Gæt</button>
                             </form>
                             @if (round.Hints.Count < 2)
                             {
-                                <button class="daily-word-secondary" type="button" disabled="@_busy" @onclick="RevealAsync">
+                                <button class="daily-word-secondary" type="button" aria-describedby="daily-word-hint-cost" disabled="@_busy" @onclick="RevealAsync">
                                     Vis ekstra ledetråd @(round.Hints.Count + 1)
                                 </button>
+                                <span class="daily-word-hint-cost" id="daily-word-hint-cost">Koster 5 point</span>
                             }
                         }
                         else
@@ -115,7 +117,7 @@
                                 }
                             </ul>
                         }
-                        <p class="daily-word-message" role="status" aria-atomic="true">@(_error ?? _feedback)</p>
+                        <p class="daily-word-message" id="daily-word-feedback" role="status" aria-atomic="true">@(_error ?? _feedback)</p>
                     </div>
                 }
                 else
@@ -134,12 +136,8 @@
                 <DailyGameHost Day="@puzzle" />
                 @if (CanPlay && _round is { } progress)
                 {
-                    <section class="daily-word-panel daily-word-progress" aria-labelledby="daily-word-progress">
-                        <h2 id="daily-word-progress">Din streak</h2>
-                        <dl>
-                            <div><dt>I træk nu</dt><dd>@DaysLabel(progress.Streak)</dd></div>
-                            <div><dt>Din rekord</dt><dd>@DaysLabel(progress.BestStreak)</dd></div>
-                        </dl>
+                    <section class="daily-word-panel daily-word-progress" aria-label="Din streak i Dagens ord">
+                        <DailyStreak Game="@DailyGameIds.Word" Streak="progress.Streak" BestStreak="progress.BestStreak" />
                         <a class="daily-word-progress-link" href="@(GamesCatalog.ProgressPath + "?game=" + DailyGameIds.Word)">Historik og ranglister</a>
                     </section>
                 }

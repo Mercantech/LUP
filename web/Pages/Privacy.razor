@@ -27,7 +27,7 @@
         </li>
         <li>
             <strong>Mercantec.tech</strong> —
-            app-data knyttet til dit <code>sub</code> (GUID). I den nuværende version lagres næsten ingen elevdata endnu.
+            app-data knyttet til dit <code>sub</code> (GUID).
         </li>
         <li>
             <strong>Lectio / Lectio-Collector</strong> —
@@ -40,8 +40,17 @@
     <h2>Datakategorier</h2>
     <ul>
         <li>Identitet fra token: navn, e-mail, <code>sub</code>, login-metode, roller</li>
+        <li>Har du knyttet GitHub til Mercantec Auth, henter LUP tilknytningen, når du åbner din profil.
+            LUP gemmer GitHub-kontoens faste id, brugernavn, eventuel e-mail fra Auth, tidspunkter for
+            tilknytning og seneste brug hos Auth samt de offentlige oplysninger fra GitHubs profil,
+            herunder profilfotoets adresse, biografi og antal offentlige repositories og følgere.
+            Du kan hente oplysningerne under <a href="/rights">Mine rettigheder</a>. Fjerner du koblingen
+            hos Auth, sletter LUP den lokale kopi ved næste synkronisering på din profil.</li>
+        <li>Når du tager imod en GitHub-opgave, knytter LUP dit GitHub-id til holdets quest, din eventuelle gruppe
+            og afleveringen. Underviseren kan se, hvem der har taget imod, og se commitaktivitet i opgavens
+            repositories. Underviserens adgang til GitHub-organisationen gemmes krypteret på LUP-serveren.</li>
         <li>Senere: hold-/forløbsmedlemskab, afleveringer, feedback, aktivitet</li>
-        <li>Daglige spil med dato, gæt eller regnestykke, åbnede ledetråde og resultat, så du kan genoptage dagens runde og se din streak.</li>
+        <li>Daglige spil med dato, gæt, regnestykke eller rejserute, åbnede ledetråde og resultat, så du kan genoptage dagens runde og se din streak.</li>
         <li>Frivilligt valg om at vise dit profilnavn, dine point og dine resultater på ranglister for daglige spil. Du kan trække valget tilbage på spilsiden.</li>
         <li>Tekniske logs i drift (fx anmodninger) — dataminimering og adgangskontrol</li>
     </ul>

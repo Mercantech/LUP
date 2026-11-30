@@ -1,5 +1,14 @@
 <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=badges">Oversigt</a><span>›</span><span aria-current="page">Badges og krav</span></nav>
 <header class="page-title"><div><h1>Badges og krav</h1><p>Vælg et badge for at se, hvad du skal gøre for at opnå det.</p></div>@if (ShowCollectionLink) { <a class="secondary" href="/progress/badges">Mine badges</a> }</header>
+<section class="catalog-section" aria-labelledby="daily-badges-title">
+    <h2 id="daily-badges-title">Emblemer for daglige spil</h2>
+    <div class="game-badge-families">
+        @foreach (var game in DailyGameProgressCatalog.Games)
+        {
+            <GameBadgeFamily Game="game" />
+        }
+    </div>
+</section>
 @foreach (var automatic in new[] { true, false })
 {
     <h2>@(automatic ? "Automatiske badges" : "Badges med underviserens godkendelse")</h2>

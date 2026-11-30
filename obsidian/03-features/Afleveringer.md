@@ -8,6 +8,25 @@ tags:
 
 # Afleveringer
 
+## GitHub-opgaver på et hold
+
+1. Knyt din GitHub-konto til Mercantec Auth fra **Min profil → GitHub**. Vælg **GitHub** på det relevante LUP-hold, og forbind organisationen med dit eget GitHub-token. En underviser kan forny adgangen ved at forbinde samme organisation igen.
+2. Vælg en eksisterende quest, eller opret en quest fra holdet. Vælg tomt repository eller en GitHub-skabelon, synlighed og eventuelt en deltagerliste fra CSV. Questens afleveringsform og målgruppe gælder også for GitHub-opgaven. Til gruppeopgaver kan underviseren bruge eksisterende grupper eller tillade eleverne at oprette og tilslutte sig grupper, hvor questens indstillinger tillader det.
+3. Del invitationen som link eller QR-kode. Eleven vælger sin bekræftede GitHub-konto. LUP opretter eller genfinder elevens eller gruppens repository. Eleven tager imod en eventuel invitation fra GitHub og afleverer gennem questens almindelige kladde.
+4. Når eleven afleverer, forsøger LUP at gemme et link til det seneste commit på repositoryets standardgren sammen med afleveringsversionen. Senere commits ændrer ikke linket. Et tomt repository eller et midlertidigt GitHub-nedbrud fremgår af afleveringsversionen. Tekst, filer, tidspunkt og deltagere gemmes fortsat.
+
+Holdets og questens oversigter viser tilmeldinger og commitaktivitet. Et commit knyttes til en deltager via GitHubs numeriske forfatter-id. Commits uden en forbundet GitHub-forfatter kan tælle i repositoryets total uden at være tilskrevet en elev. Repositoryets genererede startcommit tæller ikke som elevarbejde.
+
+### GitHub-rettigheder og drift
+
+Tokenet skal tilhøre den GitHub-bruger, underviseren har bekræftet gennem Auth. For et fine-grained token skal organisationen være ressourceejer, og tokenet skal omfatte nye repositories. Oprettelse og invitationer kræver repository-rettigheden **Administration: write**. Læsning af kode og commits kræver **Contents: read**, og administration af GitHub-teams kræver organisationstilladelsen **Members: write**. Organisationens egne regler for token-godkendelse og oprettelse af repositories gælder. [GitHubs tilladelser til fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
+
+En privat skabelon kræver en privat destination. Ved en privat skabelon fra en anden organisation skal underviseren have administrationsret på kilderepositoryet og et token med adgang til begge organisationer. Fine-grained tokens har én ressourceejer. Offentlige skabeloner kan deles på tværs af organisationer.
+
+Organisationens krypterede token ligger i LUPs database. Tag sikret backup af både PostgreSQL og API'ets vedvarende Data Protection-nøgler i Compose-volumenet `mercantec_api_keys`. En gendannelse uden nøglematerialet kræver, at underviseren forbinder organisationen igen.
+
+LUP kontrollerer hold, gruppe og målgruppe ved deltagelse. GitHub administrerer allerede udstedte invitationer og medlemsrettigheder. Når en elev forlader gruppen, fjernes den eksterne adgang under repositoryets samarbejdspartnere eller GitHub-teamets medlemmer. Arkivering eller fjernelse af en GitHub-opgave i LUP bevarer repositories i organisationen.
+
 ## Problem
 
 Skoleopgaver skal kunne afleveres **i platformen** — ikke kun via Lectio/eksterne kanaler.

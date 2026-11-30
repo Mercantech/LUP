@@ -25,7 +25,7 @@
     letter-spacing: -.045em;
 }
 
-.wordle-heading p, .wordle-host-copy p, .wordle-progress p, .wordle-count, .wordle-next {
+.wordle-heading p, .wordle-host-copy p, .wordle-count, .wordle-next {
     margin: 0;
     color: var(--muted);
 }
@@ -57,7 +57,7 @@
     margin-bottom: 1rem;
 }
 
-.wordle-game-header h2, .wordle-host h2, .wordle-progress h2 {
+.wordle-game-header h2, .wordle-host h2 {
     margin: 0;
     font-size: 1.25rem;
     letter-spacing: -.025em;
@@ -98,8 +98,20 @@
 }
 
 .is-active .wordle-tile {
-    border-color: var(--blue);
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+    border-color: color-mix(in srgb, var(--blue) 60%, var(--rule));
     background: var(--paper);
+}
+
+.is-active .wordle-tile[data-current] {
+    border-color: var(--blue);
+    box-shadow: inset 0 0 0 1px var(--blue);
+    background: var(--tint);
 }
 
 .mark-correct {
@@ -132,29 +144,9 @@
     font-size: .91rem;
 }
 
-.wordle-entry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    width: min(100%, 24rem);
-    gap: .5rem;
-    margin: 0 auto .7rem;
-}
-
-.wordle-entry input {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: .4rem .7rem;
-    background: var(--bg);
+.wordle-feedback.has-error {
     color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: .65rem;
-    font: inherit;
-    font-weight: 700;
-}
-
-.wordle-entry input::placeholder {
-    color: var(--muted);
-    font-weight: 400;
+    font-weight: 600;
 }
 
 .wordle-action {
@@ -222,6 +214,10 @@
     flex-basis: 3.25rem;
 }
 
+.wordle-submit {
+    padding-inline: clamp(.4rem, 2vw, .9rem);
+}
+
 .wordle :is(a, button, input, summary):focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: 3px;
@@ -283,27 +279,9 @@
     font-weight: 700;
 }
 
-.wordle-progress dl {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .5rem;
-    margin: .65rem 0;
-}
-
-.wordle-progress dl div {
-    padding: .5rem .65rem;
-    border-radius: .7rem;
-    background: var(--bg);
-}
-
-.wordle-progress dt, .wordle-progress p {
-    font-size: .875rem;
-}
-
-.wordle-progress dd {
-    margin: 0;
-    font-size: 1.12rem;
-    font-weight: 700;
+.wordle-progress > a {
+    display: inline-block;
+    margin-top: .65rem;
 }
 
 .wordle-rules summary {

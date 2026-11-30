@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Mercantec.Tech.Api.Controllers;
+using Mercantec.Tech.Api.DailyGames;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Drawings;
@@ -105,6 +106,14 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
     await NotebookDefaults.EnsureAsync(db);
     var now = DateTimeOffset.UtcNow;
+    // A stable five-crossing puzzle lets the browser test start with a country
+    // touching neither endpoint, independent of the day on which the test runs.
+    var route = DailyRouteRules.Create(0, "connect-from-the-middle"u8.ToArray());
+    db.DailyGamePuzzles.Add(new DailyGamePuzzle
+    {
+        Game = Mercantec.Tech.Contracts.DailyGameIds.Route, Date = WordleRules.LocalDate(now),
+        DataJson = JsonSerializer.Serialize(route)
+    });
     foreach (var identity in QaIdentities.All.Values)
         db.NotebookProfiles.Add(new NotebookProfile { Sub = identity.Sub, DisplayName = identity.Name,
             IsTeacher = identity.Key == "teacher", UpdatedAtUtc = now });

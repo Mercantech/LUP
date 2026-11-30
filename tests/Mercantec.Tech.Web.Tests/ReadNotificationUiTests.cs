@@ -266,6 +266,7 @@ public sealed class ReadNotificationUiTests
                 SubmissionRead = true; return Json(Submission);
             }
             if (path == "/api/emojis") return Json(Array.Empty<object>());
+            if (path.StartsWith("/api/github-classroom/quests/")) return new(HttpStatusCode.NoContent);
             if (path == "/api/notebooks/profile") return new(HttpStatusCode.NoContent);
             if (path == "/api/notebooks/mine") return Json(new NotebookInfo(CanComment ? Notebook : _ownNotebook, LearningUiTestContext.AccountId, "Testelev", true, true));
             if (path == "/api/notebooks/today") return Json(new DateOnly(2026, 11, 7));

@@ -1,0 +1,100 @@
+@using Mercantec.Tech.Web.Games
+@implements IDisposable
+@inject DailyGameProgressClient Progress
+@inject AuthService Auth
+@inject IJSRuntime JS
+
+@ChildContent(_subject == Auth.Subject ? _overview : null)
+@if (_failed)
+{
+    <p role="status">Dine spilfremskridt kunne ikke hentes. <button type="button" class="secondary" @onclick="LoadAsync">Prøv igen</button></p>
+}
+else if (_overview is null && Auth.IsAuthenticated)
+{
+    <p role="status">Henter dine spilfremskridt …</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment<DailyGamesOverview?> ChildContent { get; set; } = default!;
+
+    private DailyGamesOverview? _overview;
+    private string? _subject;
+    private bool _failed;
+    private bool _disposed;
+    private CancellationTokenSource? _request;
+
+    protected override Task OnInitializedAsync()
+    {
+        Auth.AuthStateChanged += OnAccountChanged;
+        return LoadAsync();
+    }
+
+    private void OnAccountChanged()
+    {
+        if (_subject != Auth.Subject)
+            _ = InvokeAsync(ReloadViewAsync);
+    }
+
+    private async Task ReloadViewAsync()
+    {
+        if (_disposed) return;
+        var loading = LoadAsync();
+        StateHasChanged();
+        await loading;
+        if (!_disposed) StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        CancelRequest();
+        _subject = Auth.Subject;
+        _overview = null;
+        _failed = false;
+        if (_subject is null || !Auth.IsAuthenticated) return;
+
+        _request = new();
+        var token = _request.Token;
+        var subject = _subject;
+        try
+        {
+            var overview = await Progress.OverviewAsync(token);
+            if (token.IsCancellationRequested || subject != Auth.Subject) return;
+            var games = overview.Games.Select(game =>
+                game.Status == DailyGameDayStatus.NotStarted &&
+                !string.IsNullOrWhiteSpace(DailyGameDraft.Read(JS, game.Game, subject, overview.Date, 0))
+                    ? game with { Status = DailyGameDayStatus.Playing } : game).ToArray();
+            _overview = overview with { Games = games };
+            _ = RefreshAtMidnightAsync(overview.NextRoundAt, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+        {
+            if (!token.IsCancellationRequested && subject == Auth.Subject) _failed = true;
+        }
+    }
+
+    private async Task RefreshAtMidnightAsync(DateTimeOffset midnight, CancellationToken ct)
+    {
+        var delay = midnight - DateTimeOffset.UtcNow + TimeSpan.FromSeconds(1);
+        try
+        {
+            await Task.Delay(delay > TimeSpan.Zero ? delay : TimeSpan.FromMinutes(1), ct);
+            if (!ct.IsCancellationRequested) await InvokeAsync(ReloadViewAsync);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    private void CancelRequest()
+    {
+        _request?.Cancel();
+        _request?.Dispose();
+        _request = null;
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Auth.AuthStateChanged -= OnAccountChanged;
+        CancelRequest();
+    }
+}

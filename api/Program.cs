@@ -1,6 +1,7 @@
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Integrations.Azure;
+using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Integrations.OpenAI;
 using Mercantec.Tech.Api.Ai.EditorRuns;
@@ -12,11 +13,13 @@ using Mercantec.Tech.Api.Storage.CharacterOriginals;
 using Mercantec.Tech.Api.Mcp;
 using Mercantec.Tech.Api.Wordle;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.RateLimiting;
 
 if (args is ["character-originals", "verify"] or ["character-originals", "import", _])
 {
@@ -55,6 +58,8 @@ builder.Services.AddSingleton<Mercantec.Tech.Api.Updates.Automation.PlatformUpda
 builder.Services.AddSingleton<Mercantec.Tech.Api.Updates.Automation.PlatformUpdatesAutomationKey>();
 builder.Services.AddScoped<Mercantec.Tech.Api.Updates.Automation.PlatformUpdatesAutomationAnalyzer>();
 builder.Services.AddNotionMcp();
+builder.Services.AddSingleton<Mercantec.Tech.Api.Rlgl.RlglGame>();
+builder.Services.AddSingleton<Mercantec.Tech.Api.Rlgl.RlglDeviceKey>();
 // Arena rooms and simulation share a single authoritative process.
 builder.Services.AddSingleton<Mercantec.Tech.Api.Arena.ArenaRoomService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Mercantec.Tech.Api.Arena.ArenaRoomService>());
@@ -88,7 +93,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         options.KnownProxies.Add(System.Net.IPAddress.Parse(address));
 });
 
-builder.Services.AddDataProtection();
+var protection = builder.Services.AddDataProtection();
+if (builder.Configuration["DataProtection:KeyDirectory"] is { Length: > 0 } keyDirectory)
+    protection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
 builder.Services.AddScoped<Mercantec.Tech.Api.Learning.CourseAccess>();
 builder.Services.AddScoped<Mercantec.Tech.Api.Learning.FileAuthorization>();
 builder.Services.Configure<Mercantec.Tech.Api.Speech.RouletteSpeechOptions>(
@@ -229,6 +236,30 @@ var authIssuer = builder.Configuration["AUTH_ISSUER"]
     ?? "https://auth.mercantec.tech";
 var authAudience = builder.Configuration["AUTH_AUDIENCE"]
     ?? "mercantec-apps";
+
+builder.Services.AddScoped<GitHubProfileSources>();
+builder.Services.AddGitHubClassroom();
+builder.Services.AddMemoryCache();
+builder.Services.AddRateLimiter(options => options.AddPolicy("github-profile-sync", context =>
+    RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));
+builder.Services.AddHttpClient(GitHubProfileSources.AuthClient, client =>
+{
+    client.BaseAddress = new Uri(authIssuer.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.MaxResponseContentBufferSize = 512 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+  .RemoveAllLoggers();
+builder.Services.AddHttpClient(GitHubProfileSources.PublicClient, client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("LUP-GitHub-Profile/1.0");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+    client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+    client.Timeout = TimeSpan.FromSeconds(6);
+    client.MaxResponseContentBufferSize = 128 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+  .RemoveAllLoggers();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

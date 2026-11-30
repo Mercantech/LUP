@@ -1,0 +1,197 @@
+@using System.Globalization
+
+<section class="daily-ranking" aria-labelledby="game-ranking-heading">
+    <header class="ranking-heading">
+        <h2 id="game-ranking-heading">Rangliste</h2>
+        @if (Ranking is { } periodResult)
+        {
+            <span class="ranking-dates">@DateRange(periodResult.From, periodResult.To)</span>
+        }
+    </header>
+
+    <div class="ranking-filters">
+        <div>
+            <span class="control-label" id="daily-ranking-period">Periode</span>
+            <div class="ranking-periods" role="group" aria-labelledby="daily-ranking-period">
+                @foreach (var (value, label) in Periods)
+                {
+                    <button type="button" aria-pressed="@(Period == value ? "true" : "false")"
+                            @onclick="() => SelectPeriodAsync(value)">@label</button>
+                }
+            </div>
+        </div>
+        @if (Settings is { Holds.Count: > 0 } settings)
+        {
+            <div>
+                <label class="control-label" for="daily-ranking-hold">Vis rangliste for</label>
+                <select id="daily-ranking-hold" @bind:get="Hold" @bind:set="(Guid? hold) => HoldChanged.InvokeAsync(hold)">
+                    <option value="">Hele LUP</option>
+                    @foreach (var hold in settings.Holds)
+                    {
+                        <option value="@hold.Id">@hold.Name</option>
+                    }
+                </select>
+            </div>
+        }
+    </div>
+
+    @if (Ranking is { } ranking)
+    {
+        @if (ranking.Entries.Count == 0)
+        {
+            <div class="ranking-empty">
+                <UiIcon Name="people" />
+                <div>
+                    <strong>Ingen resultater @PeriodInSentence</strong>
+                    <p>Her vises afsluttede runder fra spillere, som har tilvalgt ranglisten.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            var shown = _expanded ? ranking.Entries : ranking.Entries.Take(PreviewCount).ToArray();
+            var extra = ranking.Own is { } own && !shown.Any(row => row.IsMe) ? own : null;
+            <table class="ranking-table @(IsRoute ? "route-ranking" : null)">
+                <caption class="visually-hidden">Placeringer i @Game.Title</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Plads</th><th scope="col">Spiller</th>
+                        <th scope="col">@(ByCrossings ? "Grænsekryds" : "Point")</th>
+                        @if (IsRoute) { <th scope="col">Ekstra gæt</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var player in extra is null ? shown : shown.Append(extra))
+                    {
+                        <tr class="@(player.IsMe ? "is-me" : null) @(player == extra ? "extra-place" : null)">
+                            <td><span class="rank-number">@(player.Rank).</span></td>
+                            <th scope="row">
+                                <span class="player-name">@player.Name</span>
+                                @if (player.IsMe) { <span class="player-me">Dig</span> }
+                                <span class="player-rounds">@RoundSummary(player)</span>
+                            </th>
+                            <td class="player-points">@(ByCrossings ? player.Crossings?.ToString("N0", Danish) ?? "–" : player.Score.ToString("N0", Danish))</td>
+                            @if (IsRoute) { <td class="player-extra">@(player.ExtraGuesses?.ToString("N0", Danish) ?? "–")</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (ranking.Entries.Skip(PreviewCount).Any(row => !row.IsMe))
+            {
+                <button type="button" class="ranking-rows-button" aria-expanded="@(_expanded ? "true" : "false")"
+                        @onclick="() => _expanded = !_expanded">@(_expanded ? "Vis færre spillere" : $"Vis top {ranking.Entries.Count}")</button>
+            }
+        }
+    }
+    @if (RankingError is not null)
+    {
+        <p class="ranking-message" role="status">@RankingError</p>
+        <button type="button" class="ranking-button" @onclick="RetryRanking">Prøv at hente ranglisten igen</button>
+    }
+    else if (Loading)
+    {
+        <p class="ranking-message" role="status">Henter rangliste …</p>
+    }
+    <details class="ranking-rules">
+        <summary>@(IsRoute ? "Sådan beregnes placeringen" : "Sådan beregnes point")</summary>
+        <p>@Game.ScoreDescription</p>
+        @if (ByCrossings)
+        {
+            <p>Færrest grænsekryds vinder. Ved lige mange kryds kommer spilleren med færrest ekstra gæt først. Er begge tal ens, deler spillerne placeringen.</p>
+        }
+        else if (IsRoute)
+        {
+            <p>Flest point i perioden vinder. Ved lige mange point kommer spilleren med færrest ekstra gæt i perioden først. Er begge tal ens, deler spillerne placeringen.</p>
+        }
+        else
+        {
+            <p>Pointene lægges sammen for perioden. Spillere med lige mange point deler placeringen.</p>
+        }
+    </details>
+
+    <div class="ranking-visibility">
+        <h3>Din synlighed</h3>
+        @if (Settings is { } preferences)
+        {
+            @if (preferences.Visible)
+            {
+                <p>Du vises som <strong>@preferences.DisplayName</strong> på ranglisterne.</p>
+            }
+            else
+            {
+                <p>Dine resultater er private. Du kan dele dit profilnavn og dine spilresultater på ranglisterne.</p>
+            }
+            @if (preferences.Visible || !string.IsNullOrWhiteSpace(preferences.DisplayName))
+            {
+                <button type="button" class="ranking-button" disabled="@Saving" @onclick="ToggleVisibility">
+                    <UiIcon Name="@(preferences.Visible ? "lock" : "eye")" />
+                    @(preferences.Visible ? "Skjul mig på ranglister" : "Vis mig på ranglister")
+                </button>
+            }
+            @if (string.IsNullOrWhiteSpace(preferences.DisplayName))
+            {
+                <a href="/profile">Vælg dit visningsnavn</a>
+            }
+        }
+        @if (SettingsError is not null)
+        {
+            <p role="status">@SettingsError</p>
+            <button type="button" class="ranking-button" @onclick="RetrySettings">Prøv at hente indstillinger igen</button>
+        }
+        else if (Settings is null)
+        {
+            <p role="status">Henter dine indstillinger …</p>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public DailyGameProgressDefinition Game { get; set; } = default!;
+    [Parameter] public DailyLeaderboard? Ranking { get; set; }
+    [Parameter] public DailyRankingSettings? Settings { get; set; }
+    [Parameter] public string Period { get; set; } = "day";
+    [Parameter] public Guid? Hold { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public string? RankingError { get; set; }
+    [Parameter] public string? SettingsError { get; set; }
+    [Parameter] public EventCallback<string> PeriodChanged { get; set; }
+    [Parameter] public EventCallback<Guid?> HoldChanged { get; set; }
+    [Parameter] public EventCallback RetryRanking { get; set; }
+    [Parameter] public EventCallback RetrySettings { get; set; }
+    [Parameter] public EventCallback ToggleVisibility { get; set; }
+
+    private const int PreviewCount = 6;
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private static readonly (string Value, string Label)[] Periods = [("day", "I dag"), ("week", "Uge"), ("month", "Måned")];
+    private (string Game, string Period, Guid? Hold)? _lastSelection;
+    private bool _expanded;
+
+    private string PeriodInSentence => Period switch { "week" => "denne uge", "month" => "denne måned", _ => "i dag" };
+    private bool IsRoute => Game.Id == DailyGameIds.Route;
+    private bool ByCrossings => IsRoute && Period == "day";
+
+    protected override void OnParametersSet()
+    {
+        var selection = (Game.Id, Period, Hold);
+        if (_lastSelection != selection) _expanded = false;
+        _lastSelection = selection;
+    }
+
+    private Task SelectPeriodAsync(string value) => Period == value ? Task.CompletedTask : PeriodChanged.InvokeAsync(value);
+
+    private static string DateRange(DateOnly from, DateOnly to)
+    {
+        var end = to.ToString("d. MMM yyyy", Danish);
+        if (from == to) return end;
+        if (from.Year == to.Year && from.Month == to.Month) return $"{from.Day}.–{end}";
+        return from.ToString(from.Year == to.Year ? "d. MMM" : "d. MMM yyyy", Danish) + " – " + end;
+    }
+
+    private static string RoundSummary(DailyLeaderboardEntry player)
+    {
+        var rounds = player.Played == 1 ? "1 runde" : $"{player.Played} runder";
+        var wins = player.Wins == 1 ? "1 sejr" : $"{player.Wins} sejre";
+        return $"{rounds}, {wins}";
+    }
+}

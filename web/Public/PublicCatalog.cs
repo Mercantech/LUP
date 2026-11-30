@@ -1,3 +1,5 @@
+using System.Globalization;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Courses;
 using Mercantec.Tech.Web.Demo;
 using Mercantec.Tech.Web.Characters;
@@ -43,11 +45,18 @@ public static class PublicCatalog
     ];
 
     // Public definitions omit personal ranks, ownership and award history.
-    public static IReadOnlyList<Mercantec.Tech.Contracts.BadgeDefinition> Badges => Mercantec.Tech.Contracts.BadgeCatalog.All;
+    public static IReadOnlyList<BadgeDefinition> Badges { get; } = BadgeCatalog.All
+        .Concat(from game in DailyGameProgressCatalog.Games
+                from days in DailyGameProgressCatalog.BadgeMilestones
+                let count = days.ToString("N0", CultureInfo.GetCultureInfo("da-DK"))
+                select new BadgeDefinition(DailyGameProgressCatalog.BadgeId(game.Id, days),
+                    $"{game.Title} – {DailyGameProgressCatalog.BadgeTierName(days)}", "Daglige spil",
+                    $"Gennemfør dagens runde i {game.Title} {count} dage i træk.", game.Icon, 1, true, game.Id, days))
+        .ToArray();
 
     public static PublicSubject? FindSubject(string? id) => Subjects.FirstOrDefault(s => s.Id == id);
     public static PublicProject? FindProject(string? id) => Projects.FirstOrDefault(p => p.Id == id);
-    public static Mercantec.Tech.Contracts.BadgeDefinition? FindBadge(string? id) => Badges.FirstOrDefault(b => b.Id == id);
+    public static BadgeDefinition? FindBadge(string? id) => Badges.FirstOrDefault(b => b.Id == id);
 
     public static IEnumerable<LearningContent.Lesson> Lessons(PublicSubject subject) =>
         subject.LessonSubject is null ? [] : LearningContent.Lessons.Where(l => l.Subject == subject.LessonSubject);
@@ -58,14 +67,49 @@ public static class PublicCatalog
             .Concat(Subjects.Select(s => new PublicSearchHit("Fag", s.Name, s.Description, s.Path)))
             .Concat(Subjects.SelectMany(s => Lessons(s).Select(l => new PublicSearchHit("Emne", l.Name, l.Lead, s.Path + "/" + l.Id))))
             .Concat(Projects.Select(p => new PublicSearchHit("Projekt · DEMO", p.Name, p.Description, p.Path)))
-            .Concat(Badges.Select(b => new PublicSearchHit("Badgekrav", b.Name, b.Description, "/badges/" + b.Id)))
+            .Concat(Badges.Where(b => b.Game is null).Select(b => new PublicSearchHit("Badgekrav", b.Name, b.Description, "/badges/" + b.Id)))
             .Concat(CharacterCatalog.All.Select(c => new PublicSearchHit("Karakter", c.Name, c.Role + " · " + c.Summary, c.Path)
             {
                 SearchTerms = CharacterSearchTerms(c)
             }));
         var words = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.Length == 0 ? hits.Take(12) : hits.Where(h => words.All(w =>
-            (h.Title + " " + h.Description + " " + h.Kind + " " + h.SearchTerms).Contains(w, StringComparison.OrdinalIgnoreCase)));
+            (h.Title + " " + h.Description + " " + h.Kind + " " + h.SearchTerms).Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .Concat(GameBadgeHits(words));
+    }
+
+    private static IEnumerable<PublicSearchHit> GameBadgeHits(string[] words)
+    {
+        var danish = CultureInfo.GetCultureInfo("da-DK");
+        var query = string.Join(' ', words);
+        var namedTier = DailyGameProgressCatalog.BadgeMilestones.Reverse().FirstOrDefault(days =>
+            (" " + query + " ").Contains(" " + DailyGameProgressCatalog.BadgeTierName(days) + " ", StringComparison.OrdinalIgnoreCase));
+        var namedGames = DailyGameProgressCatalog.Games.Where(game => query.Contains(game.Title, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var byLevel = words.Any(word => word.Equals("niveau", StringComparison.OrdinalIgnoreCase)
+            || word.Equals("trin", StringComparison.OrdinalIgnoreCase));
+        foreach (var game in namedGames.Length > 0 ? namedGames : DailyGameProgressCatalog.Games)
+        {
+            var matches = new List<BadgeDefinition>();
+            var level = 0;
+            foreach (var badge in Badges.Where(badge => badge.Game == game.Id))
+            {
+                level++;
+                if (namedTier != 0 && badge.Days != namedTier) continue;
+                var terms = $"{game.Title} {badge.Name} {badge.Description} {badge.Id} Badgekrav badges daglige spil emblemer dage i streg streak niveauer trin";
+                if (words.All(word => int.TryParse(word, NumberStyles.AllowThousands, danish, out var number)
+                    ? badge.Days == number || (byLevel && level == number) : terms.Contains(word, StringComparison.OrdinalIgnoreCase)))
+                    matches.Add(badge);
+            }
+            if (matches.Count == 1)
+            {
+                var badge = matches[0];
+                yield return new("Badgekrav", badge.Name, badge.Description, "/badges/" + badge.Id);
+            }
+            else if (matches.Count > 1)
+            {
+                yield return new("Badgekrav", game.Title, "Fem niveauer for at gennemføre dagens runde flere dage i træk.", "/badges#spil-" + game.Id);
+            }
+        }
     }
 
     private static string CharacterSearchTerms(CharacterProfile character) => string.Join(" ",
@@ -97,7 +141,6 @@ public sealed record PublicProject(string Id, string Name, string Category, stri
     public string Path => "/explore/projects/" + Id;
     public bool IsDemo => true;
 }
-
 public sealed record PublicSearchHit(string Kind, string Title, string Description, string Href)
 {
     public string SearchTerms { get; init; } = "";

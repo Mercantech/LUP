@@ -1,0 +1,113 @@
+@inherits ClassroomComponent
+@inject IJSRuntime Js
+
+@if (Busy && !_loaded) { <p role="status">Henter organisationer og skabeloner…</p> }
+else if (_loaded && _orgs.Length == 0)
+{
+    <p><a href="@HoldHref">Forbind en GitHub-organisation til holdet</a> for at oprette opgaven.</p>
+}
+else if (_loaded)
+{
+    <form @onsubmit="Save" @onsubmit:preventDefault>
+    <fieldset disabled="@Busy">
+        <div class="gh-fields">
+            <label class="field">Organisation<select @bind="_org" @bind:after="ChangeOrg">
+                @foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }
+            </select></label>
+            @if (_orgs.Length > 1)
+            {
+                <label class="field">Hent skabeloner fra<select @bind="_sourceOrg" @bind:after="ChangeSource">@foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }</select></label>
+            }
+            <label class="field">Skabelonrepository<input @bind="_template" list="@_templateList" placeholder="ejer/repository" maxlength="150" /></label>
+            <datalist id="@_templateList">@foreach (var name in _templates) { <option value="@name"></option> }</datalist>
+        </div>
+        <p class="gh-detail">Lad skabelonen stå tom for at starte med et tomt repository. En privat skabelon fra en anden organisation kræver administratoradgang til skabelonen og et privat repository til eleverne.</p>
+        <div class="gh-fields">
+            <label class="field">Synlighed<select @bind="_visibility"><option value="private">Privat repository</option><option value="public">Offentligt repository</option></select></label>
+            <label class="field">Navn i invitationslink<input @bind="_slug" placeholder="Vælges automatisk" maxlength="60" /></label>
+            <label class="field">Elevliste<select @bind="_roster"><option value="">Alle med adgang til questen</option>@foreach (var roster in _rosters) { <option value="@roster.Id">@roster.Name (@roster.MemberCount)</option> }</select></label>
+        </div>
+        @if (_roster is not null)
+        {
+            <label><input type="checkbox" @bind="_enforceRoster" /> Kræv, at eleven står på listen</label>
+        }
+        @if (CanCreateTeams)
+        {
+            <div><label><input type="checkbox" @bind="_allowGroups" /> Elever må oprette og vælge grupper til denne quest</label></div>
+            @if (_allowGroups)
+            {
+                <label class="field">Maks. elever pr. gruppe<input type="number" min="1" max="100" @bind="_maxSize" placeholder="Ubegrænset" /></label>
+            }
+        }
+        @if (Assignment is not null)
+        {
+            <div><label><input type="checkbox" @bind="_archived" /> Arkivér GitHub-opgaven og luk for nye tilmeldinger</label></div>
+        }
+        <div class="actions">
+            <button class="action" type="submit">Gem GitHub-opgave</button>
+            <button class="secondary" type="button" @onclick="Close">Annuller</button>
+            @if (Assignment is not null) { <button class="secondary" type="button" @onclick="Delete">Fjern GitHub fra questen</button> }
+        </div>
+    </fieldset>
+    </form>
+}
+@if (_loaded && _orgs.Length == 0) { <button type="button" class="secondary" @onclick="Close">Luk</button> }
+@if (Error is not null)
+{
+    <p role="alert">@Error</p>
+    @if (!_loaded) { <button type="button" class="secondary" @onclick="Load">Prøv igen</button><button type="button" class="secondary" @onclick="Close">Annuller</button> }
+}
+
+@code {
+    [Parameter, EditorRequired] public QuestView Quest { get; set; } = null!;
+    [Parameter] public GitHubClassroomAssignment? Assignment { get; set; }
+    [Parameter] public string HoldHref { get; set; } = "";
+    [Parameter] public EventCallback<GitHubClassroomAssignment?> OnSaved { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    private GitHubClassroomOrganization[] _orgs = [];
+    private ClassroomRosterSummary[] _rosters = [];
+    private string[] _templates = [];
+    private readonly string _templateList = $"gh-templates-{Guid.NewGuid():N}";
+    private string _visibility = "private", _template = "", _slug = "";
+    private Guid _org, _sourceOrg;
+    private Guid? _roster;
+    private int? _maxSize;
+    private bool _allowGroups, _archived, _loaded, _enforceRoster = true;
+    private bool CanCreateTeams => Quest.SubmissionMode != "individual" && Quest.GroupSetId is null && Quest.Audience?.Mode != "groups";
+
+    protected override Task OnInitializedAsync() => Load();
+    private Task Load() => Run(async ct =>
+    {
+        _orgs = await Request<GitHubClassroomOrganization[]>(HttpMethod.Get, $"organizations?holdId={Quest.HoldId}", ct) ?? [];
+        _rosters = await Request<ClassroomRosterSummary[]>(HttpMethod.Get, $"holds/{Quest.HoldId}/classroom/rosters", ct, classroom: false) ?? [];
+        if (Assignment is { } value)
+        {
+            _org = value.OrganizationId; _template = value.TemplateFullName ?? ""; _slug = value.Slug;
+            _visibility = value.IsPrivate ? "private" : "public"; _roster = value.RosterId; _enforceRoster = value.EnforceRoster;
+            _maxSize = value.MaxTeamSize; _allowGroups = value.AllowStudentGroups; _archived = value.Archived;
+        }
+        else _org = _orgs.FirstOrDefault()?.Id ?? Guid.Empty;
+        _sourceOrg = _orgs.FirstOrDefault(o => _template.StartsWith(o.Login + "/", StringComparison.OrdinalIgnoreCase))?.Id ?? _org;
+        _loaded = true;
+        if (_org != Guid.Empty) await LoadTemplates(ct);
+    });
+    private async Task LoadTemplates(CancellationToken ct) =>
+        _templates = await Request<string[]>(HttpMethod.Get, $"templates?holdId={Quest.HoldId}&organizationId={_sourceOrg}", ct) ?? [];
+    private Task ChangeOrg() { _sourceOrg = _org; return ChangeSource(); }
+    private Task ChangeSource() => Run(async ct => { _template = ""; _templates = []; await LoadTemplates(ct); });
+    private Task Save() => Run(async ct =>
+    {
+        var allow = CanCreateTeams && _allowGroups;
+        var input = new SaveGitHubClassroomAssignment(_org, string.IsNullOrWhiteSpace(_template) ? null : _template.Trim(), _visibility == "private",
+            _roster, _enforceRoster, string.IsNullOrWhiteSpace(_slug) ? null : _slug.Trim(), allow ? _maxSize : null, allow, _archived);
+        var saved = await Request<GitHubClassroomAssignment>(HttpMethod.Put, $"quests/{Quest.Id}", ct, input);
+        if (saved is not null) await OnSaved.InvokeAsync(saved);
+    });
+    private Task Delete() => Run(async ct =>
+    {
+        if (!await Js.InvokeAsync<bool>("confirm", ct, "Fjern GitHub-opgaven og dens tilmeldinger fra LUP? Allerede oprettede repositories bliver på GitHub.")) return;
+        await Request<object>(HttpMethod.Delete, $"quests/{Quest.Id}", ct);
+        await OnSaved.InvokeAsync(null);
+    });
+    private Task Close() => OnClose.InvokeAsync();
+}

@@ -1,0 +1,42 @@
+@using System.Globalization
+
+<div class="badge-steps @(BestStreak.HasValue ? "personal" : null)">
+    <ol class="family-levels milestone-levels" aria-label="@($"Emblemniveauer for {Game.Title}")">
+        @foreach (var days in DailyGameProgressCatalog.BadgeMilestones)
+        {
+            var tier = DailyGameProgressCatalog.BadgeTierName(days);
+            var dayLabel = days.ToString("N0", Danish);
+            var earned = BestStreak >= days;
+            var next = NextDays == days;
+            var state = earned ? "Optjent" : next ? "Ikke optjent, næste niveau" : "Ikke optjent";
+            var label = $"{Game.Title}, {tier}, {dayLabel} dage i træk";
+            <li class="@(earned ? "is-earned" : next ? "is-next" : null)">
+                <a class="level-link" href="@($"/badges/{DailyGameProgressCatalog.BadgeId(Game.Id, days)}")"
+                   aria-current="@(SelectedDays == days ? "page" : null)"
+                   aria-label="@(BestStreak.HasValue ? label + ", " + state.ToLowerInvariant() : label)">
+                    <span class="level-art">
+                        <img src="@DailyGameProgressCatalog.BadgeArtPath(Game.Id, days)" alt="" width="96" height="96" loading="lazy" />
+                        @if (BestStreak.HasValue)
+                        {
+                            <span class="level-state" title="@state">
+                                <UiIcon Name="@(earned ? "check" : next ? "arrow" : "lock")" />
+                                <span class="visually-hidden">@state</span>
+                            </span>
+                        }
+                    </span>
+                    <strong class="level-name">@tier</strong>
+                    <span class="level-days">@dayLabel dage</span>
+                </a>
+            </li>
+        }
+    </ol>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DailyGameProgressDefinition Game { get; set; } = default!;
+    [Parameter] public int? BestStreak { get; set; }
+    [Parameter] public int? SelectedDays { get; set; }
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private int? NextDays => BestStreak is int best ? DailyGameProgressCatalog.NextBadge(best) : null;
+}

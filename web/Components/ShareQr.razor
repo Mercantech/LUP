@@ -1,0 +1,19 @@
+@using QRCoder
+@if (_image is not null)
+{
+    <img class="@CssClass" src="@_image" width="168" height="168" alt="@Alt" />
+}
+@code {
+    [Parameter, EditorRequired] public string Address { get; set; } = "";
+    [Parameter, EditorRequired] public string Alt { get; set; } = "";
+    [Parameter] public string? CssClass { get; set; }
+    private string? _address, _image;
+    protected override void OnParametersSet()
+    {
+        if (_address == Address) return;
+        _address = Address;
+        using var data = QRCodeGenerator.GenerateQrCode(Address, QRCodeGenerator.ECCLevel.M);
+        using var png = new PngByteQRCode(data);
+        _image = $"data:image/png;base64,{Convert.ToBase64String(png.GetGraphic(6))}";
+    }
+}

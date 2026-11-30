@@ -1,10 +1,11 @@
 using System.Globalization;
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Characters;
+using Mercantec.Tech.Web.Games;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Pages;
 
@@ -16,6 +17,9 @@ public partial class Wordle
     private WordleDay? _day;
     private WordleRound? _round;
     private ElementReference _entry;
+    private ElementReference _resultHeading;
+    private ElementReference _connectedEntry;
+    private Task<IJSObjectReference>? _inputModule;
     private string? _subject;
     private string? _error;
     private string? _feedback;
@@ -28,6 +32,7 @@ public partial class Wordle
     private bool _disposed;
 
     private bool CanPlay => Auth.IsAuthenticated && !_loginRequired;
+    private bool HasFiveLetters => _input.Length == 5 && !_input.Contains(' ');
     private CharacterProfile? Host => _day is null ? null : CharacterCatalog.Find(_day.HostSlug);
     private string NextRoundLabel => _day?.NextRoundAt.ToString("'den' d. MMMM 'kl.' HH.mm", Danish) ?? "";
 
@@ -41,10 +46,21 @@ public partial class Wordle
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_focusEntry) return;
+        if (_round is null) return;
+        if (_round.Status != WordleStatus.Playing)
+        {
+            if (_focusEntry) await _resultHeading.FocusAsync(preventScroll: true);
+            _focusEntry = false;
+            return;
+        }
+        if (_connectedEntry.Id == _entry.Id && !_focusEntry) return;
+        var entry = _entry;
+        var focus = _focusEntry;
+        _connectedEntry = entry;
         _focusEntry = false;
-        if (_round?.Status == WordleStatus.Playing)
-            await _entry.FocusAsync(preventScroll: true);
+        var module = await (_inputModule ??= JS.InvokeAsync<IJSObjectReference>("import", "./js/wordle-input.js?v=1").AsTask());
+        if (!_disposed && _round?.Status == WordleStatus.Playing && _entry.Id == entry.Id)
+            await module.InvokeVoidAsync("connect", entry, focus, _input);
     }
 
     private async Task LoadAsync()
@@ -128,7 +144,7 @@ public partial class Wordle
 
     private async Task SubmitAsync()
     {
-        if (!CanPlay || _submitting || _input.Length != 5 || Auth.Subject is not { } subject
+        if (!CanPlay || _submitting || !HasFiveLetters || Auth.Subject is not { } subject
             || _round is not { Status: WordleStatus.Playing } round)
             return;
 
@@ -155,8 +171,6 @@ public partial class Wordle
             };
             if (result.Error is null && result.Guesses.Count > round.Guesses.Count)
                 _feedback = Describe(result.Guesses[^1]);
-            if (result.Error is not ("word_length" or "word_unknown"))
-                _input = "";
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
@@ -187,44 +201,41 @@ public partial class Wordle
 
     private void SetRound(WordleRound result)
     {
-        if (_day?.Date != result.Day.Date)
+        if (_round is null || _round.Day.Date != result.Day.Date || _round.Guesses.Count != result.Guesses.Count || _round.Status != result.Status)
         {
             _input = "";
             _feedback = null;
+            if (_subject is { } subject)
+            {
+                var saved = result.Status == WordleStatus.Playing
+                    ? DailyGameDraft.Read(JS, DailyGameProgressCatalog.Wordle, subject, result.Day.Date, result.Guesses.Count)
+                    : null;
+                if (saved is { Length: 5 } && saved.All(c => c is >= 'A' and <= 'Z' or 'Æ' or 'Ø' or 'Å' or ' '))
+                    _input = saved;
+                else
+                    DailyGameDraft.Write(JS, DailyGameProgressCatalog.Wordle, subject, result.Day.Date, result.Guesses.Count, null);
+            }
         }
         _day = result.Day;
         _round = result;
         _playedBefore |= result.Guesses.Count > 0 || result.BestStreak > 0;
     }
 
-    private void SetInput(string? value)
+    private void OnGuessEdited(ChangeEventArgs args)
     {
-        _input = new string((value ?? "").Normalize(NormalizationForm.FormC)
-            .ToUpperInvariant().Where(IsLetter).Take(5).ToArray());
-        ClearGuessFeedback();
-    }
-
-    private void AddLetter(char letter)
-    {
-        if (_submitting || _input.Length >= 5) return;
-        _input += letter;
-        ClearGuessFeedback();
-    }
-
-    private void EraseLetter()
-    {
-        if (_submitting || _input.Length == 0) return;
-        _input = _input[..^1];
-        ClearGuessFeedback();
-    }
-
-    private void ClearGuessFeedback()
-    {
+        if (_submitting || _round is not { Status: WordleStatus.Playing } round || Auth.Subject != _subject || _subject is null) return;
+        _input = args.Value?.ToString() ?? "";
+        DailyGameDraft.Write(JS, DailyGameProgressCatalog.Wordle, _subject, round.Day.Date, round.Guesses.Count,
+            string.IsNullOrWhiteSpace(_input) ? null : _input);
         _error = null;
         _feedback = null;
     }
 
-    private static bool IsLetter(char letter) => letter is >= 'A' and <= 'Z' or 'Æ' or 'Ø' or 'Å';
+    private async Task PressKeyAsync(string key)
+    {
+        if (!_submitting && _round?.Status == WordleStatus.Playing && _inputModule is { } loading)
+            await (await loading).InvokeVoidAsync("pressKey", _entry, key);
+    }
 
     private WordleMark? KeyMark(char key)
     {
@@ -263,13 +274,13 @@ public partial class Wordle
     private static string Describe(WordleGuess guess) => string.Join(", ",
         guess.Word.Select((letter, index) => $"{char.ToUpperInvariant(letter)}: {MarkLabel(guess.Marks[index])}")) + ".";
 
-    private static string DaysLabel(int days) => days == 1 ? "1 dag" : $"{days} dage";
-
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         _disposed = true;
         Auth.AuthStateChanged -= OnAuthChanged;
         _lifetime.Cancel();
         _lifetime.Dispose();
+        if (_inputModule is not null)
+            await (await _inputModule).DisposeAsync();
     }
 }

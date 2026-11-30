@@ -14,6 +14,14 @@ public sealed class DailyGameProgressController(AppDbContext db, TimeProvider cl
 {
     private readonly DailyGameProgressService progress = new(db);
 
+    [HttpGet("overview")]
+    public async Task<IActionResult> Overview(CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty) return Unauthorized();
+        var today = WordleRules.LocalDate(clock.GetUtcNow());
+        return Ok(await progress.Overview(subject, today, ct));
+    }
+
     [HttpGet("{game}/history")]
     public async Task<IActionResult> History(string game, CancellationToken ct, [FromQuery] int page = 1)
     {

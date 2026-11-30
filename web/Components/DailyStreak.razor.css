@@ -1,0 +1,25 @@
+.daily-streak { color: var(--ink); }
+.daily-streak header, .streak-goal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .65rem;
+}
+.daily-streak h2 { margin: 0; color: var(--muted); font-size: .95rem; }
+.streak-total { display: block; font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.2; }
+.streak-record { font-size: .85rem; color: var(--muted); }
+.streak-record b { color: var(--ink); }
+.streak-goal { margin-top: .8rem; align-items: center; }
+.streak-emblem { width: 2.75rem; height: 2.75rem; object-fit: contain; }
+.daily-streak a, .streak-finished { display: inline-flex; align-items: center; gap: .35rem; }
+.daily-streak a { color: var(--blue); font-weight: 650; text-underline-offset: .18em; }
+.streak-goal { font-size: .88rem; }
+.streak-goal small { display: block; font-weight: 500; color: var(--muted); }
+.streak-goal > span { color: var(--muted); }
+.daily-streak progress { display: block; appearance: none; width: 100%; height: .45rem; margin: .45rem 0 .75rem; border: 0; border-radius: 1rem; background: var(--tint); color: var(--blue); }
+.daily-streak progress::-webkit-progress-bar { background: var(--tint); border-radius: 1rem; }
+.daily-streak progress::-webkit-progress-value { background: var(--blue); border-radius: 1rem; }
+.daily-streak progress::-moz-progress-bar { background: var(--blue); border-radius: 1rem; }
+.daily-streak a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.daily-streak .streak-finished { margin-top: .8rem; color: var(--green); }

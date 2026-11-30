@@ -11,13 +11,13 @@ public static class WorkspaceNavigation
         ? [new("Elevnotesbøger", "/teacher/notebooks"), new("Logbogsskabeloner", "/teacher/notebook-templates")]
         : [new("Min notesbog", "/notebook"), new("Min logbog", "/journal")];
 
-    private static readonly HashSet<string> Views = ["overview", "content", "quests", "submissions", "calendar", "groups", "materials", "settings", "polls"];
+    private static readonly HashSet<string> Views = ["overview", "content", "quests", "submissions", "github", "calendar", "groups", "materials", "settings", "polls"];
     private static readonly HashSet<string> Statuses = ["missing", "overdue", "submitted", "approved", "changes-requested"];
     public static Guid? NonEmpty(Guid? id) => id is Guid value && value != Guid.Empty ? value : null;
     public static string NormalizeView(string? view) => view is not null && Views.Contains(view) ? view : "overview";
     public static string PrimarySection(string? view) => NormalizeView(view) switch
     {
-        "submissions" => "quests", "materials" or "polls" => "content", "settings" => "groups", var known => known
+        "submissions" or "github" => "quests", "materials" or "polls" => "content", "settings" => "groups", var known => known
     };
 
     public static string View(Guid workspaceId, string view = "overview", Guid? courseId = null, bool create = false,

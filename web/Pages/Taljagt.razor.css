@@ -58,13 +58,14 @@
     color: var(--blue);
 }
 
-.tal-target h2, .tal-progress h2, .tal-result h3 {
+.tal-target h2, .tal-result h3 {
     margin: 0;
     font-size: 1.25rem;
     letter-spacing: -.025em;
 }
 
 .tal-label {
+    display: block;
     margin: 1rem 0 .35rem;
     font-weight: 700;
     font-size: .9rem;
@@ -72,12 +73,10 @@
 
 .tal-expression {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    align-content: center;
-    gap: .35rem .65rem;
+    align-items: center;
+    gap: .5rem;
     min-height: 3.5rem;
-    padding: .55rem .7rem;
+    padding-inline: .7rem;
     border: 1px solid var(--rule);
     border-radius: .75rem;
     background: var(--bg);
@@ -85,12 +84,31 @@
     overflow-wrap: anywhere;
 }
 
-.tal-expression strong {
+.tal-expression:focus-within {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.tal-expression input {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
     color: var(--ink);
+    font: inherit;
     font-size: clamp(1rem, 4vw, 1.25rem);
 }
 
+.tal-expression input::placeholder {
+    color: var(--muted);
+    font-size: 1rem;
+}
+
 .tal-expression-value {
+    flex: none;
     color: var(--blue);
     font-weight: 700;
 }
@@ -123,8 +141,14 @@
     font-size: clamp(1rem, 4vw, 1.25rem);
 }
 
-.tal-tile:not([aria-disabled]):hover, .tal-secondary:not(:disabled):hover {
+button.tal-tile:not([aria-disabled]), .tal-action:not(:disabled), .tal-secondary:not(:disabled) {
+    cursor: pointer;
+}
+
+button.tal-tile:not([aria-disabled]):hover, .tal-secondary:not(:disabled):hover {
     border-color: var(--blue);
+    color: var(--blue);
+    background: var(--tint);
 }
 
 .tal-tile[aria-disabled], .tal-secondary:disabled, .tal-action:disabled {
@@ -175,8 +199,10 @@
 }
 
 .tal-notice {
-    margin-top: .45rem;
+    margin: .35rem 0 0;
     min-height: 1.4em;
+    color: var(--muted);
+    font-size: .9rem;
 }
 
 .tal-result {
@@ -186,7 +212,7 @@
     border-radius: .85rem;
 }
 
-.tal-result-metrics dl, .tal-progress dl {
+.tal-result-metrics dl {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: .2rem .6rem;
@@ -194,7 +220,7 @@
     margin: .6rem 0;
 }
 
-.tal-result dd, .tal-progress dd {
+.tal-result dd {
     margin: 0;
     font-weight: 700;
 }
@@ -233,5 +259,21 @@
 @media (max-width: 50rem) {
     .tal-layout {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 26rem) {
+    .tal-tiles, .tal-operators {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .4rem;
+    }
+
+    .tal-submit {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tal-submit p {
+        flex-basis: auto;
     }
 }
