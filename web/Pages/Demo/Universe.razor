@@ -35,8 +35,9 @@ else if (PathKey == "progress/badges")
     @if (!ViewAs.IsActive)
     {
         <EarnedGameBadges />
+        <BadgeGallery @key="Auth.Subject" />
     }
-    <BadgeGallery OwnedOnly="true" />
+    else { <p>Badgesamlingen er personlig.</p> }
 }
 else if (PathKey == "profile/character")
 {

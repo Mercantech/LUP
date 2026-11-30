@@ -45,19 +45,18 @@ public static class PublicCatalog
     ];
 
     // Public definitions omit personal ranks, ownership and award history.
-    public static IReadOnlyList<PublicBadge> Badges { get; } = DemoCatalog.Badges
-        .Select(b => new PublicBadge(b.Id, b.Name, b.Topic, b.Desc, b.Icon, b.Special))
+    public static IReadOnlyList<BadgeDefinition> Badges { get; } = BadgeCatalog.All
         .Concat(from game in DailyGameProgressCatalog.Games
                 from days in DailyGameProgressCatalog.BadgeMilestones
                 let count = days.ToString("N0", CultureInfo.GetCultureInfo("da-DK"))
-                select new PublicBadge(DailyGameProgressCatalog.BadgeId(game.Id, days),
+                select new BadgeDefinition(DailyGameProgressCatalog.BadgeId(game.Id, days),
                     $"{game.Title} – {DailyGameProgressCatalog.BadgeTierName(days)}", "Daglige spil",
-                    $"Gennemfør dagens runde i {game.Title} {count} dage i træk.", game.Icon, true, game.Id, days))
+                    $"Gennemfør dagens runde i {game.Title} {count} dage i træk.", game.Icon, 1, true, game.Id, days))
         .ToArray();
 
     public static PublicSubject? FindSubject(string? id) => Subjects.FirstOrDefault(s => s.Id == id);
     public static PublicProject? FindProject(string? id) => Projects.FirstOrDefault(p => p.Id == id);
-    public static PublicBadge? FindBadge(string? id) => Badges.FirstOrDefault(b => b.Id == id);
+    public static BadgeDefinition? FindBadge(string? id) => Badges.FirstOrDefault(b => b.Id == id);
 
     public static IEnumerable<LearningContent.Lesson> Lessons(PublicSubject subject) =>
         subject.LessonSubject is null ? [] : LearningContent.Lessons.Where(l => l.Subject == subject.LessonSubject);
@@ -90,7 +89,7 @@ public static class PublicCatalog
             || word.Equals("trin", StringComparison.OrdinalIgnoreCase));
         foreach (var game in namedGames.Length > 0 ? namedGames : DailyGameProgressCatalog.Games)
         {
-            var matches = new List<PublicBadge>();
+            var matches = new List<BadgeDefinition>();
             var level = 0;
             foreach (var badge in Badges.Where(badge => badge.Game == game.Id))
             {
@@ -142,8 +141,6 @@ public sealed record PublicProject(string Id, string Name, string Category, stri
     public string Path => "/explore/projects/" + Id;
     public bool IsDemo => true;
 }
-public sealed record PublicBadge(string Id, string Name, string Topic, string Description, string Icon, bool Special,
-    string? Game = null, int? Days = null);
 public sealed record PublicSearchHit(string Kind, string Title, string Description, string Href)
 {
     public string SearchTerms { get; init; } = "";

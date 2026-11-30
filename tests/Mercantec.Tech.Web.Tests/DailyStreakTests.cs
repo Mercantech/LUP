@@ -71,8 +71,14 @@ public sealed class DailyStreakTests
         gallery.WaitForAssertion(() => Assert.Empty(gallery.FindComponents<GameBadgeFamily>()));
     }
 
+    [Fact]
+    public void WordleSearchIncludesBothTheFirstWinAndTheStreakFamily()
+    {
+        var results = PublicCatalog.Search("Wordle").Where(hit => hit.Kind == "Badgekrav").Select(hit => hit.Href);
+        Assert.Equal(new[] { "/badges/wordle-win", "/badges#spil-wordle" }, results);
+    }
+
     [Theory]
-    [InlineData("Wordle", "/badges#spil-wordle")]
     [InlineData("Taljagt 100", "/badges/taljagt-100-dage")]
     [InlineData("Taljagt 1.000", "/badges/taljagt-1000-dage")]
     [InlineData("1000 Taljagt", "/badges/taljagt-1000-dage")]

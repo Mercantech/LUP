@@ -1,6 +1,5 @@
-@using Mercantec.Tech.Web.Public
 <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=badges">Oversigt</a><span>›</span><span aria-current="page">Badges og krav</span></nav>
-<header class="page-title"><div><h1>Badges og krav</h1><p>Se niveauerne og kravene for hvert badge.</p></div>@if (ShowCollectionLink) { <a class="secondary" href="/progress/badges">Mine badges</a> }</header>
+<header class="page-title"><div><h1>Badges og krav</h1><p>Vælg et badge for at se, hvad du skal gøre for at opnå det.</p></div>@if (ShowCollectionLink) { <a class="secondary" href="/progress/badges">Mine badges</a> }</header>
 <section class="catalog-section" aria-labelledby="daily-badges-title">
     <h2 id="daily-badges-title">Emblemer for daglige spil</h2>
     <div class="game-badge-families">
@@ -10,21 +9,9 @@
         }
     </div>
 </section>
-<section class="catalog-section" aria-labelledby="other-badges-title">
-    <h2 id="other-badges-title">Faglige og særlige badges</h2>
-    <div class="v3-rank-key">@foreach (var rank in DemoCatalog.RankNames) { <span>@rank</span> }</div>
-    <div class="badge-grid">
-        @foreach (var badge in PublicCatalog.Badges.Where(b => b.Game is null))
-        {
-            <a class="badge-card" href="/badges/@badge.Id">
-                <span class="v3-badge-type">@badge.Topic</span>
-                <BadgeMark Rank="1" Icon="@badge.Icon" />
-                <h3>@badge.Name</h3>
-                <p>@badge.Description</p>
-                <span class="badge-stat">@(badge.Special ? "Se krav og oplåsning" : "Se krav for alle fem niveauer")</span>
-            </a>
-        }
-    </div>
-</section>
-
+@foreach (var automatic in new[] { true, false })
+{
+    <h2>@(automatic ? "Automatiske badges" : "Badges med underviserens godkendelse")</h2>
+    <div class="badge-shelf">@foreach (var badge in BadgeCatalog.All.Where(b => b.Automatic == automatic)) { <BadgeTile Badge="badge" /> }</div>
+}
 @code { [Parameter] public bool ShowCollectionLink { get; set; } }
