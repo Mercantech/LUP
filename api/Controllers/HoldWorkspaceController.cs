@@ -20,7 +20,7 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
     }
 
     [HttpGet("{courseId:guid}")]
-    public async Task<IActionResult> Get(Guid courseId, [FromQuery] bool publishedOnly, CancellationToken ct)
+    public async Task<IActionResult> Get(Guid courseId, [FromQuery] bool publishedOnly, CancellationToken ct, [FromQuery] bool sharedOnly = false)
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         var hold = await access.AccessibleHolds(User).AsNoTracking().Include(h => h.Forloeb)
@@ -28,20 +28,24 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
         if (hold is null) return NotFound();
         var actualManage = await access.CanManageAsync(hold.Id, User, ct);
         var manage = !publishedOnly && actualManage;
+        var coursePreview = actualManage && publishedOnly && sharedOnly;
         var pages = await db.NotionPages.AsNoTracking()
             .Where(p => p.HoldId == hold.Id && (manage || p.PublishedAtUtc != null))
             .Select(p => new { p.Id, p.Title, p.PublishedTitle, p.UpdatedAtUtc, p.PublishedAtUtc,
                 p.PublishedRevision, p.DraftRevision, p.IconEmojiId, p.PublishedIconEmojiId, p.CoverId, p.PublishedCoverId }).ToListAsync(ct);
         var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == hold.Id && (manage || q.Published));
         if (!actualManage) questQuery = new QuestAudienceAccess(db).Readable(questQuery, sub);
+        else if (coursePreview) questQuery = QuestAudienceAccess.SharedWithHold(questQuery);
         var quests = await questQuery.ToListAsync(ct);
         var reviews = manage ? await db.QuestSubmissions.AsNoTracking()
             .Where(s => s.Quest.HoldId == hold.Id && s.State == "submitted")
             .Select(s => new { s.QuestId, s.Quest.Title }).ToListAsync(ct) : [];
         var now = DateTimeOffset.UtcNow;
         // Sorting in memory also keeps the read model portable to SQLite tests.
-        var events = await new HoldCalendarAccess(db).Visible(db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == hold.Id),
-            sub, manage ? [hold.Id] : []).ToListAsync(ct);
+        var calendar = new HoldCalendarAccess(db);
+        var holdEvents = db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == hold.Id);
+        var events = await (coursePreview ? calendar.SharedWithHold(holdEvents)
+            : calendar.Visible(holdEvents, sub, manage ? [hold.Id] : [])).ToListAsync(ct);
         var agenda = events.Where(e => e.EndUtc >= now)
             .Select(e => new WorkspaceAgendaItem(e.Id, e.Title, e.StartUtc, "event", e.Location))
             .Concat(quests.Where(q => q.Published && q.DeadlineUtc >= now)

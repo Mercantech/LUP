@@ -30,7 +30,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
     }
 
     [HttpGet]
-    public async Task<IActionResult> List(Guid holdId, CancellationToken ct, [FromQuery] Guid? asUser = null)
+    public async Task<IActionResult> List(Guid holdId, CancellationToken ct, [FromQuery] Guid? asUser = null, [FromQuery] bool sharedOnly = false)
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         if (asUser.HasValue && !UserClaims.IsTeacher(User)) return Forbid();
@@ -39,7 +39,12 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         if (asUser is Guid pupil && !await db.Memberships.AnyAsync(m => m.HoldId == holdId && m.UserSub == pupil, ct)) return NotFound();
         var manage = !asUser.HasValue && await access.CanManageAsync(holdId, User, ct);
         var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId);
-        if (!manage) query = new QuestAudienceAccess(db).Readable(query, asUser ?? sub);
+        if (manage && sharedOnly)
+        {
+            query = QuestAudienceAccess.SharedWithHold(query);
+            manage = false;
+        }
+        else if (!manage) query = new QuestAudienceAccess(db).Readable(query, asUser ?? sub);
         var quests = await query.ToListAsync(ct);
         return Ok(await Views(quests.OrderBy(q => q.OccurrenceDate).ThenBy(q => q.CreatedAtUtc).ToArray(), manage, ct, asUser));
     }

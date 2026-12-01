@@ -24,7 +24,14 @@ else
         </nav>
         <header class="hold-header">
             <div class="hold-identity"><span class="hold-emblem"><UiIcon Name="terminal" /></span><div><h1>@_workspace.Name</h1><p>@(CanManage ? "Din kommandocentral for undervisningen" : "Dit fælles sted for undervisningen")</p></div></div>
-            <div class="hold-header-actions"><span class="hold-member-count"><UiIcon Name="people" /> @_workspace.MemberCount elever</span><a class="action" href="@(CanManage ? EditorHref : ViewHref("content"))"><UiIcon Name="book" />@(CanManage ? "Åbn forløbseditor" : "Find mine forløb")</a></div>
+            <div class="hold-header-actions">
+                <span class="hold-member-count"><UiIcon Name="people" /> @_workspace.MemberCount elever</span>
+                @if (CanManage)
+                {
+                    <button type="button" class="secondary" @onclick="PreviewCourse"><UiIcon Name="eye" /> Se som elev</button>
+                }
+                <a class="action" href="@(CanManage ? EditorHref : ViewHref("content"))"><UiIcon Name="book" />@(CanManage ? "Åbn forløbseditor" : "Find mine forløb")</a>
+            </div>
         </header>
         @if (_error is not null) { <p class="hold-error" role="alert">@_error</p> }
         @if (_notice is not null) { <p class="hold-notice" role="status">@_notice</p> }
@@ -141,7 +148,14 @@ else
         }
         else if (ActiveView == "groups")
         {
-            <HoldGroups @key="_workspace.HoldId" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" RequestedGroupId="RequestedGroupId" OnSaved="RefreshSummary" />
+            @if (ViewAs.IsCoursePreview)
+            {
+                <section class="hold-content-panel"><h2>Mine grupper</h2><p>Elever ser deres egne grupper her.</p></section>
+            }
+            else
+            {
+                <HoldGroups @key="_workspace.HoldId" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" RequestedGroupId="RequestedGroupId" OnSaved="RefreshSummary" />
+            }
         }
         else if (ActiveView == "materials")
         {

@@ -179,11 +179,12 @@
     {
         _context = CurrentContext;
         var version = ++_loadVersion;
-        if (!Auth.IsAuthenticated || HoldId == Guid.Empty || (ViewAs.IsActive && ViewAs.AuthSub is null) || _disposed) { _loading = false; return; }
+        if (!Auth.IsAuthenticated || HoldId == Guid.Empty || (ViewAs.IsActive && !ViewAs.IsCoursePreview && ViewAs.AuthSub is null) || _disposed) { _loading = false; return; }
         var holdId = HoldId; var subject = Auth.Subject; var preview = ViewAs.IsActive; var asUser = preview ? ViewAs.AuthSub : null; _loading = true; _error = null;
         try
         {
-            var holds = preview ? [] : await Client.Holds(_life.Token); var events = await Client.Calendar(holdId, _life.Token, asUser); var quests = await Client.Quests(holdId, _life.Token, asUser);
+            var holds = preview ? [] : await Client.Holds(_life.Token); var events = await Client.Calendar(holdId, _life.Token, asUser, ViewAs.IsCoursePreview);
+            var quests = await Client.Quests(holdId, _life.Token, asUser, ViewAs.IsCoursePreview);
             if (holdId != HoldId || subject != Auth.Subject || preview != ViewAs.IsActive || version != _loadVersion || _disposed) return;
             _events = events; _quests = quests; _canManage = !preview && holds.Any(h => h.Id == holdId && h.CanManage);
         }

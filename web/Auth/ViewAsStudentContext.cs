@@ -7,7 +7,8 @@ namespace Mercantec.Tech.Web.Auth;
 /// </summary>
 public sealed class ViewAsStudentContext
 {
-    public bool IsActive => !string.IsNullOrWhiteSpace(LectioId);
+    public bool IsActive => IsCoursePreview || !string.IsNullOrWhiteSpace(LectioId);
+    public bool IsCoursePreview { get; private set; }
     public string? LectioId { get; private set; }
     public string? DisplayName { get; private set; }
     public string? ClassName { get; private set; }
@@ -19,11 +20,23 @@ public sealed class ViewAsStudentContext
     public void Enter(string lectioId, string? displayName, string? className = null, Guid? authSub = null, string? returnUrl = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(lectioId);
+        IsCoursePreview = false;
         LectioId = lectioId.Trim();
         DisplayName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
         ClassName = string.IsNullOrWhiteSpace(className) ? null : className.Trim();
         AuthSub = authSub is Guid g && g != Guid.Empty ? g : null;
         ReturnUrl = string.IsNullOrWhiteSpace(returnUrl) ? "/lectio" : returnUrl.Trim();
+        Changed?.Invoke();
+    }
+
+    public void EnterCourse(string returnUrl)
+    {
+        LectioId = null;
+        DisplayName = null;
+        ClassName = null;
+        AuthSub = null;
+        ReturnUrl = returnUrl;
+        IsCoursePreview = true;
         Changed?.Invoke();
     }
 
@@ -36,6 +49,7 @@ public sealed class ViewAsStudentContext
         DisplayName = null;
         ClassName = null;
         AuthSub = null;
+        IsCoursePreview = false;
         ReturnUrl = null;
         Changed?.Invoke();
     }

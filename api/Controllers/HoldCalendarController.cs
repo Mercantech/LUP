@@ -14,13 +14,15 @@ namespace Mercantec.Tech.Api.Controllers;
 public sealed partial class HoldCalendarController(AppDbContext db, CourseAccess access, AzureGraphCalendarClient? graph = null) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List(Guid holdId, CancellationToken ct, [FromQuery] Guid? asUser = null)
+    public async Task<IActionResult> List(Guid holdId, CancellationToken ct, [FromQuery] Guid? asUser = null, [FromQuery] bool sharedOnly = false)
     {
         if (ReadIdentity(asUser, out var viewer) is { } error) return error;
         if (!await VisibleHolds(asUser).AnyAsync(h => h.Id == holdId, ct)) return NotFound();
         Guid[] manageable = !asUser.HasValue && await access.CanManageAsync(holdId, User, ct) ? [holdId] : [];
-        var events = await new HoldCalendarAccess(db).Visible(db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == holdId),
-            viewer, manageable).ToListAsync(ct);
+        var calendar = new HoldCalendarAccess(db);
+        var holdEvents = db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == holdId);
+        var events = await (sharedOnly && manageable.Length > 0 ? calendar.SharedWithHold(holdEvents)
+            : calendar.Visible(holdEvents, viewer, manageable)).ToListAsync(ct);
         return Ok(events.OrderBy(e => e.StartUtc).Select(HoldCalendarAccess.View).ToArray());
     }
 

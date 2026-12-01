@@ -12,7 +12,7 @@ public sealed class LearningClient(HttpClient http, ActionCenterChanges? actionC
 
     public Task<LearningHold[]> Holds(CancellationToken ct) => Get<LearningHold[]>("quests/holds", ct);
     public Task<LearningMember[]> Members(Guid holdId, CancellationToken ct) => Get<LearningMember[]>($"quests/members?holdId={holdId}", ct);
-    public Task<QuestView[]> Quests(Guid holdId, CancellationToken ct, Guid? asUser = null) => Get<QuestView[]>($"quests?holdId={holdId}" + (asUser is Guid user ? $"&asUser={user:D}" : ""), ct);
+    public Task<QuestView[]> Quests(Guid holdId, CancellationToken ct, Guid? asUser = null, bool sharedOnly = false) => Get<QuestView[]>($"quests?holdId={holdId}" + (asUser is Guid user ? $"&asUser={user:D}" : sharedOnly ? "&sharedOnly=true" : ""), ct);
     public Task<QuestView> Quest(Guid id, CancellationToken ct) => Get<QuestView>($"quests/{id}", ct);
     public Task<HoldCalendarOverview> CalendarOverview(DateTimeOffset from, DateTimeOffset to, Guid? asUser, CancellationToken ct)
     {
@@ -21,7 +21,7 @@ public sealed class LearningClient(HttpClient http, ActionCenterChanges? actionC
             url += $"&asUser={user:D}";
         return Get<HoldCalendarOverview>(url, ct);
     }
-    public Task<HoldCalendarEventView[]> Calendar(Guid holdId, CancellationToken ct, Guid? asUser = null) => Get<HoldCalendarEventView[]>($"holds/{holdId}/calendar" + (asUser is Guid user ? $"?asUser={user:D}" : ""), ct);
+    public Task<HoldCalendarEventView[]> Calendar(Guid holdId, CancellationToken ct, Guid? asUser = null, bool sharedOnly = false) => Get<HoldCalendarEventView[]>($"holds/{holdId}/calendar" + (asUser is Guid user ? $"?asUser={user:D}" : sharedOnly ? "?sharedOnly=true" : ""), ct);
     public Task<HoldCalendarEventView> CreateEvent(SaveHoldCalendarEvent body, CancellationToken ct) => Send<HoldCalendarEventView>(HttpMethod.Post, $"holds/{body.HoldId}/calendar", body, ct);
     public Task<HoldCalendarEventView> UpdateEvent(Guid id, SaveHoldCalendarEvent body, CancellationToken ct) => Send<HoldCalendarEventView>(HttpMethod.Put, $"holds/{body.HoldId}/calendar/{id}", body, ct);
     public Task<System.Text.Json.JsonElement> DeleteEvent(Guid holdId, Guid id, int version, CancellationToken ct) => Send<System.Text.Json.JsonElement>(HttpMethod.Delete, $"holds/{holdId}/calendar/{id}?version={version}", new { }, ct);

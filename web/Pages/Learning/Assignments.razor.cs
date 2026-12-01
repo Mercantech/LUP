@@ -184,7 +184,7 @@ public partial class Assignments
     private async Task LoadHold(CancellationToken ct)
     {
         var materials = await Client.Materials(_holdId, ct);
-        var quests = await Client.Quests(_holdId, ct);
+        var quests = await Client.Quests(_holdId, ct, sharedOnly: ViewAs.IsCoursePreview);
         var groups = ViewAs.IsActive ? [] : await Client.Groups(_holdId, ct);
         ct.ThrowIfCancellationRequested();
         _materials = ViewAs.IsActive ? materials.Where(m => m.Published).ToArray() : materials;

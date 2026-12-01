@@ -147,7 +147,26 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
     [Fact]
     public async Task PublishedOnlyPreviewHidesTeacherDraftsAndReviewQueue()
     {
-        var view = Value(await As(teacher, true).Get(courseId, true, default));
+        var targeted = new LearningQuest { Id = Guid.NewGuid(), HoldId = holdId, Published = true, AudienceMode = "students", Title = "Individuel opgave", DeadlineUtc = now.AddHours(1) };
+        db.LearningQuests.Add(targeted);
+        AddEvent(holdId, "Privat vejledning", now, now.AddMinutes(30)).QuestId = targeted.Id;
+        AddEvent(holdId, "Fælles vejledning", now, now.AddMinutes(30)).QuestId = questId;
+        await db.SaveChangesAsync();
+
+        var view = Value(await As(teacher, true).Get(courseId, true, default, sharedOnly: true));
+        Assert.DoesNotContain(view.Agenda, item => item.Id == targeted.Id || item.Title == "Privat vejledning");
+        Assert.Contains(view.Agenda, item => item.Title == "Fælles vejledning");
+
+        var context = As(teacher, true).ControllerContext;
+        var questApi = new QuestsController(db, new(db)) { ControllerContext = context };
+        var quests = Assert.IsType<QuestView[]>(Assert.IsType<OkObjectResult>(await questApi.List(holdId, default, sharedOnly: true)).Value);
+        Assert.Contains(quests, item => item.Id == questId);
+        Assert.All(quests, item => Assert.True(item.Published && !item.CanManage && item.Audience?.Mode == "hold"));
+
+        var calendarApi = new HoldCalendarController(db, new(db)) { ControllerContext = context };
+        var events = Assert.IsType<HoldCalendarEventView[]>(Assert.IsType<OkObjectResult>(await calendarApi.List(holdId, default, sharedOnly: true)).Value);
+        Assert.Contains(events, item => item.Title == "Fælles vejledning");
+        Assert.DoesNotContain(events, item => item.QuestId == targeted.Id);
 
         Assert.False(view.CanManage);
         Assert.Equal(1, view.MaterialCount);

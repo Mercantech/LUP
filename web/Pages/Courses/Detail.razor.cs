@@ -12,6 +12,7 @@ public partial class Detail
     [Inject] private AuthService Auth { get; set; } = null!;
     [Inject] private ViewAsStudentContext ViewAs { get; set; } = null!;
     [Inject] private HttpClient Http { get; set; } = null!;
+    [Inject] private NavigationManager Nav { get; set; } = null!;
     [Parameter] public Guid Id { get; set; }
     [SupplyParameterFromQuery(Name = "view")] public string? View { get; set; }
     [SupplyParameterFromQuery(Name = "create")] public bool Create { get; set; }
@@ -36,6 +37,11 @@ public partial class Detail
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private static readonly TimeZoneInfo Copenhagen = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
     private bool CanManage => _workspace?.CanManage == true && !ViewAs.IsActive;
+    private void PreviewCourse()
+    {
+        if (CanManage) ViewAs.EnterCourse(new Uri(Nav.Uri).PathAndQuery);
+    }
+
     private string ActiveView => WorkspaceNavigation.NormalizeView(View) switch
     {
         "submissions" when !CanManage => "quests",
@@ -95,7 +101,8 @@ public partial class Detail
         if (!Auth.IsAuthenticated) { _loading = false; return; }
         try
         {
-            using var response = await Http.GetAsync($"hold-workspace/{Id}?publishedOnly={ViewAs.IsActive.ToString().ToLowerInvariant()}", ct);
+            using var response = await Http.GetAsync($"hold-workspace/{Id}?publishedOnly={ViewAs.IsActive.ToString().ToLowerInvariant()}"
+                + (ViewAs.IsCoursePreview ? "&sharedOnly=true" : ""), ct);
             if (!response.IsSuccessStatusCode) throw new HttpRequestException(response.StatusCode == System.Net.HttpStatusCode.NotFound
                 ? "Holdet findes ikke, eller din konto har ikke adgang til det." : "Holdet kunne ikke hentes. Kontrollér forbindelsen, og prøv igen.");
             var result = await response.Content.ReadFromJsonAsync<HoldWorkspaceView>(ct);
