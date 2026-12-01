@@ -1,0 +1,145 @@
+@implements IDisposable
+@inject HttpClient Http
+
+@if (CanManage || Objectives.Length > 0 || Imported.Length > 0)
+{
+    <section class="learning-goals" aria-labelledby="hold-goals-title">
+        <header>
+            <h2 id="hold-goals-title">Læringsmål</h2>
+            @if (CanManage && !_open)
+            {
+                <button class="secondary" type="button" disabled="@_busy" @onclick="OpenImport">Importér målpinde</button>
+            }
+        </header>
+        @foreach (var objective in Objectives) { <p class="objective">@objective</p> }
+        @if (Imported.Length > 0)
+        {
+            @foreach (var group in Imported.GroupBy(g => (g.SubjectCode, g.SubjectName, g.EffectiveDate, g.SourceVersion)))
+            {
+                <h3>@group.Key.SubjectName</h3>
+                <small>Fag @group.Key.SubjectCode · Grundlag fra @group.Key.EffectiveDate</small>
+                <ul class="imported">
+                @foreach (var goal in group)
+                {
+                    <li><span><b>@(goal.Number).</b> @goal.Text</span>
+                        @if (CanManage)
+                        {
+                            <button class="secondary" type="button" aria-label="@($"Fjern mål {goal.Number} fra {goal.SubjectName}")" disabled="@_busy" @onclick="() => Remove(goal)">Fjern</button>
+                        }
+                    </li>
+                }
+                </ul>
+            }
+            <a href="https://maalpinde.lup.dk/">Kilde: Målpinde</a>
+        }
+        @if (_open && CanManage)
+        {
+            <div class="picker">
+                <h3>Importér fra Målpinde</h3>
+                @if (_catalog is not null)
+                {
+                    <label class="field">Fag fra datatekniker med speciale i programmering
+                        <select @bind="_code" @bind:after="ChangeSubject" disabled="@_busy">
+                            <option value="">Vælg fag</option>
+                            @foreach (var subject in _catalog.Fag) { <option value="@subject.Kode">@subject.Betegnelse (@subject.Kode)</option> }
+                        </select>
+                    </label>
+                    @if (Subject is { } course)
+                    {
+                        <fieldset disabled="@_busy"><legend>Vælg målpinde</legend>
+                            <button type="button" class="secondary" disabled="@(!course.Maalpinde.Any(g => !AlreadyImported(g.Nummer)))" @onclick="SelectAll">Vælg alle</button>
+                            @foreach (var goal in course.Maalpinde)
+                            {
+                                var saved = AlreadyImported(goal.Nummer);
+                                <label class="choice"><input type="checkbox" checked="@(saved || _selected.Contains(goal.Nummer))" disabled="@saved"
+                                    @onchange="e => Toggle(goal.Nummer, e.Value is true)" />
+                                    <span><b>@(goal.Nummer).</b> @goal.Tekst @if (saved) { <small>Allerede på holdet</small> }</span>
+                                </label>
+                            }
+                        </fieldset>
+                    }
+                }
+                else if (_busy) { <p role="status">Henter fag og målpinde…</p> }
+                <div class="actions">
+                    @if (_catalog is not null)
+                    {
+                        <button class="action" disabled="@(_busy || _selected.Count == 0)" @onclick="Import">Importér valgte (@_selected.Count)</button>
+                    }
+                    else if (!_busy) { <button class="secondary" @onclick="OpenImport">Prøv igen</button> }
+                    <button class="secondary" disabled="@_busy" @onclick="Close">Luk</button>
+                </div>
+            </div>
+        }
+        @if (_error is not null) { <p role="alert">@_error</p> }
+        @if (_notice is not null) { <p role="status">@_notice</p> }
+    </section>
+}
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+    [Parameter] public string[] Objectives { get; set; } = [];
+    [Parameter] public ImportedGoal[] Imported { get; set; } = [];
+    [Parameter] public EventCallback OnChanged { get; set; }
+    private readonly CancellationTokenSource _life = new();
+    private readonly HashSet<int> _selected = [];
+    private MaalpindeCatalog? _catalog;
+    private MaalpindeSubject? Subject => _catalog?.Fag.FirstOrDefault(f => f.Kode == _code);
+    private string _code = "";
+    private bool _busy, _open;
+    private string? _error, _notice;
+    private string Endpoint => $"holds/{HoldId}/learning-goals";
+
+    private bool AlreadyImported(int number) => Imported.Any(g => g.SourceVersion == _catalog?.RegelgrundlagsId && g.SubjectCode == _code && g.Number == number);
+    private void Toggle(int number, bool add) { if (add) _selected.Add(number); else _selected.Remove(number); }
+    private void ChangeSubject() => _selected.Clear();
+    private void SelectAll() { if (Subject is not null) _selected.UnionWith(Subject.Maalpinde.Select(p => p.Nummer).Where(n => !AlreadyImported(n))); }
+    private void Close() { _open = false; _code = ""; _selected.Clear(); _error = null; }
+
+    private async Task OpenImport()
+    {
+        if (_busy || !CanManage) return;
+        _busy = _open = true;
+        _error = _notice = null;
+        try { _catalog = await Http.GetFromJsonAsync<MaalpindeCatalog>($"{Endpoint}/catalog", _life.Token); }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        { _catalog = null; _error = "Målpindekataloget kunne ikke hentes."; }
+        finally { _busy = false; }
+    }
+
+    private async Task Import()
+    {
+        if (_catalog is null || _selected.Count == 0 || !CanManage || _busy) return;
+        var request = new ImportGoals(_catalog.RegelgrundlagsId, _code, _selected.Order().ToArray());
+        await Save(() => Http.PostAsJsonAsync(Endpoint, request, _life.Token), "Målpindene er tilføjet til holdet.");
+    }
+
+    private Task Remove(ImportedGoal goal) => Save(() => Http.DeleteAsync(
+        $"{Endpoint}/{goal.SourceVersion}/{Uri.EscapeDataString(goal.SubjectCode)}/{goal.Number}", _life.Token), "Målpinden er fjernet fra holdet.");
+
+    private async Task Save(Func<Task<HttpResponseMessage>> send, string message)
+    {
+        if (_busy || !CanManage) return;
+        _busy = true;
+        _error = _notice = null;
+        try
+        {
+            using var response = await send();
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                _catalog = null; _selected.Clear(); _code = "";
+                _error = "Kataloget er ændret. Hent fagene igen."; return;
+            }
+            response.EnsureSuccessStatusCode();
+            if (_life.IsCancellationRequested) return;
+            Close();
+            await OnChanged.InvokeAsync();
+            _notice = message;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _error = "Ændringen kunne ikke gemmes. Prøv igen."; }
+        finally { _busy = false; }
+    }
+
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

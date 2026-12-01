@@ -1,4 +1,8 @@
+using System.Net;
+using System.Net.Http.Json;
 using System.Security.Claims;
+using Mercantec.Tech.Api.Learning;
+using Microsoft.Extensions.Caching.Memory;
 using System.Text.Json;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
@@ -264,6 +268,43 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.DoesNotContain("Hemmelig forløbskladde", json);
         Assert.DoesNotContain("Hemmelig questkladde", json);
         Assert.DoesNotContain("Andet holds", json);
+    }
+
+    [Fact]
+    public async Task Goal_import_checks_hold_access_and_preserves_a_readable_snapshot()
+    {
+        var catalog = new MaalpindeCatalog(123, "01-08-2026",
+            [new("16478", "App programmering I", [new(1, "Udvikl en app"), new(2, "Forklar filstrukturen")])]);
+        using var handler = new CatalogHandler(catalog);
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("https://maalpinde.test/api/") };
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        HoldLearningGoalsController Goals(Guid sub, bool manage = false) => new(db, new(db), new(client, cache))
+            { ControllerContext = As(sub, manage).ControllerContext };
+        var instructor = Goals(teacher, true);
+        var request = new ImportGoals(123, "16478", [1, 2]);
+        Assert.IsType<NotFoundResult>(await Goals(student).Catalog(holdId, default));
+        Assert.IsType<NotFoundResult>(await Goals(student).Import(holdId, request, default));
+        Assert.IsType<NotFoundResult>(await Goals(outsider, true).Import(holdId, request, default));
+        Assert.IsType<ConflictResult>(await instructor.Import(holdId, request with { RegelgrundlagsId = 122 }, default));
+        Assert.IsType<BadRequestResult>(await instructor.Import(holdId, request with { Numbers = [1, 17] }, default));
+        Assert.Empty(db.HoldLearningGoals);
+        Assert.IsType<NoContentResult>(await instructor.Import(holdId, request, default));
+        Assert.IsType<NoContentResult>(await instructor.Import(holdId, request, default));
+        var goals = Value(await As(student).Get(courseId, false, default)).ImportedGoals!;
+        Assert.Equal(new[] { "Udvikl en app", "Forklar filstrukturen" }, goals.Select(g => g.Text));
+        Assert.All(goals, g => Assert.Equal("App programmering I", g.SubjectName));
+        Assert.IsType<NotFoundResult>(await Goals(student).Remove(holdId, 123, "16478", 1, default));
+        Assert.IsType<NoContentResult>(await instructor.Remove(holdId, 123, "16478", 1, default));
+        Assert.Equal(2, Assert.Single(Value(await As(student).Get(courseId, false, default)).ImportedGoals!).Number);
+    }
+
+    private sealed class CatalogHandler(MaalpindeCatalog catalog) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal("/api/uddannelser/1205/programmering?ikraft=latest", request.RequestUri!.PathAndQuery);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(catalog) });
+        }
     }
 
     private HoldWorkspaceController As(Guid subject, bool teacherRole = false)
