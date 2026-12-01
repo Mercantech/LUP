@@ -34,6 +34,24 @@ public class ViewAsStudentContextTests
         Assert.Equal("", ctx.BannerLabel);
     }
 
+    [Fact]
+    public void Course_preview_works_without_a_student_and_keeps_the_return_location()
+    {
+        var ctx = new ViewAsStudentContext();
+        var location = $"/courses/{Guid.NewGuid()}?view=content&course={Guid.NewGuid()}";
+        ctx.Enter("abc", "Maja", authSub: Guid.NewGuid());
+        ctx.EnterCourse(location);
+        Assert.True(ctx.IsActive);
+        Assert.True(ctx.IsCoursePreview);
+        Assert.Null(ctx.LectioId);
+        Assert.Null(ctx.AuthSub);
+        Assert.Equal(location, ctx.ReturnUrl);
+
+        ctx.Exit();
+        Assert.False(ctx.IsActive);
+        Assert.Null(ctx.ReturnUrl);
+    }
+
     [Theory]
     [InlineData("/teacher", true)]
     [InlineData("/teacher/polls", true)]

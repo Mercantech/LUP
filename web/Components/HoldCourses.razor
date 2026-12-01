@@ -114,7 +114,7 @@
     private async Task Load(int generation, CancellationToken ct)
     {
         _loading = true; _error = null;
-        try { var result = await Client.List(HoldId, ViewAs.IsActive, ct); if (!Current(generation)) return; var catalog = result.CanManage && !ViewAs.IsActive ? await Client.Catalog(HoldId, ct) : []; if (!Current(generation)) return; _courses = result.Courses; _canManage = result.CanManage; _catalog = catalog; }
+        try { var result = await Client.List(HoldId, ViewAs.IsActive, ct, ViewAs.IsCoursePreview); if (!Current(generation)) return; var catalog = result.CanManage && !ViewAs.IsActive ? await Client.Catalog(HoldId, ct) : []; if (!Current(generation)) return; _courses = result.Courses; _canManage = result.CanManage; _catalog = catalog; }
         catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException) { if (Current(generation) && !ct.IsCancellationRequested) _error = ex is LearningException ? ex.Message : "Forløbene kunne ikke hentes. Prøv igen."; }
         finally { if (Current(generation)) _loading = false; }
     }

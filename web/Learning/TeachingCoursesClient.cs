@@ -5,8 +5,9 @@ namespace Mercantec.Tech.Web.Learning;
 
 public sealed class TeachingCoursesClient(HttpClient http)
 {
-    public Task<TeachingCourseWorkspace> List(Guid holdId, bool publishedOnly, CancellationToken ct) =>
-        Get<TeachingCourseWorkspace>($"holds/{holdId}/teaching-courses?publishedOnly={publishedOnly.ToString().ToLowerInvariant()}", ct);
+    public Task<TeachingCourseWorkspace> List(Guid holdId, bool publishedOnly, CancellationToken ct, bool sharedOnly = false) =>
+        Get<TeachingCourseWorkspace>($"holds/{holdId}/teaching-courses?publishedOnly={publishedOnly.ToString().ToLowerInvariant()}"
+            + (sharedOnly ? "&sharedOnly=true" : ""), ct);
     public Task<TeachingCourseResourceView[]> Catalog(Guid holdId, CancellationToken ct) => Get<TeachingCourseResourceView[]>($"holds/{holdId}/teaching-courses/catalog", ct);
     public Task<TeachingCourseView> Create(Guid holdId, SaveTeachingCourse body, CancellationToken ct) => Send<TeachingCourseView>(HttpMethod.Post, $"holds/{holdId}/teaching-courses", body, ct);
     public Task<TeachingCourseView> Update(Guid holdId, Guid id, SaveTeachingCourse body, CancellationToken ct) => Send<TeachingCourseView>(HttpMethod.Put, $"holds/{holdId}/teaching-courses/{id}", body, ct);

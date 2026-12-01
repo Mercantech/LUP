@@ -185,7 +185,7 @@ else
         {
             if (ViewAs.IsActive)
             {
-                await LoadViewAsLectioAsync(ViewAs.LectioId!);
+                if (ViewAs.LectioId is string id) await LoadViewAsLectioAsync(id);
                 return;
             }
 

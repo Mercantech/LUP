@@ -16,6 +16,12 @@ public sealed class HoldCalendarAccess(AppDbContext db)
         return events.Where(e => e.QuestId == null || manageableHoldIds.Contains(e.HoldId) || assigned.Contains(e.QuestId.Value));
     }
 
+    public IQueryable<HoldCalendarEvent> SharedWithHold(IQueryable<HoldCalendarEvent> events)
+    {
+        var quests = QuestAudienceAccess.SharedWithHold(db.LearningQuests);
+        return events.Where(e => e.QuestId == null || quests.Any(q => q.Id == e.QuestId && q.HoldId == e.HoldId));
+    }
+
     internal async Task<HoldCalendarOverview> ReadOverviewAsync(IQueryable<Hold> visible, IQueryable<Hold> manageable,
         Guid viewer, DateTimeOffset start, DateTimeOffset end, CancellationToken ct,
         bool preview = false, bool includeQuestChoices = true)

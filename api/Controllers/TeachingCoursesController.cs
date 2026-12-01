@@ -13,12 +13,12 @@ namespace Mercantec.Tech.Api.Controllers;
 public sealed class TeachingCoursesController(AppDbContext db, CourseAccess access) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List(Guid holdId, [FromQuery] bool publishedOnly, CancellationToken ct)
+    public async Task<IActionResult> List(Guid holdId, [FromQuery] bool publishedOnly, CancellationToken ct, [FromQuery] bool sharedOnly = false)
     {
         if (!await access.CanAccessAsync(holdId, User, ct)) return NotFound();
         var manage = !publishedOnly && await access.CanManageAsync(holdId, User, ct);
         var courses = await Query(holdId).Where(c => manage || c.Published && !c.Archived).ToListAsync(ct);
-        var catalog = await Resources(holdId, manage, ct);
+        var catalog = await Resources(holdId, manage, ct, publishedOnly && sharedOnly);
         return Ok(new TeachingCourseWorkspace(holdId, manage, courses.OrderBy(c => c.Archived)
             .ThenBy(c => c.StartsOn ?? DateOnly.MaxValue).ThenBy(c => c.Title)
             .Select(c => View(c, catalog)).ToArray()));
@@ -132,20 +132,23 @@ public sealed class TeachingCoursesController(AppDbContext db, CourseAccess acce
         return new(c.Id, c.HoldId, c.Title, c.Description, c.LearningObjectives, c.StartsOn, c.EndsOn,
             c.Published, c.Archived, c.Version, catalog.Where(r => keys.Contains((r.Kind, r.ResourceId))).ToArray());
     }
-    private async Task<TeachingCourseResourceView[]> Resources(Guid holdId, bool manage, CancellationToken ct)
+    private async Task<TeachingCourseResourceView[]> Resources(Guid holdId, bool manage, CancellationToken ct, bool sharedOnly = false)
     {
         var links = await db.TeachingCourseResources.AsNoTracking().Where(r => r.Course.HoldId == holdId).ToListAsync(ct);
         Guid? Owner(string kind, Guid id) => links.FirstOrDefault(r => r.Kind == kind && r.ResourceId == id)?.CourseId;
         var pages = await db.NotionPages.AsNoTracking().Where(p => p.HoldId == holdId && (manage || p.PublishedAtUtc != null)).ToListAsync(ct);
-        var quests = await db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && (manage || q.Published)).ToListAsync(ct);
-        if (!manage && UserClaims.GetSub(User) is Guid sub && !await access.CanManageAsync(holdId, User, ct))
-        {
-            var readableIds = await new QuestAudienceAccess(db).Readable(db.LearningQuests.Where(q => q.HoldId == holdId), sub).Select(q => q.Id).ToArrayAsync(ct);
-            quests = quests.Where(q => readableIds.Contains(q.Id)).ToList();
-        }
+        var teacherPreview = !manage && await access.CanManageAsync(holdId, User, ct);
+        var coursePreview = teacherPreview && sharedOnly;
+        var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId);
+        if (coursePreview) questQuery = QuestAudienceAccess.SharedWithHold(questQuery);
+        else if (teacherPreview) questQuery = questQuery.Where(q => q.Published);
+        else if (!manage) questQuery = new QuestAudienceAccess(db).Readable(questQuery, UserClaims.GetSub(User) ?? Guid.Empty);
+        var quests = await questQuery.ToListAsync(ct);
         var materials = await db.CourseMaterials.AsNoTracking().Where(m => m.HoldId == holdId && (manage || m.Published)).ToListAsync(ct);
-        var events = await new HoldCalendarAccess(db).Visible(db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == holdId),
-            UserClaims.GetSub(User) ?? Guid.Empty, manage ? [holdId] : []).ToListAsync(ct);
+        var calendar = new HoldCalendarAccess(db);
+        var holdEvents = db.HoldCalendarEvents.AsNoTracking().Where(e => e.HoldId == holdId);
+        var events = await (coursePreview ? calendar.SharedWithHold(holdEvents)
+            : calendar.Visible(holdEvents, UserClaims.GetSub(User) ?? Guid.Empty, manage ? [holdId] : [])).ToListAsync(ct);
         return pages.Select(p => new TeachingCourseResourceView(p.Id, "page", manage ? p.Title : p.PublishedTitle ?? p.Title,
                 p.PublishedAtUtc != null, p.ParentPageId, LinkedCourseId: Owner("page", p.Id)))
             .Concat(quests.Select(q => new TeachingCourseResourceView(q.Id, "quest", q.Title, q.Published, LinkedCourseId: Owner("quest", q.Id))))

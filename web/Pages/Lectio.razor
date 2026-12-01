@@ -1707,8 +1707,8 @@ else
             if (ViewAs.IsActive)
             {
                 _elevLectioId = ViewAs.LectioId;
-                _linked = true;
-                await LoadViewAsElevOverviewAsync(ViewAs.LectioId!);
+                _linked = _elevLectioId is not null;
+                if (_elevLectioId is not null) await LoadViewAsElevOverviewAsync(_elevLectioId);
             }
             else if (Redirect.CurrentAppRole() == AppRole.Elev)
             {

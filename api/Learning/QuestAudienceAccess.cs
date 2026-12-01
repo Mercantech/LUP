@@ -7,6 +7,9 @@ namespace Mercantec.Tech.Api.Learning;
 /// <summary>One audience rule used by quest reads, assignment starts, and the teacher's expected roster.</summary>
 public sealed class QuestAudienceAccess(AppDbContext db)
 {
+    public static IQueryable<LearningQuest> SharedWithHold(IQueryable<LearningQuest> quests) =>
+        quests.Where(q => q.Published && q.AudienceMode == "hold");
+
     /// <summary>Current assignments only; historical read access is not a new obligation.</summary>
     public IQueryable<LearningQuest> AssignedTo(IQueryable<LearningQuest> quests, Guid sub) => quests.Where(q => q.Published
         && db.Memberships.Any(m => m.HoldId == q.HoldId && m.UserSub == sub)

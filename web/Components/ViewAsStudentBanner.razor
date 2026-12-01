@@ -6,10 +6,18 @@
 {
     <div class="view-as-banner" role="status" aria-live="polite">
         <div class="view-as-banner-copy">
-            <strong>Du ser som @ViewAs.BannerLabel</strong>
-            <span>Fuld elev-UI — navbar og sider som eleven. Din underviser-login er uændret.</span>
+            @if (ViewAs.IsCoursePreview)
+            {
+                <strong>Elevvisning af forløbet</strong>
+                <span>Du ser det udgivne indhold, som er fælles for holdet.</span>
+            }
+            else
+            {
+                <strong>Du ser som @ViewAs.BannerLabel</strong>
+                <span>Fuld elev-UI — navbar og sider som eleven. Din underviser-login er uændret.</span>
+            }
         </div>
-        <button type="button" class="action" @onclick="Exit">Afslut elev-visning</button>
+        <button type="button" class="action" @onclick="Exit">@(ViewAs.IsCoursePreview ? "Tilbage til underviservisning" : "Afslut elev-visning")</button>
     </div>
 }
 
