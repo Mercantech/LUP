@@ -51,7 +51,6 @@ builder.Services.AddScoped<Mercantec.Tech.Web.KnowledgeChecks.KnowledgeCheckClie
 builder.Services.AddScoped<Mercantec.Tech.Web.KnowledgeChecks.LiveKnowledgeCheckClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Electives.ElectiveClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Learning.LearningClient>();
-builder.Services.AddScoped<Mercantec.Tech.Web.Learning.TeachingCoursesClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Learning.GroupSetsClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Learning.RouletteSpeechClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Notion.NotionClient>();

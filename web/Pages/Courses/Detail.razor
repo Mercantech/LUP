@@ -19,7 +19,6 @@ else
     <div class="hold-workspace">
         <nav class="breadcrumbs" aria-label="Brødkrummer">
             <a href="/courses">Mine hold</a><span aria-hidden="true">/</span><a href="@ViewHref("overview")">@_workspace.Name</a>
-            @if (SelectedCourse is not null) { <span aria-hidden="true">/</span><a href="@TeachingCourseHref(SelectedCourse.Id)">@SelectedCourse.Title</a> }
             <span aria-hidden="true">/</span><span aria-current="page">@Tabs.First(tab => tab.Key == ActiveSection).Label</span>
         </nav>
         <header class="hold-header">
@@ -30,7 +29,7 @@ else
                 {
                     <button type="button" class="secondary" @onclick="PreviewCourse"><UiIcon Name="eye" /> Se som elev</button>
                 }
-                <a class="action" href="@(CanManage ? EditorHref : ViewHref("content"))"><UiIcon Name="book" />@(CanManage ? "Åbn forløbseditor" : "Find mine forløb")</a>
+                <a class="action" href="@(CanManage ? EditorHref : ViewHref("content"))"><UiIcon Name="book" />@(CanManage ? "Åbn forløbseditor" : "Åbn undervisningen")</a>
             </div>
         </header>
         @if (_error is not null) { <p class="hold-error" role="alert">@_error</p> }
@@ -44,7 +43,7 @@ else
         @if (ActiveSection == "content")
         {
             <nav class="hold-subnav" aria-label="Undervisning">
-                <a href="@ViewHref("content")" class="@(ActiveView == "content" ? "is-current" : null)" aria-current="@(ActiveView == "content" ? "page" : null)">Forløb</a>
+                <a href="@ViewHref("content")" class="@(ActiveView == "content" ? "is-current" : null)" aria-current="@(ActiveView == "content" ? "page" : null)">Sider</a>
                 <a href="@ViewHref("materials")" class="@(ActiveView == "materials" ? "is-current" : null)" aria-current="@(ActiveView == "materials" ? "page" : null)">Materialer</a>
                 <a href="@ViewHref("polls")" class="@(ActiveView == "polls" ? "is-current" : null)" aria-current="@(ActiveView == "polls" ? "page" : null)">Afstemninger</a>
             </nav>
@@ -69,7 +68,7 @@ else
         }
         @if (ActiveView == "github")
         {
-            <ClassroomHold @key="(_workspace.HoldId, Auth.Subject, SelectedCourseId)" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" CanManage="CanManage" />
+            <ClassroomHold @key="(_workspace.HoldId, Auth.Subject)" HoldId="_workspace.HoldId" WorkspaceId="Id" CanManage="CanManage" />
         }
         else if (ActiveView == "overview")
         {
@@ -82,14 +81,7 @@ else
                 <div class="hold-main">
                     <section class="hold-launchpad" aria-labelledby="hold-start-heading">
                         <div class="hold-section-heading"><div><h2 id="hold-start-heading">@(CanManage ? "Hvad skal holdet arbejde med?" : "Klar til næste skridt?")</h2><p>@(CanManage ? "Planlæg indholdet, sæt opgaver i gang, og saml eleverne." : "Find undervisningen, se dine opgaver, og mød din gruppe.")</p></div></div>
-                        @if (FeaturedCourse is WorkspaceCourse activeCourse)
-                        {
-                            <a class="hold-editor-entry" href="@TeachingCourseHref(activeCourse.Id)"><span class="hold-tool-icon"><UiIcon Name="book" /></span><div><small>@(activeCourse.Published ? "Holdets forløb" : "Forløbskladde")</small><h3>@activeCourse.Title</h3><p>@activeCourse.Description</p><span class="hold-entry-link">Fortsæt i forløbet <UiIcon Name="arrow" /></span></div></a>
-                        }
-                        else
-                        {
-                            <a class="hold-editor-entry" href="@ViewHref("content")"><span class="hold-tool-icon"><UiIcon Name="book" /></span><div><h3>@(CanManage ? "Saml undervisningen i et forløb" : "Find dit næste forløb")</h3><p>@(CanManage ? "Giv forløbet en periode og læringsmål. Saml sider, quests og materialer ét sted." : "Åbn de forløb og materialer, din underviser har udgivet.")</p><span class="hold-entry-link">@(CanManage ? "Opret og organisér forløb" : "Åbn holdets forløb") <UiIcon Name="arrow" /></span></div></a>
-                        }
+                        <a class="hold-editor-entry" href="@ViewHref("content")"><span class="hold-tool-icon"><UiIcon Name="book" /></span><div><h3>Undervisningssider</h3><span class="hold-entry-link">Åbn undervisningen <UiIcon Name="arrow" /></span></div></a>
                         <div class="hold-tool-list">
                             <a href="@ViewHref("quests", CanManage)"><span class="hold-tool-icon quest"><UiIcon Name="target" /></span><div><h3>@(CanManage ? "Opret en quest" : "Quests og afleveringer")</h3><p>@(CanManage ? "Main, daily og side quests med afleveringer og feedback." : "Læs opgaverne, aflever dit arbejde, og se din feedback.")</p></div><UiIcon Name="arrow" /></a>
                             <a href="@ViewHref("calendar", CanManage)"><span class="hold-tool-icon calendar"><UiIcon Name="calendar" /></span><div><h3>@(CanManage ? "Planlæg en begivenhed" : "Se holdets kalender")</h3><p>Undervisning, milepæle og afleveringsfrister samlet.</p></div><UiIcon Name="arrow" /></a>
@@ -98,7 +90,7 @@ else
                     </section>
                     <section class="hold-recent" aria-labelledby="hold-content-heading">
                         <div class="hold-section-heading"><h2 id="hold-content-heading">Seneste forløbsindhold</h2><a href="@ViewHref("content")">Se alt indhold</a></div>
-                        @if (_workspace.Pages.Length == 0) { <div class="hold-empty"><UiIcon Name="book" /><p>@(CanManage ? "Der er plads til det første forløb. Opret en side i editoren, og udgiv den, når den er klar." : "Underviseren har endnu ikke udgivet indhold til holdet.")</p></div> }
+                        @if (_workspace.Pages.Length == 0) { <div class="hold-empty"><UiIcon Name="book" /><p>@(CanManage ? "Opret holdets første undervisningsside under Undervisning." : "Underviseren har endnu ikke udgivet indhold til holdet.")</p></div> }
                         @foreach (var page in _workspace.Pages.Take(4))
                         {
                             <a class="hold-page-row" href="@PageHref(page.Id)"><UiIcon Name="book" /><div><strong>@(page.Title)</strong><small>Opdateret @LocalDate(page.UpdatedAtUtc)</small></div>@if (CanManage) { <span class="hold-state @(page.PublishedAtUtc is null || page.HasUnpublishedChanges ? "draft" : null)">@PageState(page)</span> }<UiIcon Name="arrow" /></a>
@@ -128,23 +120,59 @@ else
         }
         else if (ActiveView == "content")
         {
-            <HoldCourses HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" OnChanged="RefreshSummary" />
+            <section class="hold-content-panel">
+                <div class="hold-section-heading">
+                    <h2>Undervisningssider</h2>
+                    @if (CanManage && !_creatingPage)
+                    {
+                        <button type="button" class="action" @onclick="() => _creatingPage = true"><UiIcon Name="plus" /> Ny side</button>
+                    }
+                </div>
+                @if (CanManage && _creatingPage)
+                {
+                    <form class="hold-member-form" @onsubmit="CreatePage" @onsubmit:preventDefault>
+                        <label class="field">Sidens titel<input @bind="_pageTitle" required maxlength="200" disabled="@_savingPage" /></label>
+                        <div class="actions">
+                            <button class="action" disabled="@_savingPage">Opret og åbn side</button>
+                            <button type="button" class="secondary" disabled="@_savingPage" @onclick="CancelNewPage">Annullér</button>
+                        </div>
+                    </form>
+                }
+                @if (_workspace.Pages.Length == 0)
+                {
+                    <p class="hold-empty">@(CanManage ? "Der er endnu ingen undervisningssider." : "Der er endnu ingen udgivne undervisningssider.")</p>
+                }
+                @foreach (var page in _workspace.Pages)
+                {
+                    <a class="hold-page-row" href="@PageHref(page.Id)">
+                        <UiIcon Name="book" /><div><strong>@(page.Title)</strong><small>Opdateret @LocalDate(page.UpdatedAtUtc)</small></div>
+                        @if (CanManage) { <span class="hold-state @(page.PublishedAtUtc is null || page.HasUnpublishedChanges ? "draft" : null)">@PageState(page)</span> }
+                        <UiIcon Name="arrow" />
+                    </a>
+                }
+            </section>
+            @if (LearningObjectives.Length > 0)
+            {
+                <section class="hold-content-panel"><h2>Læringsmål</h2>
+                    @foreach (var objective in LearningObjectives) { <p class="hold-objective">@objective</p> }
+                </section>
+            }
         }
         else if (ActiveView == "polls")
         {
-            <HoldPolls HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" CanManage="CanManage" />
+            <HoldPolls HoldId="_workspace.HoldId" WorkspaceId="Id" CanManage="CanManage" />
         }
         else if (ActiveView == "submissions" && CanManage)
         {
-            <HoldSubmissionOverview HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" QuestId="RequestedQuestId" Filter="SubmissionFilter" />
+            <HoldSubmissionOverview HoldId="_workspace.HoldId" WorkspaceId="Id" QuestId="RequestedQuestId" Filter="SubmissionFilter" />
         }
         else if (ActiveView == "quests")
         {
-            <HoldQuests @key="(Id, Create, ViewAs.IsActive)" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" StartCreating="Create" OnChanged="RefreshSummary" />
+            <HoldQuests @key="(Id, Create, ViewAs.IsActive)" HoldId="_workspace.HoldId" WorkspaceId="Id" StartCreating="Create" OnChanged="RefreshSummary" />
         }
         else if (ActiveView == "calendar")
         {
-            <HoldCalendar @key="(Id, Create, ViewAs.IsActive)" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" StartCreating="Create" EventId="RequestedEventId" OnChanged="RefreshSummary" />
+            <HoldCalendar @key="(Id, Create, ViewAs.IsActive)" HoldId="_workspace.HoldId" WorkspaceId="Id" StartCreating="Create" EventId="RequestedEventId" OnChanged="RefreshSummary" />
         }
         else if (ActiveView == "groups")
         {
@@ -154,7 +182,7 @@ else
             }
             else
             {
-                <HoldGroups @key="_workspace.HoldId" HoldId="_workspace.HoldId" WorkspaceId="Id" CourseId="SelectedCourseId" RequestedGroupId="RequestedGroupId" OnSaved="RefreshSummary" />
+                <HoldGroups @key="_workspace.HoldId" HoldId="_workspace.HoldId" WorkspaceId="Id" RequestedGroupId="RequestedGroupId" OnSaved="RefreshSummary" />
             }
         }
         else if (ActiveView == "materials")
