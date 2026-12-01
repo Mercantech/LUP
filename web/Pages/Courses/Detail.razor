@@ -120,9 +120,9 @@ else
         }
         else if (ActiveView == "content")
         {
-            <section class="hold-content-panel">
+            <section class="teaching-pages" aria-labelledby="teaching-pages-title">
                 <div class="hold-section-heading">
-                    <h2>Undervisningssider</h2>
+                    <h2 id="teaching-pages-title">Undervisningssider</h2>
                     @if (CanManage && !_creatingPage)
                     {
                         <button type="button" class="action" @onclick="() => _creatingPage = true"><UiIcon Name="plus" /> Ny side</button>
@@ -142,14 +142,38 @@ else
                 {
                     <p class="hold-empty">@(CanManage ? "Der er endnu ingen undervisningssider." : "Der er endnu ingen udgivne undervisningssider.")</p>
                 }
-                @foreach (var page in _workspace.Pages)
+                else
                 {
-                    @PageRow(page)
+                    <ul class="teaching-cards">
+                        @foreach (var item in _workspace.Pages)
+                        {
+                            <li @key="item.Id">
+                                <a class="teaching-card" href="@PageHref(item.Id)">
+                                    <div class="teaching-card-body">
+                                        <div class="teaching-card-title">
+                                            <NotebookPageLabel Title="@item.Title" IconEmojiId="@item.IconEmojiId" />
+                                        </div>
+                                        <div class="teaching-card-meta">
+                                            <time datetime="@item.UpdatedAtUtc.ToString("O")">Opdateret @LocalDate(item.UpdatedAtUtc)</time>
+                                            @if (CanManage)
+                                            {
+                                                <span class="hold-state @(item.PublishedAtUtc is null || item.HasUnpublishedChanges ? "draft" : null)">@PageState(item)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (item.CoverId is Guid cover)
+                                    {
+                                        <div class="teaching-card-cover"><NotebookCoverImage Kind="notion-page" TargetId="item.Id" CoverId="cover" PublishedOnly="@(!CanManage)" /></div>
+                                    }
+                                </a>
+                            </li>
+                        }
+                    </ul>
                 }
             </section>
             @if (LearningObjectives.Length > 0)
             {
-                <section class="hold-content-panel"><h2>Læringsmål</h2>
+                <section class="hold-objectives"><h2>Læringsmål</h2>
                     @foreach (var objective in LearningObjectives) { <p class="hold-objective">@objective</p> }
                 </section>
             }
