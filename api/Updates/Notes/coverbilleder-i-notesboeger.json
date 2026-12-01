@@ -1,6 +1,6 @@
 {
   "date": "2026-11-22",
   "title": "Giv notesbøger og sider et coverbillede",
-  "description": "Upload eller AI-generér et cover via menuen med tre prikker. Forløbscovers viser navnet og de datoer, der står på siden. Illustrationerne kan bruge sidens emojis, LUP’s karakterer og stilen fra valgfagsbannerne.",
+  "description": "Upload eller AI-generér et cover via menuen med tre prikker. Nye AI-covers viser selve illustrationen, og sidens titel står under billedet på undervisningskortet. Illustrationerne kan bruge sidens emojis, LUP’s karakterer og stilen fra valgfagsbannerne.",
   "authors": ["Mathias"]
 }

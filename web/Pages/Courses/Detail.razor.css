@@ -99,6 +99,17 @@
 
 .teaching-pages .hold-section-heading { align-items:center; margin-bottom:12px; }
 .teaching-pages .hold-member-form { margin-bottom:14px; }
+.teaching-page-layout { display:grid; align-items:start; gap:16px 24px; }
+.teaching-links { min-width:0; margin:0; padding:0; list-style:none; }
+.teaching-links li + li { border-top:1px solid var(--rule); }
+.teaching-link { display:flex; align-items:center; gap:8px; padding:10px 4px; color:var(--ink); text-decoration:none; }
+.teaching-link ::deep .notion-page-label { white-space:normal; overflow-wrap:anywhere; font-weight:600; }
+.teaching-link:hover { color:var(--blue); text-decoration:underline; }
+.teaching-link:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+@media (min-width:800px) {
+    .teaching-page-layout.mixed { grid-template-columns:minmax(0,2fr) minmax(14rem,1fr); }
+    .teaching-page-layout.mixed.single-cover { grid-template-columns:minmax(0,25rem) minmax(0,1fr); }
+}
 .teaching-cards {
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));

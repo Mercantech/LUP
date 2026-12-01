@@ -72,7 +72,7 @@ public sealed class NotebookCoverGeneratorTests
     }
 
     [Fact]
-    public async Task Course_art_reserves_room_and_the_returned_image_includes_the_caption()
+    public async Task Course_title_and_dates_do_not_add_text_to_the_generated_artwork()
     {
         var returnedImage = TestImage();
         var handler = new CapturingHandler(new HttpResponseMessage(HttpStatusCode.OK)
@@ -85,10 +85,9 @@ public sealed class NotebookCoverGeneratorTests
 
         using var payload = JsonDocument.Parse(handler.Body!);
         var prompt = Assert.IsType<string>(payload.RootElement.GetProperty("prompt").GetString());
-        Assert.Contains("negative space across the center", prompt, StringComparison.Ordinal);
+        Assert.Contains("Never render the title, dates, captions or other text", prompt, StringComparison.Ordinal);
         Assert.Contains("no lettering", prompt, StringComparison.Ordinal);
-        Assert.False(bytes.SequenceEqual(NotebookCoverImage.Normalize(returnedImage)!));
-        Assert.Equal(NotebookCoverImage.Normalize(returnedImage, course), bytes);
+        Assert.Equal(NotebookCoverImage.Normalize(returnedImage), bytes);
     }
 
     [Fact]

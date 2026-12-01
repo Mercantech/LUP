@@ -11,6 +11,7 @@ public partial class NotebookPageLabel
     [Inject] private EmojiClient Emojis { get; set; } = null!;
     [Parameter] public string Title { get; set; } = "";
     [Parameter] public Guid? IconEmojiId { get; set; }
+    [Parameter] public bool HideDefaultIcon { get; set; }
     [Parameter] public bool HasChildren { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

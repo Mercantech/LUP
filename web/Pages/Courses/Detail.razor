@@ -144,31 +144,49 @@ else
                 }
                 else
                 {
-                    <ul class="teaching-cards">
-                        @foreach (var item in _workspace.Pages)
+                    var withCover = _workspace.Pages.Where(p => p.CoverId.HasValue).ToArray();
+                    var links = _workspace.Pages.Where(p => !p.CoverId.HasValue).ToArray();
+                    <div class="teaching-page-layout @(withCover.Length > 0 && links.Length > 0 ? "mixed" : null) @(withCover.Length == 1 ? "single-cover" : null)">
+                        @if (withCover.Length > 0)
                         {
-                            <li @key="item.Id">
-                                <a class="teaching-card" href="@PageHref(item.Id)">
-                                    @if (item.CoverId is Guid cover)
-                                    {
-                                        <div class="teaching-card-cover"><NotebookCoverImage Kind="notion-page" TargetId="item.Id" CoverId="cover" PublishedOnly="@(!CanManage)" /></div>
-                                    }
-                                    <div class="teaching-card-body">
-                                        <div class="teaching-card-title">
-                                            <NotebookPageLabel Title="@item.Title" IconEmojiId="@item.IconEmojiId" />
-                                        </div>
-                                        <div class="teaching-card-meta">
-                                            <time datetime="@item.UpdatedAtUtc.ToString("O")">Opdateret @LocalDate(item.UpdatedAtUtc)</time>
-                                            @if (CanManage)
+                            <ul class="teaching-cards" aria-label="Sider med cover">
+                                @foreach (var item in withCover)
+                                {
+                                    <li @key="item.Id">
+                                        <a class="teaching-card" href="@PageHref(item.Id)">
+                                            @if (item.CoverId is Guid cover)
                                             {
-                                                <span class="hold-state @(item.PublishedAtUtc is null || item.HasUnpublishedChanges ? "draft" : null)">@PageState(item)</span>
+                                                <div class="teaching-card-cover"><NotebookCoverImage Kind="notion-page" TargetId="item.Id" CoverId="cover" PublishedOnly="@(!CanManage)" /></div>
                                             }
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
+                                            <div class="teaching-card-body">
+                                                <div class="teaching-card-title">
+                                                    <NotebookPageLabel Title="@item.Title" IconEmojiId="@item.IconEmojiId" />
+                                                </div>
+                                                <div class="teaching-card-meta">
+                                                    <time datetime="@item.UpdatedAtUtc.ToString("O")">Opdateret @LocalDate(item.UpdatedAtUtc)</time>
+                                                    @if (CanManage)
+                                                    {
+                                                        <span class="hold-state @(item.PublishedAtUtc is null || item.HasUnpublishedChanges ? "draft" : null)">@PageState(item)</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
                         }
-                    </ul>
+                        @if (links.Length > 0)
+                        {
+                            <ul class="teaching-links" aria-label="Sider uden cover">
+                                @foreach (var item in links)
+                                {
+                                    <li @key="item.Id"><a class="teaching-link" href="@PageHref(item.Id)">
+                                        <NotebookPageLabel Title="@item.Title" IconEmojiId="@item.IconEmojiId" HideDefaultIcon="true" />
+                                    </a></li>
+                                }
+                            </ul>
+                        }
+                    </div>
                 }
             </section>
             <HoldLearningGoals @key="(_workspace.HoldId, Auth.Subject, ViewAs.IsActive)" HoldId="_workspace.HoldId"
