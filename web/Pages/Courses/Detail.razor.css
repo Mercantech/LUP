@@ -41,8 +41,9 @@
 .hold-recent .hold-section-heading h2 { font-size:18px; }
 .hold-page-row { display:flex; align-items:center; gap:14px; padding:17px 4px; border-top:1px solid var(--rule); color:var(--ink); text-decoration:none; }
 .hold-page-row:hover { color:var(--blue); text-decoration:none; }
-.hold-page-row>div { flex:1; min-width:0; }
-.hold-page-row strong { display:block; font-size:13px; overflow-wrap:anywhere; }
+.hold-page-info { flex:1; min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; align-items:center; }
+.hold-page-info ::deep .nb-page-icon { grid-row:1 / span 2; }
+.hold-page-info ::deep .notion-page-label { font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; }
 .hold-page-row small { display:block; font-size:11px; color:var(--muted); margin-top:3px; }
 .hold-page-row>::deep .ui-icon { color:var(--muted); flex-shrink:0; }
 .hold-state { padding:3px 8px; border-radius:5px; background:var(--green-tint); color:var(--green); font-size:10px; white-space:nowrap; }

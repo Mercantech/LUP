@@ -10,7 +10,7 @@ public sealed record WorkspaceCourse(Guid Id, string Title, string Description, 
     DateOnly? EndsOn, bool Published, string? LearningObjectives = null);
 
 public sealed record WorkspacePage(Guid Id, string Title, DateTimeOffset UpdatedAtUtc,
-    DateTimeOffset? PublishedAtUtc, bool HasUnpublishedChanges);
+    DateTimeOffset? PublishedAtUtc, bool HasUnpublishedChanges, Guid? IconEmojiId = null);
 public sealed record WorkspaceAgendaItem(Guid Id, string Title, DateTimeOffset StartUtc,
     string Kind, string? Location);
 public sealed record WorkspaceReview(Guid QuestId, string Title, int Count);
