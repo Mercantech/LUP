@@ -18,6 +18,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
     private AppDbContext db = null!;
     private readonly Guid teacher = Guid.NewGuid(), student = Guid.NewGuid(), peer = Guid.NewGuid(), outsider = Guid.NewGuid();
     private readonly DateTimeOffset now = DateTimeOffset.UtcNow;
+    private readonly Guid draftCover = Guid.NewGuid(), publishedCover = Guid.NewGuid();
     private readonly Guid draftIcon = Guid.NewGuid(), publishedIcon = Guid.NewGuid();
     private Guid courseId, holdId, publishedPageId, draftPageId, questId, pastQuestId, ongoingEventId, nextEventId;
 
@@ -53,6 +54,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         {
             Id = Guid.NewGuid(), HoldId = hold.Id, Title = "Privat titelkladde", PublishedTitle = "Udgivet introduktion",
             CreatedBySub = teacher, UpdatedAtUtc = now.AddHours(-1), PublishedAtUtc = now.AddDays(-1),
+            CoverId = draftCover, PublishedCoverId = publishedCover,
             IconEmojiId = draftIcon, PublishedIconEmojiId = publishedIcon,
             DraftRevision = 2, PublishedRevision = 1
         };
@@ -118,6 +120,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.Equal(3, view.PendingReviews);
         Assert.Equal(new[] { draftPageId, publishedPageId }, view.Pages.Select(p => p.Id).ToArray());
         Assert.Equal("Privat titelkladde", view.Pages.Single(p => p.Id == publishedPageId).Title);
+        Assert.Equal(draftCover, view.Pages.Single(p => p.Id == publishedPageId).CoverId);
         Assert.Equal(draftIcon, view.Pages.Single(p => p.Id == publishedPageId).IconEmojiId);
         Assert.True(view.Pages.Single(p => p.Id == publishedPageId).HasUnpublishedChanges);
         Assert.False(view.Pages.Single(p => p.Id == draftPageId).HasUnpublishedChanges);
@@ -163,6 +166,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.Empty(view.Reviews);
         var page = Assert.Single(view.Pages);
         Assert.Equal(publishedPageId, page.Id);
+        Assert.Equal(publishedCover, page.CoverId);
         Assert.Equal(publishedIcon, page.IconEmojiId);
         Assert.Equal("Udgivet introduktion", page.Title);
         Assert.False(page.HasUnpublishedChanges);
@@ -200,6 +204,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.Equal(0, view.PendingReviews);
         Assert.Empty(view.Reviews);
         Assert.Equal("Udgivet introduktion", Assert.Single(view.Pages).Title);
+        Assert.Equal(publishedCover, view.Pages[0].CoverId);
         Assert.Equal(publishedIcon, view.Pages[0].IconEmojiId);
         Assert.False(view.Pages[0].HasUnpublishedChanges);
         Assert.Equal(0, view.GroupCount);

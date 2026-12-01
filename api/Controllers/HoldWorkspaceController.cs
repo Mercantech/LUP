@@ -65,7 +65,7 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
                 manage ? p.Title : p.PublishedTitle ?? p.Title, p.UpdatedAtUtc, p.PublishedAtUtc,
                 manage && p.PublishedAtUtc != null && (p.PublishedRevision != p.DraftRevision
                     || p.IconEmojiId != p.PublishedIconEmojiId || p.CoverId != p.PublishedCoverId),
-                manage ? p.IconEmojiId : p.PublishedIconEmojiId)).ToArray(), agenda,
+                manage ? p.IconEmojiId : p.PublishedIconEmojiId, manage ? p.CoverId : p.PublishedCoverId)).ToArray(), agenda,
             reviews.GroupBy(r => r.QuestId).Select(g => new WorkspaceReview(g.Key, g.First().Title, g.Count()))
                 .OrderByDescending(r => r.Count).ToArray(),
             hold.LectioSources.Select(s => s.LectioHoldKey)
