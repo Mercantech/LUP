@@ -71,7 +71,7 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
                 .Concat(string.IsNullOrWhiteSpace(hold.LectioHoldKey) ? [] : new[] { hold.LectioHoldKey! })
                 .Distinct().ToArray(), progress,
             courses.OrderBy(c => c.StartsOn).Select(c => new WorkspaceCourse(c.Id, c.Title, c.Description,
-                c.StartsOn, c.EndsOn, c.Published)).ToArray(),
+                c.StartsOn, c.EndsOn, c.Published, c.LearningObjectives)).ToArray(),
             await db.LearningGroupSets.CountAsync(s => s.HoldId == hold.Id && !s.Archived
                 && (manage || db.LearningGroups.Any(g => g.GroupSetId == s.Id && g.Members.Any(m => m.Membership.UserSub == sub))), ct)));
     }

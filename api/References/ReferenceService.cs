@@ -287,11 +287,12 @@ public sealed partial class ReferenceService(AppDbContext db)
             .Select(m => new { m.Id, m.HoldId, m.DisplayName }).ToArrayAsync(ct))
             Add("member", m.Id, m.DisplayName ?? "Elev", $"/notes/holds/{m.HoldId:D}/students/{m.Id:D}", m.HoldId);
 
-        if (Includes("teaching-course"))
+        // Resolve existing references while new searches lead to the hold itself.
+        if (wanted is not null && Includes("teaching-course"))
         foreach (var c in await Only(db.TeachingCourses.AsNoTracking().Where(c => holdIds.Contains(c.HoldId)
             && (manageable.Contains(c.HoldId) || c.Published && !c.Archived)), "teaching-course", c => c.Id)
             .Select(c => new { c.Id, c.HoldId, c.Title }).ToArrayAsync(ct))
-            Add("teaching-course", c.Id, c.Title, $"/holds/{c.HoldId:D}?view=content&course={c.Id:D}", c.HoldId);
+            Add("teaching-course", c.Id, c.Title, $"/holds/{c.HoldId:D}?view=content", c.HoldId);
         var readableQuests = new QuestAudienceAccess(db).Readable(db.LearningQuests.AsNoTracking(), sub).Select(q => q.Id);
         var questQuery = db.LearningQuests.AsNoTracking().Where(q => holdIds.Contains(q.HoldId)
             && (manageable.Contains(q.HoldId) || readableQuests.Contains(q.Id)));

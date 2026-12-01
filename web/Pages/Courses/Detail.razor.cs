@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Mercantec.Tech.Web.Navigation;
+using Mercantec.Tech.Web.Notion;
 using Microsoft.AspNetCore.Components;
 
 namespace Mercantec.Tech.Web.Pages.Courses;
@@ -13,10 +14,10 @@ public partial class Detail
     [Inject] private ViewAsStudentContext ViewAs { get; set; } = null!;
     [Inject] private HttpClient Http { get; set; } = null!;
     [Inject] private NavigationManager Nav { get; set; } = null!;
+    [Inject] private NotionClient Pages { get; set; } = null!;
     [Parameter] public Guid Id { get; set; }
     [SupplyParameterFromQuery(Name = "view")] public string? View { get; set; }
     [SupplyParameterFromQuery(Name = "create")] public bool Create { get; set; }
-    [SupplyParameterFromQuery(Name = "course")] public Guid? TeachingCourseId { get; set; }
     [SupplyParameterFromQuery(Name = "quest")] public Guid? RequestedQuestId { get; set; }
     [SupplyParameterFromQuery(Name = "status")] public string? SubmissionFilter { get; set; }
     [SupplyParameterFromQuery(Name = "event")] public Guid? RequestedEventId { get; set; }
@@ -50,16 +51,45 @@ public partial class Detail
         var view => view
     };
     private string ActiveSection => WorkspaceNavigation.PrimarySection(ActiveView);
-    private WorkspaceCourse? SelectedCourse => _workspace?.Courses?.FirstOrDefault(c => c.Id == TeachingCourseId);
-    private Guid? SelectedCourseId => SelectedCourse?.Id;
-    private string EditorHref => WorkspaceNavigation.Editor(_workspace!.HoldId, Id, SelectedCourseId, !CanManage);
+    private string[] LearningObjectives => (_workspace?.Courses ?? [])
+        .Select(c => c.LearningObjectives?.Trim()).OfType<string>().Where(goal => goal.Length > 0).Distinct().ToArray();
+    private bool _creatingPage, _savingPage;
+    private string _pageTitle = "";
+
+    private void CancelNewPage()
+    {
+        _creatingPage = false;
+        _pageTitle = "";
+    }
+
+    private async Task CreatePage()
+    {
+        if (!CanManage || _workspace is null || _savingPage || string.IsNullOrWhiteSpace(_pageTitle)) return;
+        var ct = _requests.Token;
+        _savingPage = true;
+        _error = null;
+        try
+        {
+            var page = await Pages.Create(_workspace.HoldId, _pageTitle.Trim(), null, ct, atRoot: true);
+            if (!ct.IsCancellationRequested)
+            {
+                CancelNewPage();
+                Nav.NavigateTo(PageHref(page.Id));
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _error = "Siden kunne ikke oprettes. Prøv igen.";
+        }
+        finally { _savingPage = false; }
+    }
+
+    private string EditorHref => WorkspaceNavigation.Editor(_workspace!.HoldId, Id, publishedOnly: !CanManage);
     private string AssignmentsHref => ViewHref("submissions");
-    private WorkspaceCourse? FeaturedCourse => (_workspace?.Courses ?? []).Where(c => c.EndsOn is null || c.EndsOn >= DateOnly.FromDateTime(LocalTime(DateTimeOffset.UtcNow).DateTime))
-        .OrderByDescending(c => c.Published).ThenBy(c => c.StartsOn > DateOnly.FromDateTime(LocalTime(DateTimeOffset.UtcNow).DateTime)).ThenBy(c => c.StartsOn).FirstOrDefault();
-    private string TeachingCourseHref(Guid id) => WorkspaceNavigation.View(Id, "content", id);
-    private string QuestHref(Guid questId) => WorkspaceNavigation.Quest(questId, Id, SelectedCourseId, _workspace?.HoldId);
-    private string PageHref(Guid pageId) => WorkspaceNavigation.Page(pageId, Id, SelectedCourseId, !CanManage, _workspace?.HoldId);
-    private string ViewHref(string view, bool create = false) => WorkspaceNavigation.View(Id, view, SelectedCourseId, create);
+    private string QuestHref(Guid questId) => WorkspaceNavigation.Quest(questId, Id, holdId: _workspace?.HoldId);
+    private string PageHref(Guid pageId) => WorkspaceNavigation.Page(pageId, Id, publishedOnly: !CanManage, holdId: _workspace?.HoldId);
+    private string ViewHref(string view, bool create = false) => WorkspaceNavigation.View(Id, view, create: create);
     private static DateTimeOffset LocalTime(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Copenhagen);
     private static string LocalDate(DateTimeOffset value) => LocalTime(value).ToString("d. MMM yyyy", Danish);
     private static string PageState(WorkspacePage page) => page.PublishedAtUtc is null ? "Kladde" : page.HasUnpublishedChanges ? "Ny kladde" : "Udgivet";
@@ -68,7 +98,7 @@ public partial class Detail
         get
         {
             yield return ("overview", "Overblik", "screen", null);
-            yield return ("content", "Undervisning", "book", _workspace?.Courses?.Length ?? 0);
+            yield return ("content", "Undervisning", "book", _workspace?.Pages.Length ?? 0);
             yield return ("quests", "Opgaver", "target", _workspace?.QuestCount);
             yield return ("calendar", "Kalender", "calendar", null);
             yield return ("groups", "Klassen", "people", _workspace?.GroupCount);
@@ -87,6 +117,7 @@ public partial class Detail
     });
     private async Task Reload()
     {
+        CancelNewPage();
         _workspace = null; _memberName = _memberSub = _memberLectio = ""; _notice = null;
         ClearStudentSearch();
         await RefreshSummary();

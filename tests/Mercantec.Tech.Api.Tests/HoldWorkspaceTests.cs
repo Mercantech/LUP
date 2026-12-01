@@ -125,6 +125,27 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExistingCoursePagesAndGoalsAreAvailableDirectlyOnTheHold()
+    {
+        db.TeachingCourses.AddRange(
+            new TeachingCourse { Id = Guid.NewGuid(), HoldId = holdId, Title = "efdf", Published = true,
+                LearningObjectives = "Test en prototype",
+                Resources = [new() { Kind = "page", ResourceId = publishedPageId }] },
+            new TeachingCourse { Id = Guid.NewGuid(), HoldId = holdId, Title = "Kladde",
+                LearningObjectives = "Mål under udarbejdelse",
+                Resources = [new() { Kind = "page", ResourceId = draftPageId }] });
+        await db.SaveChangesAsync();
+
+        var own = Value(await As(student).Get(courseId, false, default));
+        Assert.Equal(publishedPageId, Assert.Single(own.Pages).Id);
+        Assert.Equal("Test en prototype", Assert.Single(own.Courses!).LearningObjectives);
+
+        var managed = Value(await As(teacher, true).Get(courseId, false, default));
+        Assert.Contains(managed.Pages, p => p.Id == draftPageId);
+        Assert.Contains(managed.Courses!, c => c.LearningObjectives == "Mål under udarbejdelse");
+    }
+
+    [Fact]
     public async Task StudentOverviewUsesPublishedTitlesAndCountsEveryGroupTheyBelongTo()
     {
         var view = Value(await As(student).Get(courseId, false, default));
