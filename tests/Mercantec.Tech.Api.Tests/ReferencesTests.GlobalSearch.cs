@@ -10,6 +10,18 @@ namespace Mercantec.Tech.Api.Tests;
 
 public sealed partial class ReferencesTests
 {
+    [Theory]
+    [InlineData("MCP", All)]
+    [InlineData("Claude", Pages)]
+    [InlineData("Codex", Pages)]
+    public async Task Global_search_finds_the_MCP_guide(string query, string category)
+    {
+        var result = await GlobalSearchAs(User(teacher, true), query, category);
+
+        var guide = Assert.Single(result.Items, hit => hit.Href == "/mcp-guide");
+        Assert.Equal(Pages, guide.Category);
+    }
+
     [Fact]
     public async Task Global_search_filters_categories_before_counting_and_paging()
     {
