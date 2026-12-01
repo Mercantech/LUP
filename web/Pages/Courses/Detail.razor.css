@@ -103,12 +103,14 @@
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));
     gap:10px;
+    align-items:start;
     list-style:none;
     padding:0;
     margin:0;
 }
 .teaching-card {
     display:flex;
+    flex-direction:column;
     min-height:86px;
     height:100%;
     box-sizing:border-box;
@@ -121,19 +123,14 @@
 }
 .teaching-card:hover { border-color:var(--blue); color:var(--blue); text-decoration:none; }
 .teaching-card:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
-.teaching-card-body { flex:1; min-width:0; align-self:center; padding:14px; }
+.teaching-card-body { flex:1; min-width:0; align-content:center; padding:14px; }
 .teaching-card-title { display:flex; align-items:center; gap:9px; }
 .teaching-card-title ::deep .notion-page-label { font-weight:650; line-height:1.28; white-space:normal; overflow-wrap:anywhere; }
 .teaching-card-title ::deep .nb-page-icon { color:var(--blue); }
 .teaching-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:8px; color:var(--muted); font-size:11px; }
-.teaching-card-cover { flex:0 0 25%; position:relative; }
-.teaching-card-cover:empty { display:none; }
-.teaching-card-cover ::deep img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; }
+.teaching-card-cover ::deep img { display:block; width:100%; height:auto; max-height:14rem; object-fit:contain; }
 @media (max-width:540px) {
     .teaching-card { min-height:68px; }
     .teaching-card-body { padding:10px 12px; }
     .teaching-card-meta { margin-top:5px; }
 }
-.hold-objectives { margin-top:20px; padding:2px 0 2px 14px; border-left:3px solid var(--blue); }
-.hold-objectives h2 { font-size:16px; }
-.hold-objective { margin-top:4px; white-space:pre-line; overflow-wrap:anywhere; color:var(--muted); }

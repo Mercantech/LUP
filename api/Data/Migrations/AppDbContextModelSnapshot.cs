@@ -1787,6 +1787,37 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("hold_favorites", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.HoldLearningGoal", b =>
+                {
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SubjectCode")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SubjectName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("HoldId", "SourceVersion", "SubjectCode", "Number");
+
+                    b.ToTable("hold_learning_goals", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.HoldLectioSource", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4585,6 +4616,15 @@ namespace Mercantec.Tech.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.HoldFavorite", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
+                        .WithMany()
+                        .HasForeignKey("HoldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.HoldLearningGoal", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
                         .WithMany()

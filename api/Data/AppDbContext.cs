@@ -8,6 +8,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
 {
     public DbSet<AccountBadge> AccountBadges => Set<AccountBadge>();
     public DbSet<Forloeb> Forloeb => Set<Forloeb>();
+    public DbSet<HoldLearningGoal> HoldLearningGoals => Set<HoldLearningGoal>();
     public DbSet<Hold> Hold => Set<Hold>();
     public DbSet<HoldFavorite> HoldFavorites => Set<HoldFavorite>();
     public DbSet<Membership> Memberships => Set<Membership>();
@@ -149,6 +150,13 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
                 .WithOne(x => x.Hold)
                 .HasForeignKey<Hold>(x => x.ForloebId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<HoldLearningGoal>(e =>
+        {
+            e.ToTable("hold_learning_goals");
+            e.HasKey(g => new { g.HoldId, g.SourceVersion, g.SubjectCode, g.Number });
+            e.HasOne<Hold>().WithMany().HasForeignKey(g => g.HoldId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<HoldLectioSource>(e =>

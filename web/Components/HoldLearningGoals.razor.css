@@ -1,0 +1,17 @@
+.learning-goals { margin-top:20px; padding:2px 0 2px 14px; border-left:3px solid var(--blue); }
+.learning-goals header,.imported li { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.learning-goals h2 { font-size:16px; }
+.learning-goals h3 { font-size:15px; margin-top:12px; }
+.learning-goals small { color:var(--muted); }
+.objective { margin-top:4px; white-space:pre-line; overflow-wrap:anywhere; color:var(--muted); }
+.imported { list-style:none; margin:6px 0 12px; padding:0; }
+.imported li { padding:8px 0; border-top:1px solid var(--rule); }
+.imported li span { flex:1; min-width:min(100%,16rem); }
+.picker { max-width:76ch; margin-top:12px; padding:14px; background:var(--paper); border:1px solid var(--rule); border-radius:8px; }
+.picker h3 { margin:0 0 10px; }
+.picker select { max-width:100%; min-width:0; }
+.picker fieldset { margin:12px 0; min-width:0; border:0; padding:0; }
+.picker legend { margin-bottom:6px; font-weight:600; }
+.choice { display:flex; align-items:baseline; gap:9px; margin-top:6px; }
+.choice input { flex:none; width:auto; }
+.picker .actions { margin-top:12px; }

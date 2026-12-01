@@ -1,3 +1,4 @@
+using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Integrations.Azure;
@@ -240,6 +241,11 @@ var authAudience = builder.Configuration["AUTH_AUDIENCE"]
 builder.Services.AddScoped<GitHubProfileSources>();
 builder.Services.AddGitHubClassroom();
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<MaalpindeClient>(client =>
+{
+    client.BaseAddress = new Uri("https://maalpinde.lup.dk/api/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 builder.Services.AddRateLimiter(options => options.AddPolicy("github-profile-sync", context =>
     RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));
