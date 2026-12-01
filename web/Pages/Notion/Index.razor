@@ -154,7 +154,7 @@ else
                                         {
                                             <button type="button" disabled="@_busy" aria-keyshortcuts="Control+Alt+Shift+n Meta+Alt+Shift+n" @onclick="() => BeginCreate(true)"><UiIcon Name="plus" />Ny underside</button>
                                             <button type="button" @onclick="() => _codexHistoryPageId = _current.PageId"><UiIcon Name="code" />Codex-ændringer</button>
-                                            <a href="/mcp-guide"><UiIcon Name="code" />MCP-guide til Codex</a>
+                                            <a href="/mcp-guide"><UiIcon Name="code" />MCP-guide til Codex og Claude</a>
                                             <button type="button" disabled="@_busy" @onclick="RefreshContext"><UiIcon Name="loop" />@(_holdId == Guid.Empty ? "Opdatér sideoversigt" : "Opdatér holddata")</button>
                                         }
                                         else

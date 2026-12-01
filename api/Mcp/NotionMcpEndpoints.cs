@@ -40,6 +40,7 @@ public static class NotionMcpEndpoints
             resource = PublicUri(app.Configuration)?.AbsoluteUri,
             authorization_servers = new[] { app.Configuration["AUTH_ISSUER"] ?? "https://auth.mercantec.tech" },
             bearer_methods_supported = new[] { "header" },
+            scopes_supported = new[] { "openid", "profile", "offline_access" },
             resource_name = "LUP teaching draft editor"
         };
         foreach (var route in new[] { "/.well-known/oauth-protected-resource/api/mcp", "/.well-known/oauth-protected-resource", "/api/mcp/.well-known/oauth-protected-resource" })

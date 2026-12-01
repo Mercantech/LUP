@@ -1,6 +1,6 @@
-# Codex og LUP-notesbøger
+# Codex, Claude og LUP-notesbøger
 
-LUP-MCP lader Codex finde, læse og redigere hold- og teorisider direkte i kladden samt oprette nye undersider. Forbindelsen virker også, når ingen browsereditor er åben. Codex udfører skrivearbejdet; LUP kalder ikke sin egen AI-model for at omskrive det igen.
+LUP-MCP lader Codex og Claude finde, læse og redigere hold- og teorisider direkte i kladden samt oprette nye undersider. Forbindelsen virker også, når ingen browsereditor er åben. Klienten udfører skrivearbejdet. Se [MCP-guiden på LUP](https://lup.dk/mcp-guide) for brugernes opsætning.
 
 Personlige notesbøger, elevnoter, afleveringer, udgivelse og sletning af sider indgår ikke i denne forbindelse. Adgang kontrolleres mod den indloggede undervisers aktuelle rettigheder ved hvert kald.
 
@@ -38,6 +38,22 @@ Opsætningsscriptet kræver en beskyttet, tilgængelig MCP-server og tilføjer k
 Ved første tilslutning registreres Codex' præcise callback på Auth-klienten. Fuldfør derefter normal Mercantec-login. Tokens gemmes af Codex' egen OAuth-lagring. Der er ikke behov for en OpenAI API-nøgle til denne forbindelse.
 
 Efter tilslutning kan `/mcp` vise serveren. CLI, app og IDE-udvidelse bruger den delte lokale MCP-konfiguration; en genstart eller genindlæsning af klienten kan være nødvendig for at få de nye værktøjer ind i en allerede åben samtale.
+
+## Tilslut i Claude
+
+Claude bruger den offentlige OAuth-klient `lup-claude` med PKCE S256. Mercantec Auth har registreret `https://claude.ai/api/mcp/auth_callback` til Claude-connectors og `http://localhost:58218/callback` til Claude Code.
+
+- Claude web og desktop bruger en brugerdefineret connector med `https://lup.dk/api/mcp`. Vælg **Use your own OAuth client**, brug `lup-claude` som klient-id, og lad det valgfrie secret-felt stå tomt. Se [Claude Help Center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+- Claude Code bruger de følgende kommandoer. Se [Claude Code-dokumentationen](https://code.claude.com/docs/en/mcp).
+
+```sh
+claude mcp add --transport http --scope user --client-id lup-claude --callback-port 58218 lup https://lup.dk/api/mcp
+claude mcp login lup
+```
+
+Serveren annoncerer `openid`, `profile` og `offline_access` i OAuth-metadata for MCP-ressourcen.
+
+Produktikonerne på guiden er [OpenAIs Codex-appikon](https://images.ctfassets.net/kftzwdyauwt9/YgXvGzKvVcDvpJGOFyroe/777616dd860276400c9c955688dce373/codex-app.png.png) og `ClaudeIcon-Rounded.svg` fra [Anthropics pressekit](https://www.anthropic.com/press-kit).
 
 ## Brug
 

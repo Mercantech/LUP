@@ -110,6 +110,9 @@ public sealed class NotionMcpTests : IAsyncLifetime
         var metadata = await http.GetStringAsync(url + "/.well-known/oauth-protected-resource/api/mcp");
         Assert.Contains("https://lup.example/api/mcp", metadata);
         Assert.DoesNotContain(Secret, metadata);
+        using var resourceMetadata = JsonDocument.Parse(metadata);
+        Assert.Equal(new[] { "openid", "profile", "offline_access" },
+            resourceMetadata.RootElement.GetProperty("scopes_supported").EnumerateArray().Select(scope => scope.GetString()));
         engine.OnCall = (_, body) => Task.FromResult(Response(new { pageId = page, blocks = new[] { new { id = "b1", text = "live" } }, nextCursor = (string?)null, totalBlocks = 1 }));
         await using var transport = new HttpClientTransport(new HttpClientTransportOptions
         {

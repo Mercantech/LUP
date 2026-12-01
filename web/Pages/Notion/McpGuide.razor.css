@@ -1,5 +1,5 @@
-/* Hallmark v2.0.0 | LUP theme | documentation | signature: real MCP connection details | audience: LUP educators */
-/* Keep real connection details alongside the intro and wrap copyable examples on narrow screens. */
+/* Hallmark v2.0.0 | LUP theme | documentation | signature: client selection | audience: LUP educators */
+/* Keep the client choice visible and wrap copyable examples on narrow screens. */
 
 .mcp-guide {
     max-width: 1080px;
@@ -33,40 +33,51 @@
 
 .guide-hero p {
     max-width: 35ch;
-    margin: 16px 0 24px;
+    margin: 16px 0 0;
     color: var(--muted);
     font-size: 1.13rem;
 }
 
-.guide-hero .action {
-    display: inline-flex;
+.guide-clients {
+    display: grid;
+    gap: 12px;
+}
+
+.guide-client {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    min-height: 44px;
-}
-
-.guide-connection {
-    margin: 0;
-    padding: 8px 20px;
-    border-inline-start: 2px solid var(--blue);
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
     background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
 }
 
-.guide-connection div {
-    padding-block: 8px;
+.guide-client:is(:hover, :focus-visible, :active) {
+    border-color: var(--blue);
+    color: var(--ink);
+    text-decoration: none;
 }
 
-.guide-connection div + div {
-    border-top: 1px solid var(--rule);
+.guide-client img {
+    display: block;
+    object-fit: contain;
 }
 
-.guide-connection dt {
+.guide-client :is(strong, small) {
+    display: block;
+    line-height: 1.4;
+}
+
+.guide-client small {
     color: var(--muted);
-    font-size: .85rem;
 }
 
-.guide-connection dd {
-    margin: 0;
-    overflow-wrap: anywhere;
+.guide-client ::deep .ui-icon {
+    color: var(--blue);
 }
 
 .guide-layout {
