@@ -1,0 +1,200 @@
+/* Hallmark v2.0.0 | LUP theme | documentation | signature: real MCP connection details | audience: LUP educators */
+/* Keep real connection details alongside the intro and wrap copyable examples on narrow screens. */
+
+.mcp-guide {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-block: clamp(24px, 4vw, 56px) 56px;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.guide-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    align-items: center;
+    gap: clamp(24px, 5vw, 64px);
+    padding-bottom: clamp(28px, 5vw, 56px);
+    border-bottom: 1px solid var(--rule);
+}
+
+.guide-hero h1 {
+    max-width: 14ch;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    letter-spacing: -.05em;
+    line-height: 1.02;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+.guide-hero p {
+    max-width: 35ch;
+    margin: 16px 0 24px;
+    color: var(--muted);
+    font-size: 1.13rem;
+}
+
+.guide-hero .action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.guide-connection {
+    margin: 0;
+    padding: 8px 20px;
+    border-inline-start: 2px solid var(--blue);
+    background: var(--paper);
+}
+
+.guide-connection div {
+    padding-block: 8px;
+}
+
+.guide-connection div + div {
+    border-top: 1px solid var(--rule);
+}
+
+.guide-connection dt {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.guide-connection dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.guide-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 44rem);
+    align-items: start;
+    gap: clamp(24px, 5vw, 64px);
+    margin-top: 28px;
+}
+
+.guide-index {
+    position: sticky;
+    top: 100px;
+    display: grid;
+    gap: 2px;
+    border-inline-start: 1px solid var(--rule);
+}
+
+.guide-index a {
+    padding: 8px 12px;
+    color: var(--muted);
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.guide-index a:hover,
+.guide-index a:focus-visible,
+.guide-index a:active {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+.guide-content > section {
+    scroll-margin-top: 112px;
+}
+
+.guide-content > section + section {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+}
+
+.guide-content h2,
+.guide-content h3 {
+    margin: 0;
+    color: var(--ink);
+    overflow-wrap: break-word;
+}
+
+.guide-content h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.guide-content p {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.guide-content a {
+    color: var(--blue);
+    text-underline-offset: .15em;
+}
+
+.guide-steps {
+    margin-top: 12px;
+    padding-inline-start: 1.5rem;
+}
+
+.guide-steps li {
+    padding-inline-start: .4rem;
+}
+
+.guide-steps li + li {
+    margin-top: 1.5rem;
+}
+
+.guide-steps li::marker {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.guide-content details {
+    border-bottom: 1px solid var(--rule);
+}
+
+.guide-content details:first-of-type {
+    margin-top: 12px;
+}
+
+.guide-content summary {
+    padding-block: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.guide-content summary:hover {
+    color: var(--blue);
+}
+
+.mcp-guide :is(a, summary):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.guide-content ::deep .course-code-body pre {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.guide-content ::deep .course-code-copy:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .guide-hero,
+    .guide-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .guide-index {
+        position: static;
+    }
+
+    .guide-index a {
+        min-height: 44px;
+    }
+}

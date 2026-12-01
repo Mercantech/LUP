@@ -10,6 +10,7 @@ public sealed class PublicContentTests
     [InlineData("/")]
     [InlineData("/search?q=Arduino")]
     [InlineData("/library")]
+    [InlineData("/mcp-guide#opsaetning")]
     [InlineData("/courses/template/h2#theory")]
     [InlineData("/subjects/iot/mqtt")]
     [InlineData("/explore/modules")]

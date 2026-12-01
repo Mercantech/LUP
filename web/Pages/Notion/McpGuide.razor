@@ -1,0 +1,123 @@
+@page "/mcp-guide"
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+
+<PageTitle>MCP-guide til notesbøger · LUP</PageTitle>
+<HeadContent>
+    <meta name="description" content="Forbind Codex til LUP, og redigér kladder i holdets og teoriens notesbøger med MCP." />
+</HeadContent>
+
+<article class="mcp-guide">
+    <header class="guide-hero">
+        <div>
+            <h1>MCP til LUPs notesbøger</h1>
+            <p>Forbind Codex, og redigér undervisningskladder med din Mercantec-konto.</p>
+            <a class="action" href="/mcp-guide#opsaetning">Gå til opsætningen</a>
+        </div>
+        <dl class="guide-connection">
+            <div><dt>Serveradresse</dt><dd><code>@ServerUrl</code></dd></div>
+            <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
+            <div><dt>Login</dt><dd>Mercantec Auth via OAuth</dd></div>
+        </dl>
+    </header>
+
+    <div class="guide-layout">
+        <nav class="guide-index" aria-label="På denne side">
+            <a href="/mcp-guide#adgang">Adgang</a>
+            <a href="/mcp-guide#opsaetning">Opsætning i Codex</a>
+            <a href="/mcp-guide#foerste-redigering">Første redigering</a>
+            <a href="/mcp-guide#historik">Ændringshistorik</a>
+            <a href="/mcp-guide#fejlfinding">Fejlfinding</a>
+        </nav>
+
+        <div class="guide-content">
+            <section id="adgang" aria-labelledby="guide-adgang">
+                <h2 id="guide-adgang">Adgang til notesbøger</h2>
+                <p>Du skal være underviser i LUP og have redigeringsadgang til den konkrete hold- eller teoriside. Codex kan læse og redigere kladder og oprette undersider. Personlige notesbøger og elevnoter ligger uden for forbindelsen. Udgivelse foregår i LUP.</p>
+            </section>
+
+            <section id="opsaetning" aria-labelledby="guide-opsaetning">
+                <h2 id="guide-opsaetning">Opsætning i Codex</h2>
+                <ol class="guide-steps">
+                    <li>
+                        <h3>Tilføj LUP til Codex</h3>
+                        <p>Tilføj blokken til din lokale <code>~/.codex/config.toml</code>. På Windows ligger filen normalt i <code>%USERPROFILE%\.codex\config.toml</code>. Hvis der allerede står <code>[mcp_servers.lup]</code>, skal du opdatere de eksisterende LUP-afsnit.</p>
+                        <CourseCodeBlock Code="@CodexConfiguration" Language="toml" />
+                    </li>
+                    <li>
+                        <h3>Log ind med Mercantec</h3>
+                        <p>Genstart desktopappen, og vælg <strong>Settings → MCP servers → lup → Authenticate</strong>. Med <a href="https://developers.openai.com/codex/cli">Codex CLI</a> kan du i stedet køre kommandoen herunder. Fuldfør Mercantec-login i den browser, der åbner.</p>
+                        <CourseCodeBlock Code="codex mcp login lup" Language="shell" />
+                    </li>
+                    <li>
+                        <h3>Tjek forbindelsen</h3>
+                        <p>Start en ny Codex-samtale, og skriv <code>/mcp</code>. Se efter <code>lup</code> og værktøjer som <code>read_page</code> og <code>apply_changes</code>. I terminalen kan du også se serveren med <code>codex mcp list</code>.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <section id="foerste-redigering" aria-labelledby="guide-redigering">
+                <h2 id="guide-redigering">Lav din første redigering</h2>
+                <p>Åbn en kladde, du må redigere, i <a href="/notes">Notesbøger</a>. Vælg <strong>Mere → Kopiér link</strong>, og sæt linket ind i prompten i stedet for eksempeladressen.</p>
+                <CourseCodeBlock Code="@ExamplePrompt" Language="tekst" />
+                <p>Gennemlæs bagefter kladden i LUP. Når den er klar, kan du udgive den fra editoren.</p>
+            </section>
+
+            <section id="historik" aria-labelledby="guide-historik">
+                <h2 id="guide-historik">Se og fortryd ændringer</h2>
+                <p>Åbn kladden og vælg <strong>Mere → Codex-ændringer</strong>. Vælg din ændring for at se før og efter. Brug <strong>Fortryd ændring</strong>, hvis de berørte blokke stadig matcher.</p>
+            </section>
+
+            <section id="fejlfinding" aria-labelledby="guide-fejlfinding">
+                <h2 id="guide-fejlfinding">Fejlfinding af LUP-forbindelsen</h2>
+                <details>
+                    <summary>Jeg kan ikke se LUP i Codex</summary>
+                    <p>Tjek den lokale <code>config.toml</code> for en enkelt LUP-konfiguration. Genstart Codex, og åbn en ny samtale.</p>
+                </details>
+                <details>
+                    <summary>Mercantec Auth afviser callback-adressen</summary>
+                    <p>Kontrollér serveradressen, klient-id'et <code>lup-codex</code> og port <code>58217</code> i konfigurationen. Hvis fejlen fortsætter, send den præcise callback-adresse fra <code>redirect_uri</code> til <a href="mailto:mags@mercantec.dk">mags@mercantec.dk</a>. Den skal være registreret til den Codex-version, du bruger.</p>
+                </details>
+                <details>
+                    <summary>Codex kan ikke finde siden eller gemme</summary>
+                    <p>Tjek, at linket peger på en kladde i en hold- eller teorinotesbog, og at du kan redigere den med samme Mercantec-konto. Hvis en blok er blevet ændret samtidig, bed Codex om at læse kladden igen før et nyt forsøg.</p>
+                </details>
+                <p><a href="https://developers.openai.com/codex/mcp">MCP-dokumentation til Codex</a></p>
+            </section>
+        </div>
+    </div>
+</article>
+
+@code {
+    private const string ServerUrl = "https://lup.dk/api/mcp";
+
+    private const string CodexConfiguration = $$"""
+        [mcp_servers.lup]
+        url = "{{ServerUrl}}"
+        scopes = ["openid", "profile", "offline_access"]
+        tool_timeout_sec = 120
+
+        [mcp_servers.lup.oauth]
+        client_id = "lup-codex"
+        callback_port = 58217
+
+        [mcp_servers.lup.tools.read_page]
+        output_token_limit = 100000
+        """;
+
+    private const string ExamplePrompt = """
+        Brug LUP-MCP til at læse kladden på https://lup.dk/notes/SIDENS-ID.
+        Vis mig et forslag til tre korte repetitionsspørgsmål, og vent på mit svar.
+        Når jeg godkender, så indsæt spørgsmålene sidst på siden og bevar resten af kladden.
+        """;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        var location = Nav.ToAbsoluteUri(Nav.Uri);
+        if (location.Fragment is "#adgang" or "#opsaetning" or "#foerste-redigering" or "#historik" or "#fejlfinding")
+            await Js.InvokeVoidAsync("lupSectionUi.scrollToSection", location.Fragment[1..], location.AbsoluteUri);
+    }
+}
