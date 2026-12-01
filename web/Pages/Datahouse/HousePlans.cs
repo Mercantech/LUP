@@ -12,7 +12,9 @@ internal static class HousePlans
         "M54 36h42m26 0h52m23 0h49m35 0h41m23 0h54m23 0h54m22 0h47m31 0h50m23 0h52m26 0h43m24 0h50m28 0h21 " +
         "M55 536h46m35 0h38m24 0h51m38 0h35m22 0h54m22 0h48m29 0h50m27 0h43m43 0h41m34 0h38m34 0h52m30 0h41",
         [
-            new("01.02", "Formidling", "undervisning", "M42 325 H226 V395 H341 V531 H42 Z", 145, 438, 86) { LocalName = "Alan Turing", LocalNumber = "A33" },
+            Box("01.02", "Formidling", "undervisning", 42, 325, 184, 206) with
+                { LocalName = "Alan Turing", LocalNumber = "A33" },
+            Box("A31", "Bill Gates", "undervisning", 226, 395, 115, 136),
             Box("01.03", "AV-rum", "undervisning", 341, 395, 74, 136, 17) with
                 { LocalName = "Peter Naur", LocalNumber = "A29", CurrentUse = "Mødelokale" },
             Box("WC", "WC", "service", 415, 447, 153, 84) with
