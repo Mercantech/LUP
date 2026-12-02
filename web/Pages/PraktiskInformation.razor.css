@@ -1,0 +1,45 @@
+.practical-info {
+    max-width: 62rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 3rem);
+    line-height: 1.6;
+}
+
+header { margin-bottom: 1.75rem; }
+h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.08; }
+header p { max-width: 55ch; font-size: 1.125rem; }
+
+nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .5rem;
+}
+
+nav a, details {
+    border: 1px solid currentColor;
+    border-radius: .6rem;
+    padding: .6rem .85rem;
+}
+
+section { margin-top: 2rem; scroll-margin-top: 6rem; }
+h3 { margin-top: 1rem; }
+details + details { margin-top: .5rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: .5rem 0 0; }
+dt { margin-top: .65rem; }
+dd { margin-bottom: .65rem; }
+
+.parking {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+figcaption { font-weight: 600; margin-bottom: .4rem; }
+img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+
+.grade-table { overflow-x: auto; }
+table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+caption { caption-side: top; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid currentColor; text-align: left; }
+.source { margin-top: 2rem; font-size: .9rem; }

@@ -11,6 +11,7 @@ public sealed class PublicContentTests
     [InlineData("/search?q=Arduino")]
     [InlineData("/library")]
     [InlineData("/mcp-guide#opsaetning")]
+    [InlineData("/info#studiekort")]
     [InlineData("/courses/template/h2#theory")]
     [InlineData("/subjects/iot/mqtt")]
     [InlineData("/explore/modules")]
@@ -49,6 +50,17 @@ public sealed class PublicContentTests
     [InlineData("/courses/template-private/123")]
     [InlineData("/characters/lupp/private")]
     public void PrivateRoutesRemainProtectedEvenWithPublicLookingQueries(string path) => Assert.False(PublicPageAccess.Allows(path));
+
+    [Theory]
+    [InlineData("praktisk information")]
+    [InlineData("Datahouse parkering")]
+    [InlineData("studiekort")]
+    [InlineData("fravær")]
+    public void PracticalInformationIsDiscoverable(string query)
+    {
+        Assert.Single(PublicGlobalSearch.Search(query), hit => hit.Href == "/info");
+    }
+
 
     [Fact]
     public void EveryPublicSearchResultOpensAnAllowedRoute()

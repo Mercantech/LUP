@@ -34,6 +34,8 @@ public static class PublicGlobalSearch
         yield return new(Category.Pages, "Side", "Hjælp", "/help", "LUP", "Sådan hænger LUP sammen.");
         yield return new(Category.Pages, "Vejledning", "MCP-guide til Codex og Claude", "/mcp-guide", "Hjælp",
             "Forbind Codex eller Claude til LUP, og redigér kladder i holdets og teoriens notesbøger.");
+        yield return new(Category.Pages, "Side", "Praktisk information", "/info", "Mercantec",
+            "FAQ, Datahouse, parkering, lokaler, studiekort, GitHub, EDU, Lectio, Learnspace, Teams, karakterer, fremmøde og fravær.");
         yield return new(Category.Pages, "Side", "Om LUP", "/sources", "LUP", "Lokal UndervisningsPlatform.");
         yield return new(Category.Pages, "Side", "Privatliv", "/privacy", "LUP");
     }
