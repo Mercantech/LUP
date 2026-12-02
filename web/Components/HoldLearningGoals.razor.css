@@ -15,3 +15,7 @@
 .choice { display:flex; align-items:baseline; gap:9px; margin-top:6px; }
 .choice input { flex:none; width:auto; }
 .picker .actions { margin-top:12px; }
+
+.goal-count { margin: 8px 0; color: var(--muted); font-size: .875rem; }
+.goal-subject { margin: 6px 0; padding: 6px 0; border-top: 1px solid var(--rule); }
+.goal-subject summary { cursor: pointer; font-weight: 600; }

@@ -43,6 +43,11 @@
     justify-self: start;
 }
 
+.course-lectio-form ::deep .hold-template-picker {
+    flex: 1 1 100%;
+    max-width: 39rem;
+}
+
 .course-lectio-header h2 {
     font-size: 1.05rem;
 }

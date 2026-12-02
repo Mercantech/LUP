@@ -4,7 +4,7 @@ public sealed record HoldWorkspaceView(Guid CourseId, Guid HoldId, string Name, 
     bool CanManage, int MemberCount, int GroupCount, int MaterialCount, int PendingReviews,
     int QuestCount, int DraftQuestCount, WorkspacePage[] Pages, WorkspaceAgendaItem[] Agenda,
     WorkspaceReview[] Reviews, string[] LectioKeys, SubmissionProgress? Progress = null,
-    WorkspaceCourse[]? Courses = null, int GroupSetCount = 0, ImportedGoal[]? ImportedGoals = null);
+    WorkspaceCourse[]? Courses = null, int GroupSetCount = 0, ImportedGoal[]? ImportedGoals = null, string? TemplateSlug = null);
 
 public sealed record WorkspaceCourse(Guid Id, string Title, string Description, DateOnly? StartsOn,
     DateOnly? EndsOn, bool Published, string? LearningObjectives = null);

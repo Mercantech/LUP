@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -15,7 +15,7 @@ public sealed class HoldLearningGoalsController(AppDbContext db, CourseAccess ac
     public async Task<IActionResult> Catalog(Guid holdId, CancellationToken ct)
     {
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
-        return await ReadCatalog(ct) is { } catalog ? Ok(catalog) : StatusCode(503);
+        return await source.TryGetAsync(ct) is { } catalog ? Ok(catalog) : StatusCode(503);
     }
 
     [HttpPost]
@@ -23,7 +23,7 @@ public sealed class HoldLearningGoalsController(AppDbContext db, CourseAccess ac
     {
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
         if (request.Numbers is not { Length: > 0 and <= 500 }) return BadRequest();
-        var catalog = await ReadCatalog(ct);
+        var catalog = await source.TryGetAsync(ct);
         if (catalog is null) return StatusCode(503);
         if (catalog.RegelgrundlagsId != request.RegelgrundlagsId) return Conflict();
         var subject = catalog.Fag.FirstOrDefault(f => f.Kode == request.SubjectCode);
@@ -35,11 +35,16 @@ public sealed class HoldLearningGoalsController(AppDbContext db, CourseAccess ac
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         foreach (var goal in goals.OrderBy(g => g.Nummer))
         {
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT INTO hold_learning_goals ("HoldId", "SourceVersion", "EffectiveDate", "SubjectCode", "SubjectName", "Number", "Text")
-                VALUES ({holdId}, {catalog.RegelgrundlagsId}, {catalog.IkraftTraedelsesdato}, {subject.Kode}, {subject.Betegnelse}, {goal.Nummer}, {goal.Tekst})
-                ON CONFLICT ("HoldId", "SourceVersion", "SubjectCode", "Number") DO NOTHING
-                """, ct);
+            await HoldTemplateSetup.InsertGoalAsync(db, new HoldLearningGoal
+            {
+                HoldId = holdId,
+                SourceVersion = catalog.RegelgrundlagsId,
+                EffectiveDate = catalog.IkraftTraedelsesdato,
+                SubjectCode = subject.Kode,
+                SubjectName = subject.Betegnelse,
+                Number = goal.Nummer,
+                Text = goal.Tekst
+            }, ct);
         }
         await tx.CommitAsync(ct);
         return NoContent();
@@ -52,12 +57,5 @@ public sealed class HoldLearningGoalsController(AppDbContext db, CourseAccess ac
         await db.HoldLearningGoals.Where(g => g.HoldId == holdId && g.SourceVersion == version && g.SubjectCode == code && g.Number == number)
             .ExecuteDeleteAsync(ct);
         return NoContent();
-    }
-
-    private async Task<MaalpindeCatalog?> ReadCatalog(CancellationToken ct)
-    {
-        try { return await source.GetAsync(ct); }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidDataException
-            || ex is OperationCanceledException && !ct.IsCancellationRequested) { return null; }
     }
 }

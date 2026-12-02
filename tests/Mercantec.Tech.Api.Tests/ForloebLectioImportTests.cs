@@ -6,11 +6,14 @@ using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.Lectio;
+using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Mercantec.Tech.Api.Tests;
 
@@ -150,7 +153,178 @@ public sealed class ForloebLectioImportTests
         Assert.Empty(payloads);
     }
 
-    private static ForloebController Controller(AppDbContext db, HttpClient collector, Guid teacherId)
+    [Fact]
+    public async Task Manual_main_template_imports_the_selected_period_and_seeds_an_editable_draft()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var client = GoalSource(
+            ("16471", 12), ("17681", 28), ("16476", 19), ("16474", 24),
+            ("17678", 9), ("16856", 11), ("16854", 4), ("22253", 5));
+        using var collector = new HttpClient();
+        var controller = Controller(db, collector, Guid.NewGuid(), new(client, cache));
+
+        var response = await controller.Create(new(null, null, "h1"), default);
+
+        Assert.IsType<CreatedAtActionResult>(response.Result);
+        var hold = await db.Hold.Include(h => h.Forloeb).SingleAsync();
+        Assert.Equal("h1", hold.TemplateSlug);
+        Assert.Equal("Hovedforløb 1", hold.Name);
+        Assert.NotEmpty(hold.Forloeb.Description!);
+        var goals = await db.HoldLearningGoals.Where(goal => goal.HoldId == hold.Id).ToArrayAsync();
+        Assert.Equal(7, goals.Select(goal => goal.SubjectCode).Distinct().Count());
+        Assert.Equal(73, goals.Length);
+        Assert.Equal([.. Enumerable.Range(1, 13), 17], goals.Where(goal => goal.SubjectCode == "16474")
+            .Select(goal => goal.Number).Order().ToArray());
+        Assert.All(goals, goal => Assert.Equal(29334, goal.SourceVersion));
+        var draft = await db.TeachingCourses.SingleAsync();
+        Assert.Equal(hold.Id, draft.HoldId);
+        Assert.False(draft.Published);
+        Assert.Contains("Niche Markedsplads", draft.Description);
+        Assert.Contains("C#", draft.LearningObjectives);
+    }
+
+    [Fact]
+    public async Task Lectio_elective_template_saves_roster_goals_and_draft_without_duplicates_on_retry()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var client = GoalSource(("20738", 7), ("22253", 5));
+        using var collector = new HttpClient(new Collector(_ => Task.FromResult<object>(new
+        {
+            name = "Valgfag efterår",
+            members = new[] { new { studentLectioId = "1", studentName = "Ada" } }
+        }))) { BaseAddress = new Uri("https://collector.example/api/") };
+        var controller = Controller(db, collector, Guid.NewGuid(), new(client, cache));
+        var request = new ForloebController.FromLectioRequest("elective-1", null, null, null,
+            HoldName: "Mit valgfag", TemplateSlug: "deploy-or-die");
+
+        Assert.IsType<CreatedAtActionResult>((await controller.CreateFromLectio(request, default)).Result);
+        Assert.IsType<ConflictObjectResult>((await controller.CreateFromLectio(request, default)).Result);
+
+        var hold = await db.Hold.SingleAsync();
+        Assert.Equal("Mit valgfag", hold.Name);
+        Assert.Equal("deploy-or-die", hold.TemplateSlug);
+        Assert.Equal("Ada", (await db.Memberships.SingleAsync()).DisplayName);
+        Assert.Equal(12, await db.HoldLearningGoals.CountAsync(goal => goal.HoldId == hold.Id));
+        Assert.False((await db.TeachingCourses.SingleAsync()).Published);
+    }
+
+    [Fact]
+    public async Task Missing_template_goals_fail_before_saving_and_custom_holds_still_work()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var client = GoalSource(("17348", 7));
+        using var collector = new HttpClient();
+        var controller = Controller(db, collector, Guid.NewGuid(), new(client, cache));
+
+        Assert.IsType<BadRequestObjectResult>((await controller.Create(new("Ukendt", null, "h7"), default)).Result);
+        var failure = await controller.Create(new("Ufuldstændig", null, "machine-learning"), default);
+        Assert.Equal(503, Assert.IsType<ObjectResult>(failure.Result).StatusCode);
+        Assert.Empty(await db.Forloeb.ToArrayAsync());
+        Assert.Empty(await db.Hold.ToArrayAsync());
+
+        Assert.IsType<CreatedAtActionResult>((await controller.Create(new("Workshop", "Egen beskrivelse"), default)).Result);
+        var hold = await db.Hold.Include(h => h.Forloeb).SingleAsync();
+        Assert.Null(hold.TemplateSlug);
+        Assert.Equal("Egen beskrivelse", hold.Forloeb.Description);
+        Assert.Empty(await db.HoldLearningGoals.ToArrayAsync());
+        Assert.Empty(await db.TeachingCourses.ToArrayAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Assigning_a_plan_to_an_existing_hold_merges_goals_and_keeps_its_work(bool hasCourse)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var client = GoalSource(("20738", 7), ("22253", 5));
+        using var collector = new HttpClient();
+        var teacherId = Guid.NewGuid();
+        var creator = Controller(db, collector, teacherId);
+        Assert.IsType<CreatedAtActionResult>((await creator.Create(new("Mit hold", "Egen beskrivelse"), default)).Result);
+        var hold = await db.Hold.AsNoTracking().Include(h => h.Forloeb).SingleAsync();
+        var memberId = Guid.NewGuid();
+        db.Memberships.Add(new Membership { Id = memberId, HoldId = hold.Id, DisplayName = "Ada" });
+        db.HoldLearningGoals.AddRange(
+            new HoldLearningGoal { HoldId = hold.Id, SubjectCode = "20738", SubjectName = "Netværk", SourceVersion = 29334,
+                EffectiveDate = "01-08-2026", Number = 1, Text = "Mål allerede på holdet" },
+            new HoldLearningGoal { HoldId = hold.Id, SubjectCode = "16471", SubjectName = "Introduktion", SourceVersion = 29334,
+                EffectiveDate = "01-08-2026", Number = 2, Text = "Mål fra et andet fag" });
+        if (hasCourse)
+            db.TeachingCourses.Add(new TeachingCourse { Id = Guid.NewGuid(), HoldId = hold.Id,
+                Title = "Mit undervisningsforløb", Published = true, LearningObjectives = "Mit eget læringsmål" });
+        await db.SaveChangesAsync();
+
+        var source = new MaalpindeClient(client, cache);
+        var endpoint = new HoldsController(db, source) { ControllerContext = creator.ControllerContext };
+        var otherTeacher = new HoldsController(db, source)
+        {
+            ControllerContext = Controller(db, collector, Guid.NewGuid()).ControllerContext
+        };
+        var template = new UpdateHoldTemplate("deploy-or-die");
+
+        Assert.IsType<NotFoundResult>(await otherTeacher.SetTemplate(hold.Id, template, default));
+        Assert.IsType<BadRequestObjectResult>(await endpoint.SetTemplate(hold.Id, new("h7"), default));
+        var result = Assert.IsType<OkObjectResult>(await endpoint.SetTemplate(hold.Id, template, default));
+        Assert.Equal(new HoldTemplateUpdateResult(11, !hasCourse), result.Value);
+
+        var retry = Assert.IsType<OkObjectResult>(await endpoint.SetTemplate(hold.Id, template, default));
+        Assert.Equal(new HoldTemplateUpdateResult(0, false), retry.Value);
+        Assert.Equal(503, Assert.IsType<ObjectResult>(
+            await endpoint.SetTemplate(hold.Id, new("machine-learning"), default)).StatusCode);
+
+        var updated = await db.Hold.AsNoTracking().Include(h => h.Forloeb).SingleAsync();
+        Assert.Equal("deploy-or-die", updated.TemplateSlug);
+        Assert.Equal("Mit hold", updated.Name);
+        Assert.Equal("Egen beskrivelse", updated.Forloeb.Description);
+        Assert.Equal(memberId, (await db.Memberships.SingleAsync()).Id);
+        Assert.Equal(13, await db.HoldLearningGoals.CountAsync());
+        Assert.Contains(await db.HoldLearningGoals.ToArrayAsync(), goal => goal.Text == "Mål allerede på holdet");
+        Assert.Contains(await db.HoldLearningGoals.ToArrayAsync(), goal => goal.SubjectCode == "16471");
+        var course = await db.TeachingCourses.SingleAsync();
+        Assert.Equal(hasCourse, course.Published);
+        if (hasCourse)
+            Assert.Equal("Mit eget læringsmål", course.LearningObjectives);
+        else
+            Assert.NotEmpty(course.LearningObjectives);
+
+        Assert.IsType<OkObjectResult>(await endpoint.SetTemplate(hold.Id, new(null), default));
+        Assert.Null(await db.Hold.Select(h => h.TemplateSlug).SingleAsync());
+        Assert.Equal(13, await db.HoldLearningGoals.CountAsync());
+        Assert.Equal(course.Id, (await db.TeachingCourses.SingleAsync()).Id);
+    }
+
+    private static HttpClient GoalSource(params (string Code, int Count)[] entries) =>
+        new(new GoalApi(new MaalpindeCatalog(29334, "01-08-2026", entries.Select(entry =>
+            new MaalpindeSubject(entry.Code, "Fag " + entry.Code, Enumerable.Range(1, entry.Count)
+                .Select(number => new Maalpind(number, "Mål " + number)).ToArray())).ToArray())))
+        {
+            BaseAddress = new Uri("https://goals.example/api/")
+        };
+
+    private sealed class GoalApi(MaalpindeCatalog catalog) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(catalog) });
+    }
+
+    private static ForloebController Controller(AppDbContext db, HttpClient collector, Guid teacherId,
+        MaalpindeClient? goals = null)
     {
         var http = new DefaultHttpContext
         {
@@ -158,7 +332,7 @@ public sealed class ForloebLectioImportTests
                 [new Claim("sub", teacherId.ToString()), new Claim("role", "Teacher")], "test"))
         };
         http.Request.Headers.Authorization = "Bearer fixture-token";
-        return new ForloebController(db, new LectioCollectorClient(collector, NullLogger<LectioCollectorClient>.Instance))
+        return new ForloebController(db, new LectioCollectorClient(collector, NullLogger<LectioCollectorClient>.Instance), goals)
         {
             ControllerContext = new ControllerContext { HttpContext = http }
         };

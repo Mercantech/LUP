@@ -35,10 +35,31 @@ public sealed class MyHoldsUiTests
         Assert.Contains("Ingen hold matcher", page.Markup);
     }
 
+    [Fact]
+    public async Task Teacher_can_choose_an_elective_template_and_create_with_its_default_name()
+    {
+        using var api = new HoldApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<HoldsPage>();
+        page.Find("button[aria-controls='manual-hold-create']").Click();
+
+        Assert.True(page.Find("#manual-hold-create button[type=submit]").HasAttribute("disabled"));
+        page.FindAll(".hold-template-type").Single(label => label.TextContent.Trim() == "Valgfag")
+            .QuerySelector("input")!.Change("elective");
+        page.Find(".hold-template-select select").Change("machine-learning");
+
+        Assert.Contains("fag og målpinde", page.Find(".hold-template-summary").TextContent);
+        Assert.Equal("Machine Learning", page.Find("#manual-hold-create input[maxlength=200]").GetAttribute("placeholder"));
+        Assert.False(page.Find("#manual-hold-create button[type=submit]").HasAttribute("disabled"));
+        page.Find("#manual-hold-create").Submit();
+        page.WaitForAssertion(() => Assert.Equal("machine-learning", api.TemplateSlug));
+    }
+
     private sealed class HoldApi : HttpMessageHandler
     {
         private readonly Guid _imported = Guid.NewGuid();
         public string? SavedName { get; private set; }
+        public string? TemplateSlug { get; private set; }
         public bool SavedFavorite { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -57,6 +78,12 @@ public sealed class MyHoldsUiTests
                             created, 4, 0, [], true, false)
                     })
                 };
+            }
+            if (request.Method == HttpMethod.Post && path == "/api/forloeb")
+            {
+                var body = await request.Content!.ReadFromJsonAsync<System.Text.Json.JsonElement>(ct);
+                TemplateSlug = body.GetProperty("templateSlug").GetString();
+                return new(HttpStatusCode.Created) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
             }
             if (request.Method == HttpMethod.Patch && path == $"/api/holds/{_imported:D}/name")
             {

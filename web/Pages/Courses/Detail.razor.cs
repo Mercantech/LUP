@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
@@ -28,6 +29,8 @@ public partial class Detail
     private string? _identity, _error, _notice;
     private Guid _loadedId;
     private bool _loading = true, _disposed, _adding;
+    private bool _editingTemplate, _savingTemplate;
+    private string? _editTemplateSlug, _templateError;
     private string _memberName = "", _memberSub = "", _memberLectio = "";
     private string _studentQuery = "";
     private ElectiveLectioStudent[] _students = [];
@@ -85,6 +88,57 @@ public partial class Detail
         finally { _savingPage = false; }
     }
 
+    private void ToggleHoldTemplate()
+    {
+        if (!CanManage || _savingTemplate) return;
+        _editingTemplate = !_editingTemplate;
+        _editTemplateSlug = _workspace?.TemplateSlug;
+        _templateError = null;
+        _notice = null;
+    }
+
+    private async Task SaveHoldTemplate()
+    {
+        if (!CanManage || _workspace is null || !_editingTemplate || _savingTemplate
+            || _editTemplateSlug is null && _workspace.TemplateSlug is null) return;
+
+        var ct = _requests.Token;
+        _savingTemplate = true;
+        _templateError = null;
+        try
+        {
+            using var response = await Http.PutAsJsonAsync($"holds/{_workspace.HoldId:D}/template",
+                new UpdateHoldTemplate(_editTemplateSlug), ct);
+            ct.ThrowIfCancellationRequested();
+            if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+            {
+                _templateError = "Fag og målpinde kunne ikke hentes. Prøv igen om lidt.";
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            var update = await response.Content.ReadFromJsonAsync<HoldTemplateUpdateResult>(ct)
+                ?? throw new HttpRequestException("Missing hold template update");
+            ct.ThrowIfCancellationRequested();
+            _editingTemplate = false;
+            _notice = _editTemplateSlug is null ? "Holdtype gemt som brugerdefineret." : update.AddedGoals switch
+            {
+                0 => "Undervisningsplanen er gemt. Målpindene er ajour.",
+                1 => "Undervisningsplanen er gemt. 1 målpind tilføjet.",
+                _ => $"Undervisningsplanen er gemt. {update.AddedGoals} målpinde tilføjet."
+            };
+            if (update.CreatedDraft)
+                _notice += " En kladde er klar i forløbseditoren.";
+            await RefreshSummary();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _templateError = "Holdtypen kunne ikke gemmes. Prøv igen.";
+        }
+        finally { _savingTemplate = false; }
+    }
+
     private string EditorHref => WorkspaceNavigation.Editor(_workspace!.HoldId, Id, publishedOnly: !CanManage);
     private string AssignmentsHref => ViewHref("submissions");
     private string QuestHref(Guid questId) => WorkspaceNavigation.Quest(questId, Id, holdId: _workspace?.HoldId);
@@ -118,6 +172,8 @@ public partial class Detail
     private async Task Reload()
     {
         CancelNewPage();
+        _editingTemplate = false;
+        _editTemplateSlug = _templateError = null;
         _workspace = null; _memberName = _memberSub = _memberLectio = ""; _notice = null;
         ClearStudentSearch();
         await RefreshSummary();

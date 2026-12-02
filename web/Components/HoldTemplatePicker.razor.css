@@ -1,0 +1,73 @@
+.hold-template-picker {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+}
+
+.hold-template-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.hold-template-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hold-template-type {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.hold-template-type input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.hold-template-type:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--tint);
+}
+
+.hold-template-type:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.hold-template-select {
+  margin: 0;
+}
+
+.hold-template-summary {
+  padding: 10px 12px;
+  border-inline-start: 2px solid var(--blue);
+  background: color-mix(in srgb, var(--tint) 48%, var(--paper));
+  font-size: .875rem;
+}
+
+.hold-template-summary p {
+  margin: 0 0 6px;
+}
+
+.hold-template-summary a {
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .hold-template-types { grid-template-columns: 1fr; }
+}

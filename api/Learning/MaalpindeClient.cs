@@ -8,6 +8,13 @@ public sealed class MaalpindeClient(HttpClient http, IMemoryCache cache)
 {
     internal const string Path = "uddannelser/1205/programmering?ikraft=latest";
 
+    public async Task<MaalpindeCatalog?> TryGetAsync(CancellationToken ct)
+    {
+        try { return await GetAsync(ct); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidDataException
+            || ex is OperationCanceledException && !ct.IsCancellationRequested) { return null; }
+    }
+
     public async Task<MaalpindeCatalog> GetAsync(CancellationToken ct)
     {
         if (cache.TryGetValue<MaalpindeCatalog>(Path, out var saved) && saved is not null) return saved;

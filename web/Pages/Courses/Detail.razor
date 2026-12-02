@@ -1,5 +1,6 @@
 @page "/courses/{Id:guid}"
 @implements IDisposable
+@using Mercantec.Tech.Web.Courses
 
 <PageTitle>@(_workspace?.Name ?? "Hold") · LUP</PageTitle>
 @if (!Auth.IsInitialized || _loading)
@@ -25,8 +26,14 @@ else
             <div class="hold-identity"><span class="hold-emblem"><UiIcon Name="terminal" /></span><div><h1>@_workspace.Name</h1><p>@(CanManage ? "Din kommandocentral for undervisningen" : "Dit fælles sted for undervisningen")</p></div></div>
             <div class="hold-header-actions">
                 <span class="hold-member-count"><UiIcon Name="people" /> @_workspace.MemberCount elever</span>
+                @if (CourseTemplateCatalog.Find(_workspace.TemplateSlug) is { } template)
+                {
+                    <a class="secondary" href="@template.Path"><UiIcon Name="book" /> Undervisningsplan</a>
+                }
                 @if (CanManage)
                 {
+                    <button type="button" class="secondary" aria-expanded="@_editingTemplate.ToString().ToLowerInvariant()"
+                        aria-controls="hold-template-form" disabled="@_savingTemplate" @onclick="ToggleHoldTemplate">Redigér holdtype</button>
                     <button type="button" class="secondary" @onclick="PreviewCourse"><UiIcon Name="eye" /> Se som elev</button>
                 }
                 <a class="action" href="@(CanManage ? EditorHref : ViewHref("content"))"><UiIcon Name="book" />@(CanManage ? "Åbn forløbseditor" : "Åbn undervisningen")</a>
@@ -34,6 +41,22 @@ else
         </header>
         @if (_error is not null) { <p class="hold-error" role="alert">@_error</p> }
         @if (_notice is not null) { <p class="hold-notice" role="status">@_notice</p> }
+        @if (CanManage && _editingTemplate)
+        {
+            <form id="hold-template-form" class="panel hold-template-form" aria-labelledby="hold-template-title"
+                @onsubmit="SaveHoldTemplate" @onsubmit:preventDefault>
+                <h2 id="hold-template-title">Undervisningsplan for holdet</h2>
+                <HoldTemplatePicker @bind-Value="_editTemplateSlug" ForExistingHold="true" Disabled="@_savingTemplate" />
+                <div class="actions">
+                    <button type="submit" class="action"
+                        disabled="@(_savingTemplate || _editTemplateSlug is null && _workspace.TemplateSlug is null)">
+                        @(_savingTemplate ? "Gemmer…" : _editTemplateSlug is null ? "Gem holdtype" : "Gem og importér målpinde")
+                    </button>
+                    <button type="button" class="secondary" disabled="@_savingTemplate" @onclick="ToggleHoldTemplate">Annullér</button>
+                </div>
+                @if (_templateError is not null) { <p class="hold-error" role="alert">@_templateError</p> }
+            </form>
+        }
         <nav class="hold-nav" aria-label="Holdets værktøjer">
             @foreach (var tab in Tabs)
             {

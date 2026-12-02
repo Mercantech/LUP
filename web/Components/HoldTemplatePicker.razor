@@ -1,0 +1,72 @@
+@using Mercantec.Tech.Web.Courses
+
+<fieldset class="hold-template-picker" disabled="@Disabled">
+    <legend>Holdtype</legend>
+    <div class="hold-template-types">
+        <label class="hold-template-type">
+            <input type="radio" name="@_group" value="custom" checked="@(_kind == CourseKind.Skabelon)" @onchange="() => ChangeKind(CourseKind.Skabelon)" />
+            <span>Brugerdefineret</span>
+        </label>
+        <label class="hold-template-type">
+            <input type="radio" name="@_group" value="main" checked="@(_kind == CourseKind.Hovedforlob)" @onchange="() => ChangeKind(CourseKind.Hovedforlob)" />
+            <span>Hovedforløb</span>
+        </label>
+        <label class="hold-template-type">
+            <input type="radio" name="@_group" value="elective" checked="@(_kind == CourseKind.Valgfag)" @onchange="() => ChangeKind(CourseKind.Valgfag)" />
+            <span>Valgfag</span>
+        </label>
+    </div>
+    @if (_kind is not CourseKind.Skabelon)
+    {
+        <label class="field hold-template-select">
+            @(_kind == CourseKind.Hovedforlob ? "Vælg hovedforløb" : "Vælg valgfag")
+            <select value="@Value" @onchange="ChangeTemplate">
+                @foreach (var plan in Plans)
+                {
+                    <option value="@plan.Slug">@OptionLabel(plan)</option>
+                }
+            </select>
+        </label>
+    }
+    @if (CourseTemplateCatalog.Find(Value) is { } selected)
+    {
+        <div class="hold-template-summary" aria-live="polite">
+            <p>@selected.Lead</p>
+            @if (ForExistingHold)
+            {
+                <p>LUP tilføjer manglende målpinde til holdet. Hvis holdet endnu ikke har et undervisningsforløb, oprettes en kladde.</p>
+            }
+            else
+            {
+                <p>Holdet får fag og målpinde fra Målpinde samt et redigerbart undervisningsforløb med beskrivelse og læringsmål.</p>
+            }
+            <a href="@selected.Path" target="_blank" rel="noopener">Se undervisningsplanen</a>
+        </div>
+    }
+</fieldset>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool ForExistingHold { get; set; }
+
+    private readonly string _group = $"hold-type-{Guid.NewGuid():N}";
+    private CourseKind _kind;
+    private IEnumerable<CourseTemplate> Plans => _kind == CourseKind.Hovedforlob
+        ? CourseTemplateCatalog.Hovedforlob
+        : CourseTemplateCatalog.Valgfag;
+
+    protected override void OnParametersSet() =>
+        _kind = CourseTemplateCatalog.Find(Value)?.Kind ?? CourseKind.Skabelon;
+
+    private Task ChangeKind(CourseKind kind) =>
+        ValueChanged.InvokeAsync(kind == CourseKind.Skabelon
+            ? null
+            : CourseTemplateCatalog.All.First(course => course.Kind == kind).Slug);
+
+    private Task ChangeTemplate(ChangeEventArgs change) => ValueChanged.InvokeAsync(change.Value?.ToString());
+
+    private static string OptionLabel(CourseTemplate plan) =>
+        plan.Kind == CourseKind.Hovedforlob ? $"{plan.Short} · {plan.Title}" : plan.Title;
+}

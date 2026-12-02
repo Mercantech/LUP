@@ -8,6 +8,9 @@
 .hold-header p { color:var(--muted); margin-top:7px; font-size:13px; }
 .hold-header-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:18px; }
 .hold-member-count { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.hold-template-form { max-width:40rem; margin-bottom:18px; }
+.hold-template-form h2 { font-size:1.15rem; margin-bottom:12px; }
+.hold-template-form .hold-error { margin:12px 0 0; }
 .hold-nav { display:flex; flex-wrap:wrap; align-items:stretch; gap:5px; border-bottom:1px solid var(--rule); margin-bottom:28px; }
 .hold-nav a { display:flex; align-items:center; gap:8px; padding:13px 14px; border-bottom:3px solid transparent; color:var(--muted); white-space:nowrap; font-size:12px; font-weight:600; text-decoration:none; }
 .hold-nav a:hover { color:var(--blue); background:var(--tint); }

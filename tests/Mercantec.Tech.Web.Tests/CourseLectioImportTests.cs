@@ -23,14 +23,17 @@ public sealed class CourseLectioImportTests
         component.WaitForElement("button[aria-label='Vælg Programmering']");
         component.Find("button[aria-label='Vælg Programmering']").Click();
         component.WaitForAssertion(() => Assert.Contains("Ada Lovelace", component.Find(".course-lectio-students").TextContent));
-        Assert.Equal("Programmering", component.Find(".course-lectio-form input").GetAttribute("value"));
+        Assert.Equal("Programmering", component.Find(".course-lectio-form input[maxlength=200]").GetAttribute("value"));
         Assert.Null(handler.Import);
 
-        component.Find(".course-lectio-form input").Input("Programmering H2");
+        component.Find(".course-lectio-form input[maxlength=200]").Input("Programmering H2");
+        component.FindAll(".hold-template-type").Single(label => label.TextContent.Trim() == "Hovedforløb")
+            .QuerySelector("input")!.Change("main");
+        component.Find(".hold-template-select select").Change("h2");
         component.Find("form").Submit();
         component.WaitForAssertion(() =>
         {
-            Assert.Equal(new ImportPayload("h2/pro", "Programmering H2", "Programmering H2"), handler.Import);
+            Assert.Equal(new ImportPayload("h2/pro", "Programmering H2", "Programmering H2", "h2"), handler.Import);
             Assert.Equal($"/courses/{handler.WorkspaceId:D}?view=overview", component.Find(".course-lectio-result a").GetAttribute("href"));
             Assert.Contains(alreadyImported ? "allerede oprettet" : "1 elev importeret", component.Find(".course-lectio-result").TextContent);
             Assert.Equal(1, reloads);
@@ -49,7 +52,7 @@ public sealed class CourseLectioImportTests
         Assert.Empty(handler.Requests);
     }
 
-    private sealed record ImportPayload(string LectioHoldKey, string Name, string HoldName);
+    private sealed record ImportPayload(string LectioHoldKey, string Name, string HoldName, string? TemplateSlug);
 
     private sealed class LectioApi(bool alreadyImported) : HttpMessageHandler
     {

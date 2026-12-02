@@ -143,6 +143,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
             e.ToTable("hold");
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.TemplateSlug).HasMaxLength(64);
             e.Property(x => x.LectioHoldKey).HasMaxLength(128);
             e.HasIndex(x => x.ForloebId).IsUnique();
             e.HasIndex(x => x.LectioHoldKey);
