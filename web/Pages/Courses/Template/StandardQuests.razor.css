@@ -1,0 +1,39 @@
+.standard-quest-tools {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.standard-quest-tools .field { margin: 0; min-width: min(12rem, 100%); }
+.standard-quest-form { max-width: 44rem; margin-bottom: 16px; }
+.standard-quest-form h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.standard-quest-form fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; border: 0; padding: 0; }
+.standard-quest-form .field { margin: 0; }
+.standard-quest-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.standard-quest-required { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.standard-quest-required input { accent-color: var(--blue); }
+
+.standard-quest-list { display: grid; max-width: 56rem; gap: 8px; }
+.standard-quest-item {
+    padding: 14px;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: var(--paper);
+    overflow-wrap: anywhere;
+}
+.standard-quest-summary { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.standard-quest-item h2 { font-size: 1rem; }
+.standard-quest-summary p, .standard-quest-empty { margin: 4px 0 0; color: var(--muted); font-size: .875rem; }
+.standard-quest-item details { margin-top: 8px; font-size: .875rem; }
+.standard-quest-item details p { margin: 6px 0 0; white-space: pre-wrap; }
+.standard-quest-item summary { cursor: pointer; }
+.standard-quest-error, .standard-quest-notice { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; max-width: 56rem; }
+.standard-quest-error { background: var(--peach); color: var(--orange); }
+.standard-quest-error p { margin: 0 0 6px; }
+.standard-quest-notice { background: var(--green-tint); color: var(--green); }
+
+@media (max-width: 520px) {
+    .standard-quest-fields { grid-template-columns: 1fr; }
+}

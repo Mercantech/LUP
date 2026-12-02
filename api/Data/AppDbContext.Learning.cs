@@ -8,6 +8,7 @@ public partial class AppDbContext
     public DbSet<FileAsset> FileAssets => Set<FileAsset>();
     public DbSet<CourseMaterial> CourseMaterials => Set<CourseMaterial>();
     public DbSet<LearningQuest> LearningQuests => Set<LearningQuest>();
+    public DbSet<StandardQuest> StandardQuests => Set<StandardQuest>();
     public DbSet<QuestGoldAward> QuestGoldAwards => Set<QuestGoldAward>();
     public DbSet<LearningGroup> LearningGroups => Set<LearningGroup>();
     public DbSet<LearningGroupMember> LearningGroupMembers => Set<LearningGroupMember>();
@@ -46,6 +47,18 @@ public partial class AppDbContext
             e.Property(x => x.Kind).HasMaxLength(12).HasDefaultValue("main").IsRequired();
             e.Property(x => x.Required).HasDefaultValue(true);
             e.HasOne<Hold>().WithMany().HasForeignKey(x => x.HoldId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<StandardQuest>(e =>
+        {
+            e.ToTable("standard_quests");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.TemplateSlug);
+            e.Property(x => x.TemplateSlug).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(20000).IsRequired();
+            e.Property(x => x.SubmissionMode).HasMaxLength(16).IsRequired();
+            e.Property(x => x.Kind).HasMaxLength(12).IsRequired();
+            e.Property(x => x.Version).IsConcurrencyToken();
         });
         model.Entity<QuestGoldAward>(e =>
         {

@@ -36,7 +36,7 @@ else
         {
             <form id="manual-hold-create" class="panel hold-create" @onsubmit="CreateAsync" @onsubmit:preventDefault>
                 <h2>Opret hold</h2>
-                <HoldTemplatePicker @bind-Value="_templateSlug" Disabled="@_creating" />
+                <HoldTemplatePicker @bind-Value="_templateSlug" @bind-IncludeStandardQuests="_includeStandardQuests" Disabled="@_creating" />
                 <label class="field">Holdnavn<input @bind="_newName" @bind:event="oninput" maxlength="200"
                     placeholder="@SelectedTemplate?.Title" required="@(SelectedTemplate is null)" disabled="@_creating" /></label>
                 <label class="field">Beskrivelse (valgfri)<textarea rows="2" @bind="_newDescription" disabled="@_creating"></textarea></label>

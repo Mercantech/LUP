@@ -1,0 +1,25 @@
+.hold-standard-quests {
+    display: grid;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.quest-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    color: var(--ink);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.quest-option input { margin: 0; accent-color: var(--blue); }
+.hold-standard-quests details, .hold-standard-quests a { justify-self: start; }
+.hold-standard-quests summary { cursor: pointer; }
+.hold-standard-quests ul { margin: 6px 0 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
+.hold-standard-quests p { margin: 0; }
+.hold-standard-quests button { justify-self: start; }

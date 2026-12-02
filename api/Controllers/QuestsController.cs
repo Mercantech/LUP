@@ -70,7 +70,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         if (!await ValidGroupSet(request, null, ct)) return BadRequest(new { error = "invalid_group_set" });
         var audience = Normalize(request.Audience);
         if (!await ValidAudience(request.HoldId, request.GroupSetId, audience, [], ct)) return BadRequest(new { error = "invalid_quest_audience" });
-        var quest = NewQuest(request, audience);
+        var quest = QuestDefinition.Create(request, audience.Mode);
         db.LearningQuests.Add(quest);
         AddAudience(quest, audience);
         await db.SaveChangesAsync(ct);
@@ -108,7 +108,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         }
         var quests = dates.Select((date, i) =>
         {
-            var quest = NewQuest(body, audience); quest.SeriesId = seriesId; quest.OccurrenceDate = date;
+            var quest = QuestDefinition.Create(body, audience.Mode); quest.SeriesId = seriesId; quest.OccurrenceDate = date;
             quest.DeadlineUtc = utcDeadlines[i]; return quest;
         }).ToArray();
         foreach (var quest in quests) { db.LearningQuests.Add(quest); AddAudience(quest, audience); }
@@ -152,9 +152,8 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         return Ok((await Views([quest], true, ct))[0]);
     }
 
-    private static bool Valid(SaveQuest request) => !string.IsNullOrWhiteSpace(request.Title) && request.Title.Length <= 200
-        && request.Description is not null && request.Description.Length <= 20000
-        && request.SubmissionMode is "individual" or "group" or "either" && request.Kind is "main" or "daily" or "side";
+    private static bool Valid(SaveQuest request) =>
+        QuestDefinition.IsValid(request.Title, request.Description, request.SubmissionMode, request.Kind);
     private async Task<bool> ValidGroupSet(SaveQuest request, Guid? existingSet, CancellationToken ct) =>
         request.GroupSetId is not Guid id || request.SubmissionMode != "individual"
             && await db.LearningGroupSets.AnyAsync(s => s.Id == id && s.HoldId == request.HoldId && (!s.Archived || s.Id == existingSet), ct);
@@ -186,10 +185,6 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
             g.HoldId == holdId && groups.Contains(g.Id) && (setId == null || g.GroupSetId == setId)
             && (g.GroupSetId == null || db.LearningGroupSets.Any(s => s.Id == g.GroupSetId && !s.Archived) || oldGroups.Contains(g.Id)), ct) == groups.Length;
     }
-    private static LearningQuest NewQuest(SaveQuest r, QuestAudienceSettings audience) => new()
-    { Id = Guid.NewGuid(), HoldId = r.HoldId, Title = r.Title.Trim(), Description = r.Description, SubmissionMode = r.SubmissionMode, Published = r.Published,
-        DeadlineUtc = r.DeadlineUtc?.ToUniversalTime(), Kind = r.Kind, GroupSetId = r.GroupSetId, Required = r.Required,
-        AudienceMode = audience.Mode, CreatedAtUtc = DateTimeOffset.UtcNow };
     private async Task ApplyAudience(LearningQuest quest, QuestAudienceSettings audience, CancellationToken ct)
     {
         var members = await db.QuestAudienceMemberships.Where(a => a.QuestId == quest.Id).ToListAsync(ct);

@@ -49,6 +49,14 @@ internal static class HoldTemplateSetup
         return true;
     }
 
+    internal static async Task StageStandardQuestsAsync(AppDbContext db, Guid holdId, string slug, CancellationToken ct)
+    {
+        var standard = await db.StandardQuests.AsNoTracking().Where(q => q.TemplateSlug == slug)
+            .OrderBy(q => q.Title).ThenBy(q => q.Id).ToArrayAsync(ct);
+        db.LearningQuests.AddRange(standard.Select(q => QuestDefinition.Create(new SaveQuest(holdId, q.Title,
+            q.Description, q.SubmissionMode, Published: false, DeadlineUtc: null, Kind: q.Kind, Required: q.Required))));
+    }
+
     internal static async Task<List<HoldLearningGoal>?> LoadGoalsAsync(Guid holdId, CourseTemplate template,
         MaalpindeClient? source, CancellationToken ct) =>
         source is not null && await source.TryGetAsync(ct) is { } catalog

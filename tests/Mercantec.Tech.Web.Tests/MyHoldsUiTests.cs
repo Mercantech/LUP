@@ -56,6 +56,26 @@ public sealed class MyHoldsUiTests
     }
 
     [Fact]
+    public async Task Teacher_can_preview_and_opt_in_to_standard_quests_from_the_selected_main_course()
+    {
+        using var api = new HoldApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<HoldsPage>();
+        page.Find("button[aria-controls='manual-hold-create']").Click();
+        page.FindAll(".hold-template-type").Single(label => label.TextContent.Trim() == "Hovedforløb")
+            .QuerySelector("input")!.Change("main");
+        page.WaitForElement(".quest-option input").Change(true);
+        page.Find(".hold-template-select select").Change("h2");
+        var checkbox = page.WaitForElement(".quest-option input");
+        Assert.False(checkbox.HasAttribute("checked"));
+        Assert.Contains("Quest til h2", page.Find(".hold-standard-quests").TextContent);
+        checkbox.Change(true);
+        page.Find("#manual-hold-create").Submit();
+        page.WaitForAssertion(() => Assert.Equal("h2", api.TemplateSlug));
+        Assert.True(api.IncludesStandardQuests);
+    }
+
+    [Fact]
     public async Task Teacher_can_archive_restore_and_confirm_permanent_deletion()
     {
         using var api = new HoldApi();
@@ -101,6 +121,7 @@ public sealed class MyHoldsUiTests
         public string? SavedName { get; private set; }
         public string? TemplateSlug { get; private set; }
         public bool SavedFavorite { get; private set; }
+        public bool IncludesStandardQuests { get; private set; }
         public bool Archived { get; private set; }
         public bool BlockDelete { get; set; }
         public string? ConfirmedName { get; private set; }
@@ -122,10 +143,16 @@ public sealed class MyHoldsUiTests
                     })
                 };
             }
+            if (path is "/api/course-templates/h1/quests" or "/api/course-templates/h2/quests")
+            {
+                var quest = new StandardQuestView(Guid.NewGuid(), $"Quest til {path.Split('/')[3]}", "Beskrivelse", "individual", "main", true, 1);
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(new[] { quest }) };
+            }
             if (request.Method == HttpMethod.Post && path == "/api/forloeb")
             {
                 var body = await request.Content!.ReadFromJsonAsync<System.Text.Json.JsonElement>(ct);
                 TemplateSlug = body.GetProperty("templateSlug").GetString();
+                IncludesStandardQuests = body.GetProperty("includeStandardQuests").GetBoolean();
                 return new(HttpStatusCode.Created) { Content = JsonContent.Create(new { id = Guid.NewGuid() }) };
             }
             if (request.Method == HttpMethod.Patch && path == $"/api/holds/{_imported:D}/name")

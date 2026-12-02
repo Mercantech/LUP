@@ -1,0 +1,69 @@
+@implements IDisposable
+@inject HttpClient Http
+
+<div class="hold-standard-quests">
+    @if (_loading)
+    {
+        <small role="status">Henter standardquests…</small>
+    }
+    else if (_error)
+    {
+        <small role="alert">Standardquests kunne ikke hentes.</small>
+        <button type="button" class="secondary" @onclick="LoadAsync">Prøv igen</button>
+    }
+    else if (_quests.Length == 0)
+    {
+        <p>Der er endnu ingen standardquests for dette hovedforløb.</p>
+        <button type="button" class="secondary" @onclick="LoadAsync">Genindlæs listen</button>
+    }
+    else
+    {
+        <label class="quest-option"><input type="checkbox" checked="@Include" @onchange="Change" />
+            <span>Tilføj standardquests som kladder</span>
+        </label>
+        <details>
+            <summary>@(_quests.Length == 1 ? "Se 1 quest" : $"Se {_quests.Length} quests")</summary>
+            <ul>@foreach (var quest in _quests) { <li>@quest.Title</li> }</ul>
+        </details>
+    }
+    <a href="@($"/courses/template/standardquests?forloeb={Slug}")" target="_blank" rel="noopener">Administrér standardquests</a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter] public bool Include { get; set; }
+    [Parameter] public EventCallback<bool> IncludeChanged { get; set; }
+
+    private readonly CancellationTokenSource _life = new();
+    private StandardQuestView[] _quests = [];
+    private bool _loading = true, _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var ct = _life.Token;
+        _loading = true;
+        _error = false;
+        try
+        {
+            var quests = await Http.GetFromJsonAsync<StandardQuestView[]>($"course-templates/{Slug}/quests", ct);
+            if (!ct.IsCancellationRequested)
+                _quests = quests ?? [];
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _error = true;
+        }
+        finally { if (!ct.IsCancellationRequested) _loading = false; }
+    }
+
+    private Task Change(ChangeEventArgs change) => IncludeChanged.InvokeAsync(change.Value is true);
+
+    public void Dispose()
+    {
+        _life.Cancel();
+        _life.Dispose();
+    }
+}

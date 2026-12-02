@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Bunit;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Components;
 
 namespace Mercantec.Tech.Web.Tests;
@@ -30,15 +31,17 @@ public sealed class CourseLectioImportTests
         component.FindAll(".hold-template-type").Single(label => label.TextContent.Trim() == "Hovedforløb")
             .QuerySelector("input")!.Change("main");
         component.Find(".hold-template-select select").Change("h2");
+        component.WaitForElement(".quest-option input").Change(true);
         component.Find("form").Submit();
         component.WaitForAssertion(() =>
         {
-            Assert.Equal(new ImportPayload("h2/pro", "Programmering H2", "Programmering H2", "h2"), handler.Import);
+            Assert.Equal(new ImportPayload("h2/pro", "Programmering H2", "Programmering H2", "h2", true), handler.Import);
             Assert.Equal($"/courses/{handler.WorkspaceId:D}?view=overview", component.Find(".course-lectio-result a").GetAttribute("href"));
             Assert.Contains(alreadyImported ? "allerede oprettet" : "1 elev importeret", component.Find(".course-lectio-result").TextContent);
             Assert.Equal(1, reloads);
         });
-        Assert.Equal(new[] { "GET /api/lectio/holds/tracked", "GET /api/lectio/holds/by-lectio/h2%2Fpro", "POST /api/forloeb/from-lectio" }, handler.Requests);
+        Assert.Equal(new[] { "GET /api/lectio/holds/tracked", "GET /api/lectio/holds/by-lectio/h2%2Fpro",
+            "GET /api/course-templates/h1/quests", "GET /api/course-templates/h2/quests", "POST /api/forloeb/from-lectio" }, handler.Requests);
     }
 
     [Fact]
@@ -52,7 +55,7 @@ public sealed class CourseLectioImportTests
         Assert.Empty(handler.Requests);
     }
 
-    private sealed record ImportPayload(string LectioHoldKey, string Name, string HoldName, string? TemplateSlug);
+    private sealed record ImportPayload(string LectioHoldKey, string Name, string HoldName, string? TemplateSlug, bool IncludeStandardQuests);
 
     private sealed class LectioApi(bool alreadyImported) : HttpMessageHandler
     {
@@ -78,6 +81,10 @@ public sealed class CourseLectioImportTests
                     hold = new { members = new[] { new { studentLectioId = "1", studentName = "Ada Lovelace" } } }
                 });
             }
+            if (path == "/api/course-templates/h1/quests")
+                return Json(Array.Empty<StandardQuestView>());
+            if (path == "/api/course-templates/h2/quests")
+                return Json(new[] { new StandardQuestView(Guid.NewGuid(), "Hotelbooking", "Byg en API", "group", "main", true, 1) });
             if (path == "/api/forloeb/from-lectio" && request.Method == HttpMethod.Post)
             {
                 Import = await request.Content!.ReadFromJsonAsync<ImportPayload>(ct);

@@ -36,7 +36,7 @@ public partial class Index
     private string _deleteName = "";
     private string? _holdNotice;
     private bool _loading = true, _showCreate, _creating, _renaming, _focusRename, _favoritesOnly, _disposed;
-    private bool _showArchived, _focusDelete;
+    private bool _showArchived, _focusDelete, _includeStandardQuests;
 
     private bool CanTeach => Redirect.ShowsTeacherChrome;
     private bool OpenLectio => string.Equals(Import, "lectio", StringComparison.OrdinalIgnoreCase);
@@ -102,6 +102,7 @@ public partial class Index
             _showCreate = false;
             _newName = _newDescription = "";
             _templateSlug = null;
+            _includeStandardQuests = false;
             _createError = null;
             _cardMessages.Clear();
         }
@@ -204,7 +205,8 @@ public partial class Index
         try
         {
             using var response = await Http.PostAsJsonAsync("forloeb",
-                new { name = _newName.Trim(), description = _newDescription.Trim(), templateSlug = _templateSlug }, ct);
+                new { name = _newName.Trim(), description = _newDescription.Trim(), templateSlug = _templateSlug,
+                    includeStandardQuests = _includeStandardQuests }, ct);
             if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable && _templateSlug is not null)
             {
                 if (IsCurrent(ct)) _createError = "Fag og målpinde kunne ikke hentes til holdet. Prøv igen om lidt.";
