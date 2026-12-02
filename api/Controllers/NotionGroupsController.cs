@@ -8,6 +8,7 @@ using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Mercantec.Tech.Api.Controllers;
 
@@ -79,6 +80,29 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "group_changed" }); }
         return Ok(View(await Query(holdId).AsNoTracking().SingleAsync(g => g.Id == groupId, ct)));
+    }
+
+    [HttpDelete("groups/{groupId:guid}")]
+    public async Task<IActionResult> Delete(Guid holdId, Guid groupId, [FromQuery] int version, CancellationToken ct)
+    {
+        if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
+        var group = await db.LearningGroups.SingleOrDefaultAsync(g => g.HoldId == holdId && g.Id == groupId, ct);
+        if (group is null) return NotFound();
+        if (group.Version != version) return Conflict(new { error = "group_changed" });
+        if (!await ValidSet(holdId, group.GroupSetId, ct)) return BadRequest(new { error = "invalid_group_set" });
+        if (await db.QuestSubmissions.AnyAsync(s => s.GroupId == groupId, ct))
+            return Conflict(new { error = "group_has_submissions" });
+        if (await db.QuestAudienceGroups.AnyAsync(a => a.GroupId == groupId, ct))
+            return Conflict(new { error = "group_is_quest_audience" });
+        if (await db.ClassroomWorkspaces.AnyAsync(w => w.GroupId == groupId, ct))
+            return Conflict(new { error = "group_has_workspace" });
+
+        db.LearningGroups.Remove(group);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return Conflict(new { error = "group_changed" }); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        { return Conflict(new { error = "group_in_use" }); }
+        return NoContent();
     }
 
     [HttpPost("groups/batch")]

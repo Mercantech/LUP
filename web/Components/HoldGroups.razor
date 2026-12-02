@@ -3,6 +3,7 @@
 @using Mercantec.Tech.Web.Learning
 @inject NotionClient Client
 @inject GroupSetsClient Sets
+@inject IJSRuntime Js
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
 @implements IDisposable
@@ -97,7 +98,25 @@
         <div class="hold-saved-groups">
             <h3>@(CurrentSet?.Name ?? "Grupper uden sæt") <span class="hold-group-count">@FilteredGroups.Count()</span></h3>
             @if (!FilteredGroups.Any()) { <p>Der er ingen gemte grupper i dette sæt endnu.</p> }
-            <div class="hold-group-grid">@foreach (var group in FilteredGroups) { <article class="hold-group-card @(group.Id == RequestedGroupId ? "is-selected" : null)" aria-current="@(group.Id == RequestedGroupId ? "true" : null)"><div class="hold-groups-heading"><strong>@group.Name</strong>@if (CanEditGroups) { <button type="button" class="secondary" @onclick="() => Edit(group)" disabled="@_busy">Redigér</button> }</div><ul>@foreach (var member in group.Members) { <li>@member.DisplayName</li> }</ul><span class="hold-group-help">@group.Members.Length elever</span></article> }</div>
+            <div class="hold-group-grid">
+                @foreach (var group in FilteredGroups)
+                {
+                    <article @key="group.Id" class="hold-group-card @(group.Id == RequestedGroupId ? "is-selected" : null)" aria-current="@(group.Id == RequestedGroupId ? "true" : null)">
+                        <div class="hold-groups-heading">
+                            <strong>@group.Name</strong>
+                            @if (CanEditGroups)
+                            {
+                                <div class="actions">
+                                    <button type="button" class="secondary" @onclick="() => Edit(group)" disabled="@_busy">Redigér</button>
+                                    <button type="button" class="secondary" aria-label="@($"Slet gruppen {group.Name}")" @onclick="() => Delete(group)" disabled="@_busy">Slet gruppe</button>
+                                </div>
+                            }
+                        </div>
+                        <ul>@foreach (var member in group.Members) { <li>@member.DisplayName</li> }</ul>
+                        <span class="hold-group-help">@group.Members.Length elever</span>
+                    </article>
+                }
+            </div>
         </div>
         }
     }
@@ -270,6 +289,34 @@
         catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException) { if (!_disposed && account == Auth.Subject && hold == HoldId) _error = ex is NotionException ? ex.Message : "Grupperne kunne ikke gemmes. Prøv igen."; }
         finally { _busy = false; }
     }
+    private async Task Delete(NotionGroupView group)
+    {
+        if (_busy || !CanEditGroups) return;
+        var context = CurrentContext;
+        _busy = true;
+        try
+        {
+            if (!await Js.InvokeAsync<bool>("confirm", _life.Token, $"Slet gruppen «{group.Name}»? Eleverne bliver på holdet og i deres øvrige grupper.")) return;
+            if (_disposed || context != CurrentContext) return;
+            _error = null;
+            _notice = null;
+            await Client.DeleteGroup(HoldId, group.Id, group.Version, _life.Token);
+            if (_disposed || context != CurrentContext) return;
+            if (_editing == group.Id) Reset();
+            _groups = _groups.Where(g => g.Id != group.Id).ToArray();
+            await Load();
+            if (_disposed || context != CurrentContext) return;
+            _notice = $"Gruppen {group.Name} er slettet.";
+            await OnSaved.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException or JSException)
+        {
+            if (!_disposed && context == CurrentContext)
+                _error = ex is NotionException ? ex.Message : "Gruppen kunne ikke slettes. Opdatér listen, og prøv igen.";
+        }
+        finally { _busy = false; }
+    }
+
     private async Task Save()
     {
         if (_busy || !CanEditGroups || _selected.Count == 0 || string.IsNullOrWhiteSpace(_name)) return;
