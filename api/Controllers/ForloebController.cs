@@ -15,7 +15,7 @@ namespace Mercantec.Tech.Api.Controllers;
 [ApiController]
 [Route("api/forloeb")]
 [Authorize]
-public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : ControllerBase
+public class ForloebController(AppDbContext db, LectioCollectorClient lectio, MaalpindeClient? goals = null) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<object>>> List(CancellationToken ct)
@@ -65,7 +65,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         return Ok(ToDto(f));
     }
 
-    public sealed record CreateForloebRequest(string Name, string? Description);
+    public sealed record CreateForloebRequest(string? Name, string? Description, string? TemplateSlug = null);
 
     /// <summary>Opret forløb + automatisk 1:1 hold. Underviser/Admin.</summary>
     [HttpPost]
@@ -78,7 +78,11 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         if (sub is null)
             return Unauthorized(new { error = "missing_sub" });
 
-        var name = (body.Name ?? "").Trim();
+        var template = HoldTemplateSetup.Find(body.TemplateSlug);
+        if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
+            return BadRequest(new { error = "invalid_hold_template" });
+
+        var name = string.IsNullOrWhiteSpace(body.Name) ? template?.Title ?? "" : body.Name.Trim();
         if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
             return BadRequest(new { error = "invalid_name" });
 
@@ -87,7 +91,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         {
             Id = Guid.NewGuid(),
             Name = name,
-            Description = string.IsNullOrWhiteSpace(body.Description) ? null : body.Description.Trim(),
+            Description = string.IsNullOrWhiteSpace(body.Description) ? template?.Lead : body.Description.Trim(),
             CreatedBySub = sub.Value,
             CreatedAtUtc = now
         };
@@ -98,6 +102,9 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
             Name = name,
             CreatedAtUtc = now
         };
+
+        if (!await HoldTemplateSetup.StageAsync(db, hold, template, goals, ct))
+            return StatusCode(503, new { error = "hold_template_goals_unavailable" });
 
         db.Forloeb.Add(forloeb);
         db.Hold.Add(hold);
@@ -157,7 +164,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         List<string>? LectioHoldKeys,
         string? Name,
         string? Description,
-        string? HoldName = null);
+        string? HoldName = null,
+        string? TemplateSlug = null);
 
     /// <summary>
     /// Opret forløb + hold fra ét eller flere Lectio-Collector-hold (samles til én elevliste).
@@ -172,6 +180,10 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         var sub = UserClaims.GetSub(User);
         if (sub is null)
             return Unauthorized(new { error = "missing_sub" });
+
+        var template = HoldTemplateSetup.Find(body.TemplateSlug);
+        if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
+            return BadRequest(new { error = "invalid_hold_template" });
 
         var requestedHoldName = body.HoldName?.Trim();
         if (requestedHoldName is not null && (requestedHoldName.Length is 0 or > 200 || requestedHoldName.Any(char.IsControl)))
@@ -266,7 +278,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
         {
             Id = Guid.NewGuid(),
             Name = name,
-            Description = string.IsNullOrWhiteSpace(body.Description) ? null : body.Description.Trim(),
+            Description = string.IsNullOrWhiteSpace(body.Description) ? template?.Lead : body.Description.Trim(),
             CreatedBySub = sub.Value,
             CreatedAtUtc = now
         };
@@ -313,6 +325,9 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio) : 
                 CreatedAtUtc = now
             });
         }
+
+        if (!await HoldTemplateSetup.StageAsync(db, hold, template, goals, ct))
+            return StatusCode(503, new { error = "hold_template_goals_unavailable" });
 
         db.Forloeb.Add(forloeb);
         db.Hold.Add(hold);

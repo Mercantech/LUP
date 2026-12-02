@@ -14,21 +14,24 @@
         @foreach (var objective in Objectives) { <p class="objective">@objective</p> }
         @if (Imported.Length > 0)
         {
+            <p class="goal-count">@(Imported.Select(g => g.SubjectCode).Distinct().Count()) fag · @Imported.Length @(Imported.Length == 1 ? "målpind" : "målpinde")</p>
             @foreach (var group in Imported.GroupBy(g => (g.SubjectCode, g.SubjectName, g.EffectiveDate, g.SourceVersion)))
             {
-                <h3>@group.Key.SubjectName</h3>
-                <small>Fag @group.Key.SubjectCode · Grundlag fra @group.Key.EffectiveDate</small>
-                <ul class="imported">
-                @foreach (var goal in group)
-                {
-                    <li><span><b>@(goal.Number).</b> @goal.Text</span>
-                        @if (CanManage)
-                        {
-                            <button class="secondary" type="button" aria-label="@($"Fjern mål {goal.Number} fra {goal.SubjectName}")" disabled="@_busy" @onclick="() => Remove(goal)">Fjern</button>
-                        }
-                    </li>
-                }
-                </ul>
+                <details class="goal-subject">
+                    <summary>@group.Key.SubjectName <small>(@group.Count())</small></summary>
+                    <small>Fag @group.Key.SubjectCode · Grundlag fra @group.Key.EffectiveDate</small>
+                    <ul class="imported">
+                    @foreach (var goal in group)
+                    {
+                        <li><span><b>@(goal.Number).</b> @goal.Text</span>
+                            @if (CanManage)
+                            {
+                                <button class="secondary" type="button" aria-label="@($"Fjern mål {goal.Number} fra {goal.SubjectName}")" disabled="@_busy" @onclick="() => Remove(goal)">Fjern</button>
+                            }
+                        </li>
+                    }
+                    </ul>
+                </details>
             }
             <a href="https://maalpinde.lup.dk/">Kilde: Målpinde</a>
         }

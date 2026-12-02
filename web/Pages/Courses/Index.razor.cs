@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
+using Mercantec.Tech.Web.Courses;
 using Mercantec.Tech.Web.Learning;
 using Microsoft.AspNetCore.Components;
 
@@ -27,7 +28,8 @@ public partial class Index
     private readonly HashSet<Guid> _savingFavorites = [];
     private readonly Dictionary<Guid, CardMessage> _cardMessages = [];
     private string _search = "", _source = "", _renameValue = "", _newName = "", _newDescription = "";
-    private string? _loadError, _createError;
+    private string? _loadError, _createError, _templateSlug;
+    private CourseTemplate? SelectedTemplate => CourseTemplateCatalog.Find(_templateSlug);
     private Guid? _renameId;
     private ElementReference _renameInput;
     private bool _loading = true, _showCreate, _creating, _renaming, _focusRename, _favoritesOnly, _disposed;
@@ -84,6 +86,7 @@ public partial class Index
             CancelRename();
             _showCreate = false;
             _newName = _newDescription = "";
+            _templateSlug = null;
             _createError = null;
             _cardMessages.Clear();
         }
@@ -163,14 +166,19 @@ public partial class Index
 
     private async Task CreateAsync()
     {
-        if (!CanTeach || _creating || string.IsNullOrWhiteSpace(_newName)) return;
+        if (!CanTeach || _creating || SelectedTemplate is null && string.IsNullOrWhiteSpace(_newName)) return;
         var ct = _request.Token;
         _creating = true;
         _createError = null;
         try
         {
             using var response = await Http.PostAsJsonAsync("forloeb",
-                new { name = _newName.Trim(), description = _newDescription.Trim() }, ct);
+                new { name = _newName.Trim(), description = _newDescription.Trim(), templateSlug = _templateSlug }, ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable && _templateSlug is not null)
+            {
+                if (IsCurrent(ct)) _createError = "Fag og målpinde kunne ikke hentes til holdet. Prøv igen om lidt.";
+                return;
+            }
             response.EnsureSuccessStatusCode();
             var created = await response.Content.ReadFromJsonAsync<CreatedHold>(ct);
             if (!IsCurrent(ct)) return;

@@ -1,5 +1,6 @@
 @page "/courses"
 @using Mercantec.Tech.Web.Navigation
+@using Mercantec.Tech.Web.Courses
 @implements IDisposable
 
 <PageTitle>Mine hold · LUP</PageTitle>
@@ -23,7 +24,7 @@ else
         {
             <div class="actions">
                 <a class="secondary" href="/courses/template">Undervisningsplaner</a>
-                <button type="button" class="secondary" aria-expanded="@_showCreate.ToString().ToLowerInvariant()" aria-controls="manual-hold-create" @onclick="ToggleCreate">Nyt hold manuelt</button>
+                <button type="button" class="secondary" aria-expanded="@_showCreate.ToString().ToLowerInvariant()" aria-controls="manual-hold-create" @onclick="ToggleCreate">Nyt hold</button>
             </div>
         }
     </header>
@@ -34,11 +35,13 @@ else
         @if (_showCreate)
         {
             <form id="manual-hold-create" class="panel hold-create" @onsubmit="CreateAsync" @onsubmit:preventDefault>
-                <h2>Opret hold manuelt</h2>
-                <label class="field">Navn<input @bind="_newName" @bind:event="oninput" maxlength="200" required /></label>
-                <label class="field">Beskrivelse (valgfri)<textarea rows="2" @bind="_newDescription"></textarea></label>
+                <h2>Opret hold</h2>
+                <HoldTemplatePicker @bind-Value="_templateSlug" Disabled="@_creating" />
+                <label class="field">Holdnavn<input @bind="_newName" @bind:event="oninput" maxlength="200"
+                    placeholder="@SelectedTemplate?.Title" required="@(SelectedTemplate is null)" disabled="@_creating" /></label>
+                <label class="field">Beskrivelse (valgfri)<textarea rows="2" @bind="_newDescription" disabled="@_creating"></textarea></label>
                 <div class="actions">
-                    <button type="submit" class="action" disabled="@(_creating || string.IsNullOrWhiteSpace(_newName))">@(_creating ? "Opretter…" : "Opret")</button>
+                    <button type="submit" class="action" disabled="@(_creating || SelectedTemplate is null && string.IsNullOrWhiteSpace(_newName))">@(_creating ? "Opretter…" : "Opret hold")</button>
                     <button type="button" class="secondary" disabled="@_creating" @onclick="ToggleCreate">Annullér</button>
                 </div>
                 @if (_createError is not null) { <p role="alert">@_createError</p> }
@@ -98,6 +101,10 @@ else
                         <div class="hold-card-top">
                             <div class="hold-card-badges" aria-label="Holdoplysninger">
                                 <span class="hold-badge source">@(HasLectio(hold) ? "Lectio" : "Manuelt oprettet")</span>
+                                @if (CourseTemplateCatalog.Find(hold.TemplateSlug) is { } template)
+                                {
+                                    <span class="hold-badge">@(template.Kind == CourseKind.Valgfag ? template.Title : template.Short)</span>
+                                }
                                 @if (CanEdit(hold))
                                 {
                                     <span class="hold-badge">@(hold.MemberCount == 1 ? "1 medlem" : $"{hold.MemberCount} medlemmer")</span>

@@ -13,7 +13,7 @@ namespace Mercantec.Tech.Api.Controllers;
 [ApiController]
 [Route("api/holds")]
 [Authorize]
-public class HoldsController(AppDbContext db) : ControllerBase
+public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : ControllerBase
 {
     private readonly CourseAccess access = new(db);
 
@@ -43,6 +43,7 @@ public class HoldsController(AppDbContext db) : ControllerBase
                 ForloebName = h.Forloeb.Name,
                 h.Forloeb.Description,
                 h.CreatedAtUtc,
+                h.TemplateSlug,
                 MemberCount = canManage ? h.Memberships.Count : 0,
                 UnlinkedMemberCount = canManage ? h.Memberships.Count(member => member.UserSub == null) : 0,
                 PrimaryLectioKey = h.LectioHoldKey,
@@ -61,7 +62,7 @@ public class HoldsController(AppDbContext db) : ControllerBase
 
             return new MyHoldCard(card.Id, card.ForloebId, card.HoldName, card.ForloebName,
                 card.Description, card.CreatedAtUtc, card.MemberCount, card.UnlinkedMemberCount,
-                sources, canManage, card.IsFavorite);
+                sources, canManage, card.IsFavorite, card.TemplateSlug);
         }).ToArray());
     }
 
@@ -78,6 +79,52 @@ public class HoldsController(AppDbContext db) : ControllerBase
         var updated = await access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id)
             .ExecuteUpdateAsync(setters => setters.SetProperty(h => h.Name, name), ct);
         return updated == 0 ? NotFound() : NoContent();
+    }
+
+    [HttpPut("{id:guid}/template")]
+    public async Task<IActionResult> SetTemplate(Guid id, UpdateHoldTemplate input, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty)
+            return Unauthorized();
+
+        var hold = access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id);
+        if (!await hold.AnyAsync(ct))
+            return NotFound();
+
+        var template = HoldTemplateSetup.Find(input.TemplateSlug);
+        if (input.TemplateSlug is not null && template is null)
+            return BadRequest(new { error = "invalid_hold_template" });
+
+        List<HoldLearningGoal>? imported = null;
+        if (template is not null)
+        {
+            imported = await HoldTemplateSetup.LoadGoalsAsync(id, template, goals, ct);
+            if (imported is null)
+                return StatusCode(503, new { error = "hold_template_goals_unavailable" });
+        }
+
+        // Updating the hold first serializes template changes and draft creation for this hold.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        if (await hold.ExecuteUpdateAsync(setters => setters.SetProperty(h => h.TemplateSlug, template == null ? null : template.Slug), ct) != 1)
+            return NotFound();
+
+        var addedGoals = 0;
+        var createdDraft = false;
+        if (template is not null && imported is not null)
+        {
+            foreach (var goal in imported.OrderBy(g => g.SubjectCode, StringComparer.Ordinal).ThenBy(g => g.Number))
+                addedGoals += await HoldTemplateSetup.InsertGoalAsync(db, goal, ct);
+
+            createdDraft = !await db.TeachingCourses.AnyAsync(course => course.HoldId == id, ct);
+            if (createdDraft)
+            {
+                HoldTemplateSetup.StageDraft(db, id, template);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+
+        await tx.CommitAsync(ct);
+        return Ok(new HoldTemplateUpdateResult(addedGoals, createdDraft));
     }
 
     [HttpPut("{id:guid}/favorite")]

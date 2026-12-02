@@ -93,7 +93,7 @@
 .hold-card-footer { display: grid; gap: 8px; margin-top: auto; }
 .hold-links { gap: 4px 14px; font-size: .8125rem; }
 .hold-links a { padding-block: 5px; }
-.hold-create { max-width: 32rem; margin-bottom: 16px; }
+.hold-create { max-width: 40rem; margin-bottom: 16px; }
 .hold-rename { display: grid; gap: 8px; }
 .hold-message { font-size: .8125rem; }
 .hold-message[role="alert"] { color: var(--ink); font-weight: 600; }
