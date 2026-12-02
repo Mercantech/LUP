@@ -12,7 +12,7 @@ namespace Mercantec.Tech.Api.Tests;
 
 public sealed class MyHoldsTests : IAsyncLifetime
 {
-    private readonly SqliteConnection connection = new("Data Source=:memory:");
+    private readonly SqliteConnection connection = new("Data Source=:memory:;Foreign Keys=True");
     private readonly Guid teacher = Guid.NewGuid();
     private readonly Guid otherTeacher = Guid.NewGuid();
     private readonly Guid student = Guid.NewGuid();
@@ -156,6 +156,77 @@ public sealed class MyHoldsTests : IAsyncLifetime
         await teacherApi.Rename(manualHold.Id, new("Mit fredagshold"), default);
         Assert.IsType<OkObjectResult>((await legacyApi.Update(manualHold.ForloebId, new("Workshop 3", null), default)).Result);
         Assert.Equal("Mit fredagshold", await db.Hold.Where(h => h.Id == manualHold.Id).Select(h => h.Name).SingleAsync());
+    }
+
+    [Fact]
+    public async Task Archive_moves_the_hold_out_of_active_lists_and_can_restore_it_with_its_content()
+    {
+        db.LearningQuests.Add(new() { Id = Guid.NewGuid(), HoldId = holdId, Title = "Projekt", SubmissionMode = "individual" });
+        await db.SaveChangesAsync();
+
+        var teacherApi = As(teacher, "Underviser");
+        var studentApi = As(student, "Elev");
+        Assert.IsType<NotFoundResult>(await studentApi.SetArchived(holdId, new(true), default));
+        Assert.IsType<NotFoundResult>(await As(otherTeacher, "Underviser").SetArchived(holdId, new(true), default));
+        Assert.IsType<NoContentResult>(await teacherApi.SetArchived(holdId, new(true), default));
+        Assert.IsType<NoContentResult>(await teacherApi.SetArchived(holdId, new(true), default));
+
+        Assert.Empty(Cards(await teacherApi.Mine(null, default)));
+        Assert.DoesNotContain(Cards(await studentApi.Mine(null, default)), h => h.HoldId == holdId);
+        var archived = Assert.Single(Cards(await teacherApi.Mine(null, default, includeArchived: true)));
+        Assert.True(archived.Archived);
+        Assert.Equal(2, archived.MemberCount);
+        Assert.Single(archived.LectioSources);
+        var pupilCard = Cards(await studentApi.Mine(null, default, includeArchived: true)).Single(h => h.HoldId == holdId);
+        Assert.True(pupilCard.Archived);
+        AssertReadOnly(pupilCard);
+
+        var workspace = new HoldWorkspaceController(db, new(db)) { ControllerContext = teacherApi.ControllerContext };
+        var detail = Assert.IsType<HoldWorkspaceView>(Assert.IsType<OkObjectResult>(await workspace.Get(courseId, false, default)).Value);
+        Assert.True(detail.Archived);
+        Assert.Equal(1, detail.QuestCount);
+
+        Assert.IsType<NoContentResult>(await teacherApi.SetArchived(holdId, new(false), default));
+        Assert.False(Assert.Single(Cards(await teacherApi.Mine(null, default))).Archived);
+    }
+
+    [Fact]
+    public async Task Delete_requires_management_and_the_current_name_and_removes_only_the_selected_hold()
+    {
+        var teacherApi = As(teacher, "Underviser");
+        Assert.IsType<NotFoundResult>(await As(student, "Elev").Delete(holdId, new("H3 PRO"), default));
+        Assert.IsType<NotFoundResult>(await As(otherTeacher, "Underviser").Delete(holdId, new("H3 PRO"), default));
+        Assert.IsType<ConflictObjectResult>(await teacherApi.Delete(holdId, new("H3"), default));
+        Assert.True(await db.Hold.AnyAsync(h => h.Id == holdId));
+
+        db.HoldLearningGoals.Add(new() { HoldId = holdId, SourceVersion = 1, SubjectCode = "112", SubjectName = "Fag",
+            EffectiveDate = "01-08-2026", Number = 1, Text = "Mål" });
+        db.TeachingCourses.Add(new() { Id = Guid.NewGuid(), HoldId = holdId, Title = "Kladde" });
+        await db.SaveChangesAsync();
+        Assert.IsType<NoContentResult>(await teacherApi.Delete(holdId, new("H3 PRO"), default));
+
+        Assert.Equal(otherHoldId, (await db.Hold.SingleAsync()).Id);
+        Assert.False(await db.Forloeb.AnyAsync(f => f.Id == courseId));
+        Assert.Equal(otherHoldId, (await db.Memberships.SingleAsync()).HoldId);
+        Assert.Empty(await db.HoldLectioSources.ToArrayAsync());
+        Assert.Empty(await db.HoldLearningGoals.ToArrayAsync());
+        Assert.Empty(await db.TeachingCourses.ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task A_hold_with_linked_work_can_be_archived_when_delete_is_blocked()
+    {
+        var teacherApi = As(teacher, "Underviser");
+        db.LearningQuests.Add(new() { Id = Guid.NewGuid(), HoldId = holdId, Title = "Projekt", SubmissionMode = "individual" });
+        await db.SaveChangesAsync();
+
+        var result = Assert.IsType<ConflictObjectResult>(await teacherApi.Delete(holdId, new("H3 PRO"), default));
+        Assert.Contains("hold_in_use", System.Text.Json.JsonSerializer.Serialize(result.Value));
+        Assert.IsType<NoContentResult>(await teacherApi.SetArchived(holdId, new(true), default));
+
+        Assert.True(await db.Hold.Where(h => h.Id == holdId).Select(h => h.Archived).SingleAsync());
+        Assert.True(await db.Forloeb.AnyAsync(f => f.Id == courseId));
+        Assert.Equal(holdId, (await db.LearningQuests.SingleAsync()).HoldId);
     }
 
     private HoldsController As(Guid subject, string role) => new(db)

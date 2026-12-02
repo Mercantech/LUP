@@ -22,6 +22,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
     {
         var items = await db.Forloeb
             .AsNoTracking()
+            .Where(f => f.Hold == null || !f.Hold.Archived)
             .Include(f => f.Hold)!
             .ThenInclude(h => h!.Memberships)
             .Include(f => f.Hold)!

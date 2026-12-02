@@ -23,9 +23,10 @@ public sealed class ActionCenterController(AppDbContext db, CourseAccess access)
         var target = asUser ?? subject;
         var holds = teacher ? access.AccessibleHolds(User, true) : db.Hold.Where(h => h.Memberships.Any(m => m.UserSub == target));
         if (preview) holds = holds.Where(h => h.Memberships.Any(m => m.UserSub == target));
-        var scope = await holds.AsNoTracking().Select(h => new ActionCenterHold(h.Id, h.ForloebId, h.Name)).ToArrayAsync(ct);
         // An empty preview scope cannot establish the selected pupil's personal status.
-        if (preview && scope.Length == 0) return NotFound();
+        if (preview && !await holds.AnyAsync(ct)) return NotFound();
+        var scope = await holds.AsNoTracking().Where(h => !h.Archived)
+            .Select(h => new ActionCenterHold(h.Id, h.ForloebId, h.Name)).ToArrayAsync(ct);
         var snapshot = await new ActionCenterBuilder(db).BuildAsync(target, scope, teacher && !preview, ct, version: version, includeGifts: !preview, includeNews: !preview);
         if (version == 2 && !preview)
         {

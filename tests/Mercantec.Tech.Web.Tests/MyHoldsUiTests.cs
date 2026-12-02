@@ -55,12 +55,55 @@ public sealed class MyHoldsUiTests
         page.WaitForAssertion(() => Assert.Equal("machine-learning", api.TemplateSlug));
     }
 
+    [Fact]
+    public async Task Teacher_can_archive_restore_and_confirm_permanent_deletion()
+    {
+        using var api = new HoldApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<HoldsPage>();
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".hold-card").Count));
+
+        page.Find(".hold-card .hold-manage-options button:nth-of-type(2)").Click();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".hold-card")));
+        Assert.True(api.Archived);
+        Assert.Contains("flyttet til Arkiv", page.Find(".hold-list-notice").TextContent);
+
+        page.Find(".hold-list-switch button:nth-of-type(2)").Click();
+        Assert.Contains("H1A", page.Find(".hold-card h2").TextContent);
+        page.Find(".hold-card .hold-manage-options button:nth-of-type(2)").Click();
+        page.WaitForAssertion(() => Assert.Contains("Ingen arkiverede hold", page.Markup));
+        Assert.False(api.Archived);
+
+        page.Find(".hold-list-switch button:first-child").Click();
+        page.Find(".hold-card .hold-manage-options button:nth-of-type(3)").Click();
+        var confirmation = page.Find(".hold-delete button[type=submit]");
+        Assert.True(confirmation.HasAttribute("disabled"));
+        page.Find(".hold-delete input").Input("H1");
+        Assert.True(page.Find(".hold-delete button[type=submit]").HasAttribute("disabled"));
+
+        page.Find(".hold-delete input").Input("H1A");
+        Assert.False(page.Find(".hold-delete button[type=submit]").HasAttribute("disabled"));
+        api.BlockDelete = true;
+        page.Find(".hold-delete").Submit();
+        page.WaitForAssertion(() => Assert.Contains("Tilknyttet indhold blokerer", page.Find(".hold-message[role=alert]").TextContent));
+        Assert.Equal(2, page.FindAll(".hold-card").Count);
+
+        api.BlockDelete = false;
+        page.Find(".hold-delete").Submit();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".hold-card")));
+        Assert.Equal("H1A", api.ConfirmedName);
+        Assert.Contains("er slettet", page.Find(".hold-list-notice").TextContent);
+    }
+
     private sealed class HoldApi : HttpMessageHandler
     {
         private readonly Guid _imported = Guid.NewGuid();
         public string? SavedName { get; private set; }
         public string? TemplateSlug { get; private set; }
         public bool SavedFavorite { get; private set; }
+        public bool Archived { get; private set; }
+        public bool BlockDelete { get; set; }
+        public string? ConfirmedName { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -73,7 +116,7 @@ public sealed class MyHoldsUiTests
                     Content = JsonContent.Create(new[]
                     {
                         new MyHoldCard(_imported, Guid.NewGuid(), "H1A", "C# og databaser", null,
-                            created, 12, 2, [new("lectio-h1a", "H1A")], true, false),
+                            created, 12, 2, [new("lectio-h1a", "H1A")], true, false, Archived: Archived),
                         new MyHoldCard(Guid.NewGuid(), Guid.NewGuid(), "Manuelt hold", "Manuelt hold", null,
                             created, 4, 0, [], true, false)
                     })
@@ -94,6 +137,17 @@ public sealed class MyHoldsUiTests
             {
                 SavedFavorite = true;
                 return new(HttpStatusCode.NoContent);
+            }
+            if (request.Method == HttpMethod.Put && path == $"/api/holds/{_imported:D}/archive")
+            {
+                Archived = (await request.Content!.ReadFromJsonAsync<SetHoldArchived>(ct))!.Archived;
+                return new(HttpStatusCode.NoContent);
+            }
+            if (request.Method == HttpMethod.Delete && path == $"/api/holds/{_imported:D}")
+            {
+                ConfirmedName = (await request.Content!.ReadFromJsonAsync<ConfirmHoldDeletion>(ct))?.Name;
+                return BlockDelete ? new(HttpStatusCode.Conflict) { Content = JsonContent.Create(new { error = "hold_in_use" }) }
+                    : new(HttpStatusCode.NoContent);
             }
             return new(HttpStatusCode.NotFound);
         }

@@ -49,6 +49,17 @@ else
         }
     }
 
+    @if (!_loading && _loadError is null)
+    {
+        <div class="hold-list-switch" role="group" aria-label="Holdvisning">
+            <button type="button" class="secondary" aria-pressed="@(!_showArchived ? "true" : "false")"
+                disabled="@(_changingHoldId is not null)" @onclick="() => ShowArchive(false)">Aktive hold</button>
+            <button type="button" class="secondary" aria-pressed="@(_showArchived ? "true" : "false")"
+                disabled="@(_changingHoldId is not null)" @onclick="() => ShowArchive(true)">Arkiv</button>
+        </div>
+    }
+    @if (_holdNotice is not null) { <p class="hold-list-notice" role="status">@_holdNotice</p> }
+
     @if (_loading)
     {
         <p role="status">Henter dine hold…</p>
@@ -57,9 +68,12 @@ else
     {
         <div class="empty"><h2>Dine hold kunne ikke hentes</h2><p role="alert">@_loadError</p><button type="button" class="secondary" @onclick="RetryLoad">Prøv igen</button></div>
     }
-    else if (_holds.Length == 0)
+    else if (!_holds.Any(hold => hold.Archived == _showArchived))
     {
-        <div class="empty"><h2>Ingen hold endnu</h2><p>@EmptyMessage</p></div>
+        <div class="empty">
+            <h2>@(_showArchived ? "Ingen arkiverede hold" : _holds.Length > 0 ? "Ingen aktive hold" : "Ingen hold endnu")</h2>
+            @if (!_showArchived && _holds.Length == 0) { <p>@EmptyMessage</p> }
+        </div>
     }
     else
     {
@@ -154,6 +168,23 @@ else
                             </form>
                         }
 
+                        @if (_deleteId == hold.HoldId)
+                        {
+                            <form class="hold-delete" aria-label="@($"Slet {hold.HoldName}")"
+                                @onsubmit="() => UpdateHoldAsync(hold, delete: true)" @onsubmit:preventDefault>
+                                <h3>Slet hold permanent</h3>
+                                <p>Skriv holdets navn for at slette holdet og elevlisten fra LUP.</p>
+                                <label class="field">Holdets navn<input @ref="_deleteInput" @bind="_deleteName"
+                                    @bind:event="oninput" maxlength="200" autocomplete="off" disabled="@(_changingHoldId is not null)" /></label>
+                                <div class="actions">
+                                    <button type="submit" class="secondary hold-danger"
+                                        disabled="@(_changingHoldId is not null || !CanConfirmDelete(hold))">Slet permanent</button>
+                                    <button type="button" class="secondary" disabled="@(_changingHoldId is not null)"
+                                        @onclick="CancelDelete">Annullér</button>
+                                </div>
+                            </form>
+                        }
+
                         @if (_cardMessages.TryGetValue(hold.HoldId, out var message))
                         {
                             <p class="hold-message" role="@(message.IsError ? "alert" : "status")">@message.Text</p>
@@ -167,9 +198,19 @@ else
                             </nav>
                             <div class="actions">
                                 <a class="secondary" href="@href" aria-label="@($"Åbn holdet {hold.HoldName}")">Åbn hold</a>
-                                @if (CanEdit(hold) && _renameId != hold.HoldId)
+                                @if (CanEdit(hold) && _renameId != hold.HoldId && _deleteId != hold.HoldId)
                                 {
-                                    <button type="button" class="secondary" aria-label="@($"Omdøb {hold.HoldName}")" disabled="@_renaming" @onclick="() => BeginRename(hold)">Omdøb</button>
+                                    <details class="hold-manage">
+                                        <summary class="secondary" aria-label="@($"Administrér {hold.HoldName}")">Administrér</summary>
+                                        <div class="hold-manage-options">
+                                            <button type="button" class="secondary" aria-label="@($"Omdøb {hold.HoldName}")"
+                                                disabled="@(_renaming || _changingHoldId is not null)" @onclick="() => BeginRename(hold)">Omdøb</button>
+                                            <button type="button" class="secondary" disabled="@(_renaming || _changingHoldId is not null)"
+                                                @onclick="() => UpdateHoldAsync(hold)">@(hold.Archived ? "Gendan hold" : "Arkivér hold")</button>
+                                            <button type="button" class="secondary hold-danger" disabled="@(_renaming || _changingHoldId is not null)"
+                                                @onclick="() => BeginDelete(hold)">Slet hold</button>
+                                        </div>
+                                    </details>
                                 }
                             </div>
                         </div>
