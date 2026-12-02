@@ -38,6 +38,7 @@ public partial class AppDbContext
         });
         model.Entity<LearningQuest>(e =>
         {
+            e.HasIndex(x => new { x.HoldId, x.GameDesignSlot }).IsUnique();
             e.ToTable("learning_quests"); e.HasKey(x => x.Id);
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(20000).IsRequired();

@@ -6,6 +6,9 @@ else {
     <h2>Opnåede badges (@earned.Length)</h2>
     @if (earned.Length == 0) { <p>Din samling starter med din første præstation. <a href="/badges/first-submission">Se, hvordan du får Første aflevering.</a></p> }
     <div class="badge-shelf">@foreach (var entry in earned) { <BadgeTile Badge="BadgeCatalog.Find(entry.BadgeId)!" Entry="entry" /> }</div>
+    @foreach (var entry in _entries.Where(e => e.Status == "earned" && BadgeCatalog.Find(e.BadgeId)?.Levels > 1)) {
+        <BadgeSharing @key="entry.Id" Entry="entry" Badge="BadgeCatalog.Find(entry.BadgeId)!" />
+    }
     @if (_entries.Any(e => e.Status != "earned")) {
         <h2>Dine anmodninger</h2>
         <div class="badge-shelf">@foreach (var entry in _entries.Where(e => e.Status != "earned")) { <BadgeTile Badge="BadgeCatalog.Find(entry.BadgeId)!" Entry="entry" /> }</div>

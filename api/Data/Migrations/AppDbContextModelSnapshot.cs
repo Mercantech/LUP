@@ -50,6 +50,13 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid?>("ReviewerSub")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ShareToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SharedName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -62,6 +69,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ShareToken")
+                        .IsUnique();
 
                     b.HasIndex("HoldId", "Status");
 
@@ -2150,6 +2160,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasMaxLength(20000)
                         .HasColumnType("character varying(20000)");
 
+                    b.Property<int?>("GameDesignSlot")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("GroupSetId")
                         .HasColumnType("uuid");
 
@@ -2191,7 +2204,8 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.HasIndex("GroupSetId");
 
-                    b.HasIndex("HoldId");
+                    b.HasIndex("HoldId", "GameDesignSlot")
+                        .IsUnique();
 
                     b.HasIndex("SeriesId", "OccurrenceDate")
                         .IsUnique();

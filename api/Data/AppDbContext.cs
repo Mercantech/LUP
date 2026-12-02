@@ -49,6 +49,8 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         modelBuilder.Entity<AccountBadge>(e =>
         {
             e.ToTable("account_badges");
+            e.HasIndex(x => x.ShareToken).IsUnique();
+            e.Property(x => x.SharedName).HasMaxLength(200);
             e.HasIndex(x => new { x.UserSub, x.BadgeId, x.Rank }).IsUnique();
             e.HasIndex(x => new { x.HoldId, x.Status });
             e.Property(x => x.Evidence).HasMaxLength(700);

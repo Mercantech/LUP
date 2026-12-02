@@ -16,8 +16,9 @@ public sealed class BadgesController(AppDbContext db, CourseAccess access) : Con
     public async Task<IActionResult> Mine(CancellationToken ct)
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        var displayName = UserClaims.EditorName(User);
         var entries = await db.AccountBadges.Where(b => b.UserSub == sub).OrderByDescending(b => b.UpdatedUtc)
-            .Select(b => new BadgeEntry(b.Id, b.BadgeId, b.Rank, b.Status, b.Evidence, b.UpdatedUtc)).ToArrayAsync(ct);
+            .Select(b => new BadgeEntry(b.Id, b.BadgeId, b.Rank, b.Status, b.Evidence, b.UpdatedUtc, b.ShareToken, b.ShareToken == null ? displayName : b.SharedName)).ToArrayAsync(ct);
         var holds = await db.Hold.Where(h => h.Memberships.Any(m => m.UserSub == sub)).OrderBy(h => h.Name)
             .Select(h => new BadgeHold(h.Id, h.Name)).ToArrayAsync(ct);
         return Ok(new BadgeCollection(entries, holds));

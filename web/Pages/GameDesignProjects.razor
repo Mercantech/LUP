@@ -1,0 +1,26 @@
+@page "/projects/game-design"
+@page "/projects/game-design/{HoldId:guid}"
+@implements IDisposable
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+<PageTitle>Game Design-projekt · LUP</PageTitle>
+<nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/projects/mine">Mine projekter</a><span>›</span><span>Game Design</span></nav>
+<header class="page-title"><div><h1>Game Design-projekt</h1></div></header>
+@if (!Auth.IsAuthenticated) { <a href="@Auth.LoginPath()">Log ind for at åbne holdets projekt</a> }
+else if (ViewAs.IsActive) { <p>Åbn projektet fra din egen konto.</p> }
+else { <GameDesignProjectPanel @key="(HoldId, Auth.Subject)" HoldId="HoldId" /> }
+@code {
+    [Parameter] public Guid? HoldId { get; set; }
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += AccountChanged;
+        ViewAs.Changed += AccountChanged;
+    }
+    private void AccountChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= AccountChanged;
+        ViewAs.Changed -= AccountChanged;
+    }
+    public override Task SetParametersAsync(ParameterView parameters) { HoldId = null; return base.SetParametersAsync(parameters); }
+}

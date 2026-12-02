@@ -1,0 +1,74 @@
+@using Mercantec.Tech.Web.Navigation
+@using Mercantec.Tech.Web.Learning
+@inject HttpClient Http
+@if (_error is not null) { <p role="alert">@_error</p><button class="secondary" @onclick="Load">Hent projektet igen</button> }
+else if (!HoldId.HasValue && _holds is not null) {
+    @if (_holds.Length == 0) { <p>Du har endnu ingen Game Design-projekter på dine hold.</p> }
+    else { <h2>Vælg hold</h2><ul>@foreach (var hold in _holds) { <li><a href="/projects/game-design/@hold.Id">@hold.Name</a></li> }</ul> }
+}
+else if (_project is not null) {
+    <h2>@_project.HoldName</h2>
+    @if (_project.Quests.Length > 0) {
+        <ol class="project-quests">@foreach (var quest in _project.Quests) {
+            <li><a href="@Link(quest.Id)"><strong>@quest.Title</strong></a>
+                @if (!quest.Published) { <span> · Kladde</span> }
+                @if (!_project.CanManage && quest.Receipts.Length == 0) { <p>Endnu ingen aflevering.</p> }
+                @foreach (var receipt in quest.Receipts) {
+                    <p><a href="@Link(quest.Id, receipt.SubmissionId)">Se aflevering · version @receipt.Revision</a>
+                    <time datetime="@receipt.SubmittedAt.ToString("O")"> · @HoldTime.Display(receipt.SubmittedAt)</time></p>
+                }
+            </li>
+        }</ol>
+    }
+    @if (_project.CanManage) {
+        <details class="panel" open="@(_project.Quests.Length == 0)">
+            <summary>Vælg projektets tre quests</summary>
+            <p>Vælg tre opgaver fra holdet i den rækkefølge, eleverne skal arbejde med dem.</p>
+            @if (_project.Options.Length < 3) { <p><a href="@WorkspaceNavigation.View(_project.WorkspaceId, "quests")">Opret flere quests på holdet</a> for at samle et projekt.</p> }
+            <fieldset disabled="@_busy">
+            @for (var i = 0; i < _slots.Length; i++) {
+                var slot = i;
+                <div class="field"><label for="project-quest-@slot">Quest @(slot + 1)</label><select id="project-quest-@slot" @bind="_slots[slot]"><option value="@Guid.Empty">Vælg quest</option>
+                    @foreach (var option in _project.Options) { <option value="@option.Id">@option.Title @(!option.Published ? "(kladde)" : "")</option> }
+                </select></div>
+            }
+            <button class="action" disabled="@(_slots.Contains(Guid.Empty) || _slots.Distinct().Count() != 3)" @onclick="Save">Gem projekt</button>
+            </fieldset>
+        </details>
+    }
+}
+else { <p role="status">Henter projekt…</p> }
+<p role="status">@_message</p>
+@code {
+    [Parameter] public Guid? HoldId { get; set; }
+    private ProjectHold[]? _holds;
+    private GameDesignProject? _project;
+    private Guid[] _slots = new Guid[3];
+    private string? _error, _message;
+    private bool _busy;
+    private string Link(Guid quest, Guid? receipt = null) => WorkspaceNavigation.Quest(quest, _project!.WorkspaceId, holdId: HoldId, submissionId: receipt);
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load() {
+        _error = null;
+        try {
+            if (HoldId is Guid hold) {
+                _project = await Http.GetFromJsonAsync<GameDesignProject>($"projects/game-design/{hold}");
+                _slots = new Guid[3];
+                if (_project is not null)
+                    for (var i = 0; i < _project.Quests.Length; i++) _slots[i] = _project.Quests[i].Id;
+            } else _holds = await Http.GetFromJsonAsync<ProjectHold[]>("projects/game-design");
+        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = "Projektet kunne ikke hentes. Kontrollér, at du har adgang til holdet."; }
+    }
+    private async Task Save() {
+        if (_project is null || _busy) return;
+        _busy = true; _message = null;
+        try {
+            using var response = await Http.PutAsJsonAsync($"projects/game-design/{HoldId}", new SaveProjectQuests(_project.Quests.Select(q => q.Id).ToArray(), _slots));
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict) { _error = "Projektet er ændret. Hent den seneste version, og vælg igen."; return; }
+            response.EnsureSuccessStatusCode();
+            await Load();
+            if (_error is null) _message = "Projektets tre quests er gemt.";
+        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = "Projektet kunne ikke gemmes."; }
+        finally { _busy = false; }
+    }
+}
