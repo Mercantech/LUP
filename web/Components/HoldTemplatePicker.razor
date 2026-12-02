@@ -42,6 +42,11 @@
             }
             <a href="@selected.Path" target="_blank" rel="noopener">Se undervisningsplanen</a>
         </div>
+        @if (!ForExistingHold && selected.Kind == CourseKind.Hovedforlob)
+        {
+            <HoldStandardQuests @key="selected.Slug" Slug="@selected.Slug" Include="IncludeStandardQuests"
+                IncludeChanged="IncludeStandardQuestsChanged" />
+        }
     }
 </fieldset>
 
@@ -50,6 +55,8 @@
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool ForExistingHold { get; set; }
+    [Parameter] public bool IncludeStandardQuests { get; set; }
+    [Parameter] public EventCallback<bool> IncludeStandardQuestsChanged { get; set; }
 
     private readonly string _group = $"hold-type-{Guid.NewGuid():N}";
     private CourseKind _kind;
@@ -61,11 +68,16 @@
         _kind = CourseTemplateCatalog.Find(Value)?.Kind ?? CourseKind.Skabelon;
 
     private Task ChangeKind(CourseKind kind) =>
-        ValueChanged.InvokeAsync(kind == CourseKind.Skabelon
-            ? null
-            : CourseTemplateCatalog.All.First(course => course.Kind == kind).Slug);
+        SetTemplate(kind == CourseKind.Skabelon ? null : CourseTemplateCatalog.All.First(course => course.Kind == kind).Slug);
 
-    private Task ChangeTemplate(ChangeEventArgs change) => ValueChanged.InvokeAsync(change.Value?.ToString());
+    private Task ChangeTemplate(ChangeEventArgs change) => SetTemplate(change.Value?.ToString());
+
+    private async Task SetTemplate(string? slug)
+    {
+        if (IncludeStandardQuests)
+            await IncludeStandardQuestsChanged.InvokeAsync(false);
+        await ValueChanged.InvokeAsync(slug);
+    }
 
     private static string OptionLabel(CourseTemplate plan) =>
         plan.Kind == CourseKind.Hovedforlob ? $"{plan.Short} · {plan.Title}" : plan.Title;

@@ -94,7 +94,34 @@
 .hold-links { gap: 4px 14px; font-size: .8125rem; }
 .hold-links a { padding-block: 5px; }
 .hold-create { max-width: 40rem; margin-bottom: 16px; }
-.hold-rename { display: grid; gap: 8px; }
+.hold-list-switch { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+.hold-list-switch button[aria-pressed="true"] { border-color:var(--blue); background:var(--tint); color:var(--blue); }
+.hold-list-notice { margin:0 0 16px; padding:10px 12px; border-radius:8px; background:var(--green-tint); color:var(--green); }
+.hold-rename, .hold-delete { display:grid; gap:8px; }
+.hold-delete { padding:12px; border:1px solid var(--orange); border-radius:8px; }
+.hold-delete h3 { font-size:1rem; }
+.hold-delete p { font-size:.875rem; }
+.hold-delete .field { margin:0; }
+.hold-danger:not(:disabled) { color:var(--orange); border-color:var(--orange); }
+.hold-manage { position:relative; }
+.hold-manage summary { cursor:pointer; }
+.hold-manage summary::after { content:"⌄"; margin-inline-start:5px; }
+.hold-manage summary:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.hold-manage-options {
+    position:absolute;
+    inset-inline-end:0;
+    inset-block-end:calc(100% + 6px);
+    z-index:5;
+    display:grid;
+    gap:4px;
+    min-width:10rem;
+    padding:6px;
+    border:1px solid var(--rule);
+    border-radius:9px;
+    background:var(--paper);
+    box-shadow:0 6px 18px rgb(0 0 0 / 12%);
+}
+.hold-manage-options button { justify-content:start; white-space:nowrap; }
 .hold-message { font-size: .8125rem; }
 .hold-message[role="alert"] { color: var(--ink); font-weight: 600; }
 

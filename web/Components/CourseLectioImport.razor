@@ -86,7 +86,7 @@
                             <form class="course-lectio-form" @onsubmit="ImportAsync" @onsubmit:preventDefault>
                                 @if (!Attaching)
                                 {
-                                    <HoldTemplatePicker @bind-Value="_templateSlug" Disabled="@_creating" />
+                                    <HoldTemplatePicker @bind-Value="_templateSlug" @bind-IncludeStandardQuests="_includeStandardQuests" Disabled="@_creating" />
                                     <label class="field">
                                         Navn i LUP
                                         <input @bind="_name" @bind:event="oninput" maxlength="200" required disabled="@_creating" />
@@ -192,6 +192,7 @@
     private string _query = "";
     private string _name = "";
     private string? _error, _templateSlug;
+    private bool _includeStandardQuests;
     private int _visibleCount = PageSize;
     private bool _open;
     private bool _showAll;
@@ -335,7 +336,8 @@
             var name = _name.Trim();
             using var response = await Http.PostAsJsonAsync(TargetWorkspaceId is Guid target
                 ? $"forloeb/{target:D}/lectio-sources" : "forloeb/from-lectio",
-                new { lectioHoldKey = hold.Key, name, holdName = name, templateSlug = Attaching ? null : _templateSlug }, _lifetime.Token);
+                new { lectioHoldKey = hold.Key, name, holdName = name, templateSlug = Attaching ? null : _templateSlug,
+                    includeStandardQuests = !Attaching && _includeStandardQuests }, _lifetime.Token);
             if (response.StatusCode == HttpStatusCode.ServiceUnavailable && !Attaching && _templateSlug is not null)
             {
                 _error = "Fag og målpinde kunne ikke hentes til holdet. Prøv igen om lidt.";
@@ -407,6 +409,7 @@
         _selected = null;
         _students = null;
         _templateSlug = null;
+        _includeStandardQuests = false;
         _result = null;
         _error = null;
     }

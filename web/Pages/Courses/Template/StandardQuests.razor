@@ -1,0 +1,265 @@
+@page "/courses/template/standardquests"
+@using System.Net
+@using Mercantec.Tech.Web.Courses
+@using Microsoft.JSInterop
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject ViewAsStudentContext ViewAs
+@inject HttpClient Http
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>Standardquests · LUP</PageTitle>
+
+<nav class="breadcrumbs" aria-label="Brødkrummer">
+    <a href="/courses/template">Undervisningsplaner</a>
+    <span>›</span>
+    <span aria-current="page">Standardquests</span>
+</nav>
+
+<header class="page-title">
+    <div>
+        <h1>Standardquests</h1>
+        <p>Definér quests, som underviserne kan kopiere ind som kladder på nye hold.</p>
+    </div>
+</header>
+
+@if (!Auth.IsInitialized)
+{
+    <p role="status">Indlæser…</p>
+}
+else if (!Auth.IsAuthenticated)
+{
+    <p><a href="@Auth.LoginPath()">Log ind</a> for at administrere standardquests.</p>
+}
+else if (!Redirect.ShowsTeacherChrome)
+{
+    <p>Standardquests administreres af undervisere.</p>
+}
+else
+{
+    <div class="standard-quest-tools">
+        <label class="field">Hovedforløb
+            <select @bind="_slug" @bind:after="ChangePlan" disabled="@_busy">
+                @foreach (var plan in CourseTemplateCatalog.Hovedforlob)
+                {
+                    <option value="@plan.Slug">@plan.Short</option>
+                }
+            </select>
+        </label>
+        <button type="button" class="action" disabled="@_busy" @onclick="() => Edit(null)">Ny standardquest</button>
+    </div>
+
+    @if (_notice is not null) { <p class="standard-quest-notice" role="status">@_notice</p> }
+    @if (_error is not null)
+    {
+        <div class="standard-quest-error" role="alert">
+            <p>@_error</p>
+            <button type="button" class="secondary" disabled="@_busy" @onclick="ChangePlan">Genindlæs listen</button>
+        </div>
+    }
+    else if (_loading)
+    {
+        <p role="status">Henter standardquests…</p>
+    }
+
+    @if (_editing)
+    {
+        <form class="panel standard-quest-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+            <h2>@(_edited is null ? "Ny standardquest" : "Redigér standardquest")</h2>
+            <fieldset disabled="@_busy">
+                <label class="field">Titel<input required maxlength="200" @bind="_title" @bind:event="oninput" /></label>
+                <label class="field">Opgavebeskrivelse<textarea rows="5" maxlength="20000" @bind="_description"></textarea></label>
+                <div class="standard-quest-fields">
+                    <label class="field">Questtype
+                        <select @bind="_kind"><option value="main">Hovedquest</option><option value="daily">Dagsquest</option><option value="side">Sidequest</option></select>
+                    </label>
+                    <label class="field">Afleveringsform
+                        <select @bind="_mode"><option value="individual">Individuel</option><option value="group">Gruppe</option><option value="either">Individuel eller gruppe</option></select>
+                    </label>
+                </div>
+                <label class="standard-quest-required"><input type="checkbox" @bind="_required" /> Obligatorisk</label>
+                <div class="actions">
+                    <button type="submit" class="action" disabled="@string.IsNullOrWhiteSpace(_title)">@(_busy ? "Gemmer…" : "Gem standardquest")</button>
+                    <button type="button" class="secondary" @onclick="CloseEdit">Annullér</button>
+                </div>
+            </fieldset>
+        </form>
+    }
+
+    @if (_rows.Length == 0 && !_loading && _error is null && !_editing)
+    {
+        <p class="standard-quest-empty">Der er endnu ingen standardquests for @(CourseTemplateCatalog.Find(_slug)?.Short).</p>
+    }
+    @if (_rows.Length > 0)
+    {
+        <div class="standard-quest-list" aria-label="Standardquests for det valgte hovedforløb">
+            @foreach (var row in _rows)
+            {
+                <article class="standard-quest-item" @key="row.Id">
+                    <div class="standard-quest-summary">
+                        <div>
+                            <h2>@row.Title</h2>
+                            <p>@KindLabel(row.Kind) · @ModeLabel(row.SubmissionMode) · @(row.Required ? "Obligatorisk" : "Valgfri")</p>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="secondary" aria-label="@($"Redigér {row.Title}")" disabled="@_busy" @onclick="() => Edit(row)">Redigér</button>
+                            <button type="button" class="secondary" aria-label="@($"Slet {row.Title}")" disabled="@_busy" @onclick="() => DeleteAsync(row)">Slet</button>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(row.Description))
+                    {
+                        <details>
+                            <summary>Se opgavebeskrivelse</summary>
+                            <p>@row.Description</p>
+                        </details>
+                    }
+                </article>
+            }
+        </div>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "forloeb")] public string? Plan { get; set; }
+    private CancellationTokenSource _request = new();
+    private const string FirstPlan = "h1";
+    private string _slug = FirstPlan;
+    private string? _queryPlan, _notice, _error;
+    private StandardQuestView[] _rows = [];
+    private StandardQuestView? _edited;
+    private bool _busy, _loading, _editing, _required = true, _disposed;
+    private string _title = "", _description = "", _mode = "individual", _kind = "main";
+    private string ApiPath => $"course-templates/{_slug}/quests";
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += AccountChanged;
+        ViewAs.Changed += AccountChanged;
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        var requested = CourseTemplateCatalog.Find(Plan) is { Kind: CourseKind.Hovedforlob } main ? main.Slug : FirstPlan;
+        if (_queryPlan == requested) return Task.CompletedTask;
+        _queryPlan = _slug = requested;
+        return ChangePlan();
+    }
+
+    private void AccountChanged() => _ = InvokeAsync(async () =>
+    {
+        if (_disposed) return;
+        var pending = ChangePlan();
+        StateHasChanged();
+        await pending;
+        if (!_disposed) StateHasChanged();
+    });
+
+    private async Task ChangePlan()
+    {
+        _request.Cancel();
+        _request.Dispose();
+        _request = new();
+        _rows = [];
+        _busy = false;
+        _error = _notice = null;
+        CloseEdit();
+        if (!Redirect.ShowsTeacherChrome) { _loading = false; return; }
+        var ct = _request.Token;
+        _loading = true;
+        await RunAsync(async token =>
+        {
+            var rows = await Http.GetFromJsonAsync<StandardQuestView[]>(ApiPath, token);
+            token.ThrowIfCancellationRequested();
+            _rows = rows ?? [];
+        }, "Standardquests kunne ikke hentes.");
+        if (!ct.IsCancellationRequested) _loading = false;
+    }
+
+    private void Edit(StandardQuestView? item)
+    {
+        _edited = item;
+        _title = item?.Title ?? "";
+        _description = item?.Description ?? "";
+        _kind = item?.Kind ?? "main";
+        _mode = item?.SubmissionMode ?? "individual";
+        _required = item?.Required ?? true;
+        _notice = null;
+        _editing = true;
+    }
+
+    private void CloseEdit()
+    {
+        _edited = null;
+        _editing = false;
+    }
+
+    private Task SaveAsync()
+    {
+        if (!_editing || string.IsNullOrWhiteSpace(_title)) return Task.CompletedTask;
+        return RunAsync(async ct =>
+        {
+            var input = new SaveStandardQuest(_title.Trim(), _description, _mode, _kind, _required, _edited?.Version ?? 0);
+            using var response = _edited is { } row
+                ? await Http.PutAsJsonAsync($"{ApiPath}/{row.Id:D}", input, ct)
+                : await Http.PostAsJsonAsync(ApiPath, input, ct);
+            ct.ThrowIfCancellationRequested();
+            if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound)
+            {
+                _error = "Standardquesten er ændret. Genindlæs listen, før du gemmer igen.";
+                return;
+            }
+            response.EnsureSuccessStatusCode();
+            var saved = await response.Content.ReadFromJsonAsync<StandardQuestView>(ct)
+                ?? throw new System.Text.Json.JsonException("Missing standard quest");
+            ct.ThrowIfCancellationRequested();
+            _rows = _rows.Where(item => item.Id != saved.Id).Append(saved).OrderBy(item => item.Title).ThenBy(item => item.Id).ToArray();
+            CloseEdit();
+            _notice = "Standardquesten er gemt.";
+        }, "Standardquesten kunne ikke gemmes.");
+    }
+
+    private Task DeleteAsync(StandardQuestView row) => RunAsync(async ct =>
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", ct, $"Slet standardquesten «{row.Title}»?")) return;
+        ct.ThrowIfCancellationRequested();
+        using var response = await Http.DeleteAsync($"{ApiPath}/{row.Id:D}?version={row.Version}", ct);
+        ct.ThrowIfCancellationRequested();
+        if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound)
+        {
+            _error = "Standardquesten er ændret. Genindlæs listen, før du sletter igen.";
+            return;
+        }
+        response.EnsureSuccessStatusCode();
+        _rows = _rows.Where(item => item.Id != row.Id).ToArray();
+        if (_edited?.Id == row.Id) CloseEdit();
+        _notice = "Standardquesten er slettet.";
+    }, "Standardquesten kunne ikke slettes.");
+
+    private async Task RunAsync(Func<CancellationToken, Task> action, string error)
+    {
+        if (_disposed || _busy || !Redirect.ShowsTeacherChrome) return;
+        var ct = _request.Token;
+        _busy = true;
+        _error = _notice = null;
+        try { await action(ct); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _error = error;
+        }
+        finally { if (!ct.IsCancellationRequested) _busy = false; }
+    }
+
+    private static string KindLabel(string kind) => kind switch { "daily" => "Dagsquest", "side" => "Sidequest", _ => "Hovedquest" };
+    private static string ModeLabel(string mode) => mode switch { "group" => "Gruppe", "either" => "Individuel eller gruppe", _ => "Individuel" };
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Auth.AuthStateChanged -= AccountChanged;
+        ViewAs.Changed -= AccountChanged;
+        _request.Cancel();
+        _request.Dispose();
+    }
+}

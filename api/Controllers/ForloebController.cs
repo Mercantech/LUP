@@ -5,6 +5,7 @@ using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Web.Courses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
     {
         var items = await db.Forloeb
             .AsNoTracking()
+            .Where(f => f.Hold == null || !f.Hold.Archived)
             .Include(f => f.Hold)!
             .ThenInclude(h => h!.Memberships)
             .Include(f => f.Hold)!
@@ -65,7 +67,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         return Ok(ToDto(f));
     }
 
-    public sealed record CreateForloebRequest(string? Name, string? Description, string? TemplateSlug = null);
+    public sealed record CreateForloebRequest(string? Name, string? Description, string? TemplateSlug = null,
+        bool IncludeStandardQuests = false);
 
     /// <summary>Opret forløb + automatisk 1:1 hold. Underviser/Admin.</summary>
     [HttpPost]
@@ -81,6 +84,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         var template = HoldTemplateSetup.Find(body.TemplateSlug);
         if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
             return BadRequest(new { error = "invalid_hold_template" });
+        if (body.IncludeStandardQuests && template?.Kind != CourseKind.Hovedforlob)
+            return BadRequest(new { error = "standard_quests_require_main_course" });
 
         var name = string.IsNullOrWhiteSpace(body.Name) ? template?.Title ?? "" : body.Name.Trim();
         if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
@@ -105,6 +110,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
 
         if (!await HoldTemplateSetup.StageAsync(db, hold, template, goals, ct))
             return StatusCode(503, new { error = "hold_template_goals_unavailable" });
+        if (body.IncludeStandardQuests)
+            await HoldTemplateSetup.StageStandardQuestsAsync(db, hold.Id, template!.Slug, ct);
 
         db.Forloeb.Add(forloeb);
         db.Hold.Add(hold);
@@ -165,7 +172,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         string? Name,
         string? Description,
         string? HoldName = null,
-        string? TemplateSlug = null);
+        string? TemplateSlug = null,
+        bool IncludeStandardQuests = false);
 
     /// <summary>
     /// Opret forløb + hold fra ét eller flere Lectio-Collector-hold (samles til én elevliste).
@@ -184,6 +192,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         var template = HoldTemplateSetup.Find(body.TemplateSlug);
         if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
             return BadRequest(new { error = "invalid_hold_template" });
+        if (body.IncludeStandardQuests && template?.Kind != CourseKind.Hovedforlob)
+            return BadRequest(new { error = "standard_quests_require_main_course" });
 
         var requestedHoldName = body.HoldName?.Trim();
         if (requestedHoldName is not null && (requestedHoldName.Length is 0 or > 200 || requestedHoldName.Any(char.IsControl)))
@@ -328,6 +338,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
 
         if (!await HoldTemplateSetup.StageAsync(db, hold, template, goals, ct))
             return StatusCode(503, new { error = "hold_template_goals_unavailable" });
+        if (body.IncludeStandardQuests)
+            await HoldTemplateSetup.StageStandardQuestsAsync(db, hold.Id, template!.Slug, ct);
 
         db.Forloeb.Add(forloeb);
         db.Hold.Add(hold);

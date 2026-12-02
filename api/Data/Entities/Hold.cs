@@ -8,6 +8,7 @@ public class Hold
     public Forloeb Forloeb { get; set; } = null!;
     public string Name { get; set; } = "";
     public string? TemplateSlug { get; set; }
+    public bool Archived { get; set; }
     /// <summary>Primær Lectio-nøgle (første importerede). Se også <see cref="LectioSources"/>.</summary>
     public string? LectioHoldKey { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }

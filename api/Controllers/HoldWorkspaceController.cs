@@ -77,6 +77,6 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
                 && (manage || db.LearningGroups.Any(g => g.GroupSetId == s.Id && g.Members.Any(m => m.Membership.UserSub == sub))), ct),
             await db.HoldLearningGoals.AsNoTracking().Where(g => g.HoldId == hold.Id)
                 .OrderBy(g => g.SubjectName).ThenByDescending(g => g.SourceVersion).ThenBy(g => g.Number)
-                .Select(g => new ImportedGoal(g.SourceVersion, g.EffectiveDate, g.SubjectCode, g.SubjectName, g.Number, g.Text)).ToArrayAsync(ct), hold.TemplateSlug));
+                .Select(g => new ImportedGoal(g.SourceVersion, g.EffectiveDate, g.SubjectCode, g.SubjectName, g.Number, g.Text)).ToArrayAsync(ct), hold.TemplateSlug, hold.Archived));
     }
 }

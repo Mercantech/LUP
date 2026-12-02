@@ -25,6 +25,10 @@ else
         <header class="hold-header">
             <div class="hold-identity"><span class="hold-emblem"><UiIcon Name="terminal" /></span><div><h1>@_workspace.Name</h1><p>@(CanManage ? "Din kommandocentral for undervisningen" : "Dit fælles sted for undervisningen")</p></div></div>
             <div class="hold-header-actions">
+                @if (_workspace.Archived)
+                {
+                    <span class="hold-state draft">Arkiveret</span>
+                }
                 <span class="hold-member-count"><UiIcon Name="people" /> @_workspace.MemberCount elever</span>
                 @if (CourseTemplateCatalog.Find(_workspace.TemplateSlug) is { } template)
                 {

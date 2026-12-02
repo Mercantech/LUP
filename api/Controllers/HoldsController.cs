@@ -18,7 +18,8 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
     private readonly CourseAccess access = new(db);
 
     [HttpGet("mine"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> Mine([FromQuery] Guid? asUser, CancellationToken ct)
+    public async Task<IActionResult> Mine([FromQuery] Guid? asUser, CancellationToken ct,
+        [FromQuery] bool includeArchived = false)
     {
         if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty)
             return Unauthorized();
@@ -31,6 +32,8 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
 
         var canManage = teacher && !asUser.HasValue;
         var holds = access.AccessibleHolds(User, manageOnly: teacher).AsNoTracking();
+        if (!includeArchived)
+            holds = holds.Where(h => !h.Archived);
         if (asUser is Guid pupil)
             holds = holds.Where(h => h.Memberships.Any(member => member.UserSub == pupil));
 
@@ -44,6 +47,7 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
                 h.Forloeb.Description,
                 h.CreatedAtUtc,
                 h.TemplateSlug,
+                h.Archived,
                 MemberCount = canManage ? h.Memberships.Count : 0,
                 UnlinkedMemberCount = canManage ? h.Memberships.Count(member => member.UserSub == null) : 0,
                 PrimaryLectioKey = h.LectioHoldKey,
@@ -62,7 +66,7 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
 
             return new MyHoldCard(card.Id, card.ForloebId, card.HoldName, card.ForloebName,
                 card.Description, card.CreatedAtUtc, card.MemberCount, card.UnlinkedMemberCount,
-                sources, canManage, card.IsFavorite, card.TemplateSlug);
+                sources, canManage, card.IsFavorite, card.TemplateSlug, card.Archived);
         }).ToArray());
     }
 
@@ -79,6 +83,59 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
         var updated = await access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id)
             .ExecuteUpdateAsync(setters => setters.SetProperty(h => h.Name, name), ct);
         return updated == 0 ? NotFound() : NoContent();
+    }
+
+    [HttpPut("{id:guid}/archive")]
+    public async Task<IActionResult> SetArchived(Guid id, SetHoldArchived input, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty)
+            return Unauthorized();
+
+        var updated = await access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(h => h.Archived, input.Archived), ct);
+        return updated == 0 ? NotFound() : NoContent();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, [FromBody] ConfirmHoldDeletion input, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty)
+            return Unauthorized();
+
+        var manageable = access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id);
+        var hold = await manageable.Select(h => new { h.ForloebId, h.Name }).SingleOrDefaultAsync(ct);
+        if (hold is null)
+            return NotFound();
+        if (!string.Equals(hold.Name, input.Name, StringComparison.Ordinal))
+            return Conflict(new { error = "hold_name_mismatch" });
+
+        // These records have restrictive hold references, or need an active hold for review.
+        var linked = await manageable.AnyAsync(h =>
+            db.NotionCollections.Any(c => c.HoldId == h.Id)
+            || db.NotionPages.Any(p => p.HoldId == h.Id)
+            || db.NotebookDocuments.Any(p => p.HoldId == h.Id)
+            || db.DrawingGrants.Any(g => g.HoldId == h.Id)
+            || db.FileAssets.Any(f => f.HoldId == h.Id)
+            || db.CourseMaterials.Any(m => m.HoldId == h.Id)
+            || db.LearningQuests.Any(q => q.HoldId == h.Id)
+            || db.LearningGroups.Any(g => g.HoldId == h.Id)
+            || db.LearningGroupSets.Any(s => s.HoldId == h.Id)
+            || db.AccountBadges.Any(b => b.HoldId == h.Id && b.Status == "pending"), ct);
+        if (linked)
+            return Conflict(new { error = "hold_in_use" });
+
+        try
+        {
+            // The one-to-one Forloeb owns the hold. A single delete also removes its cascading dependents.
+            var deleted = await db.Forloeb.Where(f => f.Id == hold.ForloebId
+                    && manageable.Any(h => h.ForloebId == f.Id && h.Name == input.Name))
+                .ExecuteDeleteAsync(ct);
+            return deleted == 1 ? NoContent() : Conflict(new { error = "hold_changed" });
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            return Conflict(new { error = "hold_in_use" });
+        }
     }
 
     [HttpPut("{id:guid}/template")]
