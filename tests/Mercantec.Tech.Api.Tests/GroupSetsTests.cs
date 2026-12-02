@@ -46,6 +46,51 @@ public sealed class GroupSetsTests : IAsyncLifetime
     private async Task<NotionGroupView> CreateGroup(Guid? setId, string name = "Gruppe 1", params Guid[] members) =>
         Value<NotionGroupView>(await Groups(teacher, true).Create(holdId, new(name, members.Length == 0 ? [memberId] : members, GroupSetId: setId), default));
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteRemovesOnlyTheSelectedGroup(bool inSet)
+    {
+        Guid? setId = inSet ? (await CreateSet()).Id : null;
+        var group = await CreateGroup(setId, "Projekt", memberId, peerId);
+        var other = await CreateGroup(setId, "Sparring", memberId);
+        db.ChangeTracker.Clear();
+        var controller = Groups(teacher, true);
+        Assert.IsType<NotFoundResult>(await Groups(student).Delete(holdId, group.Id, group.Version, default));
+        Assert.IsType<NotFoundResult>(await Groups(outsider, true).Delete(holdId, group.Id, group.Version, default));
+        Assert.IsType<NotFoundResult>(await Groups(outsider, true).Delete(otherHoldId, group.Id, group.Version, default));
+        Assert.IsType<ConflictObjectResult>(await controller.Delete(holdId, group.Id, group.Version + 1, default));
+        Assert.IsType<NoContentResult>(await controller.Delete(holdId, group.Id, group.Version, default));
+        Assert.IsType<NotFoundResult>(await controller.Delete(holdId, group.Id, group.Version, default));
+        var remaining = Assert.Single(Value<NotionGroupView[]>(await Groups(student).Groups(holdId, default)));
+        Assert.Equal(other.Id, remaining.Id);
+        Assert.Equal(2, await db.Memberships.CountAsync(m => m.HoldId == holdId));
+        Assert.Equal(other.Id, (await db.LearningGroupMembers.SingleAsync()).GroupId);
+    }
+
+    [Theory]
+    [InlineData("submission")]
+    [InlineData("audience")]
+    [InlineData("workspace")]
+    public async Task DeletePreservesGroupsUsedByQuests(string usage)
+    {
+        var group = await CreateGroup(null);
+        var quest = Value<QuestView>(await Quests(teacher, true).Create(new(holdId, "Projekt", "", "group", true, null), default));
+        if (usage == "submission")
+            db.QuestSubmissions.Add(new() { Id = Guid.NewGuid(), QuestId = quest.Id, GroupId = group.Id, OwnerKey = $"g:{group.Id:N}", CreatedBySub = student });
+        else if (usage == "audience")
+            db.QuestAudienceGroups.Add(new() { QuestId = quest.Id, GroupId = group.Id });
+        else
+        {
+            db.ClassroomAssignments.Add(new() { QuestId = quest.Id, Binding = new() { Id = Guid.NewGuid(), HoldId = holdId } });
+            db.ClassroomWorkspaces.Add(new() { Id = Guid.NewGuid(), QuestId = quest.Id, GroupId = group.Id });
+        }
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        Assert.IsType<ConflictObjectResult>(await Groups(teacher, true).Delete(holdId, group.Id, group.Version, default));
+        Assert.Equal(group.Id, (await db.LearningGroupMembers.SingleAsync()).GroupId);
+    }
+
     [Fact]
     public async Task SetsRequireTeachingAccessAndValidName()
     {

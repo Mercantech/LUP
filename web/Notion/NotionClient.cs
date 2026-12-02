@@ -65,6 +65,12 @@ public sealed class NotionClient(HttpClient http)
     public Task<NotionGroupView> CreateGroup(Guid holdId, string name, Guid[] membershipIds, CancellationToken ct, Guid? groupSetId = null) => Post<NotionGroupView>($"notion/holds/{holdId}/groups", new SaveNotionGroup(name, membershipIds, GroupSetId: groupSetId), ct);
     public Task<NotionGroupView[]> CreateGroupBatch(Guid holdId, SaveNotionGroup[] groups, CancellationToken ct, Guid? groupSetId = null, Guid? requestId = null) => Post<NotionGroupView[]>($"notion/holds/{holdId}/groups/batch", new SaveNotionGroupBatch(groups, groupSetId, requestId), ct);
 
+    public async Task DeleteGroup(Guid holdId, Guid id, int version, CancellationToken ct)
+    {
+        using var response = await http.DeleteAsync($"notion/holds/{holdId}/groups/{id}?version={version}", ct);
+        await Ensure(response, ct);
+    }
+
     public async Task<NotionGroupView> UpdateGroup(Guid holdId, Guid id, string name, Guid[] membershipIds, int version, CancellationToken ct, Guid? groupSetId = null)
     {
         using var response = await http.PutAsJsonAsync($"notion/holds/{holdId}/groups/{id}", new SaveNotionGroup(name, membershipIds, version, groupSetId), ct);
@@ -111,6 +117,10 @@ public sealed class NotionClient(HttpClient http)
                 "group_set_in_use" => "Gruppen har afleveringer og kan ikke flyttes til et andet gruppesæt.",
                 "invalid_group_batch" => "Giv grupperne forskellige navne, og fordel hver elev én gang i denne runde (højst 250 elever og 100 grupper).",
                 "batch_request_changed" => "Denne runde er allerede gemt med et andet indhold. Start en ny runde for at gemme en ny fordeling.",
+                "group_has_submissions" => "Gruppen har afleveringer og kan derfor ikke slettes.",
+                "group_is_quest_audience" => "Gruppen er valgt som målgruppe for en quest. Skift målgruppen på questen, før du sletter gruppen.",
+                "group_has_workspace" => "Gruppen er knyttet til en GitHub-opgave og kan derfor ikke slettes.",
+                "group_in_use" => "Gruppen er taget i brug. Opdatér gruppelisten for at se ændringerne.",
                 "group_changed" => "Gruppen er ændret af en anden. Opdatér listen, og prøv igen.",
                 "draft_changed" or "stale_draft" or "publication_conflict" => "Kladden er ændret. Vent på lagring, og prøv at udgive igen.",
                 "publication_missing" => "Udgivelsen er trukket tilbage. Genindlæs siden, hvis du vil udgive den igen.",
