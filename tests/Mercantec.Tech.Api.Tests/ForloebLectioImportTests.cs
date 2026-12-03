@@ -310,16 +310,18 @@ public sealed class ForloebLectioImportTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Opting_in_copies_only_the_selected_main_courses_quest_drafts(bool fromLectio)
+    [InlineData(false, "h6")]
+    [InlineData(true, "h6")]
+    [InlineData(false, "deploy-or-die")]
+    [InlineData(true, "deploy-or-die")]
+    public async Task Opting_in_copies_only_the_selected_plans_quest_drafts(bool fromLectio, string slug)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:;Foreign Keys=True");
         await connection.OpenAsync();
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        using var source = GoalSource(("16878", 5), ("6279", 3));
+        using var source = GoalSource(("16878", 5), ("6279", 3), ("20738", 7), ("22253", 5));
         using var collector = new HttpClient(new Collector(_ => Task.FromResult<object>(new
         {
             name = "H6",
@@ -327,18 +329,19 @@ public sealed class ForloebLectioImportTests
         }))) { BaseAddress = new Uri("https://collector.example/api/") };
         var controller = Controller(db, collector, Guid.NewGuid(), new(source, cache));
         var catalog = new StandardQuestsController(db) { ControllerContext = controller.ControllerContext };
-        var standard = new SaveStandardQuest("Præsentér dit projekt", "Brug en kort demonstration.", "group", "side", Required: false);
-        var saved = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await catalog.Create("h6", standard, default)).Value);
+        var standard = new SaveStandardQuest("Præsentér dit projekt", "Brug en kort demonstration.", "group", "side",
+            Required: false, PlanSlugs: ["h6", "deploy-or-die"]);
+        var saved = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await catalog.Create(null, standard, default)).Value);
         Assert.IsType<OkObjectResult>(await catalog.Create("h1", new("H1 quest", "Kun til H1"), default));
 
         Assert.IsType<BadRequestObjectResult>((await controller.Create(new("Workshop", null,
             IncludeStandardQuests: true), default)).Result);
         var result = fromLectio
             ? await controller.CreateFromLectio(new("h6/pro", null, "Hold med quests", null,
-                HoldName: "Hold med quests", TemplateSlug: "h6", IncludeStandardQuests: true), default)
-            : await controller.Create(new("Hold med quests", null, "h6", IncludeStandardQuests: true), default);
+                HoldName: "Hold med quests", TemplateSlug: slug, IncludeStandardQuests: true), default)
+            : await controller.Create(new("Hold med quests", null, slug, IncludeStandardQuests: true), default);
         Assert.IsType<CreatedAtActionResult>(result.Result);
-        Assert.IsType<CreatedAtActionResult>((await controller.Create(new("Hold uden quests", null, "h6"), default)).Result);
+        Assert.IsType<CreatedAtActionResult>((await controller.Create(new("Hold uden quests", null, slug), default)).Result);
 
         var draft = await db.LearningQuests.AsNoTracking().SingleAsync();
         Assert.NotEqual(saved.Id, draft.Id);
@@ -353,7 +356,7 @@ public sealed class ForloebLectioImportTests
         Assert.Null(draft.GroupSetId);
         Assert.Equal("hold", draft.AudienceMode);
         Assert.Equal(fromLectio ? 1 : 0, await db.Memberships.CountAsync());
-        Assert.IsType<NoContentResult>(await catalog.Delete("h6", saved.Id, saved.Version, default));
+        Assert.IsType<NoContentResult>(await catalog.Delete(null, saved.Id, saved.Version, default));
         Assert.Equal(draft.Title, await db.LearningQuests.Select(q => q.Title).SingleAsync());
     }
 
@@ -376,19 +379,33 @@ public sealed class ForloebLectioImportTests
         var input = new SaveStandardQuest("Mit projekt", "Byg et produkt");
         Assert.IsType<ForbidResult>(await student.Create("h2", input, default));
         Assert.IsType<ForbidResult>(await student.List("h2", default));
-        Assert.IsType<NotFoundResult>(await teacher.Create("game-design", input, default));
+        Assert.IsType<NotFoundResult>(await teacher.Create("h7", input, default));
+        Assert.IsType<BadRequestObjectResult>(await teacher.Create(null, input, default));
+        Assert.IsType<BadRequestObjectResult>(await teacher.Create(null, input with { PlanSlugs = ["h2", "h7"] }, default));
         Assert.IsType<BadRequestObjectResult>(await teacher.Create("h2", input with { SubmissionMode = "forkert" }, default));
 
         var row = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await teacher.Create("H2", input, default)).Value);
         Assert.IsType<NotFoundResult>(await teacher.Update("h3", row.Id, input with { Version = row.Version }, default));
         Assert.IsType<ConflictObjectResult>(await teacher.Update("h2", row.Id, input, default));
-        var edit = input with { Title = "Nyt projekt", Version = row.Version };
+        Assert.Equal(["h2"], row.PlanSlugs ?? []);
+        var edit = input with { Title = "Nyt projekt", Version = row.Version, PlanSlugs = ["H2", "game-design", "h2"] };
         var updated = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await teacher.Update("h2", row.Id, edit, default)).Value);
         Assert.Equal(row.Version + 1, updated.Version);
         Assert.Equal(edit.Title, Assert.Single(Assert.IsType<StandardQuestView[]>(
             Assert.IsType<OkObjectResult>(await teacher.List("h2", default)).Value)).Title);
+        Assert.Equal(["game-design", "h2"], updated.PlanSlugs ?? []);
+        var elective = Assert.Single(Assert.IsType<StandardQuestView[]>(
+            Assert.IsType<OkObjectResult>(await teacher.List("game-design", default)).Value));
+        Assert.Equal(row.Id, elective.Id);
+        Assert.Single(Assert.IsType<StandardQuestView[]>(Assert.IsType<OkObjectResult>(await teacher.List(null, default)).Value));
         Assert.IsType<ConflictObjectResult>(await teacher.Delete("h2", row.Id, row.Version, default));
-        Assert.IsType<NoContentResult>(await teacher.Delete("h2", row.Id, updated.Version, default));
+        Assert.IsType<ConflictObjectResult>(await teacher.Delete("h2", row.Id, updated.Version, default));
+        Assert.IsType<ConflictObjectResult>(
+            await teacher.Update("h2", row.Id, input with { Version = updated.Version }, default));
+        var movedEdit = edit with { Version = updated.Version, PlanSlugs = ["game-design"] };
+        var moved = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await teacher.Update(null, row.Id, movedEdit, default)).Value);
+        Assert.Empty(Assert.IsType<StandardQuestView[]>(Assert.IsType<OkObjectResult>(await teacher.List("h2", default)).Value));
+        Assert.IsType<NoContentResult>(await teacher.Delete(null, row.Id, moved.Version, default));
         Assert.Empty(await db.StandardQuests.ToArrayAsync());
     }
 

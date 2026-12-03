@@ -5,7 +5,6 @@ using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Learning;
-using Mercantec.Tech.Web.Courses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -84,8 +83,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         var template = HoldTemplateSetup.Find(body.TemplateSlug);
         if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
             return BadRequest(new { error = "invalid_hold_template" });
-        if (body.IncludeStandardQuests && template?.Kind != CourseKind.Hovedforlob)
-            return BadRequest(new { error = "standard_quests_require_main_course" });
+        if (body.IncludeStandardQuests && template is null)
+            return BadRequest(new { error = "standard_quests_require_plan" });
 
         var name = string.IsNullOrWhiteSpace(body.Name) ? template?.Title ?? "" : body.Name.Trim();
         if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
@@ -192,8 +191,8 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         var template = HoldTemplateSetup.Find(body.TemplateSlug);
         if (!string.IsNullOrWhiteSpace(body.TemplateSlug) && template is null)
             return BadRequest(new { error = "invalid_hold_template" });
-        if (body.IncludeStandardQuests && template?.Kind != CourseKind.Hovedforlob)
-            return BadRequest(new { error = "standard_quests_require_main_course" });
+        if (body.IncludeStandardQuests && template is null)
+            return BadRequest(new { error = "standard_quests_require_plan" });
 
         var requestedHoldName = body.HoldName?.Trim();
         if (requestedHoldName is not null && (requestedHoldName.Length is 0 or > 200 || requestedHoldName.Any(char.IsControl)))

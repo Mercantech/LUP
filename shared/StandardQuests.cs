@@ -1,7 +1,7 @@
 namespace Mercantec.Tech.Contracts;
 
 public sealed record StandardQuestView(Guid Id, string Title, string Description, string SubmissionMode,
-    string Kind, bool Required, int Version);
+    string Kind, bool Required, int Version, string[]? PlanSlugs = null);
 
 public sealed record SaveStandardQuest(string Title, string Description, string SubmissionMode = "individual",
-    string Kind = "main", bool Required = true, int Version = 0);
+    string Kind = "main", bool Required = true, int Version = 0, string[]? PlanSlugs = null);

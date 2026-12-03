@@ -52,13 +52,19 @@ public partial class AppDbContext
         {
             e.ToTable("standard_quests");
             e.HasKey(x => x.Id);
-            e.HasIndex(x => x.TemplateSlug);
-            e.Property(x => x.TemplateSlug).HasMaxLength(64).IsRequired();
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(20000).IsRequired();
             e.Property(x => x.SubmissionMode).HasMaxLength(16).IsRequired();
             e.Property(x => x.Kind).HasMaxLength(12).IsRequired();
             e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasMany(x => x.Plans).WithOne().HasForeignKey(x => x.StandardQuestId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<StandardQuestPlan>(e =>
+        {
+            e.ToTable("standard_quest_plans");
+            e.HasKey(x => new { x.StandardQuestId, x.TemplateSlug });
+            e.HasIndex(x => x.TemplateSlug);
+            e.Property(x => x.TemplateSlug).HasMaxLength(64);
         });
         model.Entity<QuestGoldAward>(e =>
         {

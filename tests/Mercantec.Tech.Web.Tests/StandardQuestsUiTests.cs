@@ -1,0 +1,53 @@
+using System.Net;
+using System.Net.Http.Json;
+using Bunit;
+using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Pages.Courses.Template;
+
+namespace Mercantec.Tech.Web.Tests;
+
+public sealed class StandardQuestsUiTests
+{
+    [Fact]
+    public async Task Teacher_can_choose_main_courses_and_electives_for_one_quest()
+    {
+        using var api = new CatalogApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<StandardQuests>();
+        page.Find(".standard-quest-tools button").Click();
+        page.Find(".standard-quest-form input[maxlength=200]").Input("Video af dit projekt");
+        Assert.True(page.Find("button[type=submit]").HasAttribute("disabled"));
+
+        page.Find(".standard-quest-plans button").Click();
+        Assert.Equal(9, page.FindAll(".standard-quest-plan-option input[checked]").Count);
+        page.Find(".standard-quest-plans button").Click();
+        foreach (var plan in new[] { "H2", "Machine Learning" })
+            page.FindAll(".standard-quest-plan-option").Single(label => label.TextContent.Trim() == plan)
+                .QuerySelector("input")!.Change(true);
+
+        page.Find(".standard-quest-form").Submit();
+        page.WaitForAssertion(() => Assert.Equal(["h2", "machine-learning"], api.Saved?.PlanSlugs ?? []));
+        Assert.Contains("H2 · Machine Learning", page.Find(".standard-quest-plan-list").TextContent);
+        page.Find(".standard-quest-tools select").Change("machine-learning");
+        Assert.Single(page.FindAll(".standard-quest-item"));
+        page.Find(".standard-quest-tools select").Change("h3");
+        Assert.Empty(page.FindAll(".standard-quest-item"));
+    }
+
+    private sealed class CatalogApi : HttpMessageHandler
+    {
+        public SaveStandardQuest? Saved { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.AbsolutePath != "/api/standard-quests") return new(HttpStatusCode.NotFound);
+            if (request.Method == HttpMethod.Get)
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(Array.Empty<StandardQuestView>()) };
+
+            Saved = await request.Content!.ReadFromJsonAsync<SaveStandardQuest>(ct);
+            var view = new StandardQuestView(Guid.NewGuid(), Saved!.Title, Saved.Description,
+                Saved.SubmissionMode, Saved.Kind, Saved.Required, 1, Saved.PlanSlugs);
+            return new(HttpStatusCode.OK) { Content = JsonContent.Create(view) };
+        }
+    }
+}

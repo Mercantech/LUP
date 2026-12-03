@@ -3817,11 +3817,6 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
-                    b.Property<string>("TemplateSlug")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -3833,9 +3828,23 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.ToTable("standard_quests", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuestPlan", b =>
+                {
+                    b.Property<Guid>("StandardQuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TemplateSlug")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("StandardQuestId", "TemplateSlug");
+
                     b.HasIndex("TemplateSlug");
 
-                    b.ToTable("standard_quests", (string)null);
+                    b.ToTable("standard_quest_plans", (string)null);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StudentDirectoryDetails", b =>
@@ -5170,6 +5179,15 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuestPlan", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.StandardQuest", null)
+                        .WithMany("Plans")
+                        .HasForeignKey("StandardQuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.SubmissionDraftFile", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.FileAsset", "FileAsset")
@@ -5394,6 +5412,11 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("DraftFiles");
 
                     b.Navigation("Revisions");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuest", b =>
+                {
+                    b.Navigation("Plans");
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.SubmissionFeedback", b =>

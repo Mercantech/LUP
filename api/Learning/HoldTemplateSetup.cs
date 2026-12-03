@@ -51,7 +51,7 @@ internal static class HoldTemplateSetup
 
     internal static async Task StageStandardQuestsAsync(AppDbContext db, Guid holdId, string slug, CancellationToken ct)
     {
-        var standard = await db.StandardQuests.AsNoTracking().Where(q => q.TemplateSlug == slug)
+        var standard = await db.StandardQuests.AsNoTracking().Where(q => q.Plans.Any(plan => plan.TemplateSlug == slug))
             .OrderBy(q => q.Title).ThenBy(q => q.Id).ToArrayAsync(ct);
         db.LearningQuests.AddRange(standard.Select(q => QuestDefinition.Create(new SaveQuest(holdId, q.Title,
             q.Description, q.SubmissionMode, Published: false, DeadlineUtc: null, Kind: q.Kind, Required: q.Required))));
