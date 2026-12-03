@@ -1,0 +1,228 @@
+@inject HttpClient Http
+@inject AuthService Auth
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="qa-board">
+    @if (Subject.HasValue)
+    {
+        <form class="qa-form" @onsubmit="AskAsync" @onsubmit:preventDefault>
+            <label for="practical-question">Hvad vil du gerne vide?</label>
+            <p id="practical-question-help">Underviserne kan læse dit spørgsmål. Når det er besvaret, bliver både spørgsmål og svar vist her på siden. Undlad at skrive personlige oplysninger.</p>
+            <textarea id="practical-question" rows="3" maxlength="@PracticalQuestionLimits.QuestionLength"
+                      aria-describedby="practical-question-help" required disabled="@_saving"
+                      @bind="_question" @bind:event="oninput"></textarea>
+            <button type="submit" class="action" disabled="@(_saving || string.IsNullOrWhiteSpace(_question))">Send spørgsmål</button>
+        </form>
+    }
+    else
+    {
+        <p><button type="button" class="action" @onclick="LogInAsync" disabled="@_startingLogin">Log ind for at stille et spørgsmål</button></p>
+    }
+
+    @if (_status is not null)
+    {
+        <p role="status">@_status</p>
+    }
+    @if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+    }
+    @if (_loading)
+    {
+        <p role="status">Henter spørgsmål…</p>
+    }
+    else if (_loadFailed)
+    {
+        <p role="status">Spørgsmålene kunne ikke hentes.</p>
+        <button type="button" class="action subtle" @onclick="LoadAsync">Prøv igen</button>
+    }
+    else if (_questions.Length == 0)
+    {
+        <p>Der er endnu ingen spørgsmål at vise.</p>
+    }
+
+    @foreach (var entry in _questions)
+    {
+        <div class="qa-entry" @key="entry.Id">
+            <h3 class="qa-text">@entry.Question</h3>
+            @if (entry.Answer is not null)
+            {
+                <p class="qa-text">@entry.Answer</p>
+                <p class="qa-meta">Besvaret af @entry.AnsweredBy</p>
+            }
+            else
+            {
+                <p class="qa-meta">Afventer svar</p>
+                @if (_canAnswer && _answering == entry.Id)
+                {
+                    <form class="qa-form" @onsubmit="SaveAnswerAsync" @onsubmit:preventDefault>
+                        <label for="practical-answer">Svar til offentlig visning</label>
+                        <textarea id="practical-answer" rows="4" maxlength="@PracticalQuestionLimits.AnswerLength"
+                                  required disabled="@_saving" @bind="_answer" @bind:event="oninput"></textarea>
+                        <div class="qa-actions">
+                            <button type="submit" class="action" disabled="@(_saving || string.IsNullOrWhiteSpace(_answer))">Offentliggør svar</button>
+                            <button type="button" class="action subtle" disabled="@_saving" @onclick="CloseAnswer">Annuller</button>
+                        </div>
+                    </form>
+                }
+                else if (_canAnswer)
+                {
+                    <button type="button" class="action subtle" disabled="@(_saving || _answering.HasValue)" @onclick="() => OpenAnswer(entry.Id)">Svar</button>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Subject { get; set; }
+    private readonly CancellationTokenSource _lifetime = new();
+    private PracticalQuestionDto[] _questions = [];
+    private bool _canAnswer;
+    private bool _loading;
+    private bool _loadFailed;
+    private bool _saving;
+    private bool _startingLogin;
+    private string? _status;
+    private string? _error;
+    private string _question = "";
+    private Guid _attemptId;
+    private string? _attemptText;
+    private Guid? _answering;
+    private string _answer = "";
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadFailed = false;
+        try
+        {
+            var result = await Http.GetFromJsonAsync<PracticalQuestionsDto>("practical-questions", _lifetime.Token);
+            _questions = result?.Questions ?? [];
+            _canAnswer = Subject.HasValue && result?.CanAnswer == true;
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            _loadFailed = true;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task AskAsync()
+    {
+        var question = _question.Trim();
+        if (_saving || Subject is not Guid subject || question.Length == 0) return;
+        if (_attemptText != question)
+        {
+            _attemptText = question;
+            _attemptId = Guid.NewGuid();
+        }
+
+        await SaveAsync(async ct =>
+        {
+            using var response = await Http.PostAsJsonAsync("practical-questions", new AskPracticalQuestion(_attemptId, subject, question), ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _error = SaveError(response, "Spørgsmålet kunne ikke sendes. Prøv igen.");
+                return;
+            }
+
+            _question = "";
+            _attemptText = null;
+            _status = "Dit spørgsmål er sendt og afventer svar fra en underviser.";
+            await LoadAsync();
+        });
+    }
+
+    private async Task SaveAnswerAsync()
+    {
+        var answer = _answer.Trim();
+        if (_saving || !_canAnswer || Subject is not Guid subject || _answering is not Guid id || answer.Length == 0) return;
+        await SaveAsync(async ct =>
+        {
+            using var response = await Http.PutAsJsonAsync($"practical-questions/{id}/answer", new AnswerPracticalQuestion(subject, answer), ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _error = SaveError(response, response.StatusCode == System.Net.HttpStatusCode.Conflict
+                    ? "Svaret kunne ikke gemmes. Spørgsmålet kan allerede være besvaret. Indlæser listen igen."
+                    : "Svaret kunne ikke gemmes. Prøv igen.");
+                if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+                {
+                    await LoadAsync();
+                    if (_questions.Any(item => item.Id == id && item.Answer is not null)) CloseAnswer();
+                }
+                return;
+            }
+
+            CloseAnswer();
+            _status = "Svaret er offentliggjort.";
+            await LoadAsync();
+        });
+    }
+
+    private async Task SaveAsync(Func<CancellationToken, Task> save)
+    {
+        _saving = true;
+        _error = _status = null;
+        try
+        {
+            await save(_lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        {
+            _error = "Der opstod et problem med forbindelsen. Prøv igen.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private static string SaveError(HttpResponseMessage response, string fallback) => (int)response.StatusCode switch
+    {
+        401 => "Din session er udløbet. Log ind igen.",
+        403 => "Du har ikke adgang til at besvare spørgsmål.",
+        429 or 503 => "Vent lidt, og prøv igen.",
+        _ => fallback
+    };
+
+    private void OpenAnswer(Guid id)
+    {
+        _answering = id;
+        _answer = "";
+    }
+
+    private void CloseAnswer()
+    {
+        _answering = null;
+        _answer = "";
+    }
+
+    private async Task LogInAsync()
+    {
+        if (_startingLogin) return;
+        _startingLogin = true;
+        try
+        {
+            await Auth.BeginLoginAsync("/info#qa");
+        }
+        catch (JSException)
+        {
+            Nav.NavigateTo(AuthReturnPath.LoginUrl("/info#qa"));
+        }
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

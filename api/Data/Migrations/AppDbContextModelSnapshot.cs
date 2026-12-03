@@ -4205,6 +4205,38 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("wordle_schedule", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.PracticalQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Answer")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("AnsweredBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("AuthorSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("practical_questions", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.HomeGame.HomeBuildReceiptRow", b =>
                 {
                     b.Property<Guid>("UserSub")

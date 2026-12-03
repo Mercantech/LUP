@@ -246,6 +246,10 @@ builder.Services.AddHttpClient<MaalpindeClient>(client =>
     client.BaseAddress = new Uri("https://maalpinde.lup.dk/api/");
     client.Timeout = TimeSpan.FromSeconds(15);
 });
+builder.Services.AddRateLimiter(options => options.AddPolicy(Mercantec.Tech.Api.Controllers.PracticalQuestionsController.WriteRateLimit, context =>
+    RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));
+
 builder.Services.AddRateLimiter(options => options.AddPolicy("github-profile-sync", context =>
     RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) })));

@@ -1,0 +1,32 @@
+.qa-form, .qa-entry {
+    padding: 1rem;
+    margin-block: .75rem;
+    background: var(--paper);
+    border: 1px solid var(--rule, #d6deea);
+    border-radius: .75rem;
+}
+
+.qa-form label {
+    display: block;
+    font-weight: 650;
+}
+
+.qa-form textarea {
+    display: block;
+    width: 100%;
+    margin-block: .5rem .75rem;
+    padding: .6rem;
+    background: var(--bg, var(--paper));
+    color: var(--ink);
+    border: 1px solid var(--muted);
+    border-radius: .4rem;
+    font: inherit;
+    resize: vertical;
+}
+
+.qa-form p, .qa-meta { color: var(--muted); }
+.qa-meta { font-size: .9rem; }
+.qa-entry h3 { margin-top: 0; font-size: 1.1rem; }
+.qa-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qa-entry > :last-child { margin-bottom: 0; }
+.qa-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

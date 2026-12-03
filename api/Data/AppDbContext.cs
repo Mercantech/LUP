@@ -24,6 +24,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        ConfigurePracticalQuestions(modelBuilder);
         ConfigureAvatarProfiles(modelBuilder);
         ConfigureHomeGame(modelBuilder);
         ConfigureStudentDirectory(modelBuilder);

@@ -1,5 +1,6 @@
 @page "/info"
 @using Mercantec.Tech.Web.Pages.Datahouse
+@inject AuthService Auth
 
 <PageTitle>Praktisk information · LUP</PageTitle>
 <HeadContent>
@@ -10,7 +11,7 @@
 <article class="practical-info">
     <header class="info-intro">
         <h1>Praktisk information</h1>
-        <p>Her finder du Datahouse, dit digitale studiekort og de platforme, du bruger i hverdagen på Mercantec.</p>
+        <p>Her finder du Datahouse, dit digitale studiekort og de platforme, du bruger i hverdagen på Mercantec. Du kan også <a href="/info#qa">stille et spørgsmål til underviserne</a>.</p>
     </header>
 
     <section id="find-vej">
@@ -164,6 +165,19 @@
             <div><dt>Hvor får jeg opgaver og daglige beskeder?</dt><dd>På de fleste forløb bruger du Microsoft Teams med din EDU-konto. Se <a href="/info#platforme">digitale platforme</a>.</dd></div>
         </dl>
     </section>
+
+    <section id="qa">
+        <h2>Spørgsmål og svar</h2>
+        <AuthorizeView>
+            <Authorized>
+                <PracticalQuestionBoard @key="Auth.Subject" Subject="@(Guid.TryParse(Auth.Subject, out var subject) ? subject : null)" />
+            </Authorized>
+            <NotAuthorized>
+                <PracticalQuestionBoard />
+            </NotAuthorized>
+        </AuthorizeView>
+    </section>
+
 
     <p class="source"><a href="https://app.notion.com/p/mercantec/Praktisk-Information-9d24789a56af4519954d90dbc5f18ff6">Kilde · Praktisk information i Mercantec Wiki</a></p>
 </article>
