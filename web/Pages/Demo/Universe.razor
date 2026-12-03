@@ -25,9 +25,40 @@ else if (!Auth.IsAuthenticated)
 else if (PathKey == "progress")
 {
     <header class="page-title"><div><h1>Din udvikling</h1><p>Det, du lærer, bygger videre. På tværs af forløb og projekter.</p></div><a class="secondary" href="/universe/unlocks">Se kommende oplåsninger</a></header>
-    <div class="v3-wallet-panel"><div><strong>Level @World.CurrentLevel</strong><span>Dit karriere-level</span></div><div><strong>1.240</strong><span>Samlet XP</span></div><div class="v3-gold"><strong><i class="v3-gold-dot"></i>@World.Gold</strong><span>Guld</span></div></div>
-    <section class="panel progress-overview"><h2>På vej mod level 8</h2><div class="v3-level-track"><span style="width:20%"></span></div><p>40 af 200 XP · 160 XP til næste level</p></section>
-    <div class="cols"><section class="panel"><h2>Forløbs-XP</h2><div class="row"><span class="mark"><UiIcon Name="chip" /></span><div><h3><a href="/learning/h3">H3 · 2026</a></h3><p>Fra sensor til dashboard</p></div><strong>420 XP</strong></div><div class="row"><span class="mark"><UiIcon Name="game" /></span><div><h3><a href="/learning/game">Game design fra bunden</a></h3><p>Rune Run og dit eget spil</p></div><strong>320 XP</strong></div></section><aside class="panel"><h2>Brug dine fremskridt</h2><p>Lås nye avatars op, find møbler til dit rum, og se de badges, der åbner særlige ting.</p><div class="actions"><a class="secondary" href="/profile/character">Min avatarsamling</a><a class="secondary" href="/universe/shop">Til butikken</a><a class="secondary" href="/progress/badges">Mine badges</a></div></aside></div>
+    @if (ViewAs.IsActive)
+    {
+        <p>XP og guld vises på elevens egen konto.</p>
+    }
+    else if (!World.AvatarProfileReady && World.AvatarProfileError is { } error)
+    {
+        <p role="alert">@error</p>
+        <button type="button" class="secondary" @onclick="RefreshProgress">Prøv igen</button>
+    }
+    else if (!World.AvatarProfileReady)
+    {
+        <p role="status">Henter XP og guld…</p>
+    }
+    else
+    {
+        <div class="v3-wallet-panel">
+            <div><strong>Level @World.CurrentLevel</strong><span>Dit karriere-level</span></div>
+            <div><strong>@World.Xp.ToString("N0", Danish)</strong><span>Optjent XP</span></div>
+            <div class="v3-gold"><strong><i class="v3-gold-dot"></i>@World.Gold.ToString("N0", Danish)</strong><span>Guld</span></div>
+        </div>
+        <section class="panel progress-overview">
+            <h2>På vej mod level @((long)World.CurrentLevel + 1)</h2>
+            <div class="v3-level-track" role="progressbar" aria-label="XP i dit nuværende level" aria-valuemin="0"
+                aria-valuemax="@AvatarEconomy.XpPerLevel" aria-valuenow="@World.XpInLevel">
+                <span style="width:@(World.XpInLevel * 100 / AvatarEconomy.XpPerLevel)%"></span>
+            </div>
+            <p>@World.XpInLevel af @AvatarEconomy.XpPerLevel XP · @World.XpRemaining XP til næste level</p>
+        </section>
+        <div class="actions">
+            <a class="secondary" href="/profile/character">Min avatarsamling</a>
+            <a class="secondary" href="/universe/shop">Til butikken</a>
+            <a class="secondary" href="/progress/badges">Mine badges</a>
+        </div>
+    }
 }
 else if (PathKey == "progress/badges")
 {
@@ -79,6 +110,7 @@ else
 
 @code {
     [SupplyParameterFromQuery(Name = "avatar")] public string? RequestedAvatarId { get; set; }
+    private static readonly System.Globalization.CultureInfo Danish = System.Globalization.CultureInfo.GetCultureInfo("da-DK");
 
     private string PathKey
     {
@@ -116,8 +148,29 @@ else
         _ => "Tomt felt"
     };
 
-    protected override async Task OnInitializedAsync() { Auth.AuthStateChanged += OnAuth; ViewAs.Changed += OnAuth; Nav.LocationChanged += OnLocation; World.Changed += OnAuth; await World.EnsureAsync(); }
+    protected override async Task OnInitializedAsync()
+    {
+        Auth.AuthStateChanged += OnAuth;
+        ViewAs.Changed += OnAuth;
+        Nav.LocationChanged += OnLocation;
+        World.Changed += OnAuth;
+        await World.EnsureAsync();
+        if (PathKey == "progress") await RefreshProgress();
+    }
+
+    private async Task RefreshProgress()
+    {
+        if (!Auth.IsAuthenticated || ViewAs.IsActive) return;
+        var alreadyLoaded = World.AvatarProfileReady || World.AvatarProfileError is not null;
+        await World.BindAvatarProfileAsync(Auth.Subject);
+        if (alreadyLoaded) await World.ReloadAvatarProfileAsync();
+    }
+
     private void OnAuth() => InvokeAsync(StateHasChanged);
-    private void OnLocation(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    private void OnLocation(object? sender, LocationChangedEventArgs e) => InvokeAsync(async () =>
+    {
+        if (PathKey == "progress") await RefreshProgress();
+        StateHasChanged();
+    });
     public void Dispose() { Auth.AuthStateChanged -= OnAuth; ViewAs.Changed -= OnAuth; Nav.LocationChanged -= OnLocation; World.Changed -= OnAuth; }
 }

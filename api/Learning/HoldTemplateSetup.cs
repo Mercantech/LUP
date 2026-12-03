@@ -54,7 +54,8 @@ internal static class HoldTemplateSetup
         var standard = await db.StandardQuests.AsNoTracking().Where(q => q.Plans.Any(plan => plan.TemplateSlug == slug))
             .OrderBy(q => q.Title).ThenBy(q => q.Id).ToArrayAsync(ct);
         db.LearningQuests.AddRange(standard.Select(q => QuestDefinition.Create(new SaveQuest(holdId, q.Title,
-            q.Description, q.SubmissionMode, Published: false, DeadlineUtc: null, Kind: q.Kind, Required: q.Required))));
+            q.Description, q.SubmissionMode, Published: false, DeadlineUtc: null, Kind: q.Kind, Required: q.Required,
+            RewardXp: q.RewardXp, RewardGold: q.RewardGold))));
     }
 
     internal static async Task<List<HoldLearningGoal>?> LoadGoalsAsync(Guid holdId, CourseTemplate template,

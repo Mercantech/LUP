@@ -30,7 +30,7 @@ public sealed class StandardQuestsController(AppDbContext db) : ControllerBase
         var rows = await ForPlan(plan?.Slug).AsNoTracking()
             .OrderBy(q => q.Title).ThenBy(q => q.Id)
             .Select(q => new StandardQuestView(q.Id, q.Title, q.Description, q.SubmissionMode, q.Kind, q.Required, q.Version,
-                q.Plans.OrderBy(p => p.TemplateSlug).Select(p => p.TemplateSlug).ToArray()))
+                q.Plans.OrderBy(p => p.TemplateSlug).Select(p => p.TemplateSlug).ToArray(), q.RewardXp, q.RewardGold))
             .ToArrayAsync(ct);
         return Ok(rows);
     }
@@ -48,7 +48,8 @@ public sealed class StandardQuestsController(AppDbContext db) : ControllerBase
         if (!CanManage) return Forbid();
         var plan = HoldTemplateSetup.Find(slug);
         if (slug is not null && plan is null) return NotFound();
-        if (!QuestDefinition.IsValid(input.Title, input.Description, input.SubmissionMode, input.Kind))
+        if (!QuestDefinition.IsValid(input.Title, input.Description, input.SubmissionMode, input.Kind)
+            || !QuestDefinition.ValidRewards(input.RewardXp, input.RewardGold))
             return BadRequest(new { error = "invalid_quest" });
 
         var requested = input.PlanSlugs ?? (id is null && plan is not null ? [plan.Slug] : null);
@@ -68,7 +69,8 @@ public sealed class StandardQuestsController(AppDbContext db) : ControllerBase
         }
         else
         {
-            quest = new StandardQuest { Id = Guid.NewGuid() };
+            var defaults = QuestRewards.DefaultsFor(input.Kind);
+            quest = new StandardQuest { Id = Guid.NewGuid(), RewardXp = defaults.Xp, RewardGold = defaults.Gold };
             db.StandardQuests.Add(quest);
         }
 
@@ -86,10 +88,12 @@ public sealed class StandardQuestsController(AppDbContext db) : ControllerBase
         quest.SubmissionMode = input.SubmissionMode;
         quest.Kind = input.Kind;
         quest.Required = input.Required;
+        quest.RewardXp = input.RewardXp ?? quest.RewardXp;
+        quest.RewardGold = input.RewardGold ?? quest.RewardGold;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "standard_quest_changed" }); }
         return Ok(new StandardQuestView(quest.Id, quest.Title, quest.Description, quest.SubmissionMode, quest.Kind, quest.Required, quest.Version,
-            quest.Plans.Select(p => p.TemplateSlug).Order(StringComparer.Ordinal).ToArray()));
+            quest.Plans.Select(p => p.TemplateSlug).Order(StringComparer.Ordinal).ToArray(), quest.RewardXp, quest.RewardGold));
     }
 
     [HttpDelete("{id:guid}")]

@@ -1,4 +1,5 @@
 using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Data;
@@ -40,7 +41,11 @@ public partial class AppDbContext
         model.Entity<LearningQuest>(e =>
         {
             e.HasIndex(x => new { x.HoldId, x.GameDesignSlot }).IsUnique();
-            e.ToTable("learning_quests"); e.HasKey(x => x.Id);
+            e.ToTable("learning_quests", table => table.HasCheckConstraint("CK_learning_quests_rewards",
+                """ "RewardXp" > 0 AND "RewardGold" > 0 """));
+            e.Property(x => x.RewardXp).HasDefaultValue(QuestRewards.XpOnApproval).HasSentinel(QuestRewards.XpOnApproval);
+            e.Property(x => x.RewardGold).HasDefaultValue(QuestRewards.GoldOnApproval).HasSentinel(QuestRewards.GoldOnApproval);
+            e.HasKey(x => x.Id);
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(20000).IsRequired();
             e.Property(x => x.SubmissionMode).HasMaxLength(16).IsRequired();
@@ -50,7 +55,10 @@ public partial class AppDbContext
         });
         model.Entity<StandardQuest>(e =>
         {
-            e.ToTable("standard_quests");
+            e.ToTable("standard_quests", table => table.HasCheckConstraint("CK_standard_quests_rewards",
+                """ "RewardXp" > 0 AND "RewardGold" > 0 """));
+            e.Property(x => x.RewardXp).HasDefaultValue(QuestRewards.XpOnApproval).HasSentinel(QuestRewards.XpOnApproval);
+            e.Property(x => x.RewardGold).HasDefaultValue(QuestRewards.GoldOnApproval).HasSentinel(QuestRewards.GoldOnApproval);
             e.HasKey(x => x.Id);
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(20000).IsRequired();
@@ -69,7 +77,11 @@ public partial class AppDbContext
         model.Entity<QuestGoldAward>(e =>
         {
             e.ToTable("quest_gold_awards", table =>
-                table.HasCheckConstraint("CK_quest_gold_awards_gold", "\"Gold\" > 0"));
+            {
+                table.HasCheckConstraint("CK_quest_gold_awards_gold", "\"Gold\" > 0");
+                table.HasCheckConstraint("CK_quest_gold_awards_xp", "\"Xp\" >= 0");
+            });
+            e.Property(award => award.Xp).HasDefaultValue(0);
             e.HasKey(award => new { award.QuestId, award.UserSub });
             e.HasIndex(award => award.UserSub);
         });

@@ -17,6 +17,17 @@ public sealed class StandardQuestsUiTests
         page.Find(".standard-quest-tools button").Click();
         page.Find(".standard-quest-form input[maxlength=200]").Input("Video af dit projekt");
         Assert.True(page.Find("button[type=submit]").HasAttribute("disabled"));
+        string? RewardValue(int index) => page.FindAll(".standard-quest-form input[type=number]")[index].GetAttribute("value");
+        Assert.Equal("125", RewardValue(0));
+        Assert.Equal("25", RewardValue(1));
+        page.Find(".standard-quest-fields select").Change("side");
+        Assert.Equal("40", RewardValue(0));
+        Assert.Equal("20", RewardValue(1));
+        page.FindAll(".standard-quest-form input[type=number]")[0].Change("150");
+        page.Find(".standard-quest-fields select").Change("daily");
+        Assert.Equal("150", RewardValue(0));
+        Assert.Equal("10", RewardValue(1));
+        page.FindAll(".standard-quest-form input[type=number]")[1].Change("40");
 
         page.Find(".standard-quest-plans button").Click();
         Assert.Equal(9, page.FindAll(".standard-quest-plan-option input[checked]").Count);
@@ -27,6 +38,9 @@ public sealed class StandardQuestsUiTests
 
         page.Find(".standard-quest-form").Submit();
         page.WaitForAssertion(() => Assert.Equal(["h2", "machine-learning"], api.Saved?.PlanSlugs ?? []));
+        Assert.Equal(150, api.Saved?.RewardXp);
+        Assert.Equal(40, api.Saved?.RewardGold);
+        Assert.Contains("150 XP · 40 guld", page.Find(".standard-quest-item").TextContent);
         Assert.Contains("H2 · Machine Learning", page.Find(".standard-quest-plan-list").TextContent);
         page.Find(".standard-quest-tools select").Change("machine-learning");
         Assert.Single(page.FindAll(".standard-quest-item"));
@@ -46,7 +60,8 @@ public sealed class StandardQuestsUiTests
 
             Saved = await request.Content!.ReadFromJsonAsync<SaveStandardQuest>(ct);
             var view = new StandardQuestView(Guid.NewGuid(), Saved!.Title, Saved.Description,
-                Saved.SubmissionMode, Saved.Kind, Saved.Required, 1, Saved.PlanSlugs);
+                Saved.SubmissionMode, Saved.Kind, Saved.Required, 1, Saved.PlanSlugs,
+                Saved.RewardXp ?? QuestRewards.XpOnApproval, Saved.RewardGold ?? QuestRewards.GoldOnApproval);
             return new(HttpStatusCode.OK) { Content = JsonContent.Create(view) };
         }
     }

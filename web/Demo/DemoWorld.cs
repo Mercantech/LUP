@@ -51,6 +51,9 @@ public sealed class DemoWorld
     public bool AvatarBusy { get; private set; }
     public string? AvatarProfileError { get; private set; }
     public int CurrentLevel { get; private set; } = DemoCatalog.Level;
+    public long Xp { get; private set; }
+    public int XpInLevel => (int)(Xp % AvatarEconomy.XpPerLevel);
+    public int XpRemaining => AvatarEconomy.XpPerLevel - XpInLevel;
     public string ShopCategory { get; private set; } = "Tøj";
     public int Gold { get; private set; } = DemoCatalog.Gold;
     public int Player { get; private set; } = 40;
@@ -123,6 +126,7 @@ public sealed class DemoWorld
         ResetItemOwnership();
         Gold = subject is null ? _legacyGold : 0;
         CurrentLevel = DemoCatalog.Level;
+        Xp = 0;
         if (NoticeArea == "avatar")
         {
             Notice = null;
@@ -563,6 +567,7 @@ public sealed class DemoWorld
         if (OwnsAvatar(profile.SelectedAvatarId)) SelectedAvatarId = profile.SelectedAvatarId;
         Gold = Math.Max(0, profile.Gold);
         CurrentLevel = Math.Max(1, profile.Level);
+        Xp = Math.Max(0, profile.Xp);
         ResetItemOwnership();
         foreach (var id in profile.OwnedItemIds ?? [])
         {

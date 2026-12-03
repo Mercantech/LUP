@@ -59,10 +59,11 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
     private GroupsController Groups() => As(new GroupsController(db, new(db)), teacher, true);
     private static T Value<T>(IActionResult result) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(result).Value);
 
-    private async Task<QuestView> Quest(string mode = "individual")
+    private async Task<QuestView> Quest(string mode = "individual", int? xp = null, int? gold = null)
     {
         var controller = As(new QuestsController(db, new(db)), teacher, true);
-        return Value<QuestView>(await controller.Create(new(holdId, "Aflever spil", "Beskriv arbejdet", mode, true, null), default));
+        return Value<QuestView>(await controller.Create(new(holdId, "Aflever spil", "Beskriv arbejdet", mode, true, null,
+            RewardXp: xp, RewardGold: gold), default));
     }
 
     private async Task<LearningGroupView> Group() =>
@@ -95,7 +96,7 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
     [Fact]
     public async Task ApprovalPaysFrozenQuestParticipantsOnceThroughTheSharedWallet()
     {
-        const int originalGold = 15;
+        const int originalGold = 15, rewardXp = 240, rewardGold = 40;
         db.AvatarProfiles.Add(new AvatarProfile { UserSub = student, Gold = originalGold });
         await db.SaveChangesAsync();
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
@@ -113,7 +114,7 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
         Assert.Equal(422, Assert.IsAssignableFrom<ObjectResult>((await home.Build(purchase, default)).Result).StatusCode);
 
         var group = await Group();
-        var quest = await Quest("group");
+        var quest = await Quest("group", rewardXp, rewardGold);
         var draft = await Draft(quest, group.Id);
         var submitted = Value<SubmissionView>(await Submissions(student).Submit(draft.Id, new(draft.Version), default));
         var revision = Assert.Single(submitted.Revisions);
@@ -126,29 +127,37 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
         Assert.Empty(await db.QuestGoldAwards.ToListAsync());
         var approved = Value<SubmissionView>(await reviewer.Feedback(note.Id,
             new(revision.Id, note.Version, "Godkendt", null, "approved", []), default));
-        await reviewer.Feedback(approved.Id,
-            new(revision.Id, approved.Version, "Stadig godkendt", null, "approved", []), default);
+        var updatedQuest = Value<QuestView>(await As(new QuestsController(db, new(db)), teacher, true).Update(quest.Id,
+            new(holdId, quest.Title, quest.Description, "group", true, null, RewardXp: 500, RewardGold: 70), default));
+        Assert.Equal(500, updatedQuest.RewardXp);
+        Assert.Equal(70, updatedQuest.RewardGold);
+        Assert.IsType<OkObjectResult>(await reviewer.Feedback(approved.Id,
+            new(revision.Id, approved.Version, "Stadig godkendt", null, "approved", []), default));
 
         var awards = await db.QuestGoldAwards.AsNoTracking().ToListAsync();
         Assert.Equal(new[] { student, peer }.Order(), awards.Select(award => award.UserSub).Order());
         Assert.All(awards, award =>
         {
             Assert.Equal(quest.Id, award.QuestId);
-            Assert.Equal(QuestRewards.GoldOnApproval, award.Gold);
+            Assert.Equal(rewardGold, award.Gold);
+            Assert.Equal(rewardXp, award.Xp);
             Assert.Equal(approved.Revisions.Single().Feedback.Single(feedback => feedback.Decision == "approved").Id,
                 award.FeedbackId);
         });
         var balances = await db.AvatarProfiles.AsNoTracking().ToDictionaryAsync(profile => profile.UserSub);
-        Assert.Equal(originalGold + QuestRewards.GoldOnApproval, balances[student].Gold);
-        Assert.Equal(AvatarEconomy.InitialGold + QuestRewards.GoldOnApproval, balances[peer].Gold);
+        Assert.Equal(originalGold + rewardGold, balances[student].Gold);
+        Assert.Equal(AvatarEconomy.InitialGold + rewardGold, balances[peer].Gold);
         Assert.False(balances.ContainsKey(stranger));
         Assert.False(balances.ContainsKey(teacher));
         var after = Value<HomeGameState>((await home.Get(default)).Result!);
-        Assert.Equal(originalGold + QuestRewards.GoldOnApproval, after.Gold);
+        Assert.Equal(originalGold + rewardGold, after.Gold);
         var bought = Value<HomeGameState>((await home.Build(purchase, default)).Result!);
         Assert.Equal(after.Gold - price, bought.Gold);
         var avatar = await As(new AvatarsController(db), student).Get(default);
-        Assert.Equal(bought.Gold, Value<AvatarProfileDto>(avatar.Result!).Gold);
+        var profile = Value<AvatarProfileDto>(avatar.Result!);
+        Assert.Equal(bought.Gold, profile.Gold);
+        Assert.Equal(rewardXp, profile.Xp);
+        Assert.Equal(AvatarEconomy.InitialLevel + 1, profile.Level);
     }
 
     [Fact]

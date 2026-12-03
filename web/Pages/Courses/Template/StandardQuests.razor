@@ -79,11 +79,15 @@ else
                 <label class="field">Opgavebeskrivelse<textarea rows="5" maxlength="20000" @bind="_description"></textarea></label>
                 <div class="standard-quest-fields">
                     <label class="field">Questtype
-                        <select @bind="_kind"><option value="main">Hovedquest</option><option value="daily">Dagsquest</option><option value="side">Sidequest</option></select>
+                        <select value="@_kind" @onchange="KindChanged"><option value="main">Hovedquest</option><option value="daily">Dagsquest</option><option value="side">Sidequest</option></select>
                     </label>
                     <label class="field">Afleveringsform
                         <select @bind="_mode"><option value="individual">Individuel</option><option value="group">Gruppe</option><option value="either">Individuel eller gruppe</option></select>
                     </label>
+                </div>
+                <div class="standard-quest-fields">
+                    <label class="field">XP ved godkendelse<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
+                    <label class="field">Guld ved godkendelse<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
                 </div>
                 <label class="standard-quest-required"><input type="checkbox" @bind="_required" /> Obligatorisk</label>
                 <fieldset class="standard-quest-plans">
@@ -130,6 +134,7 @@ else
                         <div>
                             <h2>@row.Title</h2>
                             <p>@KindLabel(row.Kind) · @ModeLabel(row.SubmissionMode) · @(row.Required ? "Obligatorisk" : "Valgfri")</p>
+                            <p>@row.RewardXp XP · @row.RewardGold guld</p>
                             <p class="standard-quest-plan-list">@PlanLabels(row)</p>
                         </div>
                         <div class="actions">
@@ -164,6 +169,7 @@ else
     private StandardQuestView? _edited;
     private bool _busy, _loading, _editing, _required = true, _disposed;
     private string _title = "", _description = "", _mode = "individual", _kind = "main";
+    private int _rewardXp, _rewardGold;
 
     protected override void OnInitialized()
     {
@@ -217,10 +223,26 @@ else
         _kind = item?.Kind ?? "main";
         _mode = item?.SubmissionMode ?? "individual";
         _required = item?.Required ?? true;
+        var defaults = QuestRewards.DefaultsFor(_kind);
+        _rewardXp = item?.RewardXp ?? defaults.Xp;
+        _rewardGold = item?.RewardGold ?? defaults.Gold;
+        _rewardXpCustomized = _rewardGoldCustomized = item is not null;
         _planSlugs.Clear();
         _planSlugs.UnionWith(item?.PlanSlugs ?? (_slug.Length == 0 ? [] : [_slug]));
         _notice = null;
         _editing = true;
+    }
+
+    private bool _rewardXpCustomized, _rewardGoldCustomized;
+
+    private void KindChanged(ChangeEventArgs change)
+    {
+        _kind = change.Value?.ToString() ?? "main";
+        if (_edited is not null) return;
+
+        var defaults = QuestRewards.DefaultsFor(_kind);
+        if (!_rewardXpCustomized) _rewardXp = defaults.Xp;
+        if (!_rewardGoldCustomized) _rewardGold = defaults.Gold;
     }
 
     private void CloseEdit()
@@ -246,11 +268,12 @@ else
 
     private Task SaveAsync()
     {
-        if (!_editing || string.IsNullOrWhiteSpace(_title) || _planSlugs.Count == 0) return Task.CompletedTask;
+        if (!_editing || string.IsNullOrWhiteSpace(_title) || _planSlugs.Count == 0 || _rewardXp < 1 || _rewardGold < 1)
+            return Task.CompletedTask;
         return RunAsync(async ct =>
         {
             var input = new SaveStandardQuest(_title.Trim(), _description, _mode, _kind, _required, _edited?.Version ?? 0,
-                AllPlans.Where(plan => _planSlugs.Contains(plan.Slug)).Select(plan => plan.Slug).ToArray());
+                AllPlans.Where(plan => _planSlugs.Contains(plan.Slug)).Select(plan => plan.Slug).ToArray(), _rewardXp, _rewardGold);
             using var response = _edited is { } row
                 ? await Http.PutAsJsonAsync($"{ApiPath}/{row.Id:D}", input, ct)
                 : await Http.PostAsJsonAsync(ApiPath, input, ct);

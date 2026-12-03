@@ -330,7 +330,7 @@ public sealed class ForloebLectioImportTests
         var controller = Controller(db, collector, Guid.NewGuid(), new(source, cache));
         var catalog = new StandardQuestsController(db) { ControllerContext = controller.ControllerContext };
         var standard = new SaveStandardQuest("Præsentér dit projekt", "Brug en kort demonstration.", "group", "side",
-            Required: false, PlanSlugs: ["h6", "deploy-or-die"]);
+            Required: false, PlanSlugs: ["h6", "deploy-or-die"], RewardXp: 150, RewardGold: 40);
         var saved = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await catalog.Create(null, standard, default)).Value);
         Assert.IsType<OkObjectResult>(await catalog.Create("h1", new("H1 quest", "Kun til H1"), default));
 
@@ -350,6 +350,8 @@ public sealed class ForloebLectioImportTests
         Assert.Equal(standard.Description, draft.Description);
         Assert.Equal("group", draft.SubmissionMode);
         Assert.Equal("side", draft.Kind);
+        Assert.Equal(150, draft.RewardXp);
+        Assert.Equal(40, draft.RewardGold);
         Assert.False(draft.Required);
         Assert.False(draft.Published);
         Assert.Null(draft.DeadlineUtc);
@@ -376,11 +378,12 @@ public sealed class ForloebLectioImportTests
                 User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString()), new Claim("role", "Elev")], "test"))
             } }
         };
-        var input = new SaveStandardQuest("Mit projekt", "Byg et produkt");
+        var input = new SaveStandardQuest("Mit projekt", "Byg et produkt", Kind: "side");
         Assert.IsType<ForbidResult>(await student.Create("h2", input, default));
         Assert.IsType<ForbidResult>(await student.List("h2", default));
         Assert.IsType<NotFoundResult>(await teacher.Create("h7", input, default));
         Assert.IsType<BadRequestObjectResult>(await teacher.Create(null, input, default));
+        Assert.IsType<BadRequestObjectResult>(await teacher.Create("h2", input with { RewardGold = 0 }, default));
         Assert.IsType<BadRequestObjectResult>(await teacher.Create(null, input with { PlanSlugs = ["h2", "h7"] }, default));
         Assert.IsType<BadRequestObjectResult>(await teacher.Create("h2", input with { SubmissionMode = "forkert" }, default));
 
@@ -388,6 +391,8 @@ public sealed class ForloebLectioImportTests
         Assert.IsType<NotFoundResult>(await teacher.Update("h3", row.Id, input with { Version = row.Version }, default));
         Assert.IsType<ConflictObjectResult>(await teacher.Update("h2", row.Id, input, default));
         Assert.Equal(["h2"], row.PlanSlugs ?? []);
+        Assert.Equal(40, row.RewardXp);
+        Assert.Equal(20, row.RewardGold);
         var edit = input with { Title = "Nyt projekt", Version = row.Version, PlanSlugs = ["H2", "game-design", "h2"] };
         var updated = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await teacher.Update("h2", row.Id, edit, default)).Value);
         Assert.Equal(row.Version + 1, updated.Version);
@@ -402,9 +407,11 @@ public sealed class ForloebLectioImportTests
         Assert.IsType<ConflictObjectResult>(await teacher.Delete("h2", row.Id, updated.Version, default));
         Assert.IsType<ConflictObjectResult>(
             await teacher.Update("h2", row.Id, input with { Version = updated.Version }, default));
-        var movedEdit = edit with { Version = updated.Version, PlanSlugs = ["game-design"] };
+        var movedEdit = edit with { Version = updated.Version, Kind = "daily", PlanSlugs = ["game-design"] };
         var moved = Assert.IsType<StandardQuestView>(Assert.IsType<OkObjectResult>(await teacher.Update(null, row.Id, movedEdit, default)).Value);
         Assert.Empty(Assert.IsType<StandardQuestView[]>(Assert.IsType<OkObjectResult>(await teacher.List("h2", default)).Value));
+        Assert.Equal(40, moved.RewardXp);
+        Assert.Equal(20, moved.RewardGold);
         Assert.IsType<NoContentResult>(await teacher.Delete(null, row.Id, moved.Version, default));
         Assert.Empty(await db.StandardQuests.ToArrayAsync());
     }

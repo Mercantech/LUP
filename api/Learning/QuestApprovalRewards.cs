@@ -1,12 +1,11 @@
 using Mercantec.Tech.Api.Avatars;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
-using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Learning;
 
-internal static class QuestGoldRewards
+internal static class QuestApprovalRewards
 {
     internal static async Task<bool> TryAward(AppDbContext db, LearningQuest quest,
         SubmissionRevision revision, SubmissionFeedback feedback, CancellationToken ct)
@@ -29,11 +28,11 @@ internal static class QuestGoldRewards
         foreach (var subject in accounts.Order())
         {
             var inserted = await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "AwardedAtUtc")
-                VALUES ({quest.Id}, {subject}, {feedback.Id}, {QuestRewards.GoldOnApproval}, {feedback.CreatedAtUtc})
+                INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "Xp", "AwardedAtUtc")
+                VALUES ({quest.Id}, {subject}, {feedback.Id}, {quest.RewardGold}, {quest.RewardXp}, {feedback.CreatedAtUtc})
                 ON CONFLICT ("QuestId", "UserSub") DO NOTHING
                 """, ct);
-            if (inserted > 0 && !await AvatarWallet.TryAdjustGold(db, subject, QuestRewards.GoldOnApproval, ct))
+            if (inserted > 0 && !await AvatarWallet.TryAdjustGold(db, subject, quest.RewardGold, ct))
                 return false;
         }
 

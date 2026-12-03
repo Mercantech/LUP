@@ -1,3 +1,5 @@
+using Mercantec.Tech.Contracts;
+
 namespace Mercantec.Tech.Api.Data.Entities;
 
 public sealed class StandardQuest
@@ -9,6 +11,8 @@ public sealed class StandardQuest
     public string SubmissionMode { get; set; } = "individual";
     public string Kind { get; set; } = "main";
     public bool Required { get; set; } = true;
+    public int RewardXp { get; set; } = QuestRewards.XpOnApproval;
+    public int RewardGold { get; set; } = QuestRewards.GoldOnApproval;
     public int Version { get; set; } = 1;
 }
 
