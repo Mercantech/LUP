@@ -12,6 +12,10 @@
         <header class="page-title"><div><h1>Login fejlede</h1><p>@_error</p></div></header>
         <button type="button" class="action" @onclick="StartLogin" disabled="@_busy">@(_busy ? "Sender…" : "Prøv igen")</button>
     }
+    else if (StartAutomatically)
+    {
+        <LupLoading Message="Åbner Mercantec-login…" />
+    }
     else if (!Auth.IsInitialized)
     {
         <p>Indlæser…</p>
@@ -29,6 +33,7 @@
 
 @code {
     [SupplyParameterFromQuery(Name = "returnUrl")] public string? ReturnUrl { get; set; }
+    [Parameter] public bool StartAutomatically { get; set; }
     private bool _busy;
     private bool _redirecting;
     private string? _error;
@@ -39,6 +44,15 @@
     }
 
     protected override Task OnParametersSetAsync() => RedirectIfAuthenticated();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && StartAutomatically)
+        {
+            await StartLogin();
+            if (_error is not null) StateHasChanged();
+        }
+    }
 
     private void OnAuth() => InvokeAsync(async () =>
     {
@@ -64,7 +78,7 @@
         _error = null;
         try
         {
-            await Auth.BeginLoginAsync(ReturnUrl);
+            await Auth.BeginLoginAsync(ReturnUrl, replaceHistoryEntry: StartAutomatically);
         }
         catch (Exception ex)
         {

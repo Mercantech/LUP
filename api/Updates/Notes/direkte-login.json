@@ -1,0 +1,5 @@
+{
+  "date": "2026-12-03",
+  "title": "Gå direkte til login fra et beskyttet link",
+  "description": "Åbn et beskyttet link som gæst, og gå direkte til Mercantec-login. Efter login vender du tilbage til det link, du åbnede."
+}

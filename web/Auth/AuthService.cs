@@ -68,7 +68,7 @@ public sealed class AuthService(
         return AuthReturnPath.Normalize(explicitPath) ?? AuthReturnPath.Normalize(stored);
     }
 
-    public async Task BeginLoginAsync(string? returnPath = null)
+    public async Task BeginLoginAsync(string? returnPath = null, bool replaceHistoryEntry = false)
     {
         var target = AuthReturnPath.Normalize(returnPath) ?? CurrentReturnPath();
         if (target is not null) await tokens.SetLoginReturnPathAsync(target);
@@ -89,7 +89,7 @@ public sealed class AuthService(
             $"&code_challenge_method=S256";
 
         // Fuld browser-navigation — ikke fetch
-        navigation.NavigateTo(url, forceLoad: true);
+        navigation.NavigateTo(url, forceLoad: true, replace: replaceHistoryEntry);
     }
 
     public async Task<bool> CompleteLoginAsync(string? code, string? state, string? error)

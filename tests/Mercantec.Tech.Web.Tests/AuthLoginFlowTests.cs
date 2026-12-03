@@ -35,6 +35,23 @@ public sealed class AuthLoginFlowTests
     }
 
     [Fact]
+    public async Task Protected_page_starts_provider_login_without_a_click()
+    {
+        using var context = new LoginContext();
+        const string target = "/notes/a2db1004-7add-40ba-9955-9df2be1ec1b2?hold=2cf3bea9-bc79-4061-ba4f-7369c634de00#afsnit";
+        context.Navigation.NavigateTo(target);
+        await context.Auth.InitializeAsync();
+
+        var page = context.Render<Login>(parameters => parameters.Add(p => p.StartAutomatically, true));
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(target, context.Browser.ReturnPath);
+            Assert.StartsWith("https://auth.mercantec.tech/oauth/authorize?", context.Navigation.Uri);
+        });
+    }
+
+    [Fact]
     public async Task Header_login_remembers_the_current_public_page()
     {
         using var context = new LoginContext();

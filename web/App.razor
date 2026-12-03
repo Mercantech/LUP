@@ -30,7 +30,9 @@
                 }
                 else
                 {
-                    <LayoutView Layout="@typeof(MainLayout)"><PageTitle>Log ind · LUP</PageTitle><header class="page-title"><div><h1>Log ind</h1><p>Denne side kræver login.</p></div></header><a class="action" href="@Auth.LoginPath()">Log ind</a></LayoutView>
+                    <LayoutView Layout="@typeof(MainLayout)">
+                        <Mercantec.Tech.Web.Pages.Login StartAutomatically="true" />
+                    </LayoutView>
                 }
             }
             else
