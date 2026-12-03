@@ -1,45 +1,95 @@
 .practical-info {
-    max-width: 62rem;
+    max-width: 70rem;
     margin-inline: auto;
-    padding: clamp(1rem, 4vw, 3rem);
+    padding: clamp(.75rem, 3vw, 2.5rem);
     line-height: 1.6;
 }
 
-header { margin-bottom: 1.75rem; }
-h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.08; }
-header p { max-width: 55ch; font-size: 1.125rem; }
-
-nav {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: .5rem;
+.info-intro {
+    padding-block: clamp(.5rem, 3vw, 2rem);
 }
 
-nav a, details {
-    border: 1px solid currentColor;
-    border-radius: .6rem;
-    padding: .6rem .85rem;
+h1 {
+    margin: 0 0 .6rem;
+    font-size: clamp(2.15rem, 5vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    text-wrap: balance;
 }
 
-section { margin-top: 2rem; scroll-margin-top: 6rem; }
-h3 { margin-top: 1rem; }
-details + details { margin-top: .5rem; }
-summary { cursor: pointer; font-weight: 600; }
-details p { margin: .5rem 0 0; }
+.info-intro p {
+    max-width: 60ch;
+    margin-bottom: 0;
+    font-size: 1.125rem;
+    color: var(--muted);
+}
+
+section {
+    padding-block: clamp(1.25rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--rule, #d6deea);
+    scroll-margin-top: 6rem;
+}
+
+section > :last-child { margin-bottom: 0; }
+h2 { text-wrap: balance; }
+h3 { margin-top: 1.35rem; }
 dt { margin-top: .65rem; }
 dd { margin-bottom: .65rem; }
+figure { margin: 0; }
 
-.parking {
+.campus-overview,
+.parking,
+.answer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 1rem;
+    gap: clamp(.85rem, 2.5vw, 1.5rem);
 }
 
-figcaption { font-weight: 600; margin-bottom: .4rem; }
-img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+.campus-overview {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    align-items: center;
+}
+
+.campus-address p { font-size: 1.125rem; }
+.campus-address .action { display: inline-block; }
+
+.campus-photo img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center 62%;
+}
+
+.campus-photo figcaption {
+    margin-top: .45rem;
+    font-size: .85rem;
+    color: var(--muted);
+}
+
+.parking, .answer-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.parking figure,
+.answer-grid > div {
+    padding: .8rem;
+    border: 1px solid var(--rule, #d6deea);
+    border-radius: .75rem;
+    background: var(--paper);
+}
+
+.parking figcaption { font-weight: 650; margin-bottom: .45rem; }
+.parking img { aspect-ratio: 4 / 3; object-fit: contain; }
+img { display: block; width: 100%; height: auto; border-radius: .55rem; }
+.answer-grid dt, .answer-grid dd { margin: 0; }
+.answer-grid dt { margin-bottom: .25rem; }
+.map-link { margin-top: .6rem; }
+.attendance dt { margin-top: 1rem; }
 
 .grade-table { overflow-x: auto; }
 table { width: 100%; min-width: 36rem; border-collapse: collapse; }
 caption { caption-side: top; }
-th, td { padding: .45rem .6rem; border-bottom: 1px solid currentColor; text-align: left; }
-.source { margin-top: 2rem; font-size: .9rem; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--rule, #d6deea); text-align: left; }
+.source { margin-top: .75rem; font-size: .9rem; }
+
+@media (max-width: 45rem) {
+    .campus-overview { grid-template-columns: minmax(0, 1fr); }
+}

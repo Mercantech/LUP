@@ -1,38 +1,32 @@
 @page "/info"
+@using Mercantec.Tech.Web.Pages.Datahouse
 
 <PageTitle>Praktisk information · LUP</PageTitle>
 <HeadContent>
+    <link rel="stylesheet" href="css/lup-datahouse.css?v=4" />
     <meta name="description" content="Find vej til Datahouse, få dit studiekort, og slå op i skolens digitale platforme, karakterer og fremmøde." />
 </HeadContent>
 
 <article class="practical-info">
-    <header>
+    <header class="info-intro">
         <h1>Praktisk information</h1>
-        <p>Et opslagsværk til din hverdag på Mercantec. Find dit lokale, få dit studiekort, og se, hvor du finder skema, karakterer og beskeder.</p>
+        <p>Her finder du Datahouse, dit digitale studiekort og de platforme, du bruger i hverdagen på Mercantec.</p>
     </header>
 
-    <nav aria-label="På denne side">
-        <a href="/info#faq">Ofte stillede spørgsmål</a>
-        <a href="/info#find-vej">Vej og parkering</a>
-        <a href="/info#lokaler">Find lokale</a>
-        <a href="/info#studiekort">Studiekort og GitHub</a>
-        <a href="/info#platforme">Digitale platforme</a>
-        <a href="/info#karakterer">Karakterer</a>
-        <a href="/info#edu-fordele">EDU-fordele</a>
-        <a href="/info#fremmoede">Fremmøde og fravær</a>
-    </nav>
-
-    <section id="faq">
-        <h2>Ofte stillede spørgsmål</h2>
-        <details><summary>Hvor ser jeg skema, karakterer og fravær?</summary><p>Det finder du i <a href="https://www.lectio.dk/lectio/575/login.aspx">Lectio</a>.</p></details>
-        <details><summary>Hvordan finder jeg mit lokale?</summary><p>Se holdets booking i <a href="https://skema.merhot.dk/">lokaleskemaet</a>, og find lokalet på <a href="/Datahouse/house">Datahouse-kortet</a>.</p></details>
-        <details><summary>Hvilket login bruger jeg til studiekortet?</summary><p>Brug dit elev-id, som står før snabel-a i din EDU-mail, og din skoleadgangskode. Se <a href="/info#studiekort">vejledningen til studiekort</a>.</p></details>
-        <details><summary>Hvor får jeg opgaver og daglige beskeder?</summary><p>På de fleste forløb bruger du Microsoft Teams med din EDU-konto. Se <a href="/info#platforme">digitale platforme</a>.</p></details>
-    </section>
-
     <section id="find-vej">
-        <h2>Find vej til Datahouse</h2>
-        <p><a href="https://goo.gl/maps/nTw7mcgsMzCYRBkx7">Åbn Datahouse i Google Maps</a></p>
+        <div class="campus-overview">
+            <div class="campus-address">
+                <h2>Find vej til Datahouse</h2>
+                <p>H.C. Andersens Vej 9<br />8800 Viborg</p>
+                <a class="action" href="https://goo.gl/maps/nTw7mcgsMzCYRBkx7">Få rutevejledning</a>
+            </div>
+            <figure class="campus-photo">
+                <img src="/images/info/datahouse.webp" width="1440" height="1000" alt="Datahouse med gul murstensfacade og runde vinduer set fra parkeringspladsen" />
+                <figcaption>Datahouse · <a href="https://www.mercantec.dk/sites/mercantec.dk/files/2020-04/30134_Energimaerke_Datahouse.pdf">Foto fra Mercantecs energimærkningsrapport</a></figcaption>
+            </figure>
+        </div>
+        <h3>Parkering</h3>
+
         <div class="parking">
             <figure>
                 <figcaption>Parkering for gæster og ansatte</figcaption>
@@ -47,11 +41,9 @@
 
     <section id="lokaler">
         <h2>Find lokale i Datahouse</h2>
-        <p>I lokaleskemaet kan du se, hvor underviseren har booket plads til dit hold, og finde ledige grupperum. På det interaktive kort kan du skifte mellem stueplan og 1. sal.</p>
-        <ul>
-            <li><a href="/Datahouse/house">Åbn Datahouse-kortet</a></li>
-            <li><a href="https://skema.merhot.dk/">Se lokalebookinger</a></li>
-        </ul>
+        <p>Se holdets lokale eller find et ledigt grupperum i <a href="https://skema.merhot.dk/">lokaleskemaet</a>. Skift etage på kortet for at se, hvor lokalet ligger.</p>
+        <HouseMap Embedded="true" />
+        <p class="map-link"><a href="/Datahouse/house">Åbn kortet på sin egen side</a></p>
     </section>
 
     <section id="studiekort">
@@ -136,7 +128,7 @@
     <section id="fremmoede">
         <h2>Fremmøde og fravær</h2>
         <p>Mød til tiden. Hvis du kommer for sent, så gå stille ind, så undervisningen kan fortsætte. På forløb, der kombinerer fysisk undervisning og onlineundervisning, kan skemaet bruge disse farver.</p>
-        <dl>
+        <dl class="attendance">
             <dt>🟢 Grøn · Fysisk fremmøde</dt>
             <dd>Mød på skolen. Oplægget foregår fysisk, ofte ved forløbets opstart.</dd>
             <dt>🔵 Blå · Onlineoplæg</dt>
@@ -146,6 +138,16 @@
         </dl>
         <p>Du kan vælge at møde fysisk på onlinedage. Følg dit holds skema og beskeder fra din underviser.</p>
         <p><a href="https://www.mercantec.dk/om-mercantec/om-mercantec/studie-og-ordensregler-mercantec">Se Mercantecs studie- og ordensregler og retningslinjer for fravær</a></p>
+    </section>
+
+    <section id="faq">
+        <h2>Ofte stillede spørgsmål</h2>
+        <dl class="answer-grid">
+            <div><dt>Hvor ser jeg skema, karakterer og fravær?</dt><dd>Det finder du i <a href="https://www.lectio.dk/lectio/575/login.aspx">Lectio</a>.</dd></div>
+            <div><dt>Hvordan finder jeg mit lokale?</dt><dd>Se holdets booking i <a href="https://skema.merhot.dk/">lokaleskemaet</a>, og find lokalet på <a href="/info#lokaler">Datahouse-kortet</a>.</dd></div>
+            <div><dt>Hvilket login bruger jeg til studiekortet?</dt><dd>Brug dit elev-id, som står før snabel-a i din EDU-mail, og din skoleadgangskode. Se <a href="/info#studiekort">vejledningen til studiekort</a>.</dd></div>
+            <div><dt>Hvor får jeg opgaver og daglige beskeder?</dt><dd>På de fleste forløb bruger du Microsoft Teams med din EDU-konto. Se <a href="/info#platforme">digitale platforme</a>.</dd></div>
+        </dl>
     </section>
 
     <p class="source"><a href="https://app.notion.com/p/mercantec/Praktisk-Information-9d24789a56af4519954d90dbc5f18ff6">Kilde · Praktisk information i Mercantec Wiki</a></p>
