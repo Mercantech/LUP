@@ -55,6 +55,7 @@ public sealed class PublicContentTests
 
     [Theory]
     [InlineData("praktisk information")]
+    [InlineData("Canva for Education")]
     [InlineData("Datahouse parkering")]
     [InlineData("studiekort")]
     [InlineData("fravær")]
