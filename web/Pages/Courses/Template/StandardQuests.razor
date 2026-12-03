@@ -38,12 +38,19 @@ else if (!Redirect.ShowsTeacherChrome)
 }
 else
 {
+    var visible = _rows.Where(row => _slug.Length == 0 || row.PlanSlugs?.Contains(_slug) == true).ToArray();
     <div class="standard-quest-tools">
-        <label class="field">Hovedforløb
-            <select @bind="_slug" @bind:after="ChangePlan" disabled="@_busy">
-                @foreach (var plan in CourseTemplateCatalog.Hovedforlob)
+        <label class="field">Vis standardquests for
+            <select @bind="_slug" disabled="@_busy">
+                <option value="">Alle planer</option>
+                @foreach (var group in PlanGroups)
                 {
-                    <option value="@plan.Slug">@plan.Short</option>
+                    <optgroup label="@group.Label">
+                        @foreach (var plan in group.Plans)
+                        {
+                            <option value="@plan.Slug">@plan.Short</option>
+                        }
+                    </optgroup>
                 }
             </select>
         </label>
@@ -72,35 +79,63 @@ else
                 <label class="field">Opgavebeskrivelse<textarea rows="5" maxlength="20000" @bind="_description"></textarea></label>
                 <div class="standard-quest-fields">
                     <label class="field">Questtype
-                        <select @bind="_kind"><option value="main">Hovedquest</option><option value="daily">Dagsquest</option><option value="side">Sidequest</option></select>
+                        <select value="@_kind" @onchange="KindChanged"><option value="main">Hovedquest</option><option value="daily">Dagsquest</option><option value="side">Sidequest</option></select>
                     </label>
                     <label class="field">Afleveringsform
                         <select @bind="_mode"><option value="individual">Individuel</option><option value="group">Gruppe</option><option value="either">Individuel eller gruppe</option></select>
                     </label>
                 </div>
+                <div class="standard-quest-fields">
+                    <label class="field">XP ved godkendelse<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
+                    <label class="field">Guld ved godkendelse<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
+                </div>
                 <label class="standard-quest-required"><input type="checkbox" @bind="_required" /> Obligatorisk</label>
+                <fieldset class="standard-quest-plans">
+                    <legend>Vælg hovedforløb og valgfag</legend>
+                    <button type="button" class="secondary" @onclick="ToggleAllPlans">
+                        @(_planSlugs.Count == AllPlans.Length ? "Ryd planvalg" : "Vælg alle planer")
+                    </button>
+                    @foreach (var group in PlanGroups)
+                    {
+                        <div>
+                            <h3>@group.Label</h3>
+                            <div class="standard-quest-plan-options">
+                                @foreach (var plan in group.Plans)
+                                {
+                                    <label class="standard-quest-plan-option">
+                                        <input type="checkbox" checked="@_planSlugs.Contains(plan.Slug)"
+                                            @onchange="change => SetPlan(plan.Slug, change.Value is true)" />
+                                        <span>@plan.Short</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+                </fieldset>
                 <div class="actions">
-                    <button type="submit" class="action" disabled="@string.IsNullOrWhiteSpace(_title)">@(_busy ? "Gemmer…" : "Gem standardquest")</button>
+                    <button type="submit" class="action" disabled="@(string.IsNullOrWhiteSpace(_title) || _planSlugs.Count == 0)">@(_busy ? "Gemmer…" : "Gem standardquest")</button>
                     <button type="button" class="secondary" @onclick="CloseEdit">Annullér</button>
                 </div>
             </fieldset>
         </form>
     }
 
-    @if (_rows.Length == 0 && !_loading && _error is null && !_editing)
+    @if (visible.Length == 0 && !_loading && _error is null && !_editing)
     {
-        <p class="standard-quest-empty">Der er endnu ingen standardquests for @(CourseTemplateCatalog.Find(_slug)?.Short).</p>
+        <p class="standard-quest-empty">@(_slug.Length == 0 ? "Der er endnu ingen standardquests." : $"Der er endnu ingen standardquests for {CourseTemplateCatalog.Find(_slug)?.Short}.")</p>
     }
-    @if (_rows.Length > 0)
+    @if (visible.Length > 0)
     {
-        <div class="standard-quest-list" aria-label="Standardquests for det valgte hovedforløb">
-            @foreach (var row in _rows)
+        <div class="standard-quest-list" aria-label="Standardquests">
+            @foreach (var row in visible)
             {
                 <article class="standard-quest-item" @key="row.Id">
                     <div class="standard-quest-summary">
                         <div>
                             <h2>@row.Title</h2>
                             <p>@KindLabel(row.Kind) · @ModeLabel(row.SubmissionMode) · @(row.Required ? "Obligatorisk" : "Valgfri")</p>
+                            <p>@row.RewardXp XP · @row.RewardGold guld</p>
+                            <p class="standard-quest-plan-list">@PlanLabels(row)</p>
                         </div>
                         <div class="actions">
                             <button type="button" class="secondary" aria-label="@($"Redigér {row.Title}")" disabled="@_busy" @onclick="() => Edit(row)">Redigér</button>
@@ -123,14 +158,18 @@ else
 @code {
     [SupplyParameterFromQuery(Name = "forloeb")] public string? Plan { get; set; }
     private CancellationTokenSource _request = new();
-    private const string FirstPlan = "h1";
-    private string _slug = FirstPlan;
+    private const string ApiPath = "standard-quests";
+    private static readonly (string Label, IEnumerable<CourseTemplate> Plans)[] PlanGroups =
+        [("Hovedforløb", CourseTemplateCatalog.Hovedforlob), ("Valgfag", CourseTemplateCatalog.Valgfag)];
+    private static readonly CourseTemplate[] AllPlans = PlanGroups.SelectMany(group => group.Plans).ToArray();
+    private readonly HashSet<string> _planSlugs = new(StringComparer.Ordinal);
+    private string _slug = "";
     private string? _queryPlan, _notice, _error;
     private StandardQuestView[] _rows = [];
     private StandardQuestView? _edited;
     private bool _busy, _loading, _editing, _required = true, _disposed;
     private string _title = "", _description = "", _mode = "individual", _kind = "main";
-    private string ApiPath => $"course-templates/{_slug}/quests";
+    private int _rewardXp, _rewardGold;
 
     protected override void OnInitialized()
     {
@@ -140,7 +179,7 @@ else
 
     protected override Task OnParametersSetAsync()
     {
-        var requested = CourseTemplateCatalog.Find(Plan) is { Kind: CourseKind.Hovedforlob } main ? main.Slug : FirstPlan;
+        var requested = AllPlans.FirstOrDefault(plan => string.Equals(plan.Slug, Plan, StringComparison.OrdinalIgnoreCase))?.Slug ?? "";
         if (_queryPlan == requested) return Task.CompletedTask;
         _queryPlan = _slug = requested;
         return ChangePlan();
@@ -184,8 +223,26 @@ else
         _kind = item?.Kind ?? "main";
         _mode = item?.SubmissionMode ?? "individual";
         _required = item?.Required ?? true;
+        var defaults = QuestRewards.DefaultsFor(_kind);
+        _rewardXp = item?.RewardXp ?? defaults.Xp;
+        _rewardGold = item?.RewardGold ?? defaults.Gold;
+        _rewardXpCustomized = _rewardGoldCustomized = item is not null;
+        _planSlugs.Clear();
+        _planSlugs.UnionWith(item?.PlanSlugs ?? (_slug.Length == 0 ? [] : [_slug]));
         _notice = null;
         _editing = true;
+    }
+
+    private bool _rewardXpCustomized, _rewardGoldCustomized;
+
+    private void KindChanged(ChangeEventArgs change)
+    {
+        _kind = change.Value?.ToString() ?? "main";
+        if (_edited is not null) return;
+
+        var defaults = QuestRewards.DefaultsFor(_kind);
+        if (!_rewardXpCustomized) _rewardXp = defaults.Xp;
+        if (!_rewardGoldCustomized) _rewardGold = defaults.Gold;
     }
 
     private void CloseEdit()
@@ -194,12 +251,29 @@ else
         _editing = false;
     }
 
+    private void SetPlan(string slug, bool selected)
+    {
+        if (selected) _planSlugs.Add(slug);
+        else _planSlugs.Remove(slug);
+    }
+
+    private void ToggleAllPlans()
+    {
+        if (_planSlugs.Count == AllPlans.Length) _planSlugs.Clear();
+        else _planSlugs.UnionWith(AllPlans.Select(plan => plan.Slug));
+    }
+
+    private static string PlanLabels(StandardQuestView row) =>
+        string.Join(" · ", AllPlans.Where(plan => row.PlanSlugs?.Contains(plan.Slug) == true).Select(plan => plan.Short));
+
     private Task SaveAsync()
     {
-        if (!_editing || string.IsNullOrWhiteSpace(_title)) return Task.CompletedTask;
+        if (!_editing || string.IsNullOrWhiteSpace(_title) || _planSlugs.Count == 0 || _rewardXp < 1 || _rewardGold < 1)
+            return Task.CompletedTask;
         return RunAsync(async ct =>
         {
-            var input = new SaveStandardQuest(_title.Trim(), _description, _mode, _kind, _required, _edited?.Version ?? 0);
+            var input = new SaveStandardQuest(_title.Trim(), _description, _mode, _kind, _required, _edited?.Version ?? 0,
+                AllPlans.Where(plan => _planSlugs.Contains(plan.Slug)).Select(plan => plan.Slug).ToArray(), _rewardXp, _rewardGold);
             using var response = _edited is { } row
                 ? await Http.PutAsJsonAsync($"{ApiPath}/{row.Id:D}", input, ct)
                 : await Http.PostAsJsonAsync(ApiPath, input, ct);
@@ -221,7 +295,7 @@ else
 
     private Task DeleteAsync(StandardQuestView row) => RunAsync(async ct =>
     {
-        if (!await JS.InvokeAsync<bool>("confirm", ct, $"Slet standardquesten «{row.Title}»?")) return;
+        if (!await JS.InvokeAsync<bool>("confirm", ct, $"Slet standardquesten «{row.Title}» fra alle dens planer?")) return;
         ct.ThrowIfCancellationRequested();
         using var response = await Http.DeleteAsync($"{ApiPath}/{row.Id:D}?version={row.Version}", ct);
         ct.ThrowIfCancellationRequested();

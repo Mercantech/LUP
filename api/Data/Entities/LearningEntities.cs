@@ -1,3 +1,5 @@
+using Mercantec.Tech.Contracts;
+
 namespace Mercantec.Tech.Api.Data.Entities;
 
 public sealed class FileAsset
@@ -38,6 +40,8 @@ public sealed class LearningQuest
     public DateOnly? OccurrenceDate { get; set; }
     public Guid? GroupSetId { get; set; }
     public bool Required { get; set; } = true;
+    public int RewardXp { get; set; } = QuestRewards.XpOnApproval;
+    public int RewardGold { get; set; } = QuestRewards.GoldOnApproval;
     public bool Published { get; set; }
     public DateTimeOffset? DeadlineUtc { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }

@@ -218,7 +218,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                     revision = profile.Revision
                 }).SingleOrDefaultAsync(ct);
             questGoldAwards = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == giftSub)
-                .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.AwardedAtUtc })
+                .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.Xp, award.AwardedAtUtc })
                 .ToArrayAsync(ct);
             actionReadReceipts = await db.ActionReadReceipts.AsNoTracking().Where(r => r.UserSub == giftSub)
                 .Select(r => (object)new { r.UserSub, r.Kind, r.ResourceId, r.ReadAtUtc }).ToArrayAsync(ct);

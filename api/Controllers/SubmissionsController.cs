@@ -245,11 +245,16 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         submission.Version++;
         submission.UpdatedAtUtc = DateTimeOffset.UtcNow;
         await using var transaction = request.Decision == "approved" ? await db.Database.BeginTransactionAsync(ct) : null;
+        if (transaction is not null)
+        {
+            if (await QuestWriteLock.AcquireAsync(db, submission.QuestId, ct) == 0) return NotFound();
+            await db.Entry(submission.Quest).ReloadAsync(ct);
+        }
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "submission_changed" }); }
         if (transaction is not null)
         {
-            if (!await QuestGoldRewards.TryAward(db, submission.Quest, revision, feedback, ct))
+            if (!await QuestApprovalRewards.TryAward(db, submission.Quest, revision, feedback, ct))
                 return Conflict(new { error = "quest_gold_not_awarded" });
             await transaction.CommitAsync(ct);
         }

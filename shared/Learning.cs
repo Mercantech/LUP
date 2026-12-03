@@ -5,15 +5,25 @@ public sealed record LearningMember(Guid Id, Guid? UserSub, string DisplayName);
 
 public static class QuestRewards
 {
+    // The fallback values for quests created before rewards could be configured.
+    public const int XpOnApproval = 100;
     public const int GoldOnApproval = 20;
+
+    public static (int Xp, int Gold) DefaultsFor(string kind) => kind switch
+    {
+        "side" => (40, 20),
+        "daily" => (20, 10),
+        _ => (125, 25)
+    };
 }
 
 public sealed record QuestView(Guid Id, Guid HoldId, string Title, string Description, string SubmissionMode,
     bool Published, DateTimeOffset? DeadlineUtc, bool CanManage, string Kind = "main", Guid? GroupSetId = null, bool Required = true,
-    QuestAudienceSettings? Audience = null, Guid? SeriesId = null, DateOnly? OccurrenceDate = null, Guid[]? AllowedGroupIds = null);
+    QuestAudienceSettings? Audience = null, Guid? SeriesId = null, DateOnly? OccurrenceDate = null, Guid[]? AllowedGroupIds = null,
+    int RewardXp = QuestRewards.XpOnApproval, int RewardGold = QuestRewards.GoldOnApproval);
 public sealed record SaveQuest(Guid HoldId, string Title, string Description, string SubmissionMode,
     bool Published, DateTimeOffset? DeadlineUtc, string Kind = "main", Guid? GroupSetId = null, bool Required = true,
-    QuestAudienceSettings? Audience = null);
+    QuestAudienceSettings? Audience = null, int? RewardXp = null, int? RewardGold = null);
 public sealed record QuestAudienceSettings(string Mode = "hold", Guid[]? MembershipIds = null, Guid[]? GroupIds = null);
 public sealed record QuestRepeatPlan(DateOnly StartsOn, DateOnly EndsOn, string Frequency, TimeOnly DeadlineLocal);
 public sealed record CreateQuestSeries(SaveQuest Quest, QuestRepeatPlan Repeat, Guid? SeriesId = null);

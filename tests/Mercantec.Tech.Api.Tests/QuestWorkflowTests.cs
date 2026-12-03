@@ -116,15 +116,22 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
     [Fact]
     public async Task WeekdaySeriesCreatesSeparateDatedQuestsWithCorrectDstOffsetsAndRetryIds()
     {
-        var body = new CreateQuestSeries(Request(new("students", [annaId]), "individual"), new(new(2027, 3, 26), new(2027, 3, 30), "weekdays", new(15, 0)), Guid.NewGuid());
+        var body = new CreateQuestSeries(Request(new("students", [annaId]), "individual") with { Kind = "daily" }, new(new(2027, 3, 26), new(2027, 3, 30), "weekdays", new(15, 0)), Guid.NewGuid());
         var series = Value<QuestSeriesView>(await Api(teacher, true).CreateSeries(body, default));
         Assert.Equal(3, series.Quests.Length); Assert.Equal(3, series.Quests.Select(q => q.Id).Distinct().Count());
         Assert.Equal(new DateOnly(2027, 3, 26), series.Quests[0].OccurrenceDate); Assert.Equal(14, series.Quests[0].DeadlineUtc!.Value.Hour);
         Assert.Equal(new DateOnly(2027, 3, 29), series.Quests[1].OccurrenceDate); Assert.Equal(13, series.Quests[1].DeadlineUtc!.Value.Hour);
-        Assert.All(series.Quests, q => { Assert.Equal(body.SeriesId, q.SeriesId); Assert.Equal("Undersøg løsningen", q.Title); });
+        Assert.All(series.Quests, q =>
+        {
+            Assert.Equal(body.SeriesId, q.SeriesId);
+            Assert.Equal("Undersøg løsningen", q.Title);
+            Assert.Equal(20, q.RewardXp);
+            Assert.Equal(10, q.RewardGold);
+        });
         Assert.Equal(3, await db.QuestAudienceMemberships.CountAsync());
         var retry = Value<QuestSeriesView>(await Api(teacher, true).CreateSeries(body, default));
         Assert.Equal(series.Quests.Select(q => q.Id), retry.Quests.Select(q => q.Id)); Assert.Equal(3, await db.LearningQuests.CountAsync());
+        Assert.IsType<ConflictObjectResult>(await Api(teacher, true).CreateSeries(body with { Quest = body.Quest with { RewardXp = 60 } }, default));
         Assert.Empty(await db.QuestSubmissions.ToArrayAsync());
         Assert.Equal(3, Value<QuestView[]>(await Api(anna).List(holdId, default)).Length); Assert.Empty(Value<QuestView[]>(await Api(bo).List(holdId, default)));
     }

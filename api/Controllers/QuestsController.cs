@@ -146,6 +146,8 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         quest.Title = request.Title.Trim(); quest.Description = request.Description; quest.Published = request.Published;
         quest.SubmissionMode = request.SubmissionMode; quest.DeadlineUtc = request.DeadlineUtc?.ToUniversalTime();
         quest.Kind = request.Kind; quest.GroupSetId = request.GroupSetId; quest.Required = request.Required;
+        quest.RewardXp = request.RewardXp ?? quest.RewardXp;
+        quest.RewardGold = request.RewardGold ?? quest.RewardGold;
         await ApplyAudience(quest, audience, ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -153,7 +155,8 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
     }
 
     private static bool Valid(SaveQuest request) =>
-        QuestDefinition.IsValid(request.Title, request.Description, request.SubmissionMode, request.Kind);
+        QuestDefinition.IsValid(request.Title, request.Description, request.SubmissionMode, request.Kind)
+        && QuestDefinition.ValidRewards(request.RewardXp, request.RewardGold);
     private async Task<bool> ValidGroupSet(SaveQuest request, Guid? existingSet, CancellationToken ct) =>
         request.GroupSetId is not Guid id || request.SubmissionMode != "individual"
             && await db.LearningGroupSets.AnyAsync(s => s.Id == id && s.HoldId == request.HoldId && (!s.Archived || s.Id == existingSet), ct);
@@ -168,7 +171,10 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         {
             var q = ordered[i];
             if (q.HoldId != body.HoldId || q.Title != body.Title.Trim() || q.Description != body.Description || q.SubmissionMode != body.SubmissionMode
-                || q.Kind != body.Kind || q.Required != body.Required || q.GroupSetId != body.GroupSetId || q.Published != body.Published
+                || q.Kind != body.Kind || q.Required != body.Required
+                || (body.RewardXp is int xp && q.RewardXp != xp)
+                || (body.RewardGold is int gold && q.RewardGold != gold)
+                || q.GroupSetId != body.GroupSetId || q.Published != body.Published
                 || q.OccurrenceDate != dates[i] || q.DeadlineUtc != deadlines[i] || !SameAudience(await Settings(q, ct), audience)) return false;
         }
         return true;
@@ -222,6 +228,6 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
                     && (q.GroupSetId == null || g.GroupSetId == q.GroupSetId)
                     && (q.AudienceMode == "hold" || q.AudienceMode == "groups" && groups.Any(a => a.QuestId == q.Id && a.GroupId == g.Id)
                         || q.AudienceMode == "students" && g.Members.All(m => members.Any(a => a.QuestId == q.Id && a.MembershipId == m.MembershipId))))
-                    .Select(g => g.Id).ToArray())).ToArray();
+                    .Select(g => g.Id).ToArray(), RewardXp: q.RewardXp, RewardGold: q.RewardGold)).ToArray();
     }
 }

@@ -45,15 +45,17 @@ public sealed class HoldCommandCenterTests : IAsyncLifetime
     private SaveHoldCalendarEvent Event() => new(holdId, "Workshop", "Byg spil", new(2026, 11, 5, 8, 0, 0, TimeSpan.FromHours(1)), new(2026, 11, 5, 10, 0, 0, TimeSpan.FromHours(1)), "204", "workshop");
 
     [Theory]
-    [InlineData("main")]
-    [InlineData("daily")]
-    [InlineData("side")]
-    public async Task QuestKindsPersistAndAreReadableThroughDeepLinks(string kind)
+    [InlineData("main", 125, 25)]
+    [InlineData("daily", 20, 10)]
+    [InlineData("side", 40, 20)]
+    public async Task QuestKindsAndTheirDefaultRewardsAreReadableThroughDeepLinks(string kind, int xp, int gold)
     {
         var quest = Value<QuestView>(await Quests(teacher, true).Create(new(holdId, "Byg en løsning", "Aflevér kode", "individual", true, null, kind), default));
         db.ChangeTracker.Clear();
         var visible = Value<QuestView>(await Quests(student).Get(quest.Id, default));
         Assert.Equal(kind, visible.Kind);
+        Assert.Equal(xp, visible.RewardXp);
+        Assert.Equal(gold, visible.RewardGold);
         Assert.IsType<NotFoundResult>(await Quests(outsider).Get(quest.Id, default));
     }
 

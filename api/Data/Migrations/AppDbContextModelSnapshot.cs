@@ -2194,6 +2194,16 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<int>("RewardGold")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(20);
+
+                    b.Property<int>("RewardXp")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(100);
+
                     b.Property<Guid?>("SeriesId")
                         .HasColumnType("uuid");
 
@@ -2217,7 +2227,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasIndex("SeriesId", "OccurrenceDate")
                         .IsUnique();
 
-                    b.ToTable("learning_quests", (string)null);
+                    b.ToTable("learning_quests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_learning_quests_rewards", " \"RewardXp\" > 0 AND \"RewardGold\" > 0 ");
+                        });
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.LiveCourseEntry", b =>
@@ -3605,6 +3618,11 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<int>("Gold")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Xp")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.HasKey("QuestId", "UserSub");
 
                     b.HasIndex("UserSub");
@@ -3612,6 +3630,8 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("quest_gold_awards", null, t =>
                         {
                             t.HasCheckConstraint("CK_quest_gold_awards_gold", "\"Gold\" > 0");
+
+                            t.HasCheckConstraint("CK_quest_gold_awards_xp", "\"Xp\" >= 0");
                         });
                 });
 
@@ -3812,15 +3832,20 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<bool>("Required")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("RewardGold")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(20);
+
+                    b.Property<int>("RewardXp")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(100);
+
                     b.Property<string>("SubmissionMode")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
-
-                    b.Property<string>("TemplateSlug")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -3833,9 +3858,26 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.ToTable("standard_quests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_standard_quests_rewards", " \"RewardXp\" > 0 AND \"RewardGold\" > 0 ");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuestPlan", b =>
+                {
+                    b.Property<Guid>("StandardQuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TemplateSlug")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("StandardQuestId", "TemplateSlug");
+
                     b.HasIndex("TemplateSlug");
 
-                    b.ToTable("standard_quests", (string)null);
+                    b.ToTable("standard_quest_plans", (string)null);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StudentDirectoryDetails", b =>
@@ -5170,6 +5212,15 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuestPlan", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.StandardQuest", null)
+                        .WithMany("Plans")
+                        .HasForeignKey("StandardQuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.SubmissionDraftFile", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.FileAsset", "FileAsset")
@@ -5394,6 +5445,11 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("DraftFiles");
 
                     b.Navigation("Revisions");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StandardQuest", b =>
+                {
+                    b.Navigation("Plans");
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.SubmissionFeedback", b =>

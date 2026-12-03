@@ -37,3 +37,28 @@
 @media (max-width: 520px) {
     .standard-quest-fields { grid-template-columns: 1fr; }
 }
+
+.standard-quest-form .standard-quest-plans {
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+}
+
+.standard-quest-plans legend { float: none; width: auto; margin: 0; padding: 0 4px; font-size: 1rem; font-weight: 650; }
+.standard-quest-plans button { justify-self: start; }
+.standard-quest-plans h3 { margin: 0 0 6px; font-size: .875rem; }
+.standard-quest-plan-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.standard-quest-plan-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 4px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    font-size: .875rem;
+    cursor: pointer;
+}
+.standard-quest-plan-option input { margin: 0; accent-color: var(--blue); }
+.standard-quest-plan-option:has(input:checked) { border-color: var(--blue); background: var(--tint); }
+.standard-quest-summary .standard-quest-plan-list { color: var(--ink); }

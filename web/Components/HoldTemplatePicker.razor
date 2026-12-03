@@ -42,7 +42,7 @@
             }
             <a href="@selected.Path" target="_blank" rel="noopener">Se undervisningsplanen</a>
         </div>
-        @if (!ForExistingHold && selected.Kind == CourseKind.Hovedforlob)
+        @if (!ForExistingHold)
         {
             <HoldStandardQuests @key="selected.Slug" Slug="@selected.Slug" Include="IncludeStandardQuests"
                 IncludeChanged="IncludeStandardQuestsChanged" />

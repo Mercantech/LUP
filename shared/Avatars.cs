@@ -9,7 +9,8 @@ public sealed record AvatarProfileDto(
     bool CanImportLegacy,
     long Revision,
     IReadOnlyList<AvatarUnlockProgressDto>? UnlockProgress = null,
-    bool CanUnlockAvatarsForFree = false);
+    bool CanUnlockAvatarsForFree = false,
+    long Xp = 0);
 
 public sealed record AvatarUnlockProgressDto(
     string AvatarId,
@@ -51,6 +52,7 @@ public static class AvatarEconomy
     public const string BilboId = "bilbo";
     public const int InitialGold = 320;
     public const int InitialLevel = 7;
+    public const int XpPerLevel = 200;
 
     public static IReadOnlyList<AvatarUnlockDefinition> Avatars { get; } =
         Array.AsReadOnly<AvatarUnlockDefinition>(

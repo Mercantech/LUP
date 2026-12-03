@@ -28,12 +28,12 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
         if (avatar is null)
             return Task.FromResult<ActionResult<AvatarProfileDto>>(Failure(404, "avatar_not_found", "Avataren findes ikke."));
 
-        return ExecuteAsync((profile, progress) =>
+        return ExecuteAsync((profile, progress, level) =>
         {
             if (profile.Avatars.Any(owned => owned.AvatarId == id)) return Mutation.Unchanged;
             if (!UserClaims.IsTeacher(User))
             {
-                if (profile.Level < avatar.Level)
+                if (level < avatar.Level)
                     return Mutation.Fail(409, "level_required", $"Avataren kræver level {avatar.Level}.");
                 foreach (var requirement in avatar.Requirements ?? [])
                 {
@@ -60,7 +60,7 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
         if (AvatarEconomy.FindAvatar(request.AvatarId) is null)
             return Task.FromResult<ActionResult<AvatarProfileDto>>(Failure(404, "avatar_not_found", "Avataren findes ikke."));
 
-        return ExecuteAsync((profile, _) =>
+        return ExecuteAsync((profile, _, _) =>
         {
             if (!profile.Avatars.Any(owned => owned.AvatarId == request.AvatarId))
                 return Mutation.Fail(409, "avatar_not_owned", "Lås avataren op, før du vælger den.");
@@ -76,7 +76,7 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
         if (request.OwnedAvatarIds is null || request.OwnedAvatarIds.Count > 128)
             return Task.FromResult<ActionResult<AvatarProfileDto>>(Failure(400, "invalid_legacy_profile", "Den gemte avatarsamling kunne ikke læses."));
 
-        return ExecuteAsync((profile, _) =>
+        return ExecuteAsync((profile, _, level) =>
         {
             if (!profile.LegacyImportAvailable)
                 return Mutation.Fail(409, "legacy_import_closed", "Din avatar er allerede gemt på kontoen. Genindlæs for at hente den seneste samling.");
@@ -84,7 +84,7 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
             var requested = request.OwnedAvatarIds.ToHashSet(StringComparer.Ordinal);
             var avatars = AvatarEconomy.Avatars
                 .Where(avatar => avatar.LegacyImportEligible
-                    && (avatar.Id == AvatarEconomy.StarterId || requested.Contains(avatar.Id) && profile.Level >= avatar.Level))
+                    && (avatar.Id == AvatarEconomy.StarterId || requested.Contains(avatar.Id) && level >= avatar.Level))
                 .ToArray();
             var maximumBalance = Math.Max(0, AvatarEconomy.InitialGold - avatars.Sum(avatar => avatar.Cost));
             profile.Gold = Math.Clamp(request.Gold, 0, Math.Min(profile.Gold, maximumBalance));
@@ -105,10 +105,10 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
         if (item is null)
             return Task.FromResult<ActionResult<AvatarProfileDto>>(Failure(404, "item_not_found", "Møblet kan ikke købes her."));
 
-        return ExecuteAsync((profile, _) =>
+        return ExecuteAsync((profile, _, level) =>
         {
             if (profile.Items.Any(owned => owned.ItemId == id)) return Mutation.Unchanged;
-            if (profile.Level < item.Level)
+            if (level < item.Level)
                 return Mutation.Fail(409, "level_required", $"Møblet kræver level {item.Level}.");
             // Badge progression is not yet account-backed. Do not authorize a
             // paid item using badge ranks supplied by a browser or demo catalog.
@@ -124,7 +124,7 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
     }
 
     private async Task<ActionResult<AvatarProfileDto>> ExecuteAsync(
-        Func<AvatarProfile, IReadOnlyList<AvatarUnlockProgressDto>, Mutation>? mutate,
+        Func<AvatarProfile, IReadOnlyList<AvatarUnlockProgressDto>, int, Mutation>? mutate,
         CancellationToken ct)
     {
         var subject = UserClaims.GetSub(User);
@@ -154,7 +154,10 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
                 }
 
                 var progress = await AvatarRequirementEvaluator.EvaluateAsync(db, subject.Value, AvatarEconomy.Avatars, ct);
-                var mutation = mutate?.Invoke(profile!, progress) ?? Mutation.Unchanged;
+                var xp = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == subject.Value)
+                    .SumAsync(award => (long)award.Xp, ct);
+                var level = (int)Math.Min(int.MaxValue, profile!.Level + xp / AvatarEconomy.XpPerLevel);
+                var mutation = mutate?.Invoke(profile, progress, level) ?? Mutation.Unchanged;
                 if (mutation.Error is not null)
                     return Failure(mutation.Error.Status, mutation.Error.Code, mutation.Error.Detail);
 
@@ -171,7 +174,7 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
                 if (created || mutation.HasChanges || closesImport)
                     await db.SaveChangesAsync(ct);
 
-                return Ok(ToDto(profile!, progress));
+                return Ok(ToDto(profile!, progress, level, xp));
             }
             catch (Exception error) when (IsRetryableConflict(error))
             {
@@ -185,16 +188,16 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
         return Failure(409, "avatar_conflict", "Samlingen blev ændret samtidig. Prøv igen.");
     }
 
-    private AvatarProfileDto ToDto(AvatarProfile profile, IReadOnlyList<AvatarUnlockProgressDto> progress) => new(
+    private AvatarProfileDto ToDto(AvatarProfile profile, IReadOnlyList<AvatarUnlockProgressDto> progress, int level, long xp) => new(
         profile.SelectedAvatarId,
         profile.Avatars.Select(ownership => ownership.AvatarId).Order(StringComparer.Ordinal).ToArray(),
         profile.Gold,
-        profile.Level,
+        level,
         profile.Items.Select(ownership => ownership.ItemId).Order(StringComparer.Ordinal).ToArray(),
         profile.LegacyImportAvailable,
         profile.Revision,
         progress,
-        CanUnlockAvatarsForFree: UserClaims.IsTeacher(User));
+        CanUnlockAvatarsForFree: UserClaims.IsTeacher(User), Xp: xp);
 
     private static bool IsRetryableConflict(Exception error)
     {

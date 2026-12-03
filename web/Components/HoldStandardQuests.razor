@@ -13,7 +13,7 @@
     }
     else if (_quests.Length == 0)
     {
-        <p>Der er endnu ingen standardquests for dette hovedforløb.</p>
+        <p>Der er endnu ingen standardquests for denne plan.</p>
         <button type="button" class="secondary" @onclick="LoadAsync">Genindlæs listen</button>
     }
     else
@@ -23,7 +23,7 @@
         </label>
         <details>
             <summary>@(_quests.Length == 1 ? "Se 1 quest" : $"Se {_quests.Length} quests")</summary>
-            <ul>@foreach (var quest in _quests) { <li>@quest.Title</li> }</ul>
+            <ul>@foreach (var quest in _quests) { <li>@quest.Title · @quest.RewardXp XP · @quest.RewardGold guld</li> }</ul>
         </details>
     }
     <a href="@($"/courses/template/standardquests?forloeb={Slug}")" target="_blank" rel="noopener">Administrér standardquests</a>

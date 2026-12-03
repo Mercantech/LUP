@@ -25,7 +25,7 @@
             <form class="hq-editor" @onsubmit="Save" @onsubmit:preventDefault @oninput="MarkDirty">
                 <h3>@(_editing is null ? "Opret quest" : "Redigér quest")</h3>
                 <fieldset disabled="@_busy">
-                    <div class="hq-fields"><label class="field">Titel<input @bind="_title" maxlength="200" required placeholder="Hvad skal eleverne arbejde med?" /></label><label class="field">Questtype<select @bind="_kind" @bind:after="KindChanged"><option value="main">Main quest · hovedopgave</option><option value="daily">Daily quest · daglig øvelse</option><option value="side">Side quest · ekstra udfordring</option></select></label></div>
+                    <div class="hq-fields"><label class="field">Titel<input @bind="_title" maxlength="200" required placeholder="Hvad skal eleverne arbejde med?" /></label><label class="field">Questtype<select value="@_kind" @onchange="KindChanged"><option value="main">Main quest · hovedopgave</option><option value="daily">Daily quest · daglig øvelse</option><option value="side">Side quest · ekstra udfordring</option></select></label></div>
                     <label class="field">Opgave og afleveringskrav<textarea @bind="_description" maxlength="20000" rows="5" placeholder="Beskriv opgaven, og hvad eleverne skal aflevere."></textarea></label>
                     <div class="hq-fields"><label class="field">Afleveringsform<select @bind="_mode" @bind:after="ModeChanged"><option value="individual">Individuel</option><option value="group">Gruppe</option><option value="either">Individuel eller gruppe</option></select></label>@if (!_repeating) { <label class="field">Afleveringsfrist (valgfri)<input type="datetime-local" value="@_deadline" @onchange="e => { _deadline = e.Value?.ToString() ?? string.Empty; MarkDirty(); }" /><small>Fristen angives i dansk tid.</small></label> }</div>
                     @if (_mode != "individual") { <label class="field">Gruppesæt til afleveringen<select @bind="_groupSetValue" @bind:after="GroupSetChanged"><option value="">Alle aktive grupper (uden fast sæt)</option>@foreach (var set in _sets.Where(s => !s.Archived || s.Id.ToString() == _groupSetValue)) { <option value="@set.Id">@set.Name @(set.Archived ? "(arkiveret)" : "")</option> }</select><small>Et valgt gruppesæt bestemmer, hvilke grupper eleverne kan aflevere som. Opret sættet under Elever og grupper.</small></label> }
@@ -43,6 +43,10 @@
                         }
                     }
                     else if (_editingOccurrence is DateOnly occurrence) { <p class="hq-help">Du redigerer kun forekomsten @occurrence.ToString("dd.MM.yyyy"). De andre datoer i serien bevares.</p> }
+                    <div class="hq-fields">
+                        <label class="field">XP ved godkendelse<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
+                        <label class="field">Guld ved godkendelse<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
+                    </div>
                     <label class="hq-check"><input type="checkbox" @bind="_required" @bind:after="MarkDirty" /> Obligatorisk aflevering</label>
                     <label class="hq-check"><input type="checkbox" @bind="_published" @bind:after="MarkDirty" /> Udgiv til modtagerne</label>
                     <div class="actions"><button type="submit" class="action">@(_busy ? "Gemmer…" : _repeating ? $"Opret {RepeatCount} quests" : ContinueToGitHub ? "Gem og vælg GitHub-skabelon" : "Gem quest")</button><button type="button" class="secondary" @onclick="Cancel">Annullér</button></div>
@@ -61,7 +65,7 @@
             {
                 <article class="hq-quest @quest.Kind">
                     <span class="hq-mark"><UiIcon Name="@(quest.Kind == "main" ? "target" : quest.Kind == "daily" ? "loop" : "star")" /></span>
-                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
+                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@quest.RewardXp XP · @quest.RewardGold guld · @ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
                     <div class="hq-actions"><a class="secondary" href="@QuestHref(quest.Id)" aria-label="@($"Åbn {quest.Title}")">@(_canManage ? "Se afleveringer" : ViewAs.IsActive ? "Åbn quest" : "Opgave og aflevering")</a>@if (_canManage) { <button type="button" class="secondary" @onclick="() => Edit(quest)" disabled="@_busy">Redigér</button><button type="button" class="secondary" @onclick="() => Copy(quest)" disabled="@_busy">Kopiér som ny</button> }</div>
                 </article>
             }
@@ -93,6 +97,7 @@
     private Guid _seriesRequestId = Guid.NewGuid();
     private string _filter = "all", _title = "", _description = "", _kind = "main", _mode = "individual", _deadline = "";
     private bool _published = true, _required = true;
+    private int _rewardXp, _rewardGold;
     private string _groupSetValue = "";
     private string _audienceMode = "hold", _frequency = "weekdays", _repeatStart = "", _repeatEnd = "", _repeatTime = "15:00";
     private IEnumerable<LearningGroupView> AudienceGroups => _groups.Where(g =>
@@ -147,10 +152,25 @@
         if (!await Discard()) return;
         _editing = null; _editingOccurrence = null; _editingOpen = true; _title = _description = _deadline = _groupSetValue = "";
         _kind = "main"; _mode = "individual"; _published = _required = true; _notice = null; _audienceMode = "hold";
+        (_rewardXp, _rewardGold) = QuestRewards.DefaultsFor(_kind);
+        _rewardXpCustomized = _rewardGoldCustomized = false;
         _audienceMembers.Clear(); _audienceGroups.Clear(); _repeating = _dirty = false; _seriesRequestId = Guid.NewGuid();
         var today = DateOnly.FromDateTime(HoldTime.Local(DateTimeOffset.UtcNow)); _repeatStart = today.ToString("yyyy-MM-dd"); _repeatEnd = today.AddDays(6).ToString("yyyy-MM-dd"); _repeatTime = "15:00";
     }
-    private void KindChanged() { if (_editing is null) _required = _kind == "main"; MarkDirty(); }
+    private bool _rewardXpCustomized, _rewardGoldCustomized;
+
+    private void KindChanged(ChangeEventArgs change)
+    {
+        _kind = change.Value?.ToString() ?? "main";
+        if (_editing is null)
+        {
+            _required = _kind == "main";
+            var defaults = QuestRewards.DefaultsFor(_kind);
+            if (!_rewardXpCustomized) _rewardXp = defaults.Xp;
+            if (!_rewardGoldCustomized) _rewardGold = defaults.Gold;
+        }
+        MarkDirty();
+    }
     private void ModeChanged() { if (_mode == "individual") _groupSetValue = ""; GroupSetChanged(); }
     private void GroupSetChanged() { var permitted = AudienceGroups.Select(g => g.Id).ToHashSet(); _audienceGroups.RemoveWhere(id => !permitted.Contains(id)); MarkDirty(); }
     private void Cancel() { _editingOpen = false; _editing = null; _editingOccurrence = null; _dirty = _repeating = false; }
@@ -158,6 +178,8 @@
     {
         _editingOpen = true; _title = quest.Title; _description = quest.Description; _kind = quest.Kind; _mode = quest.SubmissionMode;
         _published = quest.Published; _required = quest.Required; _groupSetValue = quest.GroupSetId?.ToString() ?? "";
+        _rewardXp = quest.RewardXp; _rewardGold = quest.RewardGold;
+        _rewardXpCustomized = _rewardGoldCustomized = true;
         _deadline = quest.DeadlineUtc is DateTimeOffset d ? HoldTime.Input(d) : ""; _notice = null;
         _audienceMode = quest.Audience?.Mode ?? "hold"; _audienceMembers.Clear(); _audienceGroups.Clear();
         foreach (var id in quest.Audience?.MembershipIds ?? []) _audienceMembers.Add(id);
@@ -195,7 +217,8 @@
         {
             var groupSet = Guid.TryParse(_groupSetValue, out var setId) ? setId : (Guid?)null;
             var audience = new QuestAudienceSettings(_audienceMode, _audienceMode == "students" ? _audienceMembers.ToArray() : [], _audienceMode == "groups" ? _audienceGroups.ToArray() : []);
-            var request = new SaveQuest(holdId, _title.Trim(), _description, _mode, _published, deadline, _kind, groupSet, _required, audience);
+            var request = new SaveQuest(holdId, _title.Trim(), _description, _mode, _published, deadline, _kind, groupSet, _required, audience,
+                RewardXp: _rewardXp, RewardGold: _rewardGold);
             QuestView[] saved;
             if (_repeating && RepeatPlan() is QuestRepeatPlan plan)
                 saved = (await Client.CreateQuestSeries(new(request, plan, _seriesRequestId), _life.Token)).Quests;
