@@ -16,6 +16,7 @@ public static class PublicPageAccess
             or "spil" or "library" or "search" or "explore/modules" or "subjects" or "badges" or "explore/projects" or "courses/template" or "lup" or "characters")
             return true;
 
+        if (path.Equals("Datahouse/house", StringComparison.OrdinalIgnoreCase)) return true;
         if (GamesCatalog.IsPublicClassicPath(path)) return true;
 
         var parts = path.Split('/');
