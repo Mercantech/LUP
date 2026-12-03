@@ -13,9 +13,11 @@ public sealed class AuthService(
     NavigationManager navigation) : IDisposable
 {
     private readonly AuthOptions _options = options.Value;
+    private string? _loggedOutLocation;
     private DotNetObjectReference<AuthService>? _sessionUpdates;
     private static readonly HttpClient TokenHttp = new();
 
+    public bool CanStartAutomaticLogin => _loggedOutLocation != navigation.Uri;
     public bool IsInitialized { get; private set; }
     public bool IsAuthenticated { get; private set; }
     public bool SessionRecoveryPending { get; private set; }
@@ -143,6 +145,7 @@ public sealed class AuthService(
         // Kun lokal logout — ryd tokens/PKCE. Kald ikke auth-host /signout (SSO-session
         // kan leve videre). Undgå at starte /oauth/authorize automatisk efter logud;
         // ellers logger SSO brugeren stille ind igen.
+        _loggedOutLocation = navigation.Uri;
         await tokens.ClearTokensAsync(appLogout: true);
         await tokens.ClearPkceAsync();
         await tokens.ClearLoginReturnPathAsync();
@@ -158,7 +161,10 @@ public sealed class AuthService(
         if (CanUseAccessToken(access, expiresAt))
             UpdateAccessToken(access!);
         else if (string.IsNullOrEmpty(access))
+        {
+            if (IsAuthenticated) _loggedOutLocation = navigation.Uri;
             ResetSession();
+        }
     }
 
     public void Dispose() => _sessionUpdates?.Dispose();
@@ -212,6 +218,7 @@ public sealed class AuthService(
 
     private void ApplyAccessToken(string accessToken)
     {
+        _loggedOutLocation = null;
         AccessToken = accessToken;
         IsAuthenticated = true;
         SessionRecoveryPending = false;

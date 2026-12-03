@@ -138,6 +138,10 @@ public sealed class AuthLoginFlowTests
         Assert.Null(context.Browser.Verifier);
         Assert.Null(context.Browser.AccessToken);
         Assert.True(context.Browser.SharedLogout);
+        Assert.False(context.Auth.CanStartAutomaticLogin);
+        context.Navigation.NavigateTo("/notes/22222222-2222-4222-8222-222222222222");
+        Assert.True(context.Auth.CanStartAutomaticLogin);
+        context.Navigation.NavigateTo(Target);
         Assert.False(context.Auth.IsAuthenticated);
         Assert.Equal("http://localhost" + Target, context.Navigation.Uri);
     }
