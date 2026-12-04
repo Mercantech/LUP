@@ -1,0 +1,80 @@
+using System.Net;
+using System.Net.Http.Json;
+using Bunit;
+using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Components;
+using Mercantec.Tech.Web.Learning;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Mercantec.Tech.Web.Tests;
+
+public sealed class HoldStandardQuestUiTests
+{
+    [Fact]
+    public async Task TeacherCanAddQuestsFromBothCatalogScopesAndSeeTheDraftsOnTheHold()
+    {
+        using var api = new HoldApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true,
+            configure: services => services.AddSingleton<GroupSetsClient>());
+        var page = context.Render<HoldQuests>(parameters => parameters.Add(p => p.HoldId, api.HoldId));
+        page.Find(".hq-heading button.secondary").Click();
+        Assert.DoesNotContain("Træn en model", page.Find(".quest-picker").TextContent);
+        var added = page.FindAll(".quest-picker-list li").Single(row => row.TextContent.Contains("Giv feedback"));
+        Assert.Contains("På holdet", added.TextContent);
+        Assert.True(added.QuerySelector("input")!.HasAttribute("disabled"));
+
+        void Select(string title) => page.FindAll(".quest-picker-option")
+            .Single(option => option.QuerySelector("strong")!.TextContent == title).QuerySelector("input")!.Change(true);
+
+        Select("Video af dit projekt");
+        page.Find(".quest-picker-scope select").Change("all");
+        Select("Træn en model");
+        Assert.Equal("Tilføj valgte (2)", page.Find(".quest-picker button.action").TextContent.Trim());
+        page.Find(".quest-picker button.action").Click();
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Empty(page.FindAll(".quest-picker"));
+            Assert.Contains("2 standardquests er tilføjet som kladder.", page.Markup);
+            Assert.Equal(new[] { api.Video.Id, api.Elective.Id }.Order(), api.Selected.Order());
+            var video = page.FindAll(".hq-quest").Single(row => row.TextContent.Contains(api.Video.Title));
+            Assert.Equal("Kladde", video.QuerySelector(".pill")!.TextContent);
+            Assert.Contains("150 XP · 40 guld", video.QuerySelector(".hq-detail")!.TextContent);
+        });
+    }
+
+    private sealed class HoldApi : HttpMessageHandler
+    {
+        public Guid HoldId { get; } = Guid.NewGuid();
+        public StandardQuestView Video { get; } = new(Guid.NewGuid(), "Video af dit projekt", "Vis projektet.",
+            "individual", "side", false, 1, ["h3"], 150, 40);
+        public StandardQuestView Elective { get; } = new(Guid.NewGuid(), "Træn en model", "Test resultatet.",
+            "individual", "main", true, 1, ["machine-learning"], 125, 25);
+        private readonly StandardQuestView _feedback = new(Guid.NewGuid(), "Giv feedback", "", "individual", "side", false, 1, ["h3"], 40, 20);
+        public Guid[] Selected { get; private set; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            switch (request.RequestUri!.AbsolutePath)
+            {
+                case "/api/quests/holds":
+                    return Json(new[] { new LearningHold(HoldId, "H3", CanManage: true) });
+                case "/api/quests":
+                    return Json(new[] { Video, Elective }.Where(q => Selected.Contains(q.Id))
+                        .Select(q => new QuestView(Guid.NewGuid(), HoldId, q.Title, q.Description, q.SubmissionMode,
+                            Published: false, DeadlineUtc: null, CanManage: true, Kind: q.Kind, Required: q.Required,
+                            RewardXp: q.RewardXp, RewardGold: q.RewardGold)).ToArray());
+            }
+
+            if (request.RequestUri.AbsolutePath != $"/api/holds/{HoldId:D}/standard-quests")
+                return Json(Array.Empty<object>());
+            if (request.Method == HttpMethod.Get)
+                return Json(new HoldStandardQuestCatalog("h3", [_feedback, Elective, Video], [_feedback.Id, ..Selected]));
+
+            Selected = (await request.Content!.ReadFromJsonAsync<AddStandardQuests>(ct))!.QuestIds;
+            return Json(new AddedStandardQuests(Selected.Length));
+        }
+
+        private static HttpResponseMessage Json<T>(T body) => new(HttpStatusCode.OK) { Content = JsonContent.Create(body) };
+    }
+}

@@ -28,6 +28,8 @@ public sealed class CourseMaterial
 
 public sealed class LearningQuest
 {
+    // A copy belongs to its hold even if the original standardquest is removed.
+    public Guid? StandardQuestId { get; set; }
     public int? GameDesignSlot { get; set; }
     public Guid Id { get; set; }
     public Guid HoldId { get; set; }

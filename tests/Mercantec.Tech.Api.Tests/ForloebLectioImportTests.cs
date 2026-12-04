@@ -345,6 +345,7 @@ public sealed class ForloebLectioImportTests
 
         var draft = await db.LearningQuests.AsNoTracking().SingleAsync();
         Assert.NotEqual(saved.Id, draft.Id);
+        Assert.Equal(saved.Id, draft.StandardQuestId);
         Assert.Equal(await db.Hold.Where(h => h.Name == "Hold med quests").Select(h => h.Id).SingleAsync(), draft.HoldId);
         Assert.Equal(standard.Title, draft.Title);
         Assert.Equal(standard.Description, draft.Description);

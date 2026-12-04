@@ -1,0 +1,147 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+@implements IDisposable
+
+<section class="panel quest-picker" aria-labelledby="hold-quest-picker-title">
+    <h3 id="hold-quest-picker-title">Tilføj standardquests</h3>
+    <p>Vælg de quests, du vil kopiere til holdet som kladder.</p>
+
+    @if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+        <button type="button" class="secondary" @onclick="LoadAsync" disabled="@_busy">Genindlæs listen</button>
+    }
+    @if (_loading)
+    {
+        <p role="status">Henter standardquests…</p>
+    }
+    else if (_catalog is { } catalog)
+    {
+        @if (catalog.Quests.Length == 0)
+        {
+            <p>Kataloget er tomt. <a href="/courses/template/standardquests">Administrér standardquests</a></p>
+        }
+        else
+        {
+            @if (Plan is { } plan)
+            {
+                <label class="field quest-picker-scope">Vis standardquests
+                    <select @bind="_scope" disabled="@_busy">
+                        <option value="plan">Holdets plan · @plan.Short</option>
+                        <option value="all">Hele kataloget</option>
+                    </select>
+                </label>
+            }
+            @if (VisibleQuests.Length == 0)
+            {
+                <p>Der er ingen standardquests til holdets plan. Du kan vælge Hele kataloget.</p>
+            }
+            else
+            {
+                <ul class="quest-picker-list">
+                    @foreach (var quest in VisibleQuests)
+                    {
+                        var alreadyAdded = _added.Contains(quest.Id);
+                        <li @key="quest.Id">
+                            <label class="quest-picker-option">
+                                <input type="checkbox" checked="@_selected.Contains(quest.Id)" disabled="@(_busy || alreadyAdded)"
+                                    @onchange="change => SelectQuest(quest.Id, change.Value is true)" />
+                                <span>
+                                    <strong>@quest.Title</strong>
+                                    <small>@HoldTime.QuestKind(quest.Kind) · @quest.RewardXp XP · @quest.RewardGold guld</small>
+                                </span>
+                                @if (alreadyAdded) { <span class="quest-picker-added">På holdet</span> }
+                            </label>
+                            @if (!string.IsNullOrWhiteSpace(quest.Description))
+                            {
+                                <details><summary>Se opgavebeskrivelse</summary><p>@quest.Description</p></details>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    }
+
+    <div class="actions">
+        <button type="button" class="action" @onclick="AddAsync" disabled="@(_busy || _loading || _selected.Count == 0)">
+            @(_busy ? "Tilføjer…" : $"Tilføj valgte ({_selected.Count})")
+        </button>
+        <button type="button" class="secondary" @onclick="() => OnCancel.InvokeAsync()" disabled="@_busy">Annullér</button>
+    </div>
+</section>
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public EventCallback<int> OnAdded { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly CancellationTokenSource _life = new();
+    private readonly HashSet<Guid> _selected = [];
+    private HashSet<Guid> _added = [];
+    private HoldStandardQuestCatalog? _catalog;
+    private string? _error;
+    private string _scope = "plan";
+    private bool _loading = true, _busy;
+    private CourseTemplate? Plan => CourseTemplateCatalog.Find(_catalog?.PlanSlug);
+    private StandardQuestView[] VisibleQuests => _catalog?.Quests
+        .Where(q => _scope == "all" || Plan is not { } plan || q.PlanSlugs?.Contains(plan.Slug) == true)
+        .ToArray() ?? [];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var ct = _life.Token;
+        _loading = true;
+        _error = null;
+        try
+        {
+            var catalog = await Client.StandardQuests(HoldId, ct);
+            if (ct.IsCancellationRequested) return;
+            _catalog = catalog;
+            _added = catalog.AddedQuestIds.ToHashSet();
+            var available = catalog.Quests.Select(quest => quest.Id).ToHashSet();
+            _selected.RemoveWhere(id => _added.Contains(id) || !available.Contains(id));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _error = "Standardquests kunne ikke hentes. Prøv igen.";
+        }
+        finally { if (!ct.IsCancellationRequested) _loading = false; }
+    }
+
+    private void SelectQuest(Guid id, bool selected)
+    {
+        if (_busy || _added.Contains(id)) return;
+        if (selected) _selected.Add(id);
+        else _selected.Remove(id);
+    }
+
+    private async Task AddAsync()
+    {
+        if (_busy || _loading || _selected.Count == 0) return;
+        var ct = _life.Token;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var result = await Client.AddStandardQuests(HoldId, new AddStandardQuests(_selected.ToArray()), ct);
+            if (!ct.IsCancellationRequested)
+                await OnAdded.InvokeAsync(result.AddedCount);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested) _error = ex is LearningException ? ex.Message : "Quests kunne ikke tilføjes. Prøv igen.";
+        }
+        finally { if (!ct.IsCancellationRequested) _busy = false; }
+    }
+
+    public void Dispose()
+    {
+        _life.Cancel();
+        _life.Dispose();
+    }
+}

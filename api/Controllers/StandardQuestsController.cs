@@ -27,11 +27,7 @@ public sealed class StandardQuestsController(AppDbContext db) : ControllerBase
         if (!CanManage) return Forbid();
         var plan = HoldTemplateSetup.Find(slug);
         if (slug is not null && plan is null) return NotFound();
-        var rows = await ForPlan(plan?.Slug).AsNoTracking()
-            .OrderBy(q => q.Title).ThenBy(q => q.Id)
-            .Select(q => new StandardQuestView(q.Id, q.Title, q.Description, q.SubmissionMode, q.Kind, q.Required, q.Version,
-                q.Plans.OrderBy(p => p.TemplateSlug).Select(p => p.TemplateSlug).ToArray(), q.RewardXp, q.RewardGold))
-            .ToArrayAsync(ct);
+        var rows = await StandardQuestCopies.Catalog(ForPlan(plan?.Slug).AsNoTracking()).ToArrayAsync(ct);
         return Ok(rows);
     }
 
