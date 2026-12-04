@@ -31,7 +31,10 @@ public partial class StudentCvEditor
             $"{elapsed} · {CvEducationDates.Range(start, _educationEnd)} · Oplyst af eleven"), .. registered];
     }
     private bool _dirty, _busy, _saved;
-    private string? _error;
+    private const string PhotoKey = "profile-photo";
+    private bool ShowPhoto => !_excluded.Contains(PhotoKey);
+    private string? _photo, _error;
+    private bool _photoUnavailable;
     private (string Title, CvItem[] Items, bool Work, string Empty)[] Sections => [
         ("Uddannelse og fag", EducationItems(), false, "Der er ingen registrerede uddannelsesoplysninger at vise. Du kan selv angive din uddannelsesperiode."),
         ("Projekter og fagligt arbejde", _cv!.Work, true, "Dine afleverede quests, spilprojekter og gennemførte videnstjek vises her."),
@@ -55,10 +58,27 @@ public partial class StudentCvEditor
             _contributions = draft.Contributions;
             _excluded = draft.Excluded.ToHashSet();
             _dirty = _saved = false;
+            await LoadPhoto();
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
         { _error = "CV’et kunne ikke hentes. Prøv igen."; }
         finally { _busy = false; }
+    }
+
+    private async Task LoadPhoto()
+    {
+        _photo = null;
+        _photoUnavailable = false;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_life.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            _photo = await Photos.Photo(Subject, timeout.Token);
+            if (_photo is null && await Photos.OwnLectioId(timeout.Token) is string id)
+                _photo = await Photos.LectioPhoto(id, timeout.Token);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _photoUnavailable = true; }
     }
 
     private void Changed() { _dirty = true; _saved = false; }

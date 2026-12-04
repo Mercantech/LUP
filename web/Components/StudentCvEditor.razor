@@ -1,3 +1,4 @@
+@inject Mercantec.Tech.Web.Students.ProfilePhotoClient Photos
 @inject HttpClient Http
 @inject IJSRuntime Js
 @implements IDisposable
@@ -27,6 +28,14 @@ else if (_cv is not null)
             <legend>Tilpas dit CV</legend>
             <details open>
                 <summary>Profil og erfaring</summary>
+                @if (_photo is not null)
+                {
+                    <div class="cv-choice"><label><input type="checkbox" checked="@ShowPhoto" @onchange="e => Toggle(PhotoKey, e.Value is true)" /> Medtag profilfoto</label></div>
+                }
+                else if (!_busy)
+                {
+                    <p class="cv-photo-help">@(_photoUnavailable ? "Profilfotoet kunne ikke hentes." : "Du kan tilføje et profilfoto til dit CV.") <a href="/profile#profilfoto">Åbn profilfoto</a></p>
+                }
                 <label>Navn<input maxlength="200" @bind="_name" @bind:event="oninput" @bind:after="Changed" /></label>
                 <label>Kontaktoplysninger<input maxlength="300" placeholder="E-mail, telefon eller portfolio" @bind="_contact" @bind:event="oninput" @bind:after="Changed" /></label>
                 <label>Kort profiltekst<textarea rows="3" maxlength="2000" placeholder="Hvad kan du, og hvilket job søger du?" @bind="_summary" @bind:event="oninput" @bind:after="Changed"></textarea></label>
@@ -56,8 +65,13 @@ else if (_cv is not null)
             }
         </fieldset>
         <article class="cv-sheet" aria-label="Forhåndsvisning af CV">
-            <header><span>Curriculum vitae</span><h2>@(string.IsNullOrWhiteSpace(_name) ? "Dit navn" : _name)</h2>
+            <header class="cv-identity"><div><span>Curriculum vitae</span><h2>@(string.IsNullOrWhiteSpace(_name) ? "Dit navn" : _name)</h2>
                 @if (!string.IsNullOrWhiteSpace(_contact)) { <p>@_contact</p> }
+                </div>
+                @if (ShowPhoto && _photo is not null)
+                {
+                    <img class="cv-photo" src="@_photo" alt="Profilfoto" width="104" height="128" />
+                }
             </header>
             @if (!string.IsNullOrWhiteSpace(_summary)) { <p class="cv-summary">@_summary</p> }
             @foreach (var section in Sections)
