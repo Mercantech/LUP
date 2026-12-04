@@ -1,0 +1,82 @@
+@inject HttpClient Http
+@inject IJSRuntime Js
+@implements IDisposable
+
+<HeadContent><link rel="stylesheet" href="/css/student-cv-print.css" media="print" /></HeadContent>
+<header class="page-title cv-toolbar">
+    <div><h1>Mit CV</h1><p>Vælg, hvad du vil vise en arbejdsgiver. Din kladde er privat.</p></div>
+    @if (_cv is not null)
+    {
+        <div class="cv-actions">
+            <button type="button" class="secondary" disabled="@(!_dirty || _busy)" @onclick="Save">Gem kladde</button>
+            <button type="button" class="action" disabled="@(string.IsNullOrWhiteSpace(_name) || _busy)" @onclick="Print">Udskriv / gem PDF</button>
+        </div>
+    }
+</header>
+@if (_error is not null)
+{
+    <p role="alert">@_error <button type="button" class="secondary" disabled="@_busy" @onclick="Reload">Hent igen</button></p>
+}
+@if (_cv is null && _error is null) { <p role="status">Henter dit arbejde og dine badges…</p> }
+else if (_cv is not null)
+{
+    <NavigationLock ConfirmExternalNavigation="@_dirty" OnBeforeInternalNavigation="BeforeLeave" />
+    <p role="status" class="cv-status">@(_dirty ? "Ugemte ændringer" : _saved ? "Kladden er gemt på din konto." : "")</p>
+    <div class="cv-layout">
+        <fieldset disabled="@_busy" class="cv-controls">
+            <legend>Tilpas dit CV</legend>
+            <details open>
+                <summary>Profil og erfaring</summary>
+                <label>Navn<input maxlength="200" @bind="_name" @bind:event="oninput" @bind:after="Changed" /></label>
+                <label>Kontaktoplysninger<input maxlength="300" placeholder="E-mail, telefon eller portfolio" @bind="_contact" @bind:event="oninput" @bind:after="Changed" /></label>
+                <label>Kort profiltekst<textarea rows="3" maxlength="2000" placeholder="Hvad kan du, og hvilket job søger du?" @bind="_summary" @bind:event="oninput" @bind:after="Changed"></textarea></label>
+                <label>Anden erfaring og uddannelse<textarea rows="3" maxlength="4000" placeholder="Fx praktik, fritidsjob eller uddannelse" @bind="_experience" @bind:event="oninput" @bind:after="Changed"></textarea></label>
+            </details>
+            @foreach (var section in Sections)
+            {
+                <details open>
+                    <summary>@section.Title <span>@section.Items.Count(Included) / @section.Items.Length</span></summary>
+                    @if (section.Items.Length == 0) { <p>@section.Empty</p> }
+                    @foreach (var item in section.Items)
+                    {
+                        <div class="cv-choice" @key="item.Id">
+                            <label><input type="checkbox" checked="@Included(item)" @onchange="e => Toggle(item.Id, e.Value is true)" /> @item.Title</label>
+                            @if (section.Work && Included(item))
+                            {
+                                <label class="contribution">Mit bidrag til @item.Title<textarea rows="2" maxlength="1000" value="@Contribution(item.Id)" @oninput="e => SetContribution(item.Id, e.Value?.ToString())"></textarea></label>
+                            }
+                        </div>
+                    }
+                </details>
+            }
+        </fieldset>
+        <article class="cv-sheet" aria-label="Forhåndsvisning af CV">
+            <header><span>Curriculum vitae</span><h2>@(string.IsNullOrWhiteSpace(_name) ? "Dit navn" : _name)</h2>
+                @if (!string.IsNullOrWhiteSpace(_contact)) { <p>@_contact</p> }
+            </header>
+            @if (!string.IsNullOrWhiteSpace(_summary)) { <p class="cv-summary">@_summary</p> }
+            @foreach (var section in Sections)
+            {
+                @if (section.Items.Any(Included))
+                {
+                    <section><h3>@section.Title</h3>
+                        @foreach (var item in section.Items.Where(Included))
+                        {
+                            <div class="cv-entry" @key="item.Id">
+                                @if (item.Image is not null) { <img src="@item.Image" alt="" width="44" height="46" /> }
+                                <div><h4>@item.Title</h4>
+                                    @if (item.Date is DateOnly date) { <time datetime="@date.ToString("yyyy-MM-dd")">@date.ToString("d. MMM yyyy", Danish)</time> }
+                                    <p>@item.Detail</p>
+                                    @if (!string.IsNullOrWhiteSpace(item.Evidence)) { <p><strong>Grundlag for tildeling</strong> · @item.Evidence</p> }
+                                    @if (item.ProofToken is Guid token) { <a href="@($"/api/badge-proofs/{token}")" target="_blank" rel="noopener noreferrer">Se badgebevis fra LUP</a> }
+                                    @if (section.Work && Contribution(item.Id) is string contribution) { <p>@contribution</p> }
+                                </div>
+                            </div>
+                        }
+                    </section>
+                }
+            }
+            @if (!string.IsNullOrWhiteSpace(_experience)) { <section><h3>Anden erfaring og uddannelse</h3><p>@_experience</p></section> }
+        </article>
+    </div>
+}

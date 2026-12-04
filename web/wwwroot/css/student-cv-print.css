@@ -1,0 +1,14 @@
+@media print {
+    body:has(.cv-sheet) :not(.cv-sheet, .cv-sheet *, :has(.cv-sheet)) { display:none !important; }
+    body:has(.cv-sheet), body :has(.cv-sheet), .cv-sheet {
+        display:block !important; position:static !important; overflow:visible !important;
+        width:auto !important; min-width:0 !important; max-width:none !important;
+        height:auto !important; min-height:0 !important; max-height:none !important;
+        margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important;
+        background:white !important; color:#172f39 !important;
+    }
+    .cv-sheet { font-size:10.5pt; }
+    .cv-sheet h3 { break-after:avoid; }
+    .cv-entry { break-inside:avoid; }
+    @page { margin:17mm; }
+}

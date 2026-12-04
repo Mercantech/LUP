@@ -1,0 +1,26 @@
+.cv-actions { display:flex; flex-wrap:wrap; gap:.65rem; }
+.cv-status { color:var(--muted); font-size:.875rem; }
+.cv-status:empty { display:none; }
+.cv-layout { display:grid; grid-template-columns:minmax(16rem, 0.8fr) minmax(0, 1.65fr); gap:clamp(1rem,3vw,3rem); align-items:start; }
+.cv-controls { border:0; margin:0; padding:0; min-width:0; }
+.cv-controls legend { font-weight:700; font-size:1.15rem; margin-bottom:.65rem; }
+.cv-controls details { border-top:1px solid var(--rule); padding:.85rem 0; }
+.cv-controls summary { font-weight:650; cursor:pointer; }
+.cv-controls summary span { color:var(--muted); font-size:.8rem; }
+.cv-controls label { display:grid; gap:.3rem; margin-top:.75rem; font-size:.88rem; }
+.cv-controls input:not([type=checkbox]), .cv-controls textarea { width:100%; min-width:0; box-sizing:border-box; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:5px; padding:.55rem .65rem; }
+.cv-controls textarea { resize:vertical; }
+.cv-choice label:has(input[type=checkbox]) { display:flex; align-items:baseline; gap:.55rem; }
+.cv-choice .contribution { padding-left:1.4rem; }
+.cv-sheet { min-width:0; padding:clamp(1.3rem,4vw,3.8rem); background:#fff; color:#172f39; border:1px solid #d5dadb; overflow-wrap:anywhere; }
+.cv-sheet header { border-top:4px solid #21746c; padding-top:1.1rem; }
+.cv-sheet header span, .cv-sheet time { font-size:.8rem; color:#48636a; }
+.cv-sheet h2 { font:600 clamp(2.2rem,4vw,3.8rem)/1.08 Georgia,serif; color:inherit; margin:.45rem 0; }
+.cv-sheet h3 { font-size:1.15rem; color:#185c55; border-bottom:1px solid #bdd0cd; padding-bottom:.4rem; margin:1.8rem 0 .65rem; }
+.cv-sheet a { color:#185c55; text-decoration:underline; }
+.cv-sheet h4 { font-size:1rem; color:inherit; margin:0; }
+.cv-sheet p { color:inherit; white-space:pre-line; line-height:1.5; margin:.3rem 0; }
+.cv-sheet .cv-summary { margin:1.35rem 0; }
+.cv-entry { display:flex; gap:.8rem; margin:.8rem 0; }
+.cv-entry img { flex:none; object-fit:contain; }
+@media(max-width:780px) { .cv-layout { grid-template-columns:1fr; } }

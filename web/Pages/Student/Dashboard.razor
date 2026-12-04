@@ -33,7 +33,11 @@ else
                 <h1>Goddag@(string.IsNullOrEmpty(firstName) ? "" : $", {firstName}").</h1>
                 <p>Din dag, dit næste skridt og plads til at bygge videre.</p>
             </div>
-            @if (ViewAs.IsActive)
+            @if (!ViewAs.IsActive)
+            {
+                <a class="secondary" href="/student/cv"><UiIcon Name="file" />Mit CV</a>
+            }
+            else
             {
                 <a class="secondary student-activities-link" href="/notifications"><UiIcon Name="check" />Mine handlinger</a>
             }

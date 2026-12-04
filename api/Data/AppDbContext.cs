@@ -6,6 +6,7 @@ namespace Mercantec.Tech.Api.Data;
 
 public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<StudentCvDraft> StudentCvDrafts => Set<StudentCvDraft>();
     public DbSet<AccountBadge> AccountBadges => Set<AccountBadge>();
     public DbSet<Forloeb> Forloeb => Set<Forloeb>();
     public DbSet<HoldLearningGoal> HoldLearningGoals => Set<HoldLearningGoal>();
@@ -24,6 +25,13 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<StudentCvDraft>(e =>
+        {
+            e.ToTable("student_cv_drafts");
+            e.HasKey(x => x.UserSub);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.Property(x => x.Content).HasColumnType("jsonb");
+        });
         ConfigurePracticalQuestions(modelBuilder);
         ConfigureAvatarProfiles(modelBuilder);
         ConfigureHomeGame(modelBuilder);

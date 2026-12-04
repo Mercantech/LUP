@@ -1,0 +1,10 @@
+namespace Mercantec.Tech.Contracts;
+
+public sealed record CvItem(string Id, string Title, string Detail, string? Evidence = null,
+    DateOnly? Date = null, string? Image = null, Guid? ProofToken = null);
+
+public sealed record CvDraft(string Name, string Contact, string Summary, string Experience,
+    string[] Excluded, Dictionary<string, string> Contributions);
+
+public sealed record StudentCv(Guid Subject, Guid Version, CvDraft Draft, CvItem[] Work, CvItem[] Badges);
+public sealed record SaveCv(Guid Subject, Guid Version, CvDraft Draft);

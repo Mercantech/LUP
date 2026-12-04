@@ -1,0 +1,94 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
+
+namespace Mercantec.Tech.Web.Components;
+
+public partial class StudentCvEditor
+{
+    [Parameter, EditorRequired] public Guid Subject { get; set; }
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private readonly CancellationTokenSource _life = new();
+    private StudentCv? _cv;
+    private HashSet<string> _excluded = [];
+    private Dictionary<string, string> _contributions = [];
+    private string _name = "", _contact = "", _summary = "", _experience = "";
+    private bool _dirty, _busy, _saved;
+    private string? _error;
+    private (string Title, CvItem[] Items, bool Work, string Empty)[] Sections => [
+        ("Projekter og fagligt arbejde", _cv!.Work, true, "Dine afleverede quests, spilprojekter og gennemførte videnstjek vises her."),
+        ("Opnåede badges", _cv.Badges, false, "Her vises dine badges, når du har opnået dem.")];
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var cv = await Http.GetFromJsonAsync<StudentCv>("me/cv", _life.Token);
+            if (cv?.Subject != Subject) { _error = "CV’et kunne ikke hentes for denne konto."; return; }
+            _cv = cv;
+            var draft = cv.Draft;
+            (_name, _contact, _summary, _experience) = (draft.Name, draft.Contact, draft.Summary, draft.Experience);
+            _contributions = draft.Contributions;
+            _excluded = draft.Excluded.ToHashSet();
+            _dirty = _saved = false;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _error = "CV’et kunne ikke hentes. Prøv igen."; }
+        finally { _busy = false; }
+    }
+
+    private void Changed() { _dirty = true; _saved = false; }
+    private bool Included(CvItem item) => !_excluded.Contains(item.Id);
+    private string? Contribution(string id) => _contributions.GetValueOrDefault(id);
+    private void Toggle(string id, bool include)
+    {
+        if (include) _excluded.Remove(id); else _excluded.Add(id);
+        Changed();
+    }
+    private void SetContribution(string id, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) _contributions.Remove(id); else _contributions[id] = text;
+        Changed();
+    }
+
+    private async Task Save()
+    {
+        if (_cv is null || _busy || !_dirty) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var draft = new CvDraft(_name.Trim(), _contact.Trim(), _summary.Trim(), _experience.Trim(), [.. _excluded], _contributions);
+            using var response = await Http.PutAsJsonAsync("me/cv", new SaveCv(Subject, _cv.Version, draft), _life.Token);
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                _error = "Kladden er ændret i et andet vindue, eller kontoen er skiftet. Hent den gemte kladde igen.";
+                return;
+            }
+            response.EnsureSuccessStatusCode();
+            _cv = _cv with { Version = await response.Content.ReadFromJsonAsync<Guid>(_life.Token), Draft = draft };
+            _dirty = false;
+            _saved = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _error = "Kladden kunne ikke gemmes. Dine ændringer er stadig her."; }
+        finally { _busy = false; }
+    }
+
+    private async Task Reload() { if (!_dirty || await Discard()) await Load(); }
+    private ValueTask<bool> Discard() => Js.InvokeAsync<bool>("confirm", "Kassér dine ugemte ændringer i CV’et?");
+    private async Task BeforeLeave(LocationChangingContext context)
+    {
+        if (_dirty && !await Discard()) context.PreventNavigation();
+    }
+    private async Task Print() => await Js.InvokeVoidAsync("print");
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}
