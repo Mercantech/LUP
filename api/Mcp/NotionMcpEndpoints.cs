@@ -1,5 +1,7 @@
 using Mercantec.Tech.Api.Auth;
 using ModelContextProtocol.AspNetCore;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Mercantec.Tech.Api.Mcp;
 
@@ -26,9 +28,11 @@ public static class NotionMcpEndpoints
         services.AddHttpClient("notion-mcp", client => client.Timeout = TimeSpan.FromSeconds(90));
         services.AddAuthorization(options => options.AddPolicy("NotionMcpTeacher", policy => policy
             .RequireAuthenticatedUser().RequireAssertion(context => UserClaims.IsTeacher(context.User) && UserClaims.GetSub(context.User) != null)));
+        var toolJson = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            { MaxDepth = 512, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
         services.AddMcpServer().WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
-            .WithTools<NotionMcpTools>(new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
-                { MaxDepth = 512, TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver() });
+            .WithTools<NotionMcpTools>(toolJson)
+            .WithTools<CalendarMcpTools>(toolJson);
         return services;
     }
 
@@ -41,7 +45,7 @@ public static class NotionMcpEndpoints
             authorization_servers = new[] { app.Configuration["AUTH_ISSUER"] ?? "https://auth.mercantec.tech" },
             bearer_methods_supported = new[] { "header" },
             scopes_supported = new[] { "openid", "profile", "offline_access" },
-            resource_name = "LUP teaching draft editor"
+            resource_name = "LUP"
         };
         foreach (var route in new[] { "/.well-known/oauth-protected-resource/api/mcp", "/.well-known/oauth-protected-resource", "/api/mcp/.well-known/oauth-protected-resource" })
             app.MapGet(route, () => PublicUri(app.Configuration) == null ? Results.StatusCode(503) : Results.Json(Metadata())).AllowAnonymous();

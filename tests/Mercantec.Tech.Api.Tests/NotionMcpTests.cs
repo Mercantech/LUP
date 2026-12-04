@@ -6,6 +6,7 @@ using System.Text.Encodings.Web;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Integrations.Azure;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.Mcp;
 using Mercantec.Tech.Api.Notebooks;
@@ -37,6 +38,7 @@ public sealed class NotionMcpTests : IAsyncLifetime
     private FakeEngine engine = null!;
     private NotionMcpService service = null!;
     private const string Secret = "mcp-test-service-secret-at-least-32-characters";
+    private static readonly Guid TransportTeacher = Guid.Parse("8ffb71c6-9574-4f86-a6b8-69395c94cc01");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public async Task InitializeAsync()
@@ -86,8 +88,18 @@ public sealed class NotionMcpTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Real_stateless_mcp_transport_lists_six_tools_enforces_roles_and_binds_the_live_user()
+    public async Task Real_stateless_mcp_transport_lists_tools_enforces_roles_and_binds_the_live_user()
     {
+        var date = new DateTimeOffset(2026, 12, 4, 9, 0, 0, TimeSpan.FromHours(1));
+        var accessibleHold = new Hold { Name = "H1", Forloeb = new() { Name = "SQL", CreatedBySub = TransportTeacher } };
+        var inaccessibleHold = new Hold { Name = "Privat hold", Forloeb = new() { Name = "Privat forløb", CreatedBySub = other } };
+        db.Hold.AddRange(accessibleHold, inaccessibleHold);
+        db.HoldCalendarEvents.AddRange(
+            new() { HoldId = accessibleHold.Id, Title = "SQL", StartUtc = date.ToUniversalTime(), EndUtc = date.AddHours(1).ToUniversalTime() },
+            new() { HoldId = inaccessibleHold.Id, Title = "Skjult undervisning", StartUtc = date.ToUniversalTime(), EndUtc = date.AddHours(1).ToUniversalTime() },
+            new() { HoldId = accessibleHold.Id, Title = "Uden for perioden", StartUtc = date.AddDays(1).ToUniversalTime(), EndUtc = date.AddDays(1).AddHours(1).ToUniversalTime() });
+        await db.SaveChangesAsync();
+
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
         builder.Logging.ClearProviders();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -98,7 +110,14 @@ public sealed class NotionMcpTests : IAsyncLifetime
         builder.Services.AddSingleton<NotebookServiceKey>();
         builder.Services.AddControllers().AddApplicationPart(typeof(NotionMcpController).Assembly);
         builder.Services.AddNotionMcp();
-        builder.Services.AddSingleton<IHttpClientFactory>(new Clients(engine));
+        builder.Services.AddSingleton<AzureGraphCalendarClient>();
+        builder.Services.AddSingleton(Options.Create(new AzureGraphOptions
+        {
+            TenantId = "test-tenant", ClientId = "test-client", ClientSecret = "test-secret",
+            TeacherUpnMap = $"{TransportTeacher}=own@example.test"
+        }));
+        using var graph = new CalendarGraph();
+        builder.Services.AddSingleton<IHttpClientFactory>(new Clients(engine, graph));
         builder.Services.AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, TestAuthentication>("test", _ => { });
         await using var app = builder.Build();
         app.UseAuthentication(); app.UseAuthorization(); app.MapNotionMcp(); app.MapControllers(); await app.StartAsync();
@@ -122,7 +141,11 @@ public sealed class NotionMcpTests : IAsyncLifetime
         });
         await using var client = await McpClient.CreateAsync(transport);
         var tools = await client.ListToolsAsync();
-        Assert.Equal(new[] { "apply_changes", "create_page", "find_pages", "get_change", "read_page", "undo_change" }, tools.Select(t => t.Name).Order().ToArray());
+        Assert.Equal(new[] { "apply_changes", "create_page", "find_pages", "get_change", "read_hold_calendar",
+            "read_my_outlook_calendar", "read_page", "undo_change" }, tools.Select(t => t.Name).Order().ToArray());
+        Assert.All(tools.Where(t => t.Name is "read_hold_calendar" or "read_my_outlook_calendar"),
+            tool => Assert.True(tool.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.DoesNotContain("mailbox", tools.Single(t => t.Name == "read_my_outlook_calendar").JsonSchema.ToString());
         // MCP clients require object-valued top-level property schemas. JsonElement return
         // types otherwise export a boolean schema in properties.result, rejected by the TypeScript SDK.
         http.DefaultRequestHeaders.Authorization = new("Bearer", "teacher");
@@ -154,6 +177,29 @@ public sealed class NotionMcpTests : IAsyncLifetime
         Assert.NotEqual(true, result.IsError);
         Assert.NotNull(result.StructuredContent);
         Assert.Equal("teacher", Assert.Single(engine.Calls).Body.GetProperty("accessToken").GetString());
+        var range = new Dictionary<string, object?> { ["from"] = date.AddHours(-1).ToString("O"), ["to"] = date.AddDays(1).ToString("O") };
+        var holds = await client.CallToolAsync("read_hold_calendar", range);
+        Assert.NotEqual(true, holds.IsError);
+        var holdResult = JsonSerializer.SerializeToElement(holds.StructuredContent);
+        Assert.Equal(accessibleHold.Id, Assert.Single(holdResult.GetProperty("holds").EnumerateArray()).GetProperty("holdId").GetGuid());
+        Assert.Equal("SQL", Assert.Single(holdResult.GetProperty("events").EnumerateArray()).GetProperty("title").GetString());
+        var inaccessible = await client.CallToolAsync("read_hold_calendar", new Dictionary<string, object?>(range)
+            { ["holdId"] = inaccessibleHold.Id.ToString() });
+        Assert.True(inaccessible.IsError);
+        Assert.Contains("hold_not_found", JsonSerializer.Serialize(inaccessible.Content, Json));
+
+        var tooLong = await client.CallToolAsync("read_my_outlook_calendar", new Dictionary<string, object?>(range)
+            { ["to"] = date.AddDays(46).ToString("O") });
+        Assert.True(tooLong.IsError);
+        Assert.Empty(graph.CalendarRequests);
+        var outlook = await client.CallToolAsync("read_my_outlook_calendar", range);
+        Assert.NotEqual(true, outlook.IsError);
+        var appointment = Assert.Single(JsonSerializer.SerializeToElement(outlook.StructuredContent).GetProperty("events").EnumerateArray());
+        Assert.True(appointment.GetProperty("isPrivate").GetBoolean());
+        Assert.Equal("Privat", appointment.GetProperty("subject").GetString());
+        Assert.Equal(JsonValueKind.Null, appointment.GetProperty("location").ValueKind);
+        Assert.Equal(JsonValueKind.Null, appointment.GetProperty("onlineMeetingUrl").ValueKind);
+        Assert.Equal("/v1.0/users/own@example.test/calendarView", Uri.UnescapeDataString(Assert.Single(graph.CalendarRequests).AbsolutePath));
         http.DefaultRequestHeaders.Accept.Clear();
         http.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json");
         using var historyResponse = await http.GetAsync(url + $"/api/notion/pages/{page}/codex-changes");
@@ -402,7 +448,39 @@ public sealed class NotionMcpTests : IAsyncLifetime
     }
     private static HttpResponseMessage Response(object body, HttpStatusCode status = HttpStatusCode.OK)
         => new(status) { Content = new StringContent(JsonSerializer.Serialize(body, Json), Encoding.UTF8, "application/json") };
-    private sealed class Clients(FakeEngine engine) : IHttpClientFactory { public HttpClient CreateClient(string name) => new(engine, false); }
+    private sealed class Clients(FakeEngine engine, CalendarGraph? graph = null) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(name == "azure-graph" ? graph! : engine, false);
+    }
+
+    private sealed class CalendarGraph : HttpMessageHandler
+    {
+        public List<Uri> CalendarRequests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var uri = request.RequestUri!;
+            if (uri.Host == "login.microsoftonline.com")
+                return Task.FromResult(Response(new { access_token = "fixture-token", expires_in = 3600 }));
+
+            Assert.Equal(HttpMethod.Get, request.Method);
+            CalendarRequests.Add(uri);
+            return Task.FromResult(Response(new
+            {
+                value = new[]
+                {
+                    new
+                    {
+                        id = "fixture-private-event", subject = "Privat emne", sensitivity = "private",
+                        start = new { dateTime = "2026-12-04T09:00:00", timeZone = "Romance Standard Time" },
+                        end = new { dateTime = "2026-12-04T10:00:00", timeZone = "Romance Standard Time" },
+                        location = new { displayName = "Privat adresse" },
+                        onlineMeeting = new { joinUrl = "https://teams.example.test/private" }
+                    }
+                }
+            }));
+        }
+    }
     private sealed class FakeEngine : HttpMessageHandler
     {
         public List<(string Path, JsonElement Body, string ServiceKey)> Calls { get; } = [];
@@ -422,7 +500,7 @@ public sealed class NotionMcpTests : IAsyncLifetime
         {
             var token = Request.Headers.Authorization.ToString();
             if (!token.StartsWith("Bearer ")) return Task.FromResult(AuthenticateResult.NoResult());
-            var identity = new ClaimsIdentity([new Claim("sub", "8ffb71c6-9574-4f86-a6b8-69395c94cc01"), new Claim("role", token == "Bearer teacher" ? "Teacher" : "Student")], Scheme.Name);
+            var identity = new ClaimsIdentity([new Claim("sub", TransportTeacher.ToString()), new Claim("role", token == "Bearer teacher" ? "Teacher" : "Student")], Scheme.Name);
             return Task.FromResult(AuthenticateResult.Success(new(new ClaimsPrincipal(identity), Scheme.Name)));
         }
     }

@@ -61,7 +61,7 @@ Eksempel:
 
 > Åbn denne LUP-side: https://lup.dk/notion/SIDENS-ID. Gør forklaringen mere forståelig for H1, bevar kode og medier, og tilføj tre øvelser til sidst. Redigér kun kladden.
 
-De seks værktøjer er:
+LUP MCP har følgende værktøjer.
 
 | Værktøj | Formål |
 | --- | --- |
@@ -71,8 +71,16 @@ De seks værktøjer er:
 | `apply_changes` | Anvend en samlet, valideret ændring på én side. Brug et nyt operations-id til en ny ændring og samme id ved genforsøg. |
 | `get_change` | Se resultat og før/efter-historik for en konkret ændring. |
 | `undo_change` | Fortryd ændringen, hvis det berørte indhold stadig matcher. |
+| `read_hold_calendar` | Læs begivenheder og synlige questfrister på de hold, du har adgang til. |
+| `read_my_outlook_calendar` | Læs din egen Outlook-kalender. Private aftaler vises som private. |
 
 Codex skal læse siden før redigering og kun sende ændringer for de berørte blokke. En konflikt betyder, at målområdet skal læses igen, før Codex prøver en ny ændring. Redigering andre steder på siden ugyldiggør ikke et ellers uændret målområde.
+
+### Læs kalenderen
+
+> Hvad har jeg i min Outlook-kalender næste uge, og hvilke begivenheder og frister ligger der på mine LUP-hold?
+
+Begge værktøjer bruger din Mercantec-konto og LUPs eksisterende kalenderrettigheder. Angiv `from` og `to` som ISO 8601-tidspunkter med tidszoneoffset. Perioden er højst 45 dage, og `to` er eksklusiv. Med `holdId` kan du afgrænse LUP-kalenderen til ét hold. Outlook bruger postkassen, der hører til din konto.
 
 ### Opret en underside
 
