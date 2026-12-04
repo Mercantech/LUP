@@ -22,6 +22,19 @@ public sealed partial class ReferencesTests
         Assert.Equal(Pages, guide.Category);
     }
 
+    [Theory]
+    [InlineData("MCP")]
+    [InlineData("Model Context Protocol")]
+    public async Task MCP_curriculum_is_searchable_by_guests_and_members(string query)
+    {
+        const string curriculum = "https://mcp.mercantec.tech/";
+        var guest = Mercantec.Tech.Web.Public.PublicGlobalSearch.Search(query, Pages);
+        var member = await GlobalSearchAs(User(student), query, Pages);
+
+        Assert.Single(guest, hit => hit.Href == curriculum);
+        Assert.Single(member.Items, hit => hit.Href == curriculum);
+    }
+
     [Fact]
     public async Task Global_search_filters_categories_before_counting_and_paging()
     {
