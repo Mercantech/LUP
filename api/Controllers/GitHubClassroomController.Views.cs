@@ -25,18 +25,7 @@ public sealed partial class GitHubClassroomController
         new(a.QuestId, a.Quest.HoldId, a.Quest.Title, a.Quest.SubmissionMode, manage, a.BindingId, a.Binding.Login,
             a.Template, a.IsPrivate, manage ? a.InviteToken : null, e is null ? null : Enrollment(e, manage),
             manage ? a.RosterId : null, a.EnforceRoster, a.Slug, a.MaxTeamSize, a.AllowStudentGroups, a.Archived);
-    private IQueryable<ClassroomEnrollment> OwnEnrollments()
-    {
-        var sub = Subject;
-        var assigned = new QuestAudienceAccess(db).AssignedTo(db.LearningQuests, sub);
-        return db.ClassroomEnrollments.AsNoTracking().Include(e => e.Workspace).Where(e => e.UserSub == sub &&
-            assigned.Any(q => q.Id == e.QuestId &&
-                (e.Workspace.GroupId == null && q.SubmissionMode != "group" ||
-                 e.Workspace.Group != null && q.SubmissionMode != "individual" && e.Workspace.Group.HoldId == q.HoldId &&
-                 (q.GroupSetId == null || e.Workspace.Group.GroupSetId == q.GroupSetId) &&
-                 e.Workspace.Group.Members.Any(m => m.Membership.UserSub == sub && m.Membership.HoldId == q.HoldId) &&
-                 (q.AudienceMode != "groups" || db.QuestAudienceGroups.Any(g => g.QuestId == q.Id && g.GroupId == e.Workspace.GroupId)))));
-    }
+    private IQueryable<ClassroomEnrollment> OwnEnrollments() => ClassroomEnrollments.ForStudent(db, Subject);
 
     [HttpGet("quests/{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)

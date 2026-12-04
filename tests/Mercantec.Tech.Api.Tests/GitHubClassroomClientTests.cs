@@ -170,6 +170,39 @@ public sealed class GitHubClassroomClientTests
         Assert.Equal("student", activity.LastCommitAuthor);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cv_summary_uses_only_descriptive_commits_by_the_verified_author(bool withOwnWork)
+    {
+        var github = new GitHub();
+        var client = github.Client();
+        var org = await Bind(client);
+        var start = DateTimeOffset.Parse("2026-02-01T10:00:00Z");
+        object Commit(int id, string message, params string[] parents) => new
+        {
+            author = new { id }, commit = new { message, committer = new { date = start } }, parents
+        };
+        var commits = new List<object> { Commit(8, "Teammate feature", "p"), Commit(7, "Initial commit"),
+            Commit(7, "Merge student branch", "p", "q"), Commit(7, "Update files", "p") };
+        if (withOwnWork)
+        {
+            commits.Add(Commit(7, "feat: Søgning i kataloget\nPrivate detaljer", "p"));
+            commits.Add(Commit(7, "Søgning i kataloget", "p"));
+            commits.Add(Commit(7, "test: Test af søgeresultater", "p"));
+        }
+        github.Handle = (_, path, _, _) => path switch
+        {
+            "/repositories/25" => Json(Repo(null)),
+            "/user/7" => Json(new { id = 7, login = "student" }),
+            "/repos/school/quest-a/commits" => Json(commits),
+            _ => throw new InvalidOperationException(path)
+        };
+        var result = await client.GetCvContributionAsync(org, 25, 7, start, default);
+        if (withOwnWork) Assert.Equal("Jeg arbejdede med nye funktioner og test. Mine ændringer omfattede »Søgning i kataloget« og »Test af søgeresultater«.", result);
+        else Assert.Null(result);
+    }
+
     private Task<ClassroomGitHubOrganization> Bind(GitHubClassroomClient client) =>
         client.BindOrganizationAsync("school", Token, 9, teacher, default);
 

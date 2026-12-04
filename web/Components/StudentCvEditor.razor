@@ -58,6 +58,10 @@ else if (_cv is not null)
                             @if (section.Work && Included(item))
                             {
                                 <label class="contribution">Mit bidrag til @item.Title<textarea rows="2" maxlength="1000" value="@Contribution(item.Id)" @oninput="e => SetContribution(item.Id, e.Value?.ToString())"></textarea></label>
+                                @if (item.GitHubWorkspaceId is Guid workspace)
+                                {
+                                    <CvGitHubSuggestion @key="workspace" WorkspaceId="@workspace" HasContribution="@(Contribution(item.Id) is not null)" OnAccept="text => SetContribution(item.Id, text)" />
+                                }
                             }
                         </div>
                     }
