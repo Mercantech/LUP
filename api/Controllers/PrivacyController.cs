@@ -115,6 +115,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] uploadedGames = [];
         object[] wordlePlays = [];
         object[] dailyGamePlays = [];
+        object[] arcadeSnakeRuns = [];
         object[] knowledgeCheckAttempts = [];
         IReadOnlyList<FavoriteShortcut> favoriteShortcuts = [];
         var dailyRankingVisible = false;
@@ -165,6 +166,9 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                     e.Workspace.SubmissionId, e.Workspace.RepositoryId }).ToArrayAsync(ct);
             classroomOrganizations = await db.ClassroomBindings.AsNoTracking().Where(b => b.TeacherSub == giftSub)
                 .Select(b => (object)new { b.HoldId, b.OrganizationId, b.Login, b.DisplayName, b.TeacherGitHubId }).ToArrayAsync(ct);
+            arcadeSnakeRuns = await db.ArcadeSnakeRuns.AsNoTracking().Where(run => run.UserSub == giftSub)
+                .Select(run => (object)new { run.Id, run.RulesVersion, run.CreatedAtUtc, run.ExpiresAtUtc,
+                    run.CompletedAtUtc, run.Score, run.DurationMs, run.Won }).ToArrayAsync(ct);
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
@@ -281,6 +285,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 uploadedGames,
                 wordlePlays,
                 dailyGamePlays,
+                arcadeSnakeRuns,
                 dailyRankingVisible,
                 pollResponses,
                 liveCourseAnswers,

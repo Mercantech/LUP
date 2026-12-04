@@ -1,0 +1,377 @@
+@implements IAsyncDisposable
+@using Mercantec.Tech.Web.Games
+@inject IJSRuntime Js
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@inject ArcadeSnakeClient SnakeClient
+
+<aside class="arcade-hub" data-arcade-root aria-label="LUP Arcade">
+    <button class="arcade-launcher" type="button" data-arcade-open aria-haspopup="dialog" aria-controls="lup-arcade-dialog" @onclick="LoadLeaderboard">
+        <UiIcon Name="game" />Åbn Arcade
+    </button>
+
+    <dialog class="arcade-dialog" id="lup-arcade-dialog" data-arcade-dialog aria-labelledby="arcade-title">
+        <header class="arcade-header">
+            <div class="arcade-heading">
+                <svg class="arcade-logo" viewBox="0 0 10 10" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+                    <use href="images/branding/pixel-lup.svg?v=2#mark" />
+                </svg>
+                <h2 id="arcade-title">LUP Arcade</h2>
+            </div>
+            <button class="arcade-close" type="button" data-arcade-close aria-label="Luk Arcade"><UiIcon Name="close" /></button>
+        </header>
+
+        <section class="arcade-chooser" data-arcade-chooser aria-labelledby="arcade-games-title">
+            <h3 id="arcade-games-title">Vælg et spil</h3>
+            <button class="arcade-game-card" type="button" data-arcade-game="snake" aria-label="Spil Snake">
+                <span class="snake-cover" aria-hidden="true">
+                    <span class="snake-cabinet-screen">
+                        <svg class="snake-cover-logo" viewBox="0 0 10 10" focusable="false" shape-rendering="crispEdges">
+                            <use href="images/branding/pixel-lup.svg?v=2#mark" />
+                        </svg>
+                        <span class="snake-cover-food"></span>
+                    </span>
+                    <span class="snake-cabinet-deck">
+                        <span class="snake-cabinet-stick"></span>
+                        <span class="snake-cabinet-buttons"></span>
+                    </span>
+                </span>
+                <span class="arcade-game-copy">
+                    <strong class="arcade-game-title">Snake</strong>
+                    <span class="arcade-game-description">Start med en lille slange, spis dig op på 72 felter, og fyld den grå skabelon med hele kroppen for at forme LUP-logoet.</span>
+                    <span class="arcade-play-label">Spil Snake <UiIcon Name="arrow" /></span>
+                </span>
+            </button>
+        </section>
+
+        <section class="arcade-play" data-arcade-play hidden aria-labelledby="arcade-snake-title">
+            <div class="snake-heading">
+                <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
+                <h3 id="arcade-snake-title">Snake</h3>
+                <dl class="snake-scoreboard">
+                    <div><dt>Point</dt><dd data-snake-score>0</dd></div>
+                    <div><dt>Lokal rekord</dt><dd data-snake-record>0</dd></div>
+                    <div><dt>Spilletid</dt><dd data-snake-time>0:00</dd></div>
+                </dl>
+            </div>
+            <div class="snake-layout">
+                <div class="snake-board-wrap">
+                    <canvas class="snake-board" data-snake-board width="600" height="600" tabindex="0"
+                            aria-label="Snake-spillebane med en grå skabelon af LUP-logoet. Spis til 72 felter, og styr derefter hele kroppen ind i skabelonen for at vinde."
+                            aria-describedby="snake-status snake-help">
+                        Snake kræver en browser med understøttelse af canvas.
+                    </canvas>
+                </div>
+                <div class="snake-panel">
+                    <p class="snake-status" id="snake-status" data-snake-status role="status" aria-live="polite" aria-atomic="true">Klar til at spille.</p>
+                    <div class="snake-objective">
+                        <p class="snake-phase" data-snake-phase>1 · Voks</p>
+                        <dl class="snake-objective-stats">
+                            <div><dt>Længde</dt><dd><span data-snake-length>3</span> / <span data-snake-goal>72</span></dd></div>
+                            <div><dt>I logoet</dt><dd data-snake-matched>0 / 72</dd></div>
+                            <div><dt>Rigtig farve</dt><dd data-snake-colors>0 / 72</dd></div>
+                        </dl>
+                        <progress class="snake-progress" data-snake-progress value="3" max="72" aria-label="Slangens længde i forhold til logoets 72 felter"></progress>
+                    </div>
+                    <div class="snake-actions">
+                        <button class="arcade-primary" type="button" data-snake-start>Start spil</button>
+                        <button type="button" data-snake-pause hidden>Pause</button>
+                        <button class="arcade-restart" type="button" data-snake-restart hidden>Spil igen</button>
+                    </div>
+                    <div class="snake-save-area">
+                        <button type="button" data-snake-save hidden>Gem på highscore</button>
+                        <p data-snake-save-status role="status" aria-live="polite"></p>
+                        @if (_profileNameRequired)
+                        {
+                            <p><a href="/profile">Vælg et profilnavn</a> for at gemme dit resultat.</p>
+                        }
+                        @if (ViewAs.IsActive)
+                        {
+                            <p>Afslut elevvisningen for at bruge highscore.</p>
+                        }
+                        else if (CurrentSubject is null)
+                        {
+                            <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme på den fælles highscore.</p>
+                        }
+                    </div>
+                    <div class="snake-dpad" role="group" aria-label="Styr slangen">
+                        <button class="snake-up" type="button" data-snake-direction="up" aria-label="Drej op">↑</button>
+                        <button class="snake-left" type="button" data-snake-direction="left" aria-label="Drej til venstre">←</button>
+                        <button class="snake-down" type="button" data-snake-direction="down" aria-label="Drej ned">↓</button>
+                        <button class="snake-right" type="button" data-snake-direction="right" aria-label="Drej til højre">→</button>
+                    </div>
+                    <div class="snake-help" id="snake-help">
+                        <p>Spis til 72 felter. Maden stopper, og du vinder ved at fylde den grå logoskabelon med kroppens rigtige farver.</p>
+                        <p class="snake-color-help" data-snake-color-help>Guld 1–20 · Lilla 21–52 · Turkis 53–72</p>
+                        <p>Styr med piletaster, WASD eller knapperne. Du kan også swipe på banen.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <details class="snake-highscores">
+            <summary @onclick="LoadLeaderboard">Fælles highscore</summary>
+            <p>Vælg Gem på highscore efter en afsluttet runde for at dele dit profilnavn, dine point og din aktive spilletid. Pause tæller ikke med.</p>
+            @if (CurrentSubject is null)
+            {
+                <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at se highscore." : "Log ind for at se elevernes fælles highscore.")</p>
+            }
+            else
+            {
+                @if (_leaderboard is { } leaderboard)
+                {
+                    <div class="snake-ranking-lists">
+                        @foreach (var list in new[] { (Title: "Flest point", Entries: leaderboard.Points), (Title: "Hurtigste logo", Entries: leaderboard.Times) })
+                        {
+                            <section class="snake-ranking" aria-label="@list.Title">
+                                <h3>@list.Title</h3>
+                                @if (list.Entries.Count == 0)
+                                {
+                                    <p>@(list.Title == "Hurtigste logo" ? "Ingen har gemt et færdigt logo endnu." : "Ingen resultater er gemt endnu.")</p>
+                                }
+                                else
+                                {
+                                    <table>
+                                        <caption class="visually-hidden">@list.Title i Snake</caption>
+                                        <thead><tr><th scope="col">#</th><th scope="col">Spiller</th><th scope="col">Point</th><th scope="col">Tid</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var player in list.Entries)
+                                            {
+                                                <tr class="@(player.IsMe ? "is-me" : null)">
+                                                    <td>@player.Rank</td>
+                                                    <th scope="row">@player.DisplayName @if (player.IsMe) { <span class="snake-me">Dig</span> }</th>
+                                                    <td>@player.Score</td>
+                                                    <td>@FormatDuration(player.DurationMs)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            </section>
+                        }
+                    </div>
+                }
+                @if (_rankingMessage is not null)
+                {
+                    <p class="snake-ranking-message" role="status">@_rankingMessage</p>
+                }
+                <button class="snake-ranking-refresh" type="button" @onclick="LoadLeaderboard" disabled="@_rankingLoading">@(_rankingLoading ? "Henter highscore…" : "Opdater highscore")</button>
+            }
+        </details>
+    </dialog>
+</aside>
+
+@code {
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _controller;
+    private DotNetObjectReference<ArcadeHub>? _bridge;
+    private bool _disposed;
+    private string? _accountSubject;
+    private int _accountVersion;
+    private int _beginVersion;
+    private Guid? _runId;
+    private string? _runOwner;
+    private CancellationTokenSource _accountLifetime = new();
+    private ArcadeSnakeLeaderboard? _leaderboard;
+    private bool _rankingLoading;
+    private bool _saving;
+    private string? _rankingMessage;
+    private bool _profileNameRequired;
+
+    private string? CurrentSubject => Auth.IsInitialized && Auth.IsAuthenticated && !ViewAs.IsActive
+        && !string.IsNullOrWhiteSpace(Auth.Subject) ? Auth.Subject : null;
+
+    protected override void OnInitialized()
+    {
+        _accountSubject = CurrentSubject;
+        Auth.AuthStateChanged += OnAccountChanged;
+        ViewAs.Changed += OnAccountChanged;
+    }
+
+    [JSInvokable]
+    public async Task<ArcadeSnakeStart?> BeginRankedRun()
+    {
+        _runId = null;
+        _runOwner = null;
+        _profileNameRequired = false;
+        _rankingMessage = null;
+        var beginVersion = ++_beginVersion;
+        var version = _accountVersion;
+        var subject = CurrentSubject;
+        if (subject is null || _disposed) return null;
+
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var run = await SnakeClient.BeginAsync(subject, lifetime.Token);
+            if (!IsCurrent(subject, version) || beginVersion != _beginVersion) return null;
+            _runId = run.Id;
+            _runOwner = subject;
+            StateHasChanged();
+            return run;
+        }
+        catch (Exception error) when (error is ArcadeSnakeException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (IsCurrent(subject, version) && beginVersion == _beginVersion)
+            {
+                _rankingMessage = Message(error);
+                _profileNameRequired = error is ArcadeSnakeException { NeedsProfileName: true };
+                StateHasChanged();
+            }
+            return null;
+        }
+    }
+
+    [JSInvokable]
+    public async Task<ArcadeSnakeResult?> SaveRankedRun(string id, ArcadeSnakeFinish replay)
+    {
+        var subject = CurrentSubject;
+        var version = _accountVersion;
+        if (_disposed || _saving || subject is null || subject != _runOwner || !Guid.TryParse(id, out var runId)
+            || _runId != runId || replay is null) return null;
+
+        _saving = true;
+        _profileNameRequired = false;
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var result = await SnakeClient.FinishAsync(runId, replay, subject, lifetime.Token);
+            if (!IsCurrent(subject, version) || _runId != runId) return null;
+            _runId = null;
+            _runOwner = null;
+            _rankingMessage = "Dit resultat er gemt på highscore.";
+            await RefreshLeaderboard();
+            return IsCurrent(subject, version) ? result : null;
+        }
+        catch (Exception error) when (error is ArcadeSnakeException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (IsCurrent(subject, version) && _runId == runId)
+            {
+                _rankingMessage = Message(error);
+                _profileNameRequired = error is ArcadeSnakeException { NeedsProfileName: true };
+            }
+            return null;
+        }
+        finally
+        {
+            if (IsCurrent(subject, version))
+            {
+                _saving = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task LoadLeaderboard() => await RefreshLeaderboard();
+
+    [JSInvokable]
+    public async Task<bool> RefreshLeaderboard()
+    {
+        var subject = CurrentSubject;
+        var version = _accountVersion;
+        if (_disposed || _rankingLoading || subject is null) return false;
+
+        _rankingLoading = true;
+        _rankingMessage = null;
+        StateHasChanged();
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var leaderboard = await SnakeClient.LeaderboardAsync(subject, lifetime.Token);
+            if (!IsCurrent(subject, version)) return false;
+            _leaderboard = leaderboard;
+            return true;
+        }
+        catch (Exception error) when (error is ArcadeSnakeException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            if (IsCurrent(subject, version)) _rankingMessage = Message(error);
+            return false;
+        }
+        finally
+        {
+            if (IsCurrent(subject, version))
+            {
+                _rankingLoading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private bool IsCurrent(string subject, int version) => !_disposed && _accountVersion == version && CurrentSubject == subject;
+
+    private CancellationTokenSource RequestLifetime()
+    {
+        var lifetime = CancellationTokenSource.CreateLinkedTokenSource(_accountLifetime.Token);
+        lifetime.CancelAfter(TimeSpan.FromSeconds(15));
+        return lifetime;
+    }
+
+    private static string Message(Exception error) => error is ArcadeSnakeException ? error.Message : "Highscore kunne ikke hentes eller gemmes. Prøv igen.";
+
+    private static string FormatDuration(long milliseconds)
+    {
+        var seconds = Math.Max(0, milliseconds / 1000);
+        return $"{seconds / 60}:{seconds % 60:00},{Math.Max(0, milliseconds % 1000) / 100}";
+    }
+
+    private void OnAccountChanged()
+    {
+        var subject = CurrentSubject;
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed || _accountSubject == subject) return;
+            _accountSubject = subject;
+            _accountVersion++;
+            _beginVersion++;
+            _accountLifetime.Cancel();
+            _accountLifetime.Dispose();
+            _accountLifetime = new();
+            _runId = null;
+            _runOwner = null;
+            _leaderboard = null;
+            _rankingMessage = null;
+            _profileNameRequired = false;
+            _rankingLoading = false;
+            _saving = false;
+            if (_controller is not null) await _controller.InvokeVoidAsync("accountChanged");
+            StateHasChanged();
+        });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _bridge = DotNetObjectReference.Create(this);
+        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-arcade.js?v=highscore-colors-20261204");
+        if (_disposed)
+        {
+            await module.DisposeAsync();
+            return;
+        }
+        _module = module;
+        var controller = await module.InvokeAsync<IJSObjectReference>("mount", null, _bridge);
+        if (_disposed)
+        {
+            await controller.InvokeVoidAsync("dispose");
+            await controller.DisposeAsync();
+            return;
+        }
+        _controller = controller;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        Auth.AuthStateChanged -= OnAccountChanged;
+        ViewAs.Changed -= OnAccountChanged;
+        _accountLifetime.Cancel();
+        _accountLifetime.Dispose();
+        if (_controller is not null)
+        {
+            await _controller.InvokeVoidAsync("dispose");
+            await _controller.DisposeAsync();
+        }
+        if (_module is not null) await _module.DisposeAsync();
+        _bridge?.Dispose();
+    }
+}

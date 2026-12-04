@@ -7,11 +7,11 @@
     <title>LUP · Lokal UndervisningsPlatform</title>
     <script>
         (() => {
-            const themes = new Set(["system", "light", "dark", "christmas", "newyear", "hacker"]);
+            const themes = new Set(["system", "light", "dark", "christmas", "newyear", "hacker", "arcade"]);
             let stored = null;
             try { stored = localStorage.getItem("lup-theme"); } catch { /* Tomt lager starter lyst. */ }
             const theme = themes.has(stored) ? stored : "light";
-            const dark = theme === "dark" || theme === "christmas" || theme === "newyear" || theme === "hacker"
+            const dark = theme === "dark" || theme === "christmas" || theme === "newyear" || theme === "hacker" || theme === "arcade"
                 || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
             document.documentElement.dataset.theme = theme;
             document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="css/lup-themes.css?v=14" />
     <link rel="stylesheet" href="css/lup-newyear.css?v=4" />
     <link rel="stylesheet" href="css/lup-newyear-theme.css?v=2" />
+    <link rel="stylesheet" href="css/lup-arcade.css?v=3" />
     <link rel="stylesheet" href="css/lup-social.css?v=9" />
     <link rel="stylesheet" href="css/lup-characters.css?v=16" />
     <link rel="stylesheet" href="css/lup-knowledge-check-runner.css?v=5" />
@@ -50,7 +51,7 @@
             vertical-align: middle;
         }
     </style>
-    <link href="Mercantec.Tech.Web.styles.css?v=werewolf-guides-20261125" rel="stylesheet" />
+    <link href="Mercantec.Tech.Web.styles.css?v=highscore-colors-20261204" rel="stylesheet" />
     <link href="manifest.webmanifest" rel="manifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <script type="importmap"></script>
@@ -92,7 +93,7 @@
         <span class="dismiss">🗙</span>
     </div>
     <script src="lup/vendor/lucide.min.js"></script>
-    <script src="js/lup-ui.js?v=logoanimationer-20261115"></script>
+    <script src="js/lup-ui.js?v=arcade-20261204"></script>
     <script src="js/lup-avatars.js?v=bilbo-backend-20261116"></script>
     <script src="js/lup-newyear.js?v=5"></script>
     <script src="js/course-mermaid.js?v=1"></script>

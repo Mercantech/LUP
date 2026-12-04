@@ -5,5 +5,5 @@ namespace Mercantec.Tech.Api.Gifts;
 internal static class GiftThemes
 {
     public const string Unknown = "unknown";
-    public static bool IsKnown(string? theme) => theme is "system" or "light" or "dark" or "christmas" or "newyear" or "hacker";
+    public static bool IsKnown(string? theme) => theme is "system" or "light" or "dark" or "christmas" or "newyear" or "hacker" or "arcade";
 }

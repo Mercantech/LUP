@@ -10,7 +10,8 @@ public static class ThemeCatalog
         new("dark", "Mørkt", "star", "Platformens mørke grundtema."),
         new("christmas", "Jul", "snow", "Julelys, gaver og interaktiv sne."),
         new("newyear", "Nytår", "firework", "Midnatsblå og guld, fyrværkeri, programmeringsfejl og kombinerbare boosts."),
-        new("hacker", "Hacker", "terminal", "Grønne terminalfarver og en hændelsesøvelse i Cyberlab.")
+        new("hacker", "Hacker", "terminal", "Grønne terminalfarver og en hændelsesøvelse i Cyberlab."),
+        new("arcade", "LUP Arcade", "game", "Pixels, turkis og lilla. Åbn arkaden, og spil Snake med Pixel-LUP.")
     ]);
 
     public static ThemeDefinition Find(string? id) =>

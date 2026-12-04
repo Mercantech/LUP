@@ -16,7 +16,7 @@ public sealed class ThemePickerTests
         Assert.Contains("Nytår", trigger.GetAttribute("aria-label"));
         Assert.Equal(picker.Find("section").Id, trigger.GetAttribute("aria-controls"));
         Assert.Equal("Vælg tema", picker.Find("section").GetAttribute("aria-label"));
-        Assert.Equal(6, picker.FindAll("button").Count);
+        Assert.Equal(7, picker.FindAll("button").Count);
     }
 
     [Theory]
@@ -24,6 +24,7 @@ public sealed class ThemePickerTests
     [InlineData("dark", "Mørkt")]
     [InlineData("christmas", "Jul")]
     [InlineData("newyear", "Nytår")]
+    [InlineData("arcade", "LUP Arcade")]
     public void The_current_choice_has_an_explicit_pressed_state_and_a_visible_check(string id, string name)
     {
         using var context = new BunitContext();
@@ -31,7 +32,7 @@ public sealed class ThemePickerTests
         var selected = Assert.Single(picker.FindAll("button[aria-pressed='true']"));
         Assert.Equal(name, selected.GetAttribute("aria-label"));
         Assert.Single(selected.QuerySelectorAll(".theme-option-check svg"));
-        Assert.Equal(5, picker.FindAll("button[aria-pressed='false']").Count);
+        Assert.Equal(6, picker.FindAll("button[aria-pressed='false']").Count);
         Assert.Contains(name, picker.Find(".theme-current").TextContent);
     }
 
@@ -44,8 +45,9 @@ public sealed class ThemePickerTests
         var picker = context.Render<ThemePicker>(p => p.Add(x => x.Value, "light").Add(x => x.ValueChanged, callback));
         picker.Find("button[aria-label='Jul']").Click();
         picker.Find("button[aria-label='Hacker']").Click();
+        picker.Find("button[aria-label='LUP Arcade']").Click();
         picker.Find("button[aria-label='System']").Click();
-        Assert.Equal(new[] { "christmas", "hacker", "system" }, changes);
+        Assert.Equal(new[] { "christmas", "hacker", "arcade", "system" }, changes);
     }
 
     [Theory]
@@ -55,12 +57,13 @@ public sealed class ThemePickerTests
     [InlineData("christmas")]
     [InlineData("newyear")]
     [InlineData("hacker")]
+    [InlineData("arcade")]
     public void Every_theme_picker_contains_only_theme_choices_without_snow_settings(string theme)
     {
         using var context = new BunitContext();
         var picker = context.Render<ThemePicker>(p => p.Add(x => x.Value, theme));
 
-        Assert.Equal(6, picker.FindAll("button").Count);
+        Assert.Equal(7, picker.FindAll("button").Count);
         Assert.Empty(picker.FindAll("select, input, .snow-preferences, .snow-controls, .snow-toggle, .snow-settings"));
         Assert.DoesNotContain("Julesne", picker.Markup);
         Assert.DoesNotContain("Pause sne", picker.Markup);
@@ -71,6 +74,7 @@ public sealed class ThemePickerTests
     public void The_seasonal_corner_retains_gifts_without_any_snow_controls()
     {
         using var context = new BunitContext();
+        context.ComponentFactories.AddStub<ArcadeHub>();
         context.ComponentFactories.AddStub<GiftLauncher>();
         context.ComponentFactories.AddStub<NewYearControls>();
         var decorations = context.Render<ThemeDecorations>();

@@ -8,7 +8,7 @@ self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
-const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/, /^images\/branding\/pixel-lup\.svg$/ ];
+const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/, /^images\/branding\/pixel-lup\.svg$/, /^fonts\/arcade\/PressStart2P-Regular\.ttf$/ ];
 const offlineAssetsExclude = [ /^service-worker\.js$/, /^appsettings\.Development\.json$/ ];
 const pixelLogoPath = 'images/branding/pixel-lup.svg';
 const animatedPixelLogoUrl = pixelLogoPath + '?v=2';

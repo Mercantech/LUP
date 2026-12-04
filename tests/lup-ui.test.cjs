@@ -161,6 +161,31 @@ test('Explicit System theme survives a guest reload and resolves the device pale
     assert.equal(root.dataset.bsTheme, 'dark');
 });
 
+test('Arcade selection survives reload and uses its dark palette before first paint', () => {
+    const app = scene(false);
+    app.theme.set('arcade');
+    assert.equal(app.theme.get(), 'arcade');
+    assert.equal(app.document.documentElement.dataset.theme, 'arcade');
+    assert.equal(app.document.documentElement.dataset.bsTheme, 'dark');
+    assert.equal(app.pending.size, 0);
+
+    const reloaded = scene(false, Object.fromEntries(app.storage));
+    reloaded.theme.apply(reloaded.theme.get());
+    assert.equal(reloaded.theme.get(), 'arcade');
+    assert.equal(reloaded.document.documentElement.dataset.bsTheme, 'dark');
+
+    const boot = fs.readFileSync(path.join(__dirname, '../web/wwwroot/index.html'), 'utf8')
+        .match(/<script>([\s\S]*?)<\/script>/)[1];
+    const root = { dataset: {} };
+    vm.runInNewContext(boot, {
+        document: { documentElement: root },
+        localStorage: { getItem: () => 'arcade' },
+        matchMedia: () => ({ matches: false })
+    });
+    assert.equal(root.dataset.theme, 'arcade');
+    assert.equal(root.dataset.bsTheme, 'dark');
+});
+
 test('Character gallery links open the disclosure before scrolling and focus its keyboard toggle', async () => {
     const app = scene(false, {}, { theme: 'light' });
     const id = 'character-reactions-title';

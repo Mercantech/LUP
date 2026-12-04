@@ -1,0 +1,227 @@
+@font-face {
+    font-family: 'LUP Pixel';
+    src: url('../fonts/arcade/PressStart2P-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Press Start 2P is bundled under the SIL OFL in fonts/arcade/OFL.txt. */
+html[data-theme="arcade"] {
+    color-scheme: dark;
+    --lup-logo-l: #c39bff;
+    --lup-logo-u: #63e3db;
+    --lup-logo-p: #ffce75;
+    --lup-logo-tile: #121529;
+}
+
+html[data-theme="arcade"] body {
+    background: #121529;
+}
+
+html[data-theme="arcade"] body::before,
+html[data-theme="arcade"] body::after {
+    content: '';
+    position: fixed;
+    top: 90px;
+    bottom: 60px;
+    width: 8px;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom,
+        #c39bff 0 8px, transparent 8px 20px,
+        #63e3db 20px 36px, transparent 36px 64px,
+        #ffce75 64px 72px, transparent 72px 112px);
+    opacity: 0.3;
+}
+
+html[data-theme="arcade"] body::before { left: 5px; }
+html[data-theme="arcade"] body::after { right: 21px; }
+
+html[data-theme="arcade"] .lup {
+    --bg: #121529;
+    --paper: #1b203a;
+    --ink: #f0efff;
+    --muted: #b6bbd5;
+    --rule: #424a70;
+    --blue: #63e3db;
+    --on-blue: #102525;
+    --tint: #173c42;
+    --sky: #252745;
+    --peach: #3d3026;
+    --orange: #ffce75;
+    --green: #8be6ac;
+    --green-tint: #203d34;
+    --lup-danger: #ffacbc;
+    --lup-danger-bg: #46283c;
+    --lup-optional: #ffce75;
+    --lup-optional-bg: #423725;
+    --lup-ready: #8be6ac;
+    --lup-ready-bg: #203d34;
+}
+
+html[data-theme="arcade"] .lup .lup-header {
+    background: #1b203a;
+    border-bottom-color: #67528b;
+    background-image: linear-gradient(90deg, #c39bff 0 33.333%, #63e3db 33.333% 66.667%, #ffce75 66.667%);
+    background-repeat: no-repeat;
+    background-size: 100% 2px;
+    background-position: bottom;
+    box-shadow: 0 3px 0 #0c0f1f;
+}
+
+html[data-theme="arcade"] .lup .lup-header .brand {
+    color: #c39bff;
+    font-family: 'LUP Pixel', monospace;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-shadow: 2px 2px 0 #4c326f;
+}
+
+html[data-theme="arcade"] .lup :is(h1, h2, h3) {
+    font-family: 'LUP Pixel', monospace;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+html[data-theme="arcade"] .lup h1 {
+    font-size: clamp(18px, 2.2vw, 24px);
+    text-shadow: 3px 3px 0 #423056;
+}
+
+html[data-theme="arcade"] .lup h2 { font-size: 16px; }
+html[data-theme="arcade"] .lup h3 { font-size: 12px; }
+
+html[data-theme="arcade"] .lup :is(.pill, .action, .filter[aria-pressed="true"]) {
+    font-family: 'LUP Pixel', monospace;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.65;
+    letter-spacing: -0.025em;
+}
+
+html[data-theme="arcade"] .lup .body {
+    background-image:
+        repeating-linear-gradient(0deg, #0507131a 0 1px, transparent 1px 4px),
+        linear-gradient(45deg, #363f691c 25%, transparent 25% 75%, #363f691c 75%),
+        linear-gradient(45deg, #363f691c 25%, transparent 25% 75%, #363f691c 75%);
+    background-size: 100% 4px, 32px 32px, 32px 32px;
+    background-position: 0 0, 0 0, 16px 16px;
+}
+
+html[data-theme="arcade"] .lup :is(.hero, .badge-hero, .v3-next, .v4-launch) {
+    background-color: #252745;
+    border-color: #67528b;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 #49446a, 4px 4px 0 #0c0f1f;
+}
+
+html[data-theme="arcade"] .lup :is(.panel, .tile, .article, .v4-product, .course-paper, .badge-card) {
+    border-color: var(--rule);
+    border-radius: 0;
+    box-shadow: inset 1px 1px 0 #4b5175, 3px 3px 0 #0c0f1f;
+}
+
+html[data-theme="arcade"] .lup :is(.action, .secondary, .filter, .theme-trigger, .theme-option) {
+    border-radius: 0;
+}
+
+html[data-theme="arcade"] .lup .action,
+html[data-theme="arcade"] .lup .filter[aria-pressed="true"] {
+    background: var(--blue);
+    color: var(--on-blue);
+    box-shadow: 2px 0 0 #297b7b, -2px 0 0 #297b7b, 0 2px 0 #297b7b, 0 -2px 0 #9af4ed, 3px 4px 0 #0c0f1f;
+}
+
+html[data-theme="arcade"] .lup .secondary {
+    border-color: #75608f;
+    background: #252745;
+    color: #e4d0ff;
+    box-shadow: 2px 0 0 #574675, -2px 0 0 #574675, 0 2px 0 #574675, 0 -2px 0 #9b82b7, 3px 4px 0 #0c0f1f;
+}
+
+html[data-theme="arcade"] .lup .action:hover { background: #8beddf; }
+html[data-theme="arcade"] .lup .secondary:hover { border-color: #c39bff; }
+
+html[data-theme="arcade"] .lup :is(.v3-menu, .lup-status-panel, .lup-mobile-menu, .theme-menu) {
+    background: var(--paper);
+    border-color: var(--rule);
+    color: var(--ink);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 #070b17;
+}
+
+html[data-theme="arcade"] .lup .theme-option-icon { border-radius: 0; }
+
+html[data-theme="arcade"] .lup .theme-option[aria-pressed="true"] .theme-option-icon {
+    color: #ffce75;
+}
+
+html[data-theme="arcade"] .lup .theme-option:hover,
+html[data-theme="arcade"] .lup .theme-option[aria-pressed="true"] {
+    background: #2e2b4e;
+    border-color: #c39bff;
+}
+
+html[data-theme="arcade"] .lup :is(.v3-menu a, .lup-mobile-menu > a):is(:hover, [aria-current], .active) {
+    background: var(--tint);
+    color: var(--blue);
+}
+
+html[data-theme="arcade"] .lup :is(input, select, textarea) {
+    border-color: #596286;
+    border-radius: 0;
+    background-color: #141a30;
+    color: var(--ink);
+}
+
+html[data-theme="arcade"] .lup :is(input, textarea)::placeholder { color: #a6afcb; }
+
+html[data-theme="arcade"] .lup :is(button, a, input, select, textarea, summary):focus-visible {
+    outline-color: #ffce75;
+}
+
+html[data-theme="arcade"] .lup .footer {
+    background: #171b32;
+    border-top-color: #67528b;
+    box-shadow: inset 0 2px 0 #373153;
+}
+
+html[data-theme="arcade"] .lup .footer a { color: #cec0ee; }
+html[data-theme="arcade"] .lup .footer a:hover { color: #ffce75; }
+
+@media (max-width: 700px) {
+    html[data-theme="arcade"] body::before,
+    html[data-theme="arcade"] body::after {
+        display: none;
+    }
+
+    html[data-theme="arcade"] .lup h1 {
+        font-size: clamp(14px, calc(5vw - 2px), 18px);
+    }
+    html[data-theme="arcade"] .lup h2 { font-size: 14px; }
+
+    html[data-theme="arcade"] .lup :is(.public-intro, .page-title) {
+        min-width: 0;
+    }
+
+    html[data-theme="arcade"] .lup p {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 380px) {
+    html[data-theme="arcade"] .lup .lup-header .brand {
+        font-size: 14px;
+    }
+
+    html[data-theme="arcade"] .lup .lup-header .lup-tools > .action {
+        font-size: 9px;
+        padding-inline: 8px;
+        letter-spacing: 0;
+    }
+}

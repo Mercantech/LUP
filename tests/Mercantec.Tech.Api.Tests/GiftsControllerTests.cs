@@ -124,6 +124,7 @@ public sealed class GiftsControllerTests : IAsyncLifetime
     [InlineData("christmas")]
     [InlineData("newyear")]
     [InlineData("hacker")]
+    [InlineData("arcade")]
     public async Task GiftThemePersistsAndIsPartOfTheIdempotentPayload(string theme)
     {
         var draft = Draft() with { Theme = theme };

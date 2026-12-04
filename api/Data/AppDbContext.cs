@@ -50,6 +50,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureWordle(modelBuilder);
         ConfigureDailyGames(modelBuilder);
         ConfigureDailyGameRanking(modelBuilder);
+        ConfigureArcadeSnake(modelBuilder);
         ConfigureKnowledgeChecks(modelBuilder);
         ConfigureSocialGames(modelBuilder);
         ConfigureSocialInvitations(modelBuilder);
