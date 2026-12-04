@@ -1,13 +1,84 @@
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Api.Integrations.Lectio;
+using Mercantec.Tech.Api.Students;
+using Microsoft.Extensions.Logging.Abstractions;
+using System.Net;
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Mercantec.Tech.Api.Tests;
 
 public sealed partial class ActionCenterTests
 {
-    private StudentCvController Cv(Guid? sub) => new(_db, TimeProvider.System) { ControllerContext = Api(sub).ControllerContext };
+    private StudentCvController Cv(Guid? sub, HttpMessageHandler? handler = null)
+    {
+        var client = new HttpClient(handler ?? new HttpClientHandler()) { BaseAddress = new Uri("https://collector.test/api/") };
+        return new(_db, TimeProvider.System, new(client, NullLogger<LectioCollectorClient>.Instance)) { ControllerContext = Api(sub).ControllerContext };
+    }
+
+    private sealed class CvLectioStub(bool available) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal("own-token", request.Headers.Authorization?.Parameter);
+            var json = request.RequestUri!.AbsolutePath switch
+            {
+                "/api/me/student" => """{"lectioId":"123","meta":{"workplace":{"name":"Læreplads A","phone":"privat"}}}""",
+                "/api/people/students/123/studieplan" => """{"elevId":"123","schoolPeriods":[{"name":"H2","startDate":"02-01-2024","endDate":"02-02-2024"}]}""",
+                _ => throw new InvalidOperationException("Unexpected Lectio request")
+            };
+            return Task.FromResult(new HttpResponseMessage(available ? HttpStatusCode.OK : HttpStatusCode.ServiceUnavailable)
+            { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cv_education_uses_personal_lectio_and_only_own_lup_enrollments(bool available)
+    {
+        var own = new Elective { Title = "Robotter", Status = "archived" };
+        own.Enrollments.Add(new() { UserSub = _student });
+        var other = new Elective { Title = "Andres valgfag", Status = "open" };
+        other.Enrollments.Add(new() { UserSub = _peer });
+        _db.Electives.AddRange(own, other);
+        _db.HoldLearningGoals.AddRange(new() { HoldId = _hold.Id, SubjectCode = "42", SubjectName = "Programmering", Number = 1 },
+            new() { HoldId = Hold("Andres hold", _otherTeacher).Id, SubjectCode = "43", SubjectName = "Andres fag", Number = 1 });
+        _db.StudentDirectoryDetails.Add(new() { Key = "user:" + _student, UserSub = _student, LastPassedSchoolPeriod = "H1" });
+        await _db.SaveChangesAsync();
+        var api = Cv(_student, new CvLectioStub(available));
+        api.Request.Headers.Authorization = "Bearer own-token";
+        var cv = Assert.IsType<StudentCv>(Assert.IsType<OkObjectResult>(await api.Get(default)).Value);
+        Assert.Contains(cv.Education.Items, i => i.Title == "Programmering");
+        Assert.Contains(cv.Education.Items, i => i.Title == "Robotter");
+        Assert.Contains(cv.Education.Items, i => i.Title == "H1" && i.Detail.Contains("beståede"));
+        Assert.DoesNotContain(cv.Education.Items, i => i.Title.StartsWith("Andres"));
+        Assert.Equal(available, cv.Education.Items.Any(i => i.Title == "H2"));
+        Assert.Equal(available, cv.Education.Items.Any(i => i.Title == "Læreplads A"));
+        Assert.Equal(available, cv.Education.Notice is null);
+    }
+
+    [Fact]
+    public void Cv_education_counts_overlapping_school_days_once_and_omits_future_records()
+    {
+        using var plan = JsonDocument.Parse("""
+            {"schoolPeriods":[{"name":"H1","startDate":"01-01-2026","endDate":"05-01-2026"},
+            {"name":"H2","startDate":"04-01-2026","endDate":"10-01-2026"},
+            {"name":"H3","startDate":"20-01-2026","endDate":"28-01-2026"}],
+            "timeline":[{"title":"Fag","bars":[{"label":"Databaser","start":"2026-01-01T00:00:00+01:00"}]}]}
+            """);
+        var today = new DateOnly(2026, 1, 8);
+        var items = CvEducationReader.FromPlan(plan.RootElement, today);
+        Assert.Contains(items, i => i.Detail.Contains("8 kalenderdage"));
+        Assert.DoesNotContain(items, i => i.Title == "H3");
+        Assert.Contains(items, i => i.Title == "Databaser");
+        Assert.Equal("1 år og 1 måned", CvEducationDates.Duration(today.AddMonths(-13), today));
+        Assert.False(CvEducationDates.Valid(null, today, today));
+        Assert.False(CvEducationDates.Valid(today, today.AddDays(1), today));
+    }
 
     [Fact]
     public async Task Cv_uses_earned_levels_game_milestones_and_the_students_recorded_work()
@@ -58,12 +129,14 @@ public sealed partial class ActionCenterTests
     public async Task Cv_draft_is_private_and_detects_conflicting_saves()
     {
         var draft = new CvDraft("Ada", "ada@example.test", "Udvikler", "Praktik", ["badge-1"], new() { ["quest-2"] = "Designede brugerfladen." });
-        var request = new SaveCv(_student, Guid.Empty, draft);
+        var request = new SaveCv(_student, Guid.Empty, draft with { EducationStart = new DateOnly(2024, 8, 1), AdditionalSubjects = "Digital teknik" });
         Assert.IsType<ConflictResult>(await Cv(_peer).Save(request, default));
         Assert.IsType<OkObjectResult>(await Cv(_student).Save(request, default));
         Assert.IsType<ConflictResult>(await Cv(_student).Save(request, default));
         var cv = Assert.IsType<StudentCv>(Assert.IsType<OkObjectResult>(await Cv(_student).Get(default)).Value);
         Assert.Equal("Ada", cv.Draft.Name);
+        Assert.Equal(request.Draft.EducationStart, cv.Draft.EducationStart);
+        Assert.Equal(request.Draft.AdditionalSubjects, cv.Draft.AdditionalSubjects);
         Assert.Equal(draft.Excluded, cv.Draft.Excluded);
         Assert.Equal(draft.Contributions, cv.Draft.Contributions);
         Assert.IsType<OkObjectResult>(await Cv(_student).Save(request with { Version = cv.Version }, default));

@@ -17,9 +17,23 @@ public partial class StudentCvEditor
     private HashSet<string> _excluded = [];
     private Dictionary<string, string> _contributions = [];
     private string _name = "", _contact = "", _summary = "", _experience = "";
+    private string _additionalSubjects = "";
+    private DateOnly? _educationStart, _educationEnd;
+    private bool ValidEducation => _cv is not null && CvEducationDates.Valid(_educationStart, _educationEnd, _cv.Education.AsOf);
+    private CvItem[] EducationItems()
+    {
+        var registered = _cv!.Education.Items;
+        if (!string.IsNullOrWhiteSpace(_additionalSubjects))
+            registered = [.. registered, new("education-own-subjects", "Øvrige fag oplyst af eleven", _additionalSubjects.Trim())];
+        if (_educationStart is not DateOnly start || !ValidEducation) return registered;
+        var elapsed = CvEducationDates.Duration(start, _educationEnd ?? _cv.Education.AsOf);
+        return [new("education-own-dates", "Tid på uddannelsen",
+            $"{elapsed} · {CvEducationDates.Range(start, _educationEnd)} · Oplyst af eleven"), .. registered];
+    }
     private bool _dirty, _busy, _saved;
     private string? _error;
     private (string Title, CvItem[] Items, bool Work, string Empty)[] Sections => [
+        ("Uddannelse og fag", EducationItems(), false, "Der er ingen registrerede uddannelsesoplysninger at vise. Du kan selv angive din uddannelsesperiode."),
         ("Projekter og fagligt arbejde", _cv!.Work, true, "Dine afleverede quests, spilprojekter og gennemførte videnstjek vises her."),
         ("Opnåede badges", _cv.Badges, false, "Her vises dine badges, når du har opnået dem.")];
 
@@ -36,6 +50,8 @@ public partial class StudentCvEditor
             _cv = cv;
             var draft = cv.Draft;
             (_name, _contact, _summary, _experience) = (draft.Name, draft.Contact, draft.Summary, draft.Experience);
+            _additionalSubjects = draft.AdditionalSubjects ?? "";
+            (_educationStart, _educationEnd) = (draft.EducationStart, draft.EducationEnd);
             _contributions = draft.Contributions;
             _excluded = draft.Excluded.ToHashSet();
             _dirty = _saved = false;
@@ -61,12 +77,12 @@ public partial class StudentCvEditor
 
     private async Task Save()
     {
-        if (_cv is null || _busy || !_dirty) return;
+        if (_cv is null || _busy || !_dirty || !ValidEducation) return;
         _busy = true;
         _error = null;
         try
         {
-            var draft = new CvDraft(_name.Trim(), _contact.Trim(), _summary.Trim(), _experience.Trim(), [.. _excluded], _contributions);
+            var draft = new CvDraft(_name.Trim(), _contact.Trim(), _summary.Trim(), _experience.Trim(), [.. _excluded], _contributions, _educationStart, _educationEnd, _additionalSubjects.Trim());
             using var response = await Http.PutAsJsonAsync("me/cv", new SaveCv(Subject, _cv.Version, draft), _life.Token);
             if (response.StatusCode == HttpStatusCode.Conflict)
             {

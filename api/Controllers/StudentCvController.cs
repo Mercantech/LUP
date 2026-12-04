@@ -1,4 +1,7 @@
 using System.Text.Json;
+using System.Net.Http.Headers;
+using Mercantec.Tech.Api.Integrations.Lectio;
+using Mercantec.Tech.Api.Students;
 using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.DailyGames;
 using Mercantec.Tech.Api.Data;
@@ -13,7 +16,7 @@ using Npgsql;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/me/cv"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class StudentCvController(AppDbContext db, TimeProvider clock) : ControllerBase
+public sealed class StudentCvController(AppDbContext db, TimeProvider clock, LectioCollectorClient collector) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken ct)
@@ -24,7 +27,10 @@ public sealed class StudentCvController(AppDbContext db, TimeProvider clock) : C
             .Select(n => n.DisplayName).FirstOrDefaultAsync(ct) ?? UserClaims.EditorName(User) ?? "", "", "", "", [], [])
             : JsonSerializer.Deserialize<CvDraft>(saved.Content)!;
 
-        return Ok(new StudentCv(sub, saved?.Version ?? Guid.Empty, draft, await ReadWork(sub, ct), await ReadBadges(sub, ct)));
+        var bearer = !UserClaims.IsTeacher(User) && AuthenticationHeaderValue.TryParse(Request.Headers.Authorization, out var header)
+            && header.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? header.Parameter : null;
+        var education = await new CvEducationReader(db, collector).Read(sub, bearer, WordleRules.LocalDate(clock.GetUtcNow()), ct);
+        return Ok(new StudentCv(sub, saved?.Version ?? Guid.Empty, draft, await ReadWork(sub, ct), await ReadBadges(sub, ct), education));
     }
 
     private async Task<CvItem[]> ReadWork(Guid sub, CancellationToken ct)
@@ -86,6 +92,7 @@ public sealed class StudentCvController(AppDbContext db, TimeProvider clock) : C
         var d = request.Draft;
         if (d is null || d.Name is not { Length: <= 200 } || d.Contact is not { Length: <= 300 } ||
             d.Summary is not { Length: <= 2000 } || d.Experience is not { Length: <= 4000 } ||
+            d.AdditionalSubjects is { Length: > 1000 } || !CvEducationDates.Valid(d.EducationStart, d.EducationEnd, WordleRules.LocalDate(clock.GetUtcNow())) ||
             d.Excluded is null || d.Contributions is null || d.Excluded.Any(k => k is not { Length: > 0 and <= 100 }) ||
             d.Contributions.Any(p => p.Key.Length is 0 or > 100 || p.Value is not { Length: <= 1000 })) return BadRequest();
 

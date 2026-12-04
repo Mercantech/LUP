@@ -8,8 +8,8 @@
     @if (_cv is not null)
     {
         <div class="cv-actions">
-            <button type="button" class="secondary" disabled="@(!_dirty || _busy)" @onclick="Save">Gem kladde</button>
-            <button type="button" class="action" disabled="@(string.IsNullOrWhiteSpace(_name) || _busy)" @onclick="Print">Udskriv / gem PDF</button>
+            <button type="button" class="secondary" disabled="@(!_dirty || _busy || !ValidEducation)" @onclick="Save">Gem kladde</button>
+            <button type="button" class="action" disabled="@(string.IsNullOrWhiteSpace(_name) || _busy || !ValidEducation)" @onclick="Print">Udskriv / gem PDF</button>
         </div>
     }
 </header>
@@ -30,8 +30,13 @@ else if (_cv is not null)
                 <label>Navn<input maxlength="200" @bind="_name" @bind:event="oninput" @bind:after="Changed" /></label>
                 <label>Kontaktoplysninger<input maxlength="300" placeholder="E-mail, telefon eller portfolio" @bind="_contact" @bind:event="oninput" @bind:after="Changed" /></label>
                 <label>Kort profiltekst<textarea rows="3" maxlength="2000" placeholder="Hvad kan du, og hvilket job søger du?" @bind="_summary" @bind:event="oninput" @bind:after="Changed"></textarea></label>
+                <label>Uddannelsens startdato<input type="date" @bind="_educationStart" @bind:after="Changed" /></label>
+                <label>Slutdato, hvis uddannelsen er afsluttet<input type="date" @bind="_educationEnd" @bind:after="Changed" /></label>
+                @if (!ValidEducation) { <p role="alert">Angiv en startdato senest i dag. En slutdato skal ligge mellem startdatoen og i dag.</p> }
+                <label>Fag, der mangler i registreringerne<textarea rows="2" maxlength="1000" @bind="_additionalSubjects" @bind:event="oninput" @bind:after="Changed"></textarea></label>
                 <label>Anden erfaring og uddannelse<textarea rows="3" maxlength="4000" placeholder="Fx praktik, fritidsjob eller uddannelse" @bind="_experience" @bind:event="oninput" @bind:after="Changed"></textarea></label>
             </details>
+            @if (_cv.Education.Notice is string notice) { <p role="status">@notice</p> }
             @foreach (var section in Sections)
             {
                 <details open>

@@ -4,7 +4,7 @@ public sealed record CvItem(string Id, string Title, string Detail, string? Evid
     DateOnly? Date = null, string? Image = null, Guid? ProofToken = null);
 
 public sealed record CvDraft(string Name, string Contact, string Summary, string Experience,
-    string[] Excluded, Dictionary<string, string> Contributions);
+    string[] Excluded, Dictionary<string, string> Contributions, DateOnly? EducationStart = null, DateOnly? EducationEnd = null, string? AdditionalSubjects = null);
 
-public sealed record StudentCv(Guid Subject, Guid Version, CvDraft Draft, CvItem[] Work, CvItem[] Badges);
+public sealed record StudentCv(Guid Subject, Guid Version, CvDraft Draft, CvItem[] Work, CvItem[] Badges, CvEducation Education);
 public sealed record SaveCv(Guid Subject, Guid Version, CvDraft Draft);
