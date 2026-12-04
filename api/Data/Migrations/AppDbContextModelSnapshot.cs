@@ -3887,6 +3887,25 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("standard_quest_plans", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StudentCvDraft", b =>
+                {
+                    b.Property<Guid>("UserSub")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("UserSub");
+
+                    b.ToTable("student_cv_drafts", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.StudentDirectoryDetails", b =>
                 {
                     b.Property<string>("Key")

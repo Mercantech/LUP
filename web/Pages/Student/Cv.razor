@@ -1,0 +1,27 @@
+@page "/student/cv"
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>Mit CV · LUP</PageTitle>
+@if (!Auth.IsInitialized) { <p role="status">Indlæser…</p> }
+else if (!Auth.IsAuthenticated) { <h1>Mit CV</h1><a class="action" href="@Auth.LoginPath()">Log ind for at lave dit CV</a> }
+else if (ViewAs.IsActive) { <p>Afslut elevvisning for at åbne dit eget CV.</p> }
+else if (Guid.TryParse(Auth.Subject, out var subject))
+{
+    <StudentCvEditor @key="subject" Subject="subject" />
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Changed;
+        ViewAs.Changed += Changed;
+    }
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Changed;
+        ViewAs.Changed -= Changed;
+    }
+}
