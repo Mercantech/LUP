@@ -22,6 +22,28 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<DateTimeOffset?>("CompletedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<long?>("DurationMs").HasColumnType("bigint");
+                    b.Property<DateTimeOffset>("ExpiresAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<Guid?>("PublishedProfileSub").HasColumnType("uuid");
+                    b.Property<string>("ReplayHash").HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<string>("RulesVersion").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<string>("Game").IsRequired().HasMaxLength(16).HasColumnType("character varying(16)");
+                    b.Property<int?>("Level").HasColumnType("integer");
+                    b.Property<int?>("Score").HasColumnType("integer");
+                    b.Property<long>("Seed").HasColumnType("bigint");
+                    b.Property<Guid>("UserSub").HasColumnType("uuid");
+                    b.HasKey("Id");
+                    b.HasIndex("PublishedProfileSub");
+                    b.HasIndex("UserSub", "Game", "CreatedAtUtc");
+                    b.HasIndex("Game", "RulesVersion", "Score", "DurationMs");
+                    b.ToTable("arcade_game_runs", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
                 {
                     b.Property<Guid>("Id").HasColumnType("uuid");
@@ -5517,6 +5539,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                 {
                     b.Navigation("Resources");
                 });
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedProfileSub")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)

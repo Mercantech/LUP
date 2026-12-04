@@ -2,6 +2,8 @@ import {
     createSnakeGame, createSeededRandom, SNAKE_RULES_VERSION, startGame, queueDirection, stepGame,
     pauseGame, resumeGame, restartGame
 } from './arcade-snake-engine.js?v=highscore-colors-20261204';
+import { mountLogoStack } from './lup-logo-stack.js?v=arcade-shared-20261204';
+import { mountPixelBreaker } from './lup-pixel-breaker.js?v=arcade-shared-20261204';
 
 const recordKey = 'lup-arcade-snake-best-v1';
 const directions = {
@@ -20,7 +22,16 @@ export function mount(root = null, bridge = null) {
     root ??= document.querySelector('[data-arcade-root]');
     const dialog = root.querySelector('[data-arcade-dialog]');
     const chooser = root.querySelector('[data-arcade-chooser]');
-    const play = root.querySelector('[data-arcade-play]');
+    const play = root.querySelector('[data-arcade-play="snake"]');
+    const views = {
+        snake: play,
+        stack: root.querySelector('[data-arcade-play="stack"]'),
+        breaker: root.querySelector('[data-arcade-play="breaker"]')
+    };
+    const rankings = Object.fromEntries(['snake', 'stack', 'breaker']
+        .map(id => [id, root.querySelector(`[data-${id}-highscores]`)]));
+    const games = { stack: mountLogoStack(root, bridge), breaker: mountPixelBreaker(root, bridge) };
+    let lastChosen = 'snake';
     const canvas = root.querySelector('[data-snake-board]');
     const score = root.querySelector('[data-snake-score]');
     const record = root.querySelector('[data-snake-record]');
@@ -286,16 +297,50 @@ export function mount(root = null, bridge = null) {
 
     function close() {
         cancelPendingStart();
-        pauseGameView();
+        pauseArcade();
+        hideGames();
         if (dialog.open) dialog.close();
+    }
+
+    function pauseArcade() {
+        pauseGameView();
+        for (const controller of Object.values(games)) controller.pause();
+    }
+
+    function hideGames() {
+        for (const controller of Object.values(games)) controller.hide();
     }
 
     function showChooser() {
         cancelPendingStart();
-        pauseGameView();
-        play.hidden = true;
+        pauseArcade();
+        hideGames();
+        for (const view of Object.values(views)) view.hidden = true;
         chooser.hidden = false;
-        root.querySelector('[data-arcade-game="snake"]').focus({ preventScroll: true });
+        for (const ranking of Object.values(rankings)) ranking.hidden = false;
+        const cabinet = root.querySelector(`[data-arcade-game="${lastChosen}"]`);
+        cabinet.focus({ preventScroll: true });
+        cabinet.scrollIntoView({ block: 'nearest' });
+    }
+
+    function showGame(id) {
+        if (!Object.hasOwn(views, id)) return;
+        cancelPendingStart();
+        pauseArcade();
+        hideGames();
+        for (const [gameId, view] of Object.entries(views)) view.hidden = gameId !== id;
+        chooser.hidden = true;
+        for (const [gameId, ranking] of Object.entries(rankings)) ranking.hidden = gameId !== id;
+        lastChosen = id;
+        dialog.scrollTop = 0;
+        if (id !== 'snake') {
+            games[id].show();
+            return;
+        }
+        updateControls();
+        draw();
+        const focus = game.status === 'ready' ? start : game.status === 'paused' ? pause : canvas;
+        focus.focus({ preventScroll: true });
     }
 
     root.addEventListener('click', event => {
@@ -313,16 +358,8 @@ export function mount(root = null, bridge = null) {
             if (bridge) void bridge.invokeMethodAsync('RefreshLeaderboard').catch(() => {});
         } else if (button.hasAttribute('data-arcade-close')) close();
         else if (button.hasAttribute('data-arcade-back')) showChooser();
-        else if (button.dataset.arcadeGame === 'snake') {
-            chooser.hidden = true;
-            play.hidden = false;
-            updateControls();
-            draw();
-            let focus = canvas;
-            if (game.status === 'ready') focus = start;
-            else if (game.status === 'paused') focus = pause;
-            focus.focus({ preventScroll: true });
-        } else if (button.hasAttribute('data-snake-start')) run();
+        else if (button.dataset.arcadeGame) showGame(button.dataset.arcadeGame);
+        else if (button.hasAttribute('data-snake-start')) run();
         else if (button.hasAttribute('data-snake-pause')) togglePause();
         else if (button.hasAttribute('data-snake-restart')) {
             stopLoop();
@@ -343,12 +380,12 @@ export function mount(root = null, bridge = null) {
             togglePause();
         }
     }, { signal: events.signal });
-    dialog.addEventListener('close', pauseGameView, { signal: events.signal });
-    dialog.addEventListener('cancel', pauseGameView, { signal: events.signal });
+    dialog.addEventListener('close', () => { cancelPendingStart(); pauseArcade(); }, { signal: events.signal });
+    dialog.addEventListener('cancel', () => { cancelPendingStart(); pauseArcade(); }, { signal: events.signal });
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) pauseGameView();
+        if (document.hidden) { cancelPendingStart(); pauseArcade(); }
     }, { signal: events.signal });
-    window.addEventListener('blur', () => { cancelPendingStart(); pauseGameView(); }, { signal: events.signal });
+    window.addEventListener('blur', () => { cancelPendingStart(); pauseArcade(); }, { signal: events.signal });
     window.addEventListener('popstate', close, { signal: events.signal });
 
     canvas.addEventListener('pointerdown', event => {
@@ -385,13 +422,15 @@ export function mount(root = null, bridge = null) {
             saving = false;
             saved = false;
             setText(saveStatus, '');
-            pauseGameView();
+            for (const controller of Object.values(games)) controller.accountChanged?.();
+            pauseArcade();
         },
         dispose() {
             if (disposed) return;
             ++attempt;
             close();
             disposed = true;
+            for (const controller of Object.values(games)) controller.dispose();
             events.abort();
             resizeObserver.disconnect();
             themeObserver.disconnect();

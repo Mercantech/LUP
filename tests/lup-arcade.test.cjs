@@ -5,8 +5,14 @@ const path = require('node:path');
 
 const engine = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/arcade-snake-engine.js'), 'utf8');
 const engineUrl = 'data:text/javascript;base64,' + Buffer.from(engine).toString('base64');
+const gameMocksUrl = 'data:text/javascript;base64,' + Buffer.from(`
+    export function mountLogoStack(root, bridge) { return globalThis.arcadeGameMocks.mount('stack', root, bridge); }
+    export function mountPixelBreaker(root, bridge) { return globalThis.arcadeGameMocks.mount('breaker', root, bridge); }
+`).toString('base64');
 const controller = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/lup-arcade.js'), 'utf8')
-    .replace("'./arcade-snake-engine.js?v=highscore-colors-20261204'", JSON.stringify(engineUrl));
+    .replace("'./arcade-snake-engine.js?v=highscore-colors-20261204'", JSON.stringify(engineUrl))
+    .replace("'./lup-logo-stack.js?v=arcade-shared-20261204'", JSON.stringify(gameMocksUrl))
+    .replace("'./lup-pixel-breaker.js?v=arcade-shared-20261204'", JSON.stringify(gameMocksUrl));
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(controller).toString('base64');
 
 class Element extends EventTarget {
@@ -23,6 +29,7 @@ class Element extends EventTarget {
     setAttribute(name, value) { this.attributes[name] = value; }
     closest(selector) { return (selector === 'button' && this.button) || (selector === 'a[href]' && this.link) ? this : null; }
     focus() { this.focused = true; }
+    scrollIntoView(options) { this.scrollOptions = options; }
 }
 
 async function scene(t, blockedStorage = false, bridge = null) {
@@ -45,14 +52,20 @@ async function scene(t, blockedStorage = false, bridge = null) {
     }
     for (const hook of ['data-arcade-open', 'data-arcade-close', 'data-arcade-back', 'data-snake-start', 'data-snake-pause', 'data-snake-restart', 'data-snake-save']) button(hook);
     const snake = button('data-arcade-game="snake"', { arcadeGame: 'snake' });
+    button('data-arcade-game="stack"', { arcadeGame: 'stack' });
+    button('data-arcade-game="breaker"', { arcadeGame: 'breaker' });
     const directionButtons = ['up', 'down', 'left', 'right'].map(direction => button(`data-snake-direction="${direction}"`, { snakeDirection: direction }));
     root.querySelectorAll = () => directionButtons;
     const dialog = node('[data-arcade-dialog]');
     dialog.open = false;
     dialog.showModal = () => { dialog.open = true; };
     dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
-    const play = node('[data-arcade-play]');
-    play.hidden = true;
+    const plays = Object.fromEntries(['snake', 'stack', 'breaker'].map(id => {
+        const view = node(`[data-arcade-play="${id}"]`);
+        view.hidden = true;
+        return [id, view];
+    }));
+    const play = plays.snake;
     const canvas = node('[data-snake-board]');
     canvas.getBoundingClientRect = () => ({ width: 400, height: 400 });
     canvas.setPointerCapture = () => {};
@@ -70,8 +83,23 @@ async function scene(t, blockedStorage = false, bridge = null) {
         observe() {}
         disconnect() { this.disconnected = true; }
     }
+    const gameControllers = {};
     const globals = {
         window, document,
+        arcadeGameMocks: {
+            mount(id, mountedRoot, mountedBridge) {
+                assert.equal(mountedRoot, root);
+                assert.equal(mountedBridge, bridge);
+                return gameControllers[id] = {
+                    shows: 0, hides: 0, pauses: 0, accountChanges: 0, disposed: false,
+                    show() { this.shows++; },
+                    hide() { this.hides++; },
+                    pause() { this.pauses++; },
+                    accountChanged() { this.accountChanges++; },
+                    dispose() { this.disposed = true; }
+                };
+            }
+        },
         requestAnimationFrame: callback => { frames.set(++frameId, callback); return frameId; },
         cancelAnimationFrame: id => frames.delete(id),
         MutationObserver: Observer, ResizeObserver: Observer,
@@ -99,7 +127,7 @@ async function scene(t, blockedStorage = false, bridge = null) {
         root.dispatchEvent(event);
     }
     return {
-        handle, dialog, play, frames, observers, document, window,
+        handle, dialog, play, plays, gameControllers, frames, observers, document, window,
         status: () => node('[data-snake-status]').textContent,
         node,
         button: hook => buttons.get(hook),
@@ -282,4 +310,76 @@ test('following a profile or login link closes the modal so the destination rema
     app.openSnake();
     app.followLink('/login');
     assert.equal(app.dialog.open, false);
+});
+
+test('the game chooser opens one view at a time and preserves a paused Snake when switching games', async t => {
+    const app = await scene(t);
+    app.openSnake();
+    app.click('data-snake-start');
+    assert.equal(app.frames.size, 1);
+    app.click('data-arcade-back');
+    assert.equal(app.frames.size, 0);
+    app.dialog.scrollTop = 900;
+    app.click('data-arcade-game="stack"');
+    assert.equal(app.dialog.scrollTop, 0);
+    assert.equal(app.plays.stack.hidden, false);
+    assert.equal(app.plays.snake.hidden, true);
+    assert.equal(app.plays.breaker.hidden, true);
+    assert.equal(app.gameControllers.stack.shows, 1);
+    assert.equal(app.node('[data-snake-highscores]').hidden, true);
+    assert.equal(app.node('[data-stack-highscores]').hidden, false);
+    assert.equal(app.node('[data-breaker-highscores]').hidden, true);
+    const priorStackHides = app.gameControllers.stack.hides;
+    app.click('data-arcade-back');
+    assert.ok(app.gameControllers.stack.hides > priorStackHides);
+    assert.equal(app.node('[data-arcade-game="stack"]').focused, true);
+    assert.deepEqual(app.node('[data-arcade-game="stack"]').scrollOptions, { block: 'nearest' });
+    assert.ok(Object.values(app.plays).every(view => view.hidden));
+    app.click('data-arcade-game="breaker"');
+    assert.equal(app.plays.breaker.hidden, false);
+    assert.equal(app.gameControllers.breaker.shows, 1);
+    assert.equal(app.plays.stack.hidden, true);
+    app.click('data-arcade-back');
+    app.click('data-arcade-game="snake"');
+    assert.match(app.status(), /Pause/);
+    assert.equal(app.node('[data-snake-highscores]').hidden, false);
+    assert.equal(app.frames.size, 0, 'returning to Snake does not start it automatically');
+});
+
+test('closing, leaving the theme and disposal stop all game controllers', async t => {
+    const app = await scene(t);
+    app.click('data-arcade-open');
+    app.click('data-arcade-game="breaker"');
+    const priorHides = app.gameControllers.breaker.hides;
+    app.click('data-arcade-close');
+    assert.equal(app.dialog.open, false);
+    assert.ok(app.gameControllers.breaker.hides > priorHides);
+    app.click('data-arcade-open');
+    app.click('data-arcade-game="stack"');
+    app.document.documentElement.dataset.theme = 'dark';
+    app.observers[0].callback();
+    assert.equal(app.dialog.open, false);
+    app.handle.dispose();
+    assert.ok(Object.values(app.gameControllers).every(controller => controller.disposed));
+});
+
+test('a window blur pauses a selected game without hiding it or disabling its resume flow', async t => {
+    const app = await scene(t);
+    app.click('data-arcade-open');
+    app.click('data-arcade-game="stack"');
+    const controller = app.gameControllers.stack;
+    const priorHides = controller.hides;
+    const priorPauses = controller.pauses;
+    app.window.dispatchEvent(new Event('blur'));
+    assert.ok(controller.pauses > priorPauses);
+    assert.equal(controller.hides, priorHides);
+    assert.equal(app.plays.stack.hidden, false);
+});
+
+test('account changes invalidate both game sessions and the chooser exposes all three rankings', async t => {
+    const app = await scene(t, false, { invokeMethodAsync() { return Promise.resolve(null); } });
+    app.click('data-arcade-open');
+    for (const id of ['snake', 'stack', 'breaker']) assert.equal(app.node(`[data-${id}-highscores]`).hidden, false);
+    app.handle.accountChanged();
+    assert.ok(Object.values(app.gameControllers).every(controller => controller.accountChanges === 1));
 });

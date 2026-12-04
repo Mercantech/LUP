@@ -4,9 +4,10 @@
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
 @inject ArcadeSnakeClient SnakeClient
+@inject ArcadeGamesClient ArcadeClient
 
 <aside class="arcade-hub" data-arcade-root aria-label="LUP Arcade">
-    <button class="arcade-launcher" type="button" data-arcade-open aria-haspopup="dialog" aria-controls="lup-arcade-dialog" @onclick="LoadLeaderboard">
+    <button class="arcade-launcher" type="button" data-arcade-open aria-haspopup="dialog" aria-controls="lup-arcade-dialog" @onclick="LoadAllLeaderboards">
         <UiIcon Name="game" />Åbn Arcade
     </button>
 
@@ -23,28 +24,68 @@
 
         <section class="arcade-chooser" data-arcade-chooser aria-labelledby="arcade-games-title">
             <h3 id="arcade-games-title">Vælg et spil</h3>
-            <button class="arcade-game-card" type="button" data-arcade-game="snake" aria-label="Spil Snake">
-                <span class="snake-cover" aria-hidden="true">
-                    <span class="snake-cabinet-screen">
+            <div class="arcade-cabinets">
+                <button class="arcade-game-card cabinet-snake" type="button" data-arcade-game="snake" aria-label="Spil Snake">
+                    <strong class="arcade-game-title">Snake</strong>
+                    <span class="arcade-cabinet-screen" aria-hidden="true">
                         <svg class="snake-cover-logo" viewBox="0 0 10 10" focusable="false" shape-rendering="crispEdges">
                             <use href="images/branding/pixel-lup.svg?v=2#mark" />
                         </svg>
                         <span class="snake-cover-food"></span>
                     </span>
-                    <span class="snake-cabinet-deck">
-                        <span class="snake-cabinet-stick"></span>
-                        <span class="snake-cabinet-buttons"></span>
+                    <span class="arcade-cabinet-deck" aria-hidden="true">
+                        <span class="arcade-cabinet-stick"></span><span class="arcade-cabinet-buttons"></span>
                     </span>
-                </span>
-                <span class="arcade-game-copy">
-                    <strong class="arcade-game-title">Snake</strong>
-                    <span class="arcade-game-description">Start med en lille slange, spis dig op på 72 felter, og fyld den grå skabelon med hele kroppen for at forme LUP-logoet.</span>
-                    <span class="arcade-play-label">Spil Snake <UiIcon Name="arrow" /></span>
-                </span>
-            </button>
+                    <span class="arcade-game-copy">
+                        <span class="arcade-game-description">Spis til 72 felter, og form LUP-logoet med slangens rigtige farver.</span>
+                        <span class="arcade-play-label">Spil Snake</span>
+                    </span>
+                </button>
+                <button class="arcade-game-card cabinet-stack" type="button" data-arcade-game="stack" aria-label="Spil Logo Stack">
+                    <strong class="arcade-game-title">Logo Stack</strong>
+                    <span class="arcade-cabinet-screen" aria-hidden="true">
+                        <svg class="stack-cover" viewBox="0 0 100 120" focusable="false" shape-rendering="crispEdges">
+                            <path class="preview-cyan" d="M40 8h8v24h16V8h8v32H40z" />
+                            <path class="preview-fall-guide" d="M40 46v13m32-13v13" />
+                            <path class="preview-purple" d="M6 72h8v32h24v8H6z" />
+                            <path class="preview-cyan" d="M38 80h8v24h16V80h8v32H38z" />
+                            <path class="preview-amber" d="M70 64h24v24H78v24h-8zm8 8v8h8v-8z" fill-rule="evenodd" />
+                            <path class="preview-brick-lines" d="M6 80h8m-8 8h8m-8 8h8m-8 8h88M14 104v8m8-8v8m8-8v8m8-32v32m8-8v8m8-8v8m8-24h8m-8 8h8m-8 8h8M70 72h24m-24 8h24m-24 8h8m-8 8h8M78 64v8m8-8v8m0 8v8" />
+                        </svg>
+                    </span>
+                    <span class="arcade-cabinet-deck" aria-hidden="true">
+                        <span class="arcade-cabinet-stick"></span><span class="arcade-cabinet-buttons"></span>
+                    </span>
+                    <span class="arcade-game-copy">
+                        <span class="arcade-game-description">Stabl L-, U- og P-brikker. Ryd rækker, og saml tre farver til logo-bonus.</span>
+                        <span class="arcade-play-label">Spil Logo Stack</span>
+                    </span>
+                </button>
+                <button class="arcade-game-card cabinet-breaker" type="button" data-arcade-game="breaker" aria-label="Spil Pixel Breaker">
+                    <strong class="arcade-game-title">Pixel Breaker</strong>
+                    <span class="arcade-cabinet-screen" aria-hidden="true">
+                        <svg class="breaker-cover" viewBox="0 0 14 17" focusable="false" shape-rendering="crispEdges">
+                            <g transform="translate(2 1)">
+                                <use href="images/branding/pixel-lup.svg?v=2#mark" />
+                                <path class="preview-brick-lines" d="M1 0v10m1-10v10m1-10v10m1-10v10m1-10v10m1-10v10m1-10v10m1-10v10m1-10v10M0 1h10M0 2h10M0 3h10M0 4h10M0 5h10M0 6h10M0 7h10M0 8h10M0 9h10" />
+                            </g>
+                            <path class="preview-ball-trail" d="m7 13 1-1 1-1" />
+                            <path class="preview-amber" d="M6 13h1v1H6z" />
+                            <path class="preview-cyan" d="M4 15h5v1H4z" />
+                        </svg>
+                    </span>
+                    <span class="arcade-cabinet-deck" aria-hidden="true">
+                        <span class="arcade-cabinet-stick"></span><span class="arcade-cabinet-buttons"></span>
+                    </span>
+                    <span class="arcade-game-copy">
+                        <span class="arcade-game-description">Hold bolden i spil, slå logoets pixels i stykker, og fang boosts.</span>
+                        <span class="arcade-play-label">Spil Pixel Breaker</span>
+                    </span>
+                </button>
+            </div>
         </section>
 
-        <section class="arcade-play" data-arcade-play hidden aria-labelledby="arcade-snake-title">
+        <section class="arcade-play" data-arcade-play="snake" hidden aria-labelledby="arcade-snake-title">
             <div class="snake-heading">
                 <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
                 <h3 id="arcade-snake-title">Snake</h3>
@@ -108,8 +149,125 @@
                 </div>
             </div>
         </section>
-        <details class="snake-highscores">
-            <summary @onclick="LoadLeaderboard">Fælles highscore</summary>
+        <section class="arcade-play stack-play" data-arcade-play="stack" hidden aria-labelledby="arcade-stack-title">
+            <div class="snake-heading">
+                <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
+                <h3 id="arcade-stack-title">Logo Stack</h3>
+            </div>
+            <div class="stack-layout">
+                <div class="stack-board-wrap arcade-board-frame">
+                    <canvas class="stack-board" data-stack-board width="300" height="600" tabindex="0"
+                            aria-label="Logo Stack-spillebane. Stabl L-, U- og P-brikker, og udfyld hele rækker."
+                            aria-describedby="stack-status stack-help">
+                        Logo Stack kræver en browser med understøttelse af canvas.
+                    </canvas>
+                </div>
+                <div class="stack-panel">
+                    <dl class="arcade-local-scoreboard">
+                        <div><dt>Point</dt><dd data-stack-score>0</dd></div>
+                        <div><dt>Lokal rekord</dt><dd data-stack-record>0</dd></div>
+                        <div><dt>Rækker</dt><dd data-stack-lines>0</dd></div>
+                        <div><dt>Niveau</dt><dd data-stack-level>1</dd></div>
+                    </dl>
+                    <div class="stack-next">
+                        <p>Næste <strong data-stack-next>L</strong></p>
+                        <canvas data-stack-next-board width="100" height="100" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="arcade-game-actions">
+                        <button class="arcade-primary" type="button" data-stack-start>Start spil</button>
+                        <button type="button" data-stack-pause hidden>Pause</button>
+                        <button type="button" data-stack-restart hidden>Spil igen</button>
+                    </div>
+                    <div class="stack-controls" role="group" aria-label="Styr brikkerne">
+                        <button type="button" data-stack-action="left" aria-label="Flyt til venstre">←</button>
+                        <button type="button" data-stack-action="right" aria-label="Flyt til højre">→</button>
+                        <button type="button" data-stack-action="rotate">Drej</button>
+                        <button type="button" data-stack-action="down" aria-label="Flyt ned">↓</button>
+                        <button class="stack-drop" type="button" data-stack-action="drop">Slip</button>
+                    </div>
+                    <p class="arcade-game-status" id="stack-status" data-stack-status role="status" aria-live="polite" aria-atomic="true">Klar til at stable.</p>
+                </div>
+                <div class="snake-save-area arcade-save-area stack-save-area">
+                    <button type="button" data-stack-save hidden>Gem på highscore</button>
+                    <p data-stack-save-status role="status" aria-live="polite"></p>
+                    @if (_arcadeGames[0].ProfileNameRequired)
+                    {
+                        <p><a href="/profile">Vælg et profilnavn</a> for at gemme dit resultat.</p>
+                    }
+                    @if (ViewAs.IsActive)
+                    {
+                        <p>Afslut elevvisningen for at bruge highscore.</p>
+                    }
+                    else if (CurrentSubject is null)
+                    {
+                        <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme på Logo Stack-highscore.</p>
+                    }
+                </div>
+                <div class="arcade-game-help stack-help" id="stack-help">
+                    <p>Ryd rækker. Tre farver i én rydning giver 250 point i logo-bonus.</p>
+                    <p>← → flytter · ↑ eller X drejer · ↓ sænker · Mellemrum slipper · P pauser.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="arcade-play breaker-play" data-arcade-play="breaker" hidden aria-labelledby="arcade-breaker-title">
+            <div class="snake-heading">
+                <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
+                <h3 id="arcade-breaker-title">Pixel Breaker</h3>
+            </div>
+            <div class="breaker-layout">
+                <div class="breaker-board-wrap arcade-board-frame">
+                    <canvas class="breaker-board" data-breaker-board width="600" height="600" tabindex="0"
+                            aria-label="Pixel Breaker-spillebane med 72 klodser i LUP-logoet. Styr battet, og hold bolden i spil."
+                            aria-describedby="breaker-status breaker-help">
+                        Pixel Breaker kræver en browser med understøttelse af canvas.
+                    </canvas>
+                </div>
+                <div class="breaker-panel">
+                    <dl class="arcade-local-scoreboard">
+                        <div><dt>Point</dt><dd data-breaker-score>0</dd></div>
+                        <div><dt>Lokal rekord</dt><dd data-breaker-record>0</dd></div>
+                        <div><dt>Liv</dt><dd data-breaker-lives>3</dd></div>
+                        <div><dt>Bølge</dt><dd data-breaker-level>1</dd></div>
+                    </dl>
+                    <div class="arcade-game-actions">
+                        <button class="arcade-primary" type="button" data-breaker-start>Start spil</button>
+                        <button type="button" data-breaker-pause hidden>Pause</button>
+                        <button type="button" data-breaker-restart hidden>Spil igen</button>
+                    </div>
+                    <div class="breaker-controls" role="group" aria-label="Styr battet og bolden">
+                        <button type="button" data-breaker-action="left" aria-label="Flyt til venstre">←</button>
+                        <button class="breaker-launch" type="button" data-breaker-action="launch">Send bold</button>
+                        <button type="button" data-breaker-action="right" aria-label="Flyt til højre">→</button>
+                    </div>
+                    <p class="arcade-game-status" id="breaker-status" data-breaker-status role="status" aria-live="polite" aria-atomic="true">Klar til at spille.</p>
+                    <p class="breaker-boost" data-breaker-boost>Ingen aktive boosts.</p>
+                    <div class="snake-save-area arcade-save-area breaker-save-area">
+                        <button type="button" data-breaker-save hidden>Gem på highscore</button>
+                        <p data-breaker-save-status role="status" aria-live="polite"></p>
+                        @if (_arcadeGames[1].ProfileNameRequired)
+                        {
+                            <p><a href="/profile">Vælg et profilnavn</a> for at gemme dit resultat.</p>
+                        }
+                        @if (ViewAs.IsActive)
+                        {
+                            <p>Afslut elevvisningen for at bruge highscore.</p>
+                        }
+                        else if (CurrentSubject is null)
+                        {
+                            <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme på Pixel Breaker-highscore.</p>
+                        }
+                    </div>
+                    <div class="arcade-game-help" id="breaker-help">
+                        <p>Knus alle 72 pixels for at åbne næste bølge. Du har tre liv.</p>
+                        <p>Flyt med mus, finger, ← → eller A/D. Mellemrum sender bolden afsted.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <details class="snake-highscores" data-snake-highscores>
+            <summary @onclick="LoadLeaderboard">Snake-highscore</summary>
             <p>Vælg Gem på highscore efter en afsluttet runde for at dele dit profilnavn, dine point og din aktive spilletid. Pause tæller ikke med.</p>
             @if (CurrentSubject is null)
             {
@@ -157,6 +315,53 @@
                 <button class="snake-ranking-refresh" type="button" @onclick="LoadLeaderboard" disabled="@_rankingLoading">@(_rankingLoading ? "Henter highscore…" : "Opdater highscore")</button>
             }
         </details>
+        @foreach (var rankedGame in _arcadeGames)
+        {
+            <details class="snake-highscores arcade-game-highscores" @attributes="HighscoreAttributes(rankedGame)">
+                <summary @onclick="() => RefreshArcadeLeaderboard(rankedGame.Id)">@($"{rankedGame.Title}-highscore")</summary>
+                <p>Top 10 viser hver elevs bedste gemte resultat. Flest point vinder; kortere aktiv spilletid afgør lige point. Pause tæller ikke med.</p>
+                <p>Vælg Gem på highscore efter en afsluttet runde for at dele dit profilnavn, dine point, dit niveau og din spilletid.</p>
+                @if (CurrentSubject is null)
+                {
+                    <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at se highscore." : "Log ind for at se elevernes fælles highscore.")</p>
+                }
+                else
+                {
+                    @if (rankedGame.Leaderboard is { } ranking)
+                    {
+                        <section class="snake-ranking" aria-label="@($"Flest point i {rankedGame.Title}")">
+                            @if (ranking.Points.Count == 0)
+                            {
+                                <p>Ingen resultater er gemt endnu.</p>
+                            }
+                            else
+                            {
+                                <table>
+                                    <caption class="visually-hidden">Flest point i @rankedGame.Title</caption>
+                                    <thead><tr><th scope="col">#</th><th scope="col">Spiller</th><th scope="col">Point</th><th scope="col">Tid</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var player in ranking.Points)
+                                        {
+                                            <tr class="@(player.IsMe ? "is-me" : null)">
+                                                <td>@player.Rank</td>
+                                                <th scope="row">@player.DisplayName @if (player.IsMe) { <span class="snake-me">Dig</span> }<span class="arcade-rank-level">Niveau @player.Level</span></th>
+                                                <td>@player.Score</td>
+                                                <td>@FormatDuration(player.DurationMs)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </section>
+                    }
+                    @if (rankedGame.Message is not null)
+                    {
+                        <p class="snake-ranking-message" role="status">@rankedGame.Message</p>
+                    }
+                    <button class="snake-ranking-refresh" type="button" @onclick="() => RefreshArcadeLeaderboard(rankedGame.Id)" disabled="@rankedGame.Loading">@(rankedGame.Loading ? "Henter highscore…" : "Opdater highscore")</button>
+                }
+            </details>
+        }
     </dialog>
 </aside>
 
@@ -176,6 +381,27 @@
     private bool _saving;
     private string? _rankingMessage;
     private bool _profileNameRequired;
+    private readonly ArcadeHighscoreState[] _arcadeGames = [new("stack", "Logo Stack"), new("breaker", "Pixel Breaker")];
+
+    private sealed class ArcadeHighscoreState(string id, string title)
+    {
+        public string Id { get; } = id;
+        public string Title { get; } = title;
+        public Guid? RunId { get; set; }
+        public string? RunOwner { get; set; }
+        public int RunVersion { get; set; }
+        public ArcadeGameLeaderboard? Leaderboard { get; set; }
+        public int LeaderboardVersion { get; set; }
+        public bool Loading { get; set; }
+        public bool Saving { get; set; }
+        public string? Message { get; set; }
+        public bool ProfileNameRequired { get; set; }
+    }
+
+    private static Dictionary<string, object> HighscoreAttributes(ArcadeHighscoreState game) => new()
+    {
+        [$"data-{game.Id}-highscores"] = string.Empty
+    };
 
     private string? CurrentSubject => Auth.IsInitialized && Auth.IsAuthenticated && !ViewAs.IsActive
         && !string.IsNullOrWhiteSpace(Auth.Subject) ? Auth.Subject : null;
@@ -261,6 +487,136 @@
         }
     }
 
+    [JSInvokable]
+    public async Task<ArcadeGameStart?> BeginArcadeRun(string game)
+    {
+        var state = _arcadeGames.FirstOrDefault(item => item.Id == game);
+        if (state is null || _disposed) return null;
+        state.RunId = null;
+        state.RunOwner = null;
+        state.Saving = false;
+        state.ProfileNameRequired = false;
+        state.Message = null;
+        var runVersion = ++state.RunVersion;
+        var version = _accountVersion;
+        var subject = CurrentSubject;
+        if (subject is null) return null;
+
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var run = await ArcadeClient.BeginAsync(game, subject, lifetime.Token);
+            if (!IsCurrent(subject, version) || state.RunVersion != runVersion) return null;
+            state.RunId = run.Id;
+            state.RunOwner = subject;
+            return run;
+        }
+        catch (Exception error) when (IsArcadeError(error))
+        {
+            if (IsCurrent(subject, version) && state.RunVersion == runVersion)
+            {
+                state.Message = ArcadeMessage(error);
+                state.ProfileNameRequired = error is ArcadeGamesException { NeedsProfileName: true };
+            }
+            return null;
+        }
+        finally
+        {
+            if (IsCurrent(subject, version) && state.RunVersion == runVersion) StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public async Task<ArcadeGameResult?> SaveArcadeRun(string game, string id, ArcadeGameFinish replay)
+    {
+        var state = _arcadeGames.FirstOrDefault(item => item.Id == game);
+        var subject = CurrentSubject;
+        var version = _accountVersion;
+        if (state is null || _disposed || state.Saving || subject is null || subject != state.RunOwner
+            || !Guid.TryParse(id, out var runId) || state.RunId != runId || replay is null) return null;
+
+        var runVersion = state.RunVersion;
+        state.Saving = true;
+        state.ProfileNameRequired = false;
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var result = await ArcadeClient.FinishAsync(game, runId, replay, subject, lifetime.Token);
+            if (!IsCurrent(subject, version) || state.RunVersion != runVersion || state.RunId != runId) return null;
+            state.RunId = null;
+            state.RunOwner = null;
+            state.Message = "Dit resultat er gemt på highscore.";
+            await LoadArcadeLeaderboard(state, replacePending: true);
+            return IsCurrent(subject, version) && state.RunVersion == runVersion ? result : null;
+        }
+        catch (Exception error) when (IsArcadeError(error))
+        {
+            if (IsCurrent(subject, version) && state.RunVersion == runVersion && state.RunId == runId)
+            {
+                state.Message = ArcadeMessage(error);
+                state.ProfileNameRequired = error is ArcadeGamesException { NeedsProfileName: true };
+            }
+            return null;
+        }
+        finally
+        {
+            if (IsCurrent(subject, version) && state.RunVersion == runVersion)
+            {
+                state.Saving = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    [JSInvokable]
+    public Task<bool> RefreshArcadeLeaderboard(string game)
+    {
+        var state = _arcadeGames.FirstOrDefault(item => item.Id == game);
+        return state is null ? Task.FromResult(false) : LoadArcadeLeaderboard(state);
+    }
+
+    private async Task<bool> LoadArcadeLeaderboard(ArcadeHighscoreState state, bool replacePending = false)
+    {
+        var subject = CurrentSubject;
+        var version = _accountVersion;
+        if (_disposed || (state.Loading && !replacePending) || subject is null) return false;
+
+        var rankingVersion = ++state.LeaderboardVersion;
+        state.Loading = true;
+        state.Message = null;
+        StateHasChanged();
+        using var lifetime = RequestLifetime();
+        try
+        {
+            var ranking = await ArcadeClient.LeaderboardAsync(state.Id, subject, lifetime.Token);
+            if (!IsCurrent(subject, version) || state.LeaderboardVersion != rankingVersion) return false;
+            state.Leaderboard = ranking;
+            return true;
+        }
+        catch (Exception error) when (IsArcadeError(error))
+        {
+            if (IsCurrent(subject, version) && state.LeaderboardVersion == rankingVersion) state.Message = ArcadeMessage(error);
+            return false;
+        }
+        finally
+        {
+            if (IsCurrent(subject, version) && state.LeaderboardVersion == rankingVersion)
+            {
+                state.Loading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private static bool IsArcadeError(Exception error) => error is ArcadeGamesException or HttpRequestException
+        or System.Text.Json.JsonException or OperationCanceledException;
+
+    private static string ArcadeMessage(Exception error) => error is ArcadeGamesException ? error.Message
+        : "Highscore kunne ikke hentes eller gemmes. Prøv igen.";
+
+    private async Task LoadAllLeaderboards() => await Task.WhenAll(
+        RefreshLeaderboard(), RefreshArcadeLeaderboard("stack"), RefreshArcadeLeaderboard("breaker"));
+
     private async Task LoadLeaderboard() => await RefreshLeaderboard();
 
     [JSInvokable]
@@ -332,6 +688,17 @@
             _profileNameRequired = false;
             _rankingLoading = false;
             _saving = false;
+            foreach (var state in _arcadeGames)
+            {
+                state.RunVersion++;
+                state.RunId = null;
+                state.RunOwner = null;
+                state.Leaderboard = null;
+                state.Loading = false;
+                state.Saving = false;
+                state.Message = null;
+                state.ProfileNameRequired = false;
+            }
             if (_controller is not null) await _controller.InvokeVoidAsync("accountChanged");
             StateHasChanged();
         });
@@ -341,7 +708,7 @@
     {
         if (!firstRender) return;
         _bridge = DotNetObjectReference.Create(this);
-        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-arcade.js?v=highscore-colors-20261204");
+        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-arcade.js?v=arcade-shared-20261204");
         if (_disposed)
         {
             await module.DisposeAsync();

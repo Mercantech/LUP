@@ -18,7 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="../../api/Mercantec.Tech.Api.csproj" />
     <Using Include="Xunit" />
-    <EmbeddedResource Include="Fixtures/arcade-snake-replays.json" />
+    <EmbeddedResource Include="Fixtures/arcade-*-replays.json" />
   </ItemGroup>
 
 </Project>

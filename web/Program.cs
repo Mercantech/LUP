@@ -47,6 +47,7 @@ builder.Services.AddScoped<Mercantec.Tech.Web.Games.SocialGamesClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Games.DailyGamesClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Games.DailyGameProgressClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Games.ArcadeSnakeClient>();
+builder.Services.AddScoped<Mercantec.Tech.Web.Games.ArcadeGamesClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.Polls.PollClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.KnowledgeChecks.KnowledgeCheckClient>();
 builder.Services.AddScoped<Mercantec.Tech.Web.KnowledgeChecks.LiveKnowledgeCheckClient>();

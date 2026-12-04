@@ -11,7 +11,7 @@ public static class ThemeCatalog
         new("christmas", "Jul", "snow", "Julelys, gaver og interaktiv sne."),
         new("newyear", "Nytår", "firework", "Midnatsblå og guld, fyrværkeri, programmeringsfejl og kombinerbare boosts."),
         new("hacker", "Hacker", "terminal", "Grønne terminalfarver og en hændelsesøvelse i Cyberlab."),
-        new("arcade", "LUP Arcade", "game", "Pixels, turkis og lilla. Åbn arkaden, og spil Snake med Pixel-LUP.")
+        new("arcade", "LUP Arcade", "game", "Pixels og retrospil med LUP-logoet. Spil Snake, Logo Stack og Pixel Breaker.")
     ]);
 
     public static ThemeDefinition Find(string? id) =>

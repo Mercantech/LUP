@@ -1,5 +1,5 @@
 {
   "date": "2026-12-04",
-  "title": "LUP Arcade med Snake",
-  "description": "Åbn Snake i LUP Arcade, voks fra tre til 72 felter, og form Pixel-LUP med de rigtige farver i den grå logoskabelon. Du kan spille med tastatur, swipe eller skærmens pile. Efter en afsluttet runde kan du vælge at dele profilnavn, point og aktiv spilletid på elevernes fælles highscore. Se både flest point og hurtigste færdige logo."
+  "title": "Tre spil i LUP Arcade",
+  "description": "Spil Snake, Logo Stack og Pixel Breaker med LUP-logoet. Stabl L-, U- og P-brikker, eller knus logoets 72 pixels og fang boosts. Alle tre spil har fælles highscore. Vælg Gem på highscore efter en afsluttet runde for at dele profilnavn, point og aktiv spilletid. De to nye spil viser hver elevs bedste resultat i en top 10; kortere tid afgør lige point. Du kan stadig spille uden login og gemme lokale rekorder."
 }
