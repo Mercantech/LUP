@@ -21,6 +21,29 @@ public sealed class GitHubClassroomUiTests
     private static GitHubClassroomEnrollment Enrollment() => new(Guid.NewGuid(), 20, Group, "active", null, "skole/hold-1", "https://github.com/skole/hold-1", Draft);
 
     [Fact]
+    public async Task Cv_suggestion_changes_existing_contribution_only_when_accepted()
+    {
+        var text = "Min oprindelige beskrivelse";
+        using var api = new Transport(req =>
+        {
+            Assert.EndsWith($"/workspaces/{Draft}/cv-contribution", req.RequestUri!.AbsolutePath);
+            return Json(new CvContributionSuggestion("Jeg arbejdede med test."));
+        });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var page = ctx.Render<Mercantec.Tech.Web.Components.CvGitHubSuggestion>(p => p.Add(c => c.WorkspaceId, Draft)
+            .Add(c => c.HasContribution, true).Add(c => c.OnAccept, (string value) => { text = value; }));
+        page.Find("button").Click();
+        page.WaitForAssertion(() => Assert.Contains("Jeg arbejdede med test.", page.Markup));
+        Assert.Equal("Min oprindelige beskrivelse", text);
+        page.FindAll("button").Single(b => b.TextContent == "Kassér forslag").Click();
+        Assert.Equal("Min oprindelige beskrivelse", text);
+        page.Find("button").Click();
+        page.WaitForElement("button:nth-of-type(2)");
+        page.FindAll("button").Single(b => b.TextContent == "Erstat min bidragstekst").Click();
+        Assert.Equal("Jeg arbejdede med test.", text);
+    }
+
+    [Fact]
     public async Task GuestInvitationPreservesDestinationWithoutLoadingPrivateData()
     {
         using var api = new Transport(_ => throw new InvalidOperationException("Gæster læser ingen GitHub-data."));

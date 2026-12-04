@@ -86,7 +86,14 @@ public sealed partial class ActionCenterTests
         var group = Group(_member, _peerMember);
         var project = Quest("Spilmekanik");
         project.GameDesignSlot = 1;
+        project.SubmissionMode = "group";
         var submission = Submission(project, "submitted", [_member, _peerMember], group);
+        var binding = new ClassroomOrganizationBinding { Id = Guid.NewGuid(), HoldId = _hold.Id };
+        _db.ClassroomAssignments.Add(new() { QuestId = project.Id, Binding = binding });
+        var workspace = new ClassroomWorkspace { Id = Guid.NewGuid(), QuestId = project.Id, OwnerKey = submission.OwnerKey,
+            GroupId = group.Id, SubmissionId = submission.Id, RepositoryId = 25 };
+        _db.ClassroomEnrollments.Add(new() { Id = Guid.NewGuid(), UserSub = _student, QuestId = project.Id,
+            Workspace = workspace, Status = "active", GitHubId = 7 });
         Revision(submission, 2, [_peerMember], _now);
         Submission(Quest("Kun min makker"), "submitted", [_peerMember]);
         Submission(Quest("Kladde"), "draft", []);
@@ -119,7 +126,9 @@ public sealed partial class ActionCenterTests
         Assert.Equal(3, cv.Work.Length);
         Assert.Contains(cv.Work, i => i.Title == "Versionsstyring" && i.Detail == "Gennemført videnstjek");
         Assert.Contains(cv.Work, i => i.Title == "Mit spil");
-        Assert.Contains(cv.Work, i => i.Title == "Spilmekanik" && i.Detail == "Game Design · Gruppeaflevering");
+        Assert.Contains(cv.Work, i => i.Title == "Spilmekanik" && i.Detail == "Game Design · Gruppeaflevering" && i.GitHubWorkspaceId == workspace.Id);
+        var peerCv = Assert.IsType<StudentCv>(Assert.IsType<OkObjectResult>(await Cv(_peer).Get(default)).Value);
+        Assert.Null(Assert.Single(peerCv.Work, i => i.Title == "Spilmekanik").GitHubWorkspaceId);
         Assert.Equal(3, cv.Badges.Length);
         Assert.Contains(cv.Badges, b => b.Title == "Playtester · Niveau 2" && b.Evidence == higher.Evidence);
         Assert.Contains(cv.Badges, b => b.Id == "wordle-100-dage" && b.Detail.Contains("100 dage"));

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Net.Http.Headers;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Students;
+using Mercantec.Tech.Api.Classroom;
 using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.DailyGames;
 using Mercantec.Tech.Api.Data;
@@ -40,10 +41,14 @@ public sealed class StudentCvController(AppDbContext db, TimeProvider clock, Lec
             p.UserSub == sub || p.UserSub == null && memberships.Contains(p.MembershipId)))
             .Select(r => new { r.SubmissionId, r.Number, r.SubmittedAtUtc, r.Submission.Quest.Title,
                 r.Submission.Quest.GameDesignSlot, r.Submission.GroupId }).ToArrayAsync(ct);
+        var workspaces = await ClassroomEnrollments.ForStudent(db, sub)
+            .Where(e => e.Status == "active" && e.Workspace.RepositoryId != null && e.Workspace.SubmissionId != null)
+            .Select(e => new { SubmissionId = e.Workspace.SubmissionId!.Value, e.WorkspaceId })
+            .ToDictionaryAsync(e => e.SubmissionId, e => (Guid?)e.WorkspaceId, ct);
         var work = revisions.GroupBy(r => r.SubmissionId).Select(g => g.MaxBy(r => r.Number)!)
             .Select(r => new CvItem($"quest-{r.SubmissionId}", r.Title,
                 (r.GameDesignSlot.HasValue ? "Game Design · " : "") + (r.GroupId.HasValue ? "Gruppeaflevering" : "Individuel aflevering"),
-                Date: LocalDate(r.SubmittedAtUtc))).ToList();
+                Date: LocalDate(r.SubmittedAtUtc), GitHubWorkspaceId: workspaces.GetValueOrDefault(r.SubmissionId))).ToList();
         var games = await db.UploadedGames.Where(g => g.OwnerSub == sub)
             .Select(g => new { g.Id, g.Title, g.CreatedAtUtc }).ToArrayAsync(ct);
         work.AddRange(games.Select(g => new CvItem($"project-{g.Id}", g.Title, "Uploadet spilprojekt", Date: LocalDate(g.CreatedAtUtc))));

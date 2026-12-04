@@ -74,6 +74,11 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
         Assert.Single(Read<GitHubClassroomAssignment[]>(await As(alice).Mine(default)));
         Assert.Empty(Read<GitHubClassroomAssignment[]>(await As(bob).Mine(default)));
         var space = await db.ClassroomWorkspaces.AsNoTracking().SingleAsync();
+        Assert.Null(Read<CvContributionSuggestion>(await As(alice).CvContribution(space.Id, default)).Text);
+        linked.Remove(alice);
+        Assert.Equal(409, (await Assert.ThrowsAsync<ClassroomGitHubException>(() => As(alice).CvContribution(space.Id, default))).StatusCode);
+        linked[alice] = 7;
+        Assert.IsType<NotFoundResult>(await As(bob).CvContribution(space.Id, default));
         Assert.IsType<NotFoundResult>(await As(bob).Repository(space.Id, default));
         Assert.NotNull(Read<GitHubClassroomRepositoryLink>(await As(alice).Repository(space.Id, default)).Url);
         Assert.Single(Read<GitHubClassroomDashboard>(await As(teacher).Dashboard(quest, default)).Repositories);
@@ -109,6 +114,7 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
 
         await db.LearningGroupMembers.Where(m => m.Membership.UserSub == alice).ExecuteDeleteAsync();
         Assert.Empty(Read<GitHubClassroomAssignment[]>(await As(alice).Mine(default)));
+        Assert.IsType<NotFoundResult>(await As(alice).CvContribution(w.Id, default));
         Assert.IsType<NotFoundResult>(await As(alice).Repository(w.Id, default));
         Assert.Null(Read<GitHubClassroomAssignment>(await As(alice).Get(quest, default)).Enrollment);
         Assert.Null(Read<GitHubClassroomAssignment[]>(await As(alice).Hold(hold, default)).Single().Enrollment);

@@ -1,0 +1,62 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<div class="cv-github">
+    <button type="button" class="secondary" disabled="@_loading" @onclick="Fetch">@(_loading ? "Henter fra GitHub…" : "Hent forslag fra GitHub")</button>
+    <div role="status">
+        @if (_notice is not null) { <p>@_notice</p> }
+        @if (_suggestion is not null)
+        {
+            <p>Forslag fra dine egne commits på projektets standardgren</p>
+            <p>@_suggestion</p>
+            <button type="button" class="secondary" @onclick="Accept">@(HasContribution ? "Erstat min bidragstekst" : "Brug forslaget")</button>
+            <button type="button" class="secondary" @onclick="Dismiss">Kassér forslag</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid WorkspaceId { get; set; }
+    [Parameter] public bool HasContribution { get; set; }
+    [Parameter] public EventCallback<string> OnAccept { get; set; }
+    private readonly CancellationTokenSource _life = new();
+    private string? _suggestion, _notice;
+    private bool _loading;
+
+    private async Task Fetch()
+    {
+        if (_loading) return;
+        _loading = true;
+        Dismiss();
+        try
+        {
+            using var response = await Http.GetAsync($"github-classroom/workspaces/{WorkspaceId}/cv-contribution", _life.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                _notice = response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.NotFound => "Projektet er ikke længere tilgængeligt.",
+                    System.Net.HttpStatusCode.Conflict => "Kontrollér GitHub-forbindelsen under Min profil. Kontakt din underviser, hvis problemet fortsætter.",
+                    _ => "Forslaget kunne ikke hentes fra GitHub. Prøv igen."
+                };
+                return;
+            }
+            _suggestion = (await response.Content.ReadFromJsonAsync<CvContributionSuggestion>(_life.Token))?.Text;
+            if (_suggestion is null)
+                _notice = "Der var ingen beskrivende commits fra din konto blandt de seneste 100 af dine commits på standardgrenen. Du kan selv skrive dit bidrag.";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        { _notice = "Forslaget kunne ikke hentes fra GitHub. Prøv igen."; }
+        finally { _loading = false; }
+    }
+
+    private async Task Accept()
+    {
+        if (_suggestion is not string text) return;
+        await OnAccept.InvokeAsync(text);
+        Dismiss();
+    }
+
+    private void Dismiss() { _suggestion = null; _notice = null; }
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}
