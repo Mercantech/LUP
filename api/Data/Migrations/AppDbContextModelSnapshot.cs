@@ -2207,6 +2207,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid?>("SeriesId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("StandardQuestId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SubmissionMode")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -2223,6 +2226,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.HasIndex("HoldId", "GameDesignSlot")
                         .IsUnique();
+
+                    b.HasIndex("HoldId", "StandardQuestId")
+                        .IsUnique()
+                        .HasFilter("\"StandardQuestId\" IS NOT NULL");
 
                     b.HasIndex("SeriesId", "OccurrenceDate")
                         .IsUnique();

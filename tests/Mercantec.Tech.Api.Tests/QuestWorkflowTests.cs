@@ -47,6 +47,56 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
     private async Task<LearningQuest> Entity(Guid id) => await db.LearningQuests.SingleAsync(q => q.Id == id);
 
     [Fact]
+    public async Task HoldManagerCanAddSelectedStandardQuestsAsDraftsWithoutDuplicates()
+    {
+        var hold = await db.Hold.SingleAsync(h => h.Id == holdId);
+        hold.TemplateSlug = "h3";
+        var video = new StandardQuest
+        {
+            Id = Guid.NewGuid(), Title = "Video af dit projekt", Description = "Vis, hvad du har lavet.",
+            Kind = "side", SubmissionMode = "group", Required = false, RewardXp = 150, RewardGold = 40,
+            Plans = [new() { TemplateSlug = "h3" }]
+        };
+        var elective = new StandardQuest
+        {
+            Id = Guid.NewGuid(), Title = "Træn en model", Plans = [new() { TemplateSlug = "machine-learning" }]
+        };
+        db.StandardQuests.AddRange(video, elective);
+        await db.SaveChangesAsync();
+
+        HoldStandardQuestsController ImportApi(Guid user, bool isTeacher = false) =>
+            new(db, new(db)) { ControllerContext = Api(user, isTeacher).ControllerContext };
+
+        var api = ImportApi(teacher, true);
+        Assert.IsType<NotFoundResult>(await ImportApi(anna).List(holdId, default));
+        Assert.IsType<NotFoundResult>(await ImportApi(outsider, true).Add(holdId, new([video.Id]), default));
+        var catalog = Value<HoldStandardQuestCatalog>(await api.List(holdId, default));
+        Assert.Equal("h3", catalog.PlanSlug);
+        Assert.Equal([elective.Id, video.Id], catalog.Quests.Select(q => q.Id));
+        Assert.Empty(catalog.AddedQuestIds);
+
+        Assert.IsType<ConflictObjectResult>(await api.Add(holdId, new([elective.Id, Guid.NewGuid()]), default));
+        Assert.Empty(await db.LearningQuests.ToArrayAsync());
+        Assert.Equal(1, Value<AddedStandardQuests>(await api.Add(holdId, new([video.Id, video.Id]), default)).AddedCount);
+        Assert.Equal(0, Value<AddedStandardQuests>(await api.Add(holdId, new([video.Id]), default)).AddedCount);
+
+        var copy = await db.LearningQuests.SingleAsync();
+        Assert.Equal(holdId, copy.HoldId);
+        Assert.Equal(video.Id, copy.StandardQuestId);
+        Assert.Equal(video.Title, copy.Title);
+        Assert.Equal(video.Description, copy.Description);
+        Assert.Equal("group", copy.SubmissionMode);
+        Assert.Equal("side", copy.Kind);
+        Assert.False(copy.Required);
+        Assert.False(copy.Published);
+        Assert.Null(copy.DeadlineUtc);
+        Assert.Equal(150, copy.RewardXp);
+        Assert.Equal(40, copy.RewardGold);
+        Assert.Equal([video.Id], Value<HoldStandardQuestCatalog>(await api.List(holdId, default)).AddedQuestIds);
+        Assert.Empty(Value<QuestView[]>(await Api(anna).List(holdId, default)));
+    }
+
+    [Fact]
     public async Task SelectedStudentsLimitListingDeepLinksAndExpectedRosterIncludingShadowMembers()
     {
         var quest = Value<QuestView>(await Api(teacher, true).Create(Request(new("students", [annaId, shadowId])), default));

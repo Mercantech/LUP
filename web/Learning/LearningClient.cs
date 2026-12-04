@@ -25,6 +25,10 @@ public sealed class LearningClient(HttpClient http, ActionCenterChanges? actionC
     public Task<HoldCalendarEventView> CreateEvent(SaveHoldCalendarEvent body, CancellationToken ct) => Send<HoldCalendarEventView>(HttpMethod.Post, $"holds/{body.HoldId}/calendar", body, ct);
     public Task<HoldCalendarEventView> UpdateEvent(Guid id, SaveHoldCalendarEvent body, CancellationToken ct) => Send<HoldCalendarEventView>(HttpMethod.Put, $"holds/{body.HoldId}/calendar/{id}", body, ct);
     public Task<System.Text.Json.JsonElement> DeleteEvent(Guid holdId, Guid id, int version, CancellationToken ct) => Send<System.Text.Json.JsonElement>(HttpMethod.Delete, $"holds/{holdId}/calendar/{id}?version={version}", new { }, ct);
+    public Task<HoldStandardQuestCatalog> StandardQuests(Guid holdId, CancellationToken ct) =>
+        Get<HoldStandardQuestCatalog>($"holds/{holdId:D}/standard-quests", ct);
+    public Task<AddedStandardQuests> AddStandardQuests(Guid holdId, AddStandardQuests body, CancellationToken ct) =>
+        Send<AddedStandardQuests>(HttpMethod.Post, $"holds/{holdId:D}/standard-quests", body, ct);
     public Task<QuestView> CreateQuest(SaveQuest body, CancellationToken ct) => Send<QuestView>(HttpMethod.Post, "quests", body, ct);
     public Task<QuestSeriesView> CreateQuestSeries(CreateQuestSeries body, CancellationToken ct) => Send<QuestSeriesView>(HttpMethod.Post, "quests/series", body, ct);
     public Task<QuestView> UpdateQuest(Guid id, SaveQuest body, CancellationToken ct) => Send<QuestView>(HttpMethod.Put, $"quests/{id}", body, ct);

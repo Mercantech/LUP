@@ -41,6 +41,7 @@ public partial class AppDbContext
         model.Entity<LearningQuest>(e =>
         {
             e.HasIndex(x => new { x.HoldId, x.GameDesignSlot }).IsUnique();
+            e.HasIndex(x => new { x.HoldId, x.StandardQuestId }).IsUnique().HasFilter("\"StandardQuestId\" IS NOT NULL");
             e.ToTable("learning_quests", table => table.HasCheckConstraint("CK_learning_quests_rewards",
                 """ "RewardXp" > 0 AND "RewardGold" > 0 """));
             e.Property(x => x.RewardXp).HasDefaultValue(QuestRewards.XpOnApproval).HasSentinel(QuestRewards.XpOnApproval);
