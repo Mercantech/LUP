@@ -20,6 +20,8 @@
                       LogicalName="cover-art/images/valgfag/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Updates/Images/*.webp" LogicalName="platform-updates/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Updates/coverage.json" LogicalName="platform-updates/coverage.json" />
+    <Content Remove="Updates/reviewed.json" />
+    <EmbeddedResource Include="Updates/reviewed.json" LogicalName="platform-updates/reviewed.json" />
     <EmbeddedResource Include="Updates/Notes/*.json" LogicalName="platform-updates/notes/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Wordle/Data/answers.json" LogicalName="wordle/answers.json" />
     <EmbeddedResource Include="Wordle/Data/guesses.txt" LogicalName="wordle/guesses.txt" />

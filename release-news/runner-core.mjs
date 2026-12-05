@@ -64,7 +64,7 @@ export function truncateUtf8(text, limit) {
   return '';
 }
 
-export function isReviewableFile(file) {
+export function isReviewableFile(file, reviewingCopy = false) {
   if (typeof file !== 'string' || !file || /[\x00-\x1f]/.test(file)) return false;
   const normalized = file.replaceAll('\\', '/');
   if (normalized.startsWith('/') || normalized.split('/').includes('..')) return false;
@@ -73,6 +73,13 @@ export function isReviewableFile(file) {
   if (/\.(?:pem|pfx|p12|key|keystore|jks|md|lock)$/i.test(normalized)) return false;
   if (/(^|\/)(?:appsettings[^/]*\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|coverage\.json|image-sources\.json|Dockerfile(?:\..*)?|docker-compose[^/]*\.ya?ml)$/i.test(normalized)) return false;
   if (/^web\/wwwroot\/(?:notion-editor|image-tools)\//.test(normalized)) return false;
+  // Rendering and testing revised copy is not evidence that the features it describes changed.
+  if (reviewingCopy) {
+    if (['api/Updates/reviewed.json', 'api/Updates/PlatformUpdatesFeed.cs', 'api/Controllers/PlatformUpdatesController.cs',
+      'shared/PlatformUpdates.cs'].includes(normalized)) return false;
+    if (/^tests\/Mercantec\.Tech\.(?:Api|Web)\.Tests\/PlatformUpdates\w*Tests\.cs$/.test(normalized)) return false;
+    if (/^web\/Pages\/Teacher\/Updates\.razor(?:\.cs|\.css)?$/.test(normalized)) return false;
+  }
   return true;
 }
 

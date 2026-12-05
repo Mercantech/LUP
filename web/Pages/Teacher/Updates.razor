@@ -54,6 +54,10 @@ else
                             </div>
                             <h2 id="@($"update-{entry.Id}")">@entry.Title</h2>
                             <p>@entry.Description</p>
+                            @if (entry.Link is { } link)
+                            {
+                                <a class="update-link" href="@link.Path">@link.Label</a>
+                            }
                         </div>
                         @if (entry.After is { } after)
                         {

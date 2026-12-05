@@ -24,6 +24,7 @@ public sealed class PlatformUpdatesController(PlatformUpdatesFeed feed, Platform
                 : update)
             .Concat(feed.Entries.Where(update => !automaticIds.Contains(update.Id)))
             .Where(update => includeText || update.After is not null)
+            .Select(feed.ApplyReviewedCopy)
             .OrderByDescending(update => update.Date).ToArray();
         return Ok(entries);
     }

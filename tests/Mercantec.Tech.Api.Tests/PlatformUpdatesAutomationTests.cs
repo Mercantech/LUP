@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Mercantec.Tech.Api.Controllers;
@@ -192,6 +193,59 @@ public sealed class PlatformUpdatesAutomationTests
         foreach (var invalid in new[] { nonPng, badDimensions, beforeOnly })
             await Assert.ThrowsAsync<PlatformUpdatesAutomationException>(() => fixture.Store.PublishAsync(Publication() with { Entries = [invalid] }, default));
         Assert.Empty(fixture.Store.Entries);
+    }
+
+    [Fact]
+    public async Task TeacherFeedAppliesReviewedTextToTheMatchingPublicationOnly()
+    {
+        const string id = "elev-cv";
+        using var source = typeof(PlatformUpdatesFeed).Assembly.GetManifestResourceStream("platform-updates/reviewed.json")!;
+        using var document = JsonDocument.Parse(source);
+        var reviewed = document.RootElement.GetProperty(id);
+        var date = reviewed.GetProperty("date").Deserialize<DateOnly>();
+
+        using var fixture = new Fixture();
+        var sample = Publication().Entries[0];
+        var publication = Publication() with
+        {
+            CapturedAtUtc = new DateTimeOffset(date.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero),
+            Entries = [sample with { Id = id, Before = sample.After }]
+        };
+        await fixture.Store.PublishAsync(publication, default);
+        var stored = Assert.Single(fixture.Store.Entries);
+        var controller = new PlatformUpdatesController(new(NullLogger<PlatformUpdatesFeed>.Instance), fixture.Store)
+        {
+            ControllerContext = new()
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim("sub", Guid.NewGuid().ToString()), new Claim("role", "Teacher")], "test"))
+                }
+            }
+        };
+        PlatformUpdate ReadPublishedEntry() => Assert.Single(
+            Assert.IsType<PlatformUpdate[]>(Assert.IsType<OkObjectResult>(controller.List()).Value), entry => entry.Id == id);
+
+        var result = ReadPublishedEntry();
+        Assert.Equal(reviewed.GetProperty("title").GetString(), result.Title);
+        Assert.Equal(reviewed.GetProperty("description").GetString(), result.Description);
+        Assert.Equal("/cv-eksempler/", result.Link?.Path);
+        Assert.Equal(stored.Date, result.Date);
+        Assert.Equal(stored.Before, result.Before);
+        Assert.Equal(stored.After, result.After);
+        Assert.Contains("Kasper", result.Authors);
+
+        await fixture.Store.PublishAsync(publication with
+        {
+            Commit = new string('d', 40), CapturedAtUtc = publication.CapturedAtUtc.AddDays(1),
+            Entries = [sample with { Id = id, Title = "Nyere titel", Description = "En senere ændring." }]
+        }, default);
+        var next = ReadPublishedEntry();
+        Assert.Equal(date.AddDays(1), next.Date);
+        Assert.Equal("Nyere titel", next.Title);
+        Assert.Equal("En senere ændring.", next.Description);
+        Assert.Null(next.Link);
     }
 
     [Fact]

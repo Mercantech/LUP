@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
@@ -13,6 +13,7 @@ import {
 
 const exec = promisify(execFile);
 const REPOSITORY = 'https://github.com/Mercantech/Mercantec.tech.git';
+const REVIEWED_COPY = 'api/Updates/reviewed.json';
 
 /** One durable cursor per worker volume. Dependencies are injected by tests. */
 export class ReleaseNewsWorker {
@@ -260,6 +261,35 @@ export async function git(args, { timeout = 120_000, maxBuffer = 4 * 1024 * 1024
 export function repositoryDependencies({ dataDir, fingerprint, executeGit = git }) {
   const repo = path.join(path.resolve(dataDir), 'repo');
   const cacheFile = path.join(path.resolve(dataDir), 'commit-fingerprints-v2.json');
+  async function jsonAt(commit, file) {
+    const tracked = await executeGit(['-C', repo, 'ls-tree', '--name-only', commit, '--', file]);
+    if (!tracked.trim()) return null;
+    const source = await executeGit(['-C', repo, 'show', `${commit}:${file}`]);
+    try { return JSON.parse(source); }
+    catch { return undefined; } // Invalid historical JSON cannot establish an editorial correction.
+  }
+
+  async function reviewedNoteCorrections(changedPaths, beforeCommit, commit) {
+    const corrections = new Set();
+    const notes = changedPaths.filter(file => /^api\/Updates\/Notes\/[a-z0-9-]+\.json$/.test(file));
+    if (!notes.length) return corrections;
+    const previous = await jsonAt(beforeCommit, REVIEWED_COPY);
+    const current = await jsonAt(commit, REVIEWED_COPY);
+    if (previous === undefined || !current) return corrections;
+    for (const file of notes) {
+      const id = path.posix.basename(file, '.json');
+      const review = current?.[id];
+      if (!review || (review.title === previous?.[id]?.title && review.description === previous?.[id]?.description)) continue;
+      const oldNote = await jsonAt(beforeCommit, file);
+      const newNote = await jsonAt(commit, file);
+      if (oldNote && newNote && review.title === newNote.title && review.description === newNote.description
+          && isDeepStrictEqual({ ...oldNote, title: review.title, description: review.description }, newNote)) {
+        corrections.add(file);
+      }
+    }
+    return corrections;
+  }
+
   async function prepare() {
     await fs.mkdir(dataDir, { recursive: true, mode: 0o700 });
     try { await fs.access(path.join(repo, '.git')); }
@@ -299,8 +329,12 @@ export function repositoryDependencies({ dataDir, fingerprint, executeGit = git 
     },
     async collectChanges(beforeCommit, commit) {
       if (!COMMIT.test(beforeCommit) || !COMMIT.test(commit)) throw new Error('Invalid source range.');
-      const files = (await executeGit(['-C', repo, 'diff', '--no-ext-diff', '--no-textconv', '--name-only', '-z', beforeCommit, commit, '--']))
-        .split('\0').filter(isReviewableFile).slice(0, 300);
+      const changedPaths = (await executeGit(['-C', repo, 'diff', '--no-ext-diff', '--no-textconv', '--name-only', '-z', beforeCommit, commit, '--'])).split('\0');
+      const reviewingCopy = changedPaths.includes(REVIEWED_COPY);
+      const filesInScope = changedPaths.filter(file => isReviewableFile(file, reviewingCopy));
+      const corrections = reviewingCopy ? await reviewedNoteCorrections(filesInScope, beforeCommit, commit) : new Set();
+      const files = filesInScope.filter(file => !corrections.has(file)).slice(0, 300);
+      if (!files.length) return { changedFiles: [], diff: '', authors: [] };
       const subjects = redactSecrets(await executeGit(['-C', repo, 'log', '--no-merges', '--max-count=50', '--format=%s', `${beforeCommit}..${commit}`, '--']));
       const identities = await executeGit(['-C', repo, 'log', '--no-merges', '--max-count=100', '--format=%aN%x00%aE', `${beforeCommit}..${commit}`, '--']);
       const authors = canonicalAuthors(identities.trim().split('\n').filter(Boolean).map(line => { const [name, email] = line.split('\0'); return { name, email }; }));

@@ -32,6 +32,7 @@ public sealed class PlatformUpdatesTests
         Assert.Equal("2026-11-08", entries[0].QuerySelector("time")!.GetAttribute("datetime"));
         Assert.Equal("Udviklet af Mathias og Kasper", entries[0].QuerySelector(".update-authors")!.TextContent);
         Assert.Equal("Udviklet af Kasper", entries[1].QuerySelector(".update-authors")!.TextContent);
+        Assert.Empty(page.FindAll("article a"));
         Assert.Contains(api.Newer.Description, entries[0].TextContent);
         Assert.Equal(new[] { "Før", "Efter" }, entries[0].QuerySelectorAll("figcaption").Select(e => e.TextContent));
         Assert.Equal("Nærbillede", entries[1].QuerySelector("figcaption")!.TextContent);
@@ -52,7 +53,10 @@ public sealed class PlatformUpdatesTests
     public async Task Text_updates_are_readable_without_requesting_or_showing_images()
     {
         var update = new PlatformUpdate("release-note", new(2026, 11, 9), "Find rundt med tastaturet",
-            "Du kan åbne menuen og skifte mellem punkterne med piletasterne.");
+            "Du kan åbne menuen og skifte mellem punkterne med piletasterne.")
+        {
+            Link = new("/help#tastatur", "Se tastaturgenvejene")
+        };
         using var api = new UpdatesApi { Entries = [update] };
         await using var context = await Context(api);
         var page = context.Render<UpdatesPage>();
@@ -61,6 +65,9 @@ public sealed class PlatformUpdatesTests
         var entry = page.Find("article.update-entry");
         Assert.Equal(update.Title, entry.QuerySelector("h2")!.TextContent);
         Assert.Contains(update.Description, entry.TextContent);
+        var link = Assert.Single(entry.QuerySelectorAll("a"));
+        Assert.Equal("/help#tastatur", link.GetAttribute("href"));
+        Assert.Equal("Se tastaturgenvejene", link.TextContent);
         Assert.Empty(page.FindAll(".update-pictures, .update-image-error, img"));
         Assert.Equal("platform-updates?includeText=true", Assert.Single(api.Requests));
         Assert.Empty(api.Unexpected);

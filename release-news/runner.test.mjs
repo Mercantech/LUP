@@ -304,6 +304,57 @@ test('review input filters credential/scaffolding files, bounds actual source, o
   assert.equal(calls.some(args => args.includes('diff') && !args.includes('--name-only') && args.at(-1) === 'web/wwwroot/images/new.png'), false);
 });
 
+test('editorial changes do not republish a feature, even when its existing note is corrected alongside the review', async t => {
+  const f = await fixture(t);
+  const reviewed = 'api/Updates/reviewed.json';
+  const note = 'api/Updates/Notes/elev-cv.json';
+  const newNote = { date: '2026-12-04', title: 'Lav et CV', description: 'Skriv om din uddannelse.' };
+  const previous = { [note]: { ...newNote, description: 'Den gamle tekst.' } };
+  const current = { [note]: newNote, [reviewed]: { 'elev-cv': newNote } };
+  let files = [reviewed, note, 'api/Updates/PlatformUpdatesFeed.cs', 'api/Controllers/PlatformUpdatesController.cs',
+    'shared/PlatformUpdates.cs', 'web/Pages/Teacher/Updates.razor', 'web/Pages/Teacher/Updates.razor.css',
+    'tests/Mercantec.Tech.Api.Tests/PlatformUpdatesControllerTests.cs', 'tests/Mercantec.Tech.Web.Tests/PlatformUpdatesTests.cs'];
+  const repo = repositoryDependencies({ dataDir: f.dataDir, executeGit: async args => {
+    if (args.includes('--name-only') && args.includes('diff')) return files.join('\0');
+    if (args.includes('ls-tree')) {
+      const source = args.includes(A) ? previous : current;
+      return Object.hasOwn(source, args.at(-1)) ? args.at(-1) : '';
+    }
+    if (args.includes('show')) {
+      const [ref, file] = args.at(-1).split(':');
+      return JSON.stringify((ref === A ? previous : current)[file]);
+    }
+    return args.includes('diff') ? '+' + args.at(-1) : '';
+  } });
+  f.dependencies.collectChanges = repo.collectChanges;
+  await f.worker().tick();
+  f.control.revision = RB;
+  await f.worker().tick();
+  assert.equal(f.calls.analyze.length, 0);
+  assert.equal(f.calls.publish.length, 0);
+  assert.equal((await f.state()).cursor.commit, B);
+
+  const feature = 'web/Pages/Student/Cv.razor';
+  files.push(feature);
+  const mixed = await repo.collectChanges(A, B);
+  assert.deepEqual(mixed.changedFiles, [feature]);
+  assert.ok(mixed.diff.includes(feature));
+  assert.ok(!mixed.diff.includes(note));
+
+  files = [note];
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
+  files.push(reviewed);
+  previous[reviewed] = current[reviewed]; // An unrelated review does not suppress this note.
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
+  delete previous[reviewed];
+  current[note] = { ...newNote, date: '2026-12-05' };
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
+  current[note] = { ...newNote, description: 'En ny funktion.' };
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
+  files = ['web/Pages/Teacher/Updates.razor'];
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, files);
+});
+
 test('bounded review diff prioritizes release notes and real UI source without changing the file inventory', async t => {
   const dataDir = await temporary(t);
   const apiFiles = Array.from({ length: 20 }, (_, index) => `api/ManyChanges${index}.cs`);

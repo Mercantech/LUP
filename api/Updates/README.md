@@ -58,6 +58,12 @@ dotnet publish api/Mercantec.Tech.Api.csproj -c Release
 
 Kontrollér på `/teacher/updates` som underviser, at opslaget vises én gang med korrekt dato og tekst. Hvis opslaget har et billede, så kontrollér billedet og zoom på desktop og mobil. Adgangskontrollen dækker også elev og gæst.
 
+## Ret teksten i et udgivet opslag
+
+Find opslagets id og dato i svaret fra underviserens `/api/platform-updates?includeText=true`. I `reviewed.json` er id'et nøgle, og `date` er opslagets viste udgivelsesdato. Angiv `title` og `description`. Tilføj eventuelt `link` med en lokal `path` til funktionen og en `label`, der fortæller, hvor genvejen fører hen.
+
+Når id og dato passer, viser oversigten den gennemgåede tekst og genvejen sammen med opslagets oprindelige dato, billeder og ophav. En senere udgivelse med samme id og en ny dato får sin egen tekst. Nyhedsobservatøren springer redaktionelle rettelser over. Hvis en eksisterende fil i `Notes/` samtidig får samme titel og beskrivelse som den rettede post i `reviewed.json`, regnes den også som en tekstrettelse, når de øvrige felter i noten er uændrede.
+
 ## Dækning og billedgrundlag
 
 Den kuraterede historik indeholder 62 opslag fra en gennemgang af 240 commits frem til `7241311` fra 22. oktober til 9. november 2026. Den indlejrede, private `coverage.json` dokumenterer koblingen fra commits til opslag og begrundelser for udeladelser. Automatiske test kontrollerer det kuraterede katalog mod gennemgangen.

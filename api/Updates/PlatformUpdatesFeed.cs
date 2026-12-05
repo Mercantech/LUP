@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Mercantec.Tech.Api.Updates;
 
@@ -15,9 +16,21 @@ public sealed class PlatformUpdatesFeed
     private static readonly Regex Slug = new(@"\A[a-z0-9]+(?:-[a-z0-9]+)*\z", RegexOptions.CultureInvariant);
     private static readonly System.Reflection.Assembly Assembly = typeof(PlatformUpdatesFeed).Assembly;
     private readonly HashSet<string> _imageIds;
+    private readonly Dictionary<string, ReviewedCopy> _reviewed;
 
     public PlatformUpdatesFeed(ILogger<PlatformUpdatesFeed> logger)
     {
+        using var reviewedSource = Assembly.GetManifestResourceStream("platform-updates/reviewed.json")!;
+        _reviewed = JsonSerializer.Deserialize<Dictionary<string, ReviewedCopy>>(reviewedSource, NoteJson)
+            ?? throw new InvalidDataException("Missing reviewed platform update text.");
+        foreach (var (id, copy) in _reviewed)
+        {
+            if (id.Length > 80 || !Slug.IsMatch(id) || copy is null || copy.Date == default
+                || !IsText(copy.Title, 100) || !IsText(copy.Description, 500)
+                || copy.Link is { } link && (!IsText(link.Label, 100) || !IsText(link.Path, 2048) || !RedirectHttpResult.IsLocalUrl(link.Path)))
+                throw new InvalidDataException($"Invalid reviewed platform update: {id}");
+        }
+
         var curated = PlatformUpdatesCatalog.Entries;
         var ids = curated.Select(update => update.Id).ToHashSet(StringComparer.Ordinal);
         var resources = Assembly.GetManifestResourceNames().ToHashSet(StringComparer.Ordinal);
@@ -57,6 +70,11 @@ public sealed class PlatformUpdatesFeed
     public IReadOnlyList<PlatformUpdate> Entries { get; }
     public IReadOnlyList<PlatformUpdate> WithImages { get; }
 
+    public PlatformUpdate ApplyReviewedCopy(PlatformUpdate update) =>
+        _reviewed.TryGetValue(update.Id, out var copy) && copy.Date == update.Date
+            ? update with { Title = copy.Title, Description = copy.Description, Link = copy.Link }
+            : update;
+
     public Stream? OpenImage(string id) => _imageIds.Contains(id)
         ? Assembly.GetManifestResourceStream(ImageResource(id))
         : null;
@@ -75,4 +93,5 @@ public sealed class PlatformUpdatesFeed
     private static bool IsText(string? text, int limit) => !string.IsNullOrWhiteSpace(text) && text.Length <= limit;
 
     private sealed record ReleaseNote(DateOnly Date, string Title, string Description, string[]? Authors, UpdateImage? After);
+    private sealed record ReviewedCopy(DateOnly Date, string Title, string Description, PlatformUpdateLink? Link);
 }
