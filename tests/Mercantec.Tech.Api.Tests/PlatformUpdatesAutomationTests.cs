@@ -195,6 +195,25 @@ public sealed class PlatformUpdatesAutomationTests
         Assert.Empty(fixture.Store.Entries);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReplayedPublicationWithIdenticalPixelsKeepsOneImageAndRemainsIdempotent(bool sameEncoding)
+    {
+        using var fixture = new Fixture();
+        var sample = Publication().Entries[0];
+        // The same orange pixel, encoded using two different PNG compression levels.
+        var first = new PlatformUpdatesPublishImage("Før", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4AWOY5SYCAAJyAPX412UeAAAAAElFTkSuQmCC");
+        var second = sameEncoding ? first : new("Efter", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mOY5SYCAAJyAPXUqQrhAAAAAElFTkSuQmCC");
+        var legacy = Publication() with { Entries = [sample with { Before = first, After = second }] };
+        await fixture.Store.PublishAsync(legacy, default);
+        var stored = Assert.Single(fixture.NewStore().Entries);
+        Assert.NotNull(stored.After);
+        Assert.Null(stored.Before);
+        Assert.Null(stored.Link);
+        Assert.True((await fixture.NewStore().PublishAsync(legacy, default)).AlreadyPublished);
+    }
+
     [Fact]
     public async Task TeacherFeedAppliesReviewedTextToTheMatchingPublicationOnly()
     {
@@ -209,7 +228,7 @@ public sealed class PlatformUpdatesAutomationTests
         var publication = Publication() with
         {
             CapturedAtUtc = new DateTimeOffset(date.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero),
-            Entries = [sample with { Id = id, Before = sample.After }]
+            Entries = [sample with { Id = id, Before = new("Før ændringen.", Convert.ToBase64String(Png("1f3af"))) }]
         };
         await fixture.Store.PublishAsync(publication, default);
         var stored = Assert.Single(fixture.Store.Entries);
@@ -232,8 +251,12 @@ public sealed class PlatformUpdatesAutomationTests
         Assert.Equal(reviewed.GetProperty("description").GetString(), result.Description);
         Assert.Equal("/cv-eksempler/", result.Link?.Path);
         Assert.Equal(stored.Date, result.Date);
-        Assert.Equal(stored.Before, result.Before);
-        Assert.Equal(stored.After, result.After);
+        Assert.Null(result.Before);
+        Assert.Equal(reviewed.GetProperty("after").GetProperty("id").GetString(), result.After?.Id);
+        var image = Assert.IsType<FileStreamResult>(controller.Image(result.After!.Id));
+        using var content = image.FileStream;
+        Assert.Equal("image/webp", image.ContentType);
+        Assert.True(content.Length > 12);
         Assert.Contains("Kasper", result.Authors);
 
         await fixture.Store.PublishAsync(publication with
@@ -246,6 +269,8 @@ public sealed class PlatformUpdatesAutomationTests
         Assert.Equal("Nyere titel", next.Title);
         Assert.Equal("En senere ændring.", next.Description);
         Assert.Null(next.Link);
+        Assert.Equal(fixture.Store.Entries.Single().After, next.After);
+        Assert.Null(next.Before);
     }
 
     [Fact]
@@ -265,21 +290,28 @@ public sealed class PlatformUpdatesAutomationTests
     }
 
     [Fact]
-    public async Task OnlyManualNotesChangedInThisReleaseKeepTheirExactAuthoredCopy()
+    public async Task ShortManualNotesKeepTheirIdentityAndMayGainDocumentedSteps()
     {
         using var fixture = new Fixture();
         var manual = new PlatformUpdatesFeed(NullLogger<PlatformUpdatesFeed>.Instance).Entries
             .Single(entry => entry.Id == "nyheder-med-udgivelser");
-        fixture.Handler.Id = manual.Id;
+        fixture.Handler.Id = "foreslaaet-id";
+        fixture.Handler.ManualNoteId = manual.Id;
         fixture.Handler.Title = "Et nyt forslag";
         fixture.Handler.Description = "En ny beskrivelse af en senere forbedring.";
         var request = AnalysisRequest() with { ChangedFiles = ["api/Updates/Notes/nyheder-med-udgivelser.json"] };
         var changed = Assert.Single((await fixture.Analyzer().AnalyzeAsync(request, default)).Entries);
-        Assert.Equal(manual.Title, changed.Title);
-        Assert.Equal(manual.Description, changed.Description);
-        var later = Assert.Single((await fixture.Analyzer().AnalyzeAsync(AnalysisRequest(), default)).Entries);
-        Assert.Equal("Et nyt forslag", later.Title);
-        Assert.Equal("En ny beskrivelse af en senere forbedring.", later.Description);
+        Assert.Equal(manual.Id, changed.Id);
+        Assert.Equal(fixture.Handler.Title, changed.Title);
+        Assert.Equal(fixture.Handler.Description, changed.Description);
+        fixture.Handler.Title = "";
+        fixture.Handler.Description = "";
+        var incompleteRequest = request with { Diff = request.Diff + "\n+<button>Åbn nyheder</button>" };
+        var fallback = Assert.Single((await fixture.Analyzer().AnalyzeAsync(incompleteRequest, default)).Entries);
+        Assert.Equal(manual.Title, fallback.Title);
+        Assert.Equal(manual.Description, fallback.Description);
+        var unknown = await Assert.ThrowsAsync<PlatformUpdatesAutomationException>(() => fixture.Analyzer().AnalyzeAsync(AnalysisRequest(), default));
+        Assert.Equal("invalid_analysis_result", unknown.Code);
     }
 
     [Fact]
@@ -306,6 +338,24 @@ public sealed class PlatformUpdatesAutomationTests
     }
 
     [Fact]
+    public async Task DestinationMayBeSelectedWithoutAnImageButCannotBeInventedByTheModel()
+    {
+        using var fixture = new Fixture();
+        var destination = new PlatformUpdateLink("/journal", "Åbn logbogen");
+        var request = AnalysisRequest() with { Scenarios = [new("journal", "Logbogens oversigt", destination)] };
+        fixture.Handler.ScenarioId = null;
+        fixture.Handler.Destination = destination.Path;
+        var entry = Assert.Single((await fixture.Analyzer().AnalyzeAsync(request, default)).Entries);
+        Assert.Equal(destination, entry.Link);
+        Assert.Null(entry.ScenarioId);
+
+        fixture.Handler.Destination = "/ukendt-side";
+        var error = await Assert.ThrowsAsync<PlatformUpdatesAutomationException>(() => fixture.Analyzer().AnalyzeAsync(
+            request with { Commit = new string('d', 40) }, default));
+        Assert.Equal("invalid_analysis_result", error.Code);
+    }
+
+    [Fact]
     public async Task UnknownScenariosAndUnconfiguredAiNeverProduceFakePosts()
     {
         using var fixture = new Fixture();
@@ -326,9 +376,9 @@ public sealed class PlatformUpdatesAutomationTests
     private static PlatformUpdatesPublishRequest Publication() => new(Previous, Commit, Revision,
         new DateTimeOffset(2026, 11, 9, 23, 30, 0, TimeSpan.Zero),
         [new("notesbog-soegning", "Find noter hurtigere", "Søg efter titler og tekst i dine noter.", ["Kasper"], new("Notesbogens søgning med testindhold.", Convert.ToBase64String(Png())))]);
-    private static byte[] Png()
+    private static byte[] Png(string emoji = "1f389")
     {
-        using var stream = typeof(PlatformUpdatesCatalog).Assembly.GetManifestResourceStream("standard-emojis/1f389.png")!;
+        using var stream = typeof(PlatformUpdatesCatalog).Assembly.GetManifestResourceStream($"standard-emojis/{emoji}.png")!;
         return ReadAll(stream);
     }
     private static byte[] ReadAll(Stream stream) { using var memory = new MemoryStream(); stream.CopyTo(memory); return memory.ToArray(); }
@@ -339,15 +389,18 @@ public sealed class PlatformUpdatesAutomationTests
     {
         public int Calls { get; private set; }
         public string? LastBody { get; private set; }
-        public string ScenarioId { get; set; } = "notesbog";
+        public string? ScenarioId { get; set; } = "notesbog";
         public string Id { get; set; } = "notesbog-soegning";
         public string Title { get; set; } = "Find noter hurtigere";
         public string Description { get; set; } = "Søg i dine noter.";
+        public string? ManualNoteId { get; set; }
+        public string? Destination { get; set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
             LastBody = await request.Content!.ReadAsStringAsync(ct);
-            var answer = JsonSerializer.Serialize(new { entries = new[] { new { id = Id, title = Title, description = Description, scenarioId = ScenarioId } } });
+            var answer = JsonSerializer.Serialize(new { entries = new[] { new { id = Id, title = Title, description = Description,
+                scenarioId = ScenarioId, manualNoteId = ManualNoteId, destination = Destination } } });
             return new(HttpStatusCode.OK) { Content = JsonContent.Create(new { status = "completed", output = new[] { new { type = "message", content = new[] { new { type = "output_text", text = answer } } } } }) };
         }
     }

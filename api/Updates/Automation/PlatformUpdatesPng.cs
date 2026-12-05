@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using SkiaSharp;
 
 namespace Mercantec.Tech.Api.Updates.Automation;
 
@@ -49,6 +50,18 @@ internal static class PlatformUpdatesPng
             offset += size + 12;
         }
         throw new PlatformUpdatesAutomationException("invalid_update_image");
+    }
+
+    // Both PNGs have passed the size and dimension checks in Decode.
+    public static bool ShowDifferentPixels(byte[] before, byte[] after)
+    {
+        if (before.AsSpan().SequenceEqual(after)) return false;
+        if (!before.AsSpan(16, 8).SequenceEqual(after.AsSpan(16, 8))) return true;
+        var format = new SKImageInfo(BinaryPrimitives.ReadInt32BigEndian(after.AsSpan(16, 4)),
+            BinaryPrimitives.ReadInt32BigEndian(after.AsSpan(20, 4)), SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var first = SKBitmap.Decode(before, format);
+        using var second = SKBitmap.Decode(after, format);
+        return first is not null && second is not null && !first.GetPixelSpan().SequenceEqual(second.GetPixelSpan());
     }
 
     private static uint[] CreateTable()

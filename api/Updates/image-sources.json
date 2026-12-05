@@ -926,5 +926,356 @@
     "capturedOn": "2026-11-08",
     "sourceRevision": "55a9f82",
     "note": "Browser-QA af den faktiske Forbindelser-side med fiktivt SQL-indhold, lokal API-fixture og blokeret ekstern trafik. Visningspanelet er åbent, og de valgte forbindelser er fremhævet."
+  },
+  "nyhed-elev-cv": {
+    "source": "LUP 842746e0, den offentlige CV-demonstration på /cv-eksempler/ med det indbyggede fiktive eksempel.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1240,
+      770
+    ],
+    "bytes": 72884
+  },
+  "nyhed-arcade-snake": {
+    "source": "LUP 842746e0, LUP Arcade-tema, Åbn Arcade, spilvælgeren med tre spil.",
+    "captureDate": "2026-12-05",
+    "size": [
+      964,
+      890
+    ],
+    "bytes": 46606
+  },
+  "nyhed-arcade-snake-foer": {
+    "source": "LUP 55b3c828, sidste revision inden 6da500b2. Den samme spilvælger og det samme tema i et separat historisk webbuild.",
+    "captureDate": "2026-12-05",
+    "size": [
+      964,
+      688
+    ],
+    "bytes": 24056
+  },
+  "nyhed-mcp-guide-til-notesboeger": {
+    "source": "LUP 842746e0, /mcp-guide, introduktionen og de to klientvalg.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1104,
+      431
+    ],
+    "bytes": 29070
+  },
+  "nyhed-lup-mcp-kalender": {
+    "source": "LUP 842746e0, /mcp-guide#kalender, kalendervejledning med konkret prompt.",
+    "captureDate": "2026-12-05",
+    "size": [
+      728,
+      221
+    ],
+    "bytes": 23056
+  },
+  "nyhed-praktisk-information": {
+    "source": "LUP 842746e0, /info#studiekort.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1064,
+      516
+    ],
+    "bytes": 58254
+  },
+  "nyhed-praktisk-qa": {
+    "source": "LUP 842746e0, /info#qa, en fiktiv underviser har åbnet Svar på et fiktivt spørgsmål.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1064,
+      343
+    ],
+    "bytes": 17096
+  },
+  "nyhed-login-return": {
+    "source": "LUP 842746e0, fiktiv lokal lærersession. To udsnit af samme session, lige før og efter et klik på Log ud.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1224,
+      645
+    ],
+    "bytes": 58508
+  },
+  "nyhed-direkte-login": {
+    "source": "Mercantec Auth 2026-12-05, ren gæstesession åbnet via https://lup.dk/teacher/updates. Udsnit af det offentlige login.",
+    "captureDate": "2026-12-05",
+    "size": [
+      533,
+      699
+    ],
+    "bytes": 27106
+  },
+  "nyhed-mcp-pensum": {
+    "source": "MCP 127c7c1, /fortaellinger/skemaet/ i det byggede pensum, fiktivt skemaeksempel.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1360,
+      800
+    ],
+    "bytes": 75260
+  },
+  "nyhed-datahouse-plantegning": {
+    "source": "LUP-web 842746e0. /Datahouse/house?rum=A33, stueplan med Alan Turing valgt. Den komplette plantegning og etagevælgeren. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      757
+    ],
+    "bytes": 27774
+  },
+  "nyhed-rlgl-signal-og-spillerlys": {
+    "source": "LUP-web 842746e0. /rlgl/admin, standset runde med tre fiktive Arduino Oplà-spillere og forskellige kalibreringsstadier. Udsnit af vejledningen og de to første løbestreger. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      451
+    ],
+    "bytes": 20948
+  },
+  "nyhed-rlgl-faelles-bane": {
+    "source": "LUP-web 842746e0. /rlgl, livevisningen med en fiktiv grøn runde og tre Oplà-spillere. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      863
+    ],
+    "bytes": 27596
+  },
+  "nyhed-rlgl": {
+    "source": "LUP-web 842746e0. /rlgl/admin, underviserens betjening af lys og baneindstillinger. Fiktiv runde med rødt lys. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      566
+    ],
+    "bytes": 25578
+  },
+  "nyhed-github-opgaver-paa-holdet": {
+    "source": "LUP-web 842746e0. /github/repos under GitHub på mine hold, med aktivitet på tværs af hold åbnet. Fiktiv quest om et sensor-API og to grupperepositories. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      407
+    ],
+    "bytes": 25308
+  },
+  "nyhed-github-paa-profilen": {
+    "source": "LUP-web 842746e0. /profile#github med fiktiv GitHub-konto og lokalt svar på profilsynkroniseringen. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      310
+    ],
+    "bytes": 19288
+  },
+  "nyhed-daglige-spil-fremskridt": {
+    "source": "LUP-web 842746e0. /games/fremskridt?game=wordle med fiktiv historik, igangværende runde og en personlig rekord på 107 dage. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      483
+    ],
+    "bytes": 42372
+  },
+  "nyhed-dagens-rute": {
+    "source": "LUP-web 842746e0. /games/dagens-rute med en fiktiv afsluttet runde. Spillets Europakort og landekatalog kommer fra projektets egne data. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      673
+    ],
+    "bytes": 51040
+  },
+  "nyhed-lup-offline": {
+    "source": "LUP-web 842746e0. /offline/index.html, appens faktiske offlinevisning med Gummiandens netværkstip. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1044,
+      467
+    ],
+    "bytes": 27568
+  },
+  "nyhed-velkommen-til-lup": {
+    "source": "LUP-web 842746e0. /teacher/tools, Se onboarding for undervisere, andet trin. Vejledningens fire tekster er hentet fra AppDbContext.Onboarding og OnboardingGuideSteps. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      595,
+      428
+    ],
+    "bytes": 15480
+  },
+  "nyhed-sociale-spil-werewolf": {
+    "source": "LUP-web 842746e0. /games/social/werewolf, opsætning af spillet med rollevalg. Seer er valgt, og tiden til nattens valg er 60 sekunder. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      494
+    ],
+    "bytes": 149280
+  },
+  "nyhed-karakterer-i-alfabetisk-raekkefoelge": {
+    "source": "LUP-web 842746e0. /characters, øverste række af karakterkort på dansk. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik. Førbilledet er optaget på /characters i et separat lokalt build af 9ccfce90bdf8df2f27de6028bc792b505727bf72, den direkte forgænger til sorteringsændringen 2eabdf58. Samme browser, bredde, udsnit og fiktive konto.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      577
+    ],
+    "bytes": 53214
+  },
+  "nyhed-karakterer-i-alfabetisk-raekkefoelge-foer": {
+    "source": "LUP-web 842746e0. /characters, øverste række af karakterkort på dansk. Lokal browseroptagelse med fiktive data og blokeret ekstern trafik. Førbilledet er optaget på /characters i et separat lokalt build af 9ccfce90bdf8df2f27de6028bc792b505727bf72, den direkte forgænger til sorteringsændringen 2eabdf58. Samme browser, bredde, udsnit og fiktive konto.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1200,
+      577
+    ],
+    "bytes": 46188
+  },
+  "nyhed-standardquests-til-hold": {
+    "source": "LUP 842746e0, Holdets Opgaver, Quests, Tilføj standardquests. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      744,
+      562
+    ],
+    "bytes": 23590
+  },
+  "nyhed-standardquests-flere-forloeb": {
+    "source": "LUP 842746e0, Standardquests, Redigér, Vælg hovedforløb og valgfag. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      670,
+      236
+    ],
+    "bytes": 11980
+  },
+  "nyhed-arkiver-og-slet-hold": {
+    "source": "LUP 842746e0, Mine hold, Administrér på holdkort. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      520,
+      308
+    ],
+    "bytes": 10552
+  },
+  "nyhed-standardquests-hovedforloeb": {
+    "source": "LUP 842746e0, Mine hold, Nyt hold, Hovedforløb, Tilføj standardquests som kladder. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      606,
+      198
+    ],
+    "bytes": 11770
+  },
+  "nyhed-badges": {
+    "source": "LUP 842746e0, Mine badges, Data Designer, Bevis og deling. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      879,
+      456
+    ],
+    "bytes": 25774
+  },
+  "nyhed-undervisningssider-paa-holdet": {
+    "source": "LUP 842746e0, Holdets Undervisning, Sider, Ny side. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      879,
+      312
+    ],
+    "bytes": 11090
+  },
+  "nyhed-elevvisning-af-forloeb": {
+    "source": "LUP 842746e0, Holdets Se som elev og banner tilbage til underviservisning. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      929,
+      285
+    ],
+    "bytes": 20088
+  },
+  "nyhed-game-design-projekt": {
+    "source": "LUP 842746e0, Game Design, Vælg projektets tre quests. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      879,
+      402
+    ],
+    "bytes": 13890
+  },
+  "nyhed-github-deltagerlister": {
+    "source": "LUP 842746e0, Holdets GitHub-fane, Deltagerlister fra CSV, Importér liste. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1179,
+      421
+    ],
+    "bytes": 23554
+  },
+  "nyhed-quest-xp-og-guld": {
+    "source": "LUP 842746e0, Holdets Opgaver, Opret quest, gentagen dagsquest med 20 XP og 10 guld. Rigtig lokal Blazor-visning med fiktive API-svar. Før: quests.webp, dokumenteret i image-sources.json som targeted-repeating-quest.png fra eb50772 den 8. november 2026. Udsnit x=0, y=767, bredde 1280, højde 382. Efter: samme gentagelse 9.–13. november, fem dagsquests kl. 13.00.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1129,
+      495
+    ],
+    "bytes": 22174
+  },
+  "nyhed-quest-xp-og-guld-foer": {
+    "source": "LUP 842746e0, Holdets Opgaver, Opret quest, gentagen dagsquest med 20 XP og 10 guld. Rigtig lokal Blazor-visning med fiktive API-svar. Før: quests.webp, dokumenteret i image-sources.json som targeted-repeating-quest.png fra eb50772 den 8. november 2026. Udsnit x=0, y=767, bredde 1280, højde 382. Efter: samme gentagelse 9.–13. november, fem dagsquests kl. 13.00.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1280,
+      382
+    ],
+    "bytes": 52300
+  },
+  "nyhed-hold-fra-undervisningsplan": {
+    "source": "LUP 842746e0, Mine hold, Nyt hold, Holdtype, Hovedforløb 3. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      606,
+      260
+    ],
+    "bytes": 16244
+  },
+  "nyhed-slet-holdgrupper": {
+    "source": "LUP 842746e0, Holdets Klassen, Grupper, gruppehandlinger. Rigtig lokal Blazor-visning med fiktive API-svar.",
+    "captureDate": "2026-12-05",
+    "size": [
+      578,
+      464
+    ],
+    "bytes": 11078
+  },
+  "nyhed-notesbog-slash-menu": {
+    "source": "LUPs udgivne editorbundle (release.json b42a5d52f890a339e751f8248520e5a156f3a743f6bcb3830872e66a962289e1) i den faktiske lokale Blazor-visning 842746e0. Redigerbar fiktiv noteside via Hocuspocus/Yjs. Tast /, vælg Layout, brug pil ned til 2 kolonner. Udsnit af menuen.",
+    "captureDate": "2026-12-05",
+    "size": [
+      700,
+      760
+    ],
+    "bytes": 35288
+  },
+  "nyhed-coverbilleder-i-notesboeger": {
+    "source": "LUP-web 842746e0. Lokal optagelse af /notion/00000077-0000-4000-8000-000000000001?published=true med release-news/fixtures.mjs. Cover-ID og billede leveret som i verify-cover-menu-fixturen, med den eksisterende illustration web/wwwroot/images/characters/bat/scenes/kalibrering-ved-maaalebaenken.webp. Udsnittet viser sidetitel, udgivelsesstatus, færdigt cover og opgavetekst. Ekstern trafik blokeret.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1026,
+      458
+    ],
+    "bytes": 52596
+  },
+  "nyt-i-lup-visning": {
+    "source": "LUP 842746e0, den faktiske /teacher/updates-visning med en lokal fixture bygget af Arcade-opslaget og dets to dokumenterede WebP-billeder.",
+    "captureDate": "2026-12-05",
+    "size": [
+      1044,
+      707
+    ],
+    "bytes": 59968
   }
 }

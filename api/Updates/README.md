@@ -12,7 +12,9 @@ Versionskontrol og statiske frontendfiler læses fra den offentlige HTTPS-adress
 
 Ved første start gemmes den aktuelle version og dens testbilleder som udgangspunkt. Efterfølgende udgivelser har derfor et reelt førbillede fra den foregående gennemgåede version. Billeder tages af den faktiske frontend med fiktive API-svar, fast testidentitet og blokeret ekstern trafik. Der bruges aldrig rigtige elevkonti eller produktionsdata. `release-news/scenarios.json` beskriver de understøttede funktioner og fokuserede udsnit. En ny funktion kan få tekst uden billede, hvis den ikke har en gyldig optagelse; fejl- og loginvisninger bliver ikke udgivet som funktionsbilleder.
 
-AI-gennemgangen bruger API'ets eksisterende `OpenAI`-indstillinger. Nøglen forlader ikke API-containeren. Kun det begrænsede kodeudsnit, filnavne og eksisterende nyhedsbeskrivelser sendes til AI; testbilleder og brugerdata sendes ikke. Modellen vælger blandt kendte optagelser og får ingen adgang til shell, netværksværktøjer eller vilkårlige URL'er. Interne ændringer giver ingen automatisk nyhed, og beslægtede ændringer samles under et stabilt id. Menneskeskrevne noter bevares som grundlag for teksten.
+AI-gennemgangen bruger API'ets eksisterende `OpenAI`-indstillinger. Nøglen forlader ikke API-containeren. Kun det begrænsede kodeudsnit, filnavne og eksisterende nyhedsbeskrivelser sendes til AI; testbilleder og brugerdata sendes ikke. Modellen vælger blandt kendte optagelser og får ingen adgang til shell, netværksværktøjer eller vilkårlige URL'er. Interne ændringer giver ingen automatisk nyhed, og beslægtede ændringer samles under et stabilt id. En ændret manuel note giver opslaget sit stabile id og leverer fakta. Beskrivelsen fortæller i få sætninger, hvor brugeren skal gå hen, hvad vedkommende skal vælge, og hvad der så sker. Knapnavne og fremgangsmåder skal fremgå af ændringen. Modellen kan vælge en kendt lokal destination fra en note, en tidligere gennemgået genvej eller scenariekataloget. En genvej kan vises, selv når optagelsen mangler.
+
+Optageren bruger det seneste skærmbillede af netop den beskrevne funktion. Et tilsvarende, forskelligt førbillede fra den foregående gennemgåede udgivelse giver et før/efter-par. Hvis begge optagelser er ens, vises kun det aktuelle billede. Når en ændring introducerer en ny visning, så tilføj et scenarie med fiktive svar, en kontrol af den synlige funktion og et udsnit omkring selve ændringen. Angiv en virkelig brugeradresse i scenariets `link`. Optagerens interne adresser kan indeholde fiktive hold- eller side-id'er.
 
 Publicering sker atomisk og kun én gang pr. commit. Billeder, opslag, sidste gennemgåede version og ventende arbejde bevares ved genstart. AI-svar gemmes, så en gentaget publicering ikke kræver et nyt AI-kald. Observatøren kontrollerer versionsidentiteten igen inden publicering og prøver senere, hvis et nyere deploy har overhalet arbejdet. Der pushes ingen genererede commits tilbage til GitHub, og der opstår derfor ingen deploy-løkke.
 
@@ -41,13 +43,14 @@ Tilføj `api/Updates/Notes/<stabilt-id>.json` i samme ændring som den brugerret
 ```json
 {
   "date": "2026-11-09",
-  "title": "Find dine noter på emne",
-  "description": "Filtrér notesbogen efter emne for at finde de sider, du skal bruge.",
+  "title": "Find studiekortet under Praktisk information",
+  "description": "Åbn Praktisk information, og vælg Studiekort. Følg linket til din telefons appbutik for at hente My Education.",
+  "link": { "path": "/info#studiekort", "label": "Se vejledningen til studiekort" },
   "authors": ["Mathias"]
 }
 ```
 
-Brug funktionens leveringsdato i formatet `ÅÅÅÅ-MM-DD`. `authors` er valgfri og kan indeholde `Mathias`, `Kasper` eller begge. Et skærmbillede er valgfrit. Gem et optimeret WebP af den faktiske funktion med fiktivt indhold i `Images/`, og tilføj fx `"after": { "id": "noter-efter-emne", "alt": "Notesbogen med filteret Emne åbent." }`. Billedets id er filnavnet uden `.webp`.
+Brug funktionens leveringsdato i formatet `ÅÅÅÅ-MM-DD`. `authors` er valgfri og kan indeholde `Mathias`, `Kasper` eller begge. Brug et skærmbillede, når funktionen kan vises. Gem et optimeret WebP af den faktiske funktion med fiktivt indhold i `Images/`, og tilføj fx `"after": { "id": "noter-efter-emne", "alt": "Notesbogen med filteret Emne åbent." }`. Billedets id er filnavnet uden `.webp`.
 
 Det eksisterende API-build indlejrer opslag og billeder. Dokploy udruller dem sammen med koden ved push til `main`, og visningen sorterer de nyeste først. Den kuraterede historik bevares i `PlatformUpdatesCatalog.cs` og `coverage.json`. Nye opslag i `Notes/` kræver ingen registrering i de to filer.
 
@@ -58,11 +61,11 @@ dotnet publish api/Mercantec.Tech.Api.csproj -c Release
 
 Kontrollér på `/teacher/updates` som underviser, at opslaget vises én gang med korrekt dato og tekst. Hvis opslaget har et billede, så kontrollér billedet og zoom på desktop og mobil. Adgangskontrollen dækker også elev og gæst.
 
-## Ret teksten i et udgivet opslag
+## Ret teksten eller billederne i et udgivet opslag
 
 Find opslagets id og dato i svaret fra underviserens `/api/platform-updates?includeText=true`. I `reviewed.json` er id'et nøgle, og `date` er opslagets viste udgivelsesdato. Angiv `title` og `description`. Tilføj eventuelt `link` med en lokal `path` til funktionen og en `label`, der fortæller, hvor genvejen fører hen.
 
-Når id og dato passer, viser oversigten den gennemgåede tekst og genvejen sammen med opslagets oprindelige dato, billeder og ophav. En senere udgivelse med samme id og en ny dato får sin egen tekst. Nyhedsobservatøren springer redaktionelle rettelser over. Hvis en eksisterende fil i `Notes/` samtidig får samme titel og beskrivelse som den rettede post i `reviewed.json`, regnes den også som en tekstrettelse, når de øvrige felter i noten er uændrede.
+Bevar den oprindelige dato og ophav. For at erstatte billederne tilføjer du `after` med `id` og en dansk `alt`, der beskriver det synlige. Tilføj kun `before`, når det viser den samme funktion i en dokumenteret tidligere version. Læg WebP-filerne i `Images/`, og registrér kilde, revision og udsnit i `image-sources.json`. En tekstændring uden `after` beholder opslagets billeder. En senere udgivelse med samme id og en anden dato får den nye udgivelses tekst og billeder. Nyhedsobservatøren springer redaktionelle rettelser over. Hvis en eksisterende fil i `Notes/` samtidig får samme titel og beskrivelse som den rettede post i `reviewed.json`, regnes den også som en tekstrettelse, når de øvrige felter i noten er uændrede.
 
 ## Dækning og billedgrundlag
 

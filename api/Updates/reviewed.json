@@ -6,12 +6,24 @@
     "link": {
       "path": "/cv-eksempler/",
       "label": "Se de seks elev-CV’er"
+    },
+    "after": {
+      "id": "nyhed-elev-cv",
+      "alt": "Elev-CV fra H1 til H6 med seks forløbsfaner, valg af CV-indhold og en forhåndsvisning af en fiktiv elevs CV."
     }
   },
   "arcade-snake": {
     "date": "2026-12-04",
     "title": "Spil Snake, Logo Stack og Pixel Breaker i LUP Arcade",
-    "description": "Vælg LUP Arcade under Tema, og tryk på »Åbn Arcade«. Få slangen til at udfylde logoets 72 felter i Snake, ryd rækker med L-, U- og P-brikker i Logo Stack, eller knus pixels med bolden i Pixel Breaker. Alle kan spille om en lokal rekord. Med login og profilnavn kan du vælge »Gem på highscore« efter runden. I Logo Stack og Pixel Breaker vises hver spillers bedste resultat i top 10. Ved lige mange point vinder den korteste spilletid."
+    "description": "Vælg LUP Arcade under Tema, og tryk på »Åbn Arcade«. Få slangen til at udfylde logoets 72 felter i Snake, ryd rækker med L-, U- og P-brikker i Logo Stack, eller knus pixels med bolden i Pixel Breaker. Alle kan spille om en lokal rekord. Med login og profilnavn kan du vælge »Gem på highscore« efter runden. I Logo Stack og Pixel Breaker vises hver spillers bedste resultat i top 10. Ved lige mange point vinder den korteste spilletid.",
+    "after": {
+      "id": "nyhed-arcade-snake",
+      "alt": "Spilvælgeren i LUP Arcade viser Snake, Logo Stack og Pixel Breaker med en spilknap på hvert kort."
+    },
+    "before": {
+      "id": "nyhed-arcade-snake-foer",
+      "alt": "Den tidligere spilvælger i LUP Arcade med Snake som det eneste spil."
+    }
   },
   "mcp-pensum": {
     "date": "2026-12-04",
@@ -20,6 +32,10 @@
     "link": {
       "path": "/mcp-guide",
       "label": "Find pensummet i MCP-guiden"
+    },
+    "after": {
+      "id": "nyhed-mcp-pensum",
+      "alt": "Fortællingen Skal vi møde klokken otte? viser situationen og tre mulige handlinger, eleven kan vælge."
     }
   },
   "standardquests-til-hold": {
@@ -29,6 +45,10 @@
     "link": {
       "path": "/courses",
       "label": "Vælg et hold"
+    },
+    "after": {
+      "id": "nyhed-standardquests-til-hold",
+      "alt": "Vælgeren for standardquests viser holdets plan, en valgt opgave og en opgave markeret På holdet."
     }
   },
   "lup-mcp-kalender": {
@@ -38,6 +58,10 @@
     "link": {
       "path": "/mcp-guide#kalender",
       "label": "Se eksemplet i MCP-guiden"
+    },
+    "after": {
+      "id": "nyhed-lup-mcp-kalender",
+      "alt": "Afsnittet Læs kalenderen viser et spørgsmål om Outlook-aftaler, begivenheder og frister på LUP-hold."
     }
   },
   "praktisk-information": {
@@ -47,6 +71,10 @@
     "link": {
       "path": "/info",
       "label": "Åbn Praktisk information"
+    },
+    "after": {
+      "id": "nyhed-praktisk-information",
+      "alt": "De to kort om digitalt studiekort og GitHub Student Developer Pack med vejledning og links til apps og ansøgning."
     }
   },
   "praktisk-qa": {
@@ -56,17 +84,33 @@
     "link": {
       "path": "/info#qa",
       "label": "Gå til Spørgsmål og svar"
+    },
+    "after": {
+      "id": "nyhed-praktisk-qa",
+      "alt": "Et ubesvaret spørgsmål om at finde sit lokale med et udfyldt svarfelt og knappen Offentliggør svar."
     }
   },
   "login-return": {
     "date": "2026-12-03",
     "title": "Log ud af LUP uden straks at blive sendt til login igen",
-    "description": "Vælg »Log ud« i avatarmenuen for at afslutte din LUP-session. Du kommer til den offentlige forside, og de andre Mercantec-apps beholder deres login. Hvis en beskyttet side stadig er åben, sender LUP dig ikke straks tilbage til login på den samme adresse. Åbner du bagefter et andet beskyttet link, starter det normale login igen."
+    "description": "Vælg »Log ud« i avatarmenuen for at afslutte din LUP-session. Du kommer til den offentlige forside, og de andre Mercantec-apps beholder deres login. Hvis en beskyttet side stadig er åben, sender LUP dig ikke straks tilbage til login på den samme adresse. Åbner du bagefter et andet beskyttet link, starter det normale login igen.",
+    "after": {
+      "id": "nyhed-login-return",
+      "alt": "Kontomenuens Log ud-knap og den offentlige LUP-forside, der åbner, når sessionen er afsluttet."
+    }
   },
   "direkte-login": {
     "date": "2026-12-03",
     "title": "Del et beskyttet link, der åbner Mercantec-login automatisk",
-    "description": "Del fx et link til Nyt i LUP med en kollega. Åbner kollegaen linket som gæst, starter Mercantec-login automatisk. Efter login åbner LUP den side, du delte, hvis kontoen har adgang. Skulle login fejle, kan kollegaen vælge »Prøv igen« på fejlsiden."
+    "description": "Del fx et link til Nyt i LUP med en kollega. Åbner kollegaen linket som gæst, starter Mercantec-login automatisk. Efter login åbner LUP den side, du delte, hvis kontoen har adgang. Skulle login fejle, kan kollegaen vælge »Prøv igen« på fejlsiden.",
+    "after": {
+      "id": "nyhed-direkte-login",
+      "alt": "Mercantec Auth viser sine loginmuligheder, efter at en gæst har åbnet et beskyttet link til LUP."
+    },
+    "before": {
+      "id": "login-return",
+      "alt": "Den tidligere mellemside i LUP, hvor gæsten skulle trykke på Log ind for at fortsætte til Mercantec Auth."
+    }
   },
   "quest-xp-og-guld": {
     "date": "2026-12-03",
@@ -75,6 +119,14 @@
     "link": {
       "path": "/progress",
       "label": "Åbn Din udvikling"
+    },
+    "after": {
+      "id": "nyhed-quest-xp-og-guld",
+      "alt": "Questens felter XP ved godkendelse og Guld ved godkendelse viser 20 XP og 10 guld for dagsquesten."
+    },
+    "before": {
+      "id": "nyhed-quest-xp-og-guld-foer",
+      "alt": "Før kunne underviseren vælge gentagelse og udgivelse for fem dagsquests. Der var ingen felter til XP eller guld."
     }
   },
   "standardquests-flere-forloeb": {
@@ -84,6 +136,10 @@
     "link": {
       "path": "/courses/template/standardquests",
       "label": "Åbn standardquests"
+    },
+    "after": {
+      "id": "nyhed-standardquests-flere-forloeb",
+      "alt": "Planvælgeren viser H1, H2 og H3 valgt på samme standardquest samt andre hovedforløb og valgfag."
     }
   },
   "arkiver-og-slet-hold": {
@@ -93,6 +149,10 @@
     "link": {
       "path": "/courses",
       "label": "Åbn Mine hold"
+    },
+    "after": {
+      "id": "nyhed-arkiver-og-slet-hold",
+      "alt": "Holdkortets menu Administrér er åben med handlingerne Omdøb, Arkivér hold og Slet hold."
     }
   },
   "standardquests-hovedforloeb": {
@@ -102,6 +162,10 @@
     "link": {
       "path": "/courses/template/standardquests",
       "label": "Åbn standardquests"
+    },
+    "after": {
+      "id": "nyhed-standardquests-hovedforloeb",
+      "alt": "Ved oprettelse af hold er Tilføj standardquests som kladder slået til. Den åbne liste viser quests og deres belønninger."
     }
   },
   "badges": {
@@ -111,6 +175,10 @@
     "link": {
       "path": "/badges",
       "label": "Se badges og krav"
+    },
+    "after": {
+      "id": "nyhed-badges",
+      "alt": "Mine badges viser medaljen Data Designer på niveau 2, elevens begrundelse og knappen Opret offentligt link."
     }
   },
   "coverbilleder-i-notesboeger": {
@@ -120,6 +188,10 @@
     "link": {
       "path": "/notes",
       "label": "Åbn notesbøgerne"
+    },
+    "after": {
+      "id": "nyhed-coverbilleder-i-notesboeger",
+      "alt": "Den udgivne side »Fra sensor til dashboard« med Næsebladet som cover over opgaven om sensordata og MQTT."
     }
   },
   "undervisningssider-paa-holdet": {
@@ -129,6 +201,10 @@
     "link": {
       "path": "/courses",
       "label": "Vælg et hold"
+    },
+    "after": {
+      "id": "nyhed-undervisningssider-paa-holdet",
+      "alt": "Undervisningssider med feltet Sidens titel, knappen Opret og åbn side og links til eksisterende sider."
     }
   },
   "hold-fra-undervisningsplan": {
@@ -138,6 +214,10 @@
     "link": {
       "path": "/courses",
       "label": "Åbn Mine hold"
+    },
+    "after": {
+      "id": "nyhed-hold-fra-undervisningsplan",
+      "alt": "Nyt hold med Hovedforløb valgt, undervisningsplanen for H3 og oplysninger om holdets fag, målpinde og forløb."
     }
   },
   "slet-holdgrupper": {
@@ -147,6 +227,10 @@
     "link": {
       "path": "/courses",
       "label": "Vælg et hold"
+    },
+    "after": {
+      "id": "nyhed-slet-holdgrupper",
+      "alt": "Gruppekortet Projekt Atlas viser gruppens medlemmer og knapperne Redigér og Slet gruppe."
     }
   },
   "mcp-guide-til-notesboeger": {
@@ -156,6 +240,10 @@
     "link": {
       "path": "/mcp-guide",
       "label": "Åbn guiden til Codex og Claude"
+    },
+    "after": {
+      "id": "nyhed-mcp-guide-til-notesboeger",
+      "alt": "MCP-guiden til LUPs notesbøger med genveje til opsætning af Codex og Claude og link til MCP-pensummet."
     }
   },
   "karakterer-i-alfabetisk-raekkefoelge": {
@@ -165,6 +253,14 @@
     "link": {
       "path": "/characters",
       "label": "Find en karakter"
+    },
+    "after": {
+      "id": "nyhed-karakterer-i-alfabetisk-raekkefoelge",
+      "alt": "Øverste række i karakteroversigten viser Bilbo Backend, Bæver og Cyberbien i alfabetisk rækkefølge."
+    },
+    "before": {
+      "id": "nyhed-karakterer-i-alfabetisk-raekkefoelge-foer",
+      "alt": "Før sorteringen stod LUPP, Vatson og Gummianden i øverste række på karaktersiden."
     }
   },
   "elevvisning-af-forloeb": {
@@ -174,6 +270,10 @@
     "link": {
       "path": "/courses",
       "label": "Vælg et hold"
+    },
+    "after": {
+      "id": "nyhed-elevvisning-af-forloeb",
+      "alt": "Banneret Elevvisning af forløbet forklarer, at det fælles udgivne indhold vises, og har en knap tilbage til underviservisningen."
     }
   },
   "datahouse-plantegning": {
@@ -183,6 +283,10 @@
     "link": {
       "path": "/Datahouse/house",
       "label": "Åbn plantegningen over Datahouse"
+    },
+    "after": {
+      "id": "nyhed-datahouse-plantegning",
+      "alt": "Stueplan i Datahouse med Alan Turing (A33) markeret ved siden af Bill Gates (A31)."
     }
   },
   "rlgl-signal-og-spillerlys": {
@@ -192,6 +296,10 @@
     "link": {
       "path": "/rlgl/admin",
       "label": "Åbn banens kontrolpanel"
+    },
+    "after": {
+      "id": "nyhed-rlgl-signal-og-spillerlys",
+      "alt": "Kalibrering ved målstregen. Spiller 1 har leveret tre af fem målinger, og spiller 2 har en kalibreret målgrænse."
     }
   },
   "rlgl-faelles-bane": {
@@ -201,6 +309,10 @@
     "link": {
       "path": "/rlgl",
       "label": "Vis den fælles løbebane"
+    },
+    "after": {
+      "id": "nyhed-rlgl-faelles-bane",
+      "alt": "Den fælles bane med grønt lys og tre spillere. Spiller 1 er i mål, mens de to andre stadig er på vej."
     }
   },
   "game-design-projekt": {
@@ -210,6 +322,10 @@
     "link": {
       "path": "/projects/game-design",
       "label": "Vælg holdets Game Design-projekt"
+    },
+    "after": {
+      "id": "nyhed-game-design-projekt",
+      "alt": "Projektets tre rullemenuer viser en spilidé, en prototype og en afprøvning i rækkefølge før Gem projekt."
     }
   },
   "github-opgaver-paa-holdet": {
@@ -219,6 +335,10 @@
     "link": {
       "path": "/github/repos",
       "label": "Se GitHub-aktivitet på tværs af hold"
+    },
+    "after": {
+      "id": "nyhed-github-opgaver-paa-holdet",
+      "alt": "Repositoryoverblikket viser en GitHub-quest, to gruppers repositories, antal commits og hver gruppes seneste commit."
     }
   },
   "daglige-spil-fremskridt": {
@@ -228,6 +348,10 @@
     "link": {
       "path": "/games/fremskridt",
       "label": "Åbn Dine daglige spil"
+    },
+    "after": {
+      "id": "nyhed-daglige-spil-fremskridt",
+      "alt": "Dagens Wordle med Fortsæt runden, fire dage i træk, de seneste syv spilledage og fremskridt mod næste emblem."
     }
   },
   "github-deltagerlister": {
@@ -237,6 +361,10 @@
     "link": {
       "path": "/courses",
       "label": "Vælg et hold under Mine hold"
+    },
+    "after": {
+      "id": "nyhed-github-deltagerlister",
+      "alt": "Deltagerlister fra CSV med listens navn, to fiktive CSV-rækker og knappen Gem liste."
     }
   },
   "dagens-rute": {
@@ -246,12 +374,20 @@
     "link": {
       "path": "/games/dagens-rute",
       "label": "Spil Dagens rute"
+    },
+    "after": {
+      "id": "nyhed-dagens-rute",
+      "alt": "En løst rute fra Danmark gennem Tyskland og Østrig til Italien. Kortet og resultatet viser tre grænsekryds og ingen ekstra gæt."
     }
   },
   "lup-offline": {
     "date": "2026-11-28",
     "title": "Få hjælp til at vende tilbage til siden efter et netudfald",
-    "description": "Hvis LUP mister forbindelsen, viser offlinesiden et tip fra LUPP, Gummianden, hvalen Docker eller Bæver. Gummianden foreslår at åbne et andet websted for at teste nettet. Docker minder om, at skolens Wi-Fi kan kræve login, og Bæver foreslår at prøve mobildata. Vælg »Prøv igen«, når forbindelsen er tilbage, så genindlæser LUP den side, du forsøgte at åbne."
+    "description": "Hvis LUP mister forbindelsen, viser offlinesiden et tip fra LUPP, Gummianden, hvalen Docker eller Bæver. Gummianden foreslår at åbne et andet websted for at teste nettet. Docker minder om, at skolens Wi-Fi kan kræve login, og Bæver foreslår at prøve mobildata. Vælg »Prøv igen«, når forbindelsen er tilbage, så genindlæser LUP den side, du forsøgte at åbne.",
+    "after": {
+      "id": "nyhed-lup-offline",
+      "alt": "Offlinesiden med Gummianden, som foreslår at teste en anden hjemmeside, og knappen Prøv igen."
+    }
   },
   "github-paa-profilen": {
     "date": "2026-11-28",
@@ -260,6 +396,10 @@
     "link": {
       "path": "/profile#github",
       "label": "Åbn GitHub på Min profil"
+    },
+    "after": {
+      "id": "nyhed-github-paa-profilen",
+      "alt": "GitHub-afsnittet på Min profil med en tilknyttet eksempelkonto og handlingerne Tilknyt en GitHub-konto mere og Opdater oplysninger."
     }
   },
   "rlgl": {
@@ -269,6 +409,10 @@
     "link": {
       "path": "/rlgl",
       "label": "Åbn Red Light, Green Light"
+    },
+    "after": {
+      "id": "nyhed-rlgl",
+      "alt": "Underviserens kontrolpanel i Red Light, Green Light med rødt lys, rundeknapper, målgrænse og scaninterval."
     }
   },
   "velkommen-til-lup": {
@@ -278,6 +422,10 @@
     "link": {
       "path": "/teacher/tools",
       "label": "Åbn velkomstguiderne i Underviserværktøjer"
+    },
+    "after": {
+      "id": "nyhed-velkommen-til-lup",
+      "alt": "Trin 2 af 4 i underviserens velkomstguide forklarer, hvor man planlægger og deler undervisning. Dialogen har Tilbage og Næste."
     }
   },
   "notesbog-slash-menu": {
@@ -287,6 +435,10 @@
     "link": {
       "path": "/notes",
       "label": "Åbn en notesbog"
+    },
+    "after": {
+      "id": "nyhed-notesbog-slash-menu",
+      "alt": "Slashmenuen Indsæt indhold med Layout åbent og 2 kolonner valgt. Listen viser også skillelinje, tabel, 3 kolonner og diagram."
     }
   },
   "sociale-spil-werewolf": {
@@ -296,6 +448,10 @@
     "link": {
       "path": "/games/social/werewolf",
       "label": "Åbn Werewolf og kortgalleriet"
+    },
+    "after": {
+      "id": "nyhed-sociale-spil-werewolf",
+      "alt": "Rollevalget til Werewolf viser specialkortene Tyv, Seer og Amor, grundrollerne og valget af tid til nattens handlinger."
     }
   }
 }

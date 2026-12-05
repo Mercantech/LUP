@@ -10,8 +10,10 @@ const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
 const RA = '1'.repeat(64), RB = '2'.repeat(64), RC = '3'.repeat(64);
 const TIME = '2026-11-09T12:00:00.000Z';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4J8AAAAASUVORK5CYII=', 'base64');
-const SCENARIOS = [{ id: 'page', title: 'Forløb' }, { id: 'new-page', title: 'Ny side' }];
-const ENTRY = { id: 'better-course', title: 'Et tydeligere forløb', description: 'Find den næste opgave direkte fra forløbet.', scenarioId: 'page' };
+const NEXT_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOY5SYCAAJyAPXqVNlNAAAAAElFTkSuQmCC', 'base64');
+const COURSE_LINK = { path: '/courses', label: 'Åbn dine hold' };
+const SCENARIOS = [{ id: 'page', title: 'Forløb', link: COURSE_LINK }, { id: 'new-page', title: 'Ny side' }];
+const ENTRY = { id: 'better-course', title: 'Et tydeligere forløb', description: 'Find den næste opgave direkte fra forløbet.', scenarioId: 'page', link: COURSE_LINK };
 
 async function temporary(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'lup-release-worker-'));
@@ -39,7 +41,7 @@ async function fixture(t) {
       const result = {};
       for (const scenario of SCENARIOS) {
         const file = path.join(options.outputDir, `${scenario.id}.png`);
-        await fs.writeFile(file, PNG);
+        await fs.writeFile(file, path.basename(options.outputDir) === RA ? PNG : NEXT_PNG);
         result[scenario.id] = { path: file, alt: `${path.basename(options.outputDir)} ${scenario.title}`, ok: true };
       }
       await control.captureHook?.(options, result);
@@ -83,8 +85,23 @@ test('a deployed change is analyzed once, published with genuine cached before/a
   assert.equal(published.entries[0].before.alt, `${RA} Forløb`);
   assert.equal(published.entries[0].after.alt, `${RB} Forløb`);
   assert.deepEqual(published.entries[0].authors, ['Kasper']);
+  assert.deepEqual(published.entries[0].link, COURSE_LINK);
   assert.equal((await f.state()).cursor.commit, B);
   await fs.access(path.join(f.dataDir, 'captures', RA, 'page.png'));
+});
+
+test('identical images give one screenshot, while a relevant feature link survives without a capture', async t => {
+  const f = await fixture(t);
+  f.control.captureHook = (_options, result) => fs.writeFile(result.page.path, PNG);
+  await f.worker().tick();
+  f.control.revision = RB;
+  f.control.entries.push({ ...ENTRY, id: 'text-only', scenarioId: null });
+  await f.worker().tick();
+  const [illustrated, textOnly] = f.calls.publish[0].entries;
+  assert.ok(illustrated.after);
+  assert.equal(illustrated.before, undefined);
+  assert.equal(textOnly.after, undefined);
+  assert.deepEqual(textOnly.link, COURSE_LINK);
 });
 
 test('publish failure survives restart with the exact durable outbox and without repeated AI or capture', async t => {
@@ -351,6 +368,15 @@ test('editorial changes do not republish a feature, even when its existing note 
   assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
   current[note] = { ...newNote, description: 'En ny funktion.' };
   assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, [note]);
+  previous[note] = newNote;
+  previous[reviewed] = { 'elev-cv': newNote };
+  const withLink = { ...newNote, link: { path: '/student/cv', label: 'Åbn Mit CV' } };
+  current[reviewed] = { 'elev-cv': withLink };
+  current[note] = withLink;
+  files = [reviewed, note, 'api/Updates/Images/nyhed-cv.webp'];
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, []);
+  files.push('web/wwwroot/images/cv/logo.webp', feature);
+  assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, ['web/wwwroot/images/cv/logo.webp', feature]);
   files = ['web/Pages/Teacher/Updates.razor'];
   assert.deepEqual((await repo.collectChanges(A, B)).changedFiles, files);
 });
@@ -414,6 +440,11 @@ test('invalid and escaping images are omitted; analysis limits and author mappin
   assert.equal(await publicationImage({ ok: true, path: 'wrong.png', alt: 'error screen' }, output), undefined);
   assert.equal(isReviewableFile('api/Credentials.cs'), false);
   assert.equal(isReviewableFile('web/Pages/Courses/Detail.razor'), true);
+  assert.equal(isReviewableFile('api/Updates/Images/nyhed.webp'), false);
+  assert.equal(isReviewableFile('web/wwwroot/images/characters/iben.webp', true), true);
+  for (const path of ['//other.example', '/\\other.example', 'https://other.example', 'javascript:void(0)']) {
+    assert.throws(() => normalizeEntries({ entries: [{ ...ENTRY, link: { path, label: 'Åbn' } }] }, new Set(['page'])));
+  }
   assert.deepEqual(canonicalAuthors([{ name: 'MAGS', email: 'unknown' }, { name: 'KasperHBC', email: '' }, { name: 'Invented', email: 'other@example.test' }]), ['Kasper', 'Mathias']);
   assert.equal(normalizeEntries({ entries: [{ ...ENTRY, scenarioId: '../../bad' }] }, new Set(['page']))[0].scenarioId, null);
   assert.throws(() => normalizeEntries({ entries: Array.from({ length: 6 }, (_, i) => ({ ...ENTRY, id: `entry-${i}` })) }, new Set()));

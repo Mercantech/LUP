@@ -122,6 +122,7 @@ public sealed class PlatformUpdatesAutomationStore
             if (entry is null || !PlatformUpdatesAutomationValidation.IsId(entry.Id) || !ids.Add(entry.Id)
                 || !PlatformUpdatesAutomationValidation.IsText(entry.Title, 100)
                 || !PlatformUpdatesAutomationValidation.IsText(entry.Description, 500)
+                || !PlatformUpdatesAutomationValidation.IsLink(entry.Link)
                 || entry.Before is not null && entry.After is null)
                 throw new PlatformUpdatesAutomationException("invalid_publication_entry");
             var authors = PlatformUpdatesAutomationValidation.Authors(entry.Authors);
@@ -137,7 +138,7 @@ public sealed class PlatformUpdatesAutomationStore
                 return new(id, image.Alt.Trim());
             }
             normalized.Add(new(entry.Id, date, title, description, AddImage(entry.After, "after"), AddImage(entry.Before, "before"))
-                { Authors = authors });
+                { Authors = authors, Link = entry.Link });
         }
         var digest = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
@@ -155,6 +156,17 @@ public sealed class PlatformUpdatesAutomationStore
             return new(request.Commit, true, existing.Entries.Length);
         }
         if (Directory.Exists(destination)) throw new PlatformUpdatesAutomationException("publication_manifest_invalid", 503);
+        // Keep the original request digest for retries from older observers, even when their two PNGs are identical.
+        for (var index = 0; index < normalized.Count; index++)
+        {
+            var update = normalized[index];
+            if (update.Before is { } before && update.After is { } after
+                && !PlatformUpdatesPng.ShowDifferentPixels(images[before.Id], images[after.Id]))
+            {
+                normalized[index] = update with { Before = null };
+                images.Remove(before.Id);
+            }
+        }
         var staging = Path.Combine(releases, ".pending-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);
         try
@@ -213,6 +225,7 @@ public sealed class PlatformUpdatesAutomationStore
                 if (entry is null || !PlatformUpdatesAutomationValidation.IsId(entry.Id)
                     || !PlatformUpdatesAutomationValidation.IsText(entry.Title, 100)
                     || !PlatformUpdatesAutomationValidation.IsText(entry.Description, 500)
+                    || !PlatformUpdatesAutomationValidation.IsLink(entry.Link)
                     || entry.Authors is null || entry.Authors.Count > 2
                     || entry.Authors.Any(author => author is not ("Kasper" or "Mathias"))
                     || entry.Before is not null && entry.After is null) return null;

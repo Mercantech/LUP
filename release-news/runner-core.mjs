@@ -73,9 +73,10 @@ export function isReviewableFile(file, reviewingCopy = false) {
   if (/\.(?:pem|pfx|p12|key|keystore|jks|md|lock)$/i.test(normalized)) return false;
   if (/(^|\/)(?:appsettings[^/]*\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|coverage\.json|image-sources\.json|Dockerfile(?:\..*)?|docker-compose[^/]*\.ya?ml)$/i.test(normalized)) return false;
   if (/^web\/wwwroot\/(?:notion-editor|image-tools)\//.test(normalized)) return false;
+  if (normalized === 'api/Updates/reviewed.json' || normalized.startsWith('api/Updates/Images/')) return false;
   // Rendering and testing revised copy is not evidence that the features it describes changed.
   if (reviewingCopy) {
-    if (['api/Updates/reviewed.json', 'api/Updates/PlatformUpdatesFeed.cs', 'api/Controllers/PlatformUpdatesController.cs',
+    if (['api/Updates/PlatformUpdatesFeed.cs', 'api/Controllers/PlatformUpdatesController.cs',
       'shared/PlatformUpdates.cs'].includes(normalized)) return false;
     if (/^tests\/Mercantec\.Tech\.(?:Api|Web)\.Tests\/PlatformUpdates\w*Tests\.cs$/.test(normalized)) return false;
     if (/^web\/Pages\/Teacher\/Updates\.razor(?:\.cs|\.css)?$/.test(normalized)) return false;
@@ -116,6 +117,12 @@ export function canonicalAuthors(authors) {
   return ['Kasper', 'Mathias'].filter(name => found.has(name));
 }
 
+export function validFeatureLink(link) {
+  return typeof link?.path === 'string' && link.path.length <= 2048 && /^\/(?!\/)/.test(link.path)
+    && !/[\\\x00-\x1f\x7f]/.test(link.path)
+    && typeof link.label === 'string' && link.label.length <= 100 && Boolean(link.label.trim());
+}
+
 export function normalizeEntries(response, scenarioIds) {
   if (!Array.isArray(response?.entries) || response.entries.length > 5) throw new Error('Invalid release analysis.');
   const used = new Set();
@@ -125,7 +132,9 @@ export function normalizeEntries(response, scenarioIds) {
     const description = typeof entry.description === 'string' ? entry.description.trim() : '';
     if (!title || title.length > 100 || !description || description.length > 500) throw new Error('Invalid release analysis.');
     used.add(entry.id);
-    return { id: entry.id, title, description, scenarioId: scenarioIds.has(entry.scenarioId) ? entry.scenarioId : null };
+    if (entry.link != null && !validFeatureLink(entry.link)) throw new Error('Invalid release destination.');
+    return { id: entry.id, title, description, scenarioId: scenarioIds.has(entry.scenarioId) ? entry.scenarioId : null,
+      ...(entry.link ? { link: { path: entry.link.path, label: entry.link.label } } : {}) };
   });
 }
 

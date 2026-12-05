@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Mercantec.Tech.Api.Integrations.OpenAI;
+using Mercantec.Tech.Contracts;
 using Microsoft.Extensions.Options;
 
 namespace Mercantec.Tech.Api.Updates.Automation;
@@ -18,13 +19,21 @@ public sealed class PlatformUpdatesAutomationAnalyzer(IHttpClientFactory clients
         færdige backendfunktioner, billeder, XP-belønninger eller indhold. Rent interne rettelser, tests, refaktorering,
         logning og buildændringer giver entries: []. Saml beslægtede ændringer; højst fem poster.
         Udled aldrig en funktion alene af et filnavn eller en binær ændring uden forklarende indhold.
-        Genbrug id fra existingEntries, når samme funktion ændres. Hvis manualNotes indeholder det pågældende id,
-        bevar dens title og description ordret. Lav ikke et nyt id for den samme eksisterende funktion.
+        Når gamle opslag får nyt sprog eller billeder, er det ikke en ny udgivelse af funktionerne i dem.
+        Hvis selve nyhedsoversigten har fået en ny brugerfunktion, så beskriv kun ændringen i oversigten.
+        Genbrug id fra existingEntries, når samme funktion ændres. Hvis en ændret manuel note beskriver funktionen,
+        angiv dens manualNoteId og brug den som faktagrundlag. Bevar dens hensigt og særkender. Udbyg korte noter
+        med de arbejdstrin, knapnavne og synlige resultater, som den aktuelle ændring dokumenterer.
         Bevar tidligere dokumenterede, stadig gyldige muligheder i en opdateret beskrivelse, medmindre ændringen erstatter dem.
         Nye id'er er korte små ASCII-bogstaver/tal adskilt af bindestreger. title højst 100 tegn, description højst 500 tegn.
-        Beskriv hvad brugeren kan gøre eller opleve, uden implementeringsdetaljer eller overdrevne løfter.
-        scenarioId må KUN være et id fra scenarios, der faktisk viser ændringen. Ellers null: et tekstopslag er bedre
-        end et forkert eller opdigtet før/efter-billede. Du bestemmer ikke forfattere; de kommer fra Git uden for modellen.
+        Skriv en konkret titel. Beskriv i få sætninger, hvem der kan bruge funktionen, hvor den findes, hvad læseren
+        vælger, og hvad der så sker. Skriv til en underviser, også når det er eleven, der udfører handlingen.
+        Eksempel på formen: "Åbn holdets quests, vælg en aflevering, og skriv din feedback. Eleven kan læse den ved sin aflevering."
+        Kopiér kun en knaptekst eller en adgangsbetingelse, hvis den fremgår af kilderne. Udelad teknik og reklamesprog.
+        Vælg kun en destination fra destinations, hvis det er en reel indgang til den beskrevne handling. Ellers null.
+        Vælg scenarioId uafhængigt af destinationen. Brug kun et scenarie, hvor netop den beskrevne funktion er synlig
+        i det angivne udsnit. Et billede af samme side eller samme emne er ikke i sig selv nok. Vælg ellers null.
+        Du bestemmer ikke forfattere; de kommer fra Git uden for modellen.
         """;
 
     public Task<PlatformUpdatesAnalysis> AnalyzeAsync(PlatformUpdatesAnalyzeRequest request, CancellationToken ct)
@@ -42,18 +51,21 @@ public sealed class PlatformUpdatesAutomationAnalyzer(IHttpClientFactory clients
     private async Task<PlatformUpdatesAnalysis> CompleteAsync(PlatformUpdatesAnalyzeRequest request, CancellationToken ct)
     {
         var existing = store.Entries.Concat(feed.Entries).DistinctBy(entry => entry.Id, StringComparer.Ordinal)
-            .Select(entry => new { entry.Id, entry.Title, entry.Description }).ToArray();
+            .Select(feed.ApplyReviewedCopy).Select(entry => new { entry.Id, entry.Title, entry.Description, entry.Link }).ToArray();
         const string notePrefix = "api/Updates/Notes/";
         var changedManualIds = request.ChangedFiles.Select(file => file.Replace('\\', '/'))
             .Where(file => file.StartsWith(notePrefix, StringComparison.Ordinal) && file.EndsWith(".json", StringComparison.Ordinal))
             .Select(file => file[notePrefix.Length..^5]).ToHashSet(StringComparer.Ordinal);
         var manualNotes = PlatformUpdatesManualNotes.All.Where(pair => changedManualIds.Contains(pair.Key))
             .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+        var destinations = manualNotes.Values.Select(note => note.Link).Concat(request.Scenarios.Select(scenario => scenario.Link))
+            .Concat(existing.Select(entry => entry.Link)).OfType<PlatformUpdateLink>()
+            .DistinctBy(link => link.Path, StringComparer.Ordinal).ToDictionary(link => link.Path, StringComparer.Ordinal);
         var data = new
         {
             request.BeforeCommit, request.Commit, request.Diff, request.ChangedFiles, request.Scenarios,
-            request.Authors, existingEntries = existing,
-            manualNotes = manualNotes.Values.Select(note => new { note.Id, note.Title, note.Description }).ToArray()
+            request.Authors, existingEntries = existing, destinations = destinations.Values,
+            manualNotes = manualNotes.Values.Select(note => new { note.Id, note.Title, note.Description, note.Link }).ToArray()
         };
         var schema = new
         {
@@ -66,12 +78,14 @@ public sealed class PlatformUpdatesAutomationAnalyzer(IHttpClientFactory clients
                     items = new
                     {
                         type = "object", additionalProperties = false,
-                        required = new[] { "id", "title", "description", "scenarioId" },
+                        required = new[] { "id", "title", "description", "manualNoteId", "destination", "scenarioId" },
                         properties = new
                         {
                             id = new { type = "string", maxLength = 80, pattern = "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
                             title = new { type = "string", maxLength = 100 },
                             description = new { type = "string", maxLength = 500 },
+                            manualNoteId = new { type = new[] { "string", "null" }, @enum = manualNotes.Keys.Cast<object?>().Append(null).ToArray() },
+                            destination = new { type = new[] { "string", "null" }, @enum = destinations.Keys.Cast<object?>().Append(null).ToArray() },
                             scenarioId = new
                             {
                                 type = new[] { "string", "null" },
@@ -124,7 +138,7 @@ public sealed class PlatformUpdatesAutomationAnalyzer(IHttpClientFactory clients
                 text = string.Concat(pieces);
             }
             if (string.IsNullOrWhiteSpace(text)) throw new PlatformUpdatesAutomationException("invalid_analysis_result", 502);
-            var result = JsonSerializer.Deserialize<PlatformUpdatesAnalysis>(text, Json);
+            var result = JsonSerializer.Deserialize<ModelAnalysis>(text, Json);
             if (result?.Entries is not { Length: <= 5 }) throw new PlatformUpdatesAutomationException("invalid_analysis_result", 502);
             var scenarios = request.Scenarios.Select(scenario => scenario.Id).ToHashSet(StringComparer.Ordinal);
             var knownTitles = existing.GroupBy(entry => entry.Title.Trim(), StringComparer.OrdinalIgnoreCase)
@@ -134,22 +148,26 @@ public sealed class PlatformUpdatesAutomationAnalyzer(IHttpClientFactory clients
             foreach (var entry in result.Entries)
             {
                 if (entry is null || !PlatformUpdatesAutomationValidation.IsId(entry.Id)
-                    || !PlatformUpdatesAutomationValidation.IsText(entry.Title, 100)
-                    || !PlatformUpdatesAutomationValidation.IsText(entry.Description, 500)
+                    || entry.ManualNoteId is not null && !manualNotes.ContainsKey(entry.ManualNoteId)
+                    || entry.Destination is not null && !destinations.ContainsKey(entry.Destination)
                     || entry.ScenarioId is not null && !scenarios.Contains(entry.ScenarioId))
                     throw new PlatformUpdatesAutomationException("invalid_analysis_result", 502);
-                var id = knownTitles.GetValueOrDefault(entry.Title.Trim(), entry.Id);
-                var title = entry.Title.Trim();
-                var description = entry.Description.Trim();
-                if (manualNotes.TryGetValue(id, out var manual))
-                { title = manual.Title; description = manual.Description; }
-                if (ids.Add(id)) entries.Add(new(id, title, description, entry.ScenarioId));
+                var manual = manualNotes.GetValueOrDefault(entry.ManualNoteId ?? entry.Id);
+                var id = manual?.Id ?? knownTitles.GetValueOrDefault(entry.Title?.Trim() ?? "", entry.Id);
+                var title = PlatformUpdatesAutomationValidation.IsText(entry.Title, 100) ? entry.Title!.Trim() : manual?.Title;
+                var description = PlatformUpdatesAutomationValidation.IsText(entry.Description, 500) ? entry.Description!.Trim() : manual?.Description;
+                if (title is null || description is null) throw new PlatformUpdatesAutomationException("invalid_analysis_result", 502);
+                var link = manual?.Link ?? (entry.Destination is null ? null : destinations[entry.Destination]);
+                if (ids.Add(id)) entries.Add(new(id, title, description, entry.ScenarioId, link));
             }
             return new(entries.ToArray());
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException)
         { throw new PlatformUpdatesAutomationException("invalid_analysis_result", 502); }
     }
+
+    private sealed record ModelEntry(string Id, string? Title, string? Description, string? ManualNoteId, string? Destination, string? ScenarioId);
+    private sealed record ModelAnalysis(ModelEntry[] Entries);
 
     private async Task<HttpResponseMessage> SendAsync(byte[] payload, CancellationToken ct)
     {

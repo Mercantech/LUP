@@ -20,11 +20,17 @@ public sealed class PlatformUpdatesController(PlatformUpdatesFeed feed, Platform
         var automaticIds = automatic.Select(update => update.Id).ToHashSet(StringComparer.Ordinal);
         var originals = feed.Entries.ToDictionary(update => update.Id, StringComparer.Ordinal);
         var entries = automatic.Select(update => originals.TryGetValue(update.Id, out var original)
-                ? update with { Authors = original.Authors.Concat(update.Authors).Distinct(StringComparer.Ordinal).ToArray() }
+                ? update with
+                {
+                    Authors = original.Authors.Concat(update.Authors).Distinct(StringComparer.Ordinal).ToArray(),
+                    Link = update.Link ?? (update.Date == original.Date ? original.Link : null),
+                    After = update.After ?? (update.Date == original.Date ? original.After : null),
+                    Before = update.After is null && update.Date == original.Date ? original.Before : update.Before
+                }
                 : update)
             .Concat(feed.Entries.Where(update => !automaticIds.Contains(update.Id)))
-            .Where(update => includeText || update.After is not null)
             .Select(feed.ApplyReviewedCopy)
+            .Where(update => includeText || update.After is not null)
             .OrderByDescending(update => update.Date).ToArray();
         return Ok(entries);
     }

@@ -1,6 +1,9 @@
 {
-  "date": "2026-11-09",
-  "title": "Nyt i LUP følger nye udgivelser",
-  "description": "Nye udgivelser gennemgås automatisk, og relevante ændringer får en kort dansk nyhed. Billeder med testdata gemmes mellem udgivelser, så ændringer kan sammenlignes før og efter. Nyhederne offentliggøres først, når den nye version er online; interne rettelser giver ikke unødige opslag.",
-  "after": { "id": "visual-updates", "alt": "Den billedbaserede ændringsoversigt Nyt i LUP." }
+  "date": "2026-12-05",
+  "title": "Find trinene og se ændringen i Nyt i LUP",
+  "description": "Åbn Nyt i LUP i avatarmenuen. Når en funktion bliver opdateret, beskriver opslaget, hvor du finder den, og hvad du kan gøre. Følg genvejen under teksten, når funktionen har en direkte indgang. Vælg »Forstør« på et billede for at se detaljerne. Har opslaget både »Før« og »Efter«, kan du sammenligne de to versioner.",
+  "after": {
+    "id": "nyt-i-lup-visning",
+    "alt": "Arcade-opslaget i Nyt i LUP med en vejledning og to skærmbilleder mærket Før og Efter."
+  }
 }

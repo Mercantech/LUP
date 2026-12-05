@@ -1,8 +1,9 @@
 using System.Text.Json;
+using Mercantec.Tech.Contracts;
 
 namespace Mercantec.Tech.Api.Updates.Automation;
 
-internal sealed record PlatformUpdatesManualNote(string Id, string Title, string Description, string[] Authors);
+internal sealed record PlatformUpdatesManualNote(string Id, string Title, string Description, string[] Authors, PlatformUpdateLink? Link);
 
 internal static class PlatformUpdatesManualNotes
 {
@@ -31,7 +32,9 @@ internal static class PlatformUpdatesManualNotes
                 var authors = root.TryGetProperty("authors", out var array) && array.ValueKind == JsonValueKind.Array
                     ? array.EnumerateArray().Select(item => item.GetString() ?? "").Where(value => value is "Kasper" or "Mathias").Distinct().ToArray()
                     : [];
-                result[id] = new(id, title!, description!, authors);
+                var link = root.TryGetProperty("link", out var value) ? value.Deserialize<PlatformUpdateLink>(JsonSerializerOptions.Web) : null;
+                if (PlatformUpdatesAutomationValidation.IsLink(link))
+                    result[id] = new(id, title!, description!, authors, link);
             }
             catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { }
         }

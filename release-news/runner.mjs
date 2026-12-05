@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   COMMIT, REVISION, MAX_DIFF_BYTES, readJson, writeJson, truncateUtf8,
-  isReviewableFile, isBinaryFile, redactSecrets, canonicalAuthors,
+  isReviewableFile, isBinaryFile, redactSecrets, canonicalAuthors, validFeatureLink,
   normalizeEntries, publicationImage, validCursor, pruneCaches, classifyWorkerError,
 } from './runner-core.mjs';
 
@@ -21,10 +21,11 @@ export class ReleaseNewsWorker {
     this.dataDir = path.resolve(dataDir);
     this.webBaseUrl = webBaseUrl;
     this.deps = dependencies;
-    this.scenarios = scenarios.map(({ id, title }) => ({ id, title }));
+    this.scenarios = scenarios.map(({ id, title, link }) => ({ id, title, ...(link ? { link } : {}) }));
     this.scenarioIds = new Set(this.scenarios.map(item => item.id));
     if (!this.scenarios.length || this.scenarios.length > 80 || this.scenarioIds.size !== this.scenarios.length
-        || this.scenarios.some(item => !/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id) || typeof item.title !== 'string' || !item.title.trim())) {
+        || this.scenarios.some(item => !/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id) || typeof item.title !== 'string'
+          || !item.title.trim() || (item.link && !validFeatureLink(item.link)))) {
       throw new Error('Invalid screenshot scenario inventory.');
     }
     this.now = now;
@@ -208,13 +209,14 @@ export class ReleaseNewsWorker {
       const entries = [];
       for (const entry of analysis.entries) {
         const published = { id: entry.id, title: entry.title, description: entry.description, authors: analysis.authors };
+        if (entry.link) published.link = entry.link;
         if (entry.scenarioId) {
           const afterImage = await publicationImage(captures.items[entry.scenarioId], captures.directory);
           if (afterImage) {
             published.after = afterImage;
             const beforeImage = state.cursor.capturesDir
               ? await publicationImage(before?.items?.[entry.scenarioId], state.cursor.capturesDir) : undefined;
-            if (beforeImage) published.before = beforeImage;
+            if (beforeImage && beforeImage.base64 !== afterImage.base64) published.before = beforeImage;
           }
         }
         entries.push(published);
@@ -279,11 +281,17 @@ export function repositoryDependencies({ dataDir, fingerprint, executeGit = git 
     for (const file of notes) {
       const id = path.posix.basename(file, '.json');
       const review = current?.[id];
-      if (!review || (review.title === previous?.[id]?.title && review.description === previous?.[id]?.description)) continue;
+      if (!review) continue;
       const oldNote = await jsonAt(beforeCommit, file);
       const newNote = await jsonAt(commit, file);
-      if (oldNote && newNote && review.title === newNote.title && review.description === newNote.description
-          && isDeepStrictEqual({ ...oldNote, title: review.title, description: review.description }, newNote)) {
+      if (!oldNote || !newNote) continue;
+      const changedKeys = [...new Set([...Object.keys(oldNote), ...Object.keys(newNote)])]
+        .filter(key => !isDeepStrictEqual(oldNote[key], newNote[key]));
+      // Suppress only fields actually copied from the same historical review. A new date,
+      // author, unrelated link, or change in another feature still goes to analysis.
+      if (changedKeys.length && changedKeys.every(key => ['title', 'description', 'link', 'after', 'before'].includes(key)
+          && isDeepStrictEqual(newNote[key], review[key]))
+          && changedKeys.some(key => !isDeepStrictEqual(previous?.[id]?.[key], review[key]))) {
         corrections.add(file);
       }
     }

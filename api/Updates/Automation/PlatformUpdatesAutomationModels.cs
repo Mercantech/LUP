@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Mercantec.Tech.Api.Updates.Automation;
 
@@ -15,14 +17,16 @@ public sealed record PlatformUpdatesAutomationState(string? Commit = null, strin
     DateTimeOffset? CapturedAtUtc = null, string Status = "empty", bool BaselineRecorded = false,
     string? LastProcessedCommit = null, string? LastProcessedRevision = null,
     int CaptureSuccessCount = 0, int ScenarioCount = 0);
-public sealed record PlatformUpdatesScenario(string Id, string Title);
+public sealed record PlatformUpdatesScenario(string Id, string Title,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PlatformUpdateLink? Link = null);
 public sealed record PlatformUpdatesAnalyzeRequest(string BeforeCommit, string Commit, string Diff,
     string[] ChangedFiles, PlatformUpdatesScenario[] Scenarios, string[] Authors);
-public sealed record PlatformUpdatesAnalyzedEntry(string Id, string Title, string Description, string? ScenarioId);
+public sealed record PlatformUpdatesAnalyzedEntry(string Id, string Title, string Description, string? ScenarioId,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PlatformUpdateLink? Link = null);
 public sealed record PlatformUpdatesAnalysis(PlatformUpdatesAnalyzedEntry[] Entries);
 public sealed record PlatformUpdatesPublishImage(string Alt, string Base64);
 public sealed record PlatformUpdatesPublishEntry(string Id, string Title, string Description, string[] Authors,
-    PlatformUpdatesPublishImage? After = null, PlatformUpdatesPublishImage? Before = null);
+    PlatformUpdatesPublishImage? After = null, PlatformUpdatesPublishImage? Before = null, PlatformUpdateLink? Link = null);
 public sealed record PlatformUpdatesPublishRequest(string BeforeCommit, string Commit, string Revision,
     DateTimeOffset CapturedAtUtc, PlatformUpdatesPublishEntry[] Entries);
 public sealed record PlatformUpdatesPublishResult(string Commit, bool AlreadyPublished, int EntryCount);
@@ -44,6 +48,9 @@ internal static class PlatformUpdatesAutomationValidation
     public static bool IsId(string? value) => value is { Length: > 0 and <= 80 } && SlugPattern.IsMatch(value);
     public static bool IsText(string? value, int maximum) => !string.IsNullOrWhiteSpace(value)
         && value.Length <= maximum && !value.Any(character => char.IsControl(character) && character is not '\r' and not '\n' and not '\t');
+    public static bool IsLink(PlatformUpdateLink? link) => link is null ||
+        IsText(link.Label, 100) && IsText(link.Path, 2048) && link.Path.StartsWith('/')
+        && !link.Path.Contains('\\') && RedirectHttpResult.IsLocalUrl(link.Path);
     public static string[] Authors(string[]? authors)
     {
         if (authors is null || authors.Length > 2 || authors.Any(author => author is not ("Kasper" or "Mathias")))
@@ -57,7 +64,7 @@ internal static class PlatformUpdatesAutomationValidation
             || request.ChangedFiles is null || request.ChangedFiles.Length > 500
             || request.ChangedFiles.Any(file => !IsText(file, 400))
             || request.Scenarios is null || request.Scenarios.Length > 80
-            || request.Scenarios.Any(scenario => scenario is null || !IsId(scenario.Id) || !IsText(scenario.Title, 200))
+            || request.Scenarios.Any(scenario => scenario is null || !IsId(scenario.Id) || !IsText(scenario.Title, 200) || !IsLink(scenario.Link))
             || request.Scenarios.Select(scenario => scenario.Id).Distinct(StringComparer.Ordinal).Count() != request.Scenarios.Length)
             throw new PlatformUpdatesAutomationException("invalid_analysis_request");
         Authors(request.Authors);

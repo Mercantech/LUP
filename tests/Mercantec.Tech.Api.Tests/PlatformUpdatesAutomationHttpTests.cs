@@ -64,7 +64,7 @@ public sealed class PlatformUpdatesAutomationHttpTests
                 { BaseAddress = new Uri(app.Urls.Single()) };
                 var analysisRequest = new PlatformUpdatesAnalyzeRequest(previous, commit,
                     "diff --git a/web/Pages/Notebook.razor b/web/Pages/Notebook.razor\n+<input placeholder=\"Find din note\">",
-                    ["web/Pages/Notebook.razor"], [new("notebook-search", "Søgning i notesbogen")], ["Kasper"]);
+                    ["web/Pages/Notebook.razor"], [new("notebook-search", "Søgning i notesbogen", new("/notes", "Åbn notesbøgerne"))], ["Kasper"]);
                 using (var noKey = await client.PostAsJsonAsync("/api/platform-updates/automation/analyze", analysisRequest))
                     Assert.Equal(HttpStatusCode.Unauthorized, noKey.StatusCode);
                 using (var noKey = await client.GetAsync("/api/platform-updates/automation/state"))
@@ -77,10 +77,12 @@ public sealed class PlatformUpdatesAutomationHttpTests
                 Assert.Equal("notebook-search", generated.ScenarioId);
                 Assert.Equal(1, modelFactory.Handler.Calls);
                 var png = TestPng();
+                var previousPng = TestPng("1f3af");
                 var image = new PlatformUpdatesPublishImage("Notesbogens søgning med fiktive data.", Convert.ToBase64String(png));
                 var publication = new PlatformUpdatesPublishRequest(previous, commit, revision,
                     new DateTimeOffset(2026, 11, 9, 12, 0, 0, TimeSpan.Zero),
-                    [new(generated.Id, generated.Title, generated.Description, ["Kasper"], image, image)]);
+                    [new(generated.Id, generated.Title, generated.Description, ["Kasper"], image,
+                        new("Notesbogen før ændringen.", Convert.ToBase64String(previousPng)), generated.Link)]);
                 using (var noKey = await client.PostAsJsonAsync("/api/platform-updates/automation/publish", publication))
                     Assert.Equal(HttpStatusCode.Unauthorized, noKey.StatusCode);
                 using var publishMessage = InternalPost("publish", publication, secret);
@@ -96,6 +98,7 @@ public sealed class PlatformUpdatesAutomationHttpTests
                 var feed = await teacher.Content.ReadFromJsonAsync<PlatformUpdate[]>();
                 var entry = Assert.Single(feed!, item => item.Id == generated.Id);
                 Assert.Equal(generated.Description, entry.Description);
+                Assert.Equal(new PlatformUpdateLink("/notes", "Åbn notesbøgerne"), entry.Link);
                 Assert.Equal(new[] { "Kasper" }, entry.Authors);
                 Assert.NotNull(entry.After);
                 Assert.NotNull(entry.Before);
@@ -107,7 +110,7 @@ public sealed class PlatformUpdatesAutomationHttpTests
                     using var picture = await RoleGet(client, url, "Teacher");
                     Assert.Equal(HttpStatusCode.OK, picture.StatusCode);
                     Assert.Equal("image/png", picture.Content.Headers.ContentType!.MediaType);
-                    Assert.Equal(png, await picture.Content.ReadAsByteArrayAsync());
+                    Assert.Equal(reference == entry.After ? png : previousPng, await picture.Content.ReadAsByteArrayAsync());
                 }
                 using var stateMessage = InternalPost("state", new PlatformUpdatesAutomationState(commit, revision,
                     publication.CapturedAtUtc, "ready", true, commit, revision, 1, 1), secret);
@@ -144,9 +147,9 @@ public sealed class PlatformUpdatesAutomationHttpTests
         request.Headers.Add("X-Loopback-Test-Role", role);
         return await client.SendAsync(request);
     }
-    private static byte[] TestPng()
+    private static byte[] TestPng(string emoji = "1f389")
     {
-        using var source = typeof(PlatformUpdatesCatalog).Assembly.GetManifestResourceStream("standard-emojis/1f389.png")!;
+        using var source = typeof(PlatformUpdatesCatalog).Assembly.GetManifestResourceStream($"standard-emojis/{emoji}.png")!;
         using var memory = new MemoryStream();
         source.CopyTo(memory);
         return memory.ToArray();
@@ -168,7 +171,7 @@ public sealed class PlatformUpdatesAutomationHttpTests
             Calls++;
             var answer = JsonSerializer.Serialize(new { entries = new[] { new {
                 id = "loopback-notebook-search", title = "Find testnoter hurtigere",
-                description = "Søg efter titler og indhold i notesbogen.", scenarioId = "notebook-search" } } });
+                description = "Søg efter titler og indhold i notesbogen.", destination = "/notes", scenarioId = "notebook-search" } } });
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             { Content = JsonContent.Create(new { status = "completed", output = new[] { new {
                 type = "message", content = new[] { new { type = "output_text", text = answer } } } } }) });
