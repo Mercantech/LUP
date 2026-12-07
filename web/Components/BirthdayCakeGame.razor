@@ -2,9 +2,9 @@
 @inject IJSRuntime Js
 
 <aside class="birthday-cake-game" data-birthday-cake-root aria-label="Fødselsdagens Kagekaos">
-    <button class="birthday-launcher seasonal-launcher" type="button" data-cake-open aria-haspopup="dialog" aria-controls="birthday-cake-dialog">
+    <button class="birthday-launcher seasonal-launcher" type="button" data-cake-open disabled="@(!_ready)" aria-busy="@(!_ready ? "true" : "false")" aria-haspopup="dialog" aria-controls="birthday-cake-dialog">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 13h16v7H4zm2-6h12v6H6zm6-5v5M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M9 10h6" stroke="currentColor" stroke-width="2" /></svg>
-        Åbn Kagekaos
+        @(_ready ? "Åbn Kagekaos" : "Klargør Kagekaos…")
     </button>
     <dialog class="birthday-cake-dialog" id="birthday-cake-dialog" data-cake-dialog aria-labelledby="birthday-cake-title">
         <header class="cake-header">
@@ -45,6 +45,7 @@
     private IJSObjectReference? _module;
     private IJSObjectReference? _controller;
     private bool _disposed;
+    private bool _ready;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -60,6 +61,8 @@
             return;
         }
         _controller = controller;
+        _ready = true;
+        StateHasChanged();
     }
 
     public async ValueTask DisposeAsync()

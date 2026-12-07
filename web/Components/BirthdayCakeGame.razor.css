@@ -68,3 +68,5 @@
 }
 
 .birthday-cake-game:fullscreen { background: #fff; }
+
+.birthday-launcher:disabled { opacity: .65; cursor: progress; }
