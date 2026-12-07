@@ -213,7 +213,7 @@
         if (!firstRender) { await Js.InvokeVoidAsync("lupIcons"); return; }
         try
         {
-            _theme = await Js.InvokeAsync<string>("lupTheme.get");
+            await ReadThemeFromLocation();
             if (Auth.IsAuthenticated) { await World.EnsureAsync(); await World.BindAvatarProfileAsync(Auth.Subject); await RegisterNotebookProfile(); }
             var storedCourse = await Js.InvokeAsync<string?>("lupCourse.get");
             if (storedCourse is not null) CourseContext.Select(storedCourse);
@@ -224,6 +224,15 @@
         StateHasChanged();
     }
     private async Task SetTheme(string theme) { _theme = theme; await Js.InvokeVoidAsync("lupTheme.set", _theme); }
+    private async Task ReadThemeFromLocation()
+    {
+        if (Uri.TryCreate(Nav.Uri, UriKind.Absolute, out var address) && address.Fragment == "#lup-arcade")
+        {
+            _theme = "arcade";
+            await Js.InvokeVoidAsync("lupTheme.set", _theme);
+        }
+        else _theme = await Js.InvokeAsync<string>("lupTheme.get");
+    }
     private async Task StartLogin()
     {
         if (!Auth.IsInitialized || Auth.IsAuthenticated || _loginBusy) return;
@@ -265,7 +274,7 @@
     private void OnLocation(object? sender, LocationChangedEventArgs e) => InvokeAsync(async () =>
     {
         await Js.InvokeVoidAsync("lupNewYear.stop");
-        _theme = await Js.InvokeAsync<string>("lupTheme.get");
+        await ReadThemeFromLocation();
         EnforceViewAsRoutes();
         StateHasChanged();
     });

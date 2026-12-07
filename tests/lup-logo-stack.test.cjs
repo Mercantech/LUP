@@ -5,8 +5,10 @@ const path = require('node:path');
 
 const engine = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/logo-stack-engine.js'), 'utf8');
 const engineUrl = 'data:text/javascript;base64,' + Buffer.from(engine).toString('base64');
+const resultURL = 'data:text/javascript;base64,' + Buffer.from("export function mountArcadeResult(section, options) {\n    const result = { options, visible: false, shows: [], states: [], disposed: false,\n        show(value) { this.visible = true; this.shows.push({ ...value }); },\n        saving() { this.states.push('saving'); this.state = 'saving'; },\n        complete(value) { this.feedback = value; this.state = value.saved ? 'saved' : value.localOnly ? 'local' : value.needsProfileName ? 'profile' : 'error'; this.states.push(this.state); },\n        failed(message) { this.failure = message; this.state = 'error'; this.states.push('error'); },\n        hide() { this.visible = false; }, reset() { this.visible = false; this.feedback = null; this.failure = null; this.state = null; }, dispose() { this.disposed = true; this.visible = false; }\n    };\n    section.arcadeResult = result; return result;\n}").toString('base64');
 const source = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/lup-logo-stack.js'), 'utf8')
-    .replace("'./logo-stack-engine.js?v=arcade-shared-20261204'", JSON.stringify(engineUrl));
+    .replace("'./logo-stack-engine.js?v=arcade-shared-20261204'", JSON.stringify(engineUrl))
+    .replace("'./arcade-result.js?v=arcade-finish-20261207'", JSON.stringify(resultURL));
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 
 class Element extends EventTarget {
@@ -113,7 +115,7 @@ async function scene(t, { blockedStorage = false, missingContext = false, stored
         section.dispatchEvent(event);
     }
     return {
-        section, dialog, document, window, frames, observers, storage, handle, node, board,
+        section, dialog, document, window, frames, observers, storage, handle, node, board, result: section.arcadeResult,
         status: () => node('[data-stack-status]').textContent,
         score: () => Number(node('[data-stack-score]').textContent),
         button: hook => buttons.get(hook),
@@ -302,34 +304,27 @@ function finishWithDrops(app) {
     assert.match(app.status(), /Brikkerne nåede toppen/);
 }
 
-test('ranked play records resolved actions on fixed steps and publishes only after explicit Save', async t => {
+test('ranked play records resolved actions on fixed steps and automatically publishes exactly once at game over', async t => {
     const calls = [];
-    const app = await scene(t, { bridge: { async invokeMethodAsync(...args) { calls.push(args); return args[0] === 'BeginArcadeRun' ? rankedStart : true; } } });
-    app.handle.show();
-    app.click('data-stack-start');
-    assert.equal(app.frames.size, 0);
-    assert.equal(app.button('data-stack-start').disabled, true);
+    const app = await scene(t, { bridge: { async invokeMethodAsync(...args) { calls.push(args); return args[0] === 'BeginArcadeRun' ? rankedStart : { saved: true, score: 160, rank: 4, newBest: true, message: 'Gemt' }; } } });
+    app.handle.show(); app.click('data-stack-start');
+    assert.equal(app.frames.size, 0); assert.equal(app.button('data-stack-start').disabled, true);
+    await settled(); assert.equal(app.frames.size, 1);
+    app.frame(16); app.frame(56); app.key('ArrowLeft'); app.key('ArrowDown'); finishWithDrops(app);
+    assert.equal(calls.length, 2, 'the terminal transition starts the automatic save');
+    assert.equal(app.button('data-stack-save').hidden, true);
+    assert.equal(app.result.visible, true); assert.equal(app.result.state, 'saving');
     await settled();
-    assert.equal(app.frames.size, 1);
-    app.frame(16);
-    app.frame(56);
-    app.key('ArrowLeft');
-    app.key('ArrowDown');
-    finishWithDrops(app);
-    assert.equal(calls.length, 1);
-    assert.equal(app.button('data-stack-save').hidden, false);
-    app.click('data-stack-save');
-    await settled();
-    assert.equal(calls.length, 2);
     const [method, kind, id, replay] = calls[1];
     assert.deepEqual([method, kind, id], ['SaveArcadeRun', 'stack', rankedStart.id]);
-    assert.equal(replay.rulesVersion, 'logo-stack-1');
-    assert.equal(replay.steps, 2);
+    assert.equal(replay.rulesVersion, 'logo-stack-1'); assert.equal(replay.steps, 2);
     assert.deepEqual(replay.inputs.slice(0, 2), [{ step: 2, action: 'left' }, { step: 2, action: 'down' }]);
-    assert.ok(replay.inputs.every(input => input.step === 2));
-    assert.equal('score' in replay, false);
-    assert.equal(app.button('data-stack-save').textContent, 'Gemt');
-    assert.equal(app.button('data-stack-save').disabled, true);
+    assert.ok(replay.inputs.every(input => input.step === 2)); assert.equal('score' in replay, false);
+    assert.equal(app.result.state, 'saved'); assert.equal(app.result.feedback.rank, 4); assert.equal(app.result.feedback.newBest, true);
+    assert.equal(app.result.shows[0].durationMs, 40); assert.equal(app.result.shows[0].score, app.score());
+    app.window.dispatchEvent(new Event('blur')); app.handle.hide(); app.handle.show(); app.frame(100);
+    assert.equal(calls.length, 2, 'render, pause and re-opening never submit again');
+    assert.equal(app.result.visible, true); assert.equal(app.result.state, 'saved');
 });
 
 test('leaving or changing accounts cancels a late Start without restarting play', async t => {
@@ -360,21 +355,20 @@ test('a late Save cannot mark a restarted or newly signed-in round as saved', as
     app.click('data-stack-start');
     await settled();
     finishWithDrops(app);
-    app.click('data-stack-save');
     app.click('data-stack-restart');
-    resolveSave(true);
+    resolveSave({ saved: true, score: 160, rank: 1 });
     await settled();
     assert.equal(app.button('data-stack-save').hidden, true);
     assert.equal(app.node('[data-stack-save-status]').textContent, '');
     app.click('data-stack-start');
     await settled();
     finishWithDrops(app);
-    app.click('data-stack-save');
     app.handle.accountChanged();
     resolveSave(true);
     await settled();
     assert.equal(app.button('data-stack-save').hidden, true);
-    assert.equal(app.node('[data-stack-save-status]').textContent, '');
+    assert.match(app.node('[data-stack-save-status]').textContent, /Kontoen er skiftet/);
+    assert.equal(app.result.feedback?.saved, false);
 });
 
 test('an offline Start still runs locally and exposes no shared Save action', async t => {
@@ -385,4 +379,62 @@ test('an offline Start still runs locally and exposes no shared Save action', as
     assert.equal(app.frames.size, 1);
     finishWithDrops(app);
     assert.equal(app.button('data-stack-save').hidden, true);
+    assert.equal(app.result.visible, true); assert.equal(app.result.feedback.localOnly, true);
+});
+
+
+test('profile feedback stays on the result screen and an explicit retry resends the same run', async t => {
+    const savedReplays = []; let saves = 0;
+    const app = await scene(t, { bridge: { async invokeMethodAsync(method, ...args) {
+        if (method === 'BeginArcadeRun') return rankedStart;
+        savedReplays.push(args); return ++saves === 1
+            ? { saved: false, needsProfileName: true, message: 'Vælg et profilnavn.' }
+            : { saved: true, score: 160, rank: 2, newBest: true, message: 'Gemt' };
+    } } });
+    app.handle.show(); app.click('data-stack-start'); await settled(); finishWithDrops(app); await settled();
+    assert.equal(saves, 1); assert.equal(app.result.state, 'profile');
+    app.handle.hide(); app.handle.show(); assert.equal(saves, 1);
+    app.result.options.onRetry(); await settled();
+    assert.equal(saves, 2); assert.deepEqual(savedReplays[0], savedReplays[1]);
+    assert.equal(app.result.state, 'saved'); assert.equal(app.result.feedback.rank, 2);
+});
+
+test('unknown or failed save feedback never claims success and only retry submits again', async t => {
+    let saves = 0;
+    const app = await scene(t, { bridge: { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') return rankedStart;
+        return ++saves === 1 ? null : saves === 2 ? { score: 160 } : { saved: true, score: 160, rank: 3 };
+    } } });
+    app.handle.show(); app.click('data-stack-start'); await settled(); finishWithDrops(app); await settled();
+    assert.equal(app.result.state, 'error'); assert.equal(saves, 1);
+    app.handle.show(); app.window.dispatchEvent(new Event('blur')); assert.equal(saves, 1);
+    app.result.options.onRetry(); await settled(); assert.equal(saves, 2); assert.equal(app.result.state, 'error');
+    app.result.options.onRetry(); await settled(); assert.equal(saves, 3); assert.equal(app.result.state, 'saved');
+});
+
+test('an automatic save may complete while hidden and replay starts a fresh owned round', async t => {
+    let resolveSave; let starts = 0; let saves = 0;
+    const app = await scene(t, { bridge: { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') { starts++; return rankedStart; }
+        saves++; return await new Promise(resolve => { resolveSave = resolve; });
+    } } });
+    app.handle.show(); app.click('data-stack-start'); await settled(); finishWithDrops(app);
+    assert.equal(app.result.state, 'saving'); app.handle.hide();
+    resolveSave({ saved: true, score: 160, rank: 1 }); await settled();
+    assert.equal(app.result.visible, false); app.handle.show(); assert.equal(app.result.state, 'saved'); assert.equal(saves, 1);
+    app.result.options.onRestart(); await settled();
+    assert.equal(starts, 2); assert.equal(app.result.visible, false); assert.equal(app.frames.size, 1);
+});
+
+
+test('disposing during an automatic save prevents the late response from updating the result panel', async t => {
+    let releaseSave;
+    const app = await scene(t, { bridge: { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') return rankedStart;
+        return await new Promise(resolve => { releaseSave = resolve; });
+    } } });
+    app.handle.show(); app.click('data-stack-start'); await settled(); finishWithDrops(app);
+    const states = app.result.states.length; app.handle.dispose();
+    releaseSave({ saved: true, rank: 1 }); await settled();
+    assert.equal(app.result.disposed, true); assert.equal(app.result.visible, false); assert.equal(app.result.states.length, states);
 });

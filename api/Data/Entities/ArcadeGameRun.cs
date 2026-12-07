@@ -10,7 +10,7 @@ public sealed class ArcadeGameRun
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset ExpiresAtUtc { get; set; }
     public DateTimeOffset? CompletedAtUtc { get; set; }
-    // Set only by explicit publication. Removing the profile cascades to its published scores.
+    // Set when a verified completed round is published. Removing the profile cascades to its scores.
     public Guid? PublishedProfileSub { get; set; }
     public int? Score { get; set; }
     public long? DurationMs { get; set; }

@@ -1,5 +1,13 @@
 {
-  "date": "2026-12-04",
-  "title": "Tre spil i LUP Arcade",
-  "description": "Spil Snake, Logo Stack og Pixel Breaker med LUP-logoet. Stabl L-, U- og P-brikker, eller knus logoets 72 pixels og fang boosts. Alle tre spil har fælles highscore. Vælg Gem på highscore efter en afsluttet runde for at dele profilnavn, point og aktiv spilletid. De to nye spil viser hver elevs bedste resultat i en top 10; kortere tid afgør lige point. Du kan stadig spille uden login og gemme lokale rekorder."
+  "date": "2026-12-07",
+  "title": "Highscore gemmes automatisk i LUP Arcade",
+  "description": "Åbn LUP Arcade fra genvejen, eller vælg LUP Arcade under Tema og tryk Åbn Arcade. Når en runde i Snake, Logo Stack eller Pixel Breaker slutter, gemmes den automatisk for loggede elever. Slutskærmen viser point, tid og din bedste placering. Mangler du et profilnavn, kan du vælge det på skærmen. Vælg Spil igen, Se highscore eller Alle spil. Retrotemaet har CRT-effekt, kassettekort, pixel-LUPP og valgfri 8-bit-lyd. Slå lyden til med Lyd: fra.",
+  "link": {
+    "path": "/games#lup-arcade",
+    "label": "Åbn LUP Arcade"
+  },
+  "after": {
+    "id": "arcade-autosave",
+    "alt": "Logo Stacks nye slutskærm med automatisk gemt rekord, point, aktiv tid, personlig placering og knapper til at spille igen eller se highscore. Fiktive testdata."
+  }
 }

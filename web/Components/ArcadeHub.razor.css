@@ -335,3 +335,28 @@ html[data-theme="arcade"] .arcade-hub { display: block; }
 @media (max-height: 620px) and (min-width: 681px) {
     .snake-board-wrap { max-width: calc(100dvh - 13rem); }
 }
+
+/* Completed rounds become a focused cabinet result screen. */
+.arcade-play[data-game-complete="true"] > :is(.snake-layout, .stack-layout, .breaker-layout) { display: none; }
+.arcade-play[data-game-complete="true"] .snake-scoreboard { display: none; }
+.arcade-autosave-notice { color: var(--arcade-muted); font: .75rem/1.6 'DM Sans', sans-serif; }
+.arcade-heading { flex: 1; }
+.arcade-hub .arcade-sound { flex: none; min-height: 44px; padding: .5rem .65rem; color: var(--arcade-cyan); background: #151a32; font-size: .75rem; white-space: nowrap; }
+.arcade-hub .arcade-sound[aria-pressed="true"] { border-color: var(--arcade-cyan); background: #173c42; }
+.snake-ranking table { border: 2px solid #49527c; background: #080d1a; }
+.snake-ranking thead th { padding-block: .7rem; border-bottom: 2px solid #49527c; color: #b6bbd5; background: #1b203a; }
+.snake-ranking tbody td { padding-block: .75rem; font: 600 .95rem/1.5 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; }
+.snake-ranking tbody th { padding-block: .75rem; }
+.snake-ranking :is(th, td):nth-child(3) { width: 4.75rem; }
+.snake-ranking .rank-number { font: 400 .8rem/1.6 var(--arcade-pixel); }
+.snake-ranking .rank-1 .rank-number { color: #ffce75; }
+.snake-ranking .rank-2 .rank-number { color: #cbd6ef; }
+.snake-ranking .rank-3 .rank-number { color: #e8ad86; }
+.snake-ranking :is(.rank-1, .rank-2, .rank-3) th { color: #ffdda0; }
+.snake-ranking .is-me { background: #12363e; box-shadow: inset 3px 0 #63e3db, inset -3px 0 #63e3db; }
+.snake-ranking .is-me :is(th, td) { border-bottom-color: #63e3db66; }
+.snake-me { display: inline-block; margin-left: .4rem; padding: .05rem .3rem; border: 1px solid #63e3db; color: #63e3db; font: 600 .65rem/1.4 'DM Sans', sans-serif; }
+.arcade-own-ranking { display: grid; gap: .3rem; margin-top: .75rem !important; padding: .85rem 1rem; border: 2px solid #63e3db; color: #bdc5df; background: #12363e; }
+.arcade-own-ranking strong { color: #63e3db; overflow-wrap: anywhere; }
+.arcade-own-ranking span:last-child { color: #ffce75; font-family: 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) { .arcade-header { gap: .375rem; } .arcade-hub .arcade-sound { padding-inline: .35rem; font-size: .6875rem; } .snake-ranking tbody td { font-size: .85rem; } .snake-ranking :is(th, td):nth-child(3) { width: 4rem; } }

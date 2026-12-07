@@ -225,3 +225,140 @@ html[data-theme="arcade"] .lup .footer a:hover { color: #ffce75; }
         letter-spacing: 0;
     }
 }
+
+/* Cartridge cases and window chrome use the real course and panel headings. */
+html[data-theme="arcade"] .lup .course-card {
+    --cartridge-label: #c39bff;
+    position: relative;
+    min-width: 0;
+    padding: 18px 8px 14px;
+    border: 3px solid #625476;
+    border-top: 10px solid #464363;
+    border-radius: 2px 2px 0 0;
+    background: #24253f;
+    box-shadow: inset 3px 0 #ffffff12, inset -3px 0 #090b1e, 4px 5px 0 #090b1e;
+    transition: border-color 100ms linear, transform 100ms steps(2, end);
+}
+
+html[data-theme="arcade"] .lup .course-card:nth-child(3n + 2) { --cartridge-label: #63e3db; }
+html[data-theme="arcade"] .lup .course-card:nth-child(3n) { --cartridge-label: #ffce75; }
+
+html[data-theme="arcade"] .lup .course-card::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 25%;
+    width: 50%;
+    height: 7px;
+    background: repeating-linear-gradient(to bottom, #0d1026 0 2px, #55536f 2px 3px);
+    pointer-events: none;
+}
+
+html[data-theme="arcade"] .lup .course-card::after {
+    content: '';
+    position: absolute;
+    right: 18%;
+    bottom: 3px;
+    left: 18%;
+    height: 5px;
+    border-inline: 5px solid #11162b;
+    background: repeating-linear-gradient(to right, #d7ad62 0 5px, #11162b 5px 8px);
+    pointer-events: none;
+}
+
+html[data-theme="arcade"] .lup .course-card > div {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #56516f;
+    border-top: 5px solid var(--cartridge-label);
+    background: #141a30;
+}
+
+html[data-theme="arcade"] .lup .course-card:not(:has(> img)) > div { padding-top: 15px; }
+html[data-theme="arcade"] .lup .course-card > img { display: block; height: 170px; border: 1px solid #56516f; border-bottom: 0; }
+html[data-theme="arcade"] .lup .course-card h2 { margin: 15px 0 12px; color: var(--cartridge-label); font-size: 15px; line-height: 1.65; }
+html[data-theme="arcade"] .lup .course-card .pill { font: 600 11px/1.5 'Cascadia Code', Consolas, monospace; }
+html[data-theme="arcade"] .lup .course-card-cta { padding-top: 12px; border-top: 1px dashed #49527c; color: var(--cartridge-label); }
+html[data-theme="arcade"] .lup .course-card:hover { border-color: var(--cartridge-label); transform: translateY(-2px); text-decoration: none; }
+
+html[data-theme="arcade"] .lup :is(.panel, .article) > :is(h1, h2):first-child,
+html[data-theme="arcade"] .lup .panel-head {
+    position: relative;
+    padding: 10px 42px 10px 12px;
+    border: 1px solid #6d628a;
+    border-bottom: 3px solid #090d20;
+    background: #302b4d;
+    box-shadow: inset 0 2px #c39bff25;
+    color: #e8dbff;
+}
+
+html[data-theme="arcade"] .lup :is(.panel, .article) > :is(h1, h2):first-child::after,
+html[data-theme="arcade"] .lup .panel-head::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #ffce75;
+    box-shadow: inset 0 2px #fff1ba30, 2px 2px #0b1023;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* CRT glass stays over the game pixels. Text and controls stay outside the glass. */
+html[data-theme="arcade"] .arcade-hub :is(.snake-board-wrap, .arcade-board-frame) {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 4px 4px 0 #06091b, 0 0 18px #63e3db12;
+}
+
+html[data-theme="arcade"] .arcade-hub :is(.snake-board-wrap, .arcade-board-frame)::before,
+html[data-theme="arcade"] .arcade-hub :is(.snake-board-wrap, .arcade-board-frame)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+html[data-theme="arcade"] .arcade-hub :is(.snake-board-wrap, .arcade-board-frame)::before {
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, #02061720 3px 4px);
+}
+
+html[data-theme="arcade"] .arcade-hub :is(.snake-board-wrap, .arcade-board-frame)::after {
+    border: 1px solid #ffffff0f;
+    background: radial-gradient(ellipse at center, transparent 52%, #01061530 100%);
+    box-shadow: inset 0 0 20px #00000035;
+}
+
+html[data-theme="arcade"] .arcade-hub [data-arcade-sound] {
+    flex: none;
+    min-height: 40px;
+    padding-inline: 10px;
+    border-color: #675c84;
+    color: #cbd4eb;
+    font: 600 12px/1.3 'Cascadia Code', Consolas, monospace;
+}
+
+html[data-theme="arcade"] .arcade-hub [data-arcade-sound][aria-pressed="true"] { border-color: #63e3db; color: #63e3db; background: #173c42; }
+html[data-theme="arcade"] .arcade-pixel-mascot { width: 80px; max-width: 100%; height: auto; image-rendering: pixelated; }
+html[data-theme="arcade"] [data-arcade-result]:not([hidden]) .arcade-pixel-mascot { animation: arcade-lupp-greet 320ms steps(2, end) 1; }
+
+@keyframes arcade-lupp-greet {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@media (max-width: 700px) {
+    html[data-theme="arcade"] .lup .course-card > div { padding: 12px; }
+    html[data-theme="arcade"] .lup .course-card h2 { font-size: 13px; }
+    html[data-theme="arcade"] .arcade-hub [data-arcade-sound] { min-width: 44px; padding-inline: 6px; font-size: 11px; }
+    html[data-theme="arcade"] .arcade-pixel-mascot { width: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="arcade"] .lup .course-card { transition: none; }
+    html[data-theme="arcade"] .lup .course-card:hover { transform: none; }
+    html[data-theme="arcade"] [data-arcade-result]:not([hidden]) .arcade-pixel-mascot { animation: none; }
+}

@@ -6,8 +6,10 @@ const { setMaxListeners } = require('node:events');
 const NativeAbortController = global.AbortController;
 const engineSource = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/pixel-breaker-engine.js'), 'utf8');
 const engineURL = 'data:text/javascript;base64,' + Buffer.from(engineSource).toString('base64');
+const resultURL = 'data:text/javascript;base64,' + Buffer.from("export function mountArcadeResult(section, options) {\n    const result = { options, visible: false, shows: [], states: [], disposed: false,\n        show(value) { this.visible = true; this.shows.push({ ...value }); },\n        saving() { this.states.push('saving'); this.state = 'saving'; },\n        complete(value) { this.feedback = value; this.state = value.saved ? 'saved' : value.localOnly ? 'local' : value.needsProfileName ? 'profile' : 'error'; this.states.push(this.state); },\n        failed(message) { this.failure = message; this.state = 'error'; this.states.push('error'); },\n        hide() { this.visible = false; }, reset() { this.visible = false; this.feedback = null; this.failure = null; this.state = null; }, dispose() { this.disposed = true; this.visible = false; }\n    };\n    section.arcadeResult = result; return result;\n}").toString('base64');
 const controllerSource = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/lup-pixel-breaker.js'), 'utf8')
-    .replace("'./pixel-breaker-engine.js?v=arcade-duo-20261204'", JSON.stringify(engineURL));
+    .replace("'./pixel-breaker-engine.js?v=arcade-duo-20261204'", JSON.stringify(engineURL))
+    .replace("'./arcade-result.js?v=arcade-finish-20261207'", JSON.stringify(resultURL));
 let sceneSequence = 0;
 
 class Element extends EventTarget {
@@ -84,7 +86,7 @@ async function scene(t, { blockedStorage = false, missingContext = false, reduce
         for (const [name, entry] of old) { if (entry.own) global[name] = entry.value; else delete global[name]; }
     });
     const click = node => { if (!node.disabled && !node.hidden) dispatch(section, 'click', node); };
-    return { root, dialog, section, canvas, hooks, actions, context, calls, document, window, motion, frames, mutations, resizers, storage, handle, module,
+    return { root, dialog, section, canvas, hooks, actions, context, calls, document, window, motion, frames, mutations, resizers, storage, handle, module, result: section.arcadeResult,
         click: name => click(hooks[name] || actions[name]),
         key(key, repeat = false) { return dispatch(section, 'keydown', canvas, { key, code: key === ' ' ? 'Space' : key, repeat }); },
         keyup(key) { return dispatch(window, 'keyup', canvas, { key }); },
@@ -272,44 +274,44 @@ function finishByMissing(app, startTime = 0) {
     assert.match(app.hooks.status.textContent, /Spillet er slut/);
 }
 
-test('ranked Start waits for the server seed and only explicit Save sends replay inputs, never client points or time', async t => {
-    const calls = [];
-    let releaseStart;
+test('ranked Start waits for the server seed and automatically saves its exact replay once at game over', async t => {
+    const calls = []; let releaseStart;
     const bridge = { async invokeMethodAsync(method, ...args) {
         calls.push({ method, args });
         if (method === 'BeginArcadeRun') return await new Promise(resolve => { releaseStart = resolve; });
-        if (method === 'SaveArcadeRun') return await replayPayload(42, args[2]);
+        if (method === 'SaveArcadeRun') return { saved: true, ...(await replayPayload(42, args[2])), rank: 2, newBest: true };
     }};
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start');
     assert.equal(app.frames.size, 0); assert.equal(app.hooks.start.disabled, true);
-    releaseStart(challenge(42)); await settleRanked();
-    assert.equal(app.frames.size, 1);
-    assert.deepEqual(calls[0], { method: 'BeginArcadeRun', args: ['breaker'] });
-    finishByMissing(app);
-    assert.equal(app.hooks.save.hidden, false);
-    assert.equal(calls.filter(call => call.method === 'SaveArcadeRun').length, 0);
-    const score = Number(app.hooks.score.textContent);
-    app.click('save'); await settleRanked();
+    releaseStart(challenge(42)); await settleRanked(); assert.equal(app.frames.size, 1);
+    assert.deepEqual(calls[0], { method: 'BeginArcadeRun', args: ['breaker'] }); finishByMissing(app);
+    assert.equal(app.hooks.save.hidden, true); assert.equal(app.result.visible, true);
+    assert.equal(calls.filter(call => call.method === 'SaveArcadeRun').length, 1);
+    const score = Number(app.hooks.score.textContent); await settleRanked();
     const save = calls.find(call => call.method === 'SaveArcadeRun');
     assert.equal(save.args[0], 'breaker'); assert.equal(save.args[1], 'breaker-run');
     assert.deepEqual(Object.keys(save.args[2]).sort(), ['inputs', 'rulesVersion', 'steps']);
     assert.equal(save.args[2].rulesVersion, 'pixel-breaker-1');
     assert.ok(save.args[2].inputs.every(input => input.step >= 0 && input.step <= save.args[2].steps));
     assert.equal((await replayPayload(42, save.args[2])).score, score);
-    assert.equal(app.hooks.save.textContent, 'Gemt'); assert.equal(app.hooks.save.disabled, true);
+    assert.equal(app.result.state, 'saved'); assert.equal(app.result.feedback.rank, 2);
+    assert.equal(app.result.shows[0].durationMs, save.args[2].steps * 20);
+    app.handle.pause(); app.handle.hide(); app.handle.show(); app.frame(99999);
+    assert.equal(app.result.visible, true); assert.equal(app.result.state, 'saved');
+    assert.equal(calls.filter(call => call.method === 'SaveArcadeRun').length, 1);
 });
 
 test('reusing a pointer target after axis movement logs the second absolute position so server replay stays exact', async t => {
     let sent;
     const bridge = { async invokeMethodAsync(method, ...args) {
         if (method === 'BeginArcadeRun') return challenge();
-        if (method === 'SaveArcadeRun') { sent = args[2]; return await replayPayload(0, sent); }
+        if (method === 'SaveArcadeRun') { sent = args[2]; return { saved: true, ...(await replayPayload(0, sent)) }; }
     }};
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked();
     app.pointer(500); app.key('ArrowLeft'); app.frame(0); app.frame(20); app.keyup('ArrowLeft'); app.pointer(500);
     assert.equal(app.paddle()[0] + app.paddle()[2] / 2, 500);
     finishByMissing(app, 20);
-    const score = Number(app.hooks.score.textContent); app.click('save'); await settleRanked();
+    const score = Number(app.hooks.score.textContent); await settleRanked();
     assert.equal(sent.inputs.filter(input => input.action === 'paddle' && input.value === 5000).length, 2);
     assert.equal((await replayPayload(0, sent)).score, score);
 });
@@ -322,7 +324,7 @@ test('pointer centers are quantized before movement and the replay preserves the
     }};
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked();
     app.pointer(333.3333); assert.ok(Math.abs(app.paddle()[0] + app.paddle()[2] / 2 - 333.3) < 0.000001);
-    finishByMissing(app); app.click('save'); await settleRanked();
+    finishByMissing(app); await settleRanked();
     assert.ok(sent.inputs.some(input => input.action === 'paddle' && input.value === 3333));
     assert.ok(sent.inputs.filter(input => input.action === 'paddle').every(input => Number.isInteger(input.value) && input.value >= 0 && input.value <= 6000));
 });
@@ -334,9 +336,9 @@ test('a requested Save can finish while hidden and reopens as Gemt instead of an
         if (method === 'SaveArcadeRun') return await new Promise(resolve => { releaseSave = resolve; });
     }};
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app);
-    app.click('save'); assert.equal(app.hooks.save.textContent, 'Gemmer…');
-    app.handle.hide(); releaseSave({ score: Number(app.hooks.score.textContent), durationMs: 10000, level: 1 }); await settleRanked();
-    app.handle.show(); assert.equal(app.hooks.save.textContent, 'Gemt'); assert.equal(app.hooks.save.disabled, true);
+    assert.equal(app.result.state, 'saving');
+    app.handle.hide(); releaseSave({ saved: true, score: Number(app.hooks.score.textContent), durationMs: 10000, level: 1 }); await settleRanked();
+    app.handle.show(); assert.equal(app.result.state, 'saved'); assert.equal(app.hooks.save.hidden, true);
 });
 
 test('account changes and hide invalidate pending Start without automatically starting another account run', async t => {
@@ -357,7 +359,9 @@ test('an account change during Save prevents stale completion feedback from cros
         if (method === 'SaveArcadeRun') return await new Promise(resolve => { releaseSave = resolve; });
     }};
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app);
-    app.click('save'); app.handle.accountChanged(); releaseSave({ score: 100, durationMs: 10000, level: 1 }); await settleRanked();
+    const completedDuration = app.result.shows.at(-1).durationMs;
+    app.handle.accountChanged(); releaseSave({ saved: true, score: 100, durationMs: 10000, level: 1 }); await settleRanked();
+    assert.equal(app.result.shows.at(-1).durationMs, completedDuration);
     assert.equal(app.hooks.save.hidden, true); assert.match(app.hooks['save-status'].textContent, /Kontoen er skiftet/);
 });
 
@@ -366,4 +370,61 @@ test('failed or guest challenge creation falls back to local play without exposi
     const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked();
     assert.equal(app.frames.size, 1); assert.equal(app.hooks.save.hidden, true);
     finishByMissing(app); assert.equal(app.hooks.save.hidden, true); assert.ok(Number(app.hooks.record.textContent) >= 0);
+    assert.equal(app.result.visible, true); assert.equal(app.result.feedback.localOnly, true);
+});
+
+
+test('profile-name feedback permits a deliberate retry with the exact same captured replay', async t => {
+    let saves = 0; const payloads = [];
+    const bridge = { async invokeMethodAsync(method, ...args) {
+        if (method === 'BeginArcadeRun') return challenge();
+        payloads.push(args); return ++saves === 1
+            ? { saved: false, needsProfileName: true, message: 'Vælg et profilnavn.' }
+            : { saved: true, ...(await replayPayload(0, args[2])), rank: 7 };
+    }};
+    const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app); await settleRanked();
+    assert.equal(app.result.state, 'profile'); assert.equal(saves, 1);
+    app.handle.show(); app.handle.pause(); assert.equal(saves, 1);
+    app.result.options.onRetry(); await settleRanked();
+    assert.equal(saves, 2); assert.deepEqual(payloads[0], payloads[1]);
+    assert.equal(app.result.state, 'saved'); assert.equal(app.result.feedback.rank, 7);
+});
+
+test('null or unrecognized save feedback never claims success and re-opening does not create a retry loop', async t => {
+    let saves = 0;
+    const bridge = { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') return challenge();
+        return ++saves === 1 ? null : saves === 2 ? { score: 100 } : { saved: true, score: 100, rank: 10 };
+    }};
+    const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app); await settleRanked();
+    assert.equal(app.result.state, 'error'); assert.equal(saves, 1);
+    app.handle.hide(); app.handle.show(); app.handle.pause(); assert.equal(saves, 1);
+    app.result.options.onRetry(); await settleRanked(); assert.equal(saves, 2); assert.equal(app.result.state, 'error');
+    app.result.options.onRetry(); await settleRanked(); assert.equal(saves, 3); assert.equal(app.result.state, 'saved');
+});
+
+test('the result Replay action clears feedback and starts a fresh server challenge', async t => {
+    let starts = 0; let saves = 0;
+    const bridge = { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') return challenge(0, 'run-' + ++starts);
+        saves++; return { saved: true, score: 100 };
+    }};
+    const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app); await settleRanked();
+    assert.equal(app.result.visible, true); assert.equal(saves, 1);
+    app.result.options.onRestart(); await settleRanked();
+    assert.equal(starts, 2); assert.equal(app.result.visible, false); assert.equal(app.hooks.lives.textContent, '3'); assert.equal(app.frames.size, 1);
+    app.handle.dispose(); assert.equal(app.result.disposed, true);
+});
+
+
+test('disposing during automatic Save discards the eventual success without touching the old result screen', async t => {
+    let releaseSave;
+    const bridge = { async invokeMethodAsync(method) {
+        if (method === 'BeginArcadeRun') return challenge();
+        return await new Promise(resolve => { releaseSave = resolve; });
+    }};
+    const app = await scene(t, { bridge }); app.handle.show(); app.click('start'); await settleRanked(); finishByMissing(app);
+    const states = app.result.states.length; app.handle.dispose();
+    releaseSave({ saved: true, score: 100, rank: 1 }); await settleRanked();
+    assert.equal(app.result.disposed, true); assert.equal(app.result.visible, false); assert.equal(app.result.states.length, states);
 });

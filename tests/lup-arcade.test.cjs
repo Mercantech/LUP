@@ -2,17 +2,22 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { setMaxListeners } = require('node:events');
 
 const engine = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/arcade-snake-engine.js'), 'utf8');
 const engineUrl = 'data:text/javascript;base64,' + Buffer.from(engine).toString('base64');
 const gameMocksUrl = 'data:text/javascript;base64,' + Buffer.from(`
     export function mountLogoStack(root, bridge) { return globalThis.arcadeGameMocks.mount('stack', root, bridge); }
     export function mountPixelBreaker(root, bridge) { return globalThis.arcadeGameMocks.mount('breaker', root, bridge); }
+    export function mountArcadeResult(section, options) { return globalThis.arcadeGameMocks.result(section, options); }
+    export function mountArcadeExperience(root) { return globalThis.arcadeGameMocks.experience(root); }
 `).toString('base64');
 const controller = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/lup-arcade.js'), 'utf8')
     .replace("'./arcade-snake-engine.js?v=highscore-colors-20261204'", JSON.stringify(engineUrl))
-    .replace("'./lup-logo-stack.js?v=arcade-shared-20261204'", JSON.stringify(gameMocksUrl))
-    .replace("'./lup-pixel-breaker.js?v=arcade-shared-20261204'", JSON.stringify(gameMocksUrl));
+    .replace("'./lup-logo-stack.js?v=arcade-finish-20261207'", JSON.stringify(gameMocksUrl))
+    .replace("'./lup-pixel-breaker.js?v=arcade-finish-20261207'", JSON.stringify(gameMocksUrl))
+    .replace("'./arcade-result.js?v=arcade-finish-20261207'", JSON.stringify(gameMocksUrl))
+    .replace("'./arcade-experience.js?v=arcade-finish-20261207'", JSON.stringify(gameMocksUrl));
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(controller).toString('base64');
 
 class Element extends EventTarget {
@@ -66,6 +71,9 @@ async function scene(t, blockedStorage = false, bridge = null) {
         return [id, view];
     }));
     const play = plays.snake;
+    for (const id of ['snake', 'stack', 'breaker']) {
+        node('[data-' + id + '-highscores]').querySelector = selector => node('[data-' + id + '-highscores] ' + selector);
+    }
     const canvas = node('[data-snake-board]');
     canvas.getBoundingClientRect = () => ({ width: 400, height: 400 });
     canvas.setPointerCapture = () => {};
@@ -84,9 +92,32 @@ async function scene(t, blockedStorage = false, bridge = null) {
         disconnect() { this.disconnected = true; }
     }
     const gameControllers = {};
+    let resultOptions;
+    const resultView = {
+        summary: null, feedback: null, visible: false, savingCount: 0,
+        show(summary) { this.summary = summary; this.visible = true; },
+        saving() { this.savingCount++; },
+        complete(feedback) { this.feedback = feedback; },
+        hide() { this.visible = false; },
+        reset() { this.visible = false; this.feedback = null; this.summary = null; },
+        dispose() { this.disposed = true; }
+    };
+    const experience = { cues: [], transitions: [],
+        play(kind) { this.cues.push(kind); }, transition(view) { this.transitions.push(view); },
+        dispose() { this.disposed = true; } };
     const globals = {
         window, document,
+        // The hub owns a fixed set of more than ten DOM listeners on one lifetime signal.
+        AbortController: class extends AbortController {
+            constructor() { super(); setMaxListeners(30, this.signal); }
+        },
         arcadeGameMocks: {
+            result(section, options) {
+                assert.equal(section, play);
+                resultOptions = options;
+                return resultView;
+            },
+            experience(mountedRoot) { assert.equal(mountedRoot, root); return experience; },
             mount(id, mountedRoot, mountedBridge) {
                 assert.equal(mountedRoot, root);
                 assert.equal(mountedBridge, bridge);
@@ -103,7 +134,7 @@ async function scene(t, blockedStorage = false, bridge = null) {
         requestAnimationFrame: callback => { frames.set(++frameId, callback); return frameId; },
         cancelAnimationFrame: id => frames.delete(id),
         MutationObserver: Observer, ResizeObserver: Observer,
-        DotNet: { createJSObjectReference: value => value },
+        DotNet: { createJSObjectReference() { throw new Error('Blazor already wraps the returned controller reference.'); } },
         fetch: () => new Promise(() => {}),
         localStorage: {
             getItem() { if (blockedStorage) throw new Error('Blocked'); return null; },
@@ -127,7 +158,8 @@ async function scene(t, blockedStorage = false, bridge = null) {
         root.dispatchEvent(event);
     }
     return {
-        handle, dialog, play, plays, gameControllers, frames, observers, document, window,
+        root, handle, dialog, play, plays, gameControllers, resultView, experience, frames, observers, document, window,
+        resultOptions: () => resultOptions,
         status: () => node('[data-snake-status]').textContent,
         node,
         button: hook => buttons.get(hook),
@@ -141,6 +173,7 @@ async function scene(t, blockedStorage = false, bridge = null) {
             const event = new Event('keydown', { cancelable: true });
             Object.defineProperties(event, { key: { value: key }, code: { value: key }, target: { value: canvas } });
             dialog.dispatchEvent(event);
+            return event;
         },
         openSnake() { click(buttons.get('data-arcade-open')); click(snake); },
         frame(time) {
@@ -223,13 +256,13 @@ test('Blocked local storage does not prevent playing or pausing', async t => {
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-test('a ranked result is submitted only on Save with replay inputs instead of client points or time', async t => {
+test('a ranked result is saved automatically once with replay inputs instead of client points or time', async t => {
     const calls = [];
     const bridge = {
         async invokeMethodAsync(method, ...args) {
             calls.push({ method, args });
             if (method === 'BeginRankedRun') return { id: 'ranked-run', seed: 42, rulesVersion: 'logo-colors-1' };
-            if (method === 'SaveRankedRun') return { score: 0, durationMs: 2160, won: false };
+            if (method === 'SaveRankedRun') return { saved: true, score: 0, durationMs: 2160, rank: 12, newBest: true };
         }
     };
     const app = await scene(t, false, bridge);
@@ -245,16 +278,20 @@ test('a ranked result is submitted only on Save with replay inputs instead of cl
     for (let time = 376; time < 4000; time += 180) app.frame(time);
     assert.match(app.status(), /Spillet er slut/);
     assert.equal(app.node('[data-snake-time]').textContent, '0:02');
-    assert.equal(app.button('data-snake-save').hidden, false);
-    assert.equal(calls.filter(call => call.method === 'SaveRankedRun').length, 0);
-    app.click('data-snake-save');
+    assert.equal(app.button('data-snake-save').hidden, true);
+    assert.equal(calls.filter(call => call.method === 'SaveRankedRun').length, 1);
     await settle();
     const submissions = calls.filter(call => call.method === 'SaveRankedRun');
     assert.deepEqual(submissions[0].args, ['ranked-run', { rulesVersion: 'logo-colors-1', steps: 12,
         turns: [{ step: 0, direction: 'up' }, { step: 1, direction: 'left' }] }]);
     assert.equal(app.button('data-snake-save').disabled, true);
     assert.match(app.node('[data-snake-save-status]').textContent, /er gemt/);
-    app.click('data-snake-save');
+    assert.equal(app.resultView.feedback.saved, true);
+    assert.equal(app.resultView.feedback.rank, 12);
+    assert.equal(app.resultView.summary.durationMs, 2160);
+    assert.equal(app.key('ArrowDown').defaultPrevented, false, 'terminal views keep ordinary keyboard scrolling');
+    app.click('data-arcade-back');
+    app.click('data-arcade-game="snake"');
     await settle();
     assert.equal(calls.filter(call => call.method === 'SaveRankedRun').length, 1);
     app.handle.accountChanged();
@@ -382,4 +419,117 @@ test('account changes invalidate both game sessions and the chooser exposes all 
     for (const id of ['snake', 'stack', 'breaker']) assert.equal(app.node(`[data-${id}-highscores]`).hidden, false);
     app.handle.accountChanged();
     assert.ok(Object.values(app.gameControllers).every(controller => controller.accountChanges === 1));
+});
+
+async function finishStraightRun(app) {
+    app.openSnake();
+    app.click('data-snake-start');
+    await settle();
+    for (let time = 16; time < 4000; time += 180) app.frame(time);
+    await settle();
+}
+
+for (const malformed of [null, {}]) {
+    test('an unconfirmed autosave offers retry without resubmitting on return: ' + JSON.stringify(malformed), async t => {
+        let saves = 0;
+        const app = await scene(t, false, {
+            async invokeMethodAsync(method) {
+                if (method === 'BeginRankedRun') return { id: 'ranked', seed: 42, rulesVersion: 'logo-colors-1' };
+                if (method === 'SaveRankedRun') { saves++; return malformed; }
+            }
+        });
+        await finishStraightRun(app);
+        assert.equal(saves, 1);
+        assert.equal(app.resultView.feedback.saved, false);
+        assert.match(app.resultView.feedback.message, /kunne ikke gemmes/);
+        app.click('data-arcade-back');
+        app.click('data-arcade-game="snake"');
+        await settle();
+        assert.equal(saves, 1);
+        assert.equal(app.resultView.visible, true);
+    });
+}
+
+test('a missing-profile autosave can retry the identical finished replay after choosing a name', async t => {
+    const submissions = [];
+    const app = await scene(t, false, {
+        async invokeMethodAsync(method, ...args) {
+            if (method === 'BeginRankedRun') return { id: 'ranked', seed: 42, rulesVersion: 'logo-colors-1' };
+            if (method === 'SaveRankedRun') {
+                submissions.push(args);
+                return submissions.length === 1
+                    ? { saved: false, needsProfileName: true, message: 'Vælg et profilnavn.' }
+                    : { saved: true, score: 0, durationMs: 1800, rank: 14, newBest: true };
+            }
+        }
+    });
+    await finishStraightRun(app);
+    assert.equal(app.resultView.feedback.needsProfileName, true);
+    await app.resultOptions().onRetry();
+    assert.equal(submissions.length, 2);
+    assert.deepEqual(submissions[0], submissions[1]);
+    assert.equal(app.resultView.feedback.saved, true);
+    assert.equal(app.resultView.feedback.rank, 14);
+});
+
+test('closing the hub during autosave preserves completion and reopening does not save again', async t => {
+    let finish;
+    let saves = 0;
+    const app = await scene(t, false, {
+        invokeMethodAsync(method) {
+            if (method === 'BeginRankedRun') return Promise.resolve({ id: 'ranked', seed: 42, rulesVersion: 'logo-colors-1' });
+            if (method === 'SaveRankedRun') { saves++; return new Promise(resolve => { finish = resolve; }); }
+            return Promise.resolve();
+        }
+    });
+    await finishStraightRun(app);
+    assert.equal(saves, 1);
+    app.click('data-arcade-close');
+    finish({ saved: true, score: 0, durationMs: 1800, rank: 5, newBest: false });
+    await settle();
+    assert.equal(app.resultView.visible, false);
+    assert.equal(app.resultView.feedback.saved, true);
+    app.openSnake();
+    await settle();
+    assert.equal(app.resultView.visible, true);
+    assert.equal(app.resultView.feedback.rank, 5);
+    assert.equal(saves, 1);
+});
+
+test('an old autosave response cannot follow the player into another account or a restarted run', async t => {
+    let finish;
+    const app = await scene(t, false, {
+        invokeMethodAsync(method) {
+            if (method === 'BeginRankedRun') return Promise.resolve({ id: 'ranked', seed: 42, rulesVersion: 'logo-colors-1' });
+            if (method === 'SaveRankedRun') return new Promise(resolve => { finish = resolve; });
+            return Promise.resolve();
+        }
+    });
+    await finishStraightRun(app);
+    app.handle.accountChanged();
+    finish({ saved: true, score: 0, durationMs: 1800, rank: 1, newBest: true });
+    await settle();
+    assert.equal(app.resultView.feedback, null);
+    assert.equal(app.resultView.visible, false);
+    await app.resultOptions().onRetry();
+    assert.equal(app.resultView.feedback, null);
+});
+
+test('a highscore action opens the selected board and a deep link opens the chooser once', async t => {
+    const calls = [];
+    const app = await scene(t, false, { async invokeMethodAsync(...args) { calls.push(args); } });
+    app.handle.openFromLink();
+    assert.equal(app.dialog.open, true);
+    app.click('data-arcade-game="stack"');
+    const event = new Event('arcade:highscores');
+    Object.defineProperty(event, 'detail', { value: { game: 'stack' } });
+    app.root.dispatchEvent(event);
+    assert.equal(app.node('[data-stack-highscores]').open, true);
+    assert.deepEqual(app.node('[data-stack-highscores]').scrollOptions, { block: 'start' });
+    assert.ok(calls.some(args => args[0] === 'RefreshArcadeLeaderboard' && args[1] === 'stack'));
+    app.click('data-arcade-close');
+    assert.equal(app.dialog.open, false);
+    app.document.documentElement.dataset.theme = 'christmas';
+    app.handle.openFromLink();
+    assert.equal(app.dialog.open, false);
 });

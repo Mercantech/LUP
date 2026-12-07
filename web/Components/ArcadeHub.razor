@@ -1,10 +1,13 @@
 @implements IAsyncDisposable
 @using Mercantec.Tech.Web.Games
+@using Microsoft.AspNetCore.Components.Routing
 @inject IJSRuntime Js
+@inject NavigationManager Navigation
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
 @inject ArcadeSnakeClient SnakeClient
 @inject ArcadeGamesClient ArcadeClient
+@inject Mercantec.Tech.Web.ProfileNames.ProfileNameState ProfileName
 
 <aside class="arcade-hub" data-arcade-root aria-label="LUP Arcade">
     <button class="arcade-launcher" type="button" data-arcade-open aria-haspopup="dialog" aria-controls="lup-arcade-dialog" @onclick="LoadAllLeaderboards">
@@ -19,6 +22,7 @@
                 </svg>
                 <h2 id="arcade-title">LUP Arcade</h2>
             </div>
+            <button class="arcade-sound" type="button" data-arcade-sound aria-pressed="false" aria-label="Slå arcade-lyd til">Lyd: fra</button>
             <button class="arcade-close" type="button" data-arcade-close aria-label="Luk Arcade"><UiIcon Name="close" /></button>
         </header>
 
@@ -95,6 +99,7 @@
                     <div><dt>Spilletid</dt><dd data-snake-time>0:00</dd></div>
                 </dl>
             </div>
+            <ArcadeRunResult Game="snake" Title="Snake" Authenticated="@(CurrentSubject is not null)" Preview="@ViewAs.IsActive" LoginPath="@Auth.LoginPath()" />
             <div class="snake-layout">
                 <div class="snake-board-wrap">
                     <canvas class="snake-board" data-snake-board width="600" height="600" tabindex="0"
@@ -114,6 +119,7 @@
                         </dl>
                         <progress class="snake-progress" data-snake-progress value="3" max="72" aria-label="Slangens længde i forhold til logoets 72 felter"></progress>
                     </div>
+                    @AutosaveNotice()
                     <div class="snake-actions">
                         <button class="arcade-primary" type="button" data-snake-start>Start spil</button>
                         <button type="button" data-snake-pause hidden>Pause</button>
@@ -154,6 +160,7 @@
                 <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
                 <h3 id="arcade-stack-title">Logo Stack</h3>
             </div>
+            <ArcadeRunResult Game="stack" Title="Logo Stack" Authenticated="@(CurrentSubject is not null)" Preview="@ViewAs.IsActive" LoginPath="@Auth.LoginPath()" />
             <div class="stack-layout">
                 <div class="stack-board-wrap arcade-board-frame">
                     <canvas class="stack-board" data-stack-board width="300" height="600" tabindex="0"
@@ -173,6 +180,7 @@
                         <p>Næste <strong data-stack-next>L</strong></p>
                         <canvas data-stack-next-board width="100" height="100" aria-hidden="true"></canvas>
                     </div>
+                    @AutosaveNotice()
                     <div class="arcade-game-actions">
                         <button class="arcade-primary" type="button" data-stack-start>Start spil</button>
                         <button type="button" data-stack-pause hidden>Pause</button>
@@ -215,6 +223,7 @@
                 <button class="arcade-back" type="button" data-arcade-back>‹ Alle spil</button>
                 <h3 id="arcade-breaker-title">Pixel Breaker</h3>
             </div>
+            <ArcadeRunResult Game="breaker" Title="Pixel Breaker" Authenticated="@(CurrentSubject is not null)" Preview="@ViewAs.IsActive" LoginPath="@Auth.LoginPath()" />
             <div class="breaker-layout">
                 <div class="breaker-board-wrap arcade-board-frame">
                     <canvas class="breaker-board" data-breaker-board width="600" height="600" tabindex="0"
@@ -230,6 +239,7 @@
                         <div><dt>Liv</dt><dd data-breaker-lives>3</dd></div>
                         <div><dt>Bølge</dt><dd data-breaker-level>1</dd></div>
                     </dl>
+                    @AutosaveNotice()
                     <div class="arcade-game-actions">
                         <button class="arcade-primary" type="button" data-breaker-start>Start spil</button>
                         <button type="button" data-breaker-pause hidden>Pause</button>
@@ -268,7 +278,7 @@
 
         <details class="snake-highscores" data-snake-highscores>
             <summary @onclick="LoadLeaderboard">Snake-highscore</summary>
-            <p>Vælg Gem på highscore efter en afsluttet runde for at dele dit profilnavn, dine point og din aktive spilletid. Pause tæller ikke med.</p>
+            <p>Når du er logget ind, gemmes afsluttede runder automatisk med dit profilnavn, point og aktiv spilletid. Pause tæller ikke med.</p>
             @if (CurrentSubject is null)
             {
                 <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at se highscore." : "Log ind for at se elevernes fælles highscore.")</p>
@@ -294,8 +304,8 @@
                                         <tbody>
                                             @foreach (var player in list.Entries)
                                             {
-                                                <tr class="@(player.IsMe ? "is-me" : null)">
-                                                    <td>@player.Rank</td>
+                                                <tr class="@RankClass(player.Rank, player.IsMe)">
+                                                    <td class="rank-number">@player.Rank</td>
                                                     <th scope="row">@player.DisplayName @if (player.IsMe) { <span class="snake-me">Dig</span> }</th>
                                                     <td>@player.Score</td>
                                                     <td>@FormatDuration(player.DurationMs)</td>
@@ -303,6 +313,10 @@
                                             }
                                         </tbody>
                                     </table>
+                                    @if (list.Title == "Flest point" && leaderboard.Me is { } ownSnake && !list.Entries.Any(entry => entry.IsMe))
+                                    {
+                                        <p class="arcade-own-ranking"><span>Din bedste placering</span><strong>#@ownSnake.Rank · @ownSnake.DisplayName</strong><span>@ownSnake.Score point · @FormatDuration(ownSnake.DurationMs)</span></p>
+                                    }
                                 }
                             </section>
                         }
@@ -320,7 +334,7 @@
             <details class="snake-highscores arcade-game-highscores" @attributes="HighscoreAttributes(rankedGame)">
                 <summary @onclick="() => RefreshArcadeLeaderboard(rankedGame.Id)">@($"{rankedGame.Title}-highscore")</summary>
                 <p>Top 10 viser hver elevs bedste gemte resultat. Flest point vinder; kortere aktiv spilletid afgør lige point. Pause tæller ikke med.</p>
-                <p>Vælg Gem på highscore efter en afsluttet runde for at dele dit profilnavn, dine point, dit niveau og din spilletid.</p>
+                <p>Dine afsluttede runder gemmes automatisk, når du er logget ind. Du kan vælge profilnavn på afslutningsskærmen.</p>
                 @if (CurrentSubject is null)
                 {
                     <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at se highscore." : "Log ind for at se elevernes fælles highscore.")</p>
@@ -342,7 +356,7 @@
                                     <tbody>
                                         @foreach (var player in ranking.Points)
                                         {
-                                            <tr class="@(player.IsMe ? "is-me" : null)">
+                                            <tr class="@RankClass(player.Rank, player.IsMe)">
                                                 <td>@player.Rank</td>
                                                 <th scope="row">@player.DisplayName @if (player.IsMe) { <span class="snake-me">Dig</span> }<span class="arcade-rank-level">Niveau @player.Level</span></th>
                                                 <td>@player.Score</td>
@@ -351,6 +365,10 @@
                                         }
                                     </tbody>
                                 </table>
+                                @if (ranking.Me is { } ownGame && !ranking.Points.Any(entry => entry.IsMe))
+                                {
+                                    <p class="arcade-own-ranking"><span>Din bedste placering</span><strong>#@ownGame.Rank · @ownGame.DisplayName</strong><span>@ownGame.Score point · @FormatDuration(ownGame.DurationMs)</span></p>
+                                }
                             }
                         </section>
                     }
@@ -370,6 +388,7 @@
     private IJSObjectReference? _controller;
     private DotNetObjectReference<ArcadeHub>? _bridge;
     private bool _disposed;
+    private bool _openFromLinkPending;
     private string? _accountSubject;
     private int _accountVersion;
     private int _beginVersion;
@@ -377,10 +396,12 @@
     private string? _runOwner;
     private CancellationTokenSource _accountLifetime = new();
     private ArcadeSnakeLeaderboard? _leaderboard;
+    private int _leaderboardVersion;
     private bool _rankingLoading;
     private bool _saving;
     private string? _rankingMessage;
     private bool _profileNameRequired;
+    private bool _profileSaving;
     private readonly ArcadeHighscoreState[] _arcadeGames = [new("stack", "Logo Stack"), new("breaker", "Pixel Breaker")];
 
     private sealed class ArcadeHighscoreState(string id, string title)
@@ -409,6 +430,8 @@
     protected override void OnInitialized()
     {
         _accountSubject = CurrentSubject;
+        _openFromLinkPending = IsArcadeLink(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
         Auth.AuthStateChanged += OnAccountChanged;
         ViewAs.Changed += OnAccountChanged;
     }
@@ -418,6 +441,7 @@
     {
         _runId = null;
         _runOwner = null;
+        _saving = false;
         _profileNameRequired = false;
         _rankingMessage = null;
         var beginVersion = ++_beginVersion;
@@ -448,38 +472,45 @@
     }
 
     [JSInvokable]
-    public async Task<ArcadeSnakeResult?> SaveRankedRun(string id, ArcadeSnakeFinish replay)
+    public async Task<ArcadeSaveFeedback?> SaveRankedRun(string id, ArcadeSnakeFinish replay)
     {
         var subject = CurrentSubject;
         var version = _accountVersion;
+        var beginVersion = _beginVersion;
         if (_disposed || _saving || subject is null || subject != _runOwner || !Guid.TryParse(id, out var runId)
             || _runId != runId || replay is null) return null;
 
+        var previousKnown = _leaderboard is not null;
+        var previous = _leaderboard?.Me ?? _leaderboard?.Points.FirstOrDefault(entry => entry.IsMe);
         _saving = true;
         _profileNameRequired = false;
         using var lifetime = RequestLifetime();
         try
         {
             var result = await SnakeClient.FinishAsync(runId, replay, subject, lifetime.Token);
-            if (!IsCurrent(subject, version) || _runId != runId) return null;
+            if (!IsCurrent(subject, version) || _runId != runId || _beginVersion != beginVersion) return null;
             _runId = null;
             _runOwner = null;
-            _rankingMessage = "Dit resultat er gemt på highscore.";
-            await RefreshLeaderboard();
-            return IsCurrent(subject, version) ? result : null;
+            var refreshed = await LoadSnakeLeaderboard(replacePending: true);
+            if (!IsCurrent(subject, version) || _beginVersion != beginVersion) return null;
+            var own = refreshed ? _leaderboard?.Me ?? _leaderboard?.Points.FirstOrDefault(entry => entry.IsMe) : null;
+            var newBest = previousKnown && (previous is null || result.Score > previous.Score
+                || result.Score == previous.Score && (result.Won && !previous.Won
+                    || result.Won == previous.Won && result.DurationMs < previous.DurationMs));
+            _rankingMessage = "Dit resultat er gemt automatisk på highscore.";
+            return new(true, result.Score, result.DurationMs, 0, own?.Rank, newBest, false,
+                refreshed ? "Dit resultat er gemt på highscore." : "Dit resultat er gemt. Ranglisten kunne ikke opdateres endnu.");
         }
         catch (Exception error) when (error is ArcadeSnakeException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
         {
-            if (IsCurrent(subject, version) && _runId == runId)
-            {
-                _rankingMessage = Message(error);
-                _profileNameRequired = error is ArcadeSnakeException { NeedsProfileName: true };
-            }
-            return null;
+            if (!IsCurrent(subject, version) || _runId != runId || _beginVersion != beginVersion) return null;
+            _rankingMessage = Message(error);
+            _profileNameRequired = error is ArcadeSnakeException { NeedsProfileName: true };
+            return new(false, 0, 0, 0, null, false, _profileNameRequired, _rankingMessage);
         }
         finally
         {
-            if (IsCurrent(subject, version))
+            if (IsCurrent(subject, version) && _beginVersion == beginVersion)
             {
                 _saving = false;
                 StateHasChanged();
@@ -527,7 +558,7 @@
     }
 
     [JSInvokable]
-    public async Task<ArcadeGameResult?> SaveArcadeRun(string game, string id, ArcadeGameFinish replay)
+    public async Task<ArcadeSaveFeedback?> SaveArcadeRun(string game, string id, ArcadeGameFinish replay)
     {
         var state = _arcadeGames.FirstOrDefault(item => item.Id == game);
         var subject = CurrentSubject;
@@ -536,6 +567,8 @@
             || !Guid.TryParse(id, out var runId) || state.RunId != runId || replay is null) return null;
 
         var runVersion = state.RunVersion;
+        var previousKnown = state.Leaderboard is not null;
+        var previous = state.Leaderboard?.Me ?? state.Leaderboard?.Points.FirstOrDefault(entry => entry.IsMe);
         state.Saving = true;
         state.ProfileNameRequired = false;
         using var lifetime = RequestLifetime();
@@ -545,24 +578,62 @@
             if (!IsCurrent(subject, version) || state.RunVersion != runVersion || state.RunId != runId) return null;
             state.RunId = null;
             state.RunOwner = null;
-            state.Message = "Dit resultat er gemt på highscore.";
-            await LoadArcadeLeaderboard(state, replacePending: true);
-            return IsCurrent(subject, version) && state.RunVersion == runVersion ? result : null;
+            var refreshed = await LoadArcadeLeaderboard(state, replacePending: true);
+            if (!IsCurrent(subject, version) || state.RunVersion != runVersion) return null;
+            var own = refreshed ? state.Leaderboard?.Me ?? state.Leaderboard?.Points.FirstOrDefault(entry => entry.IsMe) : null;
+            var newBest = previousKnown && (previous is null || result.Score > previous.Score
+                || result.Score == previous.Score && result.DurationMs < previous.DurationMs);
+            state.Message = "Dit resultat er gemt automatisk på highscore.";
+            return new(true, result.Score, result.DurationMs, result.Level, own?.Rank, newBest, false,
+                refreshed ? "Dit resultat er gemt på highscore." : "Dit resultat er gemt. Ranglisten kunne ikke opdateres endnu.");
         }
         catch (Exception error) when (IsArcadeError(error))
         {
-            if (IsCurrent(subject, version) && state.RunVersion == runVersion && state.RunId == runId)
-            {
-                state.Message = ArcadeMessage(error);
-                state.ProfileNameRequired = error is ArcadeGamesException { NeedsProfileName: true };
-            }
-            return null;
+            if (!IsCurrent(subject, version) || state.RunVersion != runVersion || state.RunId != runId) return null;
+            state.Message = ArcadeMessage(error);
+            state.ProfileNameRequired = error is ArcadeGamesException { NeedsProfileName: true };
+            return new(false, 0, 0, 0, null, false, state.ProfileNameRequired, state.Message);
         }
         finally
         {
             if (IsCurrent(subject, version) && state.RunVersion == runVersion)
             {
                 state.Saving = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task<ArcadeProfileFeedback> SaveArcadeProfileName(string game, string name)
+    {
+        var subject = CurrentSubject;
+        var version = _accountVersion;
+        var state = _arcadeGames.FirstOrDefault(item => item.Id == game);
+        var runVersion = game == "snake" ? _beginVersion : state?.RunVersion;
+        bool OwnsRun() => game == "snake" ? _runId is not null && _runOwner == subject && _beginVersion == runVersion
+            : state is not null && state.RunId is not null && state.RunOwner == subject && state.RunVersion == runVersion;
+        if (_disposed || _profileSaving || subject is null || !OwnsRun()) return new(false, "Start en ny runde fra din egen konto.");
+        if (!ProfileNameRules.TryNormalize(name, out var normalized) || normalized is null || normalized.Contains('@'))
+            return new(false, $"Vælg et profilnavn med højst {ProfileNameRules.MaxLength} tegn, som ikke er en mailadresse.");
+
+        _profileSaving = true;
+        try
+        {
+            await ProfileName.EnsureAsync();
+            if (!IsCurrent(subject, version) || !OwnsRun()) return new(false, "Kontoen er skiftet. Start en ny runde.");
+            var saved = await ProfileName.SaveAsync(normalized);
+            if (!IsCurrent(subject, version) || !OwnsRun()) return new(false, "Kontoen er skiftet. Start en ny runde.");
+            if (!saved) return new(false, ProfileName.SaveError ?? ProfileName.LoadError ?? "Profilnavnet kunne ikke gemmes. Prøv igen.");
+            _profileNameRequired = false;
+            foreach (var item in _arcadeGames) item.ProfileNameRequired = false;
+            return new(true, "Dit profilnavn er gemt.");
+        }
+        finally
+        {
+            if (IsCurrent(subject, version))
+            {
+                _profileSaving = false;
                 StateHasChanged();
             }
         }
@@ -620,12 +691,15 @@
     private async Task LoadLeaderboard() => await RefreshLeaderboard();
 
     [JSInvokable]
-    public async Task<bool> RefreshLeaderboard()
+    public Task<bool> RefreshLeaderboard() => LoadSnakeLeaderboard();
+
+    private async Task<bool> LoadSnakeLeaderboard(bool replacePending = false)
     {
         var subject = CurrentSubject;
         var version = _accountVersion;
-        if (_disposed || _rankingLoading || subject is null) return false;
+        if (_disposed || (_rankingLoading && !replacePending) || subject is null) return false;
 
+        var rankingVersion = ++_leaderboardVersion;
         _rankingLoading = true;
         _rankingMessage = null;
         StateHasChanged();
@@ -633,18 +707,18 @@
         try
         {
             var leaderboard = await SnakeClient.LeaderboardAsync(subject, lifetime.Token);
-            if (!IsCurrent(subject, version)) return false;
+            if (!IsCurrent(subject, version) || rankingVersion != _leaderboardVersion) return false;
             _leaderboard = leaderboard;
             return true;
         }
         catch (Exception error) when (error is ArcadeSnakeException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
         {
-            if (IsCurrent(subject, version)) _rankingMessage = Message(error);
+            if (IsCurrent(subject, version) && rankingVersion == _leaderboardVersion) _rankingMessage = Message(error);
             return false;
         }
         finally
         {
-            if (IsCurrent(subject, version))
+            if (IsCurrent(subject, version) && rankingVersion == _leaderboardVersion)
             {
                 _rankingLoading = false;
                 StateHasChanged();
@@ -663,6 +737,14 @@
 
     private static string Message(Exception error) => error is ArcadeSnakeException ? error.Message : "Highscore kunne ikke hentes eller gemmes. Prøv igen.";
 
+    private static string RankClass(int rank, bool isMe) => $"rank-{Math.Min(rank, 4)}{(isMe ? " is-me" : "")}";
+
+    private RenderFragment AutosaveNotice() => @<p class="arcade-autosave-notice">
+        @(ViewAs.IsActive ? "Afslut elevvisningen for at bruge din egen highscore."
+            : CurrentSubject is null ? "Spil lokalt som gæst. Log ind for at gemme kommende runder på highscore."
+            : "Din afsluttede runde gemmes automatisk på highscore med dit profilnavn.")
+    </p>;
+
     private static string FormatDuration(long milliseconds)
     {
         var seconds = Math.Max(0, milliseconds / 1000);
@@ -678,6 +760,8 @@
             _accountSubject = subject;
             _accountVersion++;
             _beginVersion++;
+            _leaderboardVersion++;
+            _profileSaving = false;
             _accountLifetime.Cancel();
             _accountLifetime.Dispose();
             _accountLifetime = new();
@@ -704,31 +788,53 @@
         });
     }
 
+    private static bool IsArcadeLink(string location) => Uri.TryCreate(location, UriKind.Absolute, out var uri)
+        && string.Equals(uri.Fragment, "#lup-arcade", StringComparison.OrdinalIgnoreCase);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (!IsArcadeLink(args.Location)) return;
+        _ = InvokeAsync(() =>
+        {
+            if (_disposed) return;
+            _openFromLinkPending = true;
+            StateHasChanged();
+        });
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
-        _bridge = DotNetObjectReference.Create(this);
-        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-arcade.js?v=arcade-shared-20261204");
-        if (_disposed)
+        if (firstRender)
         {
-            await module.DisposeAsync();
-            return;
+            _bridge = DotNetObjectReference.Create(this);
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-arcade.js?v=arcade-finish-20261207");
+            if (_disposed)
+            {
+                await module.DisposeAsync();
+                return;
+            }
+            _module = module;
+            var controller = await module.InvokeAsync<IJSObjectReference>("mount", null, _bridge);
+            if (_disposed)
+            {
+                await controller.InvokeVoidAsync("dispose");
+                await controller.DisposeAsync();
+                return;
+            }
+            _controller = controller;
         }
-        _module = module;
-        var controller = await module.InvokeAsync<IJSObjectReference>("mount", null, _bridge);
-        if (_disposed)
-        {
-            await controller.InvokeVoidAsync("dispose");
-            await controller.DisposeAsync();
-            return;
-        }
-        _controller = controller;
+        if (_disposed || !_openFromLinkPending || _controller is null) return;
+        // Consume before either asynchronous call can trigger another render.
+        _openFromLinkPending = false;
+        await _controller.InvokeVoidAsync("openFromLink");
+        if (!_disposed) await LoadAllLeaderboards();
     }
 
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
         _disposed = true;
+        Navigation.LocationChanged -= OnLocationChanged;
         Auth.AuthStateChanged -= OnAccountChanged;
         ViewAs.Changed -= OnAccountChanged;
         _accountLifetime.Cancel();

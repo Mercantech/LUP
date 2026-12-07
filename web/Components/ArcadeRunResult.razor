@@ -1,0 +1,48 @@
+<section class="arcade-result" data-arcade-result hidden tabindex="-1" role="region"
+         aria-labelledby="@($"arcade-{Game}-result-title")"
+         data-result-authenticated="@(Authenticated ? "true" : "false")" data-result-preview="@(Preview ? "true" : "false")">
+    <div class="result-topline"><span>@Title</span><span class="result-lights" aria-hidden="true">● ● ●</span></div>
+    <div class="result-body">
+        <img class="arcade-pixel-mascot" src="images/branding/arcade-lupp.svg?v=arcade-finish-20261207" alt="" aria-hidden="true" width="64" height="64" />
+        <p class="result-badge" data-result-status>Runden er slut</p>
+        <h4 id="@($"arcade-{Game}-result-title")" data-result-title>Godt spillet!</h4>
+        <div class="result-score"><strong data-result-score>0</strong><span>point</span></div>
+        <dl class="result-metrics">
+            <div><dt>Aktiv spilletid</dt><dd data-result-time>0:00</dd></div>
+            <div><dt>Din bedste placering</dt><dd data-result-rank>—</dd></div>
+            <div data-result-level-row><dt>@(Game == "breaker" ? "Bølge" : Game == "stack" ? "Niveau" : "Logo")</dt><dd data-result-level>1</dd></div>
+        </dl>
+        <p class="result-message" data-result-message role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="result-local-note" data-result-local-note>Din lokale rekord bliver på denne enhed.</p>
+        <form class="result-profile" data-result-profile-form hidden>
+            <label for="@($"arcade-{Game}-profile-name")">Vælg dit profilnavn til highscore</label>
+            <div class="result-profile-fields">
+                <input id="@($"arcade-{Game}-profile-name")" data-result-profile-name name="displayName" type="text" autocomplete="nickname" maxlength="@ProfileNameRules.MaxLength" required />
+                <button type="submit" data-result-profile-submit>Gem navn og resultat</button>
+            </div>
+            <p data-result-profile-status role="status" aria-live="polite"></p>
+        </form>
+        @if (Preview)
+        {
+            <p class="result-access">Afslut elevvisningen for at gemme på din egen highscore.</p>
+        }
+        else
+        {
+            <a class="result-login" data-result-login href="@LoginPath" hidden>Log ind for at gemme kommende runder</a>
+        }
+        <button class="result-retry" type="button" data-result-retry hidden>Prøv at gemme igen</button>
+        <div class="result-actions">
+            <button class="result-again" type="button" data-result-again>Spil igen</button>
+            <button type="button" data-result-highscores>Se highscore</button>
+            <button type="button" data-arcade-back>Alle spil</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Game { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public bool Authenticated { get; set; }
+    [Parameter] public bool Preview { get; set; }
+    [Parameter] public string LoginPath { get; set; } = "/login";
+}

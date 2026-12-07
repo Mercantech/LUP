@@ -1277,5 +1277,18 @@
       707
     ],
     "bytes": 59968
+  },
+  "arcade-autosave": {
+    "source": "design/logo-proposals/arcade-autosave-capture-20261207/arcade-result.png",
+    "crop": null,
+    "size": [
+      933,
+      805
+    ],
+    "bytes": 20434,
+    "captureDate": "2026-12-07",
+    "sourceRevision": "6a9d5567 + local arcade-autosave-retro changes",
+    "sourceSha256": "57bb05f6cf3c9ea0324bdd00304de88db7c7be33f52218f274000cb1d2b54cd3",
+    "note": "Faktisk lokal Blazor-visning med release-news-scenariet arcade-result på /games#lup-arcade. Isoleret fiktiv konto og API-fixtures; ekstern trafik blokeret. Logo Stack startes gennem brugerfladen og afsluttes med normale Slip-klik. Fixturen genafspiller de rigtige inputs med den canonical motor, hvorefter den almindelige autosave- og resultatskærm viser 160 point, aktiv spilletid, personlig rekord og placering #2. Ingen DOM-fabrikeret slutskærm eller produktionsdata."
   }
 }

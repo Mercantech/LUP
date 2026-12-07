@@ -34,7 +34,10 @@ public sealed class ArcadeSnakeController(AppDbContext db, TimeProvider clock) :
             .ThenBy(row => row.DurationMs).ThenBy(row => row.UserSub).ThenBy(row => row.Id).DistinctBy(row => row.UserSub);
         var times = eligible.Where(row => row.Won).OrderBy(row => row.DurationMs)
             .ThenBy(row => row.UserSub).ThenBy(row => row.Id).DistinctBy(row => row.UserSub);
-        return Ok(new ArcadeSnakeLeaderboard(Rank(points, subject, timed: false), Rank(times, subject, timed: true)));
+        var rankedPoints = Rank(points, subject, timed: false);
+        var rankedTimes = Rank(times, subject, timed: true);
+        return Ok(new ArcadeSnakeLeaderboard(rankedPoints.Take(10).ToArray(), rankedTimes.Take(10).ToArray(),
+            rankedPoints.SingleOrDefault(entry => entry.IsMe)));
     }
 
     [HttpPost("runs"), RequestSizeLimit(1024)]
@@ -59,7 +62,7 @@ public sealed class ArcadeSnakeController(AppDbContext db, TimeProvider clock) :
         return Ok(new ArcadeSnakeStart(run.Id, checked((uint)run.Seed), run.RulesVersion, run.ExpiresAtUtc));
     }
 
-    // Calling this endpoint is the explicit request to publish this run to the common leaderboard.
+    // Finishing publishes the verified result; the Arcade UI announces automatic saving before play.
     [HttpPost("runs/{id:guid}/finish"), RequestSizeLimit(2 * 1024 * 1024)]
     public async Task<IActionResult> Finish(Guid id, ArcadeSnakeFinish request, CancellationToken ct)
     {
@@ -124,7 +127,7 @@ public sealed class ArcadeSnakeController(AppDbContext db, TimeProvider clock) :
         var entries = new List<ArcadeSnakeEntry>(10);
         (int Score, bool Won, long Duration)? previous = null;
         var rank = 0;
-        foreach (var row in rows.Take(10))
+        foreach (var row in rows)
         {
             var value = (timed ? 0 : row.Score, timed || row.Won, row.DurationMs);
             if (previous != value) rank = entries.Count + 1;

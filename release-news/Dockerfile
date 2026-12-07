@@ -5,6 +5,7 @@ WORKDIR /app
 COPY release-news/package.json release-news/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY release-news/ ./
+COPY web/wwwroot/js/logo-stack-engine.js ./arcade-stack-engine.mjs
 USER pwuser
 ENV NODE_ENV=production
 ENV HOME=/tmp/lup-release-news

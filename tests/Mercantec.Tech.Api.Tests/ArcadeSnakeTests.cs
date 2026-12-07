@@ -32,6 +32,29 @@ public sealed class ArcadeSnakeTests : IAsyncLifetime
     private AppDbContext Open() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
 
     [Fact]
+    public async Task PersonalBestKeepsItsRankBeyondTopTenWithoutExposingOtherUnlistedPupils()
+    {
+        await using var db = Open();
+        var subjects = Enumerable.Range(0, 12).Select(_ => Guid.NewGuid()).ToArray();
+        for (var index = 0; index < subjects.Length; index++)
+        {
+            db.ProfileNames.Add(new() { UserSub = subjects[index], DisplayName = "Elev " + index });
+            db.ArcadeSnakeRuns.Add(Published(subjects[index], 1000 - index * 10, 1000 + index, false));
+        }
+        db.ArcadeSnakeRuns.Add(Published(subjects[11], 1, 1, false));
+        await db.SaveChangesAsync();
+        var board = Ok<ArcadeSnakeLeaderboard>(await Controller(db, subjects[11]).Leaderboard(default));
+        Assert.Equal(10, board.Points.Count);
+        Assert.DoesNotContain(board.Points, row => row.IsMe);
+        Assert.NotNull(board.Me);
+        Assert.True(board.Me.IsMe);
+        Assert.Equal(12, board.Me.Rank);
+        Assert.Equal(890, board.Me.Score);
+        Assert.Equal("Elev 11", board.Me.DisplayName);
+        Assert.Null(Ok<ArcadeSnakeLeaderboard>(await Controller(db, Guid.NewGuid()).Leaderboard(default)).Me);
+    }
+
+    [Fact]
     public void ServerReplaysMatchTheJavaScriptGoldenFixturesIncludingFullColoredLogoWin()
     {
         var cases = Fixtures().Cases;

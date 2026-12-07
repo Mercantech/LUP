@@ -9,7 +9,7 @@ public sealed class ArcadeSnakeRun
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset ExpiresAtUtc { get; set; }
     public DateTimeOffset? CompletedAtUtc { get; set; }
-    // Set only by the explicit save action. Deleting the name also removes its published runs.
+    // Set when a verified completed round is published. Deleting the name also removes its scores.
     public Guid? PublishedProfileSub { get; set; }
     public int? Score { get; set; }
     public long? DurationMs { get; set; }

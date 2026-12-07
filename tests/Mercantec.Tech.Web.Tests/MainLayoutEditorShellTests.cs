@@ -13,11 +13,34 @@ using Mercantec.Tech.Web.ProfileNames;
 using Mercantec.Tech.Web.Students;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Tests;
 
 public sealed class MainLayoutEditorShellTests
 {
+    [Theory]
+    [InlineData("/games#lup-arcade", true)]
+    [InlineData("/games", false)]
+    [InlineData("/games#other-section", false)]
+    public async Task Only_the_arcade_feature_link_selects_its_theme(string route, bool arcade)
+    {
+        using var api = new LayoutApi();
+        ThemeJavaScript? javascript = null;
+        using var context = await CreateContext(api, configure: services =>
+        {
+            var inner = Assert.IsType<TestJavaScriptRuntime>(
+                services.Last(service => service.ServiceType == typeof(IJSRuntime)).ImplementationInstance);
+            javascript = new ThemeJavaScript(inner);
+            services.AddSingleton<IJSRuntime>(javascript);
+        });
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(route);
+        var layout = context.Render<MainLayout>();
+        layout.WaitForAssertion(() => Assert.Equal(arcade ? "arcade" : "christmas",
+            layout.FindComponent<Stub<ThemePicker>>().Instance.Parameters.Get(picker => picker.Value)));
+        Assert.Equal(arcade, javascript!.Selections.Contains("arcade"));
+    }
+
     [Theory]
     [InlineData("/notion/11111111-aaaa-4111-8111-111111111111", true, true)]
     [InlineData("/notion/11111111-aaaa-4111-8111-111111111111?published=true", true, true)]
@@ -202,7 +225,7 @@ public sealed class MainLayoutEditorShellTests
         });
     }
 
-    private static async Task<LearningUiTestContext> CreateContext(LayoutApi api, bool teacher = true)
+    private static async Task<LearningUiTestContext> CreateContext(LayoutApi api, bool teacher = true, Action<IServiceCollection>? configure = null)
     {
         var context = await LearningUiTestContext.CreateAsync(api, teacher: teacher, configure: services =>
         {
@@ -211,12 +234,32 @@ public sealed class MainLayoutEditorShellTests
             services.AddSingleton<LearningContext>();
             services.AddSingleton<NotebookClient>();
             services.AddSingleton<ProfileNameState>();
+            configure?.Invoke(services);
         });
         context.ComponentFactories.AddStub<ThemeDecorations>();
         context.ComponentFactories.AddStub<ThemePicker>();
         context.ComponentFactories.AddStub<AvatarIcon>();
         context.ComponentFactories.AddStub<NotificationBell>();
         return context;
+    }
+
+    private sealed class ThemeJavaScript(TestJavaScriptRuntime inner) : IJSRuntime
+    {
+        private string theme = "christmas";
+        public List<string> Selections { get; } = [];
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+            => InvokeAsync<TValue>(identifier, CancellationToken.None, args);
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
+        {
+            if (identifier == "lupTheme.get") return ValueTask.FromResult((TValue)(object)theme);
+            if (identifier == "lupTheme.set")
+            {
+                theme = (string)args![0]!;
+                Selections.Add(theme);
+                return ValueTask.FromResult(default(TValue)!);
+            }
+            return inner.InvokeAsync<TValue>(identifier, cancellationToken, args);
+        }
     }
 
     private sealed class LayoutApi : HttpMessageHandler

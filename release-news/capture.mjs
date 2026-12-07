@@ -3,7 +3,7 @@ import { mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { browserSeed, fixtureResponse, FIXED_TIME } from './fixtures.mjs';
+import { browserSeed, fixtureResponse, createCaptureFixtures, FIXED_TIME } from './fixtures.mjs';
 
 export const scenarios = Object.freeze(JSON.parse(readFileSync(new URL('./scenarios.json', import.meta.url), 'utf8'))
   .map(scenario => Object.freeze(scenario)));
@@ -117,7 +117,7 @@ export function createCaptureRouteHandler({ baseUrl, readStatic, fixtures = fixt
         ApiBaseUrl: `${base.origin}/api/`, Auth: { ClientId: 'capture-fixture-only', Authority: 'https://invalid.example', RedirectPath: '/auth/callback' }
       }) });
       if (kind === 'fixture') {
-        const value = fixtures(url, method);
+        const value = await fixtures(url, method, request.postData?.() || null);
         if (value?.staticPath) {
           const source = new URL(value.staticPath, base);
           if (classifyCaptureRequest({ url: source.href, method: 'GET' }, base) !== 'static') return await route.abort('blockedbyclient');
@@ -166,6 +166,22 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'arcade-result') {
+    await page.bringToFront();
+    if (!await page.locator('[data-arcade-dialog]').evaluate(dialog => dialog.open))
+      await page.locator('[data-arcade-open]').click();
+    await page.locator('[data-arcade-game="stack"]').click();
+    const stack = page.locator('[data-arcade-play="stack"]');
+    await stack.locator('[data-stack-start]').click();
+    await stack.locator('[data-stack-pause]').waitFor({ state: 'visible' });
+    // Play the real round. Eight or slightly more normal drops reach the top;
+    // the UI then calls its ordinary autosave bridge and renders the result.
+    const result = stack.locator('[data-arcade-result]');
+    for (let drop = 0; drop < 16 && !await result.isVisible(); drop++)
+      await stack.locator('[data-stack-action="drop"]').click();
+    await result.waitFor({ state: 'visible' });
+    await stack.locator('[data-result-status]').filter({ hasText: /Personlig rekord|Gemt på highscore/ }).waitFor({ state: 'visible' });
+  }
   if (id === 'editor') await page.locator('.notion-editor-root').getByText('Forbind sensoren, send målingen med MQTT', { exact: false }).waitFor();
   if (id === 'lectio') await page.getByRole('tab', { name: 'Elever', exact: true }).click();
   if (id === 'lectio-linking') {
@@ -249,10 +265,10 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
   const work = async () => {
     context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: 'da-DK', timezoneId: 'Europe/Copenhagen',
       serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light' });
-    await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic }));
+    await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic, fixtures: createCaptureFixtures() }));
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());
-    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home' }));
+    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home', theme: scenario.theme }));
     const page = await context.newPage();
     page.setDefaultTimeout(Math.min(timeout, ROUTE_TIMEOUT));
     page.setDefaultNavigationTimeout(Math.min(timeout, ROUTE_TIMEOUT));

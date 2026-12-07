@@ -3,6 +3,7 @@ import {
     moveStack, rotateStack, softDropStack, hardDropStack, stepStack,
     getStackGhostY, STACK_SHAPES, createStackRandom, STACK_RULES_VERSION, STACK_STEP_MS
 } from './logo-stack-engine.js?v=arcade-shared-20261204';
+import { mountArcadeResult } from './arcade-result.js?v=arcade-finish-20261207';
 
 const recordKey = 'lup-arcade-logo-stack-best-v1';
 const colors = { l: '#c39bff', u: '#63e3db', p: '#ffce75' };
@@ -42,6 +43,16 @@ export function mountLogoStack(root, bridge = null) {
     let starting = false;
     let saving = false;
     let saved = false;
+    let completed = false;
+    let lastFeedback = null;
+    let lastFailure = null;
+    let roundBest = best;
+    let lastCueScore = 0;
+    const resultScreen = mountArcadeResult(section, {
+        game: 'stack', bridge,
+        onRestart: () => restartRound(true),
+        onRetry: saveRun
+    });
 
     function setText(element, value) {
         if (element && element.textContent !== value) element.textContent = value;
@@ -61,7 +72,7 @@ export function mountLogoStack(root, bridge = null) {
         restart.hidden = game.status === 'ready';
         setText(restart, game.status === 'gameover' ? 'Ny runde' : 'Start forfra');
         if (save) {
-            save.hidden = !rankedRun || game.status !== 'gameover';
+            save.hidden = true;
             save.disabled = saving || saved;
             setText(save, saved ? 'Gemt' : saving ? 'Gemmer…' : 'Gem på highscore');
         }
@@ -81,6 +92,36 @@ export function mountLogoStack(root, bridge = null) {
             }
         }
         setText(metrics.status, message);
+        finishGame();
+    }
+
+    function renderResult() {
+        resultScreen.show({ score: game.score, durationMs: game.elapsedMs, level: game.level, localBest: game.score > roundBest });
+        if (saving) resultScreen.saving();
+        else if (lastFeedback) resultScreen.complete(lastFeedback);
+        else if (lastFailure) resultScreen.failed(lastFailure);
+    }
+
+    function finishGame() {
+        if (game.status !== 'gameover' || completed || disposed) return;
+        completed = true;
+        renderResult();
+        if (rankedRun && bridge?.invokeMethodAsync) void saveRun();
+        else {
+            lastFeedback = { saved: false, localOnly: true, message: 'Denne runde er gemt lokalt.' };
+            resultScreen.complete(lastFeedback);
+        }
+    }
+
+    function restartRound(immediate = false) {
+        ++attempt;
+        starting = false; rankedRun = null; saving = false; saved = false;
+        completed = false; lastFeedback = null; lastFailure = null; inputs = []; lastCueScore = 0;
+        setText(saveStatus, '');
+        resultScreen.reset();
+        stopLoop(); restartStack(game); updateControls(); draw();
+        if (immediate) run();
+        else start.focus({ preventScroll: true });
     }
 
     function isActive() {
@@ -170,7 +211,13 @@ export function mountLogoStack(root, bridge = null) {
         drawPreview();
     }
 
+    function cue(kind) {
+        if (typeof CustomEvent === 'function') section.dispatchEvent(new CustomEvent('arcade:cue', { bubbles: true, detail: { kind } }));
+    }
+
     function rememberScore() {
+        if (game.score > lastCueScore) cue('point');
+        lastCueScore = game.score;
         if (game.score <= best) return;
         best = game.score;
         try { localStorage.setItem(recordKey, String(best)); } catch { /* Local play remains available. */ }
@@ -233,6 +280,8 @@ export function mountLogoStack(root, bridge = null) {
         saved = false;
         saving = false;
         setText(saveStatus, '');
+        completed = false; lastFeedback = null; lastFailure = null; lastCueScore = 0;
+        resultScreen.reset();
         updateControls();
         let candidate = null;
         if (bridge) {
@@ -246,8 +295,10 @@ export function mountLogoStack(root, bridge = null) {
         }
         if (candidate?.rulesVersion === STACK_RULES_VERSION && candidate.id
             && Number.isInteger(candidate.seed) && candidate.seed >= 0 && candidate.seed <= 0xffffffff) rankedRun = candidate;
+        roundBest = best;
         game = createLogoStack({ random: rankedRun ? createStackRandom(rankedRun.seed) : Math.random });
         startStack(game);
+        cue('start');
         run();
     }
 
@@ -260,23 +311,31 @@ export function mountLogoStack(root, bridge = null) {
     async function saveRun() {
         if (!isActive() || !rankedRun || saving || saved || game.status !== 'gameover') return;
         const revision = attempt;
-        saving = true;
+        const runId = rankedRun.id;
+        saving = true; lastFeedback = null; lastFailure = null;
         setText(saveStatus, 'Gemmer dit resultat…');
-        updateControls();
+        resultScreen.saving(); updateControls();
         try {
-            const result = await bridge.invokeMethodAsync('SaveArcadeRun', 'stack', rankedRun.id, {
-                rulesVersion: STACK_RULES_VERSION, steps: game.steps, inputs
+            const feedback = await bridge.invokeMethodAsync('SaveArcadeRun', 'stack', runId, {
+                rulesVersion: STACK_RULES_VERSION, steps: game.steps, inputs: inputs.map(input => ({ ...input }))
             });
-            if (disposed || revision !== attempt) return;
-            saved = !!result;
-            setText(saveStatus, saved ? 'Dit resultat er gemt på highscorelisten.' : 'Resultatet kunne ikke gemmes. Se beskeden ved highscorelisten, og prøv igen.');
-        } catch {
-            if (!disposed && revision === attempt) setText(saveStatus, 'Forbindelsen blev afbrudt. Prøv at gemme igen.');
-        } finally {
-            if (!disposed && revision === attempt) {
-                saving = false;
-                updateControls();
+            if (disposed || revision !== attempt || rankedRun?.id !== runId) return;
+            saved = feedback?.saved === true;
+            if (feedback && typeof feedback.saved === 'boolean') {
+                lastFeedback = feedback;
+                setText(saveStatus, feedback.message || (saved ? 'Dit resultat er gemt på highscorelisten.' : 'Resultatet kunne ikke gemmes. Prøv igen.'));
+                resultScreen.complete(feedback);
+            } else {
+                lastFailure = 'Resultatet kunne ikke gemmes. Dit lokale spil er bevaret. Prøv igen.';
+                setText(saveStatus, lastFailure); resultScreen.failed(lastFailure);
             }
+        } catch {
+            if (!disposed && revision === attempt && rankedRun?.id === runId) {
+                lastFailure = 'Forbindelsen blev afbrudt. Prøv at gemme igen.';
+                setText(saveStatus, lastFailure); resultScreen.failed(lastFailure);
+            }
+        } finally {
+            if (!disposed && revision === attempt) { saving = false; updateControls(); }
         }
     }
 
@@ -304,7 +363,7 @@ export function mountLogoStack(root, bridge = null) {
         rememberScore();
         updateControls();
         draw();
-        canvas.focus({ preventScroll: true });
+        if (game.status === 'running') canvas.focus({ preventScroll: true });
     }
 
     section.addEventListener('click', event => {
@@ -314,18 +373,7 @@ export function mountLogoStack(root, bridge = null) {
         else if (button.hasAttribute('data-stack-pause')) togglePause();
         else if (button.hasAttribute('data-stack-save')) void saveRun();
         else if (button.hasAttribute('data-stack-restart')) {
-            ++attempt;
-            starting = false;
-            rankedRun = null;
-            saving = false;
-            saved = false;
-            inputs = [];
-            setText(saveStatus, '');
-            stopLoop();
-            restartStack(game);
-            updateControls();
-            draw();
-            start.focus({ preventScroll: true });
+            restartRound();
         } else if (button.dataset.stackAction) perform(button.dataset.stackAction);
     }, { signal: events.signal });
 
@@ -365,11 +413,13 @@ export function mountLogoStack(root, bridge = null) {
             visible = true;
             updateControls();
             draw();
+            if (game.status === 'gameover') { renderResult(); return; }
             const focus = game.status === 'ready' ? start : game.status === 'paused' ? pauseButton : restart;
             focus.focus({ preventScroll: true });
         },
         hide() {
             visible = false;
+            resultScreen.hide();
             pause();
         },
         pause,
@@ -380,14 +430,19 @@ export function mountLogoStack(root, bridge = null) {
             saving = false;
             saved = false;
             inputs = [];
-            setText(saveStatus, '');
+            lastFeedback = { saved: false, localOnly: true, message: 'Kontoen er skiftet. Start et nyt spil for at gemme en highscore.' };
+            lastFailure = null;
+            resultScreen.reset();
+            setText(saveStatus, lastFeedback.message);
             pause();
+            if (completed && isActive()) renderResult();
         },
         dispose() {
             if (disposed) return;
             visible = false;
             pause();
             disposed = true;
+            resultScreen.dispose();
             events.abort();
             themeObserver.disconnect();
             resizeObserver.disconnect();

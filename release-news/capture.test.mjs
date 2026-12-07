@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { browserSeed, fixtureResponse, ids, FIXED_TIME } from './fixtures.mjs';
+import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } from './fixtures.mjs';
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
 const base = 'http://web:3000/';
-function requestRoute(url, method = 'GET', navigation = false) {
+function requestRoute(url, method = 'GET', navigation = false, body = null) {
   const seen = {};
-  return { seen, request: () => ({ url: () => url, method: () => method, isNavigationRequest: () => navigation,
+  return { seen, request: () => ({ url: () => url, method: () => method, postData: () => body, isNavigationRequest: () => navigation,
     headers: () => ({ authorization: 'Bearer must-not-forward', cookie: 'must-not-forward', 'x-service-key': 'must-not-forward' }) }),
   fulfill: async response => { seen.fulfilled = response; }, abort: async reason => { seen.aborted = reason; } };
 }
@@ -112,6 +112,8 @@ test('browser state contains only the fixed fake identity and never a worker ser
     assert.equal(JSON.stringify(seed).includes(process.env.RELEASE_NEWS_SERVICE_KEY), false);
     assert.deepEqual(seed, browserSeed());
     assert.equal(browserSeed({ guest: true }).token, null);
+    assert.equal(browserSeed({ theme: 'arcade' }).theme, 'arcade');
+    assert.equal(browserSeed({ theme: 'unknown' }).theme, 'light');
   } finally {
     if (before === undefined) delete process.env.RELEASE_NEWS_SERVICE_KEY; else process.env.RELEASE_NEWS_SERVICE_KEY = before;
   }
@@ -174,7 +176,7 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 40);
+  assert.equal(scenarios.length, 41);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;
@@ -189,4 +191,57 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   assert.ok(items.every(item => item.notebookTitle.includes('Eksempelforløb') && item.sourceHref.startsWith('/notes/')));
   assert.equal(fixtureResponse(`${items[0].imageUrl}?thumbnail=true`).contentType, 'image/webp');
   assert.deepEqual(JSON.parse(fixtureResponse('/api/character-artwork?characterSlug=raymond').body).items, []);
+  const arcade = scenarios.find(scenario => scenario.id === 'arcade-result');
+  assert.equal(arcade.route, '/games#lup-arcade');
+  assert.deepEqual(arcade.link, { path: '/games#lup-arcade', label: 'Åbn LUP Arcade' });
+  assert.equal(arcade.theme, 'arcade');
+  assert.equal(arcade.selector, "[data-arcade-play='stack']");
+  assert.equal(classifyCaptureRequest({ url: 'http://web:3000/games', navigation: true }, base), 'static');
+});
+
+test('the isolated arcade fixture replays real inputs and publishes only inside its browser context', async () => {
+  const first = createCaptureFixtures(), second = createCaptureFixtures();
+  const challenge = JSON.parse((await first('/api/arcade/stack/runs', 'POST')).body);
+  assert.equal(challenge.seed, 42);
+  assert.equal(challenge.rulesVersion, 'logo-stack-1');
+  const finishPath = `/api/arcade/stack/runs/${challenge.id}/finish`;
+  const replay = { rulesVersion: challenge.rulesVersion, steps: 0,
+    inputs: Array.from({ length: 8 }, () => ({ step: 0, action: 'drop' })) };
+  assert.equal((await second(finishPath, 'POST', JSON.stringify(replay))).status, 404);
+  const result = await first(finishPath, 'POST', JSON.stringify(replay));
+  assert.equal(result.status, 200);
+  assert.deepEqual(JSON.parse(result.body), { score: 160, durationMs: 0, level: 1 });
+  assert.deepEqual(await first(finishPath, 'POST', JSON.stringify(replay)), result);
+  assert.equal((await first(finishPath, 'POST', JSON.stringify({ ...replay, steps: 1 }))).status, 409);
+  const board = JSON.parse((await first('/api/arcade/stack/leaderboard')).body);
+  assert.equal(board.me.rank, 2);
+  assert.equal(board.me.score, 160);
+  assert.equal(board.me.displayName, 'Underviser QA');
+  assert.equal(board.points.filter(player => player.isMe).length, 1);
+  assert.equal(JSON.parse((await second('/api/arcade/stack/leaderboard')).body).me.score, 40);
+  assert.deepEqual(JSON.parse((await first('/api/arcade/breaker/leaderboard')).body), { points: [], me: null });
+  assert.deepEqual(JSON.parse((await first('/api/arcade/snake/leaderboard')).body), { points: [], times: [], me: null });
+  assert.equal(JSON.stringify(board).includes('@'), false);
+});
+
+test('arcade capture mutations never call a real API and cannot submit client points or incomplete games', async () => {
+  let staticCalls = 0;
+  const fixtures = createCaptureFixtures();
+  const handler = createCaptureRouteHandler({ baseUrl: base, fixtures, readStatic: () => { staticCalls++; throw new Error('not expected'); } });
+  const start = requestRoute('http://web:3000/api/arcade/stack/runs', 'POST');
+  await handler(start);
+  const challenge = JSON.parse(start.seen.fulfilled.body);
+  const url = `http://web:3000/api/arcade/stack/runs/${challenge.id}/finish`;
+  for (const body of [null, '{}', '{broken', JSON.stringify({ rulesVersion: 'logo-stack-1', steps: 1, inputs: [] }),
+    JSON.stringify({ rulesVersion: 'logo-stack-1', steps: 0, inputs: [], score: 99999 }),
+    JSON.stringify({ rulesVersion: 'logo-stack-1', steps: 180001, inputs: [] }),
+    JSON.stringify({ rulesVersion: 'logo-stack-1', steps: 2, inputs: [{ step: 2, action: 'drop' }, { step: 1, action: 'drop' }] })]) {
+    const invalid = requestRoute(url, 'POST', false, body);
+    await handler(invalid);
+    assert.equal(invalid.seen.fulfilled.status, 400);
+  }
+  const unknown = requestRoute('http://web:3000/api/arcade/private', 'POST');
+  await handler(unknown);
+  assert.equal(unknown.seen.fulfilled.status, 404);
+  assert.equal(staticCalls, 0);
 });

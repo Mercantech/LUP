@@ -37,14 +37,19 @@ public sealed class ArcadeGamesController(AppDbContext db, TimeProvider clock) :
         var entries = new List<ArcadeGameEntry>(10);
         (int Score, long Duration)? previous = null;
         var rank = 0;
-        foreach (var row in best.Take(10))
+        var position = 0;
+        ArcadeGameEntry? me = null;
+        foreach (var row in best)
         {
             var value = (row.Score, row.DurationMs);
-            if (previous != value) rank = entries.Count + 1;
+            if (previous != value) rank = position + 1;
+            position++;
             previous = value;
-            entries.Add(new(rank, row.DisplayName.Trim(), row.Score, row.DurationMs, row.Level, row.UserSub == subject));
+            var entry = new ArcadeGameEntry(rank, row.DisplayName.Trim(), row.Score, row.DurationMs, row.Level, row.UserSub == subject);
+            if (entries.Count < 10) entries.Add(entry);
+            if (entry.IsMe) me = entry;
         }
-        return Ok(new ArcadeGameLeaderboard(entries));
+        return Ok(new ArcadeGameLeaderboard(entries, me));
     }
 
     [HttpPost("runs"), RequestSizeLimit(1024)]
@@ -72,7 +77,7 @@ public sealed class ArcadeGamesController(AppDbContext db, TimeProvider clock) :
         return Ok(new ArcadeGameStart(run.Id, checked((uint)run.Seed), version, run.ExpiresAtUtc));
     }
 
-    // Finishing is the player's explicit request to publish this result.
+    // Finishing publishes the verified result; the Arcade UI announces automatic saving before play.
     [HttpPost("runs/{id:guid}/finish"), RequestSizeLimit(3 * 1024 * 1024)]
     public async Task<IActionResult> Finish(string game, Guid id, ArcadeGameFinish request, CancellationToken ct)
     {

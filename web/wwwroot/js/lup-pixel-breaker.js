@@ -2,6 +2,7 @@ import {
     BREAKER_COLORS, PIXEL_BREAKER_RULES_VERSION, PIXEL_BREAKER_STEP_MS, PIXEL_BREAKER_REPLAY_LIMITS, createPixelBreaker, moveBreakerPaddle, launchPixelBreaker,
     pausePixelBreaker, resumePixelBreaker, restartPixelBreaker, stepPixelBreaker
 } from './pixel-breaker-engine.js?v=arcade-duo-20261204';
+import { mountArcadeResult } from './arcade-result.js?v=arcade-finish-20261207';
 
 const recordKey = 'lup-arcade-pixel-breaker-best-v1';
 const instances = new WeakMap();
@@ -37,6 +38,10 @@ export function mountPixelBreaker(root, bridge = null) {
     let particles = [];
     let generation = 0, starting = false, saving = false, saved = false, rankedRun = null;
     let replaySteps = 0, replayInputs = [], currentAxis = 0, lastPaddle = 3000, accumulated = 0;
+    let completed = false, lastFeedback = null, lastFailure = null, roundBest = best, lastCueScore = 0, finishedResult = null;
+    const resultScreen = mountArcadeResult(section, {
+        game: 'breaker', bridge, onRestart: () => restartRound(true), onRetry: saveResult
+    });
     let resizer, observer;
     const originalTouchAction = canvas?.style?.touchAction || '';
     if (canvas?.style) canvas.style.touchAction = 'none';
@@ -69,7 +74,7 @@ export function mountPixelBreaker(root, bridge = null) {
         }
         if (stats.restart) { stats.restart.hidden = game.status === 'ready'; text(stats.restart, game.status === 'gameover' ? 'Spil igen' : 'Start forfra'); }
         if (stats.save) {
-            stats.save.hidden = !rankedRun || game.status !== 'gameover';
+            stats.save.hidden = true;
             stats.save.disabled = saving || saved;
             text(stats.save, saved ? 'Gemt' : saving ? 'Gemmer…' : 'Gem på highscore');
         }
@@ -86,9 +91,43 @@ export function mountPixelBreaker(root, bridge = null) {
             button.disabled = !context || starting || game.status === 'gameover'
                 || (button.getAttribute('data-breaker-action') === 'launch' && game.status === 'running');
         });
+        finishGame();
     }
 
+    function renderResult() {
+        resultScreen.show(finishedResult ?? { score: game.score, durationMs: replaySteps * PIXEL_BREAKER_STEP_MS, level: game.level, localBest: game.score > roundBest });
+        if (saving) resultScreen.saving();
+        else if (lastFeedback) resultScreen.complete(lastFeedback);
+        else if (lastFailure) resultScreen.failed(lastFailure);
+    }
+    function finishGame() {
+        if (game.status !== 'gameover' || completed || disposed) return;
+        completed = true;
+        finishedResult = { score: game.score, durationMs: replaySteps * PIXEL_BREAKER_STEP_MS, level: game.level, localBest: game.score > roundBest };
+        renderResult();
+        if (rankedRun && bridge?.invokeMethodAsync) void saveResult();
+        else {
+            lastFeedback = { saved: false, localOnly: true, message: 'Denne runde er gemt lokalt.' };
+            resultScreen.complete(lastFeedback);
+        }
+    }
+    function restartRound(immediate = false) {
+        generation++; starting = false; saving = false; saved = false; rankedRun = null;
+        completed = false; lastFeedback = null; lastFailure = null; lastCueScore = 0; finishedResult = null;
+        replaySteps = 0; replayInputs = []; currentAxis = 0; lastPaddle = 3000;
+        resultScreen.reset();
+        stopLoop(); keys.clear(); fingers.clear(); particles = []; restartPixelBreaker(game, 0);
+        text(stats['save-status'], ''); updateControls(); draw();
+        if (immediate) startOrResume();
+        else stats.start?.focus({ preventScroll: true });
+    }
+
+    function cue(kind) {
+        if (typeof CustomEvent === 'function') section.dispatchEvent(new CustomEvent('arcade:cue', { bubbles: true, detail: { kind } }));
+    }
     function rememberScore() {
+        if (game.score > lastCueScore) cue('point');
+        lastCueScore = game.score;
         if (game.score <= best) return;
         best = game.score;
         try { localStorage.setItem(recordKey, String(best)); } catch { /* Local play also works without storage. */ }
@@ -197,7 +236,7 @@ export function mountPixelBreaker(root, bridge = null) {
     }
     function launch() {
         if (game.status === 'ready' || game.status === 'serving') {
-            recordInput('launch', null); launchPixelBreaker(game);
+            recordInput('launch', null); launchPixelBreaker(game); cue('start');
         }
         updateControls(); draw(); ensureLoop(); canvas.focus({ preventScroll: true });
     }
@@ -206,6 +245,8 @@ export function mountPixelBreaker(root, bridge = null) {
         const valid = run && typeof run.id === 'string' && run.id.length > 0
             && run.rulesVersion === PIXEL_BREAKER_RULES_VERSION && Number.isInteger(run.seed) && run.seed >= 0 && run.seed <= 0xffffffff;
         rankedRun = valid ? run : null;
+        completed = false; lastFeedback = null; lastFailure = null; roundBest = best; lastCueScore = 0; finishedResult = null;
+        resultScreen.reset();
         restartPixelBreaker(game, valid ? run.seed : 0);
         replaySteps = 0; replayInputs = []; currentAxis = 0; lastPaddle = 3000; saved = false;
         particles = []; stopLoop(); text(stats['save-status'], '');
@@ -226,13 +267,21 @@ export function mountPixelBreaker(root, bridge = null) {
         const attempt = generation, id = rankedRun.id;
         const replay = { rulesVersion: PIXEL_BREAKER_RULES_VERSION, steps: replaySteps,
             inputs: replayInputs.map(input => ({ ...input })) };
-        saving = true; updateControls(); text(stats['save-status'], 'Gemmer dit resultat…');
-        let result = null;
-        try { result = await bridge.invokeMethodAsync('SaveArcadeRun', 'breaker', id, replay); } catch { /* The same run can safely be retried. */ }
+        saving = true; lastFeedback = null; lastFailure = null;
+        resultScreen.saving(); updateControls(); text(stats['save-status'], 'Gemmer dit resultat…');
+        let feedback = null;
+        try { feedback = await bridge.invokeMethodAsync('SaveArcadeRun', 'breaker', id, replay); } catch { /* The same run can safely be retried. */ }
         if (disposed || attempt !== generation || rankedRun?.id !== id) return;
         saving = false;
-        saved = !!result && Number.isSafeInteger(result.score) && result.score >= 0;
-        text(stats['save-status'], saved ? 'Dit resultat er gemt på fælles highscore.' : 'Resultatet kunne ikke gemmes. Dit lokale spil er bevaret. Prøv igen.');
+        saved = feedback?.saved === true;
+        if (feedback && typeof feedback.saved === 'boolean') {
+            lastFeedback = feedback;
+            text(stats['save-status'], feedback.message || (saved ? 'Dit resultat er gemt på fælles highscore.' : 'Resultatet kunne ikke gemmes. Prøv igen.'));
+            resultScreen.complete(feedback);
+        } else {
+            lastFailure = 'Resultatet kunne ikke gemmes. Dit lokale spil er bevaret. Prøv igen.';
+            text(stats['save-status'], lastFailure); resultScreen.failed(lastFailure);
+        }
         updateControls();
     }
     function tick(time) {
@@ -259,7 +308,7 @@ export function mountPixelBreaker(root, bridge = null) {
         if (game.status === 'running' && visible()) frame = requestAnimationFrame(tick);
     }
     function startOrResume() {
-        if (!context || !visible() || starting) return;
+        if (!context || !visible() || starting || game.status === 'gameover') return;
         if (game.status === 'ready') {
             if (bridge?.invokeMethodAsync) { void beginRound(); return; }
             prepareRound(null); return;
@@ -290,11 +339,7 @@ export function mountPixelBreaker(root, bridge = null) {
         else if (target.closest?.('[data-breaker-pause]')) {
             if (game.status === 'paused') startOrResume(); else pause();
         } else if (target.closest?.('[data-breaker-restart]')) {
-            generation++; starting = false; saving = false; saved = false; rankedRun = null;
-            replaySteps = 0; replayInputs = []; currentAxis = 0; lastPaddle = 3000;
-            stopLoop(); keys.clear(); fingers.clear(); particles = []; restartPixelBreaker(game, 0);
-            text(stats['save-status'], '');
-            updateControls(); draw(); stats.start?.focus({ preventScroll: true });
+            restartRound();
         } else {
             const button = actionButton(target);
             const action = button?.getAttribute('data-breaker-action');
@@ -303,7 +348,7 @@ export function mountPixelBreaker(root, bridge = null) {
         }
     });
     listen(section, 'keydown', event => {
-        if (!visible() || event.altKey || event.ctrlKey || event.metaKey
+        if (!visible() || game.status === 'gameover' || event.altKey || event.ctrlKey || event.metaKey
             || event.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
         const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
         if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
@@ -348,19 +393,23 @@ export function mountPixelBreaker(root, bridge = null) {
             if (disposed) return;
             if (game.status === 'running') pause();
             shown = true; best = Math.max(best, readRecord()); updateControls(); draw();
+            if (game.status === 'gameover') { renderResult(); return; }
             const focus = game.status === 'paused' ? stats.pause : game.status === 'gameover' ? stats.restart : stats.start;
             if (visible()) focus?.focus({ preventScroll: true });
         },
-        hide() { if (disposed) return; shown = false; pause(); },
+        hide() { if (disposed) return; shown = false; resultScreen.hide(); pause(); },
         pause,
         accountChanged() {
             if (disposed) return;
             generation++; starting = false; saving = false; saved = false; rankedRun = null; replayInputs = []; replaySteps = 0;
-            pause(); text(stats['save-status'], 'Kontoen er skiftet. Start et nyt spil for at gemme en highscore.');
+            lastFeedback = { saved: false, localOnly: true, message: 'Kontoen er skiftet. Start et nyt spil for at gemme en highscore.' };
+            lastFailure = null; resultScreen.reset();
+            pause(); text(stats['save-status'], lastFeedback.message);
+            if (completed && visible()) renderResult();
         },
         dispose() {
             if (disposed) return;
-            generation++; rankedRun = null; pause(); disposed = true; shown = false; events.abort(); resizer?.disconnect(); observer?.disconnect();
+            generation++; rankedRun = null; pause(); disposed = true; shown = false; resultScreen.dispose(); events.abort(); resizer?.disconnect(); observer?.disconnect();
             if (canvas?.style) canvas.style.touchAction = originalTouchAction;
             instances.delete(section);
         }

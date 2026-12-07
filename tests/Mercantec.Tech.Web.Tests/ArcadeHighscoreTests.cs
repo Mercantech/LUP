@@ -8,6 +8,7 @@ using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Mercantec.Tech.Web.Components;
 using Mercantec.Tech.Web.Games;
+using Mercantec.Tech.Web.ProfileNames;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -34,7 +35,8 @@ public sealed class ArcadeHighscoreTests
         Assert.All(views, view =>
         {
             Assert.True(view.HasAttribute("hidden"));
-            Assert.Single(view.QuerySelectorAll("button[data-arcade-back]"));
+            Assert.Equal(2, view.QuerySelectorAll("button[data-arcade-back]").Length);
+            Assert.Single(view.QuerySelectorAll("[data-arcade-result]"));
         });
         foreach (var game in new[] { "snake", "stack", "breaker" })
         {
@@ -76,7 +78,7 @@ public sealed class ArcadeHighscoreTests
     }
 
     [Fact]
-    public async Task The_player_explicitly_saves_one_owned_run_then_sees_the_server_leaderboards()
+    public async Task An_owned_completed_run_is_published_once_then_shows_the_server_leaderboards()
     {
         using var api = new SnakeApi();
         await using var context = new ArcadeContext(api);
@@ -90,7 +92,7 @@ public sealed class ArcadeHighscoreTests
         Assert.Equal(0, api.Finishes);
 
         var result = await component.InvokeAsync(() => component.Instance.SaveRankedRun(run!.Id.ToString(), Replay));
-        Assert.Equal(SnakeApi.Result, result);
+        AssertSaved(SnakeApi.Result, result);
         Assert.Equal(1, api.Finishes);
         Assert.All(api.Subjects, subject => Assert.Equal(ArcadeContext.Subject, subject));
         Assert.Equal(Replay.RulesVersion, api.SubmittedReplay?.RulesVersion);
@@ -134,7 +136,9 @@ public sealed class ArcadeHighscoreTests
         var component = context.Render<ArcadeHub>();
         var run = await component.InvokeAsync(() => component.Instance.BeginRankedRun());
 
-        Assert.Null(await component.InvokeAsync(() => component.Instance.SaveRankedRun(run!.Id.ToString(), Replay)));
+        var failure = await component.InvokeAsync(() => component.Instance.SaveRankedRun(run!.Id.ToString(), Replay));
+        Assert.False(failure!.Saved);
+        Assert.True(failure.NeedsProfileName);
         component.WaitForAssertion(() => Assert.Equal("/profile", component.Find(".snake-save-area a").GetAttribute("href")));
         Assert.Contains("profilnavn", component.Find(".snake-ranking-message").TextContent);
         Assert.Empty(component.FindAll(".snake-ranking table"));
@@ -155,7 +159,7 @@ public sealed class ArcadeHighscoreTests
     [Theory]
     [InlineData("stack")]
     [InlineData("breaker")]
-    public async Task Guests_have_an_explicit_save_action_but_never_create_or_publish_a_shared_run(string game)
+    public async Task Guests_see_finish_actions_but_never_create_or_publish_a_shared_run(string game)
     {
         using var api = new ArcadeApi();
         await using var context = new ArcadeContext(api, guest: true);
@@ -174,7 +178,7 @@ public sealed class ArcadeHighscoreTests
     }
 
     [Fact]
-    public async Task Stack_and_Breaker_keep_separate_runs_and_publish_only_after_each_explicit_save()
+    public async Task Stack_and_Breaker_keep_separate_runs_and_publish_each_result_independently()
     {
         using var api = new ArcadeApi();
         await using var context = new ArcadeContext(api);
@@ -185,13 +189,13 @@ public sealed class ArcadeHighscoreTests
 
         Assert.Equal(0, api.Finishes);
         Assert.Null(await component.InvokeAsync(() => component.Instance.SaveArcadeRun("stack", breaker!.Id.ToString(), GameReplay("stack"))));
-        Assert.Equal(ArcadeApi.Result("stack"), await component.InvokeAsync(() => component.Instance.SaveArcadeRun("stack", stack!.Id.ToString(), GameReplay("stack"))));
+        AssertSaved(ArcadeApi.Result("stack"), await component.InvokeAsync(() => component.Instance.SaveArcadeRun("stack", stack!.Id.ToString(), GameReplay("stack"))));
         Assert.Equal(1, api.Finishes);
         Assert.Contains("Mika", component.Find("[data-stack-highscores]").TextContent);
         Assert.Contains("Niveau 3", component.Find("[data-stack-highscores]").TextContent);
         Assert.Empty(component.FindAll("[data-breaker-highscores] table"));
 
-        Assert.Equal(ArcadeApi.Result("breaker"), await component.InvokeAsync(() => component.Instance.SaveArcadeRun("breaker", breaker!.Id.ToString(), GameReplay("breaker"))));
+        AssertSaved(ArcadeApi.Result("breaker"), await component.InvokeAsync(() => component.Instance.SaveArcadeRun("breaker", breaker!.Id.ToString(), GameReplay("breaker"))));
         Assert.Contains("Noor", component.Find("[data-breaker-highscores]").TextContent);
         Assert.Equal(2, api.Finishes);
         Assert.All(api.Subjects, subject => Assert.Equal(ArcadeContext.Subject, subject));
@@ -216,7 +220,7 @@ public sealed class ArcadeHighscoreTests
         api.PendingBegin.SetResult(Response(ArcadeApi.Run(game) with { Id = Guid.NewGuid() }));
 
         Assert.Null(await oldStart);
-        Assert.Equal(ArcadeApi.Result(game), await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, newStart!.Id.ToString(), GameReplay(game))));
+        AssertSaved(ArcadeApi.Result(game), await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, newStart!.Id.ToString(), GameReplay(game))));
         Assert.Equal(1, api.Finishes);
     }
 
@@ -296,7 +300,9 @@ public sealed class ArcadeHighscoreTests
         var component = context.Render<ArcadeHub>();
         var run = await component.InvokeAsync(() => component.Instance.BeginArcadeRun(game));
 
-        Assert.Null(await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game))));
+        var failure = await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game)));
+        Assert.False(failure!.Saved);
+        Assert.True(failure.NeedsProfileName);
         Assert.Equal("/profile", component.Find($"[data-arcade-play='{game}'] .arcade-save-area a").GetAttribute("href"));
         Assert.Contains("profilnavn", component.Find($"[data-{game}-highscores] .snake-ranking-message").TextContent);
         Assert.Empty(component.FindAll($"[data-{game}-highscores] table"));
@@ -321,6 +327,196 @@ public sealed class ArcadeHighscoreTests
         await context.Auth.LogoutLocalAsync();
         api.PendingBegin.SetResult(Response(ArcadeApi.Run("stack")));
         await Assert.ThrowsAsync<ArcadeGamesException>(() => begin);
+    }
+
+    [Fact]
+    public async Task Each_game_has_a_named_finish_screen_with_profile_form_and_three_exit_actions()
+    {
+        using var api = new ArcadeApi();
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        foreach (var game in new[] { "snake", "stack", "breaker" })
+        {
+            var view = component.Find($"[data-arcade-play='{game}']");
+            var result = view.QuerySelector("[data-arcade-result]")!;
+            Assert.True(result.HasAttribute("hidden"));
+            Assert.Equal("true", result.GetAttribute("data-result-authenticated"));
+            Assert.Equal("region", result.GetAttribute("role"));
+            Assert.Equal("arcade-" + game + "-result-title", result.GetAttribute("aria-labelledby"));
+            Assert.Single(result.QuerySelectorAll("[data-result-again]"));
+            Assert.Single(result.QuerySelectorAll("[data-result-highscores]"));
+            Assert.Single(result.QuerySelectorAll("[data-arcade-back]"));
+            Assert.True(result.QuerySelector("[data-result-profile-form]")!.HasAttribute("hidden"));
+            Assert.Equal(ProfileNameRules.MaxLength.ToString(), result.QuerySelector("[data-result-profile-name]")!.GetAttribute("maxlength"));
+            Assert.Contains("automatisk", view.QuerySelector(".arcade-autosave-notice")!.TextContent);
+        }
+        Assert.Equal("false", component.Find("[data-arcade-sound]").GetAttribute("aria-pressed"));
+        Assert.Equal(0, api.Calls);
+    }
+
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("breaker")]
+    public async Task Saved_feedback_and_the_board_include_the_pupils_personal_rank_outside_top_ten(string game)
+    {
+        using var api = new ArcadeApi { OutsideTopTen = true };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        var run = await component.InvokeAsync(() => component.Instance.BeginArcadeRun(game));
+        var result = await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game)));
+        Assert.True(result!.Saved);
+        Assert.Equal(17, result.Rank);
+        Assert.Contains("#17", component.Find($"[data-{game}-highscores] .arcade-own-ranking").TextContent);
+        Assert.Single(component.FindAll($"[data-{game}-highscores] tbody tr"));
+        Assert.Contains("rank-1", component.Find($"[data-{game}-highscores] tbody tr").ClassList);
+    }
+
+    [Fact]
+    public async Task A_confirmed_first_personal_score_is_a_record_but_an_equal_later_run_is_not()
+    {
+        using var api = new ArcadeApi { EmptyBeforeFinish = true };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        await component.InvokeAsync(() => component.Instance.RefreshArcadeLeaderboard("stack"));
+        var first = await component.InvokeAsync(() => component.Instance.BeginArcadeRun("stack"));
+        var firstResult = await component.InvokeAsync(() => component.Instance.SaveArcadeRun("stack", first!.Id.ToString(), GameReplay("stack")));
+        Assert.True(firstResult!.NewBest);
+        var second = await component.InvokeAsync(() => component.Instance.BeginArcadeRun("stack"));
+        var secondResult = await component.InvokeAsync(() => component.Instance.SaveArcadeRun("stack", second!.Id.ToString(), GameReplay("stack")));
+        Assert.True(secondResult!.Saved);
+        Assert.False(secondResult.NewBest);
+    }
+
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("breaker")]
+    public async Task A_successful_finish_is_still_saved_when_the_following_ranking_refresh_fails(string game)
+    {
+        using var api = new ArcadeApi { FailLeaderboardAfterFinish = true };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        var run = await component.InvokeAsync(() => component.Instance.BeginArcadeRun(game));
+        var result = await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game)));
+        Assert.True(result!.Saved);
+        Assert.Null(result.Rank);
+        Assert.False(result.NewBest);
+        Assert.Contains("gemt", result.Message);
+        Assert.Contains("Ranglisten", result.Message);
+        Assert.Null(await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game))));
+        Assert.Equal(1, api.Finishes);
+    }
+
+    [Fact]
+    public async Task Snake_keeps_a_confirmed_save_when_its_ranking_refresh_fails()
+    {
+        using var api = new SnakeApi { FailLeaderboardAfterFinish = true };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        var run = await component.InvokeAsync(() => component.Instance.BeginRankedRun());
+        var result = await component.InvokeAsync(() => component.Instance.SaveRankedRun(run!.Id.ToString(), Replay));
+        Assert.True(result!.Saved);
+        Assert.Null(result.Rank);
+        Assert.Equal(1, api.Finishes);
+    }
+
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("breaker")]
+    public async Task Inline_profile_name_unblocks_the_same_finished_run_for_retry(string game)
+    {
+        using var api = new ArcadeApi { MissingProfileName = true };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        var run = await component.InvokeAsync(() => component.Instance.BeginArcadeRun(game));
+        var rejected = await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game)));
+        Assert.True(rejected!.NeedsProfileName);
+        var name = await component.InvokeAsync(() => component.Instance.SaveArcadeProfileName(game, "  Mika  "));
+        Assert.True(name.Saved);
+        Assert.Equal("Mika", api.ProfileDisplayName);
+        Assert.Equal(1, api.ProfilePuts);
+        Assert.True((await component.InvokeAsync(() => component.Instance.SaveArcadeRun(game, run!.Id.ToString(), GameReplay(game))))!.Saved);
+        Assert.Equal(2, api.Finishes);
+    }
+
+    [Fact]
+    public async Task Inline_profile_names_cannot_edit_other_accounts_or_publish_a_late_result_after_logout()
+    {
+        using var api = new ArcadeApi { PendingProfile = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await using var context = new ArcadeContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<ArcadeHub>();
+        Assert.False((await component.InvokeAsync(() => component.Instance.SaveArcadeProfileName("stack", "Mika"))).Saved);
+        await component.InvokeAsync(() => component.Instance.BeginArcadeRun("stack"));
+        Assert.False((await component.InvokeAsync(() => component.Instance.SaveArcadeProfileName("../stack", "Mika"))).Saved);
+        Assert.False((await component.InvokeAsync(() => component.Instance.SaveArcadeProfileName("stack", "mail@example.dk"))).Saved);
+        Assert.Equal(0, api.ProfilePuts);
+        var save = component.InvokeAsync(() => component.Instance.SaveArcadeProfileName("stack", "Mika"));
+        await api.ProfileStarted.Task;
+        await context.Auth.LogoutLocalAsync();
+        api.PendingProfile.SetResult(Response(new ProfileNameDto("Mika")));
+        Assert.False((await save).Saved);
+        Assert.Equal(0, api.Finishes);
+    }
+
+    [Fact]
+    public async Task An_initial_arcade_hash_opens_once_and_score_renders_do_not_reopen_the_hub()
+    {
+        using var api = new SnakeApi();
+        await using var context = new ArcadeContext(api, guest: true);
+        await context.Auth.InitializeAsync();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/games#lup-arcade");
+        var component = context.Render<ArcadeHub>();
+        component.WaitForAssertion(() => Assert.Equal(1, context.JavaScript.OpensFromLink));
+        component.Render();
+        component.Render();
+        Assert.Equal(1, context.JavaScript.OpensFromLink);
+        Assert.Equal(0, api.Calls);
+    }
+
+    [Fact]
+    public async Task Navigating_to_the_arcade_hash_opens_once_per_explicit_link_and_unsubscribes_on_disposal()
+    {
+        using var api = new SnakeApi();
+        await using var context = new ArcadeContext(api, guest: true);
+        await context.Auth.InitializeAsync();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        var component = context.Render<ArcadeHub>();
+        Assert.Equal(0, context.JavaScript.OpensFromLink);
+        await component.InvokeAsync(() => navigation.NavigateTo("/games#lup-arcade"));
+        component.WaitForAssertion(() => Assert.Equal(1, context.JavaScript.OpensFromLink));
+        await component.InvokeAsync(() => navigation.NavigateTo("/games#another-section"));
+        Assert.Equal(1, context.JavaScript.OpensFromLink);
+        await component.InvokeAsync(() => navigation.NavigateTo("/games#lup-arcade"));
+        component.WaitForAssertion(() => Assert.Equal(2, context.JavaScript.OpensFromLink));
+        await component.InvokeAsync(() => component.Instance.DisposeAsync().AsTask());
+        await component.InvokeAsync(() => navigation.NavigateTo("/games#another-section"));
+        await component.InvokeAsync(() => navigation.NavigateTo("/games#lup-arcade"));
+        Assert.Equal(2, context.JavaScript.OpensFromLink);
+    }
+
+    private static void AssertSaved(ArcadeGameResult expected, ArcadeSaveFeedback? actual)
+    {
+        Assert.NotNull(actual);
+        Assert.True(actual.Saved);
+        Assert.Equal(expected.Score, actual.Score);
+        Assert.Equal(expected.DurationMs, actual.DurationMs);
+        Assert.Equal(expected.Level, actual.Level);
+        Assert.False(actual.NeedsProfileName);
+    }
+
+    private static void AssertSaved(ArcadeSnakeResult expected, ArcadeSaveFeedback? actual)
+    {
+        Assert.NotNull(actual);
+        Assert.True(actual.Saved);
+        Assert.Equal(expected.Score, actual.Score);
+        Assert.Equal(expected.DurationMs, actual.DurationMs);
+        Assert.False(actual.NeedsProfileName);
     }
 
     private static ArcadeGameFinish GameReplay(string game) => game == "stack"
@@ -348,12 +544,14 @@ public sealed class ArcadeHighscoreTests
             Services.AddSingleton(new HttpClient(api) { BaseAddress = new Uri("https://lup.example/api/") });
             Services.AddSingleton<ArcadeSnakeClient>();
             Services.AddSingleton<ArcadeGamesClient>();
+            Services.AddSingleton<ProfileNameState>();
         }
     }
 
     private sealed class ArcadeJavaScript(bool guest) : IJSRuntime, IJSObjectReference
     {
         public int AccountChanges { get; private set; }
+        public int OpensFromLink { get; private set; }
 
         public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) => InvokeAsync<T>(identifier, default, args);
 
@@ -369,6 +567,7 @@ public sealed class ArcadeHighscoreTests
             }
             if (identifier is "import" or "mount") return ValueTask.FromResult((T)(object)this);
             if (identifier == "accountChanged") AccountChanges++;
+            if (identifier == "openFromLink") OpensFromLink++;
             return ValueTask.FromResult(default(T)!);
         }
 
@@ -384,7 +583,8 @@ public sealed class ArcadeHighscoreTests
         public int Finishes { get; private set; }
         public List<string> Subjects { get; } = [];
         public ArcadeSnakeFinish? SubmittedReplay { get; private set; }
-        public bool MissingProfileName { get; init; }
+        public bool MissingProfileName { get; set; }
+        public bool FailLeaderboardAfterFinish { get; init; }
         public TaskCompletionSource<HttpResponseMessage>? PendingFinish { get; init; }
         public TaskCompletionSource FinishStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -395,8 +595,9 @@ public sealed class ArcadeHighscoreTests
             var path = request.RequestUri!.AbsolutePath;
             if (request.Method == HttpMethod.Get && path == "/api/arcade/snake/leaderboard")
             {
+                if (FailLeaderboardAfterFinish && Finishes > 0) return new(HttpStatusCode.ServiceUnavailable);
                 var entry = new ArcadeSnakeEntry(1, "Lin", 690, 98050, true, true);
-                return Response(new ArcadeSnakeLeaderboard([entry], [entry]));
+                return Response(new ArcadeSnakeLeaderboard([entry], [entry], entry));
             }
             if (request.Method == HttpMethod.Post && path == "/api/arcade/snake/runs") return Response(Run);
             Assert.Equal($"/api/arcade/snake/runs/{Run.Id:D}/finish", path);
@@ -422,6 +623,13 @@ public sealed class ArcadeHighscoreTests
         public List<string> Subjects { get; } = [];
         public List<(string Game, ArcadeGameFinish Replay)> Submitted { get; } = [];
         public bool MissingProfileName { get; set; }
+        public bool OutsideTopTen { get; init; }
+        public bool EmptyBeforeFinish { get; init; }
+        public bool FailLeaderboardAfterFinish { get; init; }
+        public int ProfilePuts { get; private set; }
+        public string? ProfileDisplayName { get; private set; }
+        public TaskCompletionSource<HttpResponseMessage>? PendingProfile { get; init; }
+        public TaskCompletionSource ProfileStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public string? PendingGame { get; init; }
         public TaskCompletionSource<HttpResponseMessage>? PendingBegin { get; init; }
         public TaskCompletionSource<HttpResponseMessage>? PendingFinish { get; init; }
@@ -436,6 +644,18 @@ public sealed class ArcadeHighscoreTests
         {
             Calls++;
             Subjects.Add(Assert.Single(request.Headers.GetValues(ProfileNameRules.SubjectHeader)));
+            if (request.RequestUri!.AbsolutePath == "/api/me/profile")
+            {
+                if (request.Method == HttpMethod.Get) return Response(new ProfileNameDto(ProfileDisplayName));
+                Assert.Equal(HttpMethod.Put, request.Method);
+                ProfilePuts++;
+                var update = await request.Content!.ReadFromJsonAsync<UpdateProfileNameRequest>(ct);
+                ProfileStarted.TrySetResult();
+                if (PendingProfile is not null) return await PendingProfile.Task;
+                ProfileDisplayName = update!.DisplayName;
+                MissingProfileName = false;
+                return Response(new ProfileNameDto(ProfileDisplayName));
+            }
             var parts = request.RequestUri!.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal("api", parts[0]);
             Assert.Equal("arcade", parts[1]);
@@ -446,8 +666,11 @@ public sealed class ArcadeHighscoreTests
                 _rankings[game] = _rankings.GetValueOrDefault(game) + 1;
                 LeaderboardStarted.TrySetResult();
                 if (PendingGame == game && _rankings[game] == 1 && PendingLeaderboard is not null) return await PendingLeaderboard.Task;
+                if (FailLeaderboardAfterFinish && Finishes > 0) return new(HttpStatusCode.ServiceUnavailable);
+                if (EmptyBeforeFinish && Finishes == 0) return Response(new ArcadeGameLeaderboard([]));
                 var result = Result(game);
-                return Response(new ArcadeGameLeaderboard([new(1, game == "stack" ? "Mika" : "Noor", result.Score, result.DurationMs, result.Level, true)]));
+                var own = new ArcadeGameEntry(OutsideTopTen ? 17 : 1, game == "stack" ? "Mika" : "Noor", result.Score, result.DurationMs, result.Level, true);
+                return Response(new ArcadeGameLeaderboard(OutsideTopTen ? [new(1, "Ada", 2000, 100000, 4, false)] : [own], own));
             }
             Assert.Equal(HttpMethod.Post, request.Method);
             Assert.Equal("runs", parts[3]);

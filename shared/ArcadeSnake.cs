@@ -14,4 +14,4 @@ public sealed record ArcadeSnakeFinish([property: JsonRequired] string RulesVers
 
 public sealed record ArcadeSnakeResult(int Score, long DurationMs, bool Won);
 public sealed record ArcadeSnakeEntry(int Rank, string DisplayName, int Score, long DurationMs, bool Won, bool IsMe);
-public sealed record ArcadeSnakeLeaderboard(IReadOnlyList<ArcadeSnakeEntry> Points, IReadOnlyList<ArcadeSnakeEntry> Times);
+public sealed record ArcadeSnakeLeaderboard(IReadOnlyList<ArcadeSnakeEntry> Points, IReadOnlyList<ArcadeSnakeEntry> Times, ArcadeSnakeEntry? Me = null);

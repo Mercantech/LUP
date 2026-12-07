@@ -2,8 +2,10 @@ import {
     createSnakeGame, createSeededRandom, SNAKE_RULES_VERSION, startGame, queueDirection, stepGame,
     pauseGame, resumeGame, restartGame
 } from './arcade-snake-engine.js?v=highscore-colors-20261204';
-import { mountLogoStack } from './lup-logo-stack.js?v=arcade-shared-20261204';
-import { mountPixelBreaker } from './lup-pixel-breaker.js?v=arcade-shared-20261204';
+import { mountLogoStack } from './lup-logo-stack.js?v=arcade-finish-20261207';
+import { mountPixelBreaker } from './lup-pixel-breaker.js?v=arcade-finish-20261207';
+import { mountArcadeResult } from './arcade-result.js?v=arcade-finish-20261207';
+import { mountArcadeExperience } from './arcade-experience.js?v=arcade-finish-20261207';
 
 const recordKey = 'lup-arcade-snake-best-v1';
 const directions = {
@@ -31,6 +33,7 @@ export function mount(root = null, bridge = null) {
     const rankings = Object.fromEntries(['snake', 'stack', 'breaker']
         .map(id => [id, root.querySelector(`[data-${id}-highscores]`)]));
     const games = { stack: mountLogoStack(root, bridge), breaker: mountPixelBreaker(root, bridge) };
+    const experience = mountArcadeExperience(root);
     let lastChosen = 'snake';
     const canvas = root.querySelector('[data-snake-board]');
     const score = root.querySelector('[data-snake-score]');
@@ -64,6 +67,13 @@ export function mount(root = null, bridge = null) {
     let starting = false;
     let saving = false;
     let saved = false;
+    let finishShown = false;
+    let saveAttempted = false;
+    let finishFeedback = null;
+    let roundBestAtStart = best;
+    const resultView = mountArcadeResult(play, {
+        game: 'snake', bridge, onRestart: restartSnake, onRetry: saveRun
+    });
 
     function setText(element, value) {
         if (element.textContent !== value) element.textContent = value;
@@ -85,7 +95,7 @@ export function mount(root = null, bridge = null) {
         start.hidden = game.status !== 'ready';
         start.disabled = !context || starting;
         setText(start, starting ? 'Starter…' : 'Start spil');
-        save.hidden = !rankedRun || !['gameover', 'won'].includes(game.status);
+        save.hidden = true;
         save.disabled = saving || saved;
         setText(save, saved ? 'Gemt' : saving ? 'Gemmer…' : 'Gem på highscore');
         pause.hidden = !['running', 'paused'].includes(game.status);
@@ -206,7 +216,9 @@ export function mount(root = null, bridge = null) {
             const direction = game.queuedDirections[0] ?? game.direction;
             if (rankedRun && direction !== lastDirection) turns.push({ step: game.steps, direction });
             lastDirection = direction;
+            const scoreBefore = game.score;
             stepGame(game);
+            if (game.score > scoreBefore) experience.play('point');
             if (game.steps > 30000) rankedRun = null;
         }
         if (game.score > best) {
@@ -215,7 +227,33 @@ export function mount(root = null, bridge = null) {
         }
         updateControls();
         draw();
+        finishGame();
         if (game.status === 'running') frame = requestAnimationFrame(tick);
+    }
+
+    function finishSummary() {
+        return { score: game.score, durationMs: game.elapsedMs, won: game.status === 'won',
+            localBest: game.score > roundBestAtStart };
+    }
+
+    function finishGame() {
+        if (finishShown || !['gameover', 'won'].includes(game.status)) return;
+        finishShown = true;
+        resultView.show(finishSummary());
+        if (rankedRun && !saveAttempted) {
+            saveAttempted = true;
+            void saveRun();
+        } else {
+            finishFeedback = { saved: false, localOnly: true };
+            resultView.complete(finishFeedback);
+        }
+    }
+
+    function restartSnake() {
+        stopLoop();
+        resultView.reset();
+        restartGame(game);
+        run();
     }
 
     function run() {
@@ -240,6 +278,11 @@ export function mount(root = null, bridge = null) {
         rankedRun = null;
         saved = false;
         saving = false;
+        finishShown = false;
+        saveAttempted = false;
+        finishFeedback = null;
+        roundBestAtStart = best;
+        resultView.reset();
         turns = [];
         setText(saveStatus, '');
         updateControls();
@@ -258,6 +301,7 @@ export function mount(root = null, bridge = null) {
         game = createSnakeGame({ formation: 'logo', random: rankedRun ? createSeededRandom(rankedRun.seed) : Math.random });
         lastDirection = game.direction;
         startGame(game);
+        experience.play('start');
         run();
     }
 
@@ -271,6 +315,7 @@ export function mount(root = null, bridge = null) {
         if (!rankedRun || saving || saved || !['gameover', 'won'].includes(game.status)) return;
         const revision = attempt;
         saving = true;
+        resultView.saving();
         setText(saveStatus, 'Gemmer dit resultat…');
         updateControls();
         try {
@@ -278,10 +323,17 @@ export function mount(root = null, bridge = null) {
                 rulesVersion: SNAKE_RULES_VERSION, steps: game.steps, turns
             });
             if (disposed || revision !== attempt) return;
-            saved = !!result;
-            setText(saveStatus, saved ? 'Dit resultat er gemt på highscorelisten.' : 'Resultatet kunne ikke gemmes. Se beskeden ved highscorelisten, og prøv igen.');
+            finishFeedback = result && typeof result.saved === 'boolean' ? result
+                : { saved: false, message: 'Resultatet kunne ikke gemmes. Prøv igen, når forbindelsen er klar.' };
+            saved = finishFeedback.saved === true;
+            resultView.complete(finishFeedback);
+            setText(saveStatus, saved ? 'Dit resultat er gemt på highscorelisten.' : finishFeedback.message);
         } catch {
-            if (!disposed && revision === attempt) setText(saveStatus, 'Forbindelsen blev afbrudt. Prøv at gemme igen.');
+            if (!disposed && revision === attempt) {
+                finishFeedback = { saved: false, message: 'Forbindelsen blev afbrudt. Prøv at gemme igen.' };
+                resultView.complete(finishFeedback);
+                setText(saveStatus, finishFeedback.message);
+            }
         } finally {
             if (!disposed && revision === attempt) {
                 saving = false;
@@ -308,6 +360,7 @@ export function mount(root = null, bridge = null) {
     }
 
     function hideGames() {
+        resultView.hide();
         for (const controller of Object.values(games)) controller.hide();
     }
 
@@ -333,14 +386,28 @@ export function mount(root = null, bridge = null) {
         for (const [gameId, ranking] of Object.entries(rankings)) ranking.hidden = gameId !== id;
         lastChosen = id;
         dialog.scrollTop = 0;
+        experience.transition(views[id]);
         if (id !== 'snake') {
             games[id].show();
             return;
         }
         updateControls();
         draw();
+        if (['gameover', 'won'].includes(game.status)) {
+            finishGame();
+            resultView.show(finishSummary());
+            if (finishFeedback) resultView.complete(finishFeedback);
+            else if (saving) resultView.saving();
+            return;
+        }
         const focus = game.status === 'ready' ? start : game.status === 'paused' ? pause : canvas;
         focus.focus({ preventScroll: true });
+    }
+
+    function openHub() {
+        if (disposed || document.documentElement.dataset.theme !== 'arcade') return;
+        if (!dialog.open) dialog.showModal();
+        showChooser();
     }
 
     root.addEventListener('click', event => {
@@ -353,26 +420,39 @@ export function mount(root = null, bridge = null) {
         if (!button || !root.contains(button) || button.disabled) return;
         if (button.hasAttribute('data-arcade-open')) {
             if (document.documentElement.dataset.theme !== 'arcade') return;
-            if (!dialog.open) dialog.showModal();
-            showChooser();
+            openHub();
+            experience.play('menu');
             if (bridge) void bridge.invokeMethodAsync('RefreshLeaderboard').catch(() => {});
         } else if (button.hasAttribute('data-arcade-close')) close();
-        else if (button.hasAttribute('data-arcade-back')) showChooser();
-        else if (button.dataset.arcadeGame) showGame(button.dataset.arcadeGame);
+        else if (button.hasAttribute('data-arcade-back')) { showChooser(); experience.play('menu'); }
+        else if (button.dataset.arcadeGame) { showGame(button.dataset.arcadeGame); experience.play('menu'); }
         else if (button.hasAttribute('data-snake-start')) run();
         else if (button.hasAttribute('data-snake-pause')) togglePause();
         else if (button.hasAttribute('data-snake-restart')) {
-            stopLoop();
-            restartGame(game);
-            run();
+            restartSnake();
         } else if (button.hasAttribute('data-snake-save')) void saveRun();
         else if (button.dataset.snakeDirection) queueDirection(game, button.dataset.snakeDirection);
+    }, { signal: events.signal });
+
+    root.addEventListener('arcade:cue', event => {
+        if (['menu', 'start', 'point', 'record', 'end'].includes(event.detail?.kind))
+            experience.play(event.detail.kind);
+    }, { signal: events.signal });
+    root.addEventListener('arcade:highscores', event => {
+        const id = event.detail?.game;
+        const ranking = rankings[id];
+        if (!ranking || ranking.hidden || !dialog.open) return;
+        ranking.open = true;
+        ranking.querySelector('summary')?.focus({ preventScroll: true });
+        ranking.scrollIntoView({ block: 'start' });
+        if (bridge) void bridge.invokeMethodAsync(id === 'snake' ? 'RefreshLeaderboard' : 'RefreshArcadeLeaderboard',
+            ...id === 'snake' ? [] : [id]).catch(() => {});
     }, { signal: events.signal });
 
     dialog.addEventListener('keydown', event => {
         if (play.hidden || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
         const direction = directions[event.key] || directions[event.key.toLowerCase()];
-        if (direction) {
+        if (direction && game.status === 'running') {
             event.preventDefault();
             queueDirection(game, direction);
         } else if (!event.repeat && (event.key.toLowerCase() === 'p' || (event.code === 'Space' && event.target === canvas))) {
@@ -412,7 +492,9 @@ export function mount(root = null, bridge = null) {
     const resizeObserver = new ResizeObserver(draw);
     resizeObserver.observe(canvas);
     updateControls();
-    return DotNet.createJSObjectReference({
+    // InvokeAsync<IJSObjectReference> wraps this returned controller in Blazor.
+    return {
+        openFromLink() { openHub(); },
         accountChanged() {
             if (disposed) return;
             ++attempt;
@@ -421,6 +503,10 @@ export function mount(root = null, bridge = null) {
             turns = [];
             saving = false;
             saved = false;
+            finishShown = false;
+            saveAttempted = false;
+            finishFeedback = null;
+            resultView.reset();
             setText(saveStatus, '');
             for (const controller of Object.values(games)) controller.accountChanged?.();
             pauseArcade();
@@ -430,10 +516,12 @@ export function mount(root = null, bridge = null) {
             ++attempt;
             close();
             disposed = true;
+            resultView.dispose();
+            experience.dispose();
             for (const controller of Object.values(games)) controller.dispose();
             events.abort();
             resizeObserver.disconnect();
             themeObserver.disconnect();
         }
-    });
+    };
 }

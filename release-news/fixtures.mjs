@@ -1,5 +1,6 @@
 /** Fictional, deterministic browser data. This module never reads environment secrets or calls a network. */
 import homeGame from './home-game-fixture.cjs';
+import { createArcadeFixture } from './arcade-fixture.mjs';
 
 export const FIXED_TIME = '2026-11-09T09:00:00.000Z';
 export const fixtureId = number => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000001`;
@@ -90,12 +91,18 @@ export const avatarProfile = Object.freeze({ selectedAvatarId: 'bip01', ownedAva
   unlockProgress: [{ avatarId: 'santa', requirementId: 'christmas-gift-recipients', current: 2, required: 3, isMet: false }] });
 
 function json(body, status = 200) { return { status, contentType: 'application/json', body: JSON.stringify(body) }; }
-export function browserSeed({ guest = false } = {}) {
+export function browserSeed({ guest = false, theme = 'light' } = {}) {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const expiry = 2524608000; // A fixture identity only; no server ever receives this token.
   return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: T, name: 'Underviser QA',
     email: 'underviser@example.test', role: 'Teacher', login_method: 'isolated_fixture', exp: expiry })}.fixture-only`,
-  expiresAt: String(expiry), theme: 'light', course: 'h3' };
+  expiresAt: String(expiry), theme: theme === 'arcade' ? 'arcade' : 'light', course: 'h3' };
+}
+
+/** Every browser context gets its own fictional pending run and leaderboard. */
+export function createCaptureFixtures() {
+  const arcade = createArcadeFixture();
+  return async (url, method = 'GET', body = null) => await arcade(url, method, body) ?? fixtureResponse(url, method);
 }
 
 /** Returns a local response, never a URL to an API. Unknown endpoints fail closed. */
@@ -119,6 +126,8 @@ export function fixtureResponse(urlLike, method = 'GET') {
   }
   if (p === 'me') return json({ sub: T, name: 'Underviser QA', email: 'underviser@example.test', roles: ['Teacher'] });
   if (p === 'me/profile') return json({ displayName: 'Underviser QA' });
+  if (p === 'me/favorite-shortcuts') return json({ revision: fixtureId(940), items: [] });
+  if (p === 'games/progress/overview') return json({ date: '2026-11-09', games: [], nextRoundAt: '2026-11-10T00:00:00Z' });
   if (p === 'me/avatars') return json(avatarProfile);
   if (p === 'me/home-game') return json(homeGame.homeGameFixture());
   if (p === 'me/actions') return json({ generatedAtUtc: stamp, items: actionItems });

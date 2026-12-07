@@ -33,6 +33,32 @@ public sealed class ArcadeGamesTests : IAsyncLifetime
     [Theory]
     [InlineData("stack")]
     [InlineData("breaker")]
+    public async Task PersonalBestHasItsTrueRankEvenOutsideTopTenAndNeverContainsAnotherPupilsPrivateRow(string game)
+    {
+        await using var db = Open();
+        var subjects = Enumerable.Range(0, 12).Select(_ => Guid.NewGuid()).ToArray();
+        for (var index = 0; index < subjects.Length; index++)
+        {
+            db.ProfileNames.Add(new() { UserSub = subjects[index], DisplayName = "Elev " + index });
+            db.ArcadeGameRuns.Add(Published(subjects[index], game, 1000 - index * 10, 1000 + index));
+        }
+        db.ArcadeGameRuns.Add(Published(subjects[11], game, 1, 1));
+        await db.SaveChangesAsync();
+        var board = Ok<ArcadeGameLeaderboard>(await Controller(db, subjects[11]).Leaderboard(game, default));
+        Assert.Equal(10, board.Points.Count);
+        Assert.DoesNotContain(board.Points, row => row.IsMe);
+        Assert.NotNull(board.Me);
+        Assert.True(board.Me.IsMe);
+        Assert.Equal(12, board.Me.Rank);
+        Assert.Equal(890, board.Me.Score);
+        Assert.Equal("Elev 11", board.Me.DisplayName);
+        var outsider = Ok<ArcadeGameLeaderboard>(await Controller(db, Guid.NewGuid()).Leaderboard(game, default));
+        Assert.Null(outsider.Me);
+    }
+
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("breaker")]
     public async Task BothGamesRequireAuthenticationAndExpectedAccountHeadersForWrites(string game)
     {
         await using var db = Open();
