@@ -96,13 +96,32 @@ export function browserSeed({ guest = false, theme = 'light' } = {}) {
   const expiry = 2524608000; // A fixture identity only; no server ever receives this token.
   return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: T, name: 'Underviser QA',
     email: 'underviser@example.test', role: 'Teacher', login_method: 'isolated_fixture', exp: expiry })}.fixture-only`,
-  expiresAt: String(expiry), theme: theme === 'arcade' ? 'arcade' : 'light', course: 'h3' };
+  expiresAt: String(expiry), theme: ['arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
 }
 
 /** Every browser context gets its own fictional pending run and leaderboard. */
 export function createCaptureFixtures() {
   const arcade = createArcadeFixture();
-  return async (url, method = 'GET', body = null) => await arcade(url, method, body) ?? fixtureResponse(url, method);
+  let eggCollected = false;
+  const eggId = fixtureId(950);
+  const easterSummary = () => ({ month: '2026-11', monthLabel: 'november 2026', points: eggCollected ? 40 : 32,
+    eggs: eggCollected ? 11 : 10, rank: 2, needsProfileName: false,
+    leaders: [{ rank: 1, displayName: 'Pixel-Maja', points: 45, eggs: 15, isMe: false },
+      { rank: 2, displayName: 'Underviser QA', points: eggCollected ? 40 : 32, eggs: eggCollected ? 11 : 10, isMe: true },
+      { rank: 3, displayName: 'Kode-Karl', points: 24, eggs: 8, isMe: false }],
+    previousMonthLabel: 'oktober 2026', previousWinners: [{ rank: 1, displayName: 'Loop-Liva', points: 128, eggs: 47, isMe: false }] });
+  return async (url, method = 'GET', body = null) => {
+    const pathname = new URL(url, 'http://fixture.invalid').pathname;
+    if (pathname === '/api/easter-hunt' && method === 'GET') return json(easterSummary());
+    if (pathname === '/api/easter-hunt/encounter' && method === 'POST') return json({
+      egg: eggCollected ? null : { id: eggId, rarity: 'epic', name: 'Episk æg', points: 8, expiresAt: '2026-11-09T09:10:00Z' },
+      retryAt: '2026-11-09T09:02:00Z' });
+    if (pathname === `/api/easter-hunt/encounters/${eggId}/claim` && method === 'POST') {
+      const alreadyCollected = eggCollected; eggCollected = true;
+      return json({ encounterId: eggId, rarity: 'epic', points: 8, alreadyCollected, summary: easterSummary() });
+    }
+    return await arcade(url, method, body) ?? fixtureResponse(url, method);
+  };
 }
 
 /** Returns a local response, never a URL to an API. Unknown endpoints fail closed. */

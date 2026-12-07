@@ -226,9 +226,10 @@
     private async Task SetTheme(string theme) { _theme = theme; await Js.InvokeVoidAsync("lupTheme.set", _theme); }
     private async Task ReadThemeFromLocation()
     {
-        if (Uri.TryCreate(Nav.Uri, UriKind.Absolute, out var address) && address.Fragment == "#lup-arcade")
+        if (Uri.TryCreate(Nav.Uri, UriKind.Absolute, out var address)
+            && Mercantec.Tech.Web.Theming.ThemeCatalog.FromFragment(address.Fragment) is { } linkedTheme)
         {
-            _theme = "arcade";
+            _theme = linkedTheme;
             await Js.InvokeVoidAsync("lupTheme.set", _theme);
         }
         else _theme = await Js.InvokeAsync<string>("lupTheme.get");

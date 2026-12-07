@@ -47,6 +47,7 @@ if (builder.Configuration.GetValue<bool>("PreviewConverter:Only"))
 }
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<Mercantec.Tech.Api.Easter.IEasterHuntService, Mercantec.Tech.Api.Easter.EasterHuntService>();
 builder.Services.AddLiveQuiz();
 builder.Services.AddSocialGames();
 builder.Services.AddWordle();

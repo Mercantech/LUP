@@ -1,0 +1,230 @@
+@implements IAsyncDisposable
+@using Mercantec.Tech.Contracts
+@using Mercantec.Tech.Web.Easter
+@using Microsoft.AspNetCore.Components.Routing
+@inject IJSRuntime Js
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@inject NavigationManager Navigation
+@inject EasterHuntClient Hunt
+
+<aside @ref="_root" class="easter-hunt" data-easter-hunt hidden aria-label="Påskeæg-jagt">
+    <button class="easter-hunt-launcher seasonal-launcher" data-easter-open type="button" @onclick="LoadBoardAsync" aria-haspopup="dialog" aria-controls="lup-easter-board">
+        <span aria-hidden="true">🥚</span> Æggejagt @if (_summary is not null) { <span>@_summary.Points point</span> }
+    </button>
+    @if (_egg is not null)
+    {
+        <button class="easter-hidden-egg" data-easter-egg data-rarity="@_egg.Rarity" data-encounter="@_egg.Id" type="button"
+                disabled="@_claiming" @onclick="CollectAsync" aria-label="@($"Saml {_egg.Name.ToLowerInvariant()}, {_egg.Points} point")">
+            <svg viewBox="0 0 64 80" aria-hidden="true" focusable="false">
+                <defs><clipPath id="easter-egg-shape"><path d="M32 4C20 4 6 33 6 49c0 18 11 27 26 27s26-9 26-27C58 33 44 4 32 4Z" /></clipPath></defs>
+                <path class="easter-egg-shell" d="M32 4C20 4 6 33 6 49c0 18 11 27 26 27s26-9 26-27C58 33 44 4 32 4Z" />
+                <g clip-path="url(#easter-egg-shape)" class="easter-egg-pattern"><path d="m0 32 8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7M0 56h64" /><circle cx="21" cy="44" r="3" /><circle cx="43" cy="44" r="3" /><path d="M27 61q5 5 10 0" /></g>
+                <path class="easter-egg-shine" d="M25 14c-6 7-10 15-12 23" />
+            </svg>
+            <span class="easter-egg-value">@(_claiming ? "Gemmer…" : $"+{_egg.Points}")</span>
+        </button>
+    }
+    @if (!string.IsNullOrWhiteSpace(_message))
+    {
+        <div class="easter-hunt-toast" role="status" aria-live="polite">
+            <span>@_message</span>
+            @if (_retryClaim && _egg is not null) { <button type="button" disabled="@_claiming" @onclick="CollectAsync">Prøv igen</button> }
+            @if (_guestMessage) { <a href="@Auth.LoginPath()">Log ind</a> }
+            <button type="button" class="easter-toast-close" @onclick="ClearMessage" aria-label="Luk beskeden">×</button>
+        </div>
+    }
+    <dialog class="easter-hunt-board" id="lup-easter-board" data-easter-board aria-labelledby="easter-board-title">
+        <header><h2 id="easter-board-title">Påskeæg-jagten</h2><button type="button" data-easter-close aria-label="Luk æggejagten">×</button></header>
+        <p>Find æg rundt omkring på LUP, og klik på dem. Sjældne æg giver flere point. Flest point vinder måneden; lige point deler pladsen.</p>
+        <ul class="easter-rarity-guide" aria-label="Æggenes værdi">
+            @foreach (var kind in EasterHuntRules.Kinds) { <li data-rarity="@kind.Id"><span aria-hidden="true">🥚</span><strong>@kind.Name</strong><span>@kind.Points point</span></li> }
+        </ul>
+        @if (ViewAs.IsActive) { <p>Afslut elevvisningen for at samle æg på din egen konto.</p> }
+        else if (Subject is null) { <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme dine fund og se månedens rangliste. Gæsteæg er kun en prøve og giver ingen fælles point.</p> }
+        else if (_boardLoading) { <p role="status">Henter månedens æg…</p> }
+        else if (_summary is not null)
+        {
+            <h3>@_summary.MonthLabel</h3>
+            <p class="easter-own-score"><strong>@_summary.Points point</strong> fra @_summary.Eggs æg @if (_summary.Rank is int rank) { <span>· din plads: @rank</span> }</p>
+            @if (_summary.NeedsProfileName) { <p>Dine point er gemt. <a href="/profile">Vælg et profilnavn</a> for at komme med på ranglisten.</p> }
+            @if (_summary.Leaders.Count == 0) { <p>Månedens første æg venter stadig på sin jæger.</p> }
+            else
+            {
+                <ol class="easter-leaders" aria-label="Månedens rangliste">
+                    @foreach (var entry in _summary.Leaders) { <li class="@(entry.IsMe ? "is-me" : null)"><span>@entry.Rank.</span><span>@entry.DisplayName @(entry.IsMe ? "(dig)" : "")</span><strong>@entry.Points <small>point</small></strong></li> }
+                </ol>
+            }
+            <h3>Vinder af @_summary.PreviousMonthLabel</h3>
+            @if (_summary.PreviousWinners.Count == 0) { <p>Der er endnu ingen vinder fra den måned.</p> }
+            else { <ul class="easter-winners">@foreach (var winner in _summary.PreviousWinners) { <li><strong>@winner.DisplayName</strong> · @winner.Points point</li> }</ul> }
+            <p class="easter-calendar-note">Måneden følger dansk tid. Der kommer højst ét nyt æg hvert andet minut, og et æg bliver liggende i op til ti minutter.</p>
+        }
+        @if (_boardError is not null) { <p role="status">@_boardError</p><button type="button" @onclick="LoadBoardAsync">Prøv igen</button> }
+    </dialog>
+</aside>
+
+@code {
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _controller;
+    private DotNetObjectReference<EasterEggHunt>? _bridge;
+    private CancellationTokenSource _lifetime = new();
+    private EasterEncounter? _egg;
+    private EasterHuntSummary? _summary;
+    private string? _message, _boardError;
+    private bool _active, _disposed, _claiming, _spawning, _boardLoading, _retryClaim, _guestMessage;
+    private int _version;
+    private string? Subject => Auth.IsInitialized && Auth.IsAuthenticated && !ViewAs.IsActive ? Auth.Subject : null;
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += AccountChanged;
+        ViewAs.Changed += AccountChanged;
+        Navigation.LocationChanged += Navigated;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _bridge = DotNetObjectReference.Create(this);
+        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/easter-egg-hunt.js?v=seasonal-20261207");
+        if (_disposed) { await module.DisposeAsync(); return; }
+        _module = module;
+        var controller = await module.InvokeAsync<IJSObjectReference>("mount", _root, _bridge, ViewAs.IsActive);
+        if (_disposed) { await controller.InvokeVoidAsync("dispose"); await controller.DisposeAsync(); return; }
+        _controller = controller;
+    }
+
+    [JSInvokable]
+    public async Task SetHuntEnvironment(bool active)
+    {
+        if (_disposed || _active == active) return;
+        _active = active;
+        ResetRequests();
+        if (_active) await RefreshEncounter();
+        if (!_disposed) StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task RefreshEncounter()
+    {
+        if (_disposed || !_active || ViewAs.IsActive || _spawning || _claiming || _retryClaim && _egg is not null) return;
+        var subject = Subject;
+        if (subject is null)
+        {
+            _egg ??= new(Guid.Empty, "rare", "Sjældent prøveæg", 3, DateTimeOffset.UtcNow.AddMinutes(10));
+            StateHasChanged();
+            return;
+        }
+        var version = _version;
+        _spawning = true;
+        try
+        {
+            var spawn = await Hunt.EncounterAsync(subject, _lifetime.Token);
+            if (!Current(subject, version)) return;
+            _egg = spawn.Egg;
+        }
+        catch (Exception error) when (Expected(error))
+        {
+            // A failed background refresh leaves an existing egg available for a deliberate retry.
+        }
+        finally
+        {
+            if (Current(subject, version)) { _spawning = false; StateHasChanged(); }
+        }
+    }
+
+    private async Task CollectAsync()
+    {
+        if (_disposed || !_active || _egg is null || _claiming || ViewAs.IsActive) return;
+        var subject = Subject;
+        if (subject is null)
+        {
+            _message = "Du fandt et prøveæg! Log ind for at samle rigtige point til månedens jagt.";
+            _guestMessage = true;
+            _egg = null;
+            return;
+        }
+        var egg = _egg;
+        var version = _version;
+        _claiming = true;
+        _retryClaim = false;
+        try
+        {
+            var claim = await Hunt.ClaimAsync(subject, egg.Id, _lifetime.Token);
+            if (!Current(subject, version)) return;
+            _summary = claim.Summary;
+            _egg = null;
+            _message = claim.AlreadyCollected ? "Ægget er allerede gemt på din konto." : $"{egg.Name}: +{claim.Points} point. Dit fund er gemt!";
+        }
+        catch (Exception error) when (Expected(error))
+        {
+            if (!Current(subject, version)) return;
+            _message = error is EasterHuntException huntError ? huntError.Message : "Ægget kunne ikke gemmes. Tjek forbindelsen, og prøv igen.";
+            if (error is EasterHuntException { Expired: true }) _egg = null;
+            else _retryClaim = true;
+        }
+        finally { if (Current(subject, version)) _claiming = false; }
+    }
+
+    private async Task LoadBoardAsync()
+    {
+        var subject = Subject;
+        if (_disposed || !_active || subject is null || _boardLoading) return;
+        var version = _version;
+        _boardLoading = true;
+        _boardError = null;
+        try
+        {
+            var summary = await Hunt.SummaryAsync(subject, _lifetime.Token);
+            if (Current(subject, version)) _summary = summary;
+        }
+        catch (Exception error) when (Expected(error))
+        {
+            if (Current(subject, version)) _boardError = "Ranglisten kunne ikke hentes. Tjek forbindelsen, og prøv igen.";
+        }
+        finally { if (Current(subject, version)) _boardLoading = false; }
+    }
+
+    private void ClearMessage() { _message = null; _guestMessage = false; _retryClaim = false; }
+    private bool Current(string subject, int version) => !_disposed && _active && _version == version && Subject == subject;
+    private static bool Expected(Exception error) => error is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or EasterHuntException;
+    private void ResetRequests()
+    {
+        _version++;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        _lifetime = new();
+        _egg = null;
+        _summary = null;
+        _boardError = null;
+        _claiming = _spawning = _boardLoading = false;
+        ClearMessage();
+    }
+    private void AccountChanged() => _ = InvokeAsync(async () =>
+    {
+        if (_disposed) return;
+        ResetRequests();
+        if (_controller is not null) await _controller.InvokeVoidAsync("setPreview", ViewAs.IsActive);
+        if (_active && !ViewAs.IsActive) await RefreshEncounter();
+        StateHasChanged();
+    });
+    private void Navigated(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(async () =>
+    {
+        if (!_disposed && _controller is not null) await _controller.InvokeVoidAsync("navigationChanged");
+    });
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        Auth.AuthStateChanged -= AccountChanged;
+        ViewAs.Changed -= AccountChanged;
+        Navigation.LocationChanged -= Navigated;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        if (_controller is not null) { await _controller.InvokeVoidAsync("dispose"); await _controller.DisposeAsync(); }
+        if (_module is not null) await _module.DisposeAsync();
+        _bridge?.Dispose();
+    }
+}

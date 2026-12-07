@@ -1,0 +1,76 @@
+/* Three light palettes keep the normal page geometry and its content intact. */
+html:is([data-theme="birthday"],[data-theme="valentine"],[data-theme="easter"]) { color-scheme:light; }
+html[data-theme="birthday"] {
+    --lup-logo-l:#8860c8; --lup-logo-u:#127e83; --lup-logo-p:#d63e64; --lup-logo-tile:#fff0c7;
+}
+html[data-theme="birthday"] body { background:#fffaf0; }
+html[data-theme="birthday"],html[data-theme="birthday"] .lup {
+    --bg:#fffaf0; --paper:#ffffff; --ink:#362542; --muted:#715b76; --rule:#e4d4e5;
+    --blue:#a32b60; --on-blue:#ffffff; --tint:#ffe3ed; --sky:#e5f4f4;
+    --peach:#fff0c7; --orange:#9a5911; --green:#23705b; --green-tint:#e1f3ea;
+    --lup-danger:#a62943; --lup-danger-bg:#ffedf1; --lup-optional:#87570f; --lup-optional-bg:#fff0c7;
+}
+html[data-theme="birthday"] .lup .body {
+    background-image:radial-gradient(circle,#d63e641b 2px,transparent 2.5px),radial-gradient(circle,#8860c81c 2px,transparent 2.5px);
+    background-size:76px 76px; background-position:0 0,38px 38px;
+}
+html[data-theme="birthday"] .lup .lup-header { border-bottom-color:#d8b7d8; }
+html[data-theme="birthday"] .lup .brand { color:#8860c8; }
+html[data-theme="birthday"] .lup .v3-next { background:#fff0c7; }
+html[data-theme="birthday"] .lup .footer { background:#fff3dd; }
+
+html[data-theme="valentine"] {
+    --lup-logo-l:#a33668; --lup-logo-u:#6d579d; --lup-logo-p:#c63c58; --lup-logo-tile:#ffe5ec;
+}
+html[data-theme="valentine"] body { background:#fff6f8; }
+html[data-theme="valentine"],html[data-theme="valentine"] .lup {
+    --bg:#fff6f8; --paper:#ffffff; --ink:#51283d; --muted:#825e71; --rule:#e8cfd9;
+    --blue:#aa2855; --on-blue:#ffffff; --tint:#fce0e9; --sky:#f0e9f8;
+    --peach:#fff0e7; --orange:#94582d; --green:#376b5a; --green-tint:#e3f2ea;
+    --lup-danger:#aa2848; --lup-danger-bg:#ffedf1; --lup-optional:#87542e; --lup-optional-bg:#fff0df;
+}
+html[data-theme="valentine"] .lup .body {
+    background-image:radial-gradient(ellipse at 100% 0,#e8badb21,transparent 55%);
+}
+html[data-theme="valentine"] .lup .lup-header { border-bottom-color:#dba9bc; }
+html[data-theme="valentine"] .lup .brand { color:#aa2855; }
+html[data-theme="valentine"] .lup .v3-next { background:#fce0e9; }
+html[data-theme="valentine"] .lup .footer { background:#fcebf0; }
+
+html[data-theme="easter"] {
+    --lup-logo-l:#8660ba; --lup-logo-u:#357550; --lup-logo-p:#a66a0c; --lup-logo-tile:#eff5d9;
+}
+html[data-theme="easter"] body { background:#fffdf6; }
+html[data-theme="easter"],html[data-theme="easter"] .lup {
+    --bg:#fffdf6; --paper:#ffffff; --ink:#293d31; --muted:#62735e; --rule:#d5dfc6;
+    --blue:#356d49; --on-blue:#ffffff; --tint:#e8f1db; --sky:#ece8f7;
+    --peach:#fff0d4; --orange:#925e0b; --green:#356d49; --green-tint:#e8f1db;
+    --lup-danger:#a63642; --lup-danger-bg:#ffedf0; --lup-optional:#865a0c; --lup-optional-bg:#fff2cf;
+}
+html[data-theme="easter"] .lup .body {
+    background-image:radial-gradient(ellipse at 0 0,#b9d49022,transparent 55%);
+}
+html[data-theme="easter"] .lup .lup-header { border-bottom-color:#b9c9a8; }
+html[data-theme="easter"] .lup .brand { color:#356d49; }
+html[data-theme="easter"] .lup .v3-next { background:#e8f1db; }
+html[data-theme="easter"] .lup .footer { background:#eff5df; }
+
+.birthday-launcher,.valentine-launcher,.easter-hunt-launcher { display:none; }
+html:not([data-theme="birthday"]) .birthday-launcher,
+html:not([data-theme="valentine"]) .valentine-launcher,
+html:not([data-theme="easter"]) .easter-hunt-launcher { display:none!important; }
+html[data-theme="birthday"] .birthday-launcher,
+html[data-theme="valentine"] .valentine-launcher,
+html[data-theme="easter"] .easter-hunt-launcher { display:flex; }
+.seasonal-launcher {
+    position:fixed; z-index:45; right:22px; bottom:calc(16px + var(--lup-footer-clearance,0px));
+    align-items:center; justify-content:center; gap:9px; min-height:46px; max-width:calc(100vw - 32px);
+    padding:11px 17px; border:1px solid var(--blue); border-radius:12px;
+    background:var(--paper); color:var(--blue); box-shadow:0 5px 18px #24162d1b;
+    font:700 14px/1.35 'DM Sans',sans-serif; cursor:pointer;
+}
+.seasonal-launcher:hover { background:var(--tint); }
+.seasonal-launcher:focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
+body:has(.notion-ide-shell) :is(.birthday-launcher,.valentine-launcher,.easter-hunt-launcher) { display:none!important; }
+@media(max-width:620px) { .seasonal-launcher { right:12px; bottom:calc(12px + var(--lup-footer-clearance,0px)); padding:10px 13px; } }
+@media print { .seasonal-launcher { display:none!important; } }

@@ -1,0 +1,42 @@
+.easter-hunt { --egg-shell: #f4ecb1; --egg-pattern: #9669a8; font: inherit; }
+.easter-hunt[hidden], .easter-hidden-egg[hidden] { display: none !important; }
+.easter-hunt-launcher { position: fixed; right: 18px; bottom: calc(18px + var(--lup-footer-clearance, 0px)); z-index: 45; display: flex; align-items: center; gap: .45rem; max-width: calc(100vw - 32px); padding: .65rem .9rem; border: 2px solid #6b7748; border-radius: 22px 22px 9px 22px; background: #f7f0cf; color: #333e2a; font-weight: 700; box-shadow: 0 3px 0 #53613d; }
+.easter-hunt-launcher > span:last-child:not(:first-child) { font-size: .82em; font-weight: 500; }
+.easter-hidden-egg { position: fixed; left: 18px; top: 50%; z-index: 44; width: 58px; height: 83px; padding: 0; border: 0; background: transparent; color: #333e2a; cursor: pointer; filter: drop-shadow(0 3px 3px #34402c38); }
+.easter-hidden-egg svg { display: block; width: 58px; height: 72px; overflow: visible; }
+.easter-egg-shell { fill: var(--egg-shell); stroke: #4a5441; stroke-width: 1.8; }
+.easter-egg-pattern { fill: var(--egg-pattern); stroke: var(--egg-pattern); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.easter-egg-pattern path { fill: none; }
+.easter-egg-shine { fill: none; stroke: #fff9; stroke-width: 4; stroke-linecap: round; }
+.easter-egg-value { display: inline-block; min-width: 32px; padding: 0 5px; border-radius: 8px; background: #fffc; font-size: .8rem; font-weight: 800; }
+[data-rarity="rare"] { --egg-shell: #c9e9df; --egg-pattern: #397e73; }
+[data-rarity="epic"] { --egg-shell: #dfcdf6; --egg-pattern: #8352af; }
+[data-rarity="golden"] { --egg-shell: #f6d565; --egg-pattern: #92651f; }
+.easter-hidden-egg:hover { transform: rotate(7deg); }
+.easter-hidden-egg:focus-visible { outline: 3px solid #526c38; outline-offset: 5px; border-radius: 50%; }
+.easter-hunt:has(dialog[open]) .easter-hidden-egg { display: none; }
+.easter-hunt-toast { position: fixed; bottom: calc(78px + var(--lup-footer-clearance, 0px)); right: 18px; z-index: 46; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; width: max-content; max-width: min(390px, calc(100vw - 36px)); box-sizing: border-box; padding: .85rem 2.2rem .85rem 1rem; color: #333e2a; background: #fffdf0; border: 1px solid #899a6c; border-radius: 12px; box-shadow: 0 6px 24px #28332124; }
+.easter-hunt-toast > span { flex-basis: 100%; }
+.easter-hunt-toast a, .easter-hunt-board a { color: #365f29; text-decoration: underline; font-weight: 600; }
+.easter-toast-close { position: absolute; right: .4rem; top: .4rem; border: 0; background: transparent; color: inherit; font-size: 1.2rem; }
+.easter-hunt-board { width: min(540px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); box-sizing: border-box; overflow: auto; margin: auto; padding: 1.2rem; border: 2px solid #758956; border-radius: 24px 24px 10px 24px; background: #faf8ea; color: #333e2a; box-shadow: 0 20px 70px #26331940; line-height: 1.5; }
+.easter-hunt-board::backdrop { background: #27312688; }
+.easter-hunt-board header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.easter-hunt-board h2 { margin: 0; font-size: 1.55rem; }
+.easter-hunt-board h3 { margin: 1.25rem 0 .4rem; font-size: 1.15rem; }
+.easter-hunt-board header button { flex-shrink: 0; width: 40px; min-height: 40px; padding: 0; font-size: 1.5rem; border: 1px solid #9aa985; border-radius: 50%; background: #fffdf3; color: inherit; }
+.easter-rarity-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0; list-style: none; }
+.easter-rarity-guide li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .6rem; border-left: 4px solid var(--egg-pattern); background: var(--egg-shell); border-radius: 5px; font-size: .85rem; }
+.easter-rarity-guide li > span:first-child { grid-row: span 2; font-size: 1.3rem; }
+.easter-rarity-guide strong { font-weight: 600; }
+.easter-own-score { display: flex; flex-wrap: wrap; gap: .35rem; }
+.easter-leaders { margin: .5rem 0; padding: 0; list-style: none; }
+.easter-leaders li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: baseline; gap: .4rem; padding: .65rem .4rem; border-bottom: 1px solid #aeb99b80; }
+.easter-leaders li > span:nth-child(2) { overflow-wrap: anywhere; }
+.easter-leaders small { font-size: .75rem; font-weight: 400; }
+.easter-leaders .is-me { background: #dce8ca; }
+.easter-winners { padding-left: 1.2rem; }
+.easter-calendar-note { margin-top: 1.2rem; font-size: .8rem; color: #56644a; }
+.easter-hunt-board button:focus-visible, .easter-hunt-launcher:focus-visible, .easter-hunt-toast button:focus-visible { outline: 3px solid #536c39; outline-offset: 3px; }
+@media (max-width: 380px) { .easter-hunt-board { padding: .9rem; } .easter-rarity-guide { grid-template-columns: 1fr; } .easter-hidden-egg { width: 48px; height: 72px; } .easter-hidden-egg svg { width: 48px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .easter-hidden-egg:hover { transform: none; } }

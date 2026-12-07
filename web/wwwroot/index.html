@@ -7,7 +7,7 @@
     <title>LUP · Lokal UndervisningsPlatform</title>
     <script>
         (() => {
-            const themes = new Set(["system", "light", "dark", "christmas", "newyear", "hacker", "arcade"]);
+            const themes = new Set(["system", "light", "dark", "christmas", "newyear", "hacker", "arcade", "birthday", "valentine", "easter"]);
             let stored = null;
             try { stored = localStorage.getItem("lup-theme"); } catch { /* Tomt lager starter lyst. */ }
             const theme = themes.has(stored) ? stored : "light";
@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="css/lup-newyear.css?v=4" />
     <link rel="stylesheet" href="css/lup-newyear-theme.css?v=2" />
     <link rel="stylesheet" href="css/lup-arcade.css?v=arcade-finish-20261207" />
+    <link rel="stylesheet" href="css/lup-seasonal.css?v=seasonal-20261207" />
     <link rel="stylesheet" href="css/lup-social.css?v=9" />
     <link rel="stylesheet" href="css/lup-characters.css?v=16" />
     <link rel="stylesheet" href="css/lup-knowledge-check-runner.css?v=5" />
@@ -51,7 +52,7 @@
             vertical-align: middle;
         }
     </style>
-    <link href="Mercantec.Tech.Web.styles.css?v=arcade-finish-20261207" rel="stylesheet" />
+    <link href="Mercantec.Tech.Web.styles.css?v=seasonal-20261207" rel="stylesheet" />
     <link href="manifest.webmanifest" rel="manifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <script type="importmap"></script>
@@ -93,7 +94,7 @@
         <span class="dismiss">🗙</span>
     </div>
     <script src="lup/vendor/lucide.min.js"></script>
-    <script src="js/lup-ui.js?v=arcade-20261204"></script>
+    <script src="js/lup-ui.js?v=seasonal-20261207"></script>
     <script src="js/lup-avatars.js?v=bilbo-backend-20261116"></script>
     <script src="js/lup-newyear.js?v=5"></script>
     <script src="js/course-mermaid.js?v=1"></script>

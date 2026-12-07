@@ -176,7 +176,7 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 41);
+  assert.equal(scenarios.length, 44);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;
@@ -196,6 +196,7 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   assert.deepEqual(arcade.link, { path: '/games#lup-arcade', label: 'Åbn LUP Arcade' });
   assert.equal(arcade.theme, 'arcade');
   assert.equal(arcade.selector, "[data-arcade-play='stack']");
+  assert.equal(scenarios.find(scenario => scenario.id === 'birthday-cake').exclusive, true);
   assert.equal(classifyCaptureRequest({ url: 'http://web:3000/games', navigation: true }, base), 'static');
 });
 
@@ -244,4 +245,23 @@ test('arcade capture mutations never call a real API and cannot submit client po
   await handler(unknown);
   assert.equal(unknown.seen.fulfilled.status, 404);
   assert.equal(staticCalls, 0);
+});
+
+test('easter capture points stay in one fictional browser context and duplicate clicks count once', async () => {
+  const first = createCaptureFixtures(), second = createCaptureFixtures();
+  const spawn = JSON.parse((await first('/api/easter-hunt/encounter', 'POST')).body);
+  assert.equal(spawn.egg.rarity, 'epic');
+  assert.equal(spawn.egg.points, 8);
+  const claimPath = '/api/easter-hunt/encounters/' + spawn.egg.id + '/claim';
+  const initial = JSON.parse((await first('/api/easter-hunt')).body);
+  const claimed = JSON.parse((await first(claimPath, 'POST')).body);
+  assert.equal(claimed.summary.points, initial.points + 8);
+  assert.equal(claimed.summary.eggs, initial.eggs + 1);
+  assert.equal(claimed.alreadyCollected, false);
+  const repeated = JSON.parse((await first(claimPath, 'POST')).body);
+  assert.equal(repeated.alreadyCollected, true);
+  assert.equal(repeated.summary.points, claimed.summary.points);
+  assert.equal(JSON.parse((await second('/api/easter-hunt')).body).points, initial.points);
+  assert.equal(JSON.parse((await first('/api/easter-hunt/encounter', 'POST')).body).egg, null);
+  assert.equal(JSON.stringify(claimed.summary).includes('@'), false);
 });

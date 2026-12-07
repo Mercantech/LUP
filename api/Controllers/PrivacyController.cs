@@ -62,7 +62,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             sub,
             nextSteps = new[]
             {
-                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto, dine GitHub-oplysninger og dine favoritter, når anmodningen er verificeret.",
+                "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto, dine GitHub-oplysninger, dine favoritter og dine indsamlede påskeæg, når anmodningen er verificeret.",
                 "Identitetskonto (login, MFA, roller) administreres i Mercantec Auth — kontakt Auth/drift for sletning dér.",
                 "Lectio-skoleforløb ligger uden for denne app (Lectio-Collector / Lectio)."
             },
@@ -117,6 +117,8 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] dailyGamePlays = [];
         object[] arcadeSnakeRuns = [];
         object[] arcadeGameRuns = [];
+        object? easterHuntPlayer = null;
+        object[] easterHuntEncounters = [];
         object[] knowledgeCheckAttempts = [];
         IReadOnlyList<FavoriteShortcut> favoriteShortcuts = [];
         var dailyRankingVisible = false;
@@ -173,6 +175,12 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             arcadeGameRuns = await db.ArcadeGameRuns.AsNoTracking().Where(run => run.UserSub == giftSub)
                 .Select(run => (object)new { run.Id, run.Game, run.RulesVersion, run.CreatedAtUtc, run.ExpiresAtUtc,
                     run.CompletedAtUtc, run.Score, run.DurationMs, run.Level }).ToArrayAsync(ct);
+            easterHuntPlayer = await db.EasterHuntPlayers.AsNoTracking().Where(player => player.UserSub == giftSub)
+                .Select(player => new { player.ActiveEncounterId, player.NextSpawnAtUnixSeconds }).SingleOrDefaultAsync(ct);
+            easterHuntEncounters = await db.EasterHuntEncounters.AsNoTracking().Where(egg => egg.UserSub == giftSub)
+                .OrderBy(egg => egg.IssuedAtUnixSeconds)
+                .Select(egg => (object)new { egg.Id, egg.Month, egg.Rarity, egg.Points,
+                    egg.IssuedAtUnixSeconds, egg.ExpiresAtUnixSeconds, egg.ClaimedAtUnixSeconds }).ToArrayAsync(ct);
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
@@ -291,6 +299,8 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 dailyGamePlays,
                 arcadeSnakeRuns,
                 arcadeGameRuns,
+                easterHuntPlayer,
+                easterHuntEncounters,
                 dailyRankingVisible,
                 pollResponses,
                 liveCourseAnswers,

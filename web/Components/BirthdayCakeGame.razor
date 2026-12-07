@@ -1,0 +1,76 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<aside class="birthday-cake-game" data-birthday-cake-root aria-label="Fødselsdagens Kagekaos">
+    <button class="birthday-launcher seasonal-launcher" type="button" data-cake-open aria-haspopup="dialog" aria-controls="birthday-cake-dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 13h16v7H4zm2-6h12v6H6zm6-5v5M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M9 10h6" stroke="currentColor" stroke-width="2" /></svg>
+        Åbn Kagekaos
+    </button>
+    <dialog class="birthday-cake-dialog" id="birthday-cake-dialog" data-cake-dialog aria-labelledby="birthday-cake-title">
+        <header class="cake-header">
+            <div class="cake-heading"><span class="cake-wordmark" aria-hidden="true">LUP</span><h2 id="birthday-cake-title">Fødselsdagens Kagekaos</h2></div>
+            <div class="cake-window-actions">
+                <button class="cake-fullscreen" type="button" data-cake-fullscreen aria-label="Åbn Kagekaos i fuld skærm">Fuld skærm</button>
+                <button class="cake-close" type="button" data-cake-close aria-label="Luk Kagekaos">✕</button>
+            </div>
+        </header>
+        <dl class="cake-scoreboard" aria-label="Din kage">
+            <div><dt>Lag</dt><dd data-cake-layers>0</dd></div>
+            <div><dt>Point</dt><dd data-cake-score>0</dd></div>
+            <div><dt>Lokal rekord</dt><dd data-cake-best>0</dd></div>
+        </dl>
+        <div class="cake-stage">
+            <canvas data-cake-board width="360" height="640" tabindex="0" aria-label="Kagekaos. Et kagelag glider frem og tilbage. Klik eller tryk mellemrum for at stable det på kagen." aria-describedby="cake-instructions cake-status">Kagekaos kræver en browser med canvas.</canvas>
+            <section class="cake-overlay" data-cake-overlay aria-labelledby="cake-overlay-title">
+                <div class="cake-overlay-card">
+                    <span class="cake-overlay-icon" aria-hidden="true">✦</span>
+                    <h3 id="cake-overlay-title" data-cake-title>Hvor høj kan din kage blive?</h3>
+                    <p data-cake-message>Læg lagene oven på hinanden. Ram helt præcist for bonus, og pas på kanterne!</p>
+                    <button class="cake-primary" type="button" data-cake-start>Start spillet</button>
+                </div>
+            </section>
+        </div>
+        <footer class="cake-controls">
+            <p class="cake-status" id="cake-status" data-cake-status role="status" aria-live="polite" aria-atomic="true">Klar til at stable en fødselsdagskage.</p>
+            <div class="cake-control-buttons">
+                <button class="cake-primary cake-drop" type="button" data-cake-drop disabled>Stabl lag <span aria-hidden="true">↓</span></button>
+                <button class="cake-pause" type="button" data-cake-pause disabled>Pause</button>
+            </div>
+            <p class="cake-instructions" id="cake-instructions">Klik på kagen eller brug mellemrum. P holder pause. Escape lukker spillet.</p>
+        </footer>
+    </dialog>
+</aside>
+
+@code {
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _controller;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/birthday-cake.js?v=seasonal-birthday-20261207");
+        if (_disposed) { await module.DisposeAsync(); return; }
+        _module = module;
+        var controller = await module.InvokeAsync<IJSObjectReference>("mount", null);
+        if (_disposed)
+        {
+            await controller.InvokeVoidAsync("dispose");
+            await controller.DisposeAsync();
+            return;
+        }
+        _controller = controller;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_controller is not null)
+        {
+            await _controller.InvokeVoidAsync("dispose");
+            await _controller.DisposeAsync();
+        }
+        if (_module is not null) await _module.DisposeAsync();
+    }
+}

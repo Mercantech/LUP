@@ -1,0 +1,221 @@
+@implements IAsyncDisposable
+@using Mercantec.Tech.Web.Characters
+@using Mercantec.Tech.Web.Games
+@inject IJSRuntime Js
+
+<div class="valentine-game" data-valentine-game @ref="_root">
+    <button class="valentine-launcher seasonal-launcher" type="button" @onclick="OpenAsync" disabled="@_opening"
+            aria-haspopup="dialog" aria-controls="lup-valentine-dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+        @(_opening ? "Åbner invitationen…" : "En lille LUP-date")
+    </button>
+
+    <dialog class="valentine-dialog" id="lup-valentine-dialog" data-valentine-dialog aria-labelledby="valentine-title">
+        <header class="valentine-header">
+            <div class="valentine-brand"><span aria-hidden="true">♡</span><h2 id="valentine-title">En lille LUP-date</h2></div>
+            <button type="button" class="valentine-close" data-valentine-close aria-label="Luk datingspil">×</button>
+        </header>
+
+        @if (_session is null)
+        {
+            <section class="valentine-invitation" aria-labelledby="valentine-pick-title">
+                <div class="valentine-intro">
+                    <div class="valentine-envelope" aria-hidden="true"><span>♡</span></div>
+                    <div>
+                        <p class="valentine-handwritten">Der er post til dig</p>
+                        <h3 id="valentine-pick-title" data-valentine-pick tabindex="-1">Hvem vil du invitere?</h3>
+                        <p>Et lille fiktivt datingspil med LUP-figurerne. Vælg et selskab, tag en chance, og se, hvor tre små valg fører jer hen.</p>
+                    </div>
+                </div>
+                <div class="valentine-cast" aria-label="Vælg en LUP-figur">
+                    @foreach (var character in CharacterCatalog.All)
+                    {
+                        <button class="valentine-person" type="button" data-valentine-character="@character.Slug"
+                                aria-label="@($"Inviter {character.Name}")" @onclick="() => SelectCharacter(character.Slug)">
+                            <span class="valentine-cameo">
+                                @if (!_brokenPortraits.Contains(character.Slug) && character.DisplayPortrait is { } portrait)
+                                {
+                                    <img src="@portrait.Image" alt="" loading="lazy" @onerror="() => PortraitFailed(character.Slug)" />
+                                }
+                                else
+                                {
+                                    <span class="valentine-portrait-fallback" aria-hidden="true">@Initial(character)</span>
+                                }
+                                <span class="valentine-cameo-heart" aria-hidden="true">♡</span>
+                            </span>
+                            <strong>@character.Name</strong>
+                            <span class="valentine-person-tag">@(character.Tags.FirstOrDefault() ?? "En ny bekendt")</span>
+                        </button>
+                    }
+                </div>
+                <p class="valentine-footnote">Tre scener. Ingen tidspres. En lille historie, I finder på sammen.</p>
+            </section>
+        }
+        else
+        {
+            var character = _session.Character;
+            <section class="valentine-date" data-valentine-date data-date-plan="@_session.Plan">
+                <div class="valentine-date-heading">
+                    <button class="valentine-back" type="button" @onclick="ChangeCharacter">‹ Vælg en anden</button>
+                    <p class="valentine-with">På date med <strong>@character.Name</strong></p>
+                </div>
+                <div class="valentine-scene-layout">
+                    <aside class="valentine-portrait-stage" aria-label="@character.Name">
+                        <div class="valentine-scene-window" aria-hidden="true"><span></span><i></i><b>♡</b></div>
+                        @if (!_brokenPortraits.Contains(character.Slug) && character.DisplayPortrait is { } portrait)
+                        {
+                            <img class="valentine-hero-portrait" src="@portrait.Image" alt="@portrait.Alt" @onerror="() => PortraitFailed(character.Slug)" />
+                        }
+                        else
+                        {
+                            <div class="valentine-hero-fallback" aria-hidden="true">@Initial(character)<span>♡</span></div>
+                        }
+                        <div class="valentine-nameplate"><strong>@character.Name</strong><span>@ValentineDateStory.VoiceFor(character).Note</span></div>
+                    </aside>
+
+                    <div class="valentine-letter">
+                        <div class="valentine-chemistry" role="meter" aria-label="Stemningen mellem jer" aria-valuemin="0" aria-valuemax="6" aria-valuenow="@_session.Chemistry">
+                            <span>Stemningen</span>
+                            <span class="valentine-hearts" aria-hidden="true">
+                                @for (var heart = 0; heart < 6; heart++)
+                                {
+                                    <span class="@(heart < _session.Chemistry ? "is-warm" : null)">♥</span>
+                                }
+                            </span>
+                            <span class="valentine-chemistry-count">@_session.Chemistry / 6</span>
+                        </div>
+
+                        @if (_session.Complete)
+                        {
+                            var outcome = _session.Outcome;
+                            <section class="valentine-outcome" data-valentine-outcome tabindex="-1" aria-labelledby="valentine-outcome-title">
+                                <p class="valentine-handwritten">Et lille minde fra i aften</p>
+                                <h3 id="valentine-outcome-title">@outcome.Title</h3>
+                                <blockquote>@outcome.Dialogue</blockquote>
+                                <p>@outcome.Description</p>
+                                <div class="valentine-memory">
+                                    <h4>Jeres lille historie</h4>
+                                    <ol>
+                                        @foreach (var decision in _session.Decisions)
+                                        {
+                                            <li>@decision.Label</li>
+                                        }
+                                    </ol>
+                                </div>
+                                <div class="valentine-end-actions">
+                                    <button class="valentine-primary" type="button" data-valentine-replay @onclick="Replay">Prøv en ny date</button>
+                                    <button class="valentine-secondary" type="button" @onclick="ChangeCharacter">Mød en anden figur</button>
+                                </div>
+                            </section>
+                        }
+                        else if (_session.Reaction is { } reaction)
+                        {
+                            <section class="valentine-reaction" data-valentine-reaction tabindex="-1" aria-labelledby="valentine-reaction-title">
+                                <p class="valentine-chapter">Scene @(_session.SceneIndex + 1) af 3</p>
+                                <h3 id="valentine-reaction-title">@character.Name svarer</h3>
+                                <p class="valentine-your-choice">Du: @reaction.Label</p>
+                                <blockquote role="status" aria-live="polite">@reaction.Reaction</blockquote>
+                                <button class="valentine-primary" type="button" data-valentine-continue @onclick="Continue">@(_session.SceneIndex == 2 ? "Se, hvor aftenen fører jer hen" : "Fortsæt daten")</button>
+                            </section>
+                        }
+                        else
+                        {
+                            var scene = _session.Scene;
+                            <section class="valentine-scene" aria-labelledby="valentine-scene-title">
+                                <p class="valentine-chapter">Scene @(_session.SceneIndex + 1) af 3 · @scene.Place</p>
+                                <h3 id="valentine-scene-title" data-valentine-scene tabindex="-1">@scene.Title</h3>
+                                <p class="valentine-narration">@scene.Narration</p>
+                                <blockquote>@scene.Dialogue</blockquote>
+                                <div class="valentine-choices" role="group" aria-label="Vælg dit svar">
+                                    @foreach (var choice in scene.Choices)
+                                    {
+                                        <button class="valentine-choice" type="button" data-valentine-choice="@choice.Id" @onclick="() => Choose(choice.Id)">
+                                            <strong>@choice.Label</strong><span>@choice.Detail</span>
+                                        </button>
+                                    }
+                                </div>
+                            </section>
+                        }
+                    </div>
+                </div>
+                <p class="valentine-footnote">Dine valg ændrer både svaret og stemningen. Du bestemmer selv tempoet.</p>
+            </section>
+        }
+    </dialog>
+</div>
+
+@code {
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _controller;
+    private ValentineDateSession? _session;
+    private readonly HashSet<string> _brokenPortraits = new(StringComparer.Ordinal);
+    private bool _opening;
+    private bool _disposed;
+    private string? _focusSelector;
+
+    private async Task OpenAsync()
+    {
+        if (_disposed || _opening) return;
+        _opening = true;
+        try
+        {
+            if (_controller is null)
+            {
+                var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/valentine-date.js?v=seasonal-20261207");
+                if (_disposed) { await module.DisposeAsync(); return; }
+                _module = module;
+                var controller = await module.InvokeAsync<IJSObjectReference>("mount", _root);
+                if (_disposed) { await controller.InvokeVoidAsync("dispose"); await controller.DisposeAsync(); return; }
+                _controller = controller;
+            }
+            await _controller.InvokeVoidAsync("open");
+        }
+        catch (JSDisconnectedException) { }
+        finally { if (!_disposed) _opening = false; }
+    }
+
+    private void SelectCharacter(string slug)
+    {
+        if (CharacterCatalog.Find(slug) is not { } character) return;
+        _session = ValentineDateStory.Begin(character);
+        _focusSelector = "[data-valentine-scene]";
+    }
+    private void Choose(string id)
+    {
+        if (_session?.Choose(id) == true) _focusSelector = "[data-valentine-reaction]";
+    }
+    private void Continue()
+    {
+        if (_session is null) return;
+        _session.Continue();
+        _focusSelector = _session.Complete ? "[data-valentine-outcome]" : "[data-valentine-scene]";
+    }
+    private void ChangeCharacter() { _session = null; _focusSelector = "[data-valentine-pick]"; }
+    private void Replay()
+    {
+        if (_session is null) return;
+        _session = ValentineDateStory.Begin(_session.Character);
+        _focusSelector = "[data-valentine-scene]";
+    }
+    private void PortraitFailed(string slug) => _brokenPortraits.Add(slug);
+    private static string Initial(CharacterProfile character) => string.IsNullOrWhiteSpace(character.Name) ? "♡" : character.Name[..1];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || _focusSelector is not { } selector) return;
+        _focusSelector = null;
+        if (_controller is not null) await _controller.InvokeVoidAsync("focus", selector);
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_controller is not null)
+        {
+            await _controller.InvokeVoidAsync("dispose");
+            await _controller.DisposeAsync();
+        }
+        if (_module is not null) await _module.DisposeAsync();
+    }
+}

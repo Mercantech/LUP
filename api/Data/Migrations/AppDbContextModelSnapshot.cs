@@ -963,6 +963,64 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("drawing_snapshots", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.EasterHuntEncounter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("ClaimedAtUnixSeconds")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExpiresAtUnixSeconds")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("IssuedAtUnixSeconds")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Month")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Rarity")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Month", "ClaimedAtUnixSeconds");
+
+                    b.HasIndex("UserSub", "Month", "ClaimedAtUnixSeconds");
+
+                    b.ToTable("easter_hunt_encounters", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_easter_hunt_value", "(\"Rarity\" = 'common' AND \"Points\" = 1) OR (\"Rarity\" = 'rare' AND \"Points\" = 3) OR (\"Rarity\" = 'epic' AND \"Points\" = 8) OR (\"Rarity\" = 'golden' AND \"Points\" = 20)");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.EasterHuntPlayer", b =>
+                {
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActiveEncounterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("NextSpawnAtUnixSeconds")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserSub");
+
+                    b.ToTable("easter_hunt_players", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.EditorAiFileText", b =>
                 {
                     b.Property<Guid>("FileId")
@@ -4700,6 +4758,15 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("PreviewLightAssetId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.EasterHuntEncounter", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.EasterHuntPlayer", null)
+                        .WithMany()
+                        .HasForeignKey("UserSub")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

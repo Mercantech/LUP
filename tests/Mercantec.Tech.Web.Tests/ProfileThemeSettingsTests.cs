@@ -11,6 +11,9 @@ public sealed class ProfileThemeSettingsTests
     [InlineData("system", "System", "Hacker", "hacker")]
     [InlineData("hacker", "Hacker", "System", "system")]
     [InlineData("arcade", "LUP Arcade", "System", "system")]
+    [InlineData("birthday", "Fødselsdag", "Påske", "easter")]
+    [InlineData("valentine", "Valentine", "Fødselsdag", "birthday")]
+    [InlineData("easter", "Påske", "Valentine", "valentine")]
     public void System_has_its_own_button_and_uses_the_same_theme_callback(
         string theme, string currentLabel, string nextLabel, string nextTheme)
     {
@@ -24,7 +27,7 @@ public sealed class ProfileThemeSettingsTests
 
         Assert.Equal("System", Label(settings.Find("button.profile-theme-system")));
         var fixedThemes = settings.FindAll(".profile-theme-options button");
-        Assert.Equal(6, fixedThemes.Count);
+        Assert.Equal(9, fixedThemes.Count);
         Assert.DoesNotContain(fixedThemes, option => Label(option) == "System");
         Assert.Equal(currentLabel, Label(Assert.Single(settings.FindAll("button[aria-pressed='true']"))));
 

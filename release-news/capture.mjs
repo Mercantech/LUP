@@ -166,6 +166,29 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'birthday-cake') {
+    await page.bringToFront();
+    await page.locator('[data-cake-open]').click();
+    await page.locator('[data-cake-dialog][open]').waitFor({ state: 'visible' });
+    // Click through the real surface: an open but covered fullscreen dialog is not a valid capture.
+    await page.locator('[data-cake-start]').click();
+    for (const delay of [900, 1100, 1100]) {
+      await page.waitForTimeout(delay);
+      if (await page.locator('[data-cake-drop]').isDisabled()) break;
+      await page.locator('[data-cake-drop]').click();
+    }
+    await page.locator('[data-cake-layers]').filter({ hasText: /[1-9]/ }).waitFor({ state: 'visible' });
+  }
+  if (id === 'valentine-date') {
+    await page.locator('.valentine-launcher').click();
+    await page.locator('[data-valentine-character="lupp"]').click();
+    await page.locator('[data-valentine-scene]').waitFor({ state: 'visible' });
+  }
+  if (id === 'easter-hunt') {
+    await page.locator('[data-easter-egg]').waitFor({ state: 'visible' });
+    await page.locator('[data-easter-open]').click();
+    await page.locator('.easter-leaders li').first().waitFor({ state: 'visible' });
+  }
   if (id === 'arcade-result') {
     await page.bringToFront();
     if (!await page.locator('[data-arcade-dialog]').evaluate(dialog => dialog.open))
@@ -279,6 +302,10 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     await prepare(page, scenario.id);
     const locator = await regionReady(page, scenario.selector);
     const destination = await saveImage(page, locator, outputDir, scenario.id);
+    if (scenario.id === 'birthday-cake') {
+      await page.locator('[data-cake-close]').click();
+      await page.waitForFunction(() => !document.fullscreenElement);
+    }
     return { path: destination, alt: `Skærmbillede af ${scenario.title}. Optaget med isolerede testdata.`, ok: true };
   };
   try {
@@ -309,10 +336,19 @@ export async function captureScenarios({ baseUrl, outputDir, scenarioIds } = {})
         ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
     } catch (error) { throw new CaptureFailure(browserLaunchFailure(error)); }
     const readStatic = createStaticReader(base);
+    // Fullscreen and real game input need an exclusive foreground page. Let the
+    // ordinary captures share workers only after these contexts have closed.
+    const exclusive = selected.filter(scenario => scenario.exclusive === true);
+    const ordinary = selected.filter(scenario => scenario.exclusive !== true);
+    for (const scenario of exclusive) {
+      const remaining = deadline - Date.now() - 3_000;
+      result[scenario.id] = remaining < 1_000 ? { ok: false, reason: 'capture_budget_exhausted' }
+        : await captureOne(browser, scenario, base, directory, readStatic, Math.min(ROUTE_TIMEOUT, remaining));
+    }
     let next = 0;
     const run = async () => {
-      while (next < selected.length) {
-        const scenario = selected[next++];
+      while (next < ordinary.length) {
+        const scenario = ordinary[next++];
         const remaining = deadline - Date.now() - 3_000;
         result[scenario.id] = remaining < 1_000 ? { ok: false, reason: 'capture_budget_exhausted' }
           : await captureOne(browser, scenario, base, directory, readStatic, Math.min(ROUTE_TIMEOUT, remaining));

@@ -20,10 +20,13 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class MainLayoutEditorShellTests
 {
     [Theory]
-    [InlineData("/games#lup-arcade", true)]
-    [InlineData("/games", false)]
-    [InlineData("/games#other-section", false)]
-    public async Task Only_the_arcade_feature_link_selects_its_theme(string route, bool arcade)
+    [InlineData("/games#lup-arcade", "arcade")]
+    [InlineData("/games#lup-birthday", "birthday")]
+    [InlineData("/games#lup-valentine", "valentine")]
+    [InlineData("/games#lup-easter", "easter")]
+    [InlineData("/games", null)]
+    [InlineData("/games#other-section", null)]
+    public async Task Only_known_activity_links_select_their_theme(string route, string? selected)
     {
         using var api = new LayoutApi();
         ThemeJavaScript? javascript = null;
@@ -36,9 +39,10 @@ public sealed class MainLayoutEditorShellTests
         });
         context.Services.GetRequiredService<NavigationManager>().NavigateTo(route);
         var layout = context.Render<MainLayout>();
-        layout.WaitForAssertion(() => Assert.Equal(arcade ? "arcade" : "christmas",
+        layout.WaitForAssertion(() => Assert.Equal(selected ?? "christmas",
             layout.FindComponent<Stub<ThemePicker>>().Instance.Parameters.Get(picker => picker.Value)));
-        Assert.Equal(arcade, javascript!.Selections.Contains("arcade"));
+        if (selected is null) Assert.Empty(javascript!.Selections);
+        else Assert.Equal(selected, Assert.Single(javascript!.Selections));
     }
 
     [Theory]

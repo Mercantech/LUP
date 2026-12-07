@@ -24,7 +24,7 @@ function scene(reducedMotion, saved = {}, options = {}) {
     const environment = {
         window, document, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, val) => storage.set(key, val) },
         sessionStorage: { getItem: () => null }, innerWidth: options.width ?? 1440, innerHeight: options.height ?? 900, devicePixelRatio: options.ratio ?? 1,
-        matchMedia: query => query.includes('reduced-motion') ? motion : { matches: false, addEventListener() {} },
+        matchMedia: query => query.includes('reduced-motion') ? motion : { matches: options.systemDark ?? false, addEventListener() {} },
         addEventListener(name, fn) { if (!globalEvents.has(name)) globalEvents.set(name, []); globalEvents.get(name).push(fn); },
         dispatchEvent() {}, requestAnimationFrame: fn => { pending.set(++nextFrame, fn); return nextFrame; },
         cancelAnimationFrame: id => pending.delete(id)
@@ -75,7 +75,7 @@ test('Hidden tabs stop snow and resume it only when Christmas is visible', () =>
 test('Leaving Christmas clears the canvas, including when the viewport changes', () => {
     const app = scene(false);
     assert.equal(app.frame(1000).length, 90);
-    for (const theme of ['light', 'dark', 'newyear', 'hacker', 'system']) {
+    for (const theme of ['light', 'dark', 'newyear', 'hacker', 'system', 'birthday', 'valentine', 'easter']) {
         app.theme.set(theme);
         assert.equal(app.pending.size, 0);
         assert.deepEqual(app.frame(1040), []);
@@ -246,3 +246,22 @@ test('The shared profile anchor helper still focuses and scrolls an ordinary sec
     await scroll;
     assert.deepEqual(steps, [['tabindex', '-1'], 'scroll', 'focus']);
 });
+
+for (const theme of ['birthday', 'valentine', 'easter']) {
+    test(theme + ' survives reload and stays light on dark devices, including before first paint', () => {
+        const app = scene(false, {}, { systemDark: true });
+        app.theme.set(theme);
+        assert.equal(app.theme.get(), theme);
+        assert.equal(app.document.documentElement.dataset.bsTheme, 'light');
+        assert.equal(app.pending.size, 0);
+        const reloaded = scene(false, Object.fromEntries(app.storage), { systemDark: true });
+        reloaded.theme.apply(reloaded.theme.get());
+        assert.equal(reloaded.theme.get(), theme);
+        assert.equal(reloaded.document.documentElement.dataset.bsTheme, 'light');
+        const boot = fs.readFileSync(path.join(__dirname, '../web/wwwroot/index.html'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+        const root = { dataset: {} };
+        vm.runInNewContext(boot, { document: { documentElement: root }, localStorage: { getItem: () => theme }, matchMedia: () => ({ matches: true }) });
+        assert.equal(root.dataset.theme, theme);
+        assert.equal(root.dataset.bsTheme, 'light');
+    });
+}

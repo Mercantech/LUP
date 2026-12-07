@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "title": "Stabl fødselsdagskager i Kagekaos",
+  "description": "Vælg Fødselsdag under Tema, og tryk Åbn Kagekaos. Siden bliver til en hvid spilflade. Vælg Start spillet, og klik på kagen eller brug mellemrum for at stable lagene. Overhæng skæres af, perfekte træf giver bonus, og tempoet stiger. Pause stopper spillet, og Escape eller krydset tager dig tilbage til LUP. Din bedste score gemmes i browseren.",
+  "link": {
+    "path": "/games#lup-birthday",
+    "label": "Find Kagekaos"
+  },
+  "after": {
+    "id": "birthday-cake",
+    "alt": "Kagekaos på en hvid spilflade med tre stablede kagelag, point, lokal rekord og knapper til at stable eller holde pause."
+  }
+}

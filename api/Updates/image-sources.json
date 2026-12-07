@@ -1290,5 +1290,49 @@
     "sourceRevision": "6a9d5567 + local arcade-autosave-retro changes",
     "sourceSha256": "57bb05f6cf3c9ea0324bdd00304de88db7c7be33f52218f274000cb1d2b54cd3",
     "note": "Faktisk lokal Blazor-visning med release-news-scenariet arcade-result på /games#lup-arcade. Isoleret fiktiv konto og API-fixtures; ekstern trafik blokeret. Logo Stack startes gennem brugerfladen og afsluttes med normale Slip-klik. Fixturen genafspiller de rigtige inputs med den canonical motor, hvorefter den almindelige autosave- og resultatskærm viser 160 point, aktiv spilletid, personlig rekord og placering #2. Ingen DOM-fabrikeret slutskærm eller produktionsdata."
+  },
+  "birthday-cake": {
+    "source": "design/logo-proposals/seasonal-themes-20261207/cake-playing-1440.png",
+    "crop": null,
+    "size": [
+      1200,
+      917
+    ],
+    "bytes": 14340,
+    "captureDate": "2026-12-07",
+    "sourceRevision": "37bed696 + local seasonal-themes-20261207 changes",
+    "sourceSha256": "8dc87642b9bb40f5375bf17ac91860917df3a296e4255f981cc0975d45eb6d00",
+    "note": "Faktisk Kagekaos i browserens fuldskærm. Tre kagelag er stablet gennem almindelige klik; hvid baggrund, point og styring vises. Isoleret fiktiv konto og API-fixtures, ingen produktionsdata."
+  },
+  "valentine-date": {
+    "source": "design/logo-proposals/valentine-qa-20261207/valentine-desktop-scene.png",
+    "crop": [
+      153,
+      168,
+      1120,
+      765
+    ],
+    "size": [
+      1120,
+      765
+    ],
+    "bytes": 42460,
+    "captureDate": "2026-12-07",
+    "sourceRevision": "37bed696 + local seasonal-themes-20261207 changes",
+    "sourceSha256": "55abcbf0f31d28378bd5a071e8dc69229e525fa5bff87acaede002f63d1f198c",
+    "note": "Faktisk første scene med LUPP fra det fælles karakterkatalog. Udsnit af dialogen med portræt, stemning og tre svar. Isoleret fiktiv konto og API-fixtures; ekstern trafik blokeret."
+  },
+  "easter-hunt": {
+    "source": "design/logo-proposals/seasonal-themes-20261207/easter-hunt.png",
+    "crop": null,
+    "size": [
+      541,
+      648
+    ],
+    "bytes": 27608,
+    "captureDate": "2026-12-07",
+    "sourceRevision": "37bed696 + local seasonal-themes-20261207 changes",
+    "sourceSha256": "1e3ed03855b68f863fdcca747f4e6f88e170a2dd93d38f22728c55d2c2847ab5",
+    "note": "Faktisk æggejagt-dialog med fire æggeværdier, egen placering, månedens rangliste og sidste måneds vinder. Alle navne, point og perioder er fiktive API-fixtures. Ingen produktionsdata."
   }
 }
