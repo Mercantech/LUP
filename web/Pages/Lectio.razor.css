@@ -232,59 +232,137 @@ button.stat.is-active {
     color: var(--orange);
 }
 
+.lectio-table-panel {
+    container-type: inline-size;
+}
+
+.lectio-table-hint {
+    display: none;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .lectio-table-wrap {
-    max-height: min(70vh, 760px);
+    --lectio-cell-padding: clamp(10px, 3cqi, 14px);
+    --lectio-check-width: 42px;
+    --lectio-name-width: clamp(8rem, 25cqi, 15rem);
+    --lectio-sticky-width: var(--lectio-name-width);
+    container-type: inline-size;
+    max-block-size: min(70dvh, 760px);
     overflow: auto;
+    scroll-padding-block-start: 48px;
+    scroll-padding-inline-start: var(--lectio-sticky-width);
     background: var(--paper);
     border: 1px solid var(--rule);
-    border-radius: 12px;
+    border-radius: 14px;
+}
+
+.lectio-table-wrap:has(.lectio-table--holds) {
+    --lectio-sticky-width: calc(var(--lectio-name-width) + var(--lectio-check-width));
 }
 
 .lectio-table {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
-.lectio-table th,
-.lectio-table td {
-    padding: 12px 10px;
+.lectio-table--students {
+    min-width: 64rem;
+}
+
+.lectio-table--holds {
+    min-width: 46rem;
+}
+
+.lectio-table > :is(thead, tbody) > tr > :is(th, td) {
+    padding: 10px var(--lectio-cell-padding);
     border-bottom: 1px solid var(--rule);
     vertical-align: middle;
-    background: var(--paper);
+    background: var(--lectio-row-bg, var(--paper));
     color: var(--ink);
+    text-align: left;
 }
 
-.lectio-table thead th {
+.lectio-table > tbody > tr:last-child > :is(th, td) {
+    border-bottom: 0;
+}
+
+.lectio-table > thead > tr > th {
     position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--bg);
-    font-weight: 650;
+    inset-block-start: 0;
+    z-index: 3;
+    background: color-mix(in srgb, var(--bg) 84%, var(--tint));
     color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.lectio-table tbody tr:hover td {
-    background: var(--bg);
+.lectio-table > tbody > tr:nth-child(even of :not(.lectio-expand-row)) {
+    --lectio-row-bg: color-mix(in srgb, var(--bg) 62%, var(--paper));
 }
 
-.lectio-table tr.is-selected td {
-    background: var(--tint);
+@media (hover: hover) {
+    .lectio-table > tbody > tr:not(.is-selected, .is-open, .lectio-expand-row):hover {
+        --lectio-row-bg: color-mix(in srgb, var(--tint) 62%, var(--paper));
+    }
 }
 
-.lectio-table tr.is-open td,
-.lectio-expand-row td {
-    background: var(--bg);
+.lectio-table > tbody > tr:is(.is-selected, .is-open) {
+    --lectio-row-bg: var(--tint);
 }
 
-.lectio-check-col {
-    width: 2.4rem;
+.lectio-expand-row {
+    --lectio-row-bg: var(--bg);
+}
+
+.lectio-expand-content {
+    position: sticky;
+    inset-inline-start: var(--lectio-cell-padding);
+    inline-size: calc(100cqi - 2 * var(--lectio-cell-padding));
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+}
+
+.lectio-table .lectio-identity,
+.lectio-table .lectio-check-col {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+}
+
+.lectio-table .lectio-identity {
+    inline-size: var(--lectio-name-width);
+    min-inline-size: var(--lectio-name-width);
+    border-inline-end: 1px solid var(--rule);
+}
+
+.lectio-table--holds .lectio-identity {
+    inset-inline-start: var(--lectio-check-width);
+}
+
+.lectio-table > thead > tr > :is(.lectio-identity, .lectio-check-col) {
+    z-index: 4;
+}
+
+.lectio-table > :is(thead, tbody) > tr > .lectio-check-col {
+    box-sizing: border-box;
+    inline-size: var(--lectio-check-width);
+    min-inline-size: var(--lectio-check-width);
+    padding-inline: 0;
+    text-align: center;
 }
 
 .lectio-table input[type="checkbox"] {
     accent-color: var(--blue);
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    vertical-align: middle;
 }
 
 .lectio-sort,
@@ -293,23 +371,111 @@ button.stat.is-active {
     border: 0;
     background: transparent;
     padding: 0;
+    color: inherit;
     font: inherit;
-    font-weight: 650;
-    color: var(--ink);
     text-align: left;
 }
 
-.lectio-sort.is-active,
+.lectio-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 26px;
+}
+
+.lectio-sort::after {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+    opacity: .55;
+}
+
+[aria-sort] .lectio-sort,
+.lectio-sort:hover,
 .lectio-name:hover,
-.lectio-count-btn:hover,
-.lectio-sort:hover {
+.lectio-count-btn:hover {
     color: var(--blue);
 }
 
+[aria-sort] .lectio-sort::after {
+    opacity: 1;
+}
+
+[aria-sort="ascending"] .lectio-sort::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
 .lectio-name {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    max-inline-size: var(--lectio-name-width);
+    color: var(--ink);
     font-family: "Space Grotesk", sans-serif;
     font-size: 14px;
-    letter-spacing: -0.3px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lectio-chevron {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--blue);
+}
+
+.lectio-chevron::after {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateX(-1px) rotate(-45deg);
+}
+
+.lectio-name[aria-expanded="true"] .lectio-chevron {
+    border-color: var(--blue);
+}
+
+.lectio-name[aria-expanded="true"] .lectio-chevron::after {
+    transform: translateY(-1px) rotate(45deg);
+}
+
+.lectio-identity > .text-muted {
+    margin: 4px 0 0 32px;
+    overflow-wrap: anywhere;
+}
+
+.lectio-count-btn {
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--paper);
+    font-weight: 650;
+    text-align: center;
+}
+
+.lectio-table > :is(thead, tbody) > tr > :is(.lectio-number, .lectio-actions-head) {
+    text-align: right;
+}
+
+.lectio-class-code {
+    min-inline-size: 7rem;
+    overflow-wrap: anywhere;
+}
+
+.lectio-number,
+.lectio-period {
+    font-variant-numeric: tabular-nums;
 }
 
 .lectio-row-actions {
@@ -317,7 +483,53 @@ button.stat.is-active {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 6px;
+}
+
+.lectio-table .lectio-row-actions {
+    flex-wrap: nowrap;
+}
+
+.lectio-table .lectio-row-actions > :is(.secondary, .lc-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 34px;
+    padding: 4px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.lectio-table .lectio-row-actions > .lc-link {
+    inline-size: 34px;
+    padding: 0;
+}
+
+.lectio-table .lectio-row-actions > :is(.secondary:not(:disabled), .lc-link):hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.lectio-table-wrap:focus-visible,
+.lectio-table :is(button, input, a):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+@container (width < 64rem) {
+    .lectio-table-hint--students {
+        display: block;
+    }
+}
+
+@container (width < 46rem) {
+    .lectio-table-hint--holds {
+        display: block;
+    }
 }
 
 .lectio-auth-status {
@@ -702,11 +914,42 @@ button.stat.is-active {
     font-size: 12px;
 }
 
-@media (max-width: 900px) {
+@container (width < 42rem) {
     .forloeb-expand {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container (width < 32rem) {
+    .lectio-table--students .lectio-row-actions {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        justify-items: end;
     }
 
+    .lectio-table--students .lectio-row-actions > .secondary:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .lectio-table--holds .lectio-row-actions {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .lectio-member-list li {
+        flex-wrap: wrap;
+    }
+
+    .lectio-mini :is(th, td) {
+        padding-inline: 5px;
+    }
+
+    .lectio-mini td:not(:first-child) {
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 900px) {
     .lectio-link-grid {
         grid-template-columns: 1fr;
     }
@@ -717,17 +960,13 @@ button.stat.is-active {
         position: static;
     }
 
-    .lectio-table-wrap {
-        max-height: none;
-    }
-
     .lectio-facet-menu {
         position: static;
         box-shadow: none;
         margin-top: 6px;
     }
 
-    .lectio-row-actions {
+    .lectio-members .lectio-row-actions {
         justify-content: flex-start;
     }
 }

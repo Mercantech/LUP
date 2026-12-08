@@ -1,4 +1,40 @@
 {
+  "lectio-elever-before": {
+    "source": ".tools/lectio-qa/before/lectio-elever-tabel.png",
+    "crop": [
+      0,
+      0,
+      1371,
+      311
+    ],
+    "size": [
+      1371,
+      311
+    ],
+    "bytes": 11248,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "22ac0064",
+    "sourceSha256": "aa56b862a012e6c1cb7813637f6082eb8a8d15d1ce8cb415a19b1e4866105404",
+    "note": "Optaget i den lokale Blazor-visning med fiktive elever i Chromium."
+  },
+  "lectio-elever-after": {
+    "source": ".tools/lectio-qa/after/lectio-elever-tabel.png",
+    "crop": [
+      0,
+      0,
+      1371,
+      305
+    ],
+    "size": [
+      1371,
+      305
+    ],
+    "bytes": 12644,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "22ac0064 + opdateret tabelvisning",
+    "sourceSha256": "5bc04b22f44f78ad157a7cc185c43f39086b936a08902501b6267064f58fbe8e",
+    "note": "Optaget i den lokale Blazor-visning med fiktive elever i Chromium."
+  },
   "nyt-i-lup-laes-flere": {
     "source": ".tools/updates-lazy-20261208/teacher-updates-more.png",
     "crop": null,

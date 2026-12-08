@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08",
+  "title": "Lettere at læse elev- og holdoversigterne i Lectio",
+  "description": "Åbn Lectio, og vælg Elever eller Hold. Skiftevis baggrund gør det lettere at følge rækkerne, og navnene bliver stående, når du ruller til siden. Tryk på et navn for at se elevens studieplan eller eleverne på holdet.",
+  "link": {
+    "path": "/lectio",
+    "label": "Åbn Lectio"
+  },
+  "before": {
+    "id": "lectio-elever-before",
+    "alt": "Elevoversigten i Lectio før ændringen med gængse oplysninger og handlinger."
+  },
+  "after": {
+    "id": "lectio-elever-after",
+    "alt": "Elevoversigten i Lectio med skiftevis rækkebaggrund og handlinger samlet i sidste kolonne."
+  }
+}

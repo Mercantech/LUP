@@ -269,7 +269,7 @@ else
     else if (isTeacher && _teacherTab == TeacherTab.Hold)
     {
         var holds = VisibleHolds;
-        <section class="lectio-panel">
+        <section class="lectio-panel lectio-table-panel">
             <div class="lectio-panel-top">
                 <div class="stats lectio-stats" role="group" aria-label="Hold-overblik">
                     <button type="button" class="stat @(!HasHoldFilters ? "is-active" : null)" @onclick="ResetHoldFilters">
@@ -422,23 +422,32 @@ else
             }
             else if (_holds.Count > 0)
             {
-                <div class="lectio-table-wrap">
-                    <table class="lectio-table">
+                <p class="lectio-table-hint lectio-table-hint--holds">Rul til siden for at se alle kolonner.</p>
+                <div class="lectio-table-wrap" role="region" aria-label="Holdoversigt" tabindex="0">
+                    <table class="lectio-table lectio-table--holds">
                         <thead>
                             <tr>
-                                <th class="lectio-check-col">
+                                <th scope="col" class="lectio-check-col">
                                     <input type="checkbox"
                                            class="form-check-input"
-                                           title="Vælg synlige"
+                                           aria-label="Vælg alle synlige hold"
                                            checked="@AllFilteredHoldsSelected"
                                            @onchange="ToggleSelectAllFiltered" />
                                 </th>
-                                <th><button type="button" class="lectio-sort @SortClass(HoldSort.Name)" @onclick="() => SetHoldSort(HoldSort.Name)">Hold @SortMark(HoldSort.Name)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(HoldSort.Year)" @onclick="() => SetHoldSort(HoldSort.Year)">År @SortMark(HoldSort.Year)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(HoldSort.Members)" @onclick="() => SetHoldSort(HoldSort.Members)">Elever @SortMark(HoldSort.Members)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(HoldSort.Start)" @onclick="() => SetHoldSort(HoldSort.Start)">Periode @SortMark(HoldSort.Start)</button></th>
-                                <th>Status</th>
-                                <th></th>
+                                <th scope="col" class="lectio-identity" aria-sort="@SortDirection(HoldSort.Name)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetHoldSort(HoldSort.Name)">Hold</button>
+                                </th>
+                                <th scope="col" aria-sort="@SortDirection(HoldSort.Year)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetHoldSort(HoldSort.Year)">År</button>
+                                </th>
+                                <th scope="col" class="lectio-number" aria-sort="@SortDirection(HoldSort.Members)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetHoldSort(HoldSort.Members)">Elever</button>
+                                </th>
+                                <th scope="col" aria-sort="@SortDirection(HoldSort.Start)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetHoldSort(HoldSort.Start)">Periode</button>
+                                </th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="lectio-actions-head">Handlinger</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -447,27 +456,29 @@ else
                                 var selected = _selectedHoldKeys.Contains(h.LectioHoldKey);
                                 var expanded = string.Equals(_expandedHoldKey, h.LectioHoldKey, StringComparison.OrdinalIgnoreCase);
                                 <tr class="@(selected ? "is-selected" : null) @(expanded ? "is-open" : null)">
-                                    <td>
+                                    <td class="lectio-check-col">
                                         <input type="checkbox"
                                                class="form-check-input"
+                                               aria-label="@($"Vælg {h.Name}")"
                                                checked="@selected"
                                                disabled="@_creatingForloeb"
                                                @onchange="() => ToggleHoldSelection(h.LectioHoldKey)" />
                                     </td>
-                                    <td>
-                                        <button type="button" class="lectio-name" title="@h.LectioHoldKey" @onclick="() => ToggleHoldMembersAsync(h.LectioHoldKey)">
-                                            @(expanded ? "▼" : "▶") @h.Name
+                                    <th scope="row" class="lectio-identity">
+                                        <button type="button" class="lectio-name" aria-expanded="@(expanded ? "true" : "false")" title="@h.LectioHoldKey" @onclick="() => ToggleHoldMembersAsync(h.LectioHoldKey)">
+                                            <span class="lectio-chevron" aria-hidden="true"></span>
+                                            <span>@h.Name</span>
                                         </button>
                                         @if (!string.IsNullOrWhiteSpace(h.FagId))
                                         {
                                             <div class="small text-muted">Fag @h.FagId</div>
                                         }
-                                    </td>
+                                    </th>
                                     <td>@(YearKey(h) ?? "—")</td>
-                                    <td>
-                                        <button type="button" class="lectio-count-btn" @onclick="() => ToggleHoldMembersAsync(h.LectioHoldKey)">@h.MemberCount</button>
+                                    <td class="lectio-number">
+                                        <button type="button" class="lectio-count-btn" aria-expanded="@(expanded ? "true" : "false")" aria-label="@($"{h.MemberCount} elever på {h.Name}")" @onclick="() => ToggleHoldMembersAsync(h.LectioHoldKey)">@h.MemberCount</button>
                                     </td>
-                                    <td>
+                                    <td class="lectio-period">
                                         @if (h.StartDate is not null || h.EndDate is not null)
                                         {
                                             <span>@(h.StartLabel ?? "?") – @(h.EndLabel ?? "?")</span>
@@ -491,92 +502,96 @@ else
                                             <span class="pill">Gemt</span>
                                         }
                                     </td>
-                                    <td class="lectio-row-actions">
-                                        <button type="button"
-                                                class="secondary"
-                                                disabled="@_creatingForloeb"
-                                                @onclick="() => CreateForloebFromHoldAsync(h)">
-                                            Opret forløb
-                                        </button>
-                                        <a class="lc-link" href="@($"https://lc.mags.dk/hold/{Uri.EscapeDataString(h.LectioHoldKey)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                    <td>
+                                        <div class="lectio-row-actions">
+                                            <button type="button"
+                                                    class="secondary"
+                                                    disabled="@_creatingForloeb"
+                                                    @onclick="() => CreateForloebFromHoldAsync(h)">
+                                                Opret forløb
+                                            </button>
+                                            <a class="lc-link" href="@($"https://lc.mags.dk/hold/{Uri.EscapeDataString(h.LectioHoldKey)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                        </div>
                                     </td>
                                 </tr>
                                 @if (expanded)
                                 {
                                     <tr class="lectio-expand-row">
                                         <td colspan="7">
-                                            @if (_loadingHoldKey == h.LectioHoldKey)
-                                            {
-                                                <span class="text-muted">Henter elever…</span>
-                                            }
-                                            else if (_holdMemberErrors.TryGetValue(h.LectioHoldKey, out var memberErr))
-                                            {
-                                                <span class="text-danger">@memberErr</span>
-                                            }
-                                            else if (_holdMembers.TryGetValue(h.LectioHoldKey, out var members))
-                                            {
-                                                var shown = FilterMembers(members);
-                                                <div class="lectio-members">
-                                                    <div class="lectio-members-head">
-                                                        <strong>Elever på holdet (@shown.Count af @members.Count)</strong>
-                                                        <input class="form-control form-control-sm" @bind="_holdMemberQuery" @bind:event="oninput" placeholder="Søg navn eller id" />
-                                                    </div>
-                                                    @if (members.Count == 0)
-                                                    {
-                                                        <p class="text-muted mb-0">Ingen elever på holdet.</p>
-                                                    }
-                                                    else if (shown.Count == 0)
-                                                    {
-                                                        <p class="text-muted mb-0">Ingen elever matcher søgningen.</p>
-                                                    }
-                                                    else
-                                                    {
-                                                        <ul class="lectio-member-list">
-                                                            @foreach (var m in shown)
-                                                            {
-                                                                var profile = FindStudent(m.LectioId);
-                                                                <li>
-                                                                    <div>
-                                                                        <div class="fw-semibold" title="@m.LectioId">@m.Name</div>
-                                                                        @if (profile is not null)
-                                                                        {
-                                                                            <div class="small text-muted">
-                                                                                @(profile.ClassName ?? "Ukendt klasse")
-                                                                                @if (!string.IsNullOrWhiteSpace(profile.WorkplaceName))
-                                                                                {
-                                                                                    <text> · @profile.WorkplaceName</text>
-                                                                                }
-                                                                                @if (profile.VufEarned is not null || profile.VufRequired is not null)
-                                                                                {
-                                                                                    <text> · VUF @(profile.VufEarned?.ToString() ?? "?")/@(profile.VufRequired?.ToString() ?? "?")</text>
-                                                                                }
+                                            <div class="lectio-expand-content">
+                                                @if (_loadingHoldKey == h.LectioHoldKey)
+                                                {
+                                                    <span class="text-muted">Henter elever…</span>
+                                                }
+                                                else if (_holdMemberErrors.TryGetValue(h.LectioHoldKey, out var memberErr))
+                                                {
+                                                    <span class="text-danger">@memberErr</span>
+                                                }
+                                                else if (_holdMembers.TryGetValue(h.LectioHoldKey, out var members))
+                                                {
+                                                    var shown = FilterMembers(members);
+                                                    <div class="lectio-members">
+                                                        <div class="lectio-members-head">
+                                                            <strong>Elever på holdet (@shown.Count af @members.Count)</strong>
+                                                            <input class="form-control form-control-sm" @bind="_holdMemberQuery" @bind:event="oninput" placeholder="Søg navn eller id" />
+                                                        </div>
+                                                        @if (members.Count == 0)
+                                                        {
+                                                            <p class="text-muted mb-0">Ingen elever på holdet.</p>
+                                                        }
+                                                        else if (shown.Count == 0)
+                                                        {
+                                                            <p class="text-muted mb-0">Ingen elever matcher søgningen.</p>
+                                                        }
+                                                        else
+                                                        {
+                                                            <ul class="lectio-member-list">
+                                                                @foreach (var m in shown)
+                                                                {
+                                                                    var profile = FindStudent(m.LectioId);
+                                                                    <li>
+                                                                        <div>
+                                                                            <div class="fw-semibold" title="@m.LectioId">@m.Name</div>
+                                                                            @if (profile is not null)
+                                                                            {
+                                                                                <div class="small text-muted">
+                                                                                    @(profile.ClassName ?? "Ukendt klasse")
+                                                                                    @if (!string.IsNullOrWhiteSpace(profile.WorkplaceName))
+                                                                                    {
+                                                                                        <text> · @profile.WorkplaceName</text>
+                                                                                    }
+                                                                                    @if (profile.VufEarned is not null || profile.VufRequired is not null)
+                                                                                    {
+                                                                                        <text> · VUF @(profile.VufEarned?.ToString() ?? "?")/@(profile.VufRequired?.ToString() ?? "?")</text>
+                                                                                    }
+                                                                                </div>
+                                                                            }
+                                                                            <div class="lectio-auth-inline">
+                                                                                @AuthLinkStatusMarkup(m.LectioId)
                                                                             </div>
-                                                                        }
-                                                                        <div class="lectio-auth-inline">
-                                                                            @AuthLinkStatusMarkup(m.LectioId)
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="lectio-row-actions">
-                                                                        <button type="button"
-                                                                                class="secondary"
-                                                                                title="Se elev-overblik som denne elev"
-                                                                                @onclick="() => ViewAsMember(m)">
-                                                                            Se som elev
-                                                                        </button>
-                                                                        <button type="button"
-                                                                                class="secondary"
-                                                                                title="@(IsAuthLinked(m.LectioId) ? "Skift Auth-kobling" : "Kobl Auth-bruger")"
-                                                                                @onclick="() => BeginTeacherLinkForMember(m)">
-                                                                            @(IsAuthLinked(m.LectioId) ? "Skift" : "Kobl Auth")
-                                                                        </button>
-                                                                        <a class="lc-link" href="@($"https://lc.mags.dk/elev/{Uri.EscapeDataString(m.LectioId)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
-                                                                    </div>
-                                                                </li>
-                                                            }
-                                                        </ul>
-                                                    }
-                                                </div>
-                                            }
+                                                                        <div class="lectio-row-actions">
+                                                                            <button type="button"
+                                                                                    class="secondary"
+                                                                                    title="Se elev-overblik som denne elev"
+                                                                                    @onclick="() => ViewAsMember(m)">
+                                                                                Se som elev
+                                                                            </button>
+                                                                            <button type="button"
+                                                                                    class="secondary"
+                                                                                    title="@(IsAuthLinked(m.LectioId) ? "Skift Auth-kobling" : "Kobl Auth-bruger")"
+                                                                                    @onclick="() => BeginTeacherLinkForMember(m)">
+                                                                                @(IsAuthLinked(m.LectioId) ? "Skift" : "Kobl Auth")
+                                                                            </button>
+                                                                            <a class="lc-link" href="@($"https://lc.mags.dk/elev/{Uri.EscapeDataString(m.LectioId)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                                                        </div>
+                                                                    </li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -606,7 +621,7 @@ else
     else if (isTeacher)
     {
         var students = VisibleStudents;
-        <section class="lectio-panel">
+        <section class="lectio-panel lectio-table-panel">
             <div class="stats lectio-stats" role="group" aria-label="Elev-overblik">
                 <button type="button" class="stat @(_workplaceFilter == WorkplacePresence.All && _vufFilter == VufPresence.All && _authLinkFilter == AuthLinkPresence.All ? "is-active" : null)"
                         @onclick="ClearStudentQuickFilters">
@@ -797,18 +812,29 @@ else
                 {
                     <p class="callout warn mb-0">@_authLinksError</p>
                 }
-                <div class="lectio-table-wrap">
-                    <table class="lectio-table">
+                <p class="lectio-table-hint lectio-table-hint--students">Rul til siden for at se alle kolonner.</p>
+                <div class="lectio-table-wrap" role="region" aria-label="Elevoversigt" tabindex="0">
+                    <table class="lectio-table lectio-table--students">
                         <thead>
                             <tr>
-                                <th><button type="button" class="lectio-sort @SortClass(StudentSort.Name)" @onclick="() => SetStudentSort(StudentSort.Name)">Navn @SortMark(StudentSort.Name)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(StudentSort.Class)" @onclick="() => SetStudentSort(StudentSort.Class)">Klasse @SortMark(StudentSort.Class)</button></th>
-                                <th>XPRS</th>
-                                <th><button type="button" class="lectio-sort @SortClass(StudentSort.Workplace)" @onclick="() => SetStudentSort(StudentSort.Workplace)">Læreplads @SortMark(StudentSort.Workplace)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(StudentSort.Forloeb)" @onclick="() => SetStudentSort(StudentSort.Forloeb)">Forløb @SortMark(StudentSort.Forloeb)</button></th>
-                                <th><button type="button" class="lectio-sort @SortClass(StudentSort.Vuf)" @onclick="() => SetStudentSort(StudentSort.Vuf)">VUF @SortMark(StudentSort.Vuf)</button></th>
-                                <th>Auth</th>
-                                <th></th>
+                                <th scope="col" class="lectio-identity" aria-sort="@SortDirection(StudentSort.Name)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetStudentSort(StudentSort.Name)">Navn</button>
+                                </th>
+                                <th scope="col" aria-sort="@SortDirection(StudentSort.Class)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetStudentSort(StudentSort.Class)">Klasse</button>
+                                </th>
+                                <th scope="col">XPRS</th>
+                                <th scope="col" aria-sort="@SortDirection(StudentSort.Workplace)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetStudentSort(StudentSort.Workplace)">Læreplads</button>
+                                </th>
+                                <th scope="col" aria-sort="@SortDirection(StudentSort.Forloeb)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetStudentSort(StudentSort.Forloeb)">Forløb</button>
+                                </th>
+                                <th scope="col" aria-sort="@SortDirection(StudentSort.Vuf)">
+                                    <button type="button" class="lectio-sort" @onclick="() => SetStudentSort(StudentSort.Vuf)">VUF</button>
+                                </th>
+                                <th scope="col">Auth</th>
+                                <th scope="col" class="lectio-actions-head">Handlinger</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -817,12 +843,13 @@ else
                                 var expanded = string.Equals(_expandedId, s.LectioId, StringComparison.OrdinalIgnoreCase);
                                 var vufWidth = VufWidth(s);
                                 <tr class="@(expanded ? "is-open" : null)">
-                                    <td>
-                                        <button type="button" class="lectio-name" title="@s.LectioId" @onclick="() => ToggleForloebAsync(s.LectioId)">
-                                            @(expanded ? "▼" : "▶") @s.Name
+                                    <th scope="row" class="lectio-identity">
+                                        <button type="button" class="lectio-name" aria-expanded="@(expanded ? "true" : "false")" title="@s.LectioId" @onclick="() => ToggleForloebAsync(s.LectioId)">
+                                            <span class="lectio-chevron" aria-hidden="true"></span>
+                                            <span>@s.Name</span>
                                         </button>
-                                    </td>
-                                    <td>@(s.ClassName ?? "—")</td>
+                                    </th>
+                                    <td class="lectio-class-code">@(s.ClassName ?? "—")</td>
                                     <td>
                                         @(s.Xprs ?? "—")
                                         @if (!string.IsNullOrWhiteSpace(s.AgreementType))
@@ -880,115 +907,119 @@ else
                                     <td>
                                         @AuthLinkStatusMarkup(s.LectioId)
                                     </td>
-                                    <td class="lectio-row-actions">
-                                        <button type="button"
-                                                class="secondary"
-                                                title="Se elev-overblik som denne elev"
-                                                @onclick="() => ViewAsStudent(s)">
-                                            Se som elev
-                                        </button>
-                                        <button type="button"
-                                                class="secondary"
-                                                title="@(IsAuthLinked(s.LectioId) ? "Skift Auth-kobling" : "Kobl Auth-bruger")"
-                                                @onclick="() => BeginTeacherLinkForStudent(s)">
-                                            @(IsAuthLinked(s.LectioId) ? "Skift" : "Kobl Auth")
-                                        </button>
-                                        <a class="lc-link" href="@($"https://lc.mags.dk/elev/{s.LectioId}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                    <td>
+                                        <div class="lectio-row-actions">
+                                            <button type="button"
+                                                    class="secondary"
+                                                    title="Se elev-overblik som denne elev"
+                                                    @onclick="() => ViewAsStudent(s)">
+                                                Se som elev
+                                            </button>
+                                            <button type="button"
+                                                    class="secondary"
+                                                    title="@(IsAuthLinked(s.LectioId) ? "Skift Auth-kobling" : "Kobl Auth-bruger")"
+                                                    @onclick="() => BeginTeacherLinkForStudent(s)">
+                                                @(IsAuthLinked(s.LectioId) ? "Skift" : "Kobl Auth")
+                                            </button>
+                                            <a class="lc-link" href="@($"https://lc.mags.dk/elev/{s.LectioId}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                        </div>
                                     </td>
                                 </tr>
                                 @if (expanded)
                                 {
                                     <tr class="lectio-expand-row">
-                                        <td colspan="8" class="py-3">
-                                            @if (_loadingPlanId == s.LectioId)
-                                            {
-                                                <span class="text-muted">Henter studieplan…</span>
-                                            }
-                                            else if (_planErrors.TryGetValue(s.LectioId, out var planErr))
-                                            {
-                                                <span class="text-danger">@planErr</span>
-                                            }
-                                            else if (_plans.TryGetValue(s.LectioId, out var plan) && plan.Periods.Count > 0)
-                                            {
-                                                var timeline = BuildTimeline(plan.Periods);
-                                                <div class="fw-semibold mb-2">Alle forløb (@plan.Periods.Count)</div>
-                                                @if (!string.IsNullOrWhiteSpace(plan.ClassName))
+                                        <td colspan="8">
+                                            <div class="lectio-expand-content">
+                                                @if (_loadingPlanId == s.LectioId)
                                                 {
-                                                    <div class="small text-muted mb-2">Klasse i studieplan: @plan.ClassName</div>
+                                                    <span class="text-muted">Henter studieplan…</span>
                                                 }
-                                                <div class="forloeb-expand">
-                                                    <div class="forloeb-list">
-                                                        <table class="lectio-mini">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Forløb</th>
-                                                                    <th>Start</th>
-                                                                    <th>Slut</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @foreach (var p in plan.Periods)
-                                                                {
+                                                else if (_planErrors.TryGetValue(s.LectioId, out var planErr))
+                                                {
+                                                    <span class="text-danger">@planErr</span>
+                                                }
+                                                else if (_plans.TryGetValue(s.LectioId, out var plan) && plan.Periods.Count > 0)
+                                                {
+                                                    var timeline = BuildTimeline(plan.Periods);
+                                                    <div class="fw-semibold mb-2">Alle forløb (@plan.Periods.Count)</div>
+                                                    @if (!string.IsNullOrWhiteSpace(plan.ClassName))
+                                                    {
+                                                        <div class="small text-muted mb-2">Klasse i studieplan: @plan.ClassName</div>
+                                                    }
+                                                    <div class="forloeb-expand">
+                                                        <div class="forloeb-list">
+                                                            <table class="lectio-mini">
+                                                                <thead>
                                                                     <tr>
-                                                                        <td>@p.Name</td>
-                                                                        <td>@(p.StartLabel ?? "—")</td>
-                                                                        <td>@(p.EndLabel ?? "—")</td>
+                                                                        <th>Forløb</th>
+                                                                        <th>Start</th>
+                                                                        <th>Slut</th>
                                                                     </tr>
-                                                                }
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                    <div class="forloeb-timeline">
-                                                        @if (timeline is null)
-                                                        {
-                                                            <p class="text-muted small mb-0">Ingen datoer til tidslinje.</p>
-                                                        }
-                                                        else
-                                                        {
-                                                            <div class="timeline-axis">
-                                                                @foreach (var tick in timeline.Ticks)
-                                                                {
-                                                                    <span class="timeline-tick" style="left: @(tick.Left.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%">@tick.Label</span>
-                                                                }
-                                                                @if (timeline.TodayLeft is double todayLeft)
-                                                                {
-                                                                    <span class="timeline-today" style="left: @(todayLeft.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%" title="I dag"></span>
-                                                                }
-                                                            </div>
-                                                            <div class="timeline-rows">
-                                                                @foreach (var bar in timeline.Bars)
-                                                                {
-                                                                    <div class="timeline-row" title="@bar.Tooltip">
-                                                                        <div class="timeline-label">@bar.Name</div>
-                                                                        <div class="timeline-track">
-                                                                            <div class="timeline-bar @(bar.IsCurrent ? "is-current" : null) @(bar.IsPast ? "is-past" : null) @(bar.IsFuture ? "is-future" : null)"
-                                                                                 style="left: @(bar.Left.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%; width: @(bar.Width.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%">
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var p in plan.Periods)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>@p.Name</td>
+                                                                            <td>@(p.StartLabel ?? "—")</td>
+                                                                            <td>@(p.EndLabel ?? "—")</td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        <div class="forloeb-timeline">
+                                                            @if (timeline is null)
+                                                            {
+                                                                <p class="text-muted small mb-0">Ingen datoer til tidslinje.</p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="timeline-axis">
+                                                                    @foreach (var tick in timeline.Ticks)
+                                                                    {
+                                                                        <span class="timeline-tick" style="left: @(tick.Left.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%">@tick.Label</span>
+                                                                    }
+                                                                    @if (timeline.TodayLeft is double todayLeft)
+                                                                    {
+                                                                        <span class="timeline-today" style="left: @(todayLeft.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%" title="I dag"></span>
+                                                                    }
+                                                                </div>
+                                                                <div class="timeline-rows">
+                                                                    @foreach (var bar in timeline.Bars)
+                                                                    {
+                                                                        <div class="timeline-row" title="@bar.Tooltip">
+                                                                            <div class="timeline-label">@bar.Name</div>
+                                                                            <div class="timeline-track">
+                                                                                <div class="timeline-bar @(bar.IsCurrent ? "is-current" : null) @(bar.IsPast ? "is-past" : null) @(bar.IsFuture ? "is-future" : null)"
+                                                                                     style="left: @(bar.Left.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%; width: @(bar.Width.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%">
+                                                                                </div>
+                                                                                @if (timeline.TodayLeft is double t2)
+                                                                                {
+                                                                                    <span class="timeline-today-track" style="left: @(t2.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                                                                                }
                                                                             </div>
-                                                                            @if (timeline.TodayLeft is double t2)
-                                                                            {
-                                                                                <span class="timeline-today-track" style="left: @(t2.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))%"></span>
-                                                                            }
                                                                         </div>
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                            <div class="timeline-legend">
-                                                                <span class="timeline-legend-swatch is-past"></span> Afsluttet
-                                                                <span class="timeline-legend-swatch is-current ms-2"></span> Igangværende
-                                                                <span class="timeline-legend-swatch is-future ms-2"></span> Kommende
-                                                                @if (timeline.TodayLeft is not null)
-                                                                {
-                                                                    <span class="ms-2">· lodret streg = i dag</span>
-                                                                }
-                                                            </div>
-                                                        }
+                                                                    }
+                                                                </div>
+                                                                <div class="timeline-legend">
+                                                                    <span class="timeline-legend-swatch is-past"></span> Afsluttet
+                                                                    <span class="timeline-legend-swatch is-current ms-2"></span> Igangværende
+                                                                    <span class="timeline-legend-swatch is-future ms-2"></span> Kommende
+                                                                    @if (timeline.TodayLeft is not null)
+                                                                    {
+                                                                        <span class="ms-2">· lodret streg = i dag</span>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted">Ingen forløb i cachet studieplan.</span>
-                                            }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Ingen forløb i cachet studieplan.</span>
+                                                }
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -1479,10 +1510,8 @@ else
         }
     }
 
-    private string SortClass(StudentSort sort) => _studentSort == sort ? "is-active" : "";
-    private string SortClass(HoldSort sort) => _holdSort == sort ? "is-active" : "";
-    private string SortMark(StudentSort sort) => _studentSort == sort ? (_studentSortDesc ? "↓" : "↑") : "";
-    private string SortMark(HoldSort sort) => _holdSort == sort ? (_holdSortDesc ? "↓" : "↑") : "";
+    private string? SortDirection(StudentSort sort) => _studentSort == sort ? (_studentSortDesc ? "descending" : "ascending") : null;
+    private string? SortDirection(HoldSort sort) => _holdSort == sort ? (_holdSortDesc ? "descending" : "ascending") : null;
 
     private void SetWorkplace(WorkplacePresence value) =>
         _workplaceFilter = _workplaceFilter == value ? WorkplacePresence.All : value;
