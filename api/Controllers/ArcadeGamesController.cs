@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Controllers;
 
-[ApiController, Authorize, Route("api/arcade/{game:regex(^(stack|breaker)$)}")]
+[ApiController, Authorize, Route("api/arcade/{game:regex(^(stack|breaker|cake)$)}")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class ArcadeGamesController(AppDbContext db, TimeProvider clock) : ControllerBase
 {

@@ -17,7 +17,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/theme-atmosphere.js?v=atmosphere-20261208");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/theme-atmosphere.js?v=hare-motion-20261208");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var controller = await module.InvokeAsync<IJSObjectReference>("mount", _root);

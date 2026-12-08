@@ -33,6 +33,7 @@ public sealed class ArcadeGamesTests : IAsyncLifetime
     [Theory]
     [InlineData("stack")]
     [InlineData("breaker")]
+    [InlineData("cake")]
     public async Task PersonalBestHasItsTrueRankEvenOutsideTopTenAndNeverContainsAnotherPupilsPrivateRow(string game)
     {
         await using var db = Open();
@@ -59,7 +60,8 @@ public sealed class ArcadeGamesTests : IAsyncLifetime
     [Theory]
     [InlineData("stack")]
     [InlineData("breaker")]
-    public async Task BothGamesRequireAuthenticationAndExpectedAccountHeadersForWrites(string game)
+    [InlineData("cake")]
+    public async Task GamesRequireAuthenticationAndExpectedAccountHeadersForWrites(string game)
     {
         await using var db = Open();
         var subject = Guid.NewGuid();
@@ -81,6 +83,7 @@ public sealed class ArcadeGamesTests : IAsyncLifetime
     [Theory]
     [InlineData("stack")]
     [InlineData("breaker")]
+    [InlineData("cake")]
     public async Task StartIssuesSeparateServerChallengesWithoutPublishingOrRequiringAName(string game)
     {
         await using var db = Open();
@@ -278,6 +281,53 @@ public sealed class ArcadeGamesTests : IAsyncLifetime
         Assert.False(row.TryGetProperty("ReplayHash", out _));
         Assert.False(row.TryGetProperty("Seed", out _));
         Assert.DoesNotContain(other.Id.ToString(), System.Text.Encoding.UTF8.GetString(export.FileContents));
+    }
+
+    [Fact]
+    public async Task CakePublishesOnlyItsVerifiedResultAndRetryCannotDuplicateOrReplaceIt()
+    {
+        await using var db = Open();
+        var subject = Guid.NewGuid(); var other = Guid.NewGuid();
+        db.ProfileNames.AddRange(new ProfileName { UserSub = subject, DisplayName = "Kage Vera" },
+            new() { UserSub = other, DisplayName = "Kage Bo" });
+        var run = Pending(subject, "cake");
+        db.ArcadeGameRuns.AddRange(run, Published(other, "cake", 20, 2000), Published(subject, "stack", 9999, 0));
+        await db.SaveChangesAsync();
+        var replay = new ArcadeGameFinish(BirthdayCakeReplay.RulesVersion, 0,
+            [new(0, "drop"), new(0, "drop")]);
+        Assert.IsType<NotFoundObjectResult>(await Controller(db, other).Finish("cake", run.Id, replay, default));
+        Assert.IsType<NotFoundObjectResult>(await Controller(db, subject).Finish("stack", run.Id, replay, default));
+        var controller = Controller(db, subject);
+        Assert.Equal(new(10, 0, 1), Ok<ArcadeGameResult>(await controller.Finish("cake", run.Id, replay, default)));
+        Assert.Equal(new(10, 0, 1), Ok<ArcadeGameResult>(await controller.Finish("cake", run.Id, replay, default)));
+        Assert.IsType<ConflictObjectResult>(await controller.Finish("cake", run.Id, replay with { Steps = 1 }, default));
+        var board = Ok<ArcadeGameLeaderboard>(await controller.Leaderboard("cake", default));
+        Assert.Equal([20, 10], board.Points.Select(row => row.Score));
+        Assert.Equal(("Kage Vera", 2, 1), (board.Me!.DisplayName, board.Me.Rank, board.Me.Level));
+        Assert.Equal(2, await db.ArcadeGameRuns.AsNoTracking().CountAsync(row => row.Game == "cake"));
+        var saved = await db.ArcadeGameRuns.AsNoTracking().SingleAsync(row => row.Id == run.Id);
+        Assert.Equal((10, 0L, 1), (saved.Score, saved.DurationMs, saved.Level));
+        Assert.Equal(subject, saved.PublishedProfileSub);
+        Assert.Equal(BirthdayCakeReplay.RulesVersion, saved.RulesVersion);
+    }
+
+    [Fact]
+    public async Task CakeRejectsUnfinishedOrWrongRulesAndTooFastReplayWithoutConsumingTheRun()
+    {
+        await using var db = Open();
+        var subject = Guid.NewGuid();
+        db.ProfileNames.Add(new() { UserSub = subject, DisplayName = "Kage Ada" });
+        var run = Pending(subject, "cake"); run.CreatedAtUtc = clock.Now;
+        db.ArcadeGameRuns.Add(run); await db.SaveChangesAsync();
+        var controller = Controller(db, subject);
+        var incomplete = new ArcadeGameFinish(BirthdayCakeReplay.RulesVersion, 0, [new(0, "drop")]);
+        Assert.IsType<BadRequestObjectResult>(await controller.Finish("cake", run.Id, incomplete, default));
+        Assert.IsType<BadRequestObjectResult>(await controller.Finish("cake", run.Id, incomplete with { RulesVersion = "old-version" }, default));
+        var timed = new ArcadeGameFinish(BirthdayCakeReplay.RulesVersion, 300, [new(0, "drop"), new(300, "drop")]);
+        Assert.IsType<UnprocessableEntityObjectResult>(await controller.Finish("cake", run.Id, timed, default));
+        Assert.Null((await db.ArcadeGameRuns.AsNoTracking().SingleAsync()).CompletedAtUtc);
+        clock.Now = clock.Now.AddSeconds(6);
+        Assert.Equal(new(10, 6000, 1), Ok<ArcadeGameResult>(await controller.Finish("cake", run.Id, timed, default)));
     }
 
     private ArcadeGameRun Pending(Guid subject, string game = "stack") => new()

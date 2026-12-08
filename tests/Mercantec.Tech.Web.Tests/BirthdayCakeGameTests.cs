@@ -1,4 +1,7 @@
 using Bunit;
+using Mercantec.Tech.Web.Auth;
+using Mercantec.Tech.Web.Games;
+using Mercantec.Tech.Web.ProfileNames;
 using Mercantec.Tech.Web.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -12,7 +15,14 @@ public sealed class BirthdayCakeGameTests
     {
         await using var context = new BunitContext();
         var javascript = new CakeJavaScript();
+        context.Services.AddOptions();
         context.Services.AddSingleton<IJSRuntime>(javascript);
+        context.Services.AddSingleton<TokenStore>();
+        context.Services.AddSingleton<AuthService>();
+        context.Services.AddSingleton<ViewAsStudentContext>();
+        context.Services.AddSingleton(new HttpClient { BaseAddress = new Uri("https://lup.example/api/") });
+        context.Services.AddSingleton<ArcadeGamesClient>();
+        context.Services.AddSingleton<ProfileNameState>();
         var component = context.Render<BirthdayCakeGame>();
         var launcher = component.Find("[data-cake-open]");
         Assert.Contains("birthday-launcher", launcher.ClassList);
@@ -40,7 +50,14 @@ public sealed class BirthdayCakeGameTests
     {
         await using var context = new BunitContext();
         var javascript = new CakeJavaScript();
+        context.Services.AddOptions();
         context.Services.AddSingleton<IJSRuntime>(javascript);
+        context.Services.AddSingleton<TokenStore>();
+        context.Services.AddSingleton<AuthService>();
+        context.Services.AddSingleton<ViewAsStudentContext>();
+        context.Services.AddSingleton(new HttpClient { BaseAddress = new Uri("https://lup.example/api/") });
+        context.Services.AddSingleton<ArcadeGamesClient>();
+        context.Services.AddSingleton<ProfileNameState>();
         var component = context.Render<BirthdayCakeGame>();
         await component.InvokeAsync(() => component.Instance.DisposeAsync().AsTask());
         await component.InvokeAsync(() => component.Instance.DisposeAsync().AsTask());
@@ -54,7 +71,14 @@ public sealed class BirthdayCakeGameTests
         await using var context = new BunitContext();
         var pendingMount = new TaskCompletionSource<IJSObjectReference>(TaskCreationOptions.RunContinuationsAsynchronously);
         var javascript = new CakeJavaScript { PendingMount = pendingMount };
+        context.Services.AddOptions();
         context.Services.AddSingleton<IJSRuntime>(javascript);
+        context.Services.AddSingleton<TokenStore>();
+        context.Services.AddSingleton<AuthService>();
+        context.Services.AddSingleton<ViewAsStudentContext>();
+        context.Services.AddSingleton(new HttpClient { BaseAddress = new Uri("https://lup.example/api/") });
+        context.Services.AddSingleton<ArcadeGamesClient>();
+        context.Services.AddSingleton<ProfileNameState>();
         var component = context.Render<BirthdayCakeGame>();
         component.WaitForAssertion(() => Assert.Contains("mount", javascript.Calls));
         Assert.True(component.Find("[data-cake-open]").HasAttribute("disabled"));
@@ -76,7 +100,14 @@ public sealed class BirthdayCakeGameTests
         await using var context = new BunitContext();
         var pendingMount = new TaskCompletionSource<IJSObjectReference>(TaskCreationOptions.RunContinuationsAsynchronously);
         var javascript = new CakeJavaScript { PendingMount = pendingMount };
+        context.Services.AddOptions();
         context.Services.AddSingleton<IJSRuntime>(javascript);
+        context.Services.AddSingleton<TokenStore>();
+        context.Services.AddSingleton<AuthService>();
+        context.Services.AddSingleton<ViewAsStudentContext>();
+        context.Services.AddSingleton(new HttpClient { BaseAddress = new Uri("https://lup.example/api/") });
+        context.Services.AddSingleton<ArcadeGamesClient>();
+        context.Services.AddSingleton<ProfileNameState>();
         var component = context.Render<BirthdayCakeGame>();
         component.WaitForAssertion(() => Assert.Contains("mount", javascript.Calls));
         await component.InvokeAsync(() => component.Instance.DisposeAsync().AsTask());

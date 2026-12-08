@@ -44,7 +44,7 @@ export function mountArcadeResult(section, { game, bridge = null, onRestart, onR
         if (!summary) return;
         text(elements.score, String(summary.score));
         text(elements.time, durationLabel(summary.durationMs));
-        text(elements.level, game === 'snake' ? summary.won ? 'Fuldført' : 'Ikke fuldført' : String(summary.level || 1));
+        text(elements.level, game === 'snake' ? summary.won ? 'Fuldført' : 'Ikke fuldført' : String(Number.isSafeInteger(summary.level) && summary.level >= 0 ? summary.level : 1));
         text(elements.title, summary.won ? 'Logoet er fuldført!' : 'Godt spillet!');
         text(elements.status, 'Runden er slut');
         text(elements['local-note'], summary.localBest ? 'Ny lokalrekord på denne enhed!' : 'Din lokale rekord bliver på denne enhed.');

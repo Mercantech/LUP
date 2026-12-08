@@ -1,5 +1,10 @@
 @implements IAsyncDisposable
+@using Mercantec.Tech.Web.Games
 @inject IJSRuntime Js
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@inject ArcadeGamesClient ArcadeClient
+@inject Mercantec.Tech.Web.ProfileNames.ProfileNameState ProfileName
 
 <aside class="birthday-cake-game" data-birthday-cake-root aria-label="Fødselsdagens Kagekaos">
     <button class="birthday-launcher seasonal-launcher" type="button" data-cake-open disabled="@(!_ready)" aria-busy="@(!_ready ? "true" : "false")" aria-haspopup="dialog" aria-controls="birthday-cake-dialog">
@@ -10,6 +15,7 @@
         <header class="cake-header">
             <div class="cake-heading"><span class="cake-wordmark" aria-hidden="true">LUP</span><h2 id="birthday-cake-title">Fødselsdagens Kagekaos</h2></div>
             <div class="cake-window-actions">
+                <button type="button" data-cake-highscores-open>Highscore</button>
                 <button class="cake-fullscreen" type="button" data-cake-fullscreen aria-label="Åbn Kagekaos i fuld skærm">Fuld skærm</button>
                 <button class="cake-close" type="button" data-cake-close aria-label="Luk Kagekaos">✕</button>
             </div>
@@ -29,6 +35,79 @@
                     <button class="cake-primary" type="button" data-cake-start>Start spillet</button>
                 </div>
             </section>
+            <section class="cake-result cake-overlay" data-arcade-result hidden tabindex="-1" role="region" aria-labelledby="cake-result-title" data-result-authenticated="@(CurrentSubject is not null ? "true" : "false")" data-result-preview="@(ViewAs.IsActive ? "true" : "false")">
+                <div class="cake-overlay-card cake-result-card">
+                    <p class="cake-result-status" data-result-status>Runden er slut</p>
+                    <h3 id="cake-result-title" data-result-title>Godt bagt!</h3>
+                    <div class="cake-result-score"><strong data-result-score>0</strong><span>point</span></div>
+                    <dl class="cake-result-metrics">
+                        <div><dt>Lag</dt><dd data-result-level>0</dd></div>
+                        <div><dt>Aktiv tid</dt><dd data-result-time>0:00</dd></div>
+                        <div><dt>Bedste placering</dt><dd data-result-rank>—</dd></div>
+                    </dl>
+                    <p data-result-message role="status" aria-live="polite" aria-atomic="true"></p>
+                    <p class="cake-small" data-result-local-note>Din lokale rekord bliver på denne enhed.</p>
+                    <form class="cake-profile" data-result-profile-form hidden>
+                        <label for="cake-profile-name">Dit profilnavn til highscore</label>
+                        <input id="cake-profile-name" data-result-profile-name type="text" autocomplete="nickname" maxlength="@ProfileNameRules.MaxLength" required />
+                        <button type="submit" data-result-profile-submit>Gem navn og resultat</button>
+                        <p data-result-profile-status role="status" aria-live="polite"></p>
+                    </form>
+                    @if (ViewAs.IsActive)
+                    {
+                        <p>Afslut elevvisningen for at gemme på din egen highscore.</p>
+                    }
+                    <a data-result-login href="@Auth.LoginPath()" hidden>Log ind for at gemme kommende runder</a>
+                    <button type="button" data-result-retry hidden>Prøv at gemme igen</button>
+                    <div class="cake-result-actions">
+                        <button class="cake-primary" type="button" data-result-again>Bag en ny kage</button>
+                        <button type="button" data-result-highscores>Se highscore</button>
+                    </div>
+                </div>
+            </section>
+            <section class="cake-highscores cake-overlay" data-cake-highscores hidden tabindex="-1" role="region" aria-labelledby="cake-highscores-title">
+                <div class="cake-overlay-card cake-highscore-card">
+                    <div class="cake-ranking-heading"><h3 id="cake-highscores-title">Kagekaos-highscore</h3><button type="button" data-cake-highscores-close aria-label="Tilbage til kagen">✕</button></div>
+                    <p>Top 10 viser hver elevs bedste kage. Flest point vinder; kortere aktiv tid afgør lige point. Pause tæller ikke med.</p>
+                    @if (CurrentSubject is null)
+                    {
+                        <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at se highscore." : "Log ind for at se elevernes fælles highscore.")</p>
+                        @if (!ViewAs.IsActive) { <a href="@Auth.LoginPath()">Log ind</a> }
+                    }
+                    else
+                    {
+                        @if (_leaderboard is { } ranking)
+                        {
+                            @if (ranking.Points.Count == 0) { <p>Ingen kager er gemt endnu. Bag den første!</p> }
+                            else
+                            {
+                                <div class="cake-ranking-scroll">
+                                    <table data-cake-ranking>
+                                        <caption>Kagekaos · flest point</caption>
+                                        <thead><tr><th scope="col">#</th><th scope="col">Spiller</th><th scope="col">Point</th><th scope="col">Tid</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var player in ranking.Points)
+                                            {
+                                                <tr class="@(player.IsMe ? "cake-is-me" : null)">
+                                                    <td>@player.Rank</td>
+                                                    <th scope="row">@player.DisplayName @if (player.IsMe) { <span class="cake-me">Dig</span> }<small>@player.Level lag</small></th>
+                                                    <td>@player.Score</td><td>@FormatDuration(player.DurationMs)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            @if (ranking.Me is { } own && !ranking.Points.Any(player => player.IsMe))
+                            {
+                                <p class="cake-own-ranking" data-cake-own-ranking><strong>Din bedste placering: #@own.Rank · @own.DisplayName</strong><span>@own.Score point · @own.Level lag · @FormatDuration(own.DurationMs)</span></p>
+                            }
+                        }
+                        @if (_rankingMessage is not null) { <p role="status" data-cake-ranking-message>@_rankingMessage</p> }
+                        <button type="button" @onclick="RefreshLeaderboard" disabled="@_rankingLoading">@(_rankingLoading ? "Henter highscore…" : "Opdater highscore")</button>
+                    }
+                </div>
+            </section>
         </div>
         <footer class="cake-controls">
             <p class="cake-status" id="cake-status" data-cake-status role="status" aria-live="polite" aria-atomic="true">Klar til at stable en fødselsdagskage.</p>
@@ -36,44 +115,8 @@
                 <button class="cake-primary cake-drop" type="button" data-cake-drop disabled>Stabl lag <span aria-hidden="true">↓</span></button>
                 <button class="cake-pause" type="button" data-cake-pause disabled>Pause</button>
             </div>
+            <p class="cake-autosave-notice">@(ViewAs.IsActive ? "Afslut elevvisningen for at bruge din egen highscore." : CurrentSubject is null ? "Spil lokalt som gæst. Log ind for at gemme kommende runder på highscore." : "Din afsluttede kage gemmes automatisk på highscore med dit profilnavn.")</p>
             <p class="cake-instructions" id="cake-instructions">Klik på kagen eller brug mellemrum. P holder pause. Escape lukker spillet.</p>
         </footer>
     </dialog>
 </aside>
-
-@code {
-    private IJSObjectReference? _module;
-    private IJSObjectReference? _controller;
-    private bool _disposed;
-    private bool _ready;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/birthday-cake.js?v=seasonal-birthday-20261207");
-        if (_disposed) { await module.DisposeAsync(); return; }
-        _module = module;
-        var controller = await module.InvokeAsync<IJSObjectReference>("mount", null);
-        if (_disposed)
-        {
-            await controller.InvokeVoidAsync("dispose");
-            await controller.DisposeAsync();
-            return;
-        }
-        _controller = controller;
-        _ready = true;
-        StateHasChanged();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        if (_controller is not null)
-        {
-            await _controller.InvokeVoidAsync("dispose");
-            await _controller.DisposeAsync();
-        }
-        if (_module is not null) await _module.DisposeAsync();
-    }
-}

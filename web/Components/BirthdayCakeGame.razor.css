@@ -70,3 +70,45 @@
 .birthday-cake-game:fullscreen { background: #fff; }
 
 .birthday-launcher:disabled { opacity: .65; cursor: progress; }
+
+/* Cake results keep the white birthday stage and share the arcade save behaviour. */
+.cake-autosave-notice { color:#806477; font-size:.75rem; text-align:center; }
+.cake-result,.cake-highscores { z-index:2; overflow-y:auto; overscroll-behavior:contain; align-items:start; padding-block:.5rem; pointer-events:auto; background:#ffffffec; }
+.cake-result-card { width:min(440px,100%); margin:auto; gap:.65rem; padding:1rem; }
+.cake-result-score { display:flex; align-items:baseline; gap:.5rem; color:#c23765; }
+.cake-result-score strong { font:700 2.4rem/1.1 'Space Grotesk',sans-serif; font-variant-numeric:tabular-nums; }
+.cake-result-card .cake-result-status { color:#92558b; font-size:.8rem; font-weight:700; }
+.cake-result-metrics { display:flex; justify-content:space-around; gap:1rem; width:100%; margin:0; }
+.cake-result-metrics dt { color:#806477; font-size:.7rem; }
+.cake-result-metrics dd { margin:0; font-size:1rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.cake-result-card p.cake-small { font-size:.7rem; }
+.cake-result-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; }
+.cake-profile { display:grid; gap:.5rem; width:100%; }
+.cake-profile label { font-size:.85rem; font-weight:700; }
+.cake-profile input { width:100%; min-height:44px; border:2px solid #eadce5; border-radius:.6rem; padding:.5rem; color:#50334b; background:#fff; font:inherit; }
+.cake-profile input:focus-visible { outline:3px solid #a34a8d; outline-offset:2px; }
+.cake-highscore-card { width:min(620px,100%); margin:auto; padding:1rem; gap:.8rem; text-align:left; justify-items:stretch; }
+.cake-ranking-heading { display:flex; gap:1rem; justify-content:space-between; align-items:center; }
+.cake-ranking-scroll { overflow-x:auto; }
+.cake-highscore-card table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.cake-highscore-card caption { color:#92558b; font-size:.75rem; text-align:left; padding-bottom:.4rem; }
+.cake-highscore-card th,.cake-highscore-card td { padding:.6rem .5rem; text-align:left; border-bottom:1px solid #eadce5; }
+.cake-highscore-card th:nth-child(n+3),.cake-highscore-card td:nth-child(n+3) { text-align:right; white-space:nowrap; }
+.cake-highscore-card small { display:block; font-size:.7rem; font-weight:400; color:#806477; }
+.cake-is-me { background:#fff2f8; }
+.cake-me { display:inline-block; color:#92558b; font-size:.65rem; border:1px solid #eadce5; border-radius:.35rem; padding:0 .25rem; }
+.cake-own-ranking { display:grid; gap:.25rem; padding:.75rem; border:1px solid #eadce5; border-radius:.6rem; background:#fff7fb; }
+@media (max-width:560px) {
+    .cake-window-actions [data-cake-highscores-open] { padding-inline:.5rem; font-size:.75rem; }
+    .cake-heading h2 { max-width:9rem; font-size:.85rem; }
+    .cake-result-card,.cake-highscore-card { padding:.75rem; gap:.65rem; }
+    .cake-result-metrics { gap:.4rem; }
+    .cake-highscore-card table { font-size:.75rem; }
+    .cake-highscore-card th,.cake-highscore-card td { padding:.5rem .3rem; }
+    .cake-autosave-notice { font-size:.65rem; }
+}
+
+@media (max-width:560px) {
+    .birthday-cake-dialog .cake-window-actions .cake-fullscreen { width:44px; min-width:44px; height:44px; padding:0; font-size:0; }
+    .birthday-cake-dialog .cake-window-actions .cake-fullscreen::before { content:'⛶'; font-size:1.2rem; line-height:1; }
+}

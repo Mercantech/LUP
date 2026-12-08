@@ -17,7 +17,7 @@ public sealed class ArcadeGamesClient(HttpClient http, AuthService auth)
     public Task<ArcadeGameResult> FinishAsync(string game, Guid runId, ArcadeGameFinish replay, string subject, CancellationToken ct = default) =>
         SendAsync<ArcadeGameResult>(HttpMethod.Post, $"{Path(game)}/runs/{runId:D}/finish", subject, replay, ct);
 
-    private static string Path(string game) => game is "stack" or "breaker" ? "arcade/" + game
+    private static string Path(string game) => game is "stack" or "breaker" or "cake" ? "arcade/" + game
         : throw new ArgumentOutOfRangeException(nameof(game), "Spillet understøtter ikke denne highscore.");
 
     private async Task<T> SendAsync<T>(HttpMethod method, string path, string subject, ArcadeGameFinish? replay, CancellationToken ct)

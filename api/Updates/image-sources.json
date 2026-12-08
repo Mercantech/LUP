@@ -1362,16 +1362,29 @@
     "note": "Faktisk lokal Blazor-side med isoleret fiktiv konto og API-fixtures. Ekstern trafik blokeret. Guirlande og bevægelige dekorationer gengives af de almindelige komponenter; ingen DOM-fabrikeret pynt og ingen produktionsdata."
   },
   "easter-atmosphere": {
-    "source": "design/logo-proposals/atmosphere-20261208/easter-atmosphere.png",
+    "source": "design/logo-proposals/cake-hare-20261208/easter-atmosphere.png",
     "crop": null,
     "size": [
       1200,
       926
     ],
-    "bytes": 80104,
+    "bytes": 79568,
     "captureDate": "2026-12-08",
-    "sourceRevision": "43687fdb + local seasonal-decorations-20261208 changes",
-    "sourceSha256": "4b887923c834bffb58e7a89df2ef2422dbc6d34c2851c63975b8a384ada1214b",
-    "note": "Faktisk lokal Blazor-side med isoleret fiktiv konto og API-fixtures. Ekstern trafik blokeret. Guirlande og bevægelige dekorationer gengives af de almindelige komponenter; ingen DOM-fabrikeret pynt og ingen produktionsdata."
+    "sourceRevision": "d7e95dc0 + local seasonal-hare-cake-highscores-20261208 changes",
+    "sourceSha256": "d54faadc0c55e09edae8a3f342937bf972b55a66afcfd54513ffc4b4a5dad1ff",
+    "note": "Faktisk lokal Blazor-side med påskeharen efter bevægelsesrettelsen. Optaget som isoleret gæst med fiktive API-svar; ekstern trafik blokeret. Haren gengives af den almindelige komponent med systemindstillingen reduce."
+  },
+  "birthday-cake-highscores": {
+    "source": "design/logo-proposals/cake-hare-20261208/birthday-cake-highscores.png",
+    "crop": null,
+    "size": [
+      620,
+      462
+    ],
+    "bytes": 14842,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "d7e95dc0 + local seasonal-hare-cake-highscores-20261208 changes",
+    "sourceSha256": "346009e2c8996a81b904bf338a5c5cfd9e34eb250352fe26f4d75a82e85767b2",
+    "note": "Faktisk lokal Kagekaos-visning med Highscore åbnet gennem brugerfladen. Spillernavne, point, lag og tider er fiktive API-fixtures. Ingen DOM-fabrikeret rangliste eller produktionsdata."
   }
 }

@@ -1,19 +1,27 @@
+export const CAKE_RULES_VERSION = 'birthday-cake-1';
+export const CAKE_STEP_MS = 20;
 export const CAKE_WORLD_WIDTH = 360;
 export const CAKE_LAYER_HEIGHT = 28;
 export const CAKE_LIMITS = Object.freeze({ layers: 64, slices: 8, maxDeltaMs: 250, maxSpeed: 325, minOverlap: 18 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const cakeSpeed = stacked => Math.min(CAKE_LIMITS.maxSpeed, 100 + Math.max(0, stacked) * 9);
-const movingLayer = (width, index) => {
+export function createCakeRandom(seed) {
+    let state = (seed >>> 0) || 0x6d2b79f5;
+    return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
+}
+const movingLayer = (width, index, random = null) => {
     const direction = index % 2 === 1 ? 1 : -1;
-    return { x: direction > 0 ? -width / 4 : CAKE_WORLD_WIDTH - width * .75,
+    const min = -width / 4, max = CAKE_WORLD_WIDTH - width * .75;
+    return { x: random ? min + random() * (max - min) : direction > 0 ? min : max,
         width, index, flavor: index % 4, direction, speed: cakeSpeed(index - 1) };
 };
 
-export function createCakeGame() {
-    return { status: 'ready', score: 0, stacked: 0, perfect: 0, combo: 0, elapsedMs: 0,
+export function createCakeGame({ seed = null } = {}) {
+    const random = Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff ? createCakeRandom(seed) : null;
+    return { status: 'ready', random, score: 0, stacked: 0, perfect: 0, combo: 0, elapsedMs: 0,
         layers: [{ x: 70, width: 220, index: 0, flavor: 0, perfect: true }],
-        active: movingLayer(220, 1), slices: [], lastDrop: null };
+        active: movingLayer(220, 1, random), slices: [], lastDrop: null };
 }
 export function startCakeGame(game) { if (game.status === 'ready') game.status = 'running'; return game; }
 export function pauseCakeGame(game) { if (game.status === 'running') game.status = 'paused'; return game; }
@@ -52,7 +60,7 @@ export function dropCakeLayer(game) {
     game.score += points;
     game.layers.push({ x, width, index: game.stacked, flavor: active.flavor, perfect });
     if (game.layers.length > CAKE_LIMITS.layers) game.layers.shift();
-    game.active = movingLayer(width, game.stacked + 1);
+    game.active = movingLayer(width, game.stacked + 1, game.random);
     game.lastDrop = { kind: perfect ? 'perfect' : 'stacked', points };
     return game;
 }

@@ -5,25 +5,35 @@ const path = require('node:path');
 const { setMaxListeners } = require('node:events');
 const engine = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/birthday-cake-engine.js'), 'utf8');
 const engineUrl = 'data:text/javascript;base64,' + Buffer.from(engine).toString('base64');
+const resultSource = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/arcade-result.js'), 'utf8');
+const resultUrl = 'data:text/javascript;base64,' + Buffer.from(resultSource).toString('base64');
 const source = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/birthday-cake.js'), 'utf8')
-    .replace("'./birthday-cake-engine.js?v=seasonal-birthday-20261207'", JSON.stringify(engineUrl));
+    .replace("'./birthday-cake-engine.js?v=cake-highscore-20261208'", JSON.stringify(engineUrl))
+    .replace("'./arcade-result.js?v=cake-highscore-20261208'", JSON.stringify(resultUrl));
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 const NativeAbortController = globalThis.AbortController;
 class Element extends EventTarget {
-    constructor(name) { super(); this.name = name; this.hidden = false; this.disabled = false; this.textContent = ''; this.isConnected = true; this.style = {}; }
+    constructor(name) { super(); this.attributes = new Map(); this.dataset = {}; this.name = name; this.hidden = false; this.disabled = false; this.textContent = ''; this.isConnected = true; this.style = {}; }
+    setAttribute(name, value) { this.attributes.set(name, value); }
+    removeAttribute(name) { this.attributes.delete(name); }
+    getAttribute(name) { return this.attributes.get(name) ?? null; }
     focus() { this.focused = true; if (globalThis.document) globalThis.document.activeElement = this; }
-    closest(selector) { return selector === 'button' && !['board', 'dialog'].includes(this.name) ? this : null; }
+    closest(selector) { if (selector === 'dialog') return this.name === 'dialog' ? this : null; return selector === 'button' && !['board', 'dialog'].includes(this.name) ? this : null; }
     getBoundingClientRect() { return { width: 300, height: 480 }; }
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
-async function scene(t, { storageBlocked = false, noCanvas = false, fullscreen = 'unsupported', asynchronousClose = false } = {}) {
-    const root = new Element('root'), nodes = new Map();
-    root.querySelector = selector => { const name = selector.slice('[data-cake-'.length, -1); if (!nodes.has(name)) nodes.set(name, new Element(name)); return nodes.get(name); };
+async function scene(t, { storageBlocked = false, noCanvas = false, fullscreen = 'unsupported', asynchronousClose = false, bridge = null, withResult = false } = {}) {
+    const root = new Element('root'), nodes = new Map(), resultNodes = new Map();
+    const resultPanel = withResult ? new Element('result-panel') : null;
+    if (resultPanel) { resultPanel.hidden = true; resultPanel.dataset = { resultAuthenticated: 'true', resultPreview: 'false' };
+        resultPanel.querySelector = selector => { const name = selector.slice('[data-result-'.length, -1); if (!resultNodes.has(name)) resultNodes.set(name, new Element('result-' + name)); return resultNodes.get(name); }; }
+    const resultNode = name => resultPanel?.querySelector('[data-result-' + name + ']');
+    root.querySelector = selector => { if (selector === '[data-arcade-result]') return resultPanel; const name = selector.slice('[data-cake-'.length, -1); if (!nodes.has(name)) nodes.set(name, new Element(name)); return nodes.get(name); };
     const node = name => root.querySelector('[data-cake-' + name + ']');
     const topLayer = [];
     const promote = element => { const at = topLayer.indexOf(element); if (at >= 0) topLayer.splice(at, 1); topLayer.push(element); };
     const remove = element => { const at = topLayer.indexOf(element); if (at >= 0) topLayer.splice(at, 1); };
-    const dialog = node('dialog'); dialog.open = false;
+    const dialog = node('dialog'); dialog.open = false; dialog.querySelector = root.querySelector;
     dialog.contains = element => [...nodes.values()].includes(element);
     dialog.showModal = () => { dialog.open = true; promote(dialog); node('close').focus(); };
     dialog.close = () => { dialog.open = false; remove(dialog); if (asynchronousClose) queueMicrotask(() => dialog.dispatchEvent(new Event('close'))); else dialog.dispatchEvent(new Event('close')); };
@@ -49,12 +59,12 @@ async function scene(t, { storageBlocked = false, noCanvas = false, fullscreen =
         localStorage: { getItem(key) { if (storageBlocked) throw Error('Blocked'); return stored.get(key) ?? null; }, setItem(key, value) { if (storageBlocked) throw Error('Blocked'); stored.set(key, value); } } };
     const originals = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
-    const { mount } = await import(moduleUrl); const handle = mount(root);
+    const { mount } = await import(moduleUrl); const handle = mount(root, bridge);
     t.after(() => { handle.dispose(); for (const [key, original] of originals) { if (original) Object.defineProperty(globalThis, key, original); else delete globalThis[key]; } });
     const click = name => { const element = node(name); if (!element.disabled) element.dispatchEvent(new Event('click')); };
     const key = (key, target = node('board'), options = {}) => { const event = new Event('keydown', { cancelable: true }); Object.defineProperties(event, { key: { value: key }, code: { value: key === ' ' ? 'Space' : key }, target: { value: target }, repeat: { value: false }, ...Object.fromEntries(Object.entries(options).map(([name,value]) => [name,{value}])) }); dialog.dispatchEvent(event); return event; };
     const frame = time => { const entry = frames.entries().next().value; if (!entry) return; frames.delete(entry[0]); entry[1](time); };
-    return { root, nodes, node, dialog, document, window, handle, click, key, frame, frames, observers, stored, topLayer,
+    return { root, nodes, node, resultNode, resultPanel, dialog, document, window, handle, click, key, frame, frames, observers, stored, topLayer,
         fullscreenRequests: () => fullscreenRequests, fullscreenExits: () => fullscreenExits, resolveFullscreen: () => resolveFullscreen?.() };
 }
 
@@ -147,4 +157,76 @@ test('fullscreen re-promotes the visible dialog above its wrapper without pausin
     assert.equal(app.document.activeElement, app.node('board'), 'restore the input target after native modal focus changes');
     assert.equal(app.fullscreenExits(), 0, 'queued internal close must not exit fullscreen');
     app.click('close'); await settle(); assert.equal(app.fullscreenExits(), 1); assert.equal(app.frames.size, 0);
+});
+
+const rankedCake = { id: 'cake-run-1', seed: 42, rulesVersion: 'birthday-cake-1' };
+const savedCake = { saved: true, score: 10, durationMs: 0, level: 1, rank: 3, message: 'Din kage er gemt på highscore.' };
+test('a completed ranked cake saves automatically once using drops rather than a claimed score', async t => {
+    const calls = [];
+    const bridge = { async invokeMethodAsync(method, ...args) { calls.push({ method, args }); return method === 'BeginArcadeRun' ? rankedCake : method === 'SaveArcadeRun' ? savedCake : true; } };
+    const app = await scene(t, { bridge, withResult: true });
+    app.click('open'); app.click('start'); assert.equal(app.node('start').disabled, true); await settle();
+    app.click('drop'); app.click('drop'); await settle();
+    const saves = calls.filter(call => call.method === 'SaveArcadeRun');
+    assert.equal(saves.length, 1);
+    assert.deepEqual(saves[0].args, ['cake', rankedCake.id, { rulesVersion: 'birthday-cake-1', steps: 0, inputs: [{ step: 0, action: 'drop' }, { step: 0, action: 'drop' }] }]);
+    assert.equal(app.resultPanel.hidden, false); assert.equal(app.resultNode('rank').textContent, '#3');
+    assert.equal(app.resultNode('message').textContent, savedCake.message);
+    app.click('drop'); app.click('open'); await settle(); assert.equal(calls.filter(call => call.method === 'SaveArcadeRun').length, 1);
+});
+test('active replay time uses 20ms ticks and excludes pauses and closed windows', async t => {
+    let replay;
+    const bridge = { async invokeMethodAsync(method, ...args) { if (method === 'BeginArcadeRun') return rankedCake; if (method === 'SaveArcadeRun') { replay = args[2]; return savedCake; } return true; } };
+    const app = await scene(t, { bridge }); app.click('open'); app.click('start'); await settle();
+    app.frame(0); app.frame(100); app.click('drop'); app.click('pause');
+    assert.equal(app.frames.size, 0); app.frame(100000); app.click('start');
+    app.frame(100000); app.frame(100100); app.click('drop'); await settle();
+    assert.equal(replay.steps, 10); assert.deepEqual(replay.inputs.map(input => input.step), [5, 10]);
+});
+test('a failed autosave keeps the same run retryable and prevents concurrent retry writes', async t => {
+    let saves = 0, resolveSave; const payloads = [];
+    const bridge = { async invokeMethodAsync(method, ...args) {
+        if (method === 'BeginArcadeRun') return rankedCake;
+        if (method !== 'SaveArcadeRun') return true;
+        saves++; payloads.push(args);
+        if (saves === 1) return { saved: false, message: 'Prøv igen.' };
+        return new Promise(resolve => { resolveSave = resolve; });
+    } };
+    const app = await scene(t, { bridge, withResult: true }); app.click('open'); app.click('start'); await settle();
+    app.click('drop'); app.click('drop'); await settle(); assert.equal(app.resultNode('retry').hidden, false);
+    app.resultNode('retry').dispatchEvent(new Event('click')); app.resultNode('retry').dispatchEvent(new Event('click')); await settle();
+    assert.equal(saves, 2); resolveSave(savedCake); await settle();
+    assert.deepEqual(payloads[0], payloads[1]); assert.equal(app.resultNode('retry').hidden, true);
+});
+test('closing or switching account during a pending start cannot revive or publish that round', async t => {
+    let resolveBegin; const calls = [];
+    const bridge = { invokeMethodAsync(method) { calls.push(method); return method === 'BeginArcadeRun' ? new Promise(resolve => { resolveBegin = resolve; }) : Promise.resolve(true); } };
+    const app = await scene(t, { bridge }); app.click('open'); app.click('start'); app.click('close'); resolveBegin(rankedCake); await settle();
+    assert.equal(app.dialog.open, false); assert.equal(app.frames.size, 0); assert.equal(app.node('drop').disabled, true);
+    app.click('open'); app.click('start'); app.handle.accountChanged(); resolveBegin(rankedCake); await settle();
+    assert.equal(app.frames.size, 0); assert.equal(calls.includes('SaveArcadeRun'), false);
+});
+test('a guest result stays local and highscore navigation pauses and returns to the cake', async t => {
+    const calls = [];
+    const bridge = { async invokeMethodAsync(method) { calls.push(method); return null; } };
+    const app = await scene(t, { bridge, withResult: true }); app.resultPanel.dataset.resultAuthenticated = 'false';
+    app.click('open'); app.click('start'); await settle(); app.click('drop'); app.click('drop'); await settle();
+    assert.equal(calls.includes('SaveArcadeRun'), false); assert.equal(app.resultNode('login').hidden, false);
+    assert.match(app.resultNode('message').textContent, /Log ind/);
+    app.resultNode('highscores').dispatchEvent(new Event('click')); assert.equal(app.node('highscores').hidden, false);
+    app.click('highscores-close'); assert.equal(app.node('highscores').hidden, true); assert.equal(app.resultPanel.hidden, false);
+});
+test('browser physics reproduce every shared server cake replay exactly', async () => {
+    const api = await import(engineUrl);
+    const fixtures = JSON.parse(fs.readFileSync(path.join(__dirname, 'Mercantec.Tech.Api.Tests/Fixtures/arcade-cake-replays.json'), 'utf8'));
+    assert.equal(api.CAKE_RULES_VERSION, fixtures.rulesVersion);
+    for (const fixture of fixtures.cases) {
+        const game = api.createCakeGame({ seed: fixture.seed }); api.startCakeGame(game); let input = 0;
+        for (let step = 0; step <= fixture.replay.steps; step++) {
+            while (fixture.replay.inputs[input]?.step === step) { api.dropCakeLayer(game); input++; }
+            if (step < fixture.replay.steps) api.stepCakeGame(game, api.CAKE_STEP_MS);
+        }
+        assert.equal(game.status, 'gameover', fixture.name);
+        assert.deepEqual({ score: game.score, durationMs: game.elapsedMs, level: game.stacked }, fixture.expected, fixture.name);
+    }
 });

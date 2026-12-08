@@ -20,16 +20,19 @@ class Element extends Target {
     remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(child => child !== this); this.parentNode = null; }
     closest() { return null; }
     focus() { this.ownerDocument.activeElement = this; this.emit('focus'); }
+    blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = null; this.emit('blur'); }
 }
 
 async function scene(t, { width = 1000, height = 800, footer = 0, reducedMotion = false, obstacles = [], textRects = null } = {}) {
-    const doc = new Target(), win = new Target(), frames = new Map(), observers = [], created = [];
+    const doc = new Target(), win = new Target(), frames = new Map(), timers = new Map(), observers = [], created = [];
     const motion = Object.assign(new Target(), { matches: reducedMotion });
-    let nextFrame = 0, time = 0;
+    let nextFrame = 0, nextTimer = 0, time = 0;
     Object.assign(win, { innerWidth: width, innerHeight: height,
         getComputedStyle() { return { getPropertyValue() { return `${footer}px`; } }; },
         requestAnimationFrame(callback) { frames.set(++nextFrame, callback); return nextFrame; },
-        cancelAnimationFrame(id) { frames.delete(id); }, matchMedia() { return motion; } });
+        cancelAnimationFrame(id) { frames.delete(id); }, matchMedia() { return motion; },
+        setTimeout(callback, delay) { timers.set(++nextTimer, { callback, due: time + delay }); return nextTimer; },
+        clearTimeout(id) { timers.delete(id); } });
     doc.defaultView = win; doc.activeElement = null;
     doc.documentElement = new Element(doc); doc.body = new Element(doc);
     doc.createElement = () => { const element = new Element(doc); created.push(element); return element; };
@@ -58,9 +61,17 @@ async function scene(t, { width = 1000, height = 800, footer = 0, reducedMotion 
         for (const [, callback] of pending) callback(time);
     };
     const land = () => { for (let count = 0; frames.size && count < 30; count++) frame(); assert.equal(frames.size, 0, 'every hop finishes without an idle animation loop'); };
+    const advance = milliseconds => {
+        const target = time + milliseconds;
+        let next;
+        while ((next = [...timers.entries()].sort((a, b) => a[1].due - b[1].due)[0]) && next[1].due <= target) {
+            timers.delete(next[0]); time = next[1].due; next[1].callback();
+        }
+        time = target;
+    };
     const pointer = (x, y, extra = {}) => doc.emit('pointermove', { clientX: x, clientY: y, isPrimary: true, pointerType: 'mouse', ...extra });
     t.after(() => handle.dispose());
-    return { doc, win, host, button, handle, frames, observers, motion, obstacles, point, frame, land, pointer,
+    return { doc, win, host, button, handle, frames, timers, observers, motion, obstacles, point, frame, land, advance, pointer,
         setFooter(value) { footer = value; }, setSize(w, h) { win.innerWidth = w; win.innerHeight = h; win.emit('resize'); land(); } };
 }
 
@@ -184,23 +195,139 @@ test('focus stops an escape, pointer movement preserves the keyboard target, nat
     assert.equal(s.frames.size, 1); s.land(); assert.deepEqual(s.point(), focused);
 });
 
-test('touch hover, secondary pointers and reduced motion do not start a chase', async t => {
+test('touch hover and secondary pointers do not start a chase', async t => {
     const s = await scene(t); s.handle.setEnabled(true); const before = s.point();
     s.pointer(before.x, before.y, { pointerType: 'touch' });
     s.pointer(before.x, before.y, { isPrimary: false }); assert.equal(s.frames.size, 0);
-    s.motion.matches = true; s.motion.emit('change'); s.land();
-    s.pointer(before.x, before.y); s.button.emit('click', { detail: 0 });
-    assert.equal(s.frames.size, 0); assert.deepEqual(s.point(), before);
+    assert.deepEqual(s.point(), before);
+});
+
+for (const reducedMotion of [false, true]) test(`system motion preference (${reducedMotion ? 'reduce' : 'no-preference'}) does not disable the Easter interaction`, async t => {
+    const s = await scene(t, { reducedMotion }); s.handle.setEnabled(true);
+    const before = s.point();
+    s.pointer(before.x + 82, before.y + 40); assert.equal(s.frames.size, 1); s.land();
+    assert.ok(Math.hypot(s.point().x - before.x, s.point().y - before.y) >= 22);
+    s.button.focus(); s.button.emit('click', { detail: 0 }); s.frame(); s.frame();
+    assert.ok(parseFloat(s.button.style['--hare-lift']) < 0, 'native keyboard activation still makes a visible hop');
+    s.land();
+});
+
+test('idle hops use a safe edge route, then sleep without background animation frames', async t => {
+    const s = await scene(t); s.handle.setEnabled(true); const before = s.point();
+    assert.equal(s.timers.size, 1); s.advance(2500); assert.equal(s.frames.size, 0);
+    s.advance(100); assert.equal(s.frames.size, 1); assert.equal(s.timers.size, 0);
+    s.frame(); s.frame();
+    assert.ok(parseFloat(s.button.style['--hare-lift']) < 0);
+    s.land();
+    assert.ok(Math.hypot(s.point().x - before.x, s.point().y - before.y) >= 22);
+    assert.ok(s.point().x < 200, 'the idle route stays at its original page edge');
+    assert.equal(s.timers.size, 1); assert.equal(s.frames.size, 0);
+});
+
+test('mobile idle hops respect text, controls and footer clearance for the entire arc', async t => {
+    const blocker = { left: 110, right: 320, top: 0, bottom: 620, width: 210, height: 620 };
+    const s = await scene(t, { width: 320, height: 620, footer: 88, obstacles: [blocker] });
+    s.handle.setEnabled(true); s.advance(2600);
+    assert.equal(s.frames.size, 1);
+    while (s.frames.size) {
+        s.frame(); const point = s.point(), lift = -parseFloat(s.button.style['--hare-lift']);
+        assert.ok(point.x + 55 < blocker.left - 7);
+        assert.ok(point.y + 64 <= 522);
+        assert.ok(point.y - lift >= 88);
+    }
+    assert.equal(s.timers.size, 1);
+});
+
+test('mobile placement prefers hop headroom over a nearby resting-only gap below text', async t => {
+    const text = { left: 0, right: 130, top: 520, bottom: 532, width: 130, height: 12 };
+    const s = await scene(t, { width: 320, height: 700, obstacles: [text] });
+    s.handle.setEnabled(true);
+    assert.ok(s.point().y >= text.bottom + 12 + 7, 'the chosen resting spot also leaves room for raised ears');
+    s.advance(2600); assert.equal(s.frames.size, 1, 'the first idle hop can actually start');
+    while (s.frames.size) {
+        s.frame(); const point = s.point(), lift = -parseFloat(s.button.style['--hare-lift']);
+        assert.ok(point.y - lift > text.bottom + 7);
+    }
+});
+
+test('a mobile egg blocking the outer edge leaves the measured inner gap free for idle hops', async t => {
+    const egg = { left: 263, right: 305, top: 525, bottom: 590, width: 42, height: 65 };
+    const s = await scene(t, { width: 320, height: 700, obstacles: [
+        { left: 0, right: 160, top: 0, bottom: 700, width: 160, height: 700 },
+        { left: 170, right: 320, top: 0, bottom: 499.875, width: 150, height: 499.875 },
+        { left: 150, right: 290, top: 592, bottom: 636, width: 140, height: 44 },
+        { left: 160, right: 304, top: 638, bottom: 686, width: 144, height: 48 }, egg
+    ] });
+    s.handle.setEnabled(true);
+    const before = s.point();
+    assert.ok(before.x > 170 && before.x < 185, 'the inner edge column fits the real blank gap beside the egg');
+    assert.ok(before.y > 518 && before.y < 522);
+    assert.equal(s.button.hidden, false);
+    s.advance(2600); assert.equal(s.frames.size, 1, 'the hare can hop in the gap even without room to travel');
+    let jumped = false;
+    while (s.frames.size) {
+        s.frame(); const point = s.point(), lift = -parseFloat(s.button.style['--hare-lift']);
+        jumped ||= lift > 2;
+        assert.ok(point.x + 55 < egg.left - 7, 'the complete raised figure stays clear of the collectible egg');
+        assert.ok(point.y - lift > 499.875 + 7, 'raised ears stay clear of the preceding text');
+    }
+    assert.equal(jumped, true); assert.deepEqual(s.point(), before);
+});
+
+test('layout moves a resting-only mobile spot to a same-side spot with hop headroom', async t => {
+    const s = await scene(t, { width: 320, height: 700 }); s.handle.setEnabled(true);
+    const before = s.point();
+    s.obstacles.push({ left: 0, right: 130, top: before.y - 22, bottom: before.y - 10, width: 130, height: 12 });
+    s.win.emit('resize'); s.land();
+    assert.ok(s.point().y > before.y + 20);
+    assert.ok(s.point().x < 100, 'the hare keeps its original edge instead of crossing the page');
+    s.advance(2600); assert.equal(s.frames.size, 1); s.land();
+});
+
+test('headroom preference preserves a focused mobile target until focus leaves it', async t => {
+    const s = await scene(t, { width: 320, height: 700 }); s.handle.setEnabled(true); const before = s.point();
+    s.button.focus();
+    s.obstacles.push({ left: 0, right: 130, top: before.y - 22, bottom: before.y - 10, width: 130, height: 12 });
+    s.win.emit('resize'); s.land();
+    assert.deepEqual(s.point(), before, 'a harmless resting spot is not moved underneath keyboard focus');
+    assert.equal(s.timers.size, 0);
+    s.button.blur(); s.advance(2600);
+    assert.ok(s.point().y > before.y + 20, 'the next idle layout can choose a spot with full hop headroom');
+    assert.equal(s.frames.size, 1); s.land();
+});
+
+test('a resting-only gap remains visible when its edge has no safe hop alternative', async t => {
+    const s = await scene(t, { width: 320, height: 700 }); s.handle.setEnabled(true); const before = s.point();
+    const edge = before.x + 55 + 15;
+    s.obstacles.push({ left: 0, right: edge, top: 0, bottom: before.y - 10, width: edge, height: before.y - 10 },
+        { left: 0, right: edge, top: before.y + 73, bottom: 700, width: edge, height: 700 - before.y - 73 },
+        { left: edge, right: 320, top: 0, bottom: 700, width: 320 - edge, height: 700 });
+    s.win.emit('resize'); s.land();
+    assert.equal(s.button.hidden, false); assert.deepEqual(s.point(), before);
+    s.advance(2600); assert.equal(s.frames.size, 0, 'a visible fallback never hops through nearby text');
+    assert.equal(s.timers.size, 1, 'only a bounded future retry remains');
+});
+
+test('focus and hidden pages stop idle timers, and blur or visibility restoration restarts them', async t => {
+    const s = await scene(t); s.handle.setEnabled(true);
+    s.button.focus(); assert.equal(s.timers.size, 0);
+    s.advance(10000); assert.equal(s.frames.size, 0);
+    s.button.blur(); assert.equal(s.timers.size, 1);
+    s.doc.hidden = true; s.doc.emit('visibilitychange');
+    assert.equal(s.timers.size, 0); assert.equal(s.frames.size, 0);
+    s.advance(10000); assert.equal(s.frames.size, 0);
+    s.doc.hidden = false; s.doc.emit('visibilitychange'); s.land();
+    assert.equal(s.timers.size, 1);
 });
 
 test('disable and dispose cancel every callback, observer and event listener, without reviving the hare', async t => {
     const s = await scene(t); s.handle.setEnabled(true); const before = s.point();
     s.pointer(before.x - 10, before.y + 40); s.win.emit('resize'); assert.ok(s.frames.size > 0);
-    s.handle.setEnabled(false); assert.equal(s.frames.size, 0); assert.equal(s.host.children.length, 0);
+    s.handle.setEnabled(false); assert.equal(s.frames.size, 0); assert.equal(s.timers.size, 0); assert.equal(s.host.children.length, 0);
     assert.equal(s.observers[0].connected, false); s.pointer(before.x, before.y); assert.equal(s.frames.size, 0);
     s.handle.setEnabled(true); assert.equal(s.host.children.length, 1);
     const { dispose } = s.handle; dispose(); dispose();
-    assert.equal(s.frames.size, 0); assert.equal(s.host.children.length, 0); assert.equal(s.host.style.pointerEvents, undefined);
+    assert.equal(s.frames.size, 0); assert.equal(s.timers.size, 0); assert.equal(s.host.children.length, 0); assert.equal(s.host.style.pointerEvents, undefined);
     assert.equal(s.doc.listenerCount + s.win.listenerCount + s.motion.listenerCount + s.button.listenerCount, 0);
     s.handle.setEnabled(true); s.win.emit('resize'); s.observers[0].callback([{ target: s.doc.body }]);
     assert.equal(s.host.children.length, 0); assert.equal(s.frames.size, 0);

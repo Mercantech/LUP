@@ -25,7 +25,8 @@ export function mountSeasonalHare(host, options = {}) {
     const win = doc.defaultView || environment.window || environment;
     const requestFrame = win.requestAnimationFrame?.bind(win);
     const cancelFrame = win.cancelAnimationFrame?.bind(win);
-    const motion = win.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const setTimer = win.setTimeout?.bind(win);
+    const clearTimer = win.clearTimeout?.bind(win);
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'seasonal-hare';
@@ -35,7 +36,7 @@ export function mountSeasonalHare(host, options = {}) {
     const oldPointerEvents = host.style.pointerEvents;
     host.style.pointerEvents = 'none';
     let enabled = false, disposed = false, position = null, geometry = null, homeSide = null;
-    let animation = null, frame = 0, layoutFrame = 0, facing = 1;
+    let animation = null, frame = 0, layoutFrame = 0, idleTimer = 0, idleStep = 0, facing = 1;
     const listeners = [];
     const on = (target, name, fn, config) => {
         target?.addEventListener(name, fn, config);
@@ -56,14 +57,17 @@ export function mountSeasonalHare(host, options = {}) {
         const bottom = top + height - clearance - tall - padding;
         const minimumY = Math.max(top + 88, Math.min(top + height * .58, bottom));
         const minimumX = left + padding, maximumX = left + width - size - padding;
-        const lane = Math.min(small ? 42 : 106, width * .12);
+        // On narrow pages a collectible egg can occupy both outer columns. Keep
+        // an inner edge column available beside it, still outside the center lane.
+        const lane = Math.min(small ? 78 : 106, width * (small ? .24 : .12));
         // Leave headroom for the arc even at the uppermost landing spot.
-        const spotTop = Math.min(bottom, minimumY + 15);
+        const lift = small ? 12 : 20;
+        const spotTop = Math.min(bottom, minimumY + lift + 2);
         const ys = [...new Set([bottom, Math.max(spotTop, bottom - tall - 20), spotTop])];
         const spots = ['left', 'right'].flatMap(side => [0, lane].flatMap(inset => ys.map(y => ({
             x: side === 'left' ? minimumX + inset : maximumX - inset, y, side
         }))));
-        return { width: size, height: tall, lift: small ? 5 : 13, minimumX, maximumX, minimumY, bottom, spots,
+        return { width: size, height: tall, lift, minimumX, maximumX, minimumY, bottom, spots,
             home: { x: minimumX + lane, y: ys[1] },
             valid: maximumX >= minimumX && bottom >= minimumY && width >= size + padding * 2 };
     }
@@ -115,9 +119,39 @@ export function mountSeasonalHare(host, options = {}) {
         paint();
     }
 
+    function stopIdle() {
+        if (idleTimer) clearTimer?.(idleTimer);
+        idleTimer = 0;
+    }
+
+    function scheduleIdle() {
+        if (!setTimer || idleTimer || animation || !enabled || disposed || doc.hidden || doc.activeElement === button) return;
+        // A sleeping hare needs no animation frames or page scans between hops.
+        idleTimer = setTimer(() => {
+            idleTimer = 0;
+            if (!enabled || disposed || doc.hidden || doc.activeElement === button) return;
+            updateLayout();
+            if (!position) { scheduleIdle(); return; }
+            const blocks = obstacles();
+            const candidates = geometry.spots.filter(point => {
+                const distance = Math.hypot(point.x - position.x, point.y - position.y);
+                return point.side === position.side && distance >= 22 && distance <= 180 && pathIsSafe(point, blocks);
+            });
+            // Alternate the preferred direction, but always use a complete safe edge route.
+            candidates.sort((a, b) => {
+                const score = point => Math.min(110, Math.hypot(point.x - position.x, point.y - position.y))
+                    + ((point.y < position.y) === (idleStep % 2 === 0) ? 30 : 0);
+                return score(b) - score(a);
+            });
+            idleStep++;
+            hop(candidates[0] || position);
+            scheduleIdle();
+        }, 2600 + (idleStep % 3) * 400);
+    }
+
     function updateLayout() {
         layoutFrame = 0;
-        if (!enabled || disposed) return;
+        if (!enabled || disposed || doc.hidden) return;
         stopHop();
         geometry = measure();
         button.style.width = `${geometry.width}px`;
@@ -140,9 +174,17 @@ export function mountSeasonalHare(host, options = {}) {
                 }
             }
         }
-        if (!position || !safe(position, blocks)) {
+        const restingSpots = geometry.spots.filter(point => (!homeSide || point.side === homeSide) && safe(point, blocks));
+        const hoppingSpots = restingSpots.filter(point => safe(point, blocks, geometry.lift));
+        const restingIsSafe = position && safe(position, blocks);
+        // A resting rectangle can fit immediately below text while the raised ears
+        // cannot. Prefer a spot with room for the entire hop, including after layout
+        // changes, rather than repeatedly choosing a motionless gap near the dock.
+        const needsHeadroom = restingIsSafe && !safe(position, blocks, geometry.lift)
+            && hoppingSpots.length > 0 && doc.activeElement !== button;
+        if (!restingIsSafe || needsHeadroom) {
             const origin = position;
-            const available = geometry.spots.filter(point => (!homeSide || point.side === homeSide) && safe(point, blocks));
+            const available = hoppingSpots.length ? hoppingSpots : restingSpots;
             // Once it has a side, even re-layout waits there rather than crossing the reading area.
             available.sort((a, b) => origin
                 ? (a.side !== origin.side) - (b.side !== origin.side)
@@ -155,6 +197,7 @@ export function mountSeasonalHare(host, options = {}) {
         }
         button.hidden = !position;
         paint();
+        scheduleIdle();
     }
 
     function scheduleLayout() {
@@ -193,11 +236,12 @@ export function mountSeasonalHare(host, options = {}) {
     }
 
     function hop(destination) {
-        if (!enabled || disposed || !position || animation || motion?.matches) return;
+        if (!enabled || disposed || !position || animation || doc.hidden) return;
         if (!pathIsSafe(destination, obstacles())) return;
+        stopIdle();
         const dx = destination.x - position.x;
         if (Math.abs(dx) > 1) facing = dx < 0 ? -1 : 1;
-        if (!requestFrame) { position = { ...destination }; paint(); return; }
+        if (!requestFrame) { position = { ...destination }; paint(); scheduleIdle(); return; }
         animation = { from: { ...position }, to: { ...destination }, started: null };
         const animate = time => {
             frame = 0;
@@ -209,13 +253,13 @@ export function mountSeasonalHare(host, options = {}) {
                 y: animation.from.y + (animation.to.y - animation.from.y) * travel, side: animation.to.side };
             paint(Math.sin(Math.PI * progress) * geometry.lift, progress);
             if (progress < 1) frame = requestFrame(animate);
-            else { animation = null; paint(); }
+            else { animation = null; paint(); scheduleIdle(); }
         };
         frame = requestFrame(animate);
     }
 
     function flee(event) {
-        if (!enabled || !position || animation || doc.activeElement === button || motion?.matches
+        if (!enabled || !position || animation || doc.hidden || doc.activeElement === button
             || event.pointerType === 'touch' || event.isPrimary === false) return;
         const pointer = { x: event.clientX, y: event.clientY };
         if (!Number.isFinite(pointer.x) || !Number.isFinite(pointer.y)) return;
@@ -243,12 +287,16 @@ export function mountSeasonalHare(host, options = {}) {
 
     on(doc, 'pointermove', flee, { passive: true });
     on(button, 'click', activate);
-    on(button, 'focus', stopHop);
+    on(button, 'focus', () => { stopIdle(); stopHop(); });
+    on(button, 'blur', scheduleIdle);
     on(win, 'resize', scheduleLayout, { passive: true });
     on(win, 'scroll', scheduleLayout, { passive: true, capture: true });
     on(win.visualViewport, 'resize', scheduleLayout, { passive: true });
     on(win.visualViewport, 'scroll', scheduleLayout, { passive: true });
-    on(motion, 'change', () => { stopHop(); scheduleLayout(); });
+    on(doc, 'visibilitychange', () => {
+        if (doc.hidden) { stopIdle(); stopHop(); }
+        else scheduleLayout();
+    });
     const Observer = win.MutationObserver || environment.MutationObserver;
     const observer = Observer ? new Observer(records => {
         if (records.some(record => !host.contains(record.target))) scheduleLayout();
@@ -264,6 +312,7 @@ export function mountSeasonalHare(host, options = {}) {
             if (doc.body) observer?.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
         } else {
             observer?.disconnect();
+            stopIdle();
             stopHop();
             if (layoutFrame) cancelFrame?.(layoutFrame);
             layoutFrame = 0;

@@ -15,6 +15,7 @@ internal static class ArcadeGameReplay
     {
         "stack" => LogoStackReplay.RulesVersion,
         "breaker" => PixelBreakerReplay.RulesVersion,
+        "cake" => BirthdayCakeReplay.RulesVersion,
         _ => null
     };
 
@@ -39,6 +40,7 @@ internal static class ArcadeGameReplay
         {
             "stack" => LogoStackReplay.TryReplay(seed, request, out result),
             "breaker" => PixelBreakerReplay.TryReplay(seed, request, out result),
+            "cake" => BirthdayCakeReplay.TryReplay(seed, request, out result),
             _ => false
         };
     }

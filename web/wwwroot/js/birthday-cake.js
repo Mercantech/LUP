@@ -1,7 +1,8 @@
 import {
     CAKE_WORLD_WIDTH, CAKE_LAYER_HEIGHT, createCakeGame, startCakeGame, pauseCakeGame,
-    resumeCakeGame, restartCakeGame, stepCakeGame, dropCakeLayer
-} from './birthday-cake-engine.js?v=seasonal-birthday-20261207';
+    resumeCakeGame, restartCakeGame, stepCakeGame, dropCakeLayer, CAKE_RULES_VERSION, CAKE_STEP_MS
+} from './birthday-cake-engine.js?v=cake-highscore-20261208';
+import { mountArcadeResult } from './arcade-result.js?v=cake-highscore-20261208';
 
 const recordKey = 'lup-birthday-cake-best-v1';
 const instances = new WeakMap();
@@ -16,7 +17,7 @@ function readBest() {
     catch { return 0; }
 }
 
-export function mount(root = null) {
+export function mount(root = null, bridge = null) {
     root ??= document.querySelector('[data-birthday-cake-root]');
     if (!root) return { dispose() {}, pause() {}, open() {} };
     if (instances.has(root)) return instances.get(root);
@@ -28,6 +29,12 @@ export function mount(root = null) {
     const events = new AbortController(), game = createCakeGame();
     let best = readBest(), shown = false, disposed = false, frame = 0, previous = null, ownsFullscreen = false;
     let observer, resizer, liftingModal = false;
+    let steps = 0, accumulated = 0, inputs = [], rankedRun = null, attempt = 0;
+    let starting = false, saving = false, saved = false, completed = false, rankingShown = false;
+    let roundBest = best, lastFeedback = null, lastFailure = null;
+    const resultPanel = root.querySelector('[data-arcade-result]');
+    const resultScreen = mountArcadeResult(dialog, { game: 'cake', bridge,
+        onRestart: () => { restartRound(); start(); }, onRetry: saveRun, onHighscores: openHighscores });
     const active = () => !disposed && shown && dialog?.open && root.isConnected !== false
         && !document.hidden && document.documentElement.dataset.theme === 'birthday';
     const text = (element, value) => { if (element && element.textContent !== value) element.textContent = value; };
@@ -36,15 +43,17 @@ export function mount(root = null) {
     function update() {
         if (disposed) return;
         text(node('score'), String(game.score)); text(node('layers'), String(game.stacked)); text(node('best'), String(best));
-        dropButton.disabled = !context || game.status !== 'running';
+        dropButton.disabled = !context || starting || game.status !== 'running';
         pauseButton.disabled = !context || !['running', 'paused'].includes(game.status);
-        startButton.disabled = !context;
+        startButton.disabled = !context || starting;
         text(pauseButton, game.status === 'paused' ? 'Fortsæt' : 'Pause');
-        node('overlay').hidden = game.status === 'running';
-        text(startButton, game.status === 'paused' ? 'Fortsæt' : game.status === 'gameover' ? 'Bag en ny kage' : 'Start spillet');
+        node('overlay').hidden = rankingShown || game.status === 'running' || game.status === 'gameover' && !!resultPanel;
+        canvas.inert = rankingShown || game.status === 'gameover' && !!resultPanel;
+        text(startButton, starting ? 'Gør klar…' : game.status === 'paused' ? 'Fortsæt' : game.status === 'gameover' ? 'Bag en ny kage' : 'Start spillet');
         let title = 'Hvor høj kan din kage blive?', message = 'Læg lagene oven på hinanden. Ram helt præcist for bonus, og pas på kanterne!';
         let status = 'Klar til at stable en fødselsdagskage.';
         if (!context) { title = 'Spillet kunne ikke åbnes'; message = 'Din browser kunne ikke tegne kagen. Prøv at genindlæse siden.'; status = 'Canvas er ikke tilgængelig.'; }
+        else if (starting) { title = 'Gør kagen klar…'; message = 'Klargør din highscore-runde.'; status = 'Gør din runde klar…'; }
         else if (game.status === 'paused') { title = 'En lille kagepause'; message = 'Kagen venter på dig. Tryk Fortsæt, når du er klar.'; status = 'Spillet holder pause.'; }
         else if (game.status === 'gameover') {
             title = 'Det lag ramte ved siden af!';
@@ -118,31 +127,115 @@ export function mount(root = null) {
         }
     }
 
-    function stopLoop() { cancelAnimationFrame(frame); frame = 0; previous = null; }
+    function stopLoop() { cancelAnimationFrame(frame); frame = 0; previous = null; accumulated = 0; }
     function loop(time) {
         frame = 0;
         if (!active()) { pause(); return; }
         const delta = previous === null ? 0 : Math.max(0, Math.min(time - previous, 100)); previous = time;
-        if (delta) stepCakeGame(game, delta);
+        if (game.status === 'running') {
+            accumulated += delta;
+            while (accumulated >= CAKE_STEP_MS && game.status === 'running') {
+                stepCakeGame(game, CAKE_STEP_MS); steps++; accumulated -= CAKE_STEP_MS;
+                if (steps > 180000) { rankedRun = null; inputs = []; }
+            }
+        } else if (delta) stepCakeGame(game, delta);
         draw();
         if (game.status === 'running' || game.status === 'gameover' && game.slices.length > 0) frame = requestAnimationFrame(loop);
         else previous = null;
     }
     function ensureLoop() { if (active() && !frame && (game.status === 'running' || game.slices.length)) { previous = null; frame = requestAnimationFrame(loop); } }
-    function pause() { if (disposed) return; pauseCakeGame(game); if (game.status === 'gameover') game.slices = []; stopLoop(); update(); draw(); }
+    function pause() { if (disposed) return; cancelPendingStart(); pauseCakeGame(game); if (game.status === 'gameover') game.slices = []; stopLoop(); update(); draw(); }
+    function restartRound() {
+        ++attempt; starting = false; rankedRun = null; saving = false; saved = false;
+        completed = false; inputs = []; steps = 0; lastFeedback = null; lastFailure = null;
+        resultScreen.reset(); restartCakeGame(game); stopLoop();
+    }
+    function startLocal(candidate = null) {
+        if (candidate?.rulesVersion === CAKE_RULES_VERSION && candidate.id
+            && Number.isInteger(candidate.seed) && candidate.seed >= 0 && candidate.seed <= 0xffffffff) rankedRun = candidate;
+        Object.assign(game, createCakeGame(rankedRun ? { seed: rankedRun.seed } : {}));
+        roundBest = best;
+        startCakeGame(game); stopLoop(); update(); draw(); canvas.focus({ preventScroll: true }); ensureLoop();
+    }
     function start() {
-        if (!active() || !context) return;
-        if (game.status === 'gameover') restartCakeGame(game);
-        if (game.status === 'ready') startCakeGame(game); else resumeCakeGame(game);
-        stopLoop(); update(); draw(); canvas.focus({ preventScroll: true }); ensureLoop();
+        if (!active() || !context || starting || rankingShown) return;
+        if (game.status === 'gameover') restartRound();
+        if (game.status === 'ready') {
+            if (bridge?.invokeMethodAsync) void beginGame();
+            else startLocal();
+            return;
+        }
+        resumeCakeGame(game); stopLoop(); update(); draw(); canvas.focus({ preventScroll: true }); ensureLoop();
+    }
+    async function beginGame() {
+        const revision = ++attempt;
+        starting = true; rankedRun = null; inputs = []; steps = 0; saving = false; saved = false;
+        completed = false; lastFeedback = null; lastFailure = null; resultScreen.reset(); update();
+        let candidate = null;
+        try { candidate = await bridge.invokeMethodAsync('BeginArcadeRun', 'cake'); } catch { /* Local play remains available. */ }
+        if (disposed || revision !== attempt) return;
+        starting = false;
+        if (!active() || (document.hasFocus && !document.hasFocus())) { update(); return; }
+        startLocal(candidate);
+    }
+    function cancelPendingStart() { if (starting) { ++attempt; starting = false; } }
+    function renderResult() {
+        if (!completed || rankingShown) return;
+        resultScreen.show({ score: game.score, durationMs: steps * CAKE_STEP_MS, level: game.stacked, localBest: game.score > roundBest });
+        if (saving) resultScreen.saving();
+        else if (lastFeedback) resultScreen.complete(lastFeedback);
+        else if (lastFailure) resultScreen.failed(lastFailure);
+    }
+    function finishGame() {
+        if (game.status !== 'gameover' || completed || disposed) return;
+        completed = true; renderResult();
+        if (rankedRun && bridge?.invokeMethodAsync) void saveRun();
+        else {
+            lastFeedback = { saved: false, localOnly: true };
+            resultScreen.complete(lastFeedback);
+        }
+    }
+    async function saveRun() {
+        if (!active() || !rankedRun || saving || saved || game.status !== 'gameover') return;
+        const revision = attempt, runId = rankedRun.id;
+        saving = true; lastFeedback = null; lastFailure = null; resultScreen.saving();
+        try {
+            const feedback = await bridge.invokeMethodAsync('SaveArcadeRun', 'cake', runId,
+                { rulesVersion: CAKE_RULES_VERSION, steps, inputs: inputs.map(input => ({ ...input })) });
+            if (disposed || revision !== attempt || rankedRun?.id !== runId) return;
+            saved = feedback?.saved === true;
+            if (feedback && typeof feedback.saved === 'boolean') { lastFeedback = feedback; resultScreen.complete(feedback); }
+            else { lastFailure = 'Resultatet kunne ikke gemmes. Dit lokale spil er bevaret. Prøv igen.'; resultScreen.failed(lastFailure); }
+        } catch {
+            if (!disposed && revision === attempt && rankedRun?.id === runId) {
+                lastFailure = 'Forbindelsen blev afbrudt. Prøv at gemme igen.'; resultScreen.failed(lastFailure);
+            }
+        } finally { if (!disposed && revision === attempt) { saving = false; update(); } }
+    }
+    function openHighscores() {
+        if (!active()) return;
+        pause(); rankingShown = true; resultScreen.hide();
+        if (node('highscores')) { node('highscores').hidden = false; node('highscores').focus({ preventScroll: true }); }
+        update();
+        if (bridge?.invokeMethodAsync) void bridge.invokeMethodAsync('RefreshArcadeLeaderboard', 'cake').catch(() => {});
+    }
+    function closeHighscores() {
+        rankingShown = false;
+        if (node('highscores')) node('highscores').hidden = true;
+        update(); draw();
+        if (completed) renderResult(); else startButton.focus({ preventScroll: true });
     }
     function togglePause() { if (game.status === 'running') pause(); else if (game.status === 'paused') start(); }
     function drop() {
         if (!active() || !context || game.status !== 'running') return;
+        if (rankedRun) {
+            if (inputs.length >= 50000) { rankedRun = null; inputs = []; }
+            else inputs.push({ step: steps, action: 'drop' });
+        }
         dropCakeLayer(game);
         if (game.score > best) { best = game.score; try { localStorage.setItem(recordKey, String(best)); } catch { /* Local play is always available. */ } }
         update(); draw(); ensureLoop();
-        if (game.status === 'gameover') startButton.focus({ preventScroll: true });
+        if (game.status === 'gameover') { finishGame(); if (!resultPanel) startButton.focus({ preventScroll: true }); }
         else canvas.focus({ preventScroll: true });
     }
     async function requestFullscreen() {
@@ -174,7 +267,8 @@ export function mount(root = null) {
         }
     }
     function close() {
-        shown = false;
+        shown = false; cancelPendingStart(); rankingShown = false;
+        if (node('highscores')) node('highscores').hidden = true;
         pauseCakeGame(game); if (game.status === 'gameover') game.slices = []; stopLoop();
         if (dialog?.open) dialog.close();
         releaseFullscreen();
@@ -183,17 +277,20 @@ export function mount(root = null) {
     function open() {
         if (disposed || document.documentElement.dataset.theme !== 'birthday') return;
         if (!dialog.open) dialog.showModal();
-        shown = true; best = Math.max(best, readBest()); update(); draw(); startButton.focus({ preventScroll: true });
+        shown = true; best = Math.max(best, readBest()); update(); draw();
+        if (completed) renderResult(); else startButton.focus({ preventScroll: true });
+        if (bridge?.invokeMethodAsync) void bridge.invokeMethodAsync('RefreshArcadeLeaderboard', 'cake').catch(() => {});
         void requestFullscreen();
     }
 
+    listen(node('highscores-open'), 'click', openHighscores); listen(node('highscores-close'), 'click', closeHighscores);
     listen(openButton, 'click', open); listen(closeButton, 'click', close);
     listen(startButton, 'click', start); listen(dropButton, 'click', drop); listen(pauseButton, 'click', togglePause);
     listen(fullscreenButton, 'click', () => { void requestFullscreen(); });
     listen(canvas, 'pointerdown', event => { if (event.isPrimary !== false && !(event.button > 0)) { event.preventDefault(); drop(); } });
     listen(dialog, 'keydown', event => {
         if (!active() || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-        if (event.key === 'Escape') { event.preventDefault(); close(); }
+        if (event.key === 'Escape') { event.preventDefault(); if (rankingShown) closeHighscores(); else close(); }
         else if (!event.repeat && event.key.toLowerCase() === 'p') { event.preventDefault(); togglePause(); }
         else if (!event.repeat && (event.key === ' ' || event.code === 'Space') && !event.target.closest?.('button')) {
             event.preventDefault(); if (game.status === 'paused' || game.status === 'ready' || game.status === 'gameover') start(); else drop();
@@ -219,9 +316,14 @@ export function mount(root = null) {
     update();
     const handle = {
         open, pause,
+        accountChanged() {
+            ++attempt; starting = false; rankedRun = null; saving = false; saved = false; inputs = [];
+            lastFeedback = { saved: false, localOnly: true, message: 'Kontoen er skiftet. Start en ny kage for at gemme en highscore.' };
+            lastFailure = null; resultScreen.reset(); pause(); if (completed && active()) renderResult();
+        },
         dispose() {
             if (disposed) return;
-            close(); disposed = true; events.abort(); observer?.disconnect(); resizer?.disconnect(); instances.delete(root);
+            close(); disposed = true; resultScreen.dispose(); events.abort(); observer?.disconnect(); resizer?.disconnect(); instances.delete(root);
         }
     };
     instances.set(root, handle);

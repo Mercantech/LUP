@@ -1,6 +1,7 @@
 /** Fictional, deterministic browser data. This module never reads environment secrets or calls a network. */
 import homeGame from './home-game-fixture.cjs';
 import { createArcadeFixture } from './arcade-fixture.mjs';
+import { createCakeFixture } from './cake-fixture.mjs';
 
 export const FIXED_TIME = '2026-11-09T09:00:00.000Z';
 export const fixtureId = number => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000001`;
@@ -102,6 +103,7 @@ export function browserSeed({ guest = false, theme = 'light' } = {}) {
 /** Every browser context gets its own fictional pending run and leaderboard. */
 export function createCaptureFixtures() {
   const arcade = createArcadeFixture();
+  const cake = createCakeFixture();
   let eggCollected = false;
   const eggId = fixtureId(950);
   const easterSummary = () => ({ month: '2026-11', monthLabel: 'november 2026', points: eggCollected ? 40 : 32,
@@ -120,7 +122,7 @@ export function createCaptureFixtures() {
       const alreadyCollected = eggCollected; eggCollected = true;
       return json({ encounterId: eggId, rarity: 'epic', points: 8, alreadyCollected, summary: easterSummary() });
     }
-    return await arcade(url, method, body) ?? fixtureResponse(url, method);
+    return await cake(url, method, body) ?? await arcade(url, method, body) ?? fixtureResponse(url, method);
   };
 }
 

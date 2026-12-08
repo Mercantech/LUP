@@ -1,0 +1,236 @@
+{
+  "rulesVersion": "birthday-cake-1",
+  "cases": [
+    {
+      "name": "seeded zero-tick drops crop then miss",
+      "seed": 42,
+      "replay": {
+        "rulesVersion": "birthday-cake-1",
+        "steps": 0,
+        "inputs": [
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          }
+        ]
+      },
+      "expected": {
+        "score": 10,
+        "durationMs": 0,
+        "level": 1
+      }
+    },
+    {
+      "name": "seeded perfect combo caps then crop and miss",
+      "seed": 42,
+      "replay": {
+        "rulesVersion": "birthday-cake-1",
+        "steps": 722,
+        "inputs": [
+          {
+            "step": 60,
+            "action": "drop"
+          },
+          {
+            "step": 77,
+            "action": "drop"
+          },
+          {
+            "step": 117,
+            "action": "drop"
+          },
+          {
+            "step": 150,
+            "action": "drop"
+          },
+          {
+            "step": 206,
+            "action": "drop"
+          },
+          {
+            "step": 277,
+            "action": "drop"
+          },
+          {
+            "step": 328,
+            "action": "drop"
+          },
+          {
+            "step": 332,
+            "action": "drop"
+          },
+          {
+            "step": 387,
+            "action": "drop"
+          },
+          {
+            "step": 438,
+            "action": "drop"
+          },
+          {
+            "step": 490,
+            "action": "drop"
+          },
+          {
+            "step": 507,
+            "action": "drop"
+          },
+          {
+            "step": 554,
+            "action": "drop"
+          },
+          {
+            "step": 597,
+            "action": "drop"
+          },
+          {
+            "step": 599,
+            "action": "drop"
+          },
+          {
+            "step": 639,
+            "action": "drop"
+          },
+          {
+            "step": 658,
+            "action": "drop"
+          },
+          {
+            "step": 683,
+            "action": "drop"
+          },
+          {
+            "step": 716,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          },
+          {
+            "step": 722,
+            "action": "drop"
+          }
+        ]
+      },
+      "expected": {
+        "score": 1240,
+        "durationMs": 14440,
+        "level": 25
+      }
+    },
+    {
+      "name": "seeded reflected travel and narrowing layers",
+      "seed": 42,
+      "replay": {
+        "rulesVersion": "birthday-cake-1",
+        "steps": 726,
+        "inputs": [
+          {
+            "step": 404,
+            "action": "drop"
+          },
+          {
+            "step": 594,
+            "action": "drop"
+          },
+          {
+            "step": 684,
+            "action": "drop"
+          },
+          {
+            "step": 726,
+            "action": "drop"
+          }
+        ]
+      },
+      "expected": {
+        "score": 30,
+        "durationMs": 14520,
+        "level": 3
+      }
+    },
+    {
+      "name": "zero seed uses the xorshift fallback",
+      "seed": 0,
+      "replay": {
+        "rulesVersion": "birthday-cake-1",
+        "steps": 0,
+        "inputs": [
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          }
+        ]
+      },
+      "expected": {
+        "score": 40,
+        "durationMs": 0,
+        "level": 4
+      }
+    },
+    {
+      "name": "maximum uint seed preserves unsigned random arithmetic",
+      "seed": 4294967295,
+      "replay": {
+        "rulesVersion": "birthday-cake-1",
+        "steps": 0,
+        "inputs": [
+          {
+            "step": 0,
+            "action": "drop"
+          },
+          {
+            "step": 0,
+            "action": "drop"
+          }
+        ]
+      },
+      "expected": {
+        "score": 10,
+        "durationMs": 0,
+        "level": 1
+      }
+    }
+  ]
+}

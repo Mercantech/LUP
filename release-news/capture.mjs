@@ -182,6 +182,13 @@ async function prepare(page, id) {
     }
     await page.locator('[data-cake-layers]').filter({ hasText: /[1-9]/ }).waitFor({ state: 'visible' });
   }
+  if (id === 'birthday-cake-highscores') {
+    await page.bringToFront();
+    await page.locator('[data-cake-open]').click();
+    await page.locator('[data-cake-dialog][open]').waitFor({ state: 'visible' });
+    await page.locator('[data-cake-highscores-open]').click();
+    await page.locator('[data-cake-ranking] tbody tr').first().waitFor({ state: 'visible' });
+  }
   if (id === 'valentine-date') {
     await page.locator('.valentine-launcher').click();
     await page.locator('[data-valentine-character="lupp"]').click();
@@ -294,7 +301,8 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic, fixtures: createCaptureFixtures() }));
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());
-    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home', theme: scenario.theme }));
+    // Ambient decorations are public and need no account/avatar fixture.
+    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere'), theme: scenario.theme }));
     const page = await context.newPage();
     page.setDefaultTimeout(Math.min(timeout, ROUTE_TIMEOUT));
     page.setDefaultNavigationTimeout(Math.min(timeout, ROUTE_TIMEOUT));
@@ -305,7 +313,7 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     await prepare(page, scenario.id);
     const locator = await regionReady(page, scenario.selector);
     const destination = await saveImage(page, locator, outputDir, scenario.id);
-    if (scenario.id === 'birthday-cake') {
+    if (scenario.id === 'birthday-cake' || scenario.id === 'birthday-cake-highscores') {
       await page.locator('[data-cake-close]').click();
       await page.waitForFunction(() => !document.fullscreenElement);
     }

@@ -176,7 +176,7 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 47);
+  assert.equal(scenarios.length, 48);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;
@@ -197,6 +197,10 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   assert.equal(arcade.theme, 'arcade');
   assert.equal(arcade.selector, "[data-arcade-play='stack']");
   assert.equal(scenarios.find(scenario => scenario.id === 'birthday-cake').exclusive, true);
+  const cakeHighscores = scenarios.find(scenario => scenario.id === 'birthday-cake-highscores');
+  assert.equal(cakeHighscores.exclusive, true);
+  assert.equal(cakeHighscores.selector, '[data-cake-highscores] .cake-highscore-card');
+  assert.equal(cakeHighscores.theme, 'birthday');
   for (const [theme, ready] of [['birthday', '.lup-seasonal-particle:not([hidden])'],
     ['valentine', '.lup-seasonal-particle:not([hidden])'], ['easter', '.seasonal-hare:not([hidden])']]) {
     const atmosphere = scenarios.find(scenario => scenario.id === theme + '-atmosphere');
@@ -271,4 +275,35 @@ test('easter capture points stay in one fictional browser context and duplicate 
   assert.equal(JSON.parse((await second('/api/easter-hunt')).body).points, initial.points);
   assert.equal(JSON.parse((await first('/api/easter-hunt/encounter', 'POST')).body).egg, null);
   assert.equal(JSON.stringify(claimed.summary).includes('@'), false);
+});
+
+test('cake capture scores come from actual completed inputs and remain isolated', async () => {
+  const first = createCaptureFixtures(), second = createCaptureFixtures();
+  const challenge = JSON.parse((await first('/api/arcade/cake/runs', 'POST')).body);
+  const path = `/api/arcade/cake/runs/${challenge.id}/finish`;
+  const input = { rulesVersion: 'birthday-cake-1', steps: 0,
+    inputs: [{ step: 0, action: 'drop' }, { step: 0, action: 'drop' }] };
+  assert.equal((await second(path, 'POST', JSON.stringify(input))).status, 404);
+  const result = await first(path, 'POST', JSON.stringify(input));
+  assert.equal(result.status, 200);
+  assert.deepEqual(JSON.parse(result.body), { score: 10, durationMs: 0, level: 1 });
+  assert.deepEqual(await first(path, 'POST', JSON.stringify(input)), result);
+  assert.equal((await first(path, 'POST', JSON.stringify({ ...input, steps: 1 }))).status, 409);
+  const board = JSON.parse((await first('/api/arcade/cake/leaderboard')).body);
+  assert.equal(board.me.score, 10);
+  assert.equal(board.me.level, 1);
+  assert.equal(board.points.filter(row => row.isMe).length, 1);
+  assert.equal(JSON.parse((await second('/api/arcade/cake/leaderboard')).body).me, null);
+  assert.equal(JSON.stringify(board).includes('@'), false);
+});
+
+test('cake captures reject client points and unfinished or invalid replays without network access', async () => {
+  const fixture = createCaptureFixtures();
+  const challenge = JSON.parse((await fixture('/api/arcade/cake/runs', 'POST')).body);
+  const path = `/api/arcade/cake/runs/${challenge.id}/finish`;
+  for (const body of [null, '{}', '{broken', JSON.stringify({ rulesVersion: 'birthday-cake-1', steps: 2, inputs: [] }),
+    JSON.stringify({ rulesVersion: 'birthday-cake-1', steps: 0, inputs: [], score: 99999 }),
+    JSON.stringify({ rulesVersion: 'birthday-cake-1', steps: 1, inputs: [{ step: 2, action: 'drop' }] }),
+    JSON.stringify({ rulesVersion: 'birthday-cake-1', steps: 180001, inputs: [] })])
+    assert.equal((await fixture(path, 'POST', body)).status, 400);
 });
