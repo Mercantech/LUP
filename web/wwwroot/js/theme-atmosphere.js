@@ -1,5 +1,5 @@
 import { mountSeasonalParticles } from './seasonal-particles.js?v=atmosphere-20261208';
-import { mountSeasonalHare } from './seasonal-hare.js?v=hare-motion-20261208';
+import { mountSeasonalHare } from './seasonal-hare.js?v=hare-roaming-20261208';
 
 const themes = new Set(['birthday', 'valentine', 'easter']);
 

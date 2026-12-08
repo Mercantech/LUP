@@ -169,6 +169,17 @@ async function prepare(page, id) {
   if (id.endsWith('-atmosphere')) {
     await page.locator('[data-seasonal-garlands]:not([hidden])').waitFor({ state: 'visible' });
   }
+  if (id === 'easter-hare-roaming') {
+    await page.locator('.library-content').waitFor({ state: 'visible' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => {
+      const hare = document.querySelector('.seasonal-hare:not([hidden])');
+      if (!hare) return false;
+      const rect = hare.getBoundingClientRect();
+      return rect.width > 0 && rect.y < innerHeight * .68
+        && parseFloat(hare.style.getPropertyValue('--hare-lift')) < -12;
+    });
+  }
   if (id === 'birthday-cake') {
     await page.bringToFront();
     await page.locator('[data-cake-open]').click();
@@ -302,7 +313,7 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());
     // Ambient decorations are public and need no account/avatar fixture.
-    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere'), theme: scenario.theme }));
+    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere') || scenario.id === 'easter-hare-roaming', theme: scenario.theme }));
     const page = await context.newPage();
     page.setDefaultTimeout(Math.min(timeout, ROUTE_TIMEOUT));
     page.setDefaultNavigationTimeout(Math.min(timeout, ROUTE_TIMEOUT));

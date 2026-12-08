@@ -1386,5 +1386,18 @@
     "sourceRevision": "d7e95dc0 + local seasonal-hare-cake-highscores-20261208 changes",
     "sourceSha256": "346009e2c8996a81b904bf338a5c5cfd9e34eb250352fe26f4d75a82e85767b2",
     "note": "Faktisk lokal Kagekaos-visning med Highscore åbnet gennem brugerfladen. Spillernavne, point, lag og tider er fiktive API-fixtures. Ingen DOM-fabrikeret rangliste eller produktionsdata."
+  },
+  "easter-hare-roaming": {
+    "source": "design/logo-proposals/hare-roaming-20261208/easter-hare-roaming.png",
+    "crop": null,
+    "size": [
+      1200,
+      926
+    ],
+    "bytes": 79882,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "e96cc61e + local easter-hare-roaming-20261208 changes",
+    "sourceSha256": "b96eb77bc713ca0f92d350c665f7760a4741e127dba81f7438cb041e8d855afa",
+    "note": "Faktisk lokal Blazor-side med den nye SVG-hare midt i et autonomt hop over bibliotekssiden. Optaget som isoleret gæst med fiktive API-svar; ekstern trafik blokeret. Figur og bevægelse er gengivet af de almindelige komponenter. Førbilledet easter-atmosphere er det dokumenterede billede fra den foregående udgivelse."
   }
 }

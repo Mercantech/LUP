@@ -14,7 +14,7 @@ public static class ThemeCatalog
         new("arcade", "LUP Arcade", "game", "Pixels og retrospil med LUP-logoet. Spil Snake, Logo Stack og Pixel Breaker."),
         new("birthday", "Fødselsdag", "cake", "Vimpler, balloner og konfetti. Stabl kagelag i Kagekaos, og dyst på fælles highscore."),
         new("valentine", "Valentine", "heart", "Fang faldende hjerter, og tag på en lille date med LUPs karakterer."),
-        new("easter", "Påske", "egg", "Saml værdifulde æg til månedens rangliste, og mød påskeharen, der hopper væk fra musen.")
+        new("easter", "Påske", "egg", "Saml værdifulde æg til månedens rangliste, og mød påskeharen, der hopper rundt over hele skærmen.")
     ]);
 
     public static ThemeDefinition Find(string? id) =>

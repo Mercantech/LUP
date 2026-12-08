@@ -46,5 +46,6 @@
   {"id":"easter-hunt","title":"Æggejagtens månedlige rangliste","route":"/games#lup-easter","theme":"easter","selector":"[data-easter-board]","ready":"[data-easter-open]","link":{"path":"/games#lup-easter","label":"Se æggejagten"}},
   {"id":"birthday-atmosphere","title":"Fødselsdagens vimpler og balloner","route":"/library#lup-birthday","theme":"birthday","selector":".lup","ready":".lup-seasonal-particle:not([hidden])","link":{"path":"/library#lup-birthday","label":"Se fødselsdagstemaet"}},
   {"id":"valentine-atmosphere","title":"Valentines hjerteguirlande og faldende hjerter","route":"/library#lup-valentine","theme":"valentine","selector":".lup","ready":".lup-seasonal-particle:not([hidden])","link":{"path":"/library#lup-valentine","label":"Se Valentine-temaet"}},
-  {"id":"easter-atmosphere","title":"Påskeharen og æggeguirlanden","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Se påsketemaet"}}
+  {"id":"easter-atmosphere","title":"Påskeharen og æggeguirlanden","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Se påsketemaet"}},
+  {"id":"easter-hare-roaming","title":"Den nye påskehare på tur over skærmen","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Mød påskeharen"}}
 ]

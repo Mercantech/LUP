@@ -1,13 +1,13 @@
 {
   "date": "2026-12-08",
-  "title": "Mød påskeharen, og saml æg til månedens rangliste",
-  "description": "Vælg Påske under Tema. En æggeguirlande pynter toppen, og påskeharen hopper af sig selv med mellemrum og flygter fra musen ved skærmens kant. Klik eller tryk på haren for at få den til at hoppe. Æg dukker automatisk op; klik på dem for at samle 1, 3, 8 eller 20 point. Log ind for at gemme fundene. Tryk Æggejagt for at se dine point, månedens rangliste og sidste måneds vinder. Flest point vinder måneden efter dansk tid; lige point deler pladsen.",
+  "title": "Påskeharen hopper rundt på hele skærmen",
+  "description": "Vælg Påske under Tema. En nytegnet påskehare hopper rundt over hele skærmen og flygter i store spring, når musen nærmer sig. Sidens knapper kan bruges, mens haren bevæger sig. Æg dukker automatisk op og giver 1, 3, 8 eller 20 point. Log ind for at gemme fundene, og tryk Æggejagt for at se månedens rangliste og sidste måneds vinder.",
   "link": {
     "path": "/library#lup-easter",
     "label": "Se påsketemaet"
   },
   "after": {
-    "id": "easter-atmosphere",
-    "alt": "Påsketemaets æggeguirlande og den lille påskehare ved skærmens kant sammen med et æg fra jagten. Fiktive testdata."
+    "id": "easter-hare-roaming",
+    "alt": "Den nytegnede påskehare hopper hen over bibliotekssiden. Optaget som gæst med fiktive testdata."
   }
 }
