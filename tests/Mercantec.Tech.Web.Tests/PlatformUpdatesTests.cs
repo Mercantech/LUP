@@ -36,7 +36,7 @@ public sealed class PlatformUpdatesTests
         Assert.Contains(api.Newer.Description, entries[0].TextContent);
         Assert.Equal(new[] { "Før", "Efter" }, entries[0].QuerySelectorAll("figcaption").Select(e => e.TextContent));
         Assert.Equal("Nærbillede", entries[1].QuerySelector("figcaption")!.TextContent);
-        Assert.Equal(3, page.FindAll("article img").Count);
+        page.WaitForAssertion(() => Assert.Equal(3, page.FindAll("article img").Count));
         Assert.All(page.FindAll("article img"), image =>
         {
             Assert.StartsWith("data:image/webp;base64,", image.GetAttribute("src"));
@@ -84,14 +84,14 @@ public sealed class PlatformUpdatesTests
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("article.update-entry").Count));
         if (accepted)
         {
-            Assert.Equal(3, page.FindAll("article img").Count);
+            page.WaitForAssertion(() => Assert.Equal(3, page.FindAll("article img").Count));
             Assert.All(page.FindAll("article img"), image => Assert.StartsWith("data:image/png;base64,", image.GetAttribute("src")));
             Assert.Empty(page.FindAll(".update-image-error"));
         }
         else
         {
             Assert.Empty(page.FindAll("article img"));
-            Assert.Equal(3, page.FindAll(".update-image-error").Count);
+            page.WaitForAssertion(() => Assert.Equal(3, page.FindAll(".update-image-error").Count));
         }
         Assert.Empty(api.Unexpected);
     }
@@ -161,8 +161,9 @@ public sealed class PlatformUpdatesTests
         await using var context = await Context(api);
         var page = context.Render<UpdatesPage>();
         page.WaitForAssertion(() => Assert.Equal(3, api.ImageRequestsStarted));
-        Assert.Contains("Henter opdateringer og billeder", page.Markup);
-        Assert.Empty(page.FindAll("article, img"));
+        Assert.Contains("Henter billede", page.Markup);
+        Assert.Equal(2, page.FindAll("article.update-entry").Count);
+        Assert.Empty(page.FindAll("article img"));
 
         await page.InvokeAsync(context.Auth.LogoutLocalAsync);
 
@@ -175,6 +176,28 @@ public sealed class PlatformUpdatesTests
         Assert.DoesNotContain(api.Newer.Title, page.Markup);
         Assert.DoesNotContain("data:image", page.Markup);
         Assert.Equal(1, api.ListRequests);
+    }
+
+    [Fact]
+    public async Task More_updates_only_fetch_images_after_their_entries_are_shown()
+    {
+        var updates = Enumerable.Range(1, 8).Select(day => new PlatformUpdate(
+            $"fixture-{day}", new(2026, 11, day), $"Opdatering {day}", "Test af rækkefølge.",
+            day < 3 ? new("calendar-after", "Kalenderen") : null)).ToArray();
+        using var api = new UpdatesApi { Entries = updates };
+        await using var context = await Context(api);
+        var page = context.Render<UpdatesPage>();
+
+        page.WaitForAssertion(() => Assert.Equal(6, page.FindAll("article.update-entry").Count));
+        Assert.Equal("Opdatering 8", page.Find("article h2").TextContent);
+        Assert.DoesNotContain("platform-updates/images/calendar-after", api.Requests);
+        await page.Find(".updates-more button").ClickAsync(new MouseEventArgs());
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("article img").Count));
+        Assert.Equal(8, page.FindAll("article.update-entry").Count);
+        Assert.Empty(page.FindAll(".updates-more button"));
+        Assert.Equal(1, api.ListRequests);
+        Assert.Single(api.Requests, path => path == "platform-updates/images/calendar-after");
     }
 
     [Fact]

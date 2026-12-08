@@ -15,10 +15,14 @@ public partial class Updates : IDisposable
     [Inject] private PlatformUpdatesClient Client { get; set; } = default!;
     [Inject] private IJSRuntime Js { get; set; } = default!;
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private const int PageSize = 6;
     private bool CanRead => Auth.IsInitialized && Redirect.ShowsTeacherChrome;
     private PlatformUpdate[] _entries = [];
+    private int _visibleCount;
     private readonly Dictionary<string, string> _images = [];
-    private readonly HashSet<string> _retrying = [];
+    private readonly HashSet<string> _pendingImages = [];
+    private readonly HashSet<string> _failedImages = [];
+    private SemaphoreSlim _imageSlots = new(4);
     private CancellationTokenSource? _request;
     private int _generation;
     private bool _loading;
@@ -50,11 +54,14 @@ public partial class Updates : IDisposable
         _request?.Cancel();
         _request?.Dispose();
         _request = new CancellationTokenSource();
+        _imageSlots = new SemaphoreSlim(4);
         var ct = _request.Token;
         var generation = ++_generation;
         _entries = [];
+        _visibleCount = 0;
         _images.Clear();
-        _retrying.Clear();
+        _pendingImages.Clear();
+        _failedImages.Clear();
         _error = null;
         _loading = false;
         _account = CanRead ? Auth.Subject : null;
@@ -64,20 +71,8 @@ public partial class Updates : IDisposable
         try
         {
             var entries = await Client.Get(ct);
-            var images = entries.Where(entry => entry.After is not null)
-                .SelectMany(entry => new[] { entry.Before, entry.After })
-                .OfType<UpdateImage>()
-                .DistinctBy(image => image.Id).ToArray();
-            using var slots = new SemaphoreSlim(4);
-            var results = await Task.WhenAll(images.Select(async image =>
-            {
-                await slots.WaitAsync(ct);
-                try { return (image.Id, Source: await FetchImage(image.Id, ct)); }
-                finally { slots.Release(); }
-            }));
             if (!IsCurrent(generation)) return;
             _entries = entries.OrderByDescending(e => e.Date).ToArray();
-            foreach (var (id, source) in results) if (source is not null) _images[id] = source;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is PlatformUpdatesException or HttpRequestException)
@@ -85,27 +80,54 @@ public partial class Updates : IDisposable
             if (IsCurrent(generation)) _error = ex is PlatformUpdatesException ? ex.Message : "Opdateringerne kunne ikke hentes. Prøv igen.";
         }
         finally { if (IsCurrent(generation)) _loading = false; }
+        if (IsCurrent(generation)) await ShowMore();
     }
 
-    private async Task<string?> FetchImage(string id, CancellationToken ct)
+    private async Task ShowMore()
     {
-        try { return await Client.Image(id, ct); }
-        catch (Exception ex) when (ex is PlatformUpdatesException or HttpRequestException) { return null; }
+        if (!CanRead || _request is null || _visibleCount >= _entries.Length) return;
+        var start = _visibleCount;
+        _visibleCount = Math.Min(start + PageSize, _entries.Length);
+        var images = _entries[start.._visibleCount].Where(entry => entry.After is not null)
+            .SelectMany(entry => new[] { entry.Before, entry.After }).OfType<UpdateImage>()
+            .DistinctBy(image => image.Id)
+            .Where(image => !_images.ContainsKey(image.Id) && !_failedImages.Contains(image.Id)).ToArray();
+        StateHasChanged();
+        await Task.WhenAll(images.Select(image => LoadImage(image.Id)));
     }
 
     private bool IsCurrent(int generation) => !_disposed && CanRead && generation == _generation && _account == Auth.Subject;
 
-    private async Task RetryImage(string id)
+    private async Task LoadImage(string id)
     {
-        if (!CanRead || _request is null || !_retrying.Add(id)) return;
+        if (!CanRead || _request is null || !_pendingImages.Add(id)) return;
         var generation = _generation;
+        var ct = _request.Token;
+        var slots = _imageSlots;
+        _failedImages.Remove(id);
         try
         {
-            var source = await FetchImage(id, _request.Token);
-            if (IsCurrent(generation) && source is not null) _images[id] = source;
+            await slots.WaitAsync(ct);
+            try
+            {
+                var source = await Client.Image(id, ct);
+                if (IsCurrent(generation)) _images[id] = source;
+            }
+            finally { slots.Release(); }
         }
         catch (OperationCanceledException) { }
-        finally { if (IsCurrent(generation)) _retrying.Remove(id); }
+        catch (Exception ex) when (ex is PlatformUpdatesException or HttpRequestException)
+        {
+            if (IsCurrent(generation)) _failedImages.Add(id);
+        }
+        finally
+        {
+            if (IsCurrent(generation))
+            {
+                _pendingImages.Remove(id);
+                StateHasChanged();
+            }
+        }
     }
 
     private void Zoom(UpdateImage image, string title, string label)

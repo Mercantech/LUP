@@ -243,7 +243,9 @@ export function fixtureResponse(urlLike, method = 'GET') {
     if (entry) return { status: 200, contentType: 'image/webp', staticPath: entry.staticPath };
   }
   if (p === 'platform-updates') return json([{ id: 'fixture-update', date: '2026-11-09', title: 'Eksempel på en visuel opdatering',
-    description: 'Denne fiktive post viser ændringsoversigtens layout.', after: { id: 'fixture-vatson', alt: 'Vatson som testbillede' }, before: null }]);
+    description: 'Denne fiktive post viser ændringsoversigtens layout.', after: { id: 'fixture-vatson', alt: 'Vatson som testbillede' }, before: null },
+    ...Array.from({ length: 11 }, (_, i) => ({ id: `fixture-update-${i}`, date: `2026-10-${20 - i}`,
+      title: 'Eksempel på et tidligere opslag', description: 'Et fiktivt opslag til at afprøve indlæsningen af flere opdateringer.' }))]);
   if (p === 'platform-updates/images/fixture-vatson') return { status: 200, contentType: 'image/webp', staticPath: '/images/characters/vatson/vatson.webp' };
   return json({ error: 'capture_fixture_route_missing' }, 404);
 }

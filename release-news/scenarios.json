@@ -16,6 +16,7 @@
   {"id":"arena","title":"LUP Arena","route":"/arena","selector":".arena-shell","ready":".arena-main-menu","link":{"path":"/arena","label":"Åbn LUP Arena"}},
   {"id":"notifications","title":"Handlinger og beskeder","route":"/notifications","selector":".action-center","ready":".notification-row","link":{"path":"/notifications","label":"Se handlinger og beskeder"}},
   {"id":"teacher-updates","title":"Nyt i LUP","route":"/teacher/updates","selector":".updates-feed","ready":"article.update-entry img","link":{"path":"/teacher/updates","label":"Åbn Nyt i LUP"}},
+  {"id":"teacher-updates-more","title":"Vis flere opdateringer i Nyt i LUP","route":"/teacher/updates","selector":".updates-more","ready":".updates-more button","link":{"path":"/teacher/updates","label":"Åbn Nyt i LUP"}},
   {"id":"lectio","title":"Lectio-overblikket","route":"/lectio","selector":"main#main-content","ready":".lectio-tabs","link":{"path":"/lectio","label":"Åbn Lectio-overblikket"}},
   {"id":"lectio-linking","title":"Kobling mellem Auth og Lectio","route":"/lectio","selector":"main#main-content","ready":".lectio-tabs","link":{"path":"/lectio","label":"Åbn Lectio-koblingen"}},
   {"id":"student-preview","title":"Se siden som elev","route":"/teacher/view-as/qa-anna","selector":".student-home","ready":".student-hold-row"},

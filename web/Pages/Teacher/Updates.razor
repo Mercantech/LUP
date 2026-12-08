@@ -28,7 +28,7 @@ else
 
         @if (_loading)
         {
-            <p class="updates-message" role="status">Henter opdateringer og billeder…</p>
+            <p class="updates-message" role="status">Henter opdateringer…</p>
         }
         else if (_error is not null)
         {
@@ -41,7 +41,7 @@ else
         else
         {
             <div class="updates-feed">
-                @foreach (var entry in _entries)
+                @foreach (var entry in _entries.Take(_visibleCount))
                 {
                     <article class="update-entry" aria-labelledby="@($"update-{entry.Id}")" @key="entry.Id">
                         <div class="update-copy">
@@ -69,7 +69,17 @@ else
                     </article>
                 }
             </div>
-            @if (_entries.Any(entry => entry.After is not null))
+            @if (_entries.Length > PageSize)
+            {
+                <div class="updates-more">
+                    <p role="status">Viser @_visibleCount af @_entries.Length opdateringer</p>
+                    @if (_visibleCount < _entries.Length)
+                    {
+                        <button type="button" class="secondary" @onclick="ShowMore">Vis flere opdateringer</button>
+                    }
+                </div>
+            }
+            @if (_entries.Take(_visibleCount).Any(entry => entry.After is not null))
             {
                 <p class="updates-note">Billederne viser funktionerne tæt på og indeholder testdata. Hvor der findes et tidligere billede, kan du sammenligne Før og Efter.</p>
             }
@@ -96,9 +106,13 @@ else
                 <span class="update-enlarge"><UiIcon Name="search" /> Forstør</span>
             </button>
         }
+        else if (_failedImages.Contains(image.Id))
+        {
+            <div class="update-image-error"><p>Billedet kunne ikke hentes.</p><button type="button" class="secondary" @onclick="() => LoadImage(image.Id)">Prøv igen</button></div>
+        }
         else
         {
-            <div class="update-image-error"><p>Billedet kunne ikke hentes.</p><button type="button" class="secondary" disabled="@_retrying.Contains(image.Id)" @onclick="() => RetryImage(image.Id)">@(_retrying.Contains(image.Id) ? "Henter…" : "Prøv igen")</button></div>
+            <div class="update-image-placeholder"><p>Henter billede…</p></div>
         }
     </figure>;
 }

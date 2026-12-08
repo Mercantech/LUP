@@ -1,4 +1,14 @@
 {
+  "nyt-i-lup-laes-flere": {
+    "source": ".tools/updates-lazy-20261208/teacher-updates-more.png",
+    "crop": null,
+    "size": [1041, 85],
+    "bytes": 1528,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "3cea2ea3 + lokal indlæsning af seks opslag ad gangen",
+    "sourceSha256": "505a83a693d872cbb4ec7dd5209afdadde9eda7c0c2bcd88c81758f723e7be970",
+    "note": "Optaget af release-news-scenariet teacher-updates-more fra den lokale Blazor-visning med fiktive opslag."
+  },
   "notification-dropdown": {
     "source": "output/lup-notification-dropdown.png",
     "crop": [
