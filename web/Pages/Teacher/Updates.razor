@@ -71,7 +71,7 @@ else
             </div>
             @if (_entries.Length > PageSize)
             {
-                <div class="updates-more">
+                <div class="updates-more" @ref="_moreFooter" data-generation="@_generation" data-visible="@_visibleCount">
                     <p role="status">Viser @_visibleCount af @_entries.Length opdateringer</p>
                     @if (_visibleCount < _entries.Length)
                     {

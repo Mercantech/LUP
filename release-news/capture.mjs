@@ -166,6 +166,11 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'teacher-updates-more') {
+    const footer = page.locator('.updates-more');
+    await footer.scrollIntoViewIfNeeded();
+    await footer.getByText('Viser 12 af 12 opdateringer', { exact: true }).waitFor({ state: 'visible' });
+  }
   if (id.endsWith('-atmosphere')) {
     await page.locator('[data-seasonal-garlands]:not([hidden])').waitFor({ state: 'visible' });
   }

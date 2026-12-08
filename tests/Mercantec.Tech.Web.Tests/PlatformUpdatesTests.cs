@@ -181,7 +181,7 @@ public sealed class PlatformUpdatesTests
     [Fact]
     public async Task More_updates_only_fetch_images_after_their_entries_are_shown()
     {
-        var updates = Enumerable.Range(1, 8).Select(day => new PlatformUpdate(
+        var updates = Enumerable.Range(1, 14).Select(day => new PlatformUpdate(
             $"fixture-{day}", new(2026, 11, day), $"Opdatering {day}", "Test af rækkefølge.",
             day < 3 ? new("calendar-after", "Kalenderen") : null)).ToArray();
         using var api = new UpdatesApi { Entries = updates };
@@ -189,12 +189,20 @@ public sealed class PlatformUpdatesTests
         var page = context.Render<UpdatesPage>();
 
         page.WaitForAssertion(() => Assert.Equal(6, page.FindAll("article.update-entry").Count));
-        Assert.Equal("Opdatering 8", page.Find("article h2").TextContent);
+        Assert.Equal("Opdatering 14", page.Find("article h2").TextContent);
         Assert.DoesNotContain("platform-updates/images/calendar-after", api.Requests);
+        var generation = int.Parse(page.Find(".updates-more").GetAttribute("data-generation")!,
+            System.Globalization.CultureInfo.InvariantCulture);
+
+        await page.InvokeAsync(() => page.Instance.ShowMoreOnScroll(generation, 6));
+        await page.InvokeAsync(() => page.Instance.ShowMoreOnScroll(generation, 6));
+        Assert.Equal(12, page.FindAll("article.update-entry").Count);
+        Assert.DoesNotContain("platform-updates/images/calendar-after", api.Requests);
+
         await page.Find(".updates-more button").ClickAsync(new MouseEventArgs());
 
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("article img").Count));
-        Assert.Equal(8, page.FindAll("article.update-entry").Count);
+        Assert.Equal(14, page.FindAll("article.update-entry").Count);
         Assert.Empty(page.FindAll(".updates-more button"));
         Assert.Equal(1, api.ListRequests);
         Assert.Single(api.Requests, path => path == "platform-updates/images/calendar-after");

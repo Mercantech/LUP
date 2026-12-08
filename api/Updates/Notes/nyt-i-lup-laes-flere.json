@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
   "title": "Læs de nyeste opslag med det samme",
-  "description": "Åbn Nyt i LUP i avatarmenuen. Du får først de seks nyeste opslag, og teksten vises, mens billederne hentes. Vælg Vis flere opdateringer for at åbne seks ældre opslag ad gangen.",
+  "description": "Åbn Nyt i LUP i avatarmenuen. Du får først de seks nyeste opslag, og teksten vises, mens billederne hentes. Når du ruller ned til bunden, kommer næste hold opslag automatisk frem. Du kan også vælge Vis flere opdateringer.",
   "link": { "path": "/teacher/updates", "label": "Åbn Nyt i LUP" },
   "after": { "id": "nyt-i-lup-laes-flere", "alt": "Nyt i LUP viser 6 af 12 fiktive opdateringer og knappen Vis flere opdateringer." }
 }

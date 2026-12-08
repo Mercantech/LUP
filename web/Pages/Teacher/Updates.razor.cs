@@ -32,6 +32,10 @@ public partial class Updates : IDisposable
     private string? _zoomTitle;
     private bool _openZoom;
     private ElementReference _dialog;
+    private ElementReference _moreFooter;
+    private int _watchedGeneration;
+    private DotNetObjectReference<Updates>? _scrollBridge;
+    private IJSObjectReference? _scrollObserver;
     private IJSObjectReference? _module;
     private bool _disposed;
 
@@ -98,6 +102,10 @@ public partial class Updates : IDisposable
 
     private bool IsCurrent(int generation) => !_disposed && CanRead && generation == _generation && _account == Auth.Subject;
 
+    [JSInvokable]
+    public Task ShowMoreOnScroll(int generation, int visibleCount) =>
+        IsCurrent(generation) && visibleCount == _visibleCount ? ShowMore() : Task.CompletedTask;
+
     private async Task LoadImage(string id)
     {
         if (!CanRead || _request is null || !_pendingImages.Add(id)) return;
@@ -140,10 +148,38 @@ public partial class Updates : IDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await ObserveMore();
         if (!_openZoom || !CanRead || _zoom is null) return;
         _openZoom = false;
-        _module ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/platform-updates.js");
+        _module ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/platform-updates.js?v=scroll-20261208");
         if (_module is not null && CanRead && _zoom is not null) await _module.InvokeVoidAsync("open", _dialog);
+    }
+
+    private async Task ObserveMore()
+    {
+        var generation = _generation;
+        var observe = IsCurrent(generation) && _visibleCount > 0 && _visibleCount < _entries.Length;
+        if (observe && _watchedGeneration == generation) return;
+
+        var previous = _scrollObserver;
+        _scrollObserver = null;
+        _watchedGeneration = observe ? generation : 0;
+        await DisconnectObserver(previous);
+        if (!observe || !IsCurrent(generation) || _visibleCount >= _entries.Length) return;
+
+        _module ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/platform-updates.js?v=scroll-20261208");
+        if (_module is null || !IsCurrent(generation) || _visibleCount >= _entries.Length) return;
+        _scrollBridge ??= DotNetObjectReference.Create(this);
+        var observer = await _module.InvokeAsync<IJSObjectReference>("watchMore", _moreFooter, _scrollBridge);
+        if (IsCurrent(generation) && _visibleCount < _entries.Length) _scrollObserver = observer;
+        else await DisconnectObserver(observer);
+    }
+
+    private static async Task DisconnectObserver(IJSObjectReference? observer)
+    {
+        if (observer is null) return;
+        await observer.InvokeVoidAsync("disconnect");
+        await observer.DisposeAsync();
     }
 
     private async Task CloseZoom()
@@ -164,6 +200,8 @@ public partial class Updates : IDisposable
         _request?.Dispose();
         ClearZoom();
         _images.Clear();
+        _scrollBridge?.Dispose();
+        _ = DisconnectObserver(_scrollObserver);
         if (_module is not null) _ = _module.DisposeAsync();
     }
 }
