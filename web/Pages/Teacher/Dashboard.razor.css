@@ -1,0 +1,7 @@
+.teacher-home-favorites {
+    margin-top: 24px;
+}
+
+.teacher-home-favorites ::deep #favorite-shortcuts-title {
+    scroll-margin-top: 90px;
+}

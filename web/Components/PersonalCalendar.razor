@@ -25,6 +25,12 @@ else if (ViewAs.IsActive && ViewAs.AuthSub is null)
 {
     <p>Denne elevprofil har endnu ingen tilknyttet LUP-konto.</p>
 }
+else if (WaitForInitialPlan && !_initialPlanCompleted && _loading)
+{
+    <div class="pc-initial-loading">
+        <p class="pc-status" role="status">Henter undervisning og quests…</p>
+    </div>
+}
 else
 {
     var days = BuildDays();

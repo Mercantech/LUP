@@ -13,6 +13,7 @@ namespace Mercantec.Tech.Web.Components;
 public partial class PersonalCalendar
 {
     [Parameter] public bool Teacher { get; set; }
+    [Parameter] public bool WaitForInitialPlan { get; set; }
 
     private const int MaxDuration = 31 * 24 * 60;
     private const int HourHeight = 64;
@@ -36,6 +37,7 @@ public partial class PersonalCalendar
     private string _holdFilter = "";
     private string? _loadError, _outlookError, _mutationError, _notice, _overlap;
     private bool _loading, _outlookLoading, _busy, _disposed, _focusEditor, _stale;
+    private bool _initialPlanCompleted;
     private bool _showOutlook = true;
     private CalendarDraft? _draft, _baseline, _overlapDraft;
     private HoldCalendarEventView? _dragged;
@@ -93,6 +95,7 @@ public partial class PersonalCalendar
         if (_context == context) return Task.CompletedTask;
         _context = context;
         _contextVersion++;
+        _initialPlanCompleted = false;
         _outlookCopies.Clear();
         _holdFilter = "";
         _holds = [];
@@ -168,6 +171,8 @@ public partial class PersonalCalendar
             {
                 _holdRequest = null;
                 _loading = false;
+                if (!request.IsCancellationRequested)
+                    _initialPlanCompleted = true;
                 if (!_disposed) StateHasChanged();
             }
             request.Dispose();

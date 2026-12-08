@@ -3,6 +3,7 @@
 @inject AuthRedirect Redirect
 @inject ViewAsStudentContext ViewAs
 @inject NavigationManager Nav
+@inject IJSRuntime Js
 @implements IDisposable
 
 <PageTitle>Underviser</PageTitle>
@@ -22,15 +23,18 @@ else if (Auth.IsAuthenticated && Redirect.ShowsTeacherChrome)
             <h1>Goddag@(string.IsNullOrEmpty(Auth.DisplayName) ? "" : $", {Auth.DisplayName.Split(' ')[0]}")</h1>
             <p>Dit overblik over undervisning, elever og det næste, der skal ske.</p>
         </div>
+        <button type="button" class="secondary" @onclick="GoToFavorites">Gå til favoritter</button>
     </header>
-    <FavoriteShortcutsPanel />
     <section aria-labelledby="teacher-home-calendar">
         <div class="headrow">
             <h2 id="teacher-home-calendar">Min kalender</h2>
             <a href="/teacher/planner">Åbn kalenderen</a>
         </div>
-        <PersonalCalendar Teacher="true" />
+        <PersonalCalendar Teacher="true" WaitForInitialPlan="true" />
     </section>
+    <div class="teacher-home-favorites">
+        <FavoriteShortcutsPanel />
+    </div>
 }
 
 @code {
@@ -40,6 +44,9 @@ else if (Auth.IsAuthenticated && Redirect.ShowsTeacherChrome)
         ViewAs.Changed += OnAuth;
         EnsureAccess();
     }
+
+    private Task GoToFavorites() =>
+        Js.InvokeVoidAsync("lupSectionUi.scrollToSection", "favorite-shortcuts-title", Nav.Uri).AsTask();
 
     private void EnsureAccess()
     {

@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-08",
+  "title": "Min kalender bliver på plads på lærerforsiden",
+  "description": "Åbn lærerforsiden for at se Min kalender øverst. Vælg Gå til favoritter for at hoppe til dine gemte genveje længere nede på siden.",
+  "link": { "path": "/teacher", "label": "Åbn lærerforsiden" },
+  "after": { "id": "stabil-kalender-paa-laererforsiden", "alt": "Lærerforsiden på mobil med genvejen Gå til favoritter og Min kalender med fiktive aktiviteter." }
+}

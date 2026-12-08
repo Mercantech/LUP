@@ -105,6 +105,8 @@
 .pc-toggle input { accent-color: var(--blue); width: 17px; height: 17px; margin: 0; }
 .pc-toggle:hover { color: var(--blue); }
 
+.pc-initial-loading { min-block-size: 85svh; }
+
 .pc-status {
     margin: 8px 0;
     min-height: 30px;
