@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-08",
+  "title": "Hurtigere opstart af LUP på mobil",
+  "description": "LUP henter mindre opstartsfiler, når du åbner siden med en tom browsercache. Åbn lærerforsiden på din telefon, og find dit skema under Min kalender.",
+  "link": { "path": "/teacher", "label": "Åbn lærerforsiden" }
+}
