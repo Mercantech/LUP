@@ -1,13 +1,13 @@
 {
   "date": "2026-12-08",
-  "title": "Se månedens æg fordelt efter type og spiller",
-  "description": "Vælg Påske under Tema, og saml æggene, der dukker op, mens påskeharen hopper rundt på skærmen. Log ind, og tryk Æggejagt for at se månedens æg fordelt efter type for dig, alle spillere samlet og hver spiller på ranglisten. Du kan også se sidste måneds vinder.",
+  "title": "Se månedens fund på fire farvede ægkort",
+  "description": "Vælg Påske under Tema for at samle æg, mens påskeharen hopper rundt på skærmen. Log ind, og tryk Æggejagt. De fire farvede ægkort viser dine og alle spilleres fund side om side. På ranglisten kan du se hver spillers point, antal æg og fordeling på de fire ægtyper.",
   "link": {
     "path": "/games#lup-easter",
     "label": "Se æggejagten"
   },
   "after": {
-    "id": "easter-hunt-counts",
-    "alt": "Æggejagten med egne og fælles æg fordelt efter type og en rangliste med æg pr. spiller."
+    "id": "easter-hunt-spring",
+    "alt": "Påskeæg-jagten med egne og fælles fund på fire farvede ægkort og en rangliste med en farvebjælke pr. spiller."
   }
 }

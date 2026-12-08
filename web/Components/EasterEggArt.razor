@@ -1,0 +1,29 @@
+<svg class="easter-egg-art" viewBox="0 0 64 80" width="32" height="40" fill="none" aria-hidden="true" focusable="false">
+    <path d="M32 4C20 4 6 33 6 49c0 18 11 27 26 27s26-9 26-27C58 33 44 4 32 4Z"
+          fill="var(--egg-shell, #f4ecb1)" stroke="#4a5441" stroke-width="2" />
+    <g stroke="var(--egg-pattern, #9669a8)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        @switch (Rarity)
+        {
+            case "rare":
+                <path d="m11 44 7 6 7-6 7 6 7-6 7 6 7-6M16 59h32" />
+                break;
+            case "epic":
+                <path d="M24 37h.1m17 1h.1m-24 13h.1m15-1h.1m14 3h.1M25 63h.1m15-1h.1"
+                      stroke-width="6" />
+                break;
+            case "golden":
+                <path d="M32 31c0 8 6 14 14 14-8 0-14 6-14 14 0-8-6-14-14-14 8 0 14-6 14-14Z"
+                      fill="#fff5c3" />
+                <path d="M24 64a22 22 0 0 0 16 0" />
+                break;
+            default:
+                <path d="M11 44c6-4 11-4 17 0s12 5 25-1M14 57c6-3 11-3 16 0s12 4 20-1" />
+                break;
+        }
+    </g>
+    <path d="M25 14c-6 7-10 15-12 23" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Rarity { get; set; } = "common";
+}

@@ -1348,6 +1348,19 @@
     "sourceSha256": "eb60d232c2c3d9afed5301fd2f02383a96f983c22fc78c421202745d8e56431f",
     "note": "Optaget af release-news-scenariet easter-hunt fra den lokale Blazor-visning med fiktive spillere og fund. Udsnittet viser den faktiske dialog med egne og globale fund og ranglistens fordeling."
   },
+  "easter-hunt-spring": {
+    "source": ".tools/easter-cards-capture-20261208/easter-hunt.png",
+    "crop": null,
+    "size": [
+      611,
+      920
+    ],
+    "bytes": 82436,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "5a80a511 + lokal opdatering af påskeæg-jagtens design",
+    "sourceSha256": "b32cf4bcbad0c42921c976c77673e5e266fa32a8115794f5c06330280ec713c1",
+    "note": "Æggejagtens faktiske Blazor-dialog optaget af release-news-scenariet easter-hunt. Navne, fund og point kommer fra isolerede, fiktive svar."
+  },
   "birthday-atmosphere": {
     "source": "design/logo-proposals/atmosphere-20261208/birthday-atmosphere.png",
     "crop": null,

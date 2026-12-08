@@ -60,9 +60,11 @@ public sealed class EasterHuntTests
         await component.InvokeAsync(() => component.Instance.SetHuntEnvironment(true));
         await component.Find("[data-easter-open]").ClickAsync(new());
 
-        Assert.Equal(["0", "1"], component.FindAll(".easter-egg-stats tbody tr:has([data-rarity=golden]) td")
-            .Skip(1).Select(cell => cell.TextContent.Trim()));
-        Assert.Equal(["1", "3"], component.FindAll(".easter-egg-stats tfoot td").Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["common", "rare", "epic", "golden"], component.FindAll(".easter-egg-stats .easter-egg-card")
+            .Select(card => card.GetAttribute("data-rarity")));
+        Assert.Equal(["0", "1"], component.FindAll(".easter-egg-card[data-rarity=golden] .easter-egg-card-counts dd")
+            .Select(count => count.TextContent.Trim()));
+        Assert.Equal(["8", "1", "3"], component.FindAll(".easter-month-totals dd").Select(count => count.TextContent.Trim()));
         Assert.Contains("20 point", component.Find(".easter-player-total").TextContent);
         Assert.Contains("1 æg", component.Find(".easter-player-total").TextContent);
         Assert.Equal("1", component.Find(".easter-leaders li:not(.is-me) [data-rarity=golden] dd").TextContent.Trim());
