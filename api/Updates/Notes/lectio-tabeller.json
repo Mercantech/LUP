@@ -6,10 +6,6 @@
     "path": "/lectio",
     "label": "Åbn Lectio"
   },
-  "before": {
-    "id": "lectio-elever-before",
-    "alt": "Elevoversigten i Lectio før ændringen med gængse oplysninger og handlinger."
-  },
   "after": {
     "id": "lectio-elever-after",
     "alt": "Elevoversigten i Lectio med skiftevis rækkebaggrund og handlinger samlet i sidste kolonne."
