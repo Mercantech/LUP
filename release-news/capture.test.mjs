@@ -176,7 +176,7 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 44);
+  assert.equal(scenarios.length, 47);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;
@@ -197,6 +197,13 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   assert.equal(arcade.theme, 'arcade');
   assert.equal(arcade.selector, "[data-arcade-play='stack']");
   assert.equal(scenarios.find(scenario => scenario.id === 'birthday-cake').exclusive, true);
+  for (const [theme, ready] of [['birthday', '.lup-seasonal-particle:not([hidden])'],
+    ['valentine', '.lup-seasonal-particle:not([hidden])'], ['easter', '.seasonal-hare:not([hidden])']]) {
+    const atmosphere = scenarios.find(scenario => scenario.id === theme + '-atmosphere');
+    assert.equal(atmosphere.theme, theme);
+    assert.equal(atmosphere.route, '/library#lup-' + theme);
+    assert.equal(atmosphere.ready, ready);
+  }
   assert.equal(classifyCaptureRequest({ url: 'http://web:3000/games', navigation: true }, base), 'static');
 });
 

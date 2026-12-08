@@ -87,6 +87,7 @@ public sealed class ThemePickerTests
         context.ComponentFactories.AddStub<BirthdayCakeGame>();
         context.ComponentFactories.AddStub<ValentineDateGame>();
         context.ComponentFactories.AddStub<EasterEggHunt>();
+        context.ComponentFactories.AddStub<ThemeAtmosphere>();
         context.ComponentFactories.AddStub<GiftLauncher>();
         context.ComponentFactories.AddStub<NewYearControls>();
         var decorations = context.Render<ThemeDecorations>();

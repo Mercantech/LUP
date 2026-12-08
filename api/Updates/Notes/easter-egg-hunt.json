@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-07",
-  "title": "Saml påskeæg, og kæmp om månedens førsteplads",
-  "description": "Vælg Påske under Tema. Æg dukker automatisk op på siderne uden en startknap. Klik på dem for at samle 1, 3, 8 eller 20 point. Log ind for at gemme fundene på din konto; gæster kan prøve et øveæg. Tryk Æggejagt for at se dine point, månedens rangliste og sidste måneds vinder. Et profilnavn gør dig synlig på listen. Flest point vinder måneden efter dansk tid; lige point deler pladsen.",
+  "date": "2026-12-08",
+  "title": "Mød påskeharen, og saml æg til månedens rangliste",
+  "description": "Vælg Påske under Tema. En æggeguirlande pynter toppen, og en lille påskehare hopper væk fra musen ved skærmens kant. Klik eller tryk på haren for at få den til at hoppe. Æg dukker automatisk op; klik på dem for at samle 1, 3, 8 eller 20 point. Log ind for at gemme fundene. Tryk Æggejagt for at se dine point, månedens rangliste og sidste måneds vinder. Flest point vinder måneden efter dansk tid; lige point deler pladsen.",
   "link": {
-    "path": "/games#lup-easter",
-    "label": "Se æggejagten"
+    "path": "/library#lup-easter",
+    "label": "Se påsketemaet"
   },
   "after": {
-    "id": "easter-hunt",
-    "alt": "Påskejagtens fire æggeværdier, egen score, månedens rangliste og forrige måneds vinder med fiktive navne og point."
+    "id": "easter-atmosphere",
+    "alt": "Påsketemaets æggeguirlande og den lille påskehare ved skærmens kant sammen med et æg fra jagten. Fiktive testdata."
   }
 }

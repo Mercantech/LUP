@@ -1334,5 +1334,44 @@
     "sourceRevision": "37bed696 + local seasonal-themes-20261207 changes",
     "sourceSha256": "1e3ed03855b68f863fdcca747f4e6f88e170a2dd93d38f22728c55d2c2847ab5",
     "note": "Faktisk æggejagt-dialog med fire æggeværdier, egen placering, månedens rangliste og sidste måneds vinder. Alle navne, point og perioder er fiktive API-fixtures. Ingen produktionsdata."
+  },
+  "birthday-atmosphere": {
+    "source": "design/logo-proposals/atmosphere-20261208/birthday-atmosphere.png",
+    "crop": null,
+    "size": [
+      1200,
+      926
+    ],
+    "bytes": 81616,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "43687fdb + local seasonal-decorations-20261208 changes",
+    "sourceSha256": "a24136a542ef1148be63bbf1fe392a13782c5c9d1d1c69f5759dd4ffe81f0086",
+    "note": "Faktisk lokal Blazor-side med isoleret fiktiv konto og API-fixtures. Ekstern trafik blokeret. Guirlande og bevægelige dekorationer gengives af de almindelige komponenter; ingen DOM-fabrikeret pynt og ingen produktionsdata."
+  },
+  "valentine-atmosphere": {
+    "source": "design/logo-proposals/atmosphere-20261208/valentine-atmosphere.png",
+    "crop": null,
+    "size": [
+      1200,
+      926
+    ],
+    "bytes": 79006,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "43687fdb + local seasonal-decorations-20261208 changes",
+    "sourceSha256": "8ca79461eaef3c1e5377f90abf6ea757da210cd31053f448c3966bb93ce15bc4",
+    "note": "Faktisk lokal Blazor-side med isoleret fiktiv konto og API-fixtures. Ekstern trafik blokeret. Guirlande og bevægelige dekorationer gengives af de almindelige komponenter; ingen DOM-fabrikeret pynt og ingen produktionsdata."
+  },
+  "easter-atmosphere": {
+    "source": "design/logo-proposals/atmosphere-20261208/easter-atmosphere.png",
+    "crop": null,
+    "size": [
+      1200,
+      926
+    ],
+    "bytes": 80104,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "43687fdb + local seasonal-decorations-20261208 changes",
+    "sourceSha256": "4b887923c834bffb58e7a89df2ef2422dbc6d34c2851c63975b8a384ada1214b",
+    "note": "Faktisk lokal Blazor-side med isoleret fiktiv konto og API-fixtures. Ekstern trafik blokeret. Guirlande og bevægelige dekorationer gengives af de almindelige komponenter; ingen DOM-fabrikeret pynt og ingen produktionsdata."
   }
 }

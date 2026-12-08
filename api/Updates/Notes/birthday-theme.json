@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-07",
-  "title": "Stabl fødselsdagskager i Kagekaos",
-  "description": "Vælg Fødselsdag under Tema. Knappen viser Klargør Kagekaos…, mens spillet hentes. Tryk Åbn Kagekaos, når den er klar. Siden bliver til en hvid spilflade. Vælg Start spillet, og klik på kagen eller brug mellemrum for at stable lagene. Overhæng skæres af, perfekte træf giver bonus, og tempoet stiger. Pause stopper spillet, og Escape eller krydset tager dig tilbage til LUP. Din bedste score gemmes i browseren.",
+  "date": "2026-12-08",
+  "title": "Pop balloner, og stabl kager i fødselsdagstemaet",
+  "description": "Vælg Fødselsdag under Tema. En vimpelkæde pynter toppen, og balloner stiger op på siderne. Klik på en ballon for at poppe den til konfetti. Tryk Åbn Kagekaos, når knappen er klar, for at stable kagelag på en hvid spilflade. Vælg Start spillet, klik eller brug mellemrum for at stable, og brug Pause eller Escape. Den lokale rekord gemmes i browseren.",
   "link": {
-    "path": "/games#lup-birthday",
-    "label": "Find Kagekaos"
+    "path": "/library#lup-birthday",
+    "label": "Se fødselsdagstemaet"
   },
   "after": {
-    "id": "birthday-cake",
-    "alt": "Kagekaos på en hvid spilflade med tre stablede kagelag, point, lokal rekord og knapper til at stable eller holde pause."
+    "id": "birthday-atmosphere",
+    "alt": "Fødselsdagstemaet med farvede vimpler langs toppen og balloner på bibliotekssiden. Optaget med fiktive testdata."
   }
 }

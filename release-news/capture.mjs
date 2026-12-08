@@ -166,6 +166,9 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id.endsWith('-atmosphere')) {
+    await page.locator('[data-seasonal-garlands]:not([hidden])').waitFor({ state: 'visible' });
+  }
   if (id === 'birthday-cake') {
     await page.bringToFront();
     await page.locator('[data-cake-open]').click();

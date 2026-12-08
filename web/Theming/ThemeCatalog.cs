@@ -12,9 +12,9 @@ public static class ThemeCatalog
         new("newyear", "Nytår", "firework", "Midnatsblå og guld, fyrværkeri, programmeringsfejl og kombinerbare boosts."),
         new("hacker", "Hacker", "terminal", "Grønne terminalfarver og en hændelsesøvelse i Cyberlab."),
         new("arcade", "LUP Arcade", "game", "Pixels og retrospil med LUP-logoet. Spil Snake, Logo Stack og Pixel Breaker."),
-        new("birthday", "Fødselsdag", "cake", "Festfarver og Kagekaos: stabl kagelag på en helt hvid spilflade."),
-        new("valentine", "Valentine", "heart", "Rosafarver og en lille date med LUPs karakterer. Vælg, hvad du vil sige."),
-        new("easter", "Påske", "egg", "Find æg rundt på siderne. Sjældne æg giver flere point på månedens rangliste.")
+        new("birthday", "Fødselsdag", "cake", "Vimpler, balloner og konfetti. Stabl kagelag i Kagekaos på en hvid spilflade."),
+        new("valentine", "Valentine", "heart", "Fang faldende hjerter, og tag på en lille date med LUPs karakterer."),
+        new("easter", "Påske", "egg", "Saml værdifulde æg til månedens rangliste, og mød påskeharen, der hopper væk fra musen.")
     ]);
 
     public static ThemeDefinition Find(string? id) =>

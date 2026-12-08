@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-07",
-  "title": "Tag på en lille date med LUP-figurerne",
-  "description": "Vælg Valentine under Tema, og tryk En lille LUP-date. Invitér en figur fra LUPs karakterliste, og vælg, hvad du vil sige gennem tre scener. Figuren reagerer på dine svar, og jeres plan ændrer resten af aftenen. Hjerterne viser stemningen. Til sidst kan du vælge Prøv en ny date eller Mød en anden figur. Spillet har ingen timer.",
+  "date": "2026-12-08",
+  "title": "Fang hjerter, og tag på en lille LUP-date",
+  "description": "Vælg Valentine under Tema. En hjerteguirlande pynter toppen, og små hjerter daler ned på siderne. Klik på dem, så de springer i flere små hjerter. Tryk En lille LUP-date for at invitere en figur fra karakterlisten. Dine valg gennem tre scener ændrer figurens reaktioner, jeres plan og aftenen. Til sidst kan du vælge Prøv en ny date eller Mød en anden figur.",
   "link": {
-    "path": "/games#lup-valentine",
-    "label": "Find LUP-daten"
+    "path": "/library#lup-valentine",
+    "label": "Se Valentine-temaet"
   },
   "after": {
-    "id": "valentine-date",
-    "alt": "Datingspillets første scene med LUPPs portræt, en stemningsmåler og tre mulige svar til invitationen."
+    "id": "valentine-atmosphere",
+    "alt": "Valentine-temaet med hjerteguirlande og faldende hjerter, man kan klikke på. Optaget med fiktive testdata."
   }
 }

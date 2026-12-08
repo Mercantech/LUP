@@ -1,0 +1,61 @@
+<div class="seasonal-garlands" data-seasonal-garlands hidden aria-hidden="true">
+    <div class="garland-row birthday-garland">
+        @for (var i = 0; i < 32; i++)
+        {
+            <span class="garland-piece">
+                <svg class="paper-pennant" viewBox="0 0 14 14" focusable="false">
+                    @if (i % 4 == 1)
+                    {
+                        <path class="paper" d="M1 1h12v11L7 9l-6 3Z" />
+                        <path class="paper-fold" d="M7 1h6v11L7 9Z" />
+                    }
+                    else
+                    {
+                        <path class="paper" d="M1 1h12L7 13Z" />
+                        <path class="paper-fold" d="M7 1h6L7 13Z" />
+                    }
+                    <path class="paper-edge" d="M1 1.5h12" />
+                </svg>
+            </span>
+        }
+    </div>
+    <div class="garland-row valentine-garland">
+        @for (var i = 0; i < 32; i++)
+        {
+            <span class="garland-piece">
+                <svg class="hanging-heart" viewBox="0 0 14 16" focusable="false">
+                    <path class="hanging-thread" d="M7 0v4" />
+                    <path class="heart" d="M7 14C5.7 12.5 1.6 9.5 1.6 6.7a2.9 2.9 0 0 1 5.4-1.4 2.9 2.9 0 0 1 5.4 1.4C12.4 9.5 8.3 12.5 7 14Z" />
+                    <path class="heart-fold" d="M7 5.3a2.9 2.9 0 0 1 5.4 1.4C12.4 9.5 8.3 12.5 7 14Z" />
+                </svg>
+            </span>
+        }
+    </div>
+    <div class="garland-row easter-garland">
+        @for (var i = 0; i < 32; i++)
+        {
+            <span class="garland-piece">
+                <svg class="hanging-egg" viewBox="0 0 14 16" focusable="false">
+                    <path class="hanging-thread" d="M7 0v3.5" />
+                    <path class="egg" d="M7 3.2c-2.3 0-4.2 4.1-4.2 6.8 0 2.6 1.9 4.2 4.2 4.2s4.2-1.6 4.2-4.2C11.2 7.3 9.3 3.2 7 3.2Z" />
+                    @if (i % 3 == 0)
+                    {
+                        <path class="egg-pattern" d="m3.3 10 1.85-1 1.85 1 1.85-1 1.85 1M4.2 12.2h5.6" />
+                    }
+                    else if (i % 3 == 1)
+                    {
+                        <g class="egg-dots">
+                            <circle cx="5.1" cy="7.7" r=".65" />
+                            <circle cx="8.5" cy="9.3" r=".65" />
+                            <circle cx="5.5" cy="11.8" r=".65" />
+                        </g>
+                    }
+                    else
+                    {
+                        <path class="egg-pattern" d="M4 7.5h6M3.3 10h7.4M4.2 12.3h5.6" />
+                    }
+                </svg>
+            </span>
+        }
+    </div>
+</div>

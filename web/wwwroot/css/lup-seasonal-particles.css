@@ -1,0 +1,24 @@
+.lup-seasonal-particles {
+    position:fixed; inset:0; z-index:35; overflow:hidden; pointer-events:none;
+    contain:layout style paint; isolation:isolate;
+    clip-path:inset(var(--seasonal-top,0px) 0 var(--seasonal-bottom,0px));
+}
+.lup-seasonal-particles > .lup-seasonal-particle {
+    position:absolute; top:0; left:0; display:block; box-sizing:border-box;
+    width:var(--particle-size,36px); height:var(--particle-size,36px); min-width:0; min-height:0;
+    margin:0; padding:0; border:0; border-radius:50%; background:transparent;
+    color:var(--particle-color); box-shadow:none; line-height:1;
+    pointer-events:auto; touch-action:manipulation; cursor:pointer; will-change:transform;
+}
+.lup-seasonal-particles > .lup-seasonal-particle[hidden] { display:none!important; }
+.lup-seasonal-particle > svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 1px #51283d24); transition:scale 120ms ease-out; }
+.lup-seasonal-particle:hover > svg,.lup-seasonal-particle:focus-visible > svg { scale:1.1; }
+.lup-seasonal-particles > .lup-seasonal-particle:focus-visible { outline:2px solid #6d579d; outline-offset:3px; background:#fff9fc; }
+.lup-seasonal-particles .seasonal-shape { fill:currentColor; stroke:#51283d30; stroke-width:.8; stroke-linejoin:round; }
+.lup-seasonal-particles .seasonal-shine { fill:none; stroke:#ffffffb8; stroke-width:2.5; stroke-linecap:round; }
+.lup-seasonal-particles .seasonal-string { fill:none; stroke:#715b7699; stroke-width:1; stroke-linecap:round; }
+.lup-seasonal-burst { position:absolute; top:0; left:0; width:0; height:0; pointer-events:none; }
+.lup-seasonal-bit { position:absolute; top:-4px; left:-3px; width:6px; height:9px; background:var(--particle-color); border-radius:1px; color:var(--particle-color); }
+.lup-seasonal-particles[data-seasonal-theme="valentine"] .lup-seasonal-bit { top:-6px; left:-6px; width:12px; height:12px; background:transparent; }
+.lup-seasonal-bit > svg { display:block; width:100%; height:100%; }
+@media print { .lup-seasonal-particles { display:none!important; } }
