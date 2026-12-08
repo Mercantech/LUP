@@ -106,12 +106,25 @@ export function createCaptureFixtures() {
   const cake = createCakeFixture();
   let eggCollected = false;
   const eggId = fixtureId(950);
-  const easterSummary = () => ({ month: '2026-11', monthLabel: 'november 2026', points: eggCollected ? 40 : 32,
-    eggs: eggCollected ? 11 : 10, rank: 2, needsProfileName: false,
-    leaders: [{ rank: 1, displayName: 'Pixel-Maja', points: 45, eggs: 15, isMe: false },
-      { rank: 2, displayName: 'Underviser QA', points: eggCollected ? 40 : 32, eggs: eggCollected ? 11 : 10, isMe: true },
-      { rank: 3, displayName: 'Kode-Karl', points: 24, eggs: 8, isMe: false }],
-    previousMonthLabel: 'oktober 2026', previousWinners: [{ rank: 1, displayName: 'Loop-Liva', points: 128, eggs: 47, isMe: false }] });
+  const eggKinds = ['common', 'rare', 'epic', 'golden'];
+  const eggCounts = counts => eggKinds.map((rarity, index) => ({ rarity, count: counts[index] }));
+  const easterEntry = (rank, displayName, isMe, counts) => ({
+    rank, displayName, isMe, eggCounts: eggCounts(counts),
+    eggs: counts.reduce((total, count) => total + count, 0),
+    points: counts.reduce((total, count, index) => total + count * [1, 3, 8, 20][index], 0)
+  });
+  const easterSummary = () => {
+    const me = easterEntry(2, 'Underviser QA', true, [4, 4, eggCollected ? 3 : 2, 0]);
+    const leaders = [easterEntry(1, 'Pixel-Maja', false, [11, 2, 1, 1]), me,
+      easterEntry(3, 'Kode-Karl', false, [5, 1, 2, 0])];
+    const unnamed = [2, 1, 0, 0];
+    const globalEggCounts = eggCounts(unnamed.map((count, index) =>
+      count + leaders.reduce((total, player) => total + player.eggCounts[index].count, 0)));
+    return { month: '2026-11', monthLabel: 'november 2026', points: me.points, eggs: me.eggs, eggCounts: me.eggCounts,
+      rank: me.rank, needsProfileName: false, leaders, globalEggCounts,
+      globalEggs: globalEggCounts.reduce((total, { count }) => total + count, 0),
+      previousMonthLabel: 'oktober 2026', previousWinners: [easterEntry(1, 'Loop-Liva', false, [37, 5, 2, 3])] };
+  };
   return async (url, method = 'GET', body = null) => {
     const pathname = new URL(url, 'http://fixture.invalid').pathname;
     if (pathname === '/api/easter-hunt' && method === 'GET') return json(easterSummary());

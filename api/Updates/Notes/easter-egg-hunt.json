@@ -1,13 +1,13 @@
 {
   "date": "2026-12-08",
-  "title": "Påskeharen hopper rundt på hele skærmen",
-  "description": "Vælg Påske under Tema. En nytegnet påskehare hopper rundt over hele skærmen og flygter i store spring, når musen nærmer sig. Sidens knapper kan bruges, mens haren bevæger sig. Æg dukker automatisk op og giver 1, 3, 8 eller 20 point. Log ind for at gemme fundene, og tryk Æggejagt for at se månedens rangliste og sidste måneds vinder.",
+  "title": "Se månedens æg fordelt efter type og spiller",
+  "description": "Vælg Påske under Tema, og saml æggene, der dukker op, mens påskeharen hopper rundt på skærmen. Log ind, og tryk Æggejagt for at se månedens æg fordelt efter type for dig, alle spillere samlet og hver spiller på ranglisten. Du kan også se sidste måneds vinder.",
   "link": {
-    "path": "/library#lup-easter",
-    "label": "Se påsketemaet"
+    "path": "/games#lup-easter",
+    "label": "Se æggejagten"
   },
   "after": {
-    "id": "easter-hare-roaming",
-    "alt": "Den nytegnede påskehare hopper hen over bibliotekssiden. Optaget som gæst med fiktive testdata."
+    "id": "easter-hunt-counts",
+    "alt": "Æggejagten med egne og fælles æg fordelt efter type og en rangliste med æg pr. spiller."
   }
 }

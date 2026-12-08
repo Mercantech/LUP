@@ -2,6 +2,7 @@
 @using Mercantec.Tech.Contracts
 @using Mercantec.Tech.Web.Easter
 @using Microsoft.AspNetCore.Components.Routing
+@using System.Globalization
 @inject IJSRuntime Js
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
@@ -36,35 +37,103 @@
     }
     <dialog class="easter-hunt-board" id="lup-easter-board" data-easter-board aria-labelledby="easter-board-title">
         <header><h2 id="easter-board-title">Påskeæg-jagten</h2><button type="button" data-easter-close aria-label="Luk æggejagten">×</button></header>
-        <p>Find æg rundt omkring på LUP, og klik på dem. Sjældne æg giver flere point. Flest point vinder måneden; lige point deler pladsen.</p>
-        <ul class="easter-rarity-guide" aria-label="Æggenes værdi">
-            @foreach (var kind in EasterHuntRules.Kinds) { <li data-rarity="@kind.Id"><span aria-hidden="true">🥚</span><strong>@kind.Name</strong><span>@kind.Points point</span></li> }
-        </ul>
-        @if (ViewAs.IsActive) { <p>Afslut elevvisningen for at samle æg på din egen konto.</p> }
-        else if (Subject is null) { <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme dine fund og se månedens rangliste. Gæsteæg er kun en prøve og giver ingen fælles point.</p> }
-        else if (_boardLoading) { <p role="status">Henter månedens æg…</p> }
-        else if (_summary is not null)
-        {
-            <h3>@_summary.MonthLabel</h3>
-            <p class="easter-own-score"><strong>@_summary.Points point</strong> fra @_summary.Eggs æg @if (_summary.Rank is int rank) { <span>· din plads: @rank</span> }</p>
-            @if (_summary.NeedsProfileName) { <p>Dine point er gemt. <a href="/profile">Vælg et profilnavn</a> for at komme med på ranglisten.</p> }
-            @if (_summary.Leaders.Count == 0) { <p>Månedens første æg venter stadig på sin jæger.</p> }
-            else
+        <div class="easter-hunt-board-content">
+            <p>Find æg rundt omkring på LUP, og klik på dem. Sjældne æg giver flere point. Flest point vinder måneden. Spillere med lige mange point deler pladsen.</p>
+            @if (ViewAs.IsActive || Subject is null || _boardLoading || _summary is null)
             {
-                <ol class="easter-leaders" aria-label="Månedens rangliste">
-                    @foreach (var entry in _summary.Leaders) { <li class="@(entry.IsMe ? "is-me" : null)"><span>@entry.Rank.</span><span>@entry.DisplayName @(entry.IsMe ? "(dig)" : "")</span><strong>@entry.Points <small>point</small></strong></li> }
-                </ol>
+                <ul class="easter-rarity-guide" aria-label="Æggenes værdi">
+                    @foreach (var kind in EasterHuntRules.Kinds)
+                    {
+                        <li data-rarity="@kind.Id"><span aria-hidden="true">🥚</span><strong>@kind.Name</strong><span>@kind.Points point</span></li>
+                    }
+                </ul>
             }
-            <h3>Vinder af @_summary.PreviousMonthLabel</h3>
-            @if (_summary.PreviousWinners.Count == 0) { <p>Der er endnu ingen vinder fra den måned.</p> }
-            else { <ul class="easter-winners">@foreach (var winner in _summary.PreviousWinners) { <li><strong>@winner.DisplayName</strong> · @winner.Points point</li> }</ul> }
-            <p class="easter-calendar-note">Måneden følger dansk tid. Der kommer højst ét nyt æg hvert andet minut, og et æg bliver liggende i op til ti minutter.</p>
-        }
-        @if (_boardError is not null) { <p role="status">@_boardError</p><button type="button" @onclick="LoadBoardAsync">Prøv igen</button> }
+            @if (ViewAs.IsActive) { <p>Afslut elevvisningen for at samle æg på din egen konto.</p> }
+            else if (Subject is null) { <p><a href="@Auth.LoginPath()">Log ind</a> for at gemme dine fund og se månedens rangliste. Gæsteæg er kun en prøve og giver ingen fælles point.</p> }
+            else if (_boardLoading) { <p role="status">Henter månedens æg…</p> }
+            else if (_summary is { } summary)
+            {
+                <h3>@summary.MonthLabel</h3>
+                <p class="easter-own-score">
+                    <strong>@FormatNumber(summary.Points) point</strong>
+                    @if (summary.Rank is int rank) { <span>· Din plads er @FormatNumber(rank)</span> }
+                </p>
+                <div class="easter-egg-stats">
+                    <table>
+                        <caption class="visually-hidden">Månedens fund fordelt på ægtype</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Ægtype</th>
+                                <th scope="col" aria-label="Point pr. æg">Point<span class="easter-points-unit"> pr. æg</span></th>
+                                <th scope="col">Dine æg</th>
+                                <th scope="col">Alle spillere</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var kind in EasterHuntRules.Kinds)
+                            {
+                                <tr>
+                                    <th scope="row" data-rarity="@kind.Id"><span class="easter-type-mark" aria-hidden="true"></span>@kind.Name</th>
+                                    <td>@kind.Points</td>
+                                    <td>@FormatEggCount(summary.EggCounts, kind.Id, summary.Eggs > 0)</td>
+                                    <td>@FormatEggCount(summary.GlobalEggCounts, kind.Id, true)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="2">Æg i alt</th>
+                                <td>@FormatNumber(summary.Eggs)</td>
+                                <td>@(summary.GlobalEggCounts.Count > 0 ? FormatNumber(summary.GlobalEggs) : "—")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                @if (summary.NeedsProfileName) { <p>Dine point er gemt. <a href="/profile">Vælg et profilnavn</a> for at komme med på ranglisten.</p> }
+                <h3 id="easter-leaders-title">Månedens rangliste</h3>
+                @if (summary.Leaders.Count == 0)
+                {
+                    <p>@(summary.GlobalEggs == 0 ? "Månedens første æg venter stadig på sin jæger." : "Der er endnu ingen spillere med profilnavn på ranglisten.")</p>
+                }
+                else
+                {
+                    <ol class="easter-leaders" role="list" aria-labelledby="easter-leaders-title">
+                        @foreach (var entry in summary.Leaders)
+                        {
+                            <li class="@(entry.IsMe ? "is-me" : null)">
+                                <div class="easter-player">
+                                    <span class="easter-player-rank"><span class="visually-hidden">Plads </span>@FormatNumber(entry.Rank)</span>
+                                    <strong class="easter-player-name">@entry.DisplayName @if (entry.IsMe) { <span>(dig)</span> }</strong>
+                                    <span class="easter-player-total"><strong>@FormatNumber(entry.Points) point</strong><span aria-hidden="true"> · </span>@FormatNumber(entry.Eggs) æg</span>
+                                </div>
+                                <dl class="easter-player-eggs">
+                                    @foreach (var kind in EasterHuntRules.Kinds)
+                                    {
+                                        <div data-rarity="@kind.Id">
+                                            <dt>
+                                                <span aria-hidden="true">@ShortEggName(kind)</span>
+                                                <span class="visually-hidden">@kind.Name</span>
+                                            </dt>
+                                            <dd>@FormatEggCount(entry.EggCounts, kind.Id, entry.Eggs > 0)</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            </li>
+                        }
+                    </ol>
+                }
+                <h3>Vinder af @summary.PreviousMonthLabel</h3>
+                @if (summary.PreviousWinners.Count == 0) { <p>Der er endnu ingen vinder fra den måned.</p> }
+                else { <ul class="easter-winners">@foreach (var winner in summary.PreviousWinners) { <li><strong>@winner.DisplayName</strong> · @FormatNumber(winner.Points) point</li> }</ul> }
+                <p class="easter-calendar-note">Måneden følger dansk tid. Der kommer højst ét nyt æg hvert andet minut, og et æg bliver liggende i op til ti minutter.</p>
+            }
+            @if (_boardError is not null) { <p role="status">@_boardError</p><button type="button" @onclick="LoadBoardAsync">Prøv igen</button> }
+        </div>
     </dialog>
 </aside>
 
 @code {
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private ElementReference _root;
     private IJSObjectReference? _module;
     private IJSObjectReference? _controller;
@@ -76,6 +145,12 @@
     private bool _active, _disposed, _claiming, _spawning, _boardLoading, _retryClaim, _guestMessage;
     private int _version;
     private string? Subject => Auth.IsInitialized && Auth.IsAuthenticated && !ViewAs.IsActive ? Auth.Subject : null;
+
+    private static string FormatNumber(int value) => value.ToString("N0", Danish);
+    private static string FormatEggCount(IReadOnlyList<EasterEggCount> counts, string rarity, bool unknownWhenEmpty) =>
+        unknownWhenEmpty && counts.Count == 0 ? "—" : FormatNumber(counts.FirstOrDefault(entry => entry.Rarity == rarity)?.Count ?? 0);
+
+    private static string ShortEggName(EasterEggKind kind) => kind.Id == "common" ? "Alm." : kind.Name.Replace(" æg", "", StringComparison.Ordinal);
 
     protected override void OnInitialized()
     {

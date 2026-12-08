@@ -208,7 +208,8 @@ async function prepare(page, id) {
   if (id === 'easter-hunt') {
     await page.locator('[data-easter-egg]').waitFor({ state: 'visible' });
     await page.locator('[data-easter-open]').click();
-    await page.locator('.easter-leaders li').first().waitFor({ state: 'visible' });
+    await page.locator('.easter-egg-stats tfoot').waitFor({ state: 'visible' });
+    await page.locator('.easter-player-eggs [data-rarity="golden"]').first().waitFor({ state: 'visible' });
   }
   if (id === 'arcade-result') {
     await page.bringToFront();

@@ -51,6 +51,26 @@ public sealed class EasterHuntTests
     }
 
     [Fact]
+    public async Task Monthly_board_shows_self_global_and_player_counts_including_zero()
+    {
+        using var api = new HuntApi();
+        await using var context = new HuntContext(api);
+        await context.Auth.InitializeAsync();
+        var component = context.Render<EasterEggHunt>();
+        await component.InvokeAsync(() => component.Instance.SetHuntEnvironment(true));
+        await component.Find("[data-easter-open]").ClickAsync(new());
+
+        Assert.Equal(["0", "1"], component.FindAll(".easter-egg-stats tbody tr:has([data-rarity=golden]) td")
+            .Skip(1).Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["1", "3"], component.FindAll(".easter-egg-stats tfoot td").Select(cell => cell.TextContent.Trim()));
+        Assert.Contains("20 point", component.Find(".easter-player-total").TextContent);
+        Assert.Contains("1 æg", component.Find(".easter-player-total").TextContent);
+        Assert.Equal("1", component.Find(".easter-leaders li:not(.is-me) [data-rarity=golden] dd").TextContent.Trim());
+        Assert.Equal("1", component.Find(".easter-leaders li.is-me [data-rarity=epic] dd").TextContent.Trim());
+        Assert.Equal("0", component.Find(".easter-leaders li.is-me [data-rarity=golden] dd").TextContent.Trim());
+    }
+
+    [Fact]
     public async Task Offline_claim_retains_the_same_egg_for_an_explicit_retry()
     {
         using var api = new HuntApi { FailClaim = true };
@@ -141,7 +161,16 @@ public sealed class EasterHuntTests
     {
         public static EasterEncounter Egg { get; } = new(Guid.Parse("22222222-2222-4222-8222-222222222222"), "epic", "Episk æg", 8, DateTimeOffset.UtcNow.AddMinutes(10));
         public static EasterHuntSummary Summary { get; } = new("2026-03", "marts 2026", 8, 1, 2, false,
-            [new(1, "Alma", 20, 1, false), new(2, "Lin", 8, 1, true)], "februar 2026", [new(1, "Bo", 30, 4, false)]);
+            [
+                new(1, "Alma", 20, 1, false) { EggCounts = [new("golden", 1)] },
+                new(2, "Lin", 8, 1, true) { EggCounts = [new("epic", 1)] },
+            ],
+            "februar 2026", [new(1, "Bo", 30, 4, false)])
+        {
+            EggCounts = [new("epic", 1)],
+            GlobalEggs = 3,
+            GlobalEggCounts = [new("rare", 1), new("epic", 1), new("golden", 1)],
+        };
         public int Calls { get; private set; }
         public int Claims { get; private set; }
         public bool FailClaim { get; set; }

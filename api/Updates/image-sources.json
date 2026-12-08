@@ -1335,6 +1335,19 @@
     "sourceSha256": "1e3ed03855b68f863fdcca747f4e6f88e170a2dd93d38f22728c55d2c2847ab5",
     "note": "Faktisk æggejagt-dialog med fire æggeværdier, egen placering, månedens rangliste og sidste måneds vinder. Alle navne, point og perioder er fiktive API-fixtures. Ingen produktionsdata."
   },
+  "easter-hunt-counts": {
+    "source": ".tools/lup-easter-counts-validation-20261208/easter-hunt.png",
+    "crop": null,
+    "size": [
+      571,
+      874
+    ],
+    "bytes": 22260,
+    "captureDate": "2026-12-08",
+    "sourceRevision": "d974036a + lokal ændring af æggejagtens statistik",
+    "sourceSha256": "eb60d232c2c3d9afed5301fd2f02383a96f983c22fc78c421202745d8e56431f",
+    "note": "Optaget af release-news-scenariet easter-hunt fra den lokale Blazor-visning med fiktive spillere og fund. Udsnittet viser den faktiske dialog med egne og globale fund og ranglistens fordeling."
+  },
   "birthday-atmosphere": {
     "source": "design/logo-proposals/atmosphere-20261208/birthday-atmosphere.png",
     "crop": null,

@@ -52,6 +52,9 @@ public sealed class EasterHuntTests : IAsyncLifetime
         Assert.False(receipt.AlreadyCollected);
         Assert.Equal(first.Egg.Points, receipt.Points);
         Assert.Equal(first.Egg.Points, receipt.Summary.Points);
+        Assert.Equal(new EasterEggCount(first.Egg.Rarity, 1), Assert.Single(receipt.Summary.EggCounts, row => row.Count != 0));
+        Assert.Equal(1, receipt.Summary.GlobalEggs);
+        Assert.Equal(new EasterEggCount(first.Egg.Rarity, 1), Assert.Single(receipt.Summary.GlobalEggCounts, row => row.Count != 0));
         Assert.True(receipt.Summary.NeedsProfileName);
         Assert.Null((await hunt.EncounterAsync(subject, default)).Egg);
         clock.Now = clock.Now.AddSeconds(119);
@@ -139,6 +142,58 @@ public sealed class EasterHuntTests : IAsyncLifetime
         Assert.DoesNotContain("@", serialized);
         Assert.DoesNotContain(a.ToString(), serialized);
         Assert.DoesNotContain("UserSub", serialized);
+    }
+
+    [Fact]
+    public async Task MonthlyDistributionCountsOnlyClaimsAndIncludesEveryPlayerInGlobalTotals()
+    {
+        await using var db = Open();
+        var collector = Guid.NewGuid();
+        var anonymous = Guid.NewGuid();
+        db.ProfileNames.Add(new() { UserSub = collector, DisplayName = "Alma" });
+        db.EasterHuntPlayers.AddRange(new EasterHuntPlayer { UserSub = collector }, new() { UserSub = anonymous });
+        foreach (var kind in EasterHuntRules.Kinds)
+            db.EasterHuntEncounters.Add(Collected(collector, "2026-03", kind.Id, kind.Points));
+        db.EasterHuntEncounters.AddRange(
+            Collected(anonymous, "2026-03", "rare", 3),
+            Collected(collector, "2026-02", "golden", 20),
+            Collected(collector, "2026-01", "epic", 8));
+        var unclaimed = Collected(collector, "2026-03", "rare", 3);
+        unclaimed.ClaimedAtUnixSeconds = null;
+        db.EasterHuntEncounters.Add(unclaimed);
+
+        for (var index = 1; index <= 10; index++)
+        {
+            var subject = Guid.NewGuid();
+            db.ProfileNames.Add(new() { UserSub = subject, DisplayName = $"Spiller {index}" });
+            db.EasterHuntPlayers.Add(new() { UserSub = subject });
+            db.EasterHuntEncounters.Add(Collected(subject, "2026-03", "common", 1));
+        }
+        await db.SaveChangesAsync();
+
+        var hunt = new EasterHuntService(db, clock);
+        var summary = await hunt.SummaryAsync(collector, default);
+        Assert.Equal(4, summary.Eggs);
+        Assert.Equal(32, summary.Points);
+        Assert.Equal(EasterHuntRules.Kinds.Select(kind => kind.Id), summary.EggCounts.Select(row => row.Rarity));
+        Assert.Equal([1, 1, 1, 1], summary.EggCounts.Select(row => row.Count));
+        Assert.Equal(15, summary.GlobalEggs);
+        Assert.Equal(EasterHuntRules.Kinds.Select(kind => kind.Id), summary.GlobalEggCounts.Select(row => row.Rarity));
+        Assert.Equal([11, 2, 1, 1], summary.GlobalEggCounts.Select(row => row.Count));
+        Assert.Equal(11, summary.Leaders.Count);
+        Assert.Equal(summary.EggCounts, summary.Leaders[0].EggCounts);
+        Assert.All(summary.Leaders.Skip(1), row =>
+        {
+            Assert.Equal(1, row.Eggs);
+            Assert.Equal([1, 0, 0, 0], row.EggCounts.Select(egg => egg.Count));
+        });
+        Assert.Equal([0, 0, 0, 1], Assert.Single(summary.PreviousWinners).EggCounts.Select(row => row.Count));
+
+        var newcomer = await hunt.SummaryAsync(Guid.NewGuid(), default);
+        Assert.Equal(0, newcomer.Eggs);
+        Assert.Null(newcomer.Rank);
+        Assert.Equal([0, 0, 0, 0], newcomer.EggCounts.Select(row => row.Count));
+        Assert.Equal(summary.GlobalEggCounts, newcomer.GlobalEggCounts);
     }
 
     [Fact]

@@ -272,10 +272,16 @@ test('easter capture points stay in one fictional browser context and duplicate 
   const claimed = JSON.parse((await first(claimPath, 'POST')).body);
   assert.equal(claimed.summary.points, initial.points + 8);
   assert.equal(claimed.summary.eggs, initial.eggs + 1);
+  assert.equal(claimed.summary.globalEggs, initial.globalEggs + 1);
+  const epicCount = counts => counts.find(({ rarity }) => rarity === 'epic').count;
+  assert.equal(epicCount(claimed.summary.eggCounts), epicCount(initial.eggCounts) + 1);
+  assert.equal(epicCount(claimed.summary.globalEggCounts), epicCount(initial.globalEggCounts) + 1);
+  assert.deepEqual(claimed.summary.leaders.find(player => player.isMe).eggCounts, claimed.summary.eggCounts);
   assert.equal(claimed.alreadyCollected, false);
   const repeated = JSON.parse((await first(claimPath, 'POST')).body);
   assert.equal(repeated.alreadyCollected, true);
   assert.equal(repeated.summary.points, claimed.summary.points);
+  assert.deepEqual(repeated.summary.globalEggCounts, claimed.summary.globalEggCounts);
   assert.equal(JSON.parse((await second('/api/easter-hunt')).body).points, initial.points);
   assert.equal(JSON.parse((await first('/api/easter-hunt/encounter', 'POST')).body).egg, null);
   assert.equal(JSON.stringify(claimed.summary).includes('@'), false);
