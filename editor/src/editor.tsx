@@ -28,6 +28,8 @@ import { NativeAiReview, nativeAiReviewExtension } from './ai-native-review';
 import { NativeAiPanel } from './ai-native-panel';
 import type { AiNativeTarget } from './ai-native-types';
 import { formatUploadSize, uploadNotionAsset, uploadNotebookAsset } from './asset-upload.mjs';
+import { transferredImages } from './image-transfer';
+import { useSlideFit } from './use-slide-fit';
 import { expandEmojiShortcodes, filterCustomEmojis } from './custom-emoji.mjs';
 import { EmojiPicker, type EmojiAnalysis, type EmojiMetadata, type PlatformEmoji } from './emoji-picker';
 import { EmojiCatalog, EmojiReload, EmojiCreate, EmojiAnalyze, CustomEmojiImage, EmojiText } from './emoji-context';
@@ -417,6 +419,24 @@ function MediaBlock({assetId,pageId,blockId,kind,displayTitle,onUpload,editable}
     }catch(ex){if(!session.destroyed && uploadController.current===controller)setError(controller.signal.aborted?'Upload annulleret.':ex instanceof Error?ex.message:'Upload kunne ikke gennemføres.');}
     finally {session.pendingUploads--;if(uploadController.current===controller)uploadController.current=null;if(!session.destroyed){setUploading(false);if(!session.dirty && !session.pendingUploads)notify(session,'synced','Forbundet til dokumentet');}}
   };
+  // The File stays in this tab. Only the resulting private asset ID is shared via Yjs.
+  useEffect(() => {
+    const file = session?.imageFiles?.get(blockId);
+    if (!file || !editable || assetId || !session) return;
+    session.imageFiles!.delete(blockId);
+    void upload(file);
+  }, [blockId, editable, assetId, session]);
+  const imageInput = editable && kind === 'image' && !assetId;
+  const receiveImages = (event: React.ClipboardEvent | React.DragEvent) => {
+    if (!imageInput || !session?.editor || !canEdit(session)) return;
+    const files = transferredImages('clipboardData' in event ? event.clipboardData : event.dataTransfer);
+    if (!files.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (uploadController.current) return;
+    void upload(files[0]);
+    if (files.length > 1) insertImageFiles(session, session.editor, blockId, files.slice(1), 'after');
+  };
   const generate = async () => {
     if (!session || !editable || uploadController.current) return;
     const { userSub, domain } = session.context;
@@ -478,9 +498,15 @@ function MediaBlock({assetId,pageId,blockId,kind,displayTitle,onUpload,editable}
   const customTitle=access?.kind==='image' ? displayTitle.trim() : '';
   const mediaTitle=customTitle || access?.originalName;
   const accept=kind==='video'?'video/mp4,video/webm':kind==='image'?'image/png,image/jpeg,image/gif,image/webp':kind==='audio'?'audio/mpeg,audio/wav,audio/ogg':'.mp4,.webm,.mp3,.wav,.ogg,.jpg,.jpeg,.png,.gif,.webp,.pdf,.zip,.docx,.xlsx,.pptx,.txt';
-  return <section ref={container} className="notion-media-block" contentEditable={false} aria-label="Medie på siden">
+  return <section ref={container} className="notion-media-block" contentEditable={false} aria-label="Medie på siden"
+    data-image-input={imageInput ? blockId : undefined} tabIndex={imageInput ? 0 : undefined}
+    onPasteCapture={receiveImages} onDropCapture={receiveImages}
+    onDragOverCapture={event => {
+      if (imageInput && event.dataTransfer.types.includes('Files')) event.preventDefault();
+    }}>
     {confirmationFile && <UploadConfirmation file={confirmationFile} onConfirm={confirmed=>{setConfirmationFile(null);confirmationResolve.current?.(confirmed);confirmationResolve.current=null;requestAnimationFrame(()=>{if(confirmed)cancelUploadButton.current?.focus();else uploadInput.current?.focus();});}}/>}
     {!assetId && editable && <label className="notion-upload-label">{kind==='video'?'Upload video':kind==='image'?'Upload billede':kind==='audio'?'Upload lyd':'Upload fil'}<input ref={uploadInput} type="file" accept={accept} disabled={uploading || Boolean(generationStatus)} onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file);event.target.value='';}}/><span>{session?.context.domain==='notebook'?'Højst 100 MiB. Filen følger sidens læseadgang.':'Filer over 100 MiB kræver din bekræftelse. Filen deles med holdet, når siden udgives.'}</span></label>}
+    {imageInput && !uploading && <p>Træk et billede hertil, eller indsæt det med Ctrl+V (⌘V på Mac).</p>}
     {!assetId && editable && kind === 'image' && session && allowsImageGeneration(session) && <details className="notion-image-generator" ref={generatorDetails} onToggle={event => setGenerationOpen(event.currentTarget.open)}>
       <summary>Generér billede med AI</summary>
       <form onSubmit={event => { event.preventDefault(); void generate(); }} aria-busy={Boolean(generationStatus)}>
@@ -532,6 +558,7 @@ interface Session {
   destroyed: boolean; status: Status; detail: string; presenting: boolean; slides: ReturnType<typeof splitSlides>;
   readOnly:boolean; accessToken:string; pendingUploads:number; drawingDirty?:boolean; imageGeneratorBlock?:string;
   resourcesTask?:Promise<void>;
+  imageFiles?: Map<string, File>;
   theme: 'light' | 'dark'; render: () => void; removeListeners: () => void;
 }
 const sessions = new WeakMap<HTMLElement, Session>();
@@ -542,6 +569,25 @@ function notify(session: Session, status: Status, detail: string) {
   void session.callbacks?.invokeMethodAsync('OnNotionStatus',status,detail).catch(() => {});
 }
 function canEdit(session: Session) { return !session.readOnly && session.context.canEdit && session.connected && session.inSync && !session.presenting; }
+function insertImageFiles(session: Session, editor: Editor, anchor: string, files: File[], placement: 'before' | 'after') {
+  const pending = session.imageFiles ??= new Map();
+  const blocks = files.map(file => {
+    const id = crypto.randomUUID();
+    pending.set(id, file);
+    return { id, type: 'pageMedia' as const, props: { pageId: session.context.pageId, kind: 'image' } };
+  });
+  try {
+    const block = editor.getBlock(anchor);
+    if (block?.type === 'paragraph' && !block.content.length && !block.children.length) {
+      editor.insertBlocks(blocks, anchor, 'before');
+    } else {
+      editor.insertBlocks(blocks, anchor, placement);
+    }
+  } catch (error) {
+    for (const block of blocks) pending.delete(block.id);
+    throw error;
+  }
+}
 function allowsImageGeneration(session: Session) { return session.context.domain !== 'notebook' || Boolean(session.context.collectionId); }
 function canUseLiveDraft(session: Session) {
   const context = session.context;
@@ -600,6 +646,21 @@ function ConnectedEditor({session}:{session:Session}) {
   session.editor=editor;
   useEffect(() => () => { session.editor=undefined; },[session]);
   const enabled=canEdit(session);
+  const receiveImageFiles = (event: React.ClipboardEvent | React.DragEvent) => {
+    const target = event.target;
+    if (!canEdit(session) || !(target instanceof Element) || !target.closest('.bn-editor') ||
+        target.closest('[data-image-input], input, textarea, select, [contenteditable="false"]:not(.bn-editor)')) return;
+    const dropping = 'dataTransfer' in event;
+    const files = transferredImages(dropping ? event.dataTransfer : event.clipboardData);
+    if (!files.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const row = dropping ? target.closest<HTMLElement>('.bn-block[data-id]') : null;
+    const anchor = row?.dataset.id ?? editor.getTextCursorPosition().block.id;
+    const bounds = row?.getBoundingClientRect();
+    const before = dropping && bounds && event.clientY < bounds.top + bounds.height / 2;
+    insertImageFiles(session, editor, anchor, files, before ? 'before' : 'after');
+  };
   const notebook=session.context.domain==='notebook';
   const referenceSearch=useReferenceSearch();
   const emojis=useContext(EmojiCatalog);
@@ -806,7 +867,10 @@ function ConnectedEditor({session}:{session:Session}) {
     {title:'Link til indhold',subtext:'Find sider, personer, opgaver og andet indhold i LUP',aliases:['side','underside','link','reference','notesbog'],group:'Medier og links',icon:<span aria-hidden="true">↗</span>,onItemClick:()=>insert('entityLink')},
     {title:'Gemt gruppe',subtext:'Indsæt en gemt gruppe fra holdet',aliases:['gruppe','grupper'],group:'Hold',icon:<span aria-hidden="true">◉</span>,onItemClick:()=>insert('holdGroup')},
     {title:'Upload video',subtext:notebook?'Tilføj MP4 eller WebM til siden':'Del MP4 eller WebM med holdet ved udgivelse',aliases:['video','upload'],group:'Medier og links',icon:<span aria-hidden="true">▷</span>,onItemClick:()=>insert('pageMedia','video')},
-    {title:'Upload billede',subtext:'Tilføj et billede fra din computer',aliases:['billede','foto','image'],group:'Medier og links',icon:<span aria-hidden="true">▧</span>,onItemClick:()=>insert('pageMedia','image')},
+    {title:'Indsæt billede',subtext:'Vælg en fil, træk den ind, eller indsæt fra udklipsholderen',aliases:['upload billede','foto','image'],group:'Medier og links',icon:<span aria-hidden="true">▧</span>,onItemClick:()=>{
+      const block = insert('pageMedia','image');
+      if (block) requestAnimationFrame(() => session.element.querySelector<HTMLElement>('[data-image-input="' + CSS.escape(block.id) + '"]')?.focus());
+    }},
     ...(allowsImageGeneration(session) ? [{title:'Generér billede med AI',subtext:'Brug sidens indhold eller beskriv en illustration',aliases:['generer billede','ai-billede','illustration','image'],group:'AI',icon:<span aria-hidden="true">✦</span>,onItemClick:()=>{
       const block=insert('pageMedia','image');
       if (block) { session.imageGeneratorBlock=block.id; session.render(); }
@@ -828,7 +892,7 @@ function ConnectedEditor({session}:{session:Session}) {
     {title:'Callout',subtext:'Fremhæv info, tip, advarsel eller vigtigt',aliases:['callout','info','tip','advarsel','note'],group:'Tekst',icon:<span aria-hidden="true">▣</span>,onItemClick:()=>insert('callout')},
     {title:'AI',subtext:'Generér blokke, omskriv tekst eller lav et diagram',aliases:['ai','openai','hjælp','assistent'],group:'AI',icon:<span aria-hidden="true">✦</span>,onItemClick:()=>openAi()},
     {title:'Præsenter',subtext:'Vis dokumentet som slides',aliases:['præsenter','præsentation','slides','presentation'],group:'Præsentation',icon:<span aria-hidden="true">▷</span>,onItemClick:()=>openPresentation(session)},
-  ].filter(item=>(!notebook || !['Gemt gruppe','Elever fra holdet','Afstemning fra holdet','Videnstjek','Slidegrænse','Emoji','AI','Præsenter'].includes(item.title)) && (session.context.holdId || !['Gemt gruppe','Elever fra holdet','Afstemning fra holdet'].includes(item.title)));
+  ].filter(item=>(!notebook || !['Gemt gruppe','Elever fra holdet','Afstemning fra holdet','Videnstjek','Emoji','AI'].includes(item.title)) && (session.context.holdId || !['Gemt gruppe','Elever fra holdet','Afstemning fra holdet'].includes(item.title)));
   return <OpenAiOnBlockProvider openOnBlock={notebook?null:openAi}>
     {!session.readOnly && columnToolbarSlot && createPortal(
       <button type="button" className="notion-column-launcher" aria-label="Indsæt to kolonner"
@@ -841,7 +905,11 @@ function ConnectedEditor({session}:{session:Session}) {
     {!session.readOnly && !notebook && emojiOpen && <EmojiPicker id={emojiPanelId} emojis={emojis} onPick={placeEmoji} onClose={closeEmoji} onUpload={enabled ? createEmoji : undefined} onAnalyze={enabled ? analyzeEmoji : undefined} initialFile={emojiUploadFile} />}
     {!session.readOnly && !session.inSync && <p className="notion-connection-note" role="status">Redigering fortsætter, når forbindelsen er gendannet. Afventende ændringer bevares i denne fane.</p>}
     <div className="native-ai-workspace" data-ai-open={!session.readOnly && !notebook && aiVisible}>
-    <div className="native-ai-document">
+    <div className="native-ai-document" onPasteCapture={receiveImageFiles} onDropCapture={receiveImageFiles}
+      onDragOverCapture={event => {
+        if (enabled && event.target instanceof Element && event.target.closest('.bn-editor') &&
+            event.dataTransfer.types.includes('Files')) event.preventDefault();
+      }}>
     {!session.readOnly && !notebook && <NativeAiLauncher slot={aiToolbarSlot} buttonRef={aiLauncher} panelId={aiPanelId} visible={aiVisible} enabled={enabled} onToggle={()=>{if(aiVisible)closeAi();else openAi();}} />}
     <BlockNoteView editor={editor} editable={enabled} theme={session.theme} slashMenu={false} formattingToolbar={false} sideMenu={false} emojiPicker={false}>
       {!session.readOnly && <>
@@ -877,8 +945,9 @@ function ConnectedEditor({session}:{session:Session}) {
   </OpenAiOnBlockProvider>;
 }
 function SlideContent({blocks,theme}:{blocks:ReturnType<typeof splitSlides>[number];theme:'light'|'dark'}) {
+  const body = useSlideFit();
   const editor=useCreateBlockNote({schema,dictionary:danish,extensions:[syntaxHighlighter],initialContent:blocks as NonNullable<Parameters<typeof useCreateBlockNote>[0]>['initialContent']});
-  return <BlockNoteView editor={editor} editable={false} theme={theme} formattingToolbar={false} sideMenu={false} slashMenu={false} emojiPicker={false} />;
+  return <div ref={body} className="notion-slide-body"><BlockNoteView editor={editor} editable={false} theme={theme} formattingToolbar={false} sideMenu={false} slashMenu={false} emojiPicker={false} /></div>;
 }
 function SlideDeck({session}:{session:Session}) {
   const [localIndex,setLocalIndex]=useState(0);

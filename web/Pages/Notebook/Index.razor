@@ -136,6 +136,7 @@ else
                             {
                                 <span class="notion-save-status nb-save @_status" role="status" title="@(Editing ? StatusLabel : "Læsevisning · opdateres automatisk")"><i aria-hidden="true"></i><span class="notion-save-label">@(Editing ? StatusLabel : "Læsevisning")</span></span>
                                 <span class="notion-column-toggle-slot"></span>
+                                <button type="button" class="secondary" disabled="@(!_mounted)" @onclick="PresentPage"><UiIcon Name="eye" />Præsenter</button>
                             }
                             @if (CanEditCover)
                             {

@@ -35,6 +35,11 @@ public partial class Index
     private readonly Dictionary<Guid, string> _commentDrafts = [];
     private CancellationTokenSource? _requests;
     private IJSObjectReference? _editor, _lifecycle;
+    private async Task PresentPage()
+    {
+        if (_mounted && _editor is not null)
+            await _editor.InvokeVoidAsync("setPresentation", _editorElement, true);
+    }
     private DotNetObjectReference<Index>? _callbacks;
     private ElementReference _editorElement;
     private NotebookInfo? _mine;

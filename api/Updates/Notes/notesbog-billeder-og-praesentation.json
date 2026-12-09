@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-09",
+  "title": "Indsæt billeder og præsentér din notesbog",
+  "description": "Kopiér et billede og tryk Ctrl+V i noten, træk en billedfil ind, eller vælg Indsæt billede i skråstregsmenuen. Vælg Præsenter for at se siden med centreret tekst, der tilpasser sig pladsen på skærmen.",
+  "link": { "path": "/notebook", "label": "Åbn notesbogen" },
+  "after": {
+    "id": "notesbog-indsaet-billede",
+    "alt": "Billedfeltet i notesbogen med filvælger og hjælp til træk og slip samt Ctrl+V."
+  }
+}
