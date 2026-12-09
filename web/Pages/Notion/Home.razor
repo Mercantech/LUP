@@ -1,6 +1,7 @@
 @page "/notes"
 @using System.Globalization
 @using Mercantec.Tech.Web.Emojis
+@using Mercantec.Tech.Web.Navigation
 @using Mercantec.Tech.Web.Notion
 @using Mercantec.Tech.Web.Notebooks
 @inject NotionClient Client
@@ -91,10 +92,18 @@ else
                     {
                         <span class="books-icon" aria-hidden="true">@BookIcon(book)</span>
                     }
-                    <div class="books-kind" title="@(book.Kind == "hold" ? book.Label : null)">
-                        <strong>@book.Label</strong>
-                        @if (book.Kind == "theory") { <small>@book.Context</small> }
-                    </div>
+                    @if (book.HoldId is Guid holdId)
+                    {
+                        <a class="books-kind books-hold-link" href="@WorkspaceNavigation.Hold(holdId, "content")"
+                           aria-label="@($"Åbn holdet {book.Label}")" title="@book.Label"><strong>@book.Label</strong></a>
+                    }
+                    else
+                    {
+                        <div class="books-kind">
+                            <strong>@book.Label</strong>
+                            @if (book.Kind == "theory") { <small>@book.Context</small> }
+                        </div>
+                    }
                 </div>
                 <h2 class="books-title"><a href="@book.Href"><EmojiText Text="@book.Title" /></a></h2>
                 @if (book.Kind is not ("theory" or "hold") && !string.IsNullOrWhiteSpace(book.Context))
@@ -215,7 +224,7 @@ else
                 c.HoldId is null ? "Fælles for alle i LUP" : c.HoldName ?? "",
                 c.IsStandaloneRoot ? $"/notes/{c.Id:D}" : NotesRoutes.Collection(c.Id, c.Slug),
                 c.HoldId is Guid id ? [id.ToString()] : [], c.RootPageId is null ? null : c.UpdatedAtUtc,
-                c.LastEditedByName, c.IconEmojiId, c.CanManage && Teacher, Slug: c.Slug, CoverId: c.CoverId, IsStandaloneRoot: c.IsStandaloneRoot)).ToArray();
+                c.LastEditedByName, c.IconEmojiId, c.CanManage && Teacher, Slug: c.Slug, CoverId: c.CoverId, IsStandaloneRoot: c.IsStandaloneRoot, HoldId: c.HoldId)).ToArray();
             if (!ViewAs.IsActive)
             {
                 var mineTask = Notebooks.Mine(ct); var sharedTask = Notebooks.Shared(ct); await Task.WhenAll(mineTask, sharedTask);
@@ -339,7 +348,7 @@ else
     public void Dispose() { _disposed = true; Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; _request.Cancel(); _request.Dispose(); }
     private sealed record Book(Guid Id, string Kind, string Title, string Context, string Href, string[] Holds,
         DateTimeOffset? Updated, string? EditorName, Guid? IconId, bool CanChangeIcon,
-        NotebookPageSummary[]? Pages = null, string? Slug = null, Guid? CoverId = null, bool IsStandaloneRoot = false)
+        NotebookPageSummary[]? Pages = null, string? Slug = null, Guid? CoverId = null, bool IsStandaloneRoot = false, Guid? HoldId = null)
     {
         public bool CanSetSlug => CanChangeIcon && Kind is ("theory" or "hold");
         public string CoverTargetKind => IsStandaloneRoot ? "notion-page" : Kind is "theory" or "hold" ? "collection" : "notebook";

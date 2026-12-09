@@ -51,6 +51,9 @@
     color:var(--ink); background:color-mix(in srgb,var(--book-accent) 17%,var(--paper));
 }
 .books-kind strong { font-size:.8125rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.books-hold-link { text-decoration:none; }
+.books-hold-link:hover { color:var(--ink); text-decoration:underline; background:color-mix(in srgb,var(--book-accent) 28%,var(--paper)); }
+.books-hold-link:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .books-kind small { font-size:.75rem; color:var(--muted); }
 .books-card h2,.books-card p { margin:0; min-width:0; }
 .books-title { font-size:18px; letter-spacing:-.4px; }

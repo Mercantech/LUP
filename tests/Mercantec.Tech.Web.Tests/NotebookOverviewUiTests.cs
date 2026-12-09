@@ -53,6 +53,8 @@ public sealed class NotebookOverviewUiTests
         var card = Assert.Single(page.FindAll(".books-card[data-kind=hold]"));
         Assert.Equal($"/notes/{api.HoldRoot:D}", card.QuerySelector("h2 a")!.GetAttribute("href"));
         Assert.Empty(card.QuerySelectorAll(".books-card-actions button"));
+        Assert.Equal($"/holds/{api.HoldId:D}?view=content", card.QuerySelector("a.books-hold-link")!.GetAttribute("href"));
+        Assert.Equal("Åbn holdet H1", card.QuerySelector("a.books-hold-link")!.GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -141,6 +143,7 @@ public sealed class NotebookOverviewUiTests
     {
         public bool NoHolds;
         public bool IncludeHoldRoot;
+        public Guid HoldId => hold;
         public Guid HoldRoot { get; } = Guid.NewGuid();
         private readonly Guid hold = Guid.NewGuid(), own = Guid.NewGuid(), holdCollection = Guid.NewGuid();
         public Guid NewRoot { get; } = Guid.NewGuid();
