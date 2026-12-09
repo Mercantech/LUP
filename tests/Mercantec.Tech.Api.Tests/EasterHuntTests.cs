@@ -27,10 +27,13 @@ public sealed class EasterHuntTests : IAsyncLifetime
     public async Task DisposeAsync() => await connection.DisposeAsync();
 
     [Fact]
-    public void RarityDistributionAndValuesBelongToTheServer()
+    public void RarityDistributionAndDisplayedChancesMatchServerRolls()
     {
-        var rolls = Enumerable.Range(0, 1000).Select(EasterHuntService.KindForRoll).ToArray();
+        var rolls = Enumerable.Range(0, EasterHuntRules.RollCount).Select(EasterHuntService.KindForRoll).ToArray();
         Assert.Equal([700, 230, 60, 10], EasterHuntRules.Kinds.Select(kind => rolls.Count(roll => roll.Id == kind.Id)));
+        Assert.Equal(100, EasterHuntRules.Kinds.Sum(kind => kind.ChancePercent));
+        Assert.All(EasterHuntRules.Kinds, kind =>
+            Assert.Equal(kind.ChancePercent * EasterHuntRules.RollCount, rolls.Count(roll => roll.Id == kind.Id) * 100));
         Assert.Equal([1, 3, 8, 20], EasterHuntRules.Kinds.Select(kind => kind.Points));
         Assert.Throws<ArgumentOutOfRangeException>(() => EasterHuntService.KindForRoll(1000));
         Assert.Throws<ArgumentOutOfRangeException>(() => EasterHuntService.KindForRoll(-1));

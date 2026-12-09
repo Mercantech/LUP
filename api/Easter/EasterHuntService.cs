@@ -18,14 +18,7 @@ public sealed class EasterHuntService(AppDbContext db, TimeProvider clock) : IEa
     public const int CooldownSeconds = 120;
     public const int LifetimeSeconds = 600;
 
-    public static EasterEggKind KindForRoll(int roll) => roll switch
-    {
-        >= 0 and < 700 => EasterHuntRules.Kinds[0],
-        >= 700 and < 930 => EasterHuntRules.Kinds[1],
-        >= 930 and < 990 => EasterHuntRules.Kinds[2],
-        >= 990 and < 1000 => EasterHuntRules.Kinds[3],
-        _ => throw new ArgumentOutOfRangeException(nameof(roll))
-    };
+    public static EasterEggKind KindForRoll(int roll) => EasterHuntRules.KindForRoll(roll);
 
     public async Task<EasterSpawn> EncounterAsync(Guid subject, CancellationToken ct)
     {
@@ -50,7 +43,7 @@ public sealed class EasterHuntService(AppDbContext db, TimeProvider clock) : IEa
         if (Usable(active, month.Key, now)) return Spawn(active!, player.NextSpawnAtUnixSeconds);
         if (player.NextSpawnAtUnixSeconds > now) return new(null, At(player.NextSpawnAtUnixSeconds));
 
-        var kind = KindForRoll(RandomNumberGenerator.GetInt32(1000));
+        var kind = KindForRoll(RandomNumberGenerator.GetInt32(EasterHuntRules.RollCount));
         var egg = new EasterHuntEncounter
         {
             Id = Guid.NewGuid(), UserSub = subject, Month = month.Key, Rarity = kind.Id, Points = kind.Points,

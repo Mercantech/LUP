@@ -77,6 +77,7 @@
                                 <div>
                                     <strong>@kind.Name</strong>
                                     <span class="easter-egg-card-points">@kind.Points point pr. æg</span>
+                                    <span class="easter-egg-card-chance">@kind.ChancePercent % chance</span>
                                 </div>
                             </div>
                             @if (summary is not null)
@@ -89,6 +90,7 @@
                         </li>
                     }
                 </ul>
+                <p class="easter-egg-chance-note">Chancen gælder for hvert nyt æg, der dukker op.</p>
             </div>
             @if (ViewAs.IsActive) { <p class="easter-board-notice">Afslut elevvisningen for at samle æg på din egen konto.</p> }
             else if (Subject is null) { <p class="easter-board-notice"><a href="@Auth.LoginPath()">Log ind</a> for at gemme dine fund og se månedens rangliste. Gæsteæg er en prøve.</p> }

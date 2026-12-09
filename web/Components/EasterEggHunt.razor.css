@@ -145,6 +145,8 @@
 .easter-egg-card-top strong { display: block; font-size: .91rem; }
 .easter-egg-card-art { flex: none; width: 2.15rem; height: 2.65rem; filter: drop-shadow(0 2px 1px #584f3426); }
 .easter-egg-card-points { display: block; margin-top: .15rem; font-size: .76rem; color: #495443; }
+.easter-egg-card-chance { display: block; margin-top: .18rem; font-size: .76rem; font-weight: 650; color: #3e5737; font-variant-numeric: tabular-nums; }
+.easter-egg-chance-note { margin: .45rem 0 0; font-size: .75rem; color: var(--board-muted); }
 .easter-egg-card-counts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: .4rem;
@@ -198,6 +200,7 @@
     .easter-egg-card-top strong { font-size: .81rem; }
     .easter-egg-card-art { width: 1.55rem; height: 1.94rem; }
     .easter-egg-card-points { font-size: .68rem; }
+    .easter-egg-card-chance { font-size: .7rem; }
     .easter-egg-card-counts > div { padding-inline: .24rem; }
     .easter-player-name { font-size: .9rem; }
     .easter-player-eggs div { padding-inline: .21rem; }

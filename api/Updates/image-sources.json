@@ -38,7 +38,10 @@
   "nyt-i-lup-laes-flere": {
     "source": ".tools/updates-lazy-20261208/teacher-updates-more.png",
     "crop": null,
-    "size": [1041, 85],
+    "size": [
+      1041,
+      85
+    ],
     "bytes": 1528,
     "captureDate": "2026-12-08",
     "sourceRevision": "3cea2ea3 + lokal indlæsning af seks opslag ad gangen",
@@ -1471,5 +1474,18 @@
     "sourceRevision": "e96cc61e + local easter-hare-roaming-20261208 changes",
     "sourceSha256": "b96eb77bc713ca0f92d350c665f7760a4741e127dba81f7438cb041e8d855afa",
     "note": "Faktisk lokal Blazor-side med den nye SVG-hare midt i et autonomt hop over bibliotekssiden. Optaget som isoleret gæst med fiktive API-svar; ekstern trafik blokeret. Figur og bevægelse er gengivet af de almindelige komponenter. Førbilledet easter-atmosphere er det dokumenterede billede fra den foregående udgivelse."
+  },
+  "easter-egg-chances": {
+    "source": "design/logo-proposals/easter-egg-chances-20261209/easter-hunt.png",
+    "crop": null,
+    "size": [
+      611,
+      962
+    ],
+    "bytes": 49010,
+    "captureDate": "2026-12-09",
+    "sourceRevision": "d64f3e08 + local easter-egg-chances-20261209 changes",
+    "sourceSha256": "f1b8377c13de45197324686f21a727345f20a0d8cdb9a4ac50442ff643987136",
+    "note": "Faktisk lokal Blazor-visning med Æggejagt åbnet gennem brugerfladen. Ægkortene viser 70 %, 23 %, 6 % og 1 % chance fra de fælles lodtrækningsregler. Navne, fund og månedstal er fiktive API-fixtures; ekstern trafik er blokeret."
   }
 }

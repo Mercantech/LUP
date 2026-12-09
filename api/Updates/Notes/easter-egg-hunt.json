@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-08",
-  "title": "Se månedens fund på fire farvede ægkort",
-  "description": "Vælg Påske under Tema for at samle æg, mens påskeharen hopper rundt på skærmen. Log ind, og tryk Æggejagt. De fire farvede ægkort viser dine og alle spilleres fund side om side. På ranglisten kan du se hver spillers point, antal æg og fordeling på de fire ægtyper.",
+  "date": "2026-12-09",
+  "title": "Se chancen for hvert æg i Æggejagt",
+  "description": "Vælg Påske under Tema, og tryk Æggejagt. De fire farvede ægkort viser chancen for hvert nyt æg: 70 % almindelige, 23 % sjældne, 6 % episke og 1 % gyldne. Du kan også se pointværdien. Når du er logget ind, viser kortene dine og alle spilleres fund, og du kan se månedens rangliste.",
   "link": {
     "path": "/games#lup-easter",
     "label": "Se æggejagten"
   },
   "after": {
-    "id": "easter-hunt-spring",
-    "alt": "Påskeæg-jagten med egne og fælles fund på fire farvede ægkort og en rangliste med en farvebjælke pr. spiller."
+    "id": "easter-egg-chances",
+    "alt": "Æggejagtens fire farvede ægkort viser point og chancerne 70 %, 23 %, 6 % og 1 % sammen med fiktive fund."
   }
 }
