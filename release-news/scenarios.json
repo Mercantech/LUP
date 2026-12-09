@@ -20,6 +20,7 @@
   {"id":"lectio","title":"Lectio-overblikket","route":"/lectio","selector":".lectio-table-wrap","ready":".lectio-table--students > tbody > tr","link":{"path":"/lectio","label":"Åbn Lectio-overblikket"}},
   {"id":"lectio-linking","title":"Kobling mellem Auth og Lectio","route":"/lectio","selector":"main#main-content","ready":".lectio-tabs","link":{"path":"/lectio","label":"Åbn Lectio-koblingen"}},
   {"id":"student-preview","title":"Se siden som elev","route":"/teacher/view-as/qa-anna","selector":".student-home","ready":".student-hold-row"},
+  {"id":"notesboeger-fra-hold","title":"Notesbøger fra hold","route":"/notes","selector":".books-grid","ready":".books-card[data-kind=hold]","link":{"path":"/notes","label":"Åbn Notesbøger"}},
   {"id":"notebook-journal","title":"Notesbog og logbog","route":"/journal","selector":".nb-journal-library","ready":".nb-journal-library","link":{"path":"/journal","label":"Åbn logbogen"}},
   {"id":"teacher-notebooks","title":"Underviserens elevnotesbøger","route":"/teacher/notebooks","selector":".nb-teacher-list","ready":".nb-teacher-list","link":{"path":"/teacher/notebooks","label":"Se elevnotesbøgerne"}},
   {"id":"notebook-graph","title":"Graf i notesbogen","route":"/notebook","selector":".nb-graph-panel","ready":"#notion-sidebar .notion-sidebar-tools summary"},

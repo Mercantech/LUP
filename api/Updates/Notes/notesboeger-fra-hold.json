@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-09",
+  "title": "Find holdets notesbøger i oversigten",
+  "description": "Åbn Notesbøger, og vælg Forløb. Her kan du finde notesbøger oprettet fra et hold og åbne dem direkte. Brug Hold eller søgefeltet til at finde en bestemt notesbog.",
+  "link": { "path": "/notes", "label": "Åbn Notesbøger" }
+}

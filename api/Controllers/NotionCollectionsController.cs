@@ -50,11 +50,31 @@ public sealed partial class NotionCollectionsController(AppDbContext db, CourseA
     }
 
     [HttpGet]
-    public async Task<IActionResult> List(CancellationToken ct, bool publishedOnly = false)
+    public async Task<IActionResult> List(CancellationToken ct, bool publishedOnly = false, bool includeStandaloneRoots = false)
     {
         if (UserClaims.GetSub(User) is not Guid) return Unauthorized();
         Response.Headers.CacheControl = "private, no-store";
-        return Ok(await ReadCollections(null, null, publishedOnly, ct));
+        var collections = await ReadCollections(null, null, publishedOnly, ct);
+        if (!includeStandaloneRoots) return Ok(collections);
+
+        var manageable = access.ManageablePages(User).Select(p => p.Id);
+        var roots = await access.ReadablePages(User, publishedOnly).AsNoTracking()
+            .Where(p => p.CollectionId == null && p.ParentPageId == null)
+            .Select(p => new
+            {
+                p.Id, p.HoldId, p.Title, p.PublishedTitle, p.UpdatedAtUtc, p.PublishedEditedAtUtc, p.PublishedAtUtc,
+                p.LastEditedByName, p.PublishedEditorName, p.CoverId, p.PublishedCoverId,
+                p.IconEmojiId, p.PublishedIconEmojiId,
+                CanEdit = !publishedOnly && manageable.Contains(p.Id),
+                HoldName = db.Hold.Where(h => h.Id == p.HoldId).Select(h => h.Name).FirstOrDefault()
+            }).ToArrayAsync(ct);
+        return Ok(collections.Concat(roots.Select(p => new NotionCollectionView(
+            p.Id, p.Id, p.CanEdit ? p.Title : p.PublishedTitle!, p.HoldId, p.HoldName, false,
+            p.CanEdit ? p.UpdatedAtUtc : p.PublishedEditedAtUtc ?? p.PublishedAtUtc!.Value,
+            IconEmojiId: p.CanEdit ? p.IconEmojiId : p.PublishedIconEmojiId,
+            LastEditedByName: p.CanEdit ? p.LastEditedByName : p.PublishedEditorName,
+            CoverId: p.CanEdit ? p.CoverId : p.PublishedCoverId, IsStandaloneRoot: true)))
+            .OrderBy(p => p.Title).ToArray());
     }
 
     [HttpGet("{id:guid}")]

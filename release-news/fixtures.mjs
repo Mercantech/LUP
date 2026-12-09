@@ -185,6 +185,8 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === `holds/${H}/teaching-courses`) return json({ holdId: H, canManage: true, courses: [course] });
   if (p === `holds/${H}/teaching-courses/catalog`) return json(resources);
   if (p === `holds/${H}/group-sets`) return json(sets);
+  if (p === 'notion/collections') return json([{ id: P, rootPageId: P, title: page.title,
+    holdId: H, holdName: workspace.name, updatedAtUtc: stamp, isStandaloneRoot: true }]);
   if (p === 'notion/holds') return json([{ id: H, name: workspace.name, canManage: true }]);
   if (p === `notion/holds/${H}/members`) return json(members);
   if (p === `notion/holds/${H}/groups`) return json(groups);

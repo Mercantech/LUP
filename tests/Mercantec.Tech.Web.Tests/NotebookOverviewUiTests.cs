@@ -41,6 +41,21 @@ public sealed class NotebookOverviewUiTests
     }
 
     [Fact]
+    public async Task Overview_opens_a_hold_root_as_a_page_and_includes_it_in_the_course_filter()
+    {
+        using var api = new OverviewApi { IncludeHoldRoot = true };
+        await using var context = await Create(api, teacher: true);
+        var page = context.Render<Home>();
+        page.WaitForAssertion(() => Assert.Equal(5, page.FindAll(".books-card").Count));
+        Button(page, "Forløb").Click();
+        page.Find(".books-filters input").Input("Holdets introduktion");
+
+        var card = Assert.Single(page.FindAll(".books-card[data-kind=hold]"));
+        Assert.Equal($"/notes/{api.HoldRoot:D}", card.QuerySelector("h2 a")!.GetAttribute("href"));
+        Assert.Empty(card.QuerySelectorAll(".books-card-actions button"));
+    }
+
+    [Fact]
     public async Task Teacher_creates_a_theory_notebook_without_a_hold_and_opens_its_stable_root()
     {
         using var api = new OverviewApi();
@@ -125,6 +140,8 @@ public sealed class NotebookOverviewUiTests
     private sealed class OverviewApi : HttpMessageHandler
     {
         public bool NoHolds;
+        public bool IncludeHoldRoot;
+        public Guid HoldRoot { get; } = Guid.NewGuid();
         private readonly Guid hold = Guid.NewGuid(), own = Guid.NewGuid(), holdCollection = Guid.NewGuid();
         public Guid NewRoot { get; } = Guid.NewGuid();
         private static readonly DateTimeOffset Updated = new(2026, 11, 10, 12, 0, 0, TimeSpan.Zero);
@@ -149,6 +166,13 @@ public sealed class NotebookOverviewUiTests
             if (path == "/api/notebooks/teacher") { StudentRequests++; return Json(new[] { new TeacherNotebookView(Guid.NewGuid(), Guid.NewGuid(), "Elev Anna", ["H1"], null, DateTimeOffset.UtcNow) }); }
             return path switch
             {
+                "/api/notion/collections" when IncludeHoldRoot &&
+                    request.RequestUri.Query.Contains("includeStandaloneRoots=true", StringComparison.Ordinal) => Json(new[]
+                    {
+                        new NotionCollectionView(Guid.NewGuid(), Guid.NewGuid(), "Fælles SQL-teori", null, null, false, Updated),
+                        new NotionCollectionView(holdCollection, Guid.NewGuid(), "H1 undervisning", hold, "H1", true, Updated),
+                        new NotionCollectionView(HoldRoot, HoldRoot, "Holdets introduktion", hold, "H1", false, Updated, IsStandaloneRoot: true)
+                    }),
                 "/api/notion/collections" => Json(new[] { new NotionCollectionView(Guid.NewGuid(), Guid.NewGuid(), "Fælles SQL-teori", null, null, false, Updated.AddDays(-2)) }.Concat(NoHolds ? [] : new[] { new NotionCollectionView(holdCollection, Guid.NewGuid(), "H1 undervisning", hold, "H1", true, Updated, LastEditedByName: "Berit") }).ToArray()),
                 "/api/notion/holds" => Json(NoHolds ? Array.Empty<NotionHold>() : new[] { new NotionHold(hold, "H1", true) }),
                 "/api/notebooks/mine" => Json(new NotebookInfo(own, LearningUiTestContext.AccountId, "Mit navn", true, true)),

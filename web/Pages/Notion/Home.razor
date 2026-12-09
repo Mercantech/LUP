@@ -75,7 +75,7 @@ else
                 {
                     <div class="books-cover" aria-hidden="true">
                         <NotebookCoverImage Kind="@book.CoverTargetKind" TargetId="@book.Id" CoverId="@coverId"
-                                            PublishedOnly="@(book.CoverTargetKind == "collection" && !book.CanChangeIcon)" />
+                                            PublishedOnly="@(ViewAs.IsActive || book.CoverTargetKind == "collection" && !book.CanChangeIcon)" />
                     </div>
                 }
                 <div class="books-card-top">
@@ -212,9 +212,10 @@ else
             if (ct.IsCancellationRequested) return;
             _holds = await holdsTask;
             _books = (await collectionsTask).Select(c => new Book(c.Id, c.HoldId is null ? "theory" : "hold", c.Title,
-                c.HoldId is null ? "Fælles for alle i LUP" : c.HoldName ?? "", NotesRoutes.Collection(c.Id, c.Slug),
+                c.HoldId is null ? "Fælles for alle i LUP" : c.HoldName ?? "",
+                c.IsStandaloneRoot ? $"/notes/{c.Id:D}" : NotesRoutes.Collection(c.Id, c.Slug),
                 c.HoldId is Guid id ? [id.ToString()] : [], c.RootPageId is null ? null : c.UpdatedAtUtc,
-                c.LastEditedByName, c.IconEmojiId, c.CanManage && Teacher, Slug: c.Slug, CoverId: c.CoverId)).ToArray();
+                c.LastEditedByName, c.IconEmojiId, c.CanManage && Teacher, Slug: c.Slug, CoverId: c.CoverId, IsStandaloneRoot: c.IsStandaloneRoot)).ToArray();
             if (!ViewAs.IsActive)
             {
                 var mineTask = Notebooks.Mine(ct); var sharedTask = Notebooks.Shared(ct); await Task.WhenAll(mineTask, sharedTask);
@@ -338,10 +339,10 @@ else
     public void Dispose() { _disposed = true; Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; _request.Cancel(); _request.Dispose(); }
     private sealed record Book(Guid Id, string Kind, string Title, string Context, string Href, string[] Holds,
         DateTimeOffset? Updated, string? EditorName, Guid? IconId, bool CanChangeIcon,
-        NotebookPageSummary[]? Pages = null, string? Slug = null, Guid? CoverId = null)
+        NotebookPageSummary[]? Pages = null, string? Slug = null, Guid? CoverId = null, bool IsStandaloneRoot = false)
     {
         public bool CanSetSlug => CanChangeIcon && Kind is ("theory" or "hold");
-        public string CoverTargetKind => Kind is "theory" or "hold" ? "collection" : "notebook";
+        public string CoverTargetKind => IsStandaloneRoot ? "notion-page" : Kind is "theory" or "hold" ? "collection" : "notebook";
         public string Label => Kind switch
         {
             "theory" => "Teorinotesbog", "hold" => Context, "personal" => "Personlig", "shared" => "Delt med mig", _ => "Elevnotesbog"

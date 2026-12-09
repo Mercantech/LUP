@@ -76,6 +76,40 @@ public sealed class NotionControllerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task NotebookOverviewIncludesStandaloneRootsWithExistingHoldAndPublicationAccess()
+    {
+        var editor = As(teacher, true);
+        var courses = new TeachingCoursesController(db, new(db)) { ControllerContext = editor.ControllerContext };
+        var course = Value<TeachingCourseView>(await courses.Create(holdId,
+            new("Spil", "", "", null, null), default));
+        var root = Value<TeachingCoursePageCreated>(await courses.CreatePage(holdId, course.Id,
+            new("Introduktion", Version: course.Version), default));
+        var draft = Value<NotionPageSummary>(await editor.Create(new(holdId, "Kladde", AtRoot: true), default));
+        Assert.IsType<OkObjectResult>(await courses.CreatePage(holdId, course.Id,
+            new("Underside", root.PageId, root.Course.Version), default));
+        await db.NotionPages.Where(p => p.Id == root.PageId).ExecuteUpdateAsync(s => s
+            .SetProperty(p => p.PublishedAtUtc, DateTimeOffset.UtcNow)
+            .SetProperty(p => p.PublishedState, GraphFixtures.Get("empty"))
+            .SetProperty(p => p.PublishedTitle, "Udgivet introduktion"));
+
+        async Task<NotionCollectionView[]> Overview(Guid sub, bool teacherRole = false, bool publishedOnly = false)
+        {
+            var controller = new NotionCollectionsController(db, new(db)) { ControllerContext = As(sub, teacherRole).ControllerContext };
+            return Value<NotionCollectionView[]>(await controller.List(default, publishedOnly, includeStandaloneRoots: true));
+        }
+
+        var editable = await Overview(teacher, teacherRole: true);
+        Assert.Equal(2, editable.Length);
+        Assert.Contains(editable, p => p.Id == draft.Id);
+        Assert.Contains(editable, p => p.Id == root.PageId && p.Title == "Introduktion" && p.HoldName == "H3 spil" && p.IsStandaloneRoot);
+        var published = Assert.Single(await Overview(student));
+        Assert.Equal(root.PageId, published.RootPageId);
+        Assert.Equal("Udgivet introduktion", published.Title);
+        Assert.Equal(published, Assert.Single(await Overview(teacher, teacherRole: true, publishedOnly: true)));
+        Assert.Empty(await Overview(outsider, teacherRole: true));
+    }
+
+    [Fact]
     public async Task PageIconIsEditableByTeachersAndPublishedWithTheDocumentSnapshot()
     {
         var page = await Create();

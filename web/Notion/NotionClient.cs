@@ -5,7 +5,7 @@ namespace Mercantec.Tech.Web.Notion;
 
 public sealed class NotionClient(HttpClient http)
 {
-    public Task<NotionCollectionView[]> Collections(CancellationToken ct, bool publishedOnly = false) => Get<NotionCollectionView[]>($"notion/collections?publishedOnly={publishedOnly.ToString().ToLowerInvariant()}", ct);
+    public Task<NotionCollectionView[]> Collections(CancellationToken ct, bool publishedOnly = false) => Get<NotionCollectionView[]>($"notion/collections?includeStandaloneRoots=true&publishedOnly={publishedOnly.ToString().ToLowerInvariant()}", ct);
     public Task<NotionCollectionPublicationResult> SetCollectionPublication(Guid id, bool publish, CancellationToken ct)
         => Post<NotionCollectionPublicationResult>($"notion/collections/{id}/{(publish ? "publish" : "unpublish")}", new { }, ct);
     public Task<NotionCollectionView> CreateCollection(string title, Guid? holdId, CancellationToken ct, Guid? iconEmojiId = null, string? slug = null) =>
