@@ -369,6 +369,35 @@ public sealed class KnowledgeChecksControllerTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task ClassQuizBelongsToTheSelectedHoldAndLeavesItsDirectoryWhenFinished()
+    {
+        LiveKnowledgeChecksController Live(Guid sub, bool teacher = false) =>
+            new(_db) { ControllerContext = As(sub, teacher).ControllerContext };
+        var host = Live(_teacher, true);
+        var pupil = Live(_student);
+        var draft = Read<KnowledgeCheckDraftView>(await As(_teacher, true).Create(Draft(Choice()), default));
+        var request = new LiveQuizCreate(draft.Id, true, 20, _hold);
+        Assert.IsType<ForbidResult>(await pupil.Create(request, default));
+        Assert.IsType<NotFoundResult>(await Live(_otherTeacher, true).Create(request, default));
+        Assert.IsType<NotFoundResult>(await Live(_outsider).HoldRooms(_hold, default));
+        var standalone = Read<LiveQuizState>(await host.Create(request with { HoldId = null }, default));
+        var room = Read<LiveQuizState>(await host.Create(request, default));
+        var item = Assert.Single(Read<HoldQuizRoom[]>(await pupil.HoldRooms(_hold, default)));
+        Assert.Equal(room.Code, item.Code);
+        Assert.NotEqual(standalone.Code, item.Code);
+        Assert.False(item.IsHost);
+        Assert.True(Assert.Single(Read<HoldQuizRoom[]>(await host.HoldRooms(_hold, default))).IsHost);
+
+        var player = Read<LiveQuizJoined>(await pupil.Join(room.Code, new("Sofie"), default));
+        var question = Read<LiveQuizState>(await host.Advance(room.Code, new(room.Phase, room.QuestionIndex), default));
+        pupil.Request.Headers[LiveQuiz.PlayerHeader] = player.PlayerToken;
+        var reveal = Read<LiveQuizState>(await pupil.Answer(room.Code, new(question.QuestionIndex, [0]), default));
+        Assert.Equal(LiveQuiz.Reveal, reveal.Phase);
+        Assert.Equal(LiveQuiz.Finished, Read<LiveQuizState>(await host.End(room.Code, default)).Phase);
+        Assert.Empty(Read<HoldQuizRoom[]>(await pupil.HoldRooms(_hold, default)));
+    }
+
     private KnowledgeChecksController As(Guid? sub, bool teacher = false, AppDbContext? context = null)
     {
         var claims = new List<Claim>();

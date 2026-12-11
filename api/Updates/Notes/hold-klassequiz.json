@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-11",
+  "title": "Spil klassequiz fra holdets overblik",
+  "description": "Åbn et hold og vælg Klassequiz. Som underviser kan du vælge Opret quiz, bruge kodeeksemplet eller starte en eksisterende quiz. Når lobbyen åbner, kan eleverne vælge Deltag i quiz fra samme fane.",
+  "link": { "path": "/courses", "label": "Åbn Mine hold" },
+  "after": { "id": "hold-klassequiz", "alt": "Holdets klassequiz med knapper til at oprette og starte en quiz og en åben lobby om programmeringssprog." }
+}

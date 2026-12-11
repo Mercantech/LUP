@@ -172,6 +172,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'me/memberships') return json([{ forloebId: W, forloebName: workspace.name, holdId: H, holdName: workspace.name, role: 'Elev' }]);
   if (p === 'forloeb') return json([{ id: W, name: workspace.name, description: course.description }]);
   if (p === `hold-workspace/${W}` || p === `hold-workspace/holds/${H}`) return json(workspace);
+  if (p === `knowledge-checks/live/holds/${H}`) return json([{ code: '435812', title: 'Hvilket programmeringssprog er dette?', isHost: true }]);
   if (p === 'quests/holds') return json([{ id: H, name: workspace.name, canManage: true }]);
   if (p === 'quests/members') return json(members);
   if (p === 'quests') return json(quests);

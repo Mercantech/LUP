@@ -7,6 +7,9 @@ namespace Mercantec.Tech.Web.KnowledgeChecks;
 
 public sealed class LiveKnowledgeCheckClient(HttpClient http)
 {
+    public Task<HoldQuizRoom[]> HoldRoomsAsync(Guid holdId, CancellationToken ct = default) =>
+        SendAsync<HoldQuizRoom[]>(HttpMethod.Get, $"holds/{holdId:D}", null, null, ct);
+
     public Task<LiveQuizState> CreateAsync(LiveQuizCreate request, CancellationToken ct = default) =>
         SendAsync<LiveQuizState>(HttpMethod.Post, "", request, null, ct);
 

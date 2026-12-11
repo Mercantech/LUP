@@ -28,6 +28,7 @@ public sealed class WorkspaceNavigationTests
     [Theory]
     [InlineData("overview", "overview")]
     [InlineData("content", "content")]
+    [InlineData("quiz", "quiz")]
     [InlineData("polls", "content")]
     [InlineData("materials", "content")]
     [InlineData("submissions", "quests")]

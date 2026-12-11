@@ -9,6 +9,7 @@ public partial class Edit
 {
     [Parameter] public Guid? Id { get; set; }
     [SupplyParameterFromQuery(Name = "hold")] public Guid? RequestedHoldId { get; set; }
+    [SupplyParameterFromQuery(Name = "eksempel")] public string? Example { get; set; }
 
     private readonly List<KnowledgeCheckQuestion> _questions = [];
     private KnowledgeCheckHold[] _holds = [];
@@ -67,7 +68,17 @@ public partial class Edit
             _revision = draft?.Revision;
             _pendingPublication = null;
             _questions.Clear();
-            _questions.AddRange(draft?.Questions ?? [NewQuestion()]);
+            if (draft is null && Example == "sprog")
+            {
+                _title = "Hvilket programmeringssprog er dette?";
+                _topic = "Programmering";
+                _questions.AddRange([
+                    LanguageQuestion("for tal in range(3):\n    print(tal)", 0, "Kolon og indrykning afgrænser løkken i Python."),
+                    LanguageQuestion("const tal = [1, 2, 3];\nconsole.log(tal.length);", 1, "const erklærer en variabel i JavaScript, og console.log skriver til konsollen."),
+                    LanguageQuestion("SELECT navn FROM elever\nORDER BY navn;", 2, "SELECT og ORDER BY henter og sorterer rækker i SQL.")
+                ]);
+            }
+            else _questions.AddRange(draft?.Questions ?? [NewQuestion()]);
             _publications = index.Publications.Where(item => item.CanManage && item.QuizId == _draftId).ToArray();
             _ready = true;
         }
@@ -111,7 +122,7 @@ public partial class Edit
             if (Id is null)
             {
                 _loadedRoute = draft.Id;
-                Nav.NavigateTo($"/videnstjek/rediger/{draft.Id}", replace: true);
+                Nav.NavigateTo($"/videnstjek/rediger/{draft.Id}{(RequestedHoldId is Guid requested ? $"?hold={requested:D}" : "")}", replace: true);
             }
         }
         catch (KnowledgeCheckException ex) { _error = ex.Message; }
@@ -138,6 +149,9 @@ public partial class Edit
     }
 
     private static KnowledgeCheckQuestion NewQuestion() => new(Guid.NewGuid(), "single", "", ["", ""], [], [], false, "", null);
+    private static KnowledgeCheckQuestion LanguageQuestion(string code, int answer, string explanation) =>
+        new(Guid.NewGuid(), "single", $"Hvilket sprog er dette?\n```\n{code}\n```", ["Python", "JavaScript", "SQL"],
+            [answer], [], false, explanation, null);
 
     private void AddQuestion() => _questions.Add(NewQuestion());
 

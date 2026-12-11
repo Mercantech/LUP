@@ -20,6 +20,8 @@ public partial class AppDbContext
             entity.Property(x => x.Title).HasMaxLength(160);
             entity.HasIndex(x => x.Code).IsUnique();
             entity.HasIndex(x => x.ExpiresAtUtc);
+            entity.HasIndex(x => new { x.ListedHoldId, x.ExpiresAtUtc });
+            entity.HasOne<Hold>().WithMany().HasForeignKey(x => x.ListedHoldId).OnDelete(DeleteBehavior.SetNull);
         });
         model.Entity<KnowledgeCheckQuiz>(entity =>
         {

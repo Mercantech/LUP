@@ -155,6 +155,7 @@ public partial class Detail
             yield return ("content", "Undervisning", "book", _workspace?.Pages.Length ?? 0);
             yield return ("quests", "Opgaver", "target", _workspace?.QuestCount);
             yield return ("calendar", "Kalender", "calendar", null);
+            yield return ("quiz", "Klassequiz", "rocket", null);
             yield return ("groups", "Klassen", "people", _workspace?.GroupCount);
         }
     }

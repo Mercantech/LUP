@@ -21,6 +21,7 @@ public partial class LiveHost
 
     [Parameter] public string? Code { get; set; }
     [SupplyParameterFromQuery(Name = "sourceId")] public string? SourceId { get; set; }
+    [SupplyParameterFromQuery(Name = "hold")] public Guid? HoldId { get; set; }
     [SupplyParameterFromQuery(Name = "fromDraft")] public bool? FromDraft { get; set; }
 
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
@@ -163,7 +164,7 @@ public partial class LiveHost
         _error = null;
         try
         {
-            var state = await Client.CreateAsync(new(source, _source[0] == 'd', _seconds), token);
+            var state = await Client.CreateAsync(new(source, _source[0] == 'd', _seconds, HoldId), token);
             if (!token.IsCancellationRequested) Nav.NavigateTo($"/videnstjek/live/{state.Code}/vaert");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }

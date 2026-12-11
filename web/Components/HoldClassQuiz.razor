@@ -1,0 +1,85 @@
+@using Mercantec.Tech.Web.KnowledgeChecks
+@inject LiveKnowledgeCheckClient Live
+@implements IDisposable
+
+<section class="panel hold-klassequiz" aria-labelledby="klassequiz-title">
+    <header>
+        <h2 id="klassequiz-title">Klassequiz</h2>
+        @if (CanManage)
+        {
+            <p>Åbn en lobby, så eleverne kan deltage her fra holdet. Du styrer spørgsmålene og viser svarene undervejs.</p>
+            <div class="quiz-actions">
+                <a class="action" href="@($"/videnstjek/live?hold={HoldId:D}")">Start en quiz</a>
+                <a class="secondary" href="@($"/videnstjek/rediger/ny?hold={HoldId:D}")">Opret quiz</a>
+                <a href="@($"/videnstjek/rediger/ny?hold={HoldId:D}&eksempel=sprog")">Brug eksemplet »Gæt programmeringssproget«</a>
+            </div>
+        }
+    </header>
+    <h3>Åbne quizzer</h3>
+    @if (_error is not null)
+    {
+        <p role="status">@_error</p>
+    }
+    else if (_rooms is null)
+    {
+        <p role="status">Henter holdets quizzer…</p>
+    }
+    @if (_rooms is { Length: 0 } && _error is null)
+    {
+        <p>Ingen åben quiz lige nu. Når en underviser starter en quiz på holdet, vises den her automatisk.</p>
+    }
+    @foreach (var room in _rooms ?? [])
+    {
+        <div class="quiz-room" @key="room.Code">
+            <div><strong>@room.Title</strong><small>Spil-PIN @room.Code</small></div>
+            @if (CanManage && room.IsHost)
+            {
+                <a class="action" href="@($"/videnstjek/live/{room.Code}/vaert")">Åbn værtsvisning</a>
+            }
+            else
+            {
+                <a class="action" href="@($"/spil/{room.Code}")">Deltag i quiz</a>
+            }
+        </div>
+    }
+    <a class="quiz-pin" href="/spil">Deltag med en PIN-kode</a>
+</section>
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+    private readonly CancellationTokenSource _scope = new();
+    private HoldQuizRoom[]? _rooms;
+    private string? _error;
+
+    protected override void OnInitialized() => _ = ObserveRoomsAsync(_scope.Token);
+
+    private async Task ObserveRoomsAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            do
+            {
+                try
+                {
+                    _rooms = await Live.HoldRoomsAsync(HoldId, ct);
+                    _error = null;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or LiveQuizException or TaskCanceledException && !ct.IsCancellationRequested)
+                {
+                    _rooms = null;
+                    _error = "Holdets quizzer kunne ikke hentes. Prøver igen om lidt.";
+                }
+                if (!ct.IsCancellationRequested) await InvokeAsync(StateHasChanged);
+            } while (await timer.WaitForNextTickAsync(ct));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    public void Dispose()
+    {
+        _scope.Cancel();
+        _scope.Dispose();
+    }
+}

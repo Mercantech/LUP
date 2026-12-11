@@ -14,7 +14,7 @@
         <div><h1>@(Id is null ? "Opret videnstjek" : "Rediger videnstjek")</h1><p>Byg spørgsmål med forklaringer, som eleverne kan bruge efter aflevering.</p></div>
         @if (CanManage && _ready && Id is Guid savedId)
         {
-            <a class="secondary" href="@($"/videnstjek/live?sourceId={savedId}&fromDraft=true")">Spil gemt kladde live</a>
+            <a class="secondary" href="@($"/videnstjek/live?sourceId={savedId}&fromDraft=true{(RequestedHoldId is Guid hold ? $"&hold={hold:D}" : "")}")">Spil gemt kladde live</a>
         }
     </header>
     @if (!CanManage)
