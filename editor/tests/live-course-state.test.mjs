@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeRoundForBlock, validLiveChoices, visibleEntries, wordCloud } from '../src/live-course-state.mjs';
+import { activeRoundForBlock, favorites, validLiveChoices, visibleEntries, wordCloud } from '../src/live-course-state.mjs';
+
+test('favorites keep ties, omit unapproved and unvoted entries, and stop after third place', () => {
+  const entries = [8, 3, 5, 3, 1, 0].map(votes => ({ approved: true, votes }));
+  entries.push({ approved: false, votes: 99 });
+  assert.deepEqual(favorites(entries).map(({ rank, entry }) => [rank, entry.votes]), [[1, 8], [2, 5], [3, 3], [3, 3]]);
+  assert.deepEqual(favorites([{ approved: true, votes: 0 }]), []);
+});
 
 test('a round binds to a specific block and private module version', () => {
   const round = { id: 'runde', blockId: 'blok', moduleId: 'version-2' };

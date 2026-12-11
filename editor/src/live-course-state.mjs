@@ -25,6 +25,19 @@ export function visibleEntries(round) {
   return round.showResults ? round.entries.filter(entry => entry.approved) : [];
 }
 
+/** Competition ranking. A tie at the third place includes everyone sharing it. @param {LiveEntry[]} entries */
+export function favorites(entries) {
+  const sorted = entries.filter(entry => entry.approved && entry.votes > 0).sort((a, b) => b.votes - a.votes);
+  const places = [];
+  let rank = 0;
+  for (const [index, entry] of sorted.entries()) {
+    if (entry.votes !== sorted[index - 1]?.votes) rank = index + 1;
+    if (rank > 3) break;
+    places.push({ rank, entry });
+  }
+  return places;
+}
+
 /** @param {LiveEntry[]} entries */
 export function wordCloud(entries) {
   const words = new Map();

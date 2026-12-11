@@ -4,7 +4,7 @@ import {
   liveKinds, LiveRequestError, type LiveClient, type LiveEntry, type LiveHistory, type LiveKind, type LiveModule,
   type LivePollType, type LiveRound, type LiveSnapshot,
 } from './live-course-api';
-import { activeRoundForBlock, liveMaxOptions, liveOptionLimit, livePromptLimit, validLiveChoices, visibleEntries, wordCloud } from './live-course-state.mjs';
+import { activeRoundForBlock, favorites, liveMaxOptions, liveOptionLimit, livePromptLimit, validLiveChoices, visibleEntries, wordCloud } from './live-course-state.mjs';
 import { enterFullscreen, leaveFullscreen } from './fullscreen.mjs';
 import './live-course.css';
 
@@ -62,7 +62,9 @@ export function LiveCourseProvider({ client, enabled, children }:
         } finally { reading = false; }
       }
       if (!lifetime.signal.aborted) {
-        timer = window.setTimeout(read, document.hidden ? 12000 : current.current ? 2200 : 4500);
+        const revealAt = current.current?.round?.revealAtUtc;
+        const interval = revealAt ? Math.min(2200, Math.max(300, Date.parse(revealAt) - Date.now() + 80)) : 2200;
+        timer = window.setTimeout(read, document.hidden ? 12000 : current.current ? interval : 4500);
       }
     };
     const resume = () => { if (!document.hidden) void read(); };
@@ -260,11 +262,14 @@ function useSecondsLeft(deadlineUtc: string | null) {
 function RoundAnswer({ runtime, session, round }: { runtime: Runtime; session: LiveSnapshot; round: LiveRound }) {
   const [choice, setChoice] = useState<number | null>(round.yourChoice);
   const [text, setText] = useState('');
+  const [submittedCount, setSubmittedCount] = useState(0);
   const remaining = useSecondsLeft(round.deadlineUtc);
   const disabled = runtime.busy || runtime.offline || !round.open || remaining === 0;
   const multiple = round.kind === 'qa' || round.kind === 'brainstorm';
   const maxLength = round.kind === 'word-cloud' ? 60 : 280;
-  const submitted = round.hasAnswered ? <p className="notion-live-answered" role="status">✓ {multiple ? 'Dit bidrag' : 'Dit svar'} er gemt.</p> : null;
+  const submitted = round.hasAnswered ? <p className="notion-live-answered" role="status">
+    <span key={submittedCount} aria-hidden="true" className={submittedCount ? 'notion-live-saved-mark' : undefined}>✓</span> {multiple ? 'Dit bidrag' : 'Dit svar'} er gemt.
+  </p> : null;
   if (round.hasAnswered && !multiple) return submitted;
   if (!round.open || remaining === 0) return <>{submitted}<p>Svarene er lukket.</p></>;
   const textRound = usesText(round);
@@ -272,7 +277,11 @@ function RoundAnswer({ runtime, session, round }: { runtime: Runtime; session: L
     event.preventDefault();
     if (disabled) return;
     void runtime.command([session.id, 'rounds', round.id, 'answer'], textRound ? { text: text.trim() } : { choice })
-      .then(saved => { if (saved && multiple) setText(''); });
+      .then(saved => {
+        if (!saved) return;
+        setSubmittedCount(count => count + 1);
+        if (multiple) setText('');
+      });
   }}>
     {remaining !== null && <span className="notion-live-timer">{remaining} sek.</span>}
     {textRound ? <label>{round.kind === 'qa' ? 'Dit spørgsmål' : round.kind === 'brainstorm' ? 'Din idé' : round.kind === 'word-cloud' ? 'Dit ord' : 'Dit svar'}
@@ -280,9 +289,11 @@ function RoundAnswer({ runtime, session, round }: { runtime: Runtime; session: L
         ? <input type="text" value={text} maxLength={maxLength} required disabled={disabled} onChange={event => setText(event.target.value)} />
         : <textarea value={text} maxLength={maxLength} rows={2} required disabled={disabled} onChange={event => setText(event.target.value)} />}
     </label> :
-      <fieldset><legend>Vælg dit svar</legend>{round.options.map((option, index) =>
+      <fieldset><legend>Vælg dit svar</legend><div className="notion-live-options">{round.options.map((option, index) =>
         <label className="notion-live-answer-option" key={index}><input type="radio" name={'svar-' + round.id} disabled={disabled}
-          checked={choice === index} onChange={() => setChoice(index)} />{option}</label>)}</fieldset>}
+          checked={choice === index} onChange={() => setChoice(index)} />
+          {round.kind === 'quiz' && <span className="notion-live-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>}
+          <span>{option}</span></label>)}</div></fieldset>}
     <button type="submit" className="notion-live-primary" disabled={disabled || (textRound ? !text.trim() : choice === null)}>
       {round.kind === 'qa' ? 'Send spørgsmål' : round.kind === 'brainstorm' ? 'Send idé' : 'Send svar'}
     </button>
@@ -294,29 +305,116 @@ function Ranking({ snapshot }: { snapshot: LiveSnapshot }) {
     <h3>Stilling</h3><ol>{snapshot.ranking!.map((entry, index) => <li key={index}>{entry.label}<strong>{entry.score} point</strong></li>)}</ol>
   </section> : null;
 }
-function RoundResults({ round, session, runtime, participant }:
-  { round: LiveRound; session: LiveSnapshot; runtime: Runtime; participant: boolean }) {
+function ActivityHeading({ kind, round }: { kind: LiveKind; round: LiveRound | null }) {
+  const activity = liveKinds.find(item => item.kind === kind);
+  return <>
+    <span className="notion-live-kind"><i aria-hidden="true">{activity?.icon}</i>{activity?.title}</span>
+    {round && <span className="notion-live-round-state" data-open={round.open}>
+      {round.open ? 'Åben for svar' : 'Lukket'}{round.totalAnswers !== null && <span>{round.totalAnswers} svar</span>}
+    </span>}
+  </>;
+}
+function VoteButton({ entry, disabled, onVote }: { entry: LiveEntry; disabled: boolean; onVote: (voted: boolean) => Promise<boolean> }) {
+  const [votedHere, setVotedHere] = useState(false);
+  return <button type="button" aria-pressed={entry.yourVote} disabled={disabled}
+    aria-label={(entry.yourVote ? 'Fjern stemme' : 'Stem') + ' på ' + entry.text + ' (' + entry.votes + ' stemmer)'}
+    onClick={async () => {
+      const voted = !entry.yourVote;
+      if (await onVote(voted)) setVotedHere(voted);
+    }}>
+    <span aria-hidden="true" className={entry.yourVote && votedHere ? 'notion-live-vote-burst' : undefined}>
+      {entry.yourVote ? '✓' : '↑'}
+    </span> {entry.yourVote ? 'Stemt' : 'Stem'} <b>{entry.votes}</b>
+  </button>;
+}
+function RoundResults({ round, session, runtime, participant, presenting }:
+  { round: LiveRound; session: LiveSnapshot; runtime: Runtime; participant: boolean; presenting: boolean }) {
+  const [spotlight, setSpotlight] = useState('');
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [pickedQuestion, setPickedQuestion] = useState('');
+  const seconds = useSecondsLeft(round.revealAtUtc ?? null);
   const entries = participant && (round.kind === 'qa' || round.kind === 'brainstorm')
     ? round.entries.filter(entry => entry.approved) : visibleEntries(round);
+  const words = round.kind === 'word-cloud' ? wordCloud(entries) : [];
+  const featuredWord = words.find(word => word.text === spotlight);
+  const voting = round.kind === 'qa' || round.kind === 'brainstorm';
+  const host = presenting && session.mayManage;
+  const question = host && round.kind === 'qa' ? entries.find(entry => entry.id === pickedQuestion) : undefined;
+  const questionText = (entry: LiveEntry) => host && round.kind === 'qa'
+    ? <button className="notion-live-question-pick" type="button" aria-pressed={pickedQuestion === entry.id}
+        onClick={() => setPickedQuestion(entry.id)}>{entry.text}</button> : entry.text;
+  const places = host && voting ? favorites(round.entries) : [];
+  const previousTotal = round.previousCounts?.reduce((sum, count) => sum + count, 0) ?? 0;
+  const markQuestion = (entry: LiveEntry) => round.kind === 'qa' && (host
+    ? <button type="button" aria-pressed={!!entry.answered} disabled={runtime.busy || runtime.offline}
+        onClick={() => void runtime.command([session.id, 'rounds', round.id, 'entries', entry.id, 'answered'], { answered: !entry.answered })}>
+        {entry.answered ? '✓ Besvaret' : 'Markér som besvaret'}</button>
+    : entry.answered && <small>✓ Besvaret</small>);
   return <>
+    {round.revealAtUtc && seconds !== null && !round.showResults && <div className="notion-live-countdown" role="status">Facit om
+      <strong key={seconds}>{seconds > 0 ? seconds : '…'}</strong></div>}
+    {participant && round.kind === 'quiz' && round.showResults && round.correctChoice != null && round.yourChoice === round.correctChoice &&
+      <p className="notion-live-win" role="status"><span aria-hidden="true">✦</span> Du svarede rigtigt!</p>}
+    {presenting && !round.showResults && round.options.length > 0 && <ul className="notion-live-options notion-live-project-choices" aria-label="Svarmuligheder">
+      {round.options.map((option, index) => <li key={index}>
+        {round.kind === 'quiz' && <span className="notion-live-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>}
+        <span>{option}</span>
+      </li>)}
+    </ul>}
     {round.showResults && round.counts && <ul className="notion-live-results">
       {round.options.map((option, index) => {
         const count = round.counts?.[index] ?? 0;
         const total = round.totalAnswers ?? 0;
         const percentage = total > 0 ? Math.round(count * 100 / total) : 0;
-        return <li key={index}><span>{option}{round.correctChoice === index && ' · Facit'}</span><span>{count} ({percentage} %)</span>
-          <progress max={100} value={percentage} aria-label={option + ' – ' + percentage + ' %'} /></li>;
+        return <li key={index} data-correct={round.correctChoice === index}><div className="notion-live-result-option">{option}
+          {round.correctChoice === index && <small className="notion-live-facit">✓ Facit</small>}
+          {participant && round.yourChoice === index && <small>Dit valg</small>}</div>
+          {round.previousCounts ? <div className="notion-live-comparison">
+            {[{ label: 'Forrige runde', n: round.previousCounts[index], percent: previousTotal ? Math.round(round.previousCounts[index] * 100 / previousTotal) : 0 },
+              { label: 'Nu', n: count, percent: percentage }].map(item => <div key={item.label}>
+              <span>{item.label}</span><strong>{item.percent} %</strong><small>{item.n} svar</small>
+              <div className="notion-live-bar" aria-hidden="true"><span style={{ width: item.percent + '%' }} /></div>
+            </div>)}</div> : <><span className="notion-live-tally">{count} svar <strong>{percentage} %</strong></span>
+          <div className="notion-live-bar" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} aria-label={option}>
+            <span style={{ width: percentage + '%' }} />
+          </div></>}</li>;
       })}
     </ul>}
-    {entries.length > 0 && (round.kind === 'word-cloud' ? <ul className="notion-live-cloud" aria-label="Ordsky">
-      {wordCloud(entries).map(word => <li key={word.id} aria-label={word.text + ' · ' + word.count + ' svar'}
-        style={{ fontSize: 1 + Math.min(1.5, (word.count - 1) * .3) + 'em' }}>{word.text}</li>)}
-    </ul> : <ul className="notion-live-entries">
-      {entries.map(entry => <li key={entry.id}><span>{entry.text}{participant && entry.isMine && <small> · Dit bidrag</small>}</span>{(round.kind === 'qa' || round.kind === 'brainstorm') &&
-        (participant ? <button type="button" aria-pressed={entry.yourVote} disabled={runtime.busy || runtime.offline || !round.open}
-          onClick={() => { void runtime.command([session.id, 'rounds', round.id, 'entries', entry.id, 'vote'], { voted: !entry.yourVote }); }}>Stem · {entry.votes}</button>
-          : <span>{entry.votes} stemmer</span>)}</li>)}
-    </ul>)}
+    {words.length > 0 && <div className="notion-live-cloud-board"><span className="notion-live-cloud-key">Antal svar pr. ord</span>
+      {host && featuredWord && <div className="notion-live-word-focus" aria-live="polite">
+        <strong key={featuredWord.text}>{featuredWord.text}</strong><span>{featuredWord.count} svar</span>
+        <button type="button" onClick={() => setSpotlight('')}>Fjern fremhævning</button></div>}
+      <ul className="notion-live-cloud" aria-label="Ordsky">
+      {words.map(word => <li key={word.id} aria-label={word.text + ' · ' + word.count + ' svar'}
+        data-frequent={word.count > 1 && word.count === words[0].count}
+        style={{ fontSize: 1 + 1.15 * Math.log2(word.count) / Math.max(1, Math.log2(words[0].count)) + 'em' }}>
+        {host ? <button type="button" className="notion-live-word-face" aria-pressed={spotlight === word.text}
+          aria-label={'Fremhæv ' + word.text} onClick={() => setSpotlight(spotlight === word.text ? '' : word.text)}>
+          <span>{word.text}</span><sup aria-hidden="true">{word.count}</sup></button>
+        : <span className="notion-live-word-face" key={word.count}><span>{word.text}</span><sup aria-hidden="true">{word.count}</sup></span>}</li>)}
+      </ul></div>}
+    {host && places.length > 0 && <button type="button" aria-pressed={round.showResults && showFavorites} disabled={runtime.busy || runtime.offline}
+      onClick={async () => {
+        if (round.showResults) setShowFavorites(!showFavorites);
+        else if (await runtime.command([session.id, 'rounds', round.id, 'control'], { action: 'show' })) setShowFavorites(true);
+      }}>{round.showResults && showFavorites ? 'Vis alle bidrag' : 'Vis holdets favoritter'}</button>}
+    {question && <aside className="notion-live-question-focus" aria-label="Valgt spørgsmål">
+      <strong key={question.id}>{question.text}</strong>
+      <div>{markQuestion(question)} <button type="button" onClick={() => setPickedQuestion('')}>Luk fremhævning</button></div>
+    </aside>}
+    {entries.length > 0 && round.kind !== 'word-cloud' && <>
+      {voting && <p className="notion-live-collection-title">{showFavorites && places.length > 0 ? 'Holdets favoritter'
+        : round.kind === 'qa' ? 'Holdets spørgsmål' : 'Holdets idéer'} <span>{showFavorites && places.length > 0 ? places.length : entries.length}</span></p>}
+      {showFavorites && places.length > 0 ? <ol className="notion-live-podium" aria-label="Holdets favoritter">
+        {places.map(({ rank, entry }) => <li key={entry.id} value={rank} data-rank={rank}><b aria-label={'Plads ' + rank}>{rank}.</b>
+          <div><strong>{questionText(entry)}</strong><small>{entry.votes} {entry.votes === 1 ? 'stemme' : 'stemmer'}</small></div>
+          {markQuestion(entry)}</li>)}
+      </ol> : <ul className="notion-live-entries notion-live-contributions">
+      {entries.map(entry => <li key={entry.id}><span>{questionText(entry)}{participant && entry.isMine && <small> · Dit bidrag</small>}</span>{voting &&
+        (participant ? <VoteButton entry={entry} disabled={runtime.busy || runtime.offline || !round.open}
+          onVote={voted => runtime.command([session.id, 'rounds', round.id, 'entries', entry.id, 'vote'], { voted })} />
+          : <span>{entry.votes} stemmer</span>)}{markQuestion(entry)}</li>)}
+    </ul>}</>}
     {round.showResults && round.kind === 'quiz' && <Ranking snapshot={session} />}
   </>;
 }
@@ -387,22 +485,33 @@ export function LiveActivity({ blockId, moduleId, kind, prompt, editable, presen
       onClick={() => { void runtime.command([snapshot.id, 'rounds'], { moduleId, blockId }); }}>{round ? 'Start ny runde' : 'Åbn for svar'}</button>}
     {round?.open && <button type="button" disabled={controlsDisabled} onClick={() => { void control('close'); }}>Luk for svar</button>}
     {round && <button type="button" disabled={controlsDisabled} onClick={() => { void control(round.showResults ? 'hide' : 'show'); }}>{round.showResults ? 'Skjul resultater' : 'Vis resultater'}</button>}
+    {round?.kind === 'quiz' && !round.showResults && !round.revealAtUtc && <button type="button" disabled={controlsDisabled}
+      onClick={() => void control('countdown')}>Afslør med nedtælling</button>}
+    {round?.kind === 'poll' && round.showResults && round.counts && <button type="button" disabled={controlsDisabled}
+      onClick={() => void runtime.command([snapshot.id, 'rounds'], { moduleId, blockId, repeatOf: round.id })}>Stem igen</button>}
     {ranked && <button type="button" disabled={controlsDisabled} onClick={() => {
       void runtime.command([snapshot.id, 'ranking'], { visible: !snapshot.rankingVisible });
     }}>{snapshot.rankingVisible ? 'Skjul stilling' : 'Vis stilling'}</button>}
   </div>;
-  return <section className="notion-live-activity" contentEditable={false} id={!presenting ? 'live-aktivitet-' + blockId : undefined}
+  const results = round && runtime && snapshot && <RoundResults key={round.id} round={round} session={snapshot} runtime={runtime} participant={participant && !presenting} presenting={presenting} />;
+  const voteBoard = participant && !presenting && (kind === 'brainstorm' || kind === 'qa');
+  return <section className="notion-live-activity" data-kind={kind} contentEditable={false} id={!presenting ? 'live-aktivitet-' + blockId : undefined}
     aria-label={kinds[kind]}>
-    <header><span className="notion-live-kind">{kinds[kind] || 'Liveaktivitet'}</span>{round && <span>{round.open ? 'Åben for svar' : 'Lukket'}{round.totalAnswers !== null && ' · ' + round.totalAnswers + ' svar'}</span>}
+    <header><ActivityHeading kind={kind} round={round} />
       {mayFocus && <button type="button" onClick={openFocus}>Fuld skærm</button>}
     </header>
     <p className="notion-live-prompt">{round?.prompt ?? (prompt || 'Aktiviteten mangler et spørgsmål')}</p>
     {editable && runtime && <ConfigureActivity client={runtime.client} blockId={blockId} moduleId={moduleId} kind={kind} prompt={prompt} onSave={onSave} />}
     {hostControls}
     {round && runtime && snapshot && <>
-      {participant && !presenting && <RoundAnswer key={round.id} runtime={runtime} session={snapshot} round={round} />}
-      {participant && !presenting && runtime.issue && runtime.issueRoundId === round.id && <p role="alert">{runtime.issue}</p>}
-      <RoundResults round={round} session={snapshot} runtime={runtime} participant={participant && !presenting} />
+      {kind === 'word-cloud' && results}
+      <div className={voteBoard ? 'notion-live-voting' : undefined}>
+        {participant && !presenting && <div className="notion-live-response">
+          <RoundAnswer key={round.id} runtime={runtime} session={snapshot} round={round} />
+          {runtime.issue && runtime.issueRoundId === round.id && <p role="alert">{runtime.issue}</p>}
+        </div>}
+        {kind !== 'word-cloud' && <div>{results}</div>}
+      </div>
       {!presenting && snapshot.mayManage && <Moderation runtime={runtime} session={snapshot} round={round} />}
     </>}
     {!editable && !round && !showHost && <p className="notion-live-note">Afventer underviseren.</p>}
@@ -414,12 +523,11 @@ export function LiveActivity({ blockId, moduleId, kind, prompt, editable, presen
         if (performance.now() - nativeExitedAt.current > 300) closeFocus();
       }}>
       <div ref={focusScreen} className="notion-live-focus-screen">
-        <header className="notion-live-focus-header"><span className="notion-live-kind">{kinds[kind]}</span>
-          <span>{round.open ? 'Åben for svar' : 'Lukket'}{round.totalAnswers !== null && ' · ' + round.totalAnswers + ' svar'}</span>
+        <header className="notion-live-focus-header"><ActivityHeading kind={kind} round={round} />
           <button type="button" autoFocus onClick={closeFocus}>Luk fuld skærm</button>
         </header>
         <div className="notion-live-focus-content"><h2>{round.prompt}</h2>
-          <RoundResults round={round} session={snapshot} runtime={runtime} participant={false} />
+          <RoundResults key={round.id} round={round} session={snapshot} runtime={runtime} participant={false} presenting />
         </div>
         <footer>{hostControls}{runtime.offline && <p role="status">Forbindelsen blev afbrudt. LUP forsøger at forbinde igen.</p>}
           {runtime.issue && <p role="alert">{runtime.issue}</p>}

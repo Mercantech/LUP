@@ -36,8 +36,8 @@ public sealed partial class LiveCourseController(AppDbContext db, CourseAccess c
         // snapshot only when neither of those clocks can have changed it.
         if (session.Id == sessionId && session.Revision == after
             && !await db.LiveCourseReactions.AnyAsync(r => r.SessionId == session.Id, ct)
-            && !await db.LiveCourseRounds.AnyAsync(r => r.Id == session.ActiveRoundId && r.DeadlineUtc != null
-                && r.ClosedAtUtc == null, ct))
+            && !await db.LiveCourseRounds.AnyAsync(r => r.Id == session.ActiveRoundId
+                && (r.RevealAtUtc != null || r.DeadlineUtc != null && r.ClosedAtUtc == null), ct))
             return StatusCode(StatusCodes.Status304NotModified);
         return Ok(await BuildView(session, access, now, ct));
     }

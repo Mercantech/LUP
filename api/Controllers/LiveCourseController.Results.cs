@@ -59,7 +59,7 @@ public sealed partial class LiveCourseController
             : null;
         return new(new(session.Id, session.PublishedRevision, session.SlideIndex, session.Revision, access.MayManage,
             reactions, round is null ? null : await BuildRound(round, access, now, ct), session.RankingVisible,
-            session.RankingVisible ? await BuildRanking(session.Id, ct) : []));
+            session.RankingVisible ? await BuildRanking(session.Id, now, ct) : []));
     }
 
     private async Task<LiveCourseRoundView> BuildRound(LiveCourseRound round, PageAccess access, DateTime now, CancellationToken ct)
@@ -68,7 +68,8 @@ public sealed partial class LiveCourseController
         var options = Choices(module);
         var textMode = EffectivePollType(module) == "text";
         var wordCloud = module.Kind == "word-cloud";
-        var visible = round.ShowResults || access.MayManage;
+        var revealed = round.ShowResults || round.RevealAtUtc <= now;
+        var visible = revealed || access.MayManage;
         var answerQuery = db.LiveCourseEntries.AsNoTracking().Where(e => e.RoundId == round.Id);
         var own = await answerQuery.Where(e => e.UserSub == access.UserSub).OrderByDescending(e => e.Slot).FirstOrDefaultAsync(ct);
         var publicText = !access.MayManage && textMode
@@ -89,10 +90,14 @@ public sealed partial class LiveCourseController
         var entries = textMode && (visible || CanVote(module))
             ? await BuildEntries(publicText, module, access, ct)
             : [];
+        var previousCounts = revealed && round.PreviousPollRoundId is Guid previous
+            ? PollRules.Counts(options.Length, await db.LiveCourseEntries.AsNoTracking().Where(e => e.RoundId == previous)
+                .Select(e => e.Choice).ToArrayAsync(ct)) : null;
         return new(round.Id, module.Id, module.BlockId, module.Kind, module.Prompt, options,
-            IsOpen(round, now), round.ShowResults, round.DeadlineUtc is DateTime deadline ? Stamp(deadline) : null,
+            IsOpen(round, now), revealed, round.DeadlineUtc is DateTime deadline ? Stamp(deadline) : null,
             own is not null, own?.Choice, own is not null && (own.Approved == true || wordCloud && own.Approved is null) ? own.Text : null, counts,
-            round.ShowResults && module.Kind == "quiz" ? module.CorrectChoice : null, entries, total, module.PollType);
+            revealed && module.Kind == "quiz" ? module.CorrectChoice : null, entries, total, module.PollType,
+            previousCounts, !revealed && round.RevealAtUtc is DateTime reveal ? Stamp(reveal) : null);
     }
 
     private async Task<LiveCourseEntryView[]> BuildEntries(IQueryable<LiveCourseEntry> query, LiveCourseModule module,
@@ -122,13 +127,13 @@ public sealed partial class LiveCourseController
 
     private static LiveCourseEntryView EntryView(LiveCourseEntry answer, PageAccess access, int votes, bool ownVote, bool approved) =>
         new(answer.Id, answer.Text!, approved, votes, ownVote, answer.UserSub == access.UserSub,
-            answer.Approved is not null);
+            answer.Approved is not null, answer.Answered);
 
-    private async Task<LiveCourseRank[]> BuildRanking(Guid sessionId, CancellationToken ct)
+    private async Task<LiveCourseRank[]> BuildRanking(Guid sessionId, DateTime now, CancellationToken ct)
     {
         var scores = await (from answer in db.LiveCourseEntries.AsNoTracking()
             join round in db.LiveCourseRounds.AsNoTracking() on answer.RoundId equals round.Id
-            where round.SessionId == sessionId && round.Module.Kind == "quiz" && round.ShowResults
+            where round.SessionId == sessionId && round.Module.Kind == "quiz" && (round.ShowResults || round.RevealAtUtc <= now)
             group new { answer.Choice, round.Module.CorrectChoice } by answer.UserSub into participant
             select new { UserSub = participant.Key, Score = participant.Count(a => a.Choice == a.CorrectChoice) }).ToArrayAsync(ct);
         return scores.OrderBy(s => s.UserSub).Select((s, index) => new LiveCourseRank($"Deltager {index + 1}", s.Score))

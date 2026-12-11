@@ -24,7 +24,14 @@ public sealed partial class LiveCourseController
                 && m.PageId == pageId && m.BlockId == request.BlockId, ct);
             if (module is null) return NotFound();
             var current = await ActiveRound(session, session.ActiveRoundId, ct);
-            if (current?.ModuleId == module.Id && IsOpen(current, now)) return null;
+            if (request.RepeatOf is Guid previous)
+            {
+                if (current?.ModuleId != module.Id || module.Kind != "poll" || EffectivePollType(module) == "text")
+                    return BadRequest(new { error = "invalid_repeat" });
+                if (current.PreviousPollRoundId == previous) return null;
+                if (current.Id != previous || !current.ShowResults) return Conflict(new { error = "round_changed" });
+            }
+            else if (current?.ModuleId == module.Id && IsOpen(current, now)) return null;
             if (await db.LiveCourseRounds.CountAsync(r => r.SessionId == session.Id, ct) >= MaxRoundsPerSession)
                 return Conflict(new { error = "round_limit" });
             await CloseRound(session, now, ct);
@@ -32,6 +39,7 @@ public sealed partial class LiveCourseController
             {
                 Id = Guid.NewGuid(), SessionId = sessionId, ModuleId = module.Id, OpenedAtUtc = now,
                 ShowResults = module.Kind == "word-cloud",
+                PreviousPollRoundId = request.RepeatOf,
                 DeadlineUtc = module.DurationSeconds is int seconds ? now.AddSeconds(seconds) : null
             };
             db.LiveCourseRounds.Add(round);
@@ -52,11 +60,17 @@ public sealed partial class LiveCourseController
                     round.ClosedAtUtc ??= now;
                     break;
                 case "show":
+                    round.RevealAtUtc = null;
                     if (round.Module.Kind == "quiz") round.ClosedAtUtc ??= now;
                     round.ShowResults = true;
                     break;
                 case "hide":
+                    round.RevealAtUtc = null;
                     round.ShowResults = false;
+                    break;
+                case "countdown" when round.Module.Kind == "quiz" && !round.ShowResults:
+                    round.ClosedAtUtc ??= now;
+                    round.RevealAtUtc ??= now.AddSeconds(3);
                     break;
                 default:
                     return BadRequest(new { error = "invalid_round_action" });
@@ -112,6 +126,20 @@ public sealed partial class LiveCourseController
             var entry = await db.LiveCourseEntries.FirstOrDefaultAsync(e => e.RoundId == roundId && e.Id == entryId, ct);
             if (entry is null) return NotFound();
             entry.Approved = request.Approved;
+            return null;
+        }, ct);
+
+    [HttpPost("{sessionId:guid}/rounds/{roundId:guid}/entries/{entryId:guid}/answered")]
+    public Task<ActionResult<LiveCourseView>> MarkAnswered(Guid pageId, Guid sessionId, Guid roundId, Guid entryId,
+        MarkLiveQuestion request, CancellationToken ct) =>
+        Change(pageId, sessionId, true, async (session, _, _) =>
+        {
+            var round = await ActiveRound(session, roundId, ct);
+            if (round?.Module.Kind != "qa") return NotFound();
+            var question = await db.LiveCourseEntries.SingleOrDefaultAsync(e => e.RoundId == roundId
+                && e.Id == entryId && e.Approved == true, ct);
+            if (question is null) return NotFound();
+            question.Answered = request.Answered;
             return null;
         }, ct);
 

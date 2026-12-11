@@ -28,6 +28,7 @@ export interface LiveEntry {
   yourVote: boolean;
   isMine: boolean;
   moderated?: boolean;
+  answered?: boolean;
 }
 export interface LiveRound {
   id: string;
@@ -47,6 +48,8 @@ export interface LiveRound {
   correctChoice: number | null;
   entries: LiveEntry[];
   totalAnswers: number | null;
+  previousCounts?: number[] | null;
+  revealAtUtc?: string | null;
 }
 export interface LiveSnapshot {
   id: string;

@@ -2347,6 +2347,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("Answered")
+                        .HasColumnType("boolean");
+
                     b.Property<bool?>("Approved")
                         .HasColumnType("boolean");
 
@@ -2468,6 +2471,12 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("OpenedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PreviousPollRoundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevealAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("SessionId")
