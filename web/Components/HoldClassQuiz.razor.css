@@ -1,0 +1,6 @@
+.hold-klassequiz h3 { margin-top: 1.75rem; }
+.quiz-actions, .quiz-room { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.quiz-actions { margin-top: 1rem; }
+.quiz-room { padding: .85rem 0; justify-content: space-between; border-top: 1px solid var(--rule); }
+.quiz-room small { display: block; color: var(--muted); }
+.quiz-pin { display: inline-block; margin-top: .75rem; }

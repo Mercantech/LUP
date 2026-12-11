@@ -6,6 +6,7 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.KnowledgeChecks;
+using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.Notebooks;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -25,11 +26,25 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
     private const int TokenLength = 64;
     private static readonly JsonSerializerOptions GameJson = new(JsonSerializerDefaults.Web);
 
+    [HttpGet("holds/{holdId:guid}")]
+    public async Task<IActionResult> HoldRooms(Guid holdId, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        if (!await new CourseAccess(db).CanAccessAsync(holdId, User, ct)) return NotFound();
+        var now = DateTime.UtcNow;
+        var rooms = await db.LiveKnowledgeChecks.Where(room => room.ListedHoldId == holdId && room.ExpiresAtUtc > now)
+            .OrderByDescending(room => room.ExpiresAtUtc)
+            .Select(room => new HoldQuizRoom(room.Code, room.Title, room.HostSub == sub)).ToArrayAsync(ct);
+        return Ok(rooms);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Create(LiveQuizCreate request, CancellationToken ct)
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         if (!UserClaims.IsTeacher(User)) return Forbid();
+        if (request.HoldId is Guid holdId && !await new CourseAccess(db).CanManageAsync(holdId, User, ct))
+            return NotFound();
         if (request.SourceId == Guid.Empty || request.QuestionSeconds is < 5 or > 120)
             return BadRequest(new { error = "live_invalid_settings" });
 
@@ -55,6 +70,7 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
                 Id = Guid.NewGuid(),
                 Code = RandomNumberGenerator.GetInt32(100_000, 1_000_000).ToString(CultureInfo.InvariantCulture),
                 HostSub = sub,
+                ListedHoldId = request.HoldId,
                 Title = source.Title,
                 QuestionSeconds = request.QuestionSeconds,
                 QuestionsJson = source.QuestionsJson,
@@ -249,7 +265,8 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
         {
             var json = Write(result.Game);
             await db.LiveKnowledgeChecks.Where(row => row.Id == room.Id)
-                .ExecuteUpdateAsync(set => set.SetProperty(row => row.GameJson, json), ct);
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.GameJson, json)
+                    .SetProperty(row => row.ListedHoldId, result.Game.Phase == LiveQuiz.Finished ? null : room.ListedHoldId), ct);
             await transaction.CommitAsync(ct);
         }
         return result.Response;

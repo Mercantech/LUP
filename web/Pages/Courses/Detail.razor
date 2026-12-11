@@ -219,6 +219,10 @@ else
             <HoldLearningGoals @key="(_workspace.HoldId, Auth.Subject, ViewAs.IsActive)" HoldId="_workspace.HoldId"
                 CanManage="CanManage" Objectives="LearningObjectives" Imported="@(_workspace.ImportedGoals ?? [])" OnChanged="RefreshSummary" />
         }
+        else if (ActiveView == "quiz")
+        {
+            <HoldClassQuiz @key="(_workspace.HoldId, CanManage)" HoldId="_workspace.HoldId" CanManage="CanManage" />
+        }
         else if (ActiveView == "polls")
         {
             <HoldPolls HoldId="_workspace.HoldId" WorkspaceId="Id" CanManage="CanManage" />

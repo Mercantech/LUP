@@ -12,7 +12,8 @@ public static class LiveQuiz
     public static bool IsCode(string? code) => code is { Length: 6 } && code.All(char.IsAsciiDigit);
 }
 
-public sealed record LiveQuizCreate(Guid SourceId, bool FromDraft, int QuestionSeconds = 20);
+public sealed record LiveQuizCreate(Guid SourceId, bool FromDraft, int QuestionSeconds = 20, Guid? HoldId = null);
+public sealed record HoldQuizRoom(string Code, string Title, bool IsHost);
 public sealed record LiveQuizJoin(string Nickname, string? PlayerToken = null);
 public sealed record LiveQuizJoined(string PlayerToken, LiveQuizState State);
 public sealed record LiveQuizAnswer(int QuestionIndex, int[] SelectedOptions, string? Text = null);

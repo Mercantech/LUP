@@ -33,7 +33,7 @@
             else if (Drafts.Length == 0 && Publications.Length == 0)
             {
                 <p>Du skal have en quiz med spørgsmål for at åbne en lobby.</p>
-                <a class="live-game-button is-primary" href="/videnstjek/rediger/ny">Opret videnstjek</a>
+                <a class="live-game-button is-primary" href="@(HoldId is Guid hold ? $"/videnstjek/rediger/ny?hold={hold:D}" : "/videnstjek/rediger/ny")">Opret videnstjek</a>
             }
             else
             {

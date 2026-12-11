@@ -11,7 +11,7 @@ public static class WorkspaceNavigation
         ? [new("Elevnotesbøger", "/teacher/notebooks"), new("Logbogsskabeloner", "/teacher/notebook-templates")]
         : [new("Min notesbog", "/notebook"), new("Min logbog", "/journal")];
 
-    private static readonly HashSet<string> Views = ["overview", "content", "quests", "submissions", "github", "calendar", "groups", "materials", "settings", "polls"];
+    private static readonly HashSet<string> Views = ["overview", "content", "quests", "submissions", "github", "calendar", "groups", "materials", "settings", "polls", "quiz"];
     private static readonly HashSet<string> Statuses = ["missing", "overdue", "submitted", "approved", "changes-requested"];
     public static Guid? NonEmpty(Guid? id) => id is Guid value && value != Guid.Empty ? value : null;
     public static string NormalizeView(string? view) => view is not null && Views.Contains(view) ? view : "overview";

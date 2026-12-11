@@ -176,13 +176,15 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 51);
+  assert.equal(scenarios.length, 52);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;
   assert.equal(route, `/courses/${ids.workspace}`);
   const workspace = JSON.parse(fixtureResponse(`/api/hold-workspace/${ids.workspace}`).body);
   assert.equal(workspace.holdId, ids.hold);
+  assert.equal(scenarios.find(scenario => scenario.id === 'hold-klassequiz').route, `${route}?view=quiz`);
+  assert.equal(JSON.parse(fixtureResponse(`/api/knowledge-checks/live/holds/${workspace.holdId}`).body)[0].code, '435812');
   assert.equal(JSON.parse(fixtureResponse('/api/notebooks/mine', 'POST').body).ownerSub, ids.teacher);
   const art = scenarios.find(scenario => scenario.id === 'character-artwork');
   assert.equal(art.route, '/emojis');

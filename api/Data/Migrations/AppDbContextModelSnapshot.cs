@@ -2581,6 +2581,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid>("HostSub")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ListedHoldId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("QuestionSeconds")
                         .HasColumnType("integer");
 
@@ -2599,6 +2602,8 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("ListedHoldId", "ExpiresAtUtc");
 
                     b.ToTable("live_knowledge_checks", (string)null);
                 });
@@ -5076,6 +5081,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasForeignKey("EntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.LiveKnowledgeCheck", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
+                        .WithMany()
+                        .HasForeignKey("ListedHoldId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Membership", b =>
