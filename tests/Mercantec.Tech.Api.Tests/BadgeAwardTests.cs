@@ -38,6 +38,9 @@ public sealed partial class ActionCenterTests
         var receipt = new ActionCenterReadRequest([new("badge-award", notice.ResourceId)]);
         await Api(_student).Read(receipt, default);
         Assert.Single(await Notices(_peer));
+        Assert.Equal(false, Assert.IsType<OkObjectResult>(await Badges(_student).OpenAward(notice.ResourceId, default)).Value);
+        Assert.Equal(true, Assert.IsType<OkObjectResult>(await pupil.OpenAward(notice.ResourceId, default)).Value);
+        Assert.Equal(false, Assert.IsType<OkObjectResult>(await pupil.OpenAward(notice.ResourceId, default)).Value);
         await Api(_peer).Read(receipt, default);
         Assert.Empty(await Notices(_peer));
         var collection = Assert.IsType<BadgeCollection>(Assert.IsType<OkObjectResult>(await pupil.Mine(default)).Value);

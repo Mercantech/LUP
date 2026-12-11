@@ -30,6 +30,8 @@ public partial class Assignments
     private (Guid Quest, Guid? Hold, Guid? Submission, Guid? Workspace, Guid? Course, string? Notice) _loadedRoute;
     private (Guid Quest, Guid? Hold, Guid? Submission, Guid? Workspace, Guid? Course, string? Notice) CurrentRoute => (QuestId, RequestedHoldId, RequestedSubmissionId, WorkspaceQuery, CourseQuery, NoticeQuery);
     private readonly HashSet<Guid> _openRevisions = [], _readFeedback = [];
+    private Guid? _submittedRevision;
+    private string? _focusAfterRender;
     private int _feedbackGeneration;
     private int? _readingFeedbackGeneration;
     private WorkspaceRouteContext? _returnContext;
@@ -95,6 +97,11 @@ public partial class Assignments
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) { await SyncAccount(); return; }
+        if (_focusAfterRender is string target && !_loading && !_busy && _loadedRoute == CurrentRoute)
+        {
+            _focusAfterRender = null;
+            await Js.InvokeVoidAsync("lupSectionUi.scrollToSection", target, Nav.Uri);
+        }
         await ReadVisibleFeedback();
     }
 
@@ -196,6 +203,8 @@ public partial class Assignments
     {
         _returnContext = null;
         _feedbackGeneration++; _openRevisions.Clear(); _readFeedback.Clear();
+        _submittedRevision = null;
+        _focusAfterRender = null;
         _materials = [];
         _quests = [];
         _groups = [];
@@ -262,7 +271,14 @@ public partial class Assignments
     {
         var changed = _submission?.Id != submission?.Id;
         var previousLatest = _submission?.Revisions.OrderByDescending(r => r.Number).FirstOrDefault()?.Id;
-        if (changed) { _feedbackGeneration++; _openRevisions.Clear(); _readFeedback.Clear(); }
+        if (changed)
+        {
+            _feedbackGeneration++;
+            _openRevisions.Clear();
+            _readFeedback.Clear();
+            _submittedRevision = null;
+            _focusAfterRender = null;
+        }
         if (submission is not null)
         {
             _openRevisions.RemoveWhere(id => !submission.Revisions.Any(r => r.Id == id));
@@ -270,6 +286,7 @@ public partial class Assignments
             if (changed || _submission is null)
             {
                 var initial = FeedbackNoticeId is Guid notice ? submission.Revisions.FirstOrDefault(r => r.Feedback.Any(f => f.Id == notice)) : null;
+                if (initial is not null) _focusAfterRender = $"feedback-{FeedbackNoticeId:D}";
                 initial ??= submission.Revisions.OrderByDescending(r => r.Number).FirstOrDefault();
                 if (initial is not null) _openRevisions.Add(initial.Id);
             }
@@ -363,6 +380,8 @@ public partial class Assignments
         var updated = await Client.Submit(_submission!.Id, new(_submission.Version), ct);
         ct.ThrowIfCancellationRequested();
         SetSubmission(updated);
+        _submittedRevision = updated.Revisions.MaxBy(r => r.Number)?.Id;
+        if (_submittedRevision is Guid revision) _focusAfterRender = $"receipt-{revision:D}";
         _notice = "Afleveringen er indsendt. Alle registrerede deltagere kan se den.";
     });
 

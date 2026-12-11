@@ -121,7 +121,10 @@ else
                         <div class="assignment-state"><h3>@SubmissionLabel(_submission)</h3><span class="assignment-status @_submission.State">@StateLabel(_submission.State)</span></div>
                         @if (_submission.Revisions.OrderByDescending(r => r.Number).FirstOrDefault() is { } latest)
                         {
-                            <p class="assignment-receipt" role="status">Afleveret @HoldTime.Display(latest.SubmittedAtUtc). Version @latest.Number er gemt.@if (_submission.State == "submitted") { <span> Din underviser kan nu se den.</span> }</p>
+                            <p @key="latest.Id" id="receipt-@latest.Id" class="assignment-receipt @(_submittedRevision == latest.Id ? "just-submitted" : null)" role="status" tabindex="-1">
+                                <svg class="receipt-check" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".14" /><path d="m6.8 12.2 3.4 3.4 7-7.3" pathLength="1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <span>Afleveret @HoldTime.Display(latest.SubmittedAtUtc). Version @latest.Number er gemt.@if (_submission.State == "submitted") { <span> Din underviser kan nu se den.</span> }</span>
+                            </p>
                         }
                         @if (_submission.State == "changes-requested") { <p class="assignment-guidance">Din underviser har bedt om rettelser. Læs feedbacken nedenfor, ret kladden, og aflevér en ny version.</p> }
                         @if (_submission.CanEdit)
@@ -153,7 +156,10 @@ else
                                 @if (revision.Feedback.Length > 0) { <h4>Feedback fra din underviser</h4> }
                                 @foreach (var feedback in revision.Feedback.OrderBy(f => f.CreatedAtUtc))
                                 {
-                                    <blockquote><p>@HoldTime.Display(feedback.CreatedAtUtc) @if (feedback.Decision is not null) { <strong>· @StateLabel(feedback.Decision)</strong> }</p>@if (feedback.FileAssetId is Guid fileId) { <p>Vedrører @revision.Files.FirstOrDefault(f => f.Id == fileId)?.OriginalName</p> }<p class="emoji-prose"><EmojiText Text="@feedback.Text" /></p>@foreach (var file in feedback.Attachments) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }</blockquote>
+                                    var targeted = FeedbackNoticeId == feedback.Id;
+                                    <blockquote @key="feedback.Id" id="feedback-@feedback.Id" class="@(targeted ? "feedback-target" : null)">
+                                        @if (targeted) { <strong class="feedback-label">Valgt feedback</strong> }
+                                        <p>@HoldTime.Display(feedback.CreatedAtUtc) @if (feedback.Decision is not null) { <strong>· @StateLabel(feedback.Decision)</strong> }</p>@if (feedback.FileAssetId is Guid fileId) { <p>Vedrører @revision.Files.FirstOrDefault(f => f.Id == fileId)?.OriginalName</p> }<p class="emoji-prose"><EmojiText Text="@feedback.Text" /></p>@foreach (var file in feedback.Attachments) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }</blockquote>
                                 }
                             </details>
                         }

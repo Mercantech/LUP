@@ -24,6 +24,16 @@ public sealed class BadgesController(AppDbContext db, CourseAccess access) : Con
         return Ok(new BadgeCollection(entries, holds));
     }
 
+    [HttpPost("awards/{id:guid}/open")]
+    public async Task<IActionResult> OpenAward(Guid id, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid owner) return Unauthorized();
+        var newlyOpened = await db.AccountBadges
+            .Where(b => b.Id == id && b.UserSub == owner && b.Status == "earned" && !b.NoticeRead)
+            .ExecuteUpdateAsync(set => set.SetProperty(b => b.NoticeRead, true), ct);
+        return Ok(newlyOpened == 1);
+    }
+
     [HttpPost("{badgeId}/requests")]
     public async Task<IActionResult> Apply(string badgeId, BadgeApplication request, CancellationToken ct)
     {

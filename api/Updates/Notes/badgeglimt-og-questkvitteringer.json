@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "title": "Se dit nye badge og find din questfeedback",
+  "description": "Vælg Se dit badge i notifikationen. Medaljen glimter første gang, og du kan læse, hvorfor du fik den. Når du afleverer en quest, viser et flueben den gemte version og tidspunktet. Vælg Læs feedback for at gå direkte til den kommentar, din underviser har skrevet.",
+  "link": {
+    "path": "/notifications",
+    "label": "Åbn notifikationer"
+  },
+  "after": {
+    "id": "badgeglimt-playtester",
+    "alt": "Playtester-medaljen med elevens begrundelse, niveau og dato."
+  }
+}

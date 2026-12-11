@@ -17,7 +17,7 @@ public static class ActionCenterPresentation
         if (item.Kind == "mention" && SafeMentionHref(item.Href))
             return item.Href + (item.Href!.Contains('?') ? "&" : "?") + $"noticeKind=mention&notice={item.ResourceId:D}";
         if (item.Kind == "social-game-invite" && IsLobbyCode(item.State)) return $"/games/social/{item.State}";
-        if (item.Kind == "badge-award") return "/progress/badges#badge-" + item.State;
+        if (item.Kind == "badge-award") return $"/progress/badges?award={item.ResourceId:D}#badge-{item.State}";
         if (item.Kind == "gift") return $"/gifts/{item.ResourceId:D}";
         if (item.Kind is "notebook-comment" or "notebook-share" && item.TargetId is Guid document)
         {

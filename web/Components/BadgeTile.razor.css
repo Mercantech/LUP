@@ -1,1 +1,23 @@
 .collectible{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem;padding:1.25rem;border:1px solid var(--line,#ccd4e0);background:var(--panel,Canvas);color:inherit;border-radius:16px;text-decoration:none;scroll-margin-top:6rem}.collectible:hover,.collectible:focus-visible{border-color:currentColor}.collectible h2{font-size:1.17rem;margin:.18rem 0}.collectible small,.collectible time{color:var(--muted);font-size:.78rem}.collectible p{font-size:.9rem;margin:.38rem 0 .75rem;overflow-wrap:anywhere;line-height:1.45}.collectible strong{font-size:.8rem}.collectible time{display:block;margin-top:.25rem}@media(max-width:480px){.collectible{padding:1rem;gap:.8rem}.collectible ::deep .emblem{width:4.5rem}}
+.badge-art { display: grid; place-items: center; position: relative; }
+.award-target { border-color: var(--blue); }
+.award-target .award-reason { display: block; margin-top: .6rem; font-weight: 600; }
+.award-target p { margin-top: .12rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .award-new .badge-art { animation: badge-arrival 540ms ease-out; }
+    .award-new .badge-art::after {
+        content: ""; pointer-events: none; position: absolute; inset: 3%; border-radius: 50%;
+        background: linear-gradient(115deg, transparent 38%, #fff9 49%, transparent 60%) no-repeat;
+        opacity: 0; animation: badge-glint 720ms ease-out;
+    }
+}
+@keyframes badge-arrival {
+    0% { transform: scale(.90); }
+    55% { transform: scale(1.055); }
+    100% { transform: scale(1); }
+}
+@keyframes badge-glint {
+    0% { transform: translateX(-20%); opacity: 0; }
+    40% { opacity: .85; }
+    100% { transform: translateX(24%); opacity: 0; }
+}

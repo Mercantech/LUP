@@ -105,6 +105,7 @@ export function createCaptureFixtures() {
   const arcade = createArcadeFixture();
   const cake = createCakeFixture();
   let eggCollected = false;
+  let awardOpened = false;
   const eggId = fixtureId(950);
   const eggKinds = ['common', 'rare', 'epic', 'golden'];
   const eggCounts = counts => eggKinds.map((rarity, index) => ({ rarity, count: counts[index] }));
@@ -127,6 +128,11 @@ export function createCaptureFixtures() {
   };
   return async (url, method = 'GET', body = null) => {
     const pathname = new URL(url, 'http://fixture.invalid').pathname;
+    if (method === 'POST' && pathname === `/api/badges/awards/${fixtureId(895)}/open`) {
+      const firstOpen = !awardOpened;
+      awardOpened = true;
+      return json(firstOpen);
+    }
     if (pathname === '/api/easter-hunt' && method === 'GET') return json(easterSummary());
     if (pathname === '/api/easter-hunt/encounter' && method === 'POST') return json({
       egg: eggCollected ? null : { id: eggId, rarity: 'epic', name: 'Episk æg', points: 8, expiresAt: '2026-11-09T09:10:00Z' },
@@ -164,6 +170,11 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'games/progress/overview') return json({ date: '2026-11-09', games: [], nextRoundAt: '2026-11-10T00:00:00Z' });
   if (p === 'me/avatars') return json(avatarProfile);
   if (p === 'me/home-game') return json(homeGame.homeGameFixture());
+  if (p === 'badges/mine') return json({ holds: [], entries: [{
+    id: fixtureId(895), badgeId: 'playtest', rank: 2, status: 'earned', updatedUtc: stamp,
+    evidence: 'Du testede prototypen med tre spillere og brugte deres observationer til at forbedre styringen.',
+    sharedName: 'Alex'
+  }] });
   if (p === 'me/actions') return json({ generatedAtUtc: stamp, items: actionItems });
   if (p === 'me/actions/read') return json({});
   if (p === 'gifts' || p === 'gifts/inbox') return json({ received: [], sent: [], unopenedCount: 0 });

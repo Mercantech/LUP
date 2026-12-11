@@ -35,6 +35,7 @@ public sealed class ReadNotificationUiTests
         Assert.DoesNotContain(api.OldFeedback.Id, api.Read.Select(x => x.ResourceId));
         var oldPanel = page.FindAll(".assignment-revision").Single(panel => panel.QuerySelector("summary")!.TextContent.StartsWith("Version 1", StringComparison.Ordinal));
         Assert.False(oldPanel.HasAttribute("open"));
+        Assert.Empty(page.FindAll(".feedback-target"));
 
         oldPanel.QuerySelector("summary")!.Click();
 
@@ -53,6 +54,7 @@ public sealed class ReadNotificationUiTests
         Assert.DoesNotContain(api.LatestFeedback.Id, api.Read.Select(x => x.ResourceId));
         var open = Assert.Single(page.FindAll(".assignment-revision[open]"));
         Assert.StartsWith("Version 1", open.QuerySelector("summary")!.TextContent);
+        Assert.Equal($"feedback-{api.OldFeedback.Id:D}", Assert.Single(page.FindAll(".feedback-target")).Id);
     }
 
     [Theory]
