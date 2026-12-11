@@ -43,6 +43,8 @@ public sealed class LiveCourseRound
     public DateTime? ClosedAtUtc { get; set; }
     public DateTime? DeadlineUtc { get; set; }
     public bool ShowResults { get; set; }
+    public DateTime? RevealAtUtc { get; set; }
+    public Guid? PreviousPollRoundId { get; set; }
 }
 
 public sealed class LiveCourseEntry
@@ -54,6 +56,7 @@ public sealed class LiveCourseEntry
     public string? Text { get; set; }
     public int? Choice { get; set; }
     public bool? Approved { get; set; }
+    public bool Answered { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }
 

@@ -150,6 +150,68 @@ public sealed class LiveCourseTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task RepeatedPollKeepsPreviousVotesAndHidesComparisonUntilRevealed()
+    {
+        var module = await Save("poll", "poll", options: ["Ja", "Nej"]);
+        var session = await Start();
+        var first = await Open(session.Id, module);
+        Ok(await As(pupil).Answer(pageId, session.Id, first.Id, new(0, null), default));
+        await Control(session.Id, first.Id, "show");
+        var repeat = new OpenLiveCourseRound(module.Id, module.BlockId, first.Id);
+        var second = Session(await As(teacher).OpenRound(pageId, session.Id, repeat, default)).Round!;
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(second.Id, Session(await As(teacher).OpenRound(pageId, session.Id, repeat, default)).Round!.Id);
+        Assert.False(Session(await As(pupil).Get(pageId, default)).Round!.HasAnswered);
+        var answered = Session(await As(pupil).Answer(pageId, session.Id, second.Id, new(1, null), default)).Round!;
+        Assert.Null(answered.PreviousCounts);
+        await Control(session.Id, second.Id, "show");
+        var shown = Session(await As(peer).Get(pageId, default)).Round!;
+        Assert.Equal(new[] { 1, 0 }, shown.PreviousCounts);
+        Assert.Equal(new[] { 0, 1 }, shown.Counts);
+        await Control(session.Id, second.Id, "hide");
+        Assert.Null(Session(await As(peer).Get(pageId, default)).Round!.PreviousCounts);
+    }
+
+    [Fact]
+    public async Task CountdownClosesQuizBeforeRevealingAnswerAndRanking()
+    {
+        var module = await Save("quiz", "quiz", options: ["A", "B"], correctChoice: 0);
+        var session = await Start();
+        var round = await Open(session.Id, module);
+        Ok(await As(pupil).Answer(pageId, session.Id, round.Id, new(0, null), default));
+        var ticking = await Control(session.Id, round.Id, "countdown");
+        Assert.False(ticking.Open);
+        Assert.NotNull(ticking.RevealAtUtc);
+        Assert.Null(ticking.CorrectChoice);
+        Assert.IsType<ConflictObjectResult>((await As(peer).Answer(pageId, session.Id, round.Id, new(0, null), default)).Result);
+        Assert.Empty(Session(await As(teacher).Ranking(pageId, session.Id, new(true), default)).Ranking);
+        clock.Now += TimeSpan.FromSeconds(2);
+        Assert.Equal(ticking.RevealAtUtc, (await Control(session.Id, round.Id, "countdown")).RevealAtUtc);
+        clock.Now += TimeSpan.FromSeconds(1);
+        var result = Session(await As(pupil).Get(pageId, default));
+        Assert.Equal(0, result.Round!.CorrectChoice);
+        Assert.Null(result.Round.RevealAtUtc);
+        Assert.Equal(1, Assert.Single(result.Ranking).Score);
+    }
+
+    [Fact]
+    public async Task TeacherCanMarkAnApprovedQuestionAnsweredAndReopenIt()
+    {
+        var module = await Save("questions", "qa");
+        var session = await Start();
+        var round = await Open(session.Id, module);
+        Ok(await As(pupil).Answer(pageId, session.Id, round.Id, new(null, "Hvorfor?"), default));
+        var entry = Assert.Single(Session(await As(teacher).Get(pageId, default)).Round!.Entries);
+        Assert.IsType<NotFoundResult>((await As(teacher).MarkAnswered(pageId, session.Id, round.Id, entry.Id, new(true), default)).Result);
+        Ok(await As(teacher).Moderate(pageId, session.Id, round.Id, entry.Id, new(true), default));
+        Assert.IsType<NotFoundResult>((await As(peer).MarkAnswered(pageId, session.Id, round.Id, entry.Id, new(true), default)).Result);
+        Ok(await As(teacher).MarkAnswered(pageId, session.Id, round.Id, entry.Id, new(true), default));
+        Assert.True(Assert.Single(Session(await As(peer).Get(pageId, default)).Round!.Entries).Answered);
+        Ok(await As(teacher).MarkAnswered(pageId, session.Id, round.Id, entry.Id, new(false), default));
+        Assert.False(Assert.Single(Session(await As(peer).Get(pageId, default)).Round!.Entries).Answered);
+    }
+
+    [Fact]
     public async Task BrainstormKeepsDistinctIdeasAndRejectsLateSubmissions()
     {
         var module = await Save("ideas", "brainstorm");

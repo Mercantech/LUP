@@ -1,4 +1,34 @@
 {
+  "live-favoritter": {
+    "source": "Liveaktiviteter - klassefinale/12-favoritter.png",
+    "crop": null,
+    "size": [1270, 688],
+    "bytes": 30150,
+    "captureDate": "2026-12-11",
+    "sourceRevision": "55a70f1a + lokale tavlefunktioner",
+    "sourceSha256": "be0bb0db80b511fdafdb37fc6adc41e068b0ce48ca25f6167d5cbd69f6178885",
+    "note": "Optaget i underviserens fuldskærmsvisning med tre godkendte, fiktive idéer og en delt andenplads."
+  },
+  "live-stemmeglimt": {
+    "source": "Liveaktiviteter - effekter/stemmeglimt.png",
+    "crop": null,
+    "size": [910, 483],
+    "bytes": 19308,
+    "captureDate": "2026-12-11",
+    "sourceRevision": "3f656c0d + lokale effekter til liveaktiviteter",
+    "sourceSha256": "f53c44978eea3163cf4ccff478f9313b7db0e67c26ac1ad55d10668269cc5a61",
+    "note": "Optaget i elevens lokale browser efter klik på Stem med fiktive svar. Browseranimationen er sat på pause ved 200 ms."
+  },
+  "ordsky-tavle": {
+    "source": "Liveaktiviteter - elev og tavle/01-ordsky.png",
+    "crop": null,
+    "size": [910, 471],
+    "bytes": 26134,
+    "captureDate": "2026-12-11",
+    "sourceRevision": "564b6b70 + lokale ændringer til ordtavlen",
+    "sourceSha256": "660e770a63b7a651e71ab50cb894ec116ba633f270d1da1b1cd13ecb7e497d2c",
+    "note": "Optaget i den lokale editor fra elevens visning af en åben ordsky med fiktive svar."
+  },
   "ordsky-svarfelt": {
     "source": "tmp/review-live-ordsky.png",
     "crop": null,
