@@ -1,4 +1,14 @@
 {
+  "ordsky-svarfelt": {
+    "source": "tmp/review-live-ordsky.png",
+    "crop": null,
+    "size": [910, 257],
+    "bytes": 9054,
+    "captureDate": "2026-12-11",
+    "sourceRevision": "0bde1da2 + lokale rettelser til liveaktiviteter",
+    "sourceSha256": "171b35b7163752e524dd643a05a57c32becba77dd681bf87bbc8464a6ffc4241",
+    "note": "Optaget i elevens lokale browser efter den første elevs svar, med fiktive deltagere og den faktiske editor."
+  },
   "lectio-elever-before": {
     "source": ".tools/lectio-qa/before/lectio-elever-tabel.png",
     "crop": [

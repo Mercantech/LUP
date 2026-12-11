@@ -14,6 +14,7 @@ interface Runtime {
   busy: boolean;
   offline: boolean;
   issue: string;
+  issueRoundId?: string;
   command: (segments: string[], body?: object) => Promise<boolean>;
 }
 const LiveContext = createContext<Runtime | null>(null);
@@ -29,7 +30,7 @@ export function LiveCourseProvider({ client, enabled, children }:
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(null);
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [issue, setIssue] = useState('');
+  const [failure, setFailure] = useState<{ message: string; roundId?: string } | null>(null);
 
   useEffect(() => {
     if (!client || !enabled) return;
@@ -39,7 +40,7 @@ export function LiveCourseProvider({ client, enabled, children }:
     pending.current = false;
     setSnapshot(null);
     setOffline(false);
-    setIssue('');
+    setFailure(null);
     setBusy(false);
     let timer: number | undefined;
     let reading = false;
@@ -83,7 +84,7 @@ export function LiveCourseProvider({ client, enabled, children }:
     pending.current = true;
     ++epoch.current; // A GET begun before a command must not overwrite its newer snapshot.
     setBusy(true);
-    setIssue('');
+    setFailure(null);
     try {
       const result = await client.command(segments, body, lifetime.signal);
       if (lifetime.signal.aborted) return false;
@@ -92,7 +93,10 @@ export function LiveCourseProvider({ client, enabled, children }:
       setOffline(false);
       return true;
     } catch (error) {
-      if (!lifetime.signal.aborted) setIssue(problem(error, 'Handlingen kunne ikke gennemføres. Prøv igen.'));
+      if (!lifetime.signal.aborted) setFailure({
+        message: problem(error, 'Handlingen kunne ikke gennemføres. Prøv igen.'),
+        roundId: segments[1] === 'rounds' ? segments[2] : undefined,
+      });
       return false;
     } finally {
       if (!lifetime.signal.aborted) {
@@ -101,7 +105,9 @@ export function LiveCourseProvider({ client, enabled, children }:
       }
     }
   };
-  return <LiveContext.Provider value={client && enabled ? { client, snapshot, busy, offline, issue, command } : null}>{children}</LiveContext.Provider>;
+  return <LiveContext.Provider value={client && enabled ? {
+    client, snapshot, busy, offline, issue: failure?.message ?? '', issueRoundId: failure?.roundId, command,
+  } : null}>{children}</LiveContext.Provider>;
 }
 
 const reactions = [
@@ -136,7 +142,8 @@ export function LivePageBanner({ participant, publishedRevision, onResume }:
       <button type="button" disabled={runtime.busy || runtime.offline}
         onClick={() => { void runtime.command([snapshot.id, 'stop']); }}>Afslut live</button>
     </div>}
-    {runtime.issue && <p role="alert">{runtime.issue}</p>}
+    {runtime.issue && !(participant && isCurrent && snapshot.round && runtime.issueRoundId === snapshot.round.id)
+      && <p role="alert">{runtime.issue}</p>}
   </section>;
 }
 
@@ -269,7 +276,9 @@ function RoundAnswer({ runtime, session, round }: { runtime: Runtime; session: L
   }}>
     {remaining !== null && <span className="notion-live-timer">{remaining} sek.</span>}
     {textRound ? <label>{round.kind === 'qa' ? 'Dit spørgsmål' : round.kind === 'brainstorm' ? 'Din idé' : round.kind === 'word-cloud' ? 'Dit ord' : 'Dit svar'}
-      <textarea value={text} maxLength={maxLength} rows={2} required disabled={disabled} onChange={event => setText(event.target.value)} />
+      {round.kind === 'word-cloud'
+        ? <input type="text" value={text} maxLength={maxLength} required disabled={disabled} onChange={event => setText(event.target.value)} />
+        : <textarea value={text} maxLength={maxLength} rows={2} required disabled={disabled} onChange={event => setText(event.target.value)} />}
     </label> :
       <fieldset><legend>Vælg dit svar</legend>{round.options.map((option, index) =>
         <label className="notion-live-answer-option" key={index}><input type="radio" name={'svar-' + round.id} disabled={disabled}
@@ -392,6 +401,7 @@ export function LiveActivity({ blockId, moduleId, kind, prompt, editable, presen
     {hostControls}
     {round && runtime && snapshot && <>
       {participant && !presenting && <RoundAnswer key={round.id} runtime={runtime} session={snapshot} round={round} />}
+      {participant && !presenting && runtime.issue && runtime.issueRoundId === round.id && <p role="alert">{runtime.issue}</p>}
       <RoundResults round={round} session={snapshot} runtime={runtime} participant={participant && !presenting} />
       {!presenting && snapshot.mayManage && <Moderation runtime={runtime} session={snapshot} round={round} />}
     </>}
