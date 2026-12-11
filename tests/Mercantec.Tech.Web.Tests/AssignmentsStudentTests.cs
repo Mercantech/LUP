@@ -47,6 +47,7 @@ public sealed class AssignmentsStudentTests
         Assert.Equal("Min færdige besvarelse", api.SavedDraft?.Text);
         Assert.Equal(3, api.SavedDraft?.Version);
         Assert.Equal(4, api.Submitted?.Version);
+        Assert.Single(page.FindAll(".assignment-receipt.just-submitted .receipt-check"));
         Assert.Empty(page.FindAll("textarea"));
         Assert.Contains("Min færdige besvarelse", page.Markup);
         Assert.Empty(api.UnexpectedRequests);
@@ -67,6 +68,7 @@ public sealed class AssignmentsStudentTests
         Assert.Equal("Må ikke gå tabt", DraftText(page));
         Assert.Equal(new[] { "draft" }, api.Mutations.ToArray());
         Assert.Null(api.Submitted);
+        Assert.Empty(page.FindAll(".just-submitted"));
     }
 
     [Fact]
@@ -110,6 +112,8 @@ public sealed class AssignmentsStudentTests
 
         page.WaitForAssertion(() => Assert.Contains("Gruppens løsning", page.Markup));
         Assert.Contains("Godkendt", page.Markup);
+        Assert.Single(page.FindAll(".assignment-receipt"));
+        Assert.Empty(page.FindAll(".just-submitted"));
         Assert.DoesNotContain("Du mangler en gruppe", page.Markup);
         Assert.Empty(page.FindAll("textarea"));
         Assert.Empty(api.Mutations);

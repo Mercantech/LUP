@@ -59,3 +59,18 @@ blockquote { margin:12px 0; padding:12px 18px; background:var(--bg); border-left
 .assignment-material button { margin:12px 8px 0 0; }
 @media(max-width:700px) { .assignment-header { flex-wrap:wrap; gap:14px; }.assignment-panel { padding:20px 16px; }.assignment-quest { flex-direction:column; align-items:flex-start; gap:12px; }.assignment-draft-actions { align-items:stretch; }.assignment-draft-actions button { flex:1; }.assignment-draft-actions>span { flex-basis:100%; }.assignment-file { align-items:flex-start; }.assignment-header h1 { letter-spacing:-.4px; } }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }
+
+.assignment-receipt { display: flex; align-items: center; gap: .65rem; scroll-margin-top: 6rem; }
+.receipt-check { width: 1.65rem; height: 1.65rem; flex: none; }
+.assignment-revision .feedback-target { position: relative; scroll-margin-top: 6rem; border-inline-start: 3px solid var(--blue); }
+.feedback-label { display: block; color: var(--blue); font-size: .82rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .just-submitted .receipt-check path { stroke-dasharray: 1; animation: receipt-check-in 460ms ease-out; }
+    .feedback-target::before {
+        content: ""; pointer-events: none; position: absolute; inset: 0;
+        border: 2px solid var(--blue); border-radius: inherit; opacity: 0;
+        animation: feedback-outline 1000ms ease-out;
+    }
+}
+@keyframes receipt-check-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes feedback-outline { 0%, 28% { opacity: .8; } 100% { opacity: 0; } }

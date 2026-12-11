@@ -1,11 +1,24 @@
 @inject HttpClient Http
+@inject Mercantec.Tech.Web.Activity.ActionCenterChanges Actions
+@implements IDisposable
 @if (_error) { <p role="alert">Samlingen kunne ikke hentes.</p><button class="secondary" @onclick="Load">Prøv igen</button> }
 else if (_entries is null) { <p role="status">Henter dine badges…</p> }
 else {
-    var earned = _entries.Where(e => e.Status == "earned").DistinctBy(e => e.BadgeId).ToArray();
+    var earned = _entries.Where(e => e.Status == "earned").GroupBy(e => e.BadgeId)
+        .Select(group => group.FirstOrDefault(e => e.Id == AwardId) ?? group.First()).ToArray();
     <h2>Opnåede badges (@earned.Length)</h2>
+    @if (_openError && AwardId is Guid retryId)
+    {
+        <p role="status">Notifikationen kunne ikke markeres som læst. <button class="secondary" @onclick="() => OpenAward(retryId)">Prøv igen</button></p>
+    }
     @if (earned.Length == 0) { <p>Din samling starter med din første præstation. <a href="/badges/first-submission">Se, hvordan du får Første aflevering.</a></p> }
-    <div class="badge-shelf">@foreach (var entry in earned) { <BadgeTile Badge="BadgeCatalog.Find(entry.BadgeId)!" Entry="entry" /> }</div>
+    <div class="badge-shelf">
+        @foreach (var entry in earned)
+        {
+            <BadgeTile @key="entry.Id" Badge="BadgeCatalog.Find(entry.BadgeId)!" Entry="entry"
+                       Targeted="@(entry.Id == AwardId)" NewlyAwarded="@(entry.Id == AwardId && _newlyOpened)" />
+        }
+    </div>
     @foreach (var entry in _entries.Where(e => e.Status == "earned" && BadgeCatalog.Find(e.BadgeId)?.Levels > 1)) {
         <BadgeSharing @key="entry.Id" Entry="entry" Badge="BadgeCatalog.Find(entry.BadgeId)!" />
     }
@@ -15,12 +28,40 @@ else {
     }
 }
 @code {
+    [Parameter] public Guid? AwardId { get; set; }
+    private readonly CancellationTokenSource _life = new();
     private BadgeEntry[]? _entries;
+    private bool _newlyOpened, _openError;
     private bool _error;
     protected override Task OnInitializedAsync() => Load();
     private async Task Load() {
         _error = false;
-        try { _entries = (await Http.GetFromJsonAsync<BadgeCollection>("badges/mine"))!.Entries; }
+        var ct = _life.Token;
+        try
+        {
+            var entries = (await Http.GetFromJsonAsync<BadgeCollection>("badges/mine", ct))!.Entries;
+            if (AwardId is Guid id && entries.Any(e => e.Id == id && e.Status == "earned"))
+                await OpenAward(id);
+            _entries = entries;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = true; }
     }
+    private async Task OpenAward(Guid id)
+    {
+        var ct = _life.Token;
+        _openError = false;
+        try
+        {
+            using var response = await Http.PostAsync($"badges/awards/{id:D}/open", null, ct);
+            response.EnsureSuccessStatusCode();
+            _newlyOpened = await response.Content.ReadFromJsonAsync<bool>(ct);
+            ct.ThrowIfCancellationRequested();
+            Actions.Notify();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _openError = true; }
+    }
+
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
 }

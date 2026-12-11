@@ -1,7 +1,8 @@
-<a class="collectible" id="@(Entry?.Status == "earned" ? "badge-" + Badge.Id : null)" href="/badges/@Badge.Id">
-    <BadgeEmblem Badge="Badge" Rank="@(Entry?.Rank ?? 1)" />
+<a @ref="_card" class="collectible @(Targeted ? "award-target" : null) @(NewlyAwarded ? "award-new" : null)" id="@(Entry?.Status == "earned" ? "badge-" + Badge.Id : null)" href="/badges/@Badge.Id">
+    <span class="badge-art"><BadgeEmblem Badge="Badge" Rank="@(Entry?.Rank ?? 1)" /></span>
     <div><small>@Badge.Topic</small><h2>@Badge.Name</h2>
-        <p>@(Entry?.Evidence ?? Badge.Description)</p>
+        @if (Targeted && !string.IsNullOrWhiteSpace(Entry?.Evidence)) { <small class="award-reason">Derfor fik du badget</small> }
+        <p>@(string.IsNullOrWhiteSpace(Entry?.Evidence) ? Badge.Description : Entry.Evidence)</p>
         <strong>@Caption</strong>
         @if (Entry is not null) { <time datetime="@Entry.UpdatedUtc.ToString("yyyy-MM-dd")">@Entry.UpdatedUtc.ToLocalTime().ToString("d. MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("da-DK"))</time> }
     </div>
@@ -9,6 +10,13 @@
 @code {
     [Parameter, EditorRequired] public BadgeDefinition Badge { get; set; } = null!;
     [Parameter] public BadgeEntry? Entry { get; set; }
+    [Parameter] public bool Targeted { get; set; }
+    [Parameter] public bool NewlyAwarded { get; set; }
+    private ElementReference _card;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Targeted) await _card.FocusAsync();
+    }
     private string Caption => Entry?.Status switch {
         "earned" => Badge.Levels > 1 ? $"Opnået · {DemoCatalog.RankNames[Entry.Rank - 1]}" : "✓ Opnået",
         "pending" => "Afventer underviser", "declined" => "Afslået · Se krav",

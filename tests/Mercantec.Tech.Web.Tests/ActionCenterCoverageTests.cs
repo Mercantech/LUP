@@ -36,6 +36,8 @@ public sealed class ActionCenterCoverageTests
         var comment = Personal("notebook-comment", page, "unread");
         var share = Personal("notebook-share", notebook, "shared-notebook");
         var feedback = CourseItem("feedback", target: quest, submission: submission);
+        var award = Personal("badge-award", state: "playtest");
+        Assert.Equal($"/progress/badges?award={award.ResourceId:D}#badge-playtest", ActionCenterPresentation.Href(award));
         var sideQuest = CourseItem("quest") with { State = "side" };
         using var api = new Api { Items = [comment, share, feedback, sideQuest] };
         await using var context = await LearningUiTestContext.CreateAsync(api);

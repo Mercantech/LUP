@@ -1527,5 +1527,18 @@
     "sourceRevision": "d64f3e08 + local easter-egg-chances-20261209 changes",
     "sourceSha256": "f1b8377c13de45197324686f21a727345f20a0d8cdb9a4ac50442ff643987136",
     "note": "Faktisk lokal Blazor-visning med Æggejagt åbnet gennem brugerfladen. Ægkortene viser 70 %, 23 %, 6 % og 1 % chance fra de fælles lodtrækningsregler. Navne, fund og månedstal er fiktive API-fixtures; ekstern trafik er blokeret."
+  },
+  "badgeglimt-playtester": {
+    "source": "tmp/lup-award-receipt-tests/badgeglimt-playtester.png",
+    "crop": null,
+    "size": [
+      711,
+      223
+    ],
+    "bytes": 12938,
+    "captureDate": "2026-12-12",
+    "sourceRevision": "e827f7a2 + badge- og afleveringseffekter",
+    "sourceSha256": "8f4b3733863650652842063bc01bfabf66ae4d69a6710bc9b5fa81d9bc9ea58a",
+    "note": "Det faktiske badgekort åbnet via Se dit badge i den lokale browser med en fiktiv elev og tildeling. Glimtet er fastholdt på medaljen."
   }
 }

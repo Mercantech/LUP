@@ -66,7 +66,7 @@ else if (PathKey == "progress/badges")
     @if (!ViewAs.IsActive)
     {
         <EarnedGameBadges />
-        <BadgeGallery @key="Auth.Subject" />
+        <BadgeGallery AwardId="AwardId" @key="(Auth.Subject, AwardId)" />
     }
     else { <p>Badgesamlingen er personlig.</p> }
 }
@@ -109,6 +109,8 @@ else
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "award")] public string? RequestedAward { get; set; }
+    private Guid? AwardId => Guid.TryParse(RequestedAward, out var id) && id != Guid.Empty ? id : null;
     [SupplyParameterFromQuery(Name = "avatar")] public string? RequestedAvatarId { get; set; }
     private static readonly System.Globalization.CultureInfo Danish = System.Globalization.CultureInfo.GetCultureInfo("da-DK");
 
