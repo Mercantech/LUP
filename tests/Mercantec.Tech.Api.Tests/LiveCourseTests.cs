@@ -150,6 +150,28 @@ public sealed class LiveCourseTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task BrainstormKeepsDistinctIdeasAndRejectsLateSubmissions()
+    {
+        var module = await Save("ideas", "brainstorm");
+        var session = await Start();
+        var round = await Open(session.Id, module);
+        foreach (var idea in new[] { "Prototype", " PROTOTYPE ", "Papirtest" })
+            Ok(await As(pupil).Answer(pageId, session.Id, round.Id, new(null, idea), default));
+
+        var ideas = Session(await As(teacher).Get(pageId, default)).Round!.Entries;
+        Assert.Equal(2, ideas.Length);
+        var prototype = Assert.Single(ideas, entry => entry.Text == "Prototype");
+        Ok(await As(teacher).Moderate(pageId, session.Id, round.Id, prototype.Id, new(true), default));
+        Ok(await As(peer).Vote(pageId, session.Id, round.Id, prototype.Id, new(true), default));
+        var undone = Session(await As(peer).Vote(pageId, session.Id, round.Id, prototype.Id, new(false), default));
+        Assert.Equal(0, Assert.Single(undone.Round!.Entries).Votes);
+
+        await Control(session.Id, round.Id, "close");
+        Assert.IsType<ConflictObjectResult>((await As(peer).Answer(pageId, session.Id, round.Id, new(null, "For sent"), default)).Result);
+        Assert.Equal(2, Session(await As(teacher).Get(pageId, default)).Round!.TotalAnswers);
+    }
+
+    [Fact]
     public async Task OrdskyShowsIncomingWordsImmediatelyWithoutDoubleCountingOccurrences()
     {
         var module = await Save("ordsky", "word-cloud");

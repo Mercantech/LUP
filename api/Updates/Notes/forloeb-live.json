@@ -1,5 +1,6 @@
 {
-  "date": "2026-11-19",
-  "title": "Reagér og deltag under en live gennemgang",
-  "description": "Start live fra Præsenter på en udgivet forløbsside. Holdet kan sende emoji-reaktioner og deltage i afstemninger, brainstorm, ordsky, spørgsmål og livequiz. Elevernes ord vises direkte i ordskyen, og du kan vise liveaktiviteterne i fuld skærm."
+  "date": "2026-12-11",
+  "title": "Send et ord med Enter i en liveaktivitet",
+  "description": "Vælg Præsenter og derefter Start live på en udgivet undervisningsside med en ordsky. Vælg Åbn for svar. Eleverne kan skrive i Dit ord og trykke Enter eller vælge Send svar. Hvis en runde lukker, mens en elev sender et bidrag, vises beskeden ved aktiviteten.",
+  "after": { "id": "ordsky-svarfelt", "alt": "Elevens ordsky med spørgsmålet om samarbejde, et svarfelt på én linje og et indsendt ord." }
 }
