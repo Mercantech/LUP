@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Monitoring og oppetid med UptimeDaddy</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="oppetid" data-title="Hvor høj var hotellets oppetid?" data-steps="5">
+      <header>
+        <p class="eyebrow">UptimeDaddy <span>Hotellets API</span></p>
+        <h1>Monitoring og <em>oppetid</em></h1>
+        <p class="intro">UptimeDaddy spørger hvert minut efter ledige værelser.<br>Her tæller HTTP 200 som et vellykket tjek.</p>
+      </header>
+
+      <figure>
+        <figcaption>
+          <code>GET /api/rooms</code>
+          <span class="ok">200 OK</span>
+          <span class="fail">503 Utilgængelig</span>
+        </figcaption>
+        <div class="timeline" role="img"></div>
+        <div class="axis" aria-hidden="true">
+          <span>10.00</span><span>10.10</span><span>10.20</span><span>10.30</span>
+          <span>10.40</span><span>10.50</span><span>11.00</span>
+        </div>
+      </figure>
+
+      <aside aria-hidden="true">
+        <img src="assets/monitorering.webp" alt="">
+        <img src="assets/alert.webp" alt="" hidden>
+        <img src="assets/thinking.webp" alt="" hidden>
+        <img src="assets/metrics.webp" alt="" hidden>
+        <img src="assets/question.webp" alt="" hidden>
+        <img src="assets/idea.webp" alt="" hidden>
+      </aside>
+
+      <footer aria-live="polite">
+        <div class="cue">
+          <div class="lead">
+            <h2>Hvor mange tjek fejlede i træk?</h2>
+            <p>Hver streg viser ét af de 60 tjek mellem kl. 10 og 11.</p>
+          </div>
+          <small>Fiktive målinger</small>
+        </div>
+        <div class="cue" hidden>
+          <div class="lead">
+            <h2>Tre fejl i træk</h2>
+            <p>Kl. 10.27 svarede API’et<br>igen med HTTP 200.</p>
+          </div>
+          <div class="detail" aria-label="Fem tjek omkring udfaldet"></div>
+        </div>
+        <div class="cue" hidden>
+          <div class="lead">
+            <h2>Hvor høj var oppetiden?</h2>
+            <p>Beregn, hvor mange procent af tjekkene der lykkedes.</p>
+          </div>
+          <strong class="ratio">57 af 60 <span>tjek lykkedes</span></strong>
+        </div>
+        <div class="cue" hidden>
+          <div class="lead">
+            <h2>Vi anslår oppetiden til 95 %</h2>
+            <p>Det svarer til cirka 3 minutters nedetid<br>i løbet af den time, vi målte.</p>
+          </div>
+          <div class="equation" aria-label="57 divideret med 60 gange 100 giver 95 procent">
+            <span class="fraction"><b>57</b><b>60</b></span> × 100 = <strong>95 %</strong>
+          </div>
+        </div>
+        <div class="cue" hidden>
+          <div class="lead">
+            <h2>Kan to grønne tjek skjule en fejl?</h2>
+            <p>Forestil jer, at API’et går ned i 20 sekunder mellem kl. 10.40 og 10.41.</p>
+          </div>
+        </div>
+        <div class="cue" hidden>
+          <div class="lead">
+            <h2>Ja, mellem to tjek</h2>
+            <p>Begge tjek lykkes. De 20 sekunders<br>nedetid går derfor ubemærket hen.</p>
+          </div>
+          <div class="gap" role="img" aria-label="To vellykkede tjek med et tænkt udfald fra 10.40.20 til 10.40.40">
+            <span>10.40.00</span>
+            <b>20 sek.</b>
+            <span>10.41.00</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

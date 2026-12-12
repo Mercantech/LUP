@@ -1138,5 +1138,36 @@
       }
     ],
     "cover": "previews/sql-select.webp"
+  },
+  {
+    "slug": "monitoring-og-oppetid",
+    "title": "Monitoring og oppetid med UptimeDaddy",
+    "subject": "Drift",
+    "level": "H2",
+    "description": "Følg en times målinger fra hotellets API. Find fejlene, beregn den målte oppetid, og se, hvordan et kort udfald kan gå ubemærket hen.",
+    "keywords": [
+      "UptimeDaddy",
+      "monitorering",
+      "overvågning",
+      "oppetid",
+      "nedetid",
+      "uptime",
+      "HTTP 200",
+      "HTTP 503",
+      "API",
+      "måleinterval",
+      "tilgængelighed",
+      "drift",
+      "deployment",
+      "HotelApi"
+    ],
+    "slides": [
+      {
+        "id": "oppetid",
+        "title": "Hvor høj var hotellets oppetid?",
+        "thumbnail": "previews/oppetid.webp"
+      }
+    ],
+    "cover": "previews/oppetid.webp"
   }
 ]

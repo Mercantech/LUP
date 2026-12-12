@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "title": "Mål hotellets oppetid med UptimeDaddy",
+  "description": "Åbn Slides og søg efter UptimeDaddy. Brug højre pil til at finde tre fejl i hotellets API, regne oppetiden ud og se, hvordan et kort udfald kan gemme sig mellem to tjek.",
+  "link": {
+    "path": "/slides/monitoring-og-oppetid",
+    "label": "Åbn Monitoring og oppetid"
+  },
+  "after": {
+    "id": "slides-monitoring-og-oppetid",
+    "alt": "UptimeDaddy viser tre HTTP 503-svar mellem to vellykkede tjek af hotellets API."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}
