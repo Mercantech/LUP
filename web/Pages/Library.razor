@@ -120,10 +120,12 @@
                 </div>
             </div>
             <div class="character-grid library-characters">
-                @foreach (var character in CharacterCatalog.All)
-                {
-                    <CharacterCard Character="@character" HeadingLevel="3" @key="character.Slug" />
-                }
+                <CharacterSlideCatalog Context="decks">
+                    @foreach (var character in CharacterCatalog.All)
+                    {
+                        <CharacterCard Character="@character" HeadingLevel="3" SlideDeckCount="@decks[character.Slug].Count()" @key="character.Slug" />
+                    }
+                </CharacterSlideCatalog>
             </div>
         }
         else if (_category == "badges")

@@ -2,6 +2,7 @@
   {"id":"public-home","title":"Den offentlige forside","route":"/","selector":".public-home","ready":".public-course-preview img","link":{"path":"/","label":"Åbn forsiden"}},
   {"id":"library","title":"Biblioteket","route":"/library","selector":".library","ready":".library-content","link":{"path":"/library","label":"Åbn biblioteket"}},
   {"id":"slides","title":"Slides til undervisningen","route":"/slides","selector":".slide-library","ready":".slide-grid .slide-preview img","link":{"path":"/slides","label":"Åbn Slides"}},
+  {"id":"karakter-slides","title":"Slides med Bilbo Backend","route":"/characters/bilbo#slides","selector":".character-slides","ready":".character-slides .slide-preview img","link":{"path":"/characters/bilbo#slides","label":"Se Bilbos slides"}},
   {"id":"course-catalog","title":"Forløbskataloget","route":"/courses/template","selector":"main#main-content","ready":".tiles","link":{"path":"/courses/template","label":"Se undervisningsplanerne"}},
   {"id":"course-h2","title":"H2-forløbet","route":"/courses/template/h2","selector":".course-document","ready":".course-paper","link":{"path":"/courses/template/h2","label":"Åbn H2-planen"}},
   {"id":"characters","title":"LUPs karakterer","route":"/characters","selector":".characters","ready":".character-card","link":{"path":"/characters","label":"Se LUPs karakterer"}},

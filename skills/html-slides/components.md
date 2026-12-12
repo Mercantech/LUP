@@ -55,4 +55,6 @@ Nye fælles komponenter lægges i `api/Slides/shared/components/`. Tilføj et ko
 
 Redigér JSON-listen i `api/Slides/catalog.json`. Brug én entydig `slug` pr. sæt, en præcis `title`, `subject`, `level`, `description` og en liste `keywords` med relevante fagbegreber og karakterer.
 
+Angiv de medvirkende karakterer i `characterSlugs` med deres id'er fra `web/Characters/CharacterCatalog.cs`. Brug fx `"characterSlugs": ["bilbo", "raymond"]`, så et fælles sæt vises på begge profiler. Udelad feltet på sæt uden karakterer. Et søgeord som Docker gør ikke i sig selv hvalen til medvirkende.
+
 Kør `node scripts/slides.mjs thumbnails <slug>`. Værktøjet udfylder `cover` og `slides` med `id`, `title` og `thumbnail` fra dokumentrækkefølgen. Medtag de genererede WebP-filer i `previews/`. Standardbilledet er trin 0. Brug fx `data-preview="1"` på en sektion, hvis første tryk gør emnet tydeligere uden at afsløre facit.

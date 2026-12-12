@@ -57,6 +57,10 @@ try {
         assert.ok(valid.test(slug) && slug !== 'shared');
         for (const key of ['title','subject','level','description']) assert.ok(deck[key]?.trim(), slug + ' mangler ' + key);
         assert.ok(Array.isArray(deck.keywords) && deck.keywords.every(k => typeof k === 'string'));
+        if ('characterSlugs' in deck) {
+            assert.ok(Array.isArray(deck.characterSlugs) && deck.characterSlugs.every(id => typeof id === 'string' && valid.test(id))
+                && new Set(deck.characterSlugs).size === deck.characterSlugs.length, slug + ' har ugyldige eller gentagne karakter-id’er');
+        }
         const folder = join(root, slug);
         const page = await browser.newPage({ viewport: { width:1600, height:900 }, reducedMotion:'reduce' });
         const errors = [];

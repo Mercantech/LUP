@@ -19,10 +19,12 @@
     </header>
 
     <div class="character-grid">
-        @foreach (var character in CharactersByName)
-        {
-            <CharacterCard Character="@character" />
-        }
+        <CharacterSlideCatalog Context="decks">
+            @foreach (var character in CharactersByName)
+            {
+                <CharacterCard Character="@character" SlideDeckCount="@decks[character.Slug].Count()" />
+            }
+        </CharacterSlideCatalog>
     </div>
 
     <section class="character-arena-roster" id="@ArenaFighters.RosterSectionId" tabindex="-1" aria-labelledby="arena-fighter-heading">

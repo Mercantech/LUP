@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Characters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +28,23 @@ public sealed class SlidesControllerTests
         Assert.IsType<UnauthorizedResult>(controller.Catalog().Result);
         Assert.IsType<UnauthorizedResult>(controller.Document("sql-joins"));
         Assert.IsType<UnauthorizedResult>(controller.Asset("shared", "navigation.js"));
+    }
+
+    [Fact]
+    public void Published_slide_credits_reference_distinct_character_profiles()
+    {
+        var catalog = Controller(Member()).Catalog();
+        var decks = Assert.IsAssignableFrom<IReadOnlyList<SlideDeck>>(Assert.IsType<OkObjectResult>(catalog.Result).Value);
+        foreach (var deck in decks)
+        {
+            Assert.Distinct(deck.CharacterSlugs);
+            foreach (var slug in deck.CharacterSlugs)
+                Assert.Equal(slug, CharacterCatalog.Find(slug)?.Slug);
+        }
+
+        var shared = Assert.Single(decks, deck => deck.Slug == "orm-ef-core");
+        Assert.Contains("bilbo", shared.CharacterSlugs);
+        Assert.Contains("raymond", shared.CharacterSlugs);
     }
 
     [Fact]

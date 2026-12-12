@@ -8,6 +8,10 @@ tags:
 
 # Karaktersider
 
+Når du er logget ind, viser karakterkortene i Oversigt og på `/characters` antallet af slidesæt. Genvejen åbner profilens `#slides`. Vælg **Start** eller forsiden for at åbne præsentationen. Vælg **Vis … slides** for at finde en bestemt slide.
+
+Feltet `characterSlugs` i `api/Slides/catalog.json` knytter et sæt til en eller flere profiler. Fx vises ORM hos både Bilbo og Raymond. Karaktersiderne bruger det samme loginbeskyttede katalog og de samme forsider som Slides. Gæster og profiler uden udgivne sæt ser ingen slidesektion.
+
 Offentlig oversigt på `/characters` med egne undersider:
 
 - `/characters/iben` viser **Iben Ildflue (Iben Sanderson Edwards Fowler)** med en interaktiv Blazor-lysdæmper, 48 editor-emojis, 12 illustrerede kodeøvelser, to miljøer, to billeder af hjemmet og fællesbilleder med Karla og Bilbo. Hendes videnstjek handler om binding, hændelser og komponenter. AI-coveret kan vælge Iben til Blazor-materiale. Billeddata og kildehenvisninger ligger i `assets/characters/iben/pack.json`.

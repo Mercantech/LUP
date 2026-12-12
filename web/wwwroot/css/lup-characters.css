@@ -130,6 +130,7 @@
 .lup .character-card-materials>a { display:flex; align-items:center; gap:8px; min-width:0; color:var(--blue); font-size:11px; line-height:1.45; }
 .lup .character-card-materials img { display:block; flex-shrink:0; width:40px; height:40px; object-fit:contain; padding:3px; border-radius:6px; background:color-mix(in srgb,var(--character-accent) 8%,var(--paper)); }
 .lup .character-card-materials span { min-width:0; overflow-wrap:anywhere; }
+.lup .character-card-slides .ui-icon { flex-shrink:0; width:40px; height:40px; padding:9px; border-radius:6px; background:color-mix(in srgb,var(--character-accent) 8%,var(--paper)); }
 .lup .character-card-materials>a:focus-visible { outline-offset:3px; border-radius:4px; }
 .lup .characters-footnote { color:var(--muted); font-size:12px; margin-top:24px; }
 .lup .character-breadcrumbs { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:12px; margin-bottom:28px; }

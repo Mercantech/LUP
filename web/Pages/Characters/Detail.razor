@@ -81,6 +81,13 @@ else
             </div>
         </section>
 
+        <CharacterSlideCatalog Context="decks">
+            @if (decks.Contains(character.Slug))
+            {
+                <CharacterSlideSection CharacterName="@character.Name" Decks="@decks[character.Slug]" />
+            }
+        </CharacterSlideCatalog>
+
         @if (character.Slug == "iben")
         {
             <IbenBindingLab />

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-12",
+  "title": "Åbn slides fra karakterens profil",
+  "description": "Vælg Karakterer i Oversigt, og klik på antallet af slidesæt på et karakterkort. Vælg Start for at åbne præsentationen eller fx Vis 36 slides for at finde et bestemt emne. Fælles sæt som ORM ligger hos både Bilbo og Raymond.",
+  "link": { "path": "/characters/bilbo#slides", "label": "Se Bilbos slides" },
+  "after": {
+    "id": "karakter-slides",
+    "alt": "Under Slides med Bilbo Backend kan du starte Idempotency eller ORM og se en oversigt over de enkelte slides."
+  },
+  "authors": ["Mathias"]
+}

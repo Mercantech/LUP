@@ -24,9 +24,17 @@
             <span class="character-read-more">Mød @Character.Name <span aria-hidden="true">↗</span></span>
         </div>
     </a>
-    @if (Character.Materials.ToArray() is { Length: > 0 } materials)
+    @{ var materials = Character.Materials.ToArray(); }
+    @if (materials.Length > 0 || SlideDeckCount > 0)
     {
-        <nav class="character-card-materials" aria-label="@($"Billeder og animationer med {Character.Name}")">
+        <nav class="character-card-materials" aria-label="@($"Materialer med {Character.Name}")">
+            @if (SlideDeckCount > 0)
+            {
+                <a class="character-card-slides" href="@($"{Character.Path}#slides")" aria-label="@($"{SlideDeckCount} slidesæt med {Character.Name}")">
+                    <UiIcon Name="screen" />
+                    <span>@SlideDeckCount slidesæt</span>
+                </a>
+            }
             @foreach (var material in materials)
             {
                 <a href="@($"{Character.Path}#{material.SectionId}")" aria-label="@($"{material.Count} {material.Label} med {Character.Name}")">
@@ -41,4 +49,5 @@
 @code {
     [Parameter, EditorRequired] public CharacterProfile Character { get; set; } = default!;
     [Parameter] public int HeadingLevel { get; set; } = 2;
+    [Parameter] public int SlideDeckCount { get; set; }
 }

@@ -1,0 +1,48 @@
+@using Mercantec.Tech.Web.Pages.Slides
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+
+<section id="slides" class="character-slides" aria-labelledby="character-slides-title" tabindex="-1">
+    <header>
+        <h2 id="character-slides-title">Slides med @CharacterName</h2>
+        <a href="/slides">Alle slides</a>
+    </header>
+    <div class="decks">
+        @foreach (var deck in Decks)
+        {
+            var overview = deck.Slides.Length == 1 ? "Vis 1 slide" : $"Vis {deck.Slides.Length} slides";
+            <article @key="deck.Slug">
+                <div class="summary">
+                    <SlideThumbnail Slug="@deck.Slug" Path="@deck.Cover" />
+                    <div class="caption">
+                        <span>@deck.Subject / @deck.Level</span>
+                        <h3>@deck.Title</h3>
+                        @if (Decks.Count() == 1)
+                        {
+                            <p>@deck.Description</p>
+                        }
+                    </div>
+                </div>
+                <a class="start" href="@($"/slides/{deck.Slug}")" aria-label="@($"Start {deck.Title}")">
+                    <UiIcon Name="screen" /> Start
+                </a>
+                <a class="open-index" href="@($"/slides/{deck.Slug}/oversigt")"
+                   aria-label="@($"{overview} i {deck.Title}")">
+                    <UiIcon Name="panel" /> @overview
+                </a>
+            </article>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string CharacterName { get; set; } = "";
+    [Parameter, EditorRequired] public IEnumerable<SlideDeck> Decks { get; set; } = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The target only exists once the authenticated catalogue has arrived.
+        if (firstRender && Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#slides")
+            await Js.InvokeVoidAsync("lupCharacterUi.scrollToSection", "slides", Nav.Uri);
+    }
+}

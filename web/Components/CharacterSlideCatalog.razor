@@ -1,0 +1,63 @@
+@inject AuthService Auth
+@inject HttpClient Http
+@implements IDisposable
+
+@ChildContent(_byCharacter)
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment<ILookup<string, SlideDeck>> ChildContent { get; set; } = default!;
+
+    private static readonly ILookup<string, SlideDeck> Empty = Group([]);
+    private ILookup<string, SlideDeck> _byCharacter = Empty;
+    private CancellationTokenSource? _request;
+
+    private static ILookup<string, SlideDeck> Group(IEnumerable<SlideDeck> decks) =>
+        decks.SelectMany(deck => deck.CharacterSlugs.Distinct().Select(slug => (slug, deck)))
+            .ToLookup(item => item.slug, item => item.deck);
+
+    protected override Task OnInitializedAsync()
+    {
+        Auth.AuthStateChanged += OnAuthChanged;
+        return LoadAsync();
+    }
+
+    private void OnAuthChanged() => _ = InvokeAsync(async () =>
+    {
+        if (Auth.IsAuthenticated == (_request is not null)) return;
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task LoadAsync()
+    {
+        Clear();
+        if (!Auth.IsAuthenticated) return;
+
+        // One authenticated catalogue request for the entire grid, never one per character.
+        _request = new();
+        var token = _request.Token;
+        try
+        {
+            var decks = await Http.GetFromJsonAsync<SlideDeck[]>("slides", token);
+            if (!token.IsCancellationRequested && decks is not null) _byCharacter = Group(decks);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            // Slides are optional. A failed request must not block the rest of the profile.
+        }
+    }
+
+    private void Clear()
+    {
+        _request?.Cancel();
+        _request?.Dispose();
+        _request = null;
+        _byCharacter = Empty;
+    }
+
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= OnAuthChanged;
+        Clear();
+    }
+}

@@ -558,7 +558,10 @@
         "thumbnail": "previews/konklusion.webp"
       }
     ],
-    "cover": "previews/normalformer.webp"
+    "cover": "previews/normalformer.webp",
+    "characterSlugs": [
+      "raymond"
+    ]
   },
   {
     "slug": "idempotency",
@@ -731,7 +734,10 @@
         "thumbnail": "previews/afslutning.webp"
       }
     ],
-    "cover": "previews/idempotency.webp"
+    "cover": "previews/idempotency.webp",
+    "characterSlugs": [
+      "bilbo"
+    ]
   },
   {
     "slug": "blazor-bind",
@@ -938,7 +944,10 @@
         "thumbnail": "previews/husk.webp"
       }
     ],
-    "cover": "previews/blazor-bind.webp"
+    "cover": "previews/blazor-bind.webp",
+    "characterSlugs": [
+      "iben"
+    ]
   },
   {
     "slug": "orm-ef-core",
@@ -1161,7 +1170,11 @@
         "thumbnail": "previews/afslutning.webp"
       }
     ],
-    "cover": "previews/orm.webp"
+    "cover": "previews/orm.webp",
+    "characterSlugs": [
+      "bilbo",
+      "raymond"
+    ]
   },
   {
     "slug": "sql-select",
@@ -1363,7 +1376,10 @@
         "thumbnail": "previews/husk.webp"
       }
     ],
-    "cover": "previews/sql-select.webp"
+    "cover": "previews/sql-select.webp",
+    "characterSlugs": [
+      "raymond"
+    ]
   },
   {
     "slug": "monitoring-og-oppetid",
@@ -1394,7 +1410,10 @@
         "thumbnail": "previews/oppetid.webp"
       }
     ],
-    "cover": "previews/oppetid.webp"
+    "cover": "previews/oppetid.webp",
+    "characterSlugs": [
+      "uptimedaddy"
+    ]
   },
   {
     "slug": "regression",
