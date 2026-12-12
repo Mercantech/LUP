@@ -255,12 +255,51 @@ try {
     await page.locator('.player-bar a').first().click();
     assert.equal(await search.inputValue(),'SELECT i SQL');
     await search.fill('');
+    await search.fill('MoSCoW');
+    await deck('moscow').locator('.open-index').click();
+    await page.locator('.overview a[href$="#tidspres"]').click();
+    await at('tidspres',0);
+    const checkPlan = async (board,hours,qr,dark) => {
+        await finishStep();
+        assert.equal(await board.getAttribute('data-planned'),String(hours));
+        for (const [id,lane] of [[7,qr],[8,dark]]) {
+            const card = board.locator(`.ticket[data-id="${id}"]:visible`);
+            assert.equal(await card.getAttribute('data-priority'),lane);
+            assert.equal(await card.evaluate(el=>el.closest('.lane').dataset.lane),lane);
+        }
+    };
+    const plan = frame.locator('#tidspres .board[data-planned]:visible');
+    await page.locator('[data-action=fullscreen]').click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await checkPlan(plan,40,'Could','Could');
+    await key('PageDown');await at('tidspres',1);
+    await checkPlan(plan,36,'Won’t','Could');
+    await key('PageDown');await at('tidspres',2);
+    await checkPlan(plan,32,'Won’t','Won’t');
+    await snap('moscow');
+    await key('PageUp');await at('tidspres',1);
+    await checkPlan(plan,36,'Won’t','Could');
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.locator('.player-bar a[href*="/oversigt"]').click();
+    await page.locator('.overview a[href$="#proev-selv"]').click();
+    await at('proev-selv',0);
+    const practice = frame.locator('#proev-selv .board[data-planned]:visible');
+    await checkPlan(practice,40,'Could','Could');
+    await practice.locator('button.ticket[data-id="7"]').click();
+    await checkPlan(practice,36,'Won’t','Could');
+    await practice.locator('button.ticket[data-id="8"]').dragTo(practice.locator('.lane[data-lane="Won’t"]'));
+    await checkPlan(practice,32,'Won’t','Won’t');
+    await practice.locator('button.ticket[data-id="7"]').click();
+    await checkPlan(practice,36,'Could','Won’t');
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'MoSCoW');
+    await search.fill('');
     await page.setViewportSize({width:375,height:820});
     await coversReady();
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core og mobil.');
+    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core, SELECT, MoSCoW og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));

@@ -38,6 +38,8 @@ public sealed partial class ReferencesTests
     [InlineData("Hvad gør SaveChangesAsync?", "/slides/orm-ef-core#gem")]
     [InlineData("SELECT i SQL", "/slides/sql-select")]
     [InlineData("Hvem bor i Viborg? Brug WHERE", "/slides/sql-select#viborg")]
+    [InlineData("MoSCoW i GitHub Projects", "/slides/moscow")]
+    [InlineData("Flyt to kort og behold aftalen", "/slides/moscow#tidspres")]
     public async Task Slides_search_distinguishes_the_deck_from_its_chapter(string query, string expected)
     {
         var matches = await GlobalSearchAs(User(student), query, Materials);

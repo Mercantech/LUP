@@ -1626,5 +1626,196 @@
       }
     ],
     "cover": "previews/regression.webp"
+  },
+  {
+    "slug": "moscow",
+    "title": "MoSCoW i GitHub Projects med Gitmejsen",
+    "subject": "Projektstyring",
+    "level": "H1 og H2",
+    "description": "Prioritér ni krav til skolens udlån. Følg samme issue på to GitHub-tavler, og flyt selv kort, når holdet mister otte timer.",
+    "characterSlugs": [
+      "gitmejsen"
+    ],
+    "keywords": [
+      "Gitmejsen",
+      "Gitfuglen",
+      "GitHub",
+      "Projects",
+      "MoSCoW",
+      "Must",
+      "Should",
+      "Could",
+      "Won't",
+      "prioritering",
+      "projektplanlægning",
+      "board",
+      "tavle",
+      "issue",
+      "krav",
+      "estimat",
+      "kapacitet",
+      "Status",
+      "Column field",
+      "Single select",
+      "Field sum",
+      "udstyrslån",
+      "åbent hus",
+      "DSDM",
+      "acceptkriterier",
+      "workshop"
+    ],
+    "slides": [
+      {
+        "id": "moscow",
+        "title": "MoSCoW i GitHub Projects med Gitmejsen",
+        "thumbnail": "previews/moscow.webp"
+      },
+      {
+        "id": "tavlen",
+        "title": "Hvad skal vi nå inden fredag?",
+        "thumbnail": "previews/tavlen.webp"
+      },
+      {
+        "id": "aabent-hus",
+        "title": "Fredag kl. 12 åbner udlånet",
+        "thumbnail": "previews/aabent-hus.webp"
+      },
+      {
+        "id": "proeven",
+        "title": "To klik på det sidste sæt",
+        "thumbnail": "previews/proeven.webp"
+      },
+      {
+        "id": "fire-aftaler",
+        "title": "Fire aftaler om den samme demo",
+        "thumbnail": "previews/fire-aftaler.webp"
+      },
+      {
+        "id": "must",
+        "title": "Kan vi åbne uden det her?",
+        "thumbnail": "previews/must.webp"
+      },
+      {
+        "id": "should",
+        "title": "Skal en reference sendes med mail?",
+        "thumbnail": "previews/should.webp"
+      },
+      {
+        "id": "could",
+        "title": "Hvor meget sparer en QR-kode?",
+        "thumbnail": "previews/could.webp"
+      },
+      {
+        "id": "fravalg",
+        "title": "Hvornår betyder nej bare senere?",
+        "thumbnail": "previews/fravalg.webp"
+      },
+      {
+        "id": "afhaengighed",
+        "title": "Kan vi teste noget, vi ikke har bygget?",
+        "thumbnail": "previews/afhaengighed.webp"
+      },
+      {
+        "id": "timer",
+        "title": "Hvor meget fylder fire Must-kort?",
+        "thumbnail": "previews/timer.webp"
+      },
+      {
+        "id": "projekt",
+        "title": "Fra opgave til GitHub Project",
+        "thumbnail": "previews/projekt.webp"
+      },
+      {
+        "id": "issue",
+        "title": "Hvad skal stå i issue #3?",
+        "thumbnail": "previews/issue.webp"
+      },
+      {
+        "id": "felter",
+        "title": "Opret feltet MoSCoW",
+        "thumbnail": "previews/felter.webp"
+      },
+      {
+        "id": "plan",
+        "title": "Sæt timer og ansvar på opgaven",
+        "thumbnail": "previews/plan.webp"
+      },
+      {
+        "id": "kolonner",
+        "title": "Byg tavlen i GitHub Projects",
+        "thumbnail": "previews/kolonner.webp"
+      },
+      {
+        "id": "prioritering",
+        "title": "Sådan læser du boardet",
+        "thumbnail": "previews/prioritering.webp"
+      },
+      {
+        "id": "status",
+        "title": "Flyt issue #3 fra Todo til Done",
+        "thumbnail": "previews/status.webp"
+      },
+      {
+        "id": "to-visninger",
+        "title": "Ét issue i to visninger",
+        "thumbnail": "previews/to-visninger.webp"
+      },
+      {
+        "id": "filtre",
+        "title": "Hvilke kort mangler en beslutning?",
+        "thumbnail": "previews/filtre.webp"
+      },
+      {
+        "id": "tre-visninger",
+        "title": "Hvilken visning vil du åbne?",
+        "thumbnail": "previews/tre-visninger.webp"
+      },
+      {
+        "id": "otte-timer",
+        "title": "Holdet mister otte timer",
+        "thumbnail": "previews/otte-timer.webp"
+      },
+      {
+        "id": "proev-selv",
+        "title": "I har 32 timer. Hvad vælger I fra?",
+        "thumbnail": "previews/proev-selv.webp"
+      },
+      {
+        "id": "tidspres",
+        "title": "Flyt to kort og behold aftalen",
+        "thumbnail": "previews/tidspres.webp"
+      },
+      {
+        "id": "beslutning",
+        "title": "Skriv hvorfor kortet blev flyttet",
+        "thumbnail": "previews/beslutning.webp"
+      },
+      {
+        "id": "en-time",
+        "title": "Hvad hvis Must alene kræver 33 timer?",
+        "thumbnail": "previews/en-time.webp"
+      },
+      {
+        "id": "ny-aftale",
+        "title": "Hvad kan Erik godkende?",
+        "thumbnail": "previews/ny-aftale.webp"
+      },
+      {
+        "id": "naeste-gang",
+        "title": "Er QR stadig kun et Could?",
+        "thumbnail": "previews/naeste-gang.webp"
+      },
+      {
+        "id": "workshop",
+        "title": "Jeres egen tavle på 55 minutter",
+        "thumbnail": "previews/workshop.webp"
+      },
+      {
+        "id": "afslutning",
+        "title": "Kan et Must godt være Done?",
+        "thumbnail": "previews/afslutning.webp"
+      }
+    ],
+    "cover": "previews/moscow.webp"
   }
 ]

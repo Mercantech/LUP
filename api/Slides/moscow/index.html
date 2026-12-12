@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prioritér udstyrslån til åbent hus med Gitmejsen. Følg ni issues i GitHub Projects, og læg en ny plan på 32 timer.">
+  <title>MoSCoW i GitHub Projects med Gitmejsen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <header class="mast">
+      <div class="brand"><img src="assets/pixel-lup.svg" alt="LUP">Projektstyring <b>H1 + H2</b></div>
+      <div class="progress"><strong></strong><div aria-hidden="true"></div><img src="assets/github.svg" alt="GitHub"></div>
+    </header>
+    <footer class="count"><b></b><small></small></footer>
+    <div class="cast">
+      <img src="assets/question.webp" alt="Gitmejsen" data-actor="question" hidden>
+      <img src="assets/approval.webp" alt="Gitmejsen" data-actor="approval" hidden>
+      <img src="assets/idea.webp" alt="Gitmejsen" data-actor="idea" hidden>
+      <img src="assets/listening.webp" alt="Gitmejsen" data-actor="listening" hidden>
+      <img src="assets/help.webp" alt="Gitmejsen" data-actor="help" hidden>
+      <img src="assets/review.webp" alt="Gitmejsen" data-actor="review" hidden>
+      <img src="assets/release.webp" alt="Gitmejsen" data-actor="release" hidden>
+      <img src="assets/celebration.webp" alt="Gitmejsen" data-actor="celebration" hidden>
+      <img src="assets/branch-switch.webp" alt="Gitmejsen" data-actor="branch-switch" hidden>
+      <img src="assets/conflict-resolved.webp" alt="Gitmejsen" data-actor="conflict-resolved" hidden>
+      <img src="assets/tag.webp" alt="Gitmejsen" data-actor="tag" hidden>
+      <img src="assets/tea.webp" alt="Gitmejsen" data-actor="tea" hidden>
+      <img src="assets/diff.webp" alt="Gitmejsen" data-actor="diff" hidden>
+    </div>
+
+    <section data-slide id="moscow" data-title="MoSCoW i GitHub Projects med Gitmejsen" data-steps="0" data-mode="cover" data-chapter="0" data-preview="0">
+      <div class="sun"></div>
+      <img class="hero" src="assets/portrait-transparent.webp" alt="Gitmejsen på sin gren">
+      <div class="cover">
+        <p>Med Gitmejsen</p>
+        <h1>MoSCoW</h1>
+        <h2>i GitHub Projects</h2>
+        <div class="keys"><b>Must</b><b>Should</b><b>Could</b><b>Won’t</b></div>
+      </div>
+    </section>
+
+    <section data-slide id="tavlen" data-title="Hvad skal vi nå inden fredag?" data-steps="4" data-mode="board" data-chapter="0" data-preview="4">
+      <h2>Hvad skal vi nå inden fredag?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="empty" data-face="question">I har ni ønsker til en demo og kun 40 persontimer. Hvad ville I love brugerne, hvis I skulle vælge nu?</p>
+      <p class="cue" data-stepkey="must" data-face="approval" hidden>Vi skal kunne vise en reservation, som ingen andre kan overtage. Fire kort gør det muligt at bygge og teste det forløb.</p>
+      <p class="cue" data-stepkey="should" data-face="listening" hidden>En mail og et filter sparer brugerne tid. De er vigtige, men vi kan stadig gennemføre en reservation uden dem.</p>
+      <p class="cue" data-stepkey="could" data-face="idea" hidden>Med QR-opslag og mørk tilstand er alle 40 timer fordelt. Hvad sker der med mobilappen på 18 timer?</p>
+      <p class="cue" data-stepkey="all" data-face="release" hidden>Mobilappen står under Won’t. Vi vil huske beslutningen, men har ikke sat timer af til appen denne gang. Lad os se, hvorfor vi valgte sådan.</p>
+    </section>
+
+    <section data-slide id="aabent-hus" data-title="Fredag kl. 12 åbner udlånet" data-steps="2" data-mode="photo" data-chapter="0" data-preview="1">
+      <h2>Fredag kl. 12 åbner udlånet</h2>
+      <img class="photo" src="assets/udstyrslaan.webp" alt="Elektroniksæt på udlånsbordet">
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="Åbent hus" data-face="listening" data-label="40 persontimer" data-hint="Hele holdets tid frem til fredag.">En besøgende skal kunne finde et ledigt udstyrssæt og reservere det i en browser. Erik fra udlånet godkender demoen.</p>
+      <p class="cue" data-stepkey="Ét ledigt sæt" data-face="question" data-label="To besøgende" data-hint="Begge trykker på Reservér." hidden>Ida og Ali forsøger at reservere det sidste sæt samtidig. Hvad skal Erik se, før han tør åbne for udlån?</p>
+      <p class="cue" data-stepkey="Eriks krav" data-face="approval" data-label="Én reservation" data-hint="En reference til den ene. En besked til den anden." hidden>Én reservation bliver gemt, og én person får en reference. Den anden ser, at sættet er optaget. Det er den prøve, vi skal bestå.</p>
+    </section>
+
+    <section data-slide id="proeven" data-title="To klik på det sidste sæt" data-steps="2" data-mode="booking" data-chapter="0" data-preview="2">
+      <h2>To klik på det sidste sæt</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="ready" data-face="question">Ida og Ali ser begge sæt 17 som ledigt. Hvilket svar ville vise, at vores løsning har en alvorlig fejl?</p>
+      <p class="cue" data-stepkey="bad" data-face="help" hidden>Her får begge en reference til samme sæt. Vi har kun ét at udlevere. Kan vi redde demoen med en flottere kvittering?</p>
+      <p class="cue" data-stepkey="safe" data-face="approval" hidden>I dette forsøg får Ida reservationen. Ali får besked om, at sættet er optaget. Det afgørende er, at kun én af dem kan få sættet.</p>
+    </section>
+
+    <section data-slide id="fire-aftaler" data-title="Fire aftaler om den samme demo" data-steps="3" data-mode="terms" data-chapter="1" data-preview="3">
+      <h2>Fire aftaler om den samme demo</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="0" data-face="question">MoSCoW hjælper os med at prioritere krav for en bestemt periode. M står for Must Have. Hvilket krav ville få Erik til at afvise demoen?</p>
+      <p class="cue" data-stepkey="1" data-face="listening" hidden>Should Have er vigtigt. Vi kan klare os med en nødløsning, men hvem får ekstra arbejde, og hvad koster det dem?</p>
+      <p class="cue" data-stepkey="2" data-face="idea" hidden>Could Have giver ekstra værdi. Når vi mister tid, kan vi undvære det med en mindre konsekvens.</p>
+      <p class="cue" data-stepkey="3" data-face="release" hidden>Won’t Have This Time er en bevidst aftale om at vente. Vi kan tage ønsket op igen ved næste levering. De to små o’er gør ordet lettere at læse.</p>
+    </section>
+
+    <section data-slide id="must" data-title="Kan vi åbne uden det her?" data-steps="1" data-mode="verdict" data-chapter="1" data-preview="1">
+      <h2>Kan vi åbne uden det her?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="3" data-face="question" data-label="Blokér dobbeltbooking" data-hint="Hvad går galt, hvis vi venter?">To gæster risikerer at få det samme sæt. Kan udlånet stadig love hver gæst en gyldig reservation?</p>
+      <p class="cue" data-stepkey="3" data-face="approval" data-label="Blokér dobbeltbooking" data-hint="Kun én gæst må få en gyldig reference." hidden>Nej. Erik kan ikke udlevere samme sæt to gange. Vi skal også teste løsningen, så vi kan bevise, at den holder.</p>
+    </section>
+
+    <section data-slide id="should" data-title="Skal en reference sendes med mail?" data-steps="1" data-mode="verdict" data-chapter="1" data-preview="1">
+      <h2>Skal en reference sendes med mail?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="5" data-face="question" data-label="Send en kvittering" data-hint="Hvad kan brugeren gøre uden mail?">Brugeren skal have en reference. Hvilket andet sted kan vi vise den, hvis vi ikke når at sende en mail?</p>
+      <p class="cue" data-stepkey="5" data-face="idea" data-label="Send en kvittering" data-hint="En reference på skærmen er nok til demoen." hidden>En mail gør det lettere at finde referencen igen. Uden mail må gæsten gemme den fra skærmen. Det er en ulempe, vi kan håndtere.</p>
+    </section>
+
+    <section data-slide id="could" data-title="Hvor meget sparer en QR-kode?" data-steps="1" data-mode="verdict" data-chapter="1" data-preview="1">
+      <h2>Hvor meget sparer en QR-kode?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="7" data-face="question" data-label="Slå op via QR" data-hint="Kan vi stadig finde sæt 17?">Vi viser seks udstyrssæt. Man kan allerede finde dem via nummeret på kassen. Hvor besværligt er det at undvære en scanning?</p>
+      <p class="cue" data-stepkey="7" data-face="approval" data-label="Slå op via QR" data-hint="Et udstyrsnummer virker til den korte liste." hidden>Med så få sæt er et manuelt opslag hurtigt. Vi kan bygge QR-opslag, hvis tiden holder. Hvad hvis der i stedet var 200 sæt?</p>
+    </section>
+
+    <section data-slide id="fravalg" data-title="Hvornår betyder nej bare senere?" data-steps="1" data-mode="verdict" data-chapter="1" data-preview="1">
+      <h2>Hvornår betyder nej bare senere?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="9" data-face="question" data-label="Byg en mobilapp" data-hint="Er det en del af fredagens aftale?">En besøgende vil gerne bruge telefonen. Kræver det en særskilt app, hvis browseren på telefonen allerede virker?</p>
+      <p class="cue" data-stepkey="9" data-face="release" data-label="Byg en mobilapp" data-hint="Vi tager stilling igen efter åbent hus." hidden>Vi har valgt en webdemo. Skriv fravalget på kortet, og aftal, hvornår det skal vurderes igen. Et tomt felt ville betyde, at vi ikke har besluttet os.</p>
+    </section>
+
+    <section data-slide id="afhaengighed" data-title="Kan vi teste noget, vi ikke har bygget?" data-steps="2" data-mode="chain" data-chapter="1" data-preview="2">
+      <h2>Kan vi teste noget, vi ikke har bygget?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="1" data-face="review">For at vise en gyldig reference skal vi først kunne vælge og gemme en reservation. Find de to kort, der forbinder de handlinger.</p>
+      <p class="cue" data-stepkey="2" data-face="branch-switch" hidden>Kort 3 afhænger af kort 2. Når vi kan gemme én reservation, kan vi undersøge, hvad der sker, når to forsøger samtidig.</p>
+      <p class="cue" data-stepkey="3" data-face="approval" hidden>Kort 4 tester hele forløbet. Hvis et Must kræver en anden opgave, skal vi også sikre den nødvendige del af den opgave.</p>
+    </section>
+
+    <section data-slide id="timer" data-title="Hvor meget fylder fire Must-kort?" data-steps="3" data-mode="hours" data-chapter="1" data-preview="2">
+      <h2>Hvor meget fylder fire Must-kort?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="must" data-face="question">Der er fire Must-kort ud af ni. Kan vi bruge antallet af kort til at beregne, hvor stor en del af tiden vi har lovet væk?</p>
+      <p class="cue" data-stepkey="math" data-face="diff" hidden>Læg de fire estimater sammen. Vi har sat 24 af 40 persontimer af til minimumsløsningen. Hvor stor en andel er det?</p>
+      <p class="cue" data-stepkey="split" data-face="approval" hidden>24 delt med 40 er 60 %. De næste otte timer går til Should og de sidste otte til Could. Vi tæller mobilappens 18 timer for sig.</p>
+      <p class="cue" data-stepkey="risk" data-face="idea" hidden>DSDM bruger typisk højst 60 % Must og omkring 20 % Could som pejlemærker. De otte timer giver kun plads til ændringer, hvis vi kan stoppe arbejdet i tide.</p>
+    </section>
+
+    <section data-slide id="projekt" data-title="Fra opgave til GitHub Project" data-steps="2" data-mode="setup" data-chapter="2" data-preview="2">
+      <h2>Fra opgave til GitHub Project</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="repo" data-face="question" data-label="Issues" data-hint="New issue">I vores eksempel samler vi koden i ét repository. Hver opgave får et issue med et nummer, så vi kan finde den igen i projektet.</p>
+      <p class="cue" data-stepkey="project" data-face="idea" data-label="Projects" data-hint="New project" hidden>Åbn Projects på jeres profil eller i jeres organisation. Vælg New project og start med en tabel. Giv projektet et navn, som hele holdet genkender.</p>
+      <p class="cue" data-stepkey="add" data-face="approval" data-label="Udstyrslån" data-hint="Add item" hidden>I tabellens nederste række vælger I Add item. Indsæt linket til jeres eksisterende issue og tryk Enter. Brug det samme issue i alle visninger.</p>
+    </section>
+
+    <section data-slide id="issue" data-title="Hvad skal stå i issue #3?" data-steps="2" data-mode="issue" data-chapter="2" data-preview="2">
+      <h2>Hvad skal stå i issue #3?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="need" data-face="listening">Skriv, hvem der har problemet, og hvad der går galt. Hvad ville I bede to testpersoner om at gøre?</p>
+      <p class="cue" data-stepkey="test" data-face="review" hidden>Et acceptkriterium skal kunne afprøves. To besøgende trykker samtidig på Reservér. Hvor mange gyldige referencer må der komme ud af det?</p>
+      <p class="cue" data-stepkey="check" data-face="approval" hidden>Præcis én. Kontrollér også den anden skærm og genindlæs listen. Vi kan nu lægge tre konkrete kontrolpunkter ind i issuet.</p>
+    </section>
+
+    <section data-slide id="felter" data-title="Opret feltet MoSCoW" data-steps="2" data-mode="setup" data-chapter="2" data-preview="2">
+      <h2>Opret feltet MoSCoW</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="plus" data-face="idea" data-label="Table" data-hint="+   New field">Åbn en Table-visning i GitHub Projects. Find plusset til højre for kolonneoverskrifterne. Hvilket felt mangler vi for at prioritere?</p>
+      <p class="cue" data-stepkey="single" data-face="question" data-label="New field" data-hint="Single select" hidden>Skriv MoSCoW som navn og vælg Single select. Hvorfor skal vi kun kunne vælge én værdi på et kort for denne demo?</p>
+      <p class="cue" data-stepkey="options" data-face="approval" data-label="MoSCoW" data-hint="Save" hidden>Tilføj de fire muligheder i rækkefølge og vælg Save. Lad nye kort stå uden en standardværdi, så I kan se, hvilke kort der mangler en beslutning.</p>
+    </section>
+
+    <section data-slide id="plan" data-title="Sæt timer og ansvar på opgaven" data-steps="2" data-mode="table" data-chapter="2" data-preview="2">
+      <h2>Sæt timer og ansvar på opgaven</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="hours" data-face="question">Opret også feltet Estimat (t) med typen Number. Vi aftaler, at én enhed er én persontime. Hvad skal der stå på kort 3?</p>
+      <p class="cue" data-stepkey="priority" data-face="approval" hidden>Dobbeltbooking skal blokeres. Vælg Must og skriv 5 i estimatet. Hvem tester, at løsningen virker?</p>
+      <p class="cue" data-stepkey="owner" data-face="listening" hidden>Brug Assignees til at vise, hvem der tager opgaven. Status viser, hvor langt vi er. Man kan godt eje et Must, som endnu står i Todo.</p>
+    </section>
+
+    <section data-slide id="kolonner" data-title="Byg tavlen i GitHub Projects" data-steps="2" data-mode="setup" data-chapter="2" data-preview="2">
+      <h2>Byg tavlen i GitHub Projects</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="new" data-face="idea" data-label="New view" data-hint="Board">Behold tabellen Plan. Vælg New view, giv visningen navnet Prioritering, og vælg Board som layout.</p>
+      <p class="cue" data-stepkey="column" data-face="branch-switch" data-label="View" data-hint="Column field" hidden>Åbn View ved siden af søgefeltet. Vælg Column field og derefter MoSCoW. Group by laver vandrette grupper. Vi vil have fire kolonner.</p>
+      <p class="cue" data-stepkey="sum" data-face="approval" data-label="View" data-hint="Field sum" hidden>Vælg Field sum i View og markér Estimat (t). Gem med Save changes. Nu kan holdet se, hvor mange timer hver kategori rummer.</p>
+    </section>
+
+    <section data-slide id="prioritering" data-title="Sådan læser du boardet" data-steps="2" data-mode="board" data-chapter="3" data-preview="1">
+      <h2>Sådan læser du boardet</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="all" data-face="question">Kig efter kort 3 om dobbeltbooking. Hvilken kolonne står det i, hvor mange timer fylder det, og er det begyndt?</p>
+      <p class="cue" data-stepkey="focus3" data-face="review" hidden>Must er kortets prioritet. De fem timer er estimatet, og Todo er status. Hvad viser tallet 24 ved siden af Must?</p>
+      <p class="cue" data-stepkey="sum" data-face="approval" hidden>GitHub lægger timerne sammen pr. kolonne. Tallet øverst til højre har jeg selv regnet ud. Must, Should og Could giver 24 + 8 + 8 timer.</p>
+    </section>
+
+    <section data-slide id="status" data-title="Flyt issue #3 fra Todo til Done" data-steps="2" data-mode="board" data-chapter="3" data-preview="1">
+      <h2>Flyt issue #3 fra Todo til Done</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="todo" data-face="question">Opret en ny Board-visning, kald den Fremdrift, og vælg Status som Column field. Vis MoSCoW under Fields. Her følger vi tre af kortene.</p>
+      <p class="cue" data-stepkey="doing" data-face="branch-switch" hidden>Træk kort 3 til In progress. Det ændrer Status på issuet. Kig på prioriteten på kortet. Blev den også ændret?</p>
+      <p class="cue" data-stepkey="done" data-face="approval" hidden>Nej. Kort 3 er stadig Must. Nu har vi testet begge skærme og vist, at der kun gemmes én reservation. Derfor kan vi flytte kortet til Done.</p>
+    </section>
+
+    <section data-slide id="to-visninger" data-title="Ét issue i to visninger" data-steps="2" data-mode="board" data-chapter="3" data-preview="1">
+      <h2>Ét issue i to visninger</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="done" data-face="question">Vi er på Fremdrift. Kort 3 står i Done. Hvor tror I, det står, hvis jeg nu åbner Prioritering?</p>
+      <p class="cue" data-stepkey="back" data-face="branch-switch" hidden>Det står stadig under Must. Vi ser det samme issue gennem to forskellige felter. Se efter nummeret og teksten Done.</p>
+      <p class="cue" data-stepkey="done" data-face="approval" hidden>Når vi skifter visning igen, er arbejdet stadig færdigt. Brug MoSCoW til at aftale leverancen og Status til at følge arbejdet.</p>
+    </section>
+
+    <section data-slide id="filtre" data-title="Hvilke kort mangler en beslutning?" data-steps="3" data-mode="filter" data-chapter="3" data-preview="1">
+      <h2>Hvilke kort mangler en beslutning?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="blank" data-face="question">Forestil jer et planlægningsmøde, hvor kort 8 endnu ikke er vurderet. Hvilket filter kan skelne et tomt felt fra et bevidst fravalg?</p>
+      <p class="cue" data-stepkey="none" data-face="review" hidden>Skriv no:moscow i projektets filter. Kun kort med et tomt MoSCoW-felt bliver vist. Mobilappen er allerede vurderet og kommer derfor ikke med.</p>
+      <p class="cue" data-stepkey="active" data-face="idea" hidden>Når vi har valgt Could til kort 8, vil vi kun se Must og Should. Sæt komma mellem de to værdier. Hvor mange kort fra planen passer nu?</p>
+      <p class="cue" data-stepkey="milestone" data-face="approval" hidden>Sæt først milepælen Demo 1 på de relevante issues i jeres repo. Med dette filter ser vi kun de fire Must-kort til demoen.</p>
+    </section>
+
+    <section data-slide id="tre-visninger" data-title="Hvilken visning vil du åbne?" data-steps="2" data-mode="views" data-chapter="3" data-preview="2">
+      <h2>Hvilken visning vil du åbne?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="plan" data-face="question">Et nyt issue mangler et estimat og en ansvarlig. Hvor kan vi se felterne ved siden af hinanden?</p>
+      <p class="cue" data-stepkey="priority" data-face="tag" hidden>I Plan kan vi rette flere felter. Nu spørger Erik, hvad han skal undvære, hvis vi mister otte timer. Hvilken visning hjælper ham?</p>
+      <p class="cue" data-stepkey="status" data-face="approval" hidden>I Prioritering ser vi konsekvensen for leverancen. På det daglige møde åbner vi Fremdrift og ser, hvad der er i gang. Det er stadig ét projekt.</p>
+    </section>
+
+    <section data-slide id="otte-timer" data-title="Holdet mister otte timer" data-steps="2" data-mode="hours" data-chapter="4" data-preview="1">
+      <h2>Holdet mister otte timer</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="split" data-face="tea">Vi går tilbage til planlægningsmødet, før arbejdet starter. Alle ni kort er vurderet, og vi har 40 persontimer.</p>
+      <p class="cue" data-stepkey="cut" data-face="help" hidden>En udvikler bliver kaldt væk. Nu har vi 32 timer til samme deadline. Hvilke opgaver kan flyttes uden at sætte Eriks prøve over styr?</p>
+      <p class="cue" data-stepkey="reduce" data-face="question" hidden>Must og Should fylder tilsammen 32 timer. Hvad ville kunderne konkret miste, hvis vi udskød begge Could-kort?</p>
+    </section>
+
+    <section data-slide id="proev-selv" data-title="I har 32 timer. Hvad vælger I fra?" data-steps="2" data-mode="lab" data-chapter="4" data-preview="0">
+      <h2>I har 32 timer. Hvad vælger I fra?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="all" data-face="question">Prøv på tavlen. Klik på et kort i Should eller Could, eller træk det til Won’t. Klik igen for at fortryde. Behold de fire Must-kort.</p>
+      <p class="cue" data-stepkey="qr" data-face="idea" hidden>Mit første valg er at udskyde QR-opslag. Der mangler stadig fire timer. Prøv en anden kombination, eller klik frem for at se mit næste valg.</p>
+      <p class="cue" data-stepkey="cut" data-face="approval" hidden>Vi holder de 32 timer. Besøgende kan slå op med et nummer og bruge standardtemaet. Hvilken ulempe ville et andet fravalg give dem?</p>
+    </section>
+
+    <section data-slide id="tidspres" data-title="Flyt to kort og behold aftalen" data-steps="2" data-mode="board" data-chapter="4" data-preview="2">
+      <h2>Flyt to kort og behold aftalen</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="all32" data-face="question">Tilbage til de oprindelige prioriteter. Hvilket felt ændrer vi, når vi flytter QR-opslag ud af den aktuelle demo?</p>
+      <p class="cue" data-stepkey="qr" data-face="branch-switch" hidden>Vi ændrer MoSCoW på kort 7 fra Could til Won’t. Nu skal vi bruge 36 timer. Hvad kan give os de sidste fire timer?</p>
+      <p class="cue" data-stepkey="cut" data-face="approval" hidden>Mørk tilstand flytter også. De aktive kolonner tæller nu 24 + 8 + 0 timer. Won’t indeholder 26 timer uden for aftalen. Vi har ingen reserve tilbage.</p>
+    </section>
+
+    <section data-slide id="beslutning" data-title="Skriv hvorfor kortet blev flyttet" data-steps="2" data-mode="decision" data-chapter="4" data-preview="2">
+      <h2>Skriv hvorfor kortet blev flyttet</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="short" data-face="question">Hvis der bare står “udsat” på kort 7, hvad vil holdet så mangle at vide i næste uge?</p>
+      <p class="cue" data-stepkey="reason" data-face="review" hidden>Skriv både årsagen og konsekvensen. Hvad kan gæsterne stadig gøre ved stativet uden en QR-kode?</p>
+      <p class="cue" data-stepkey="agree" data-face="approval" hidden>Skriv beslutningen som en kommentar i issuet. Angiv hvem der godkendte den, og hvornår I tager ønsket op igen. Lad kortet være synligt til gennemgangen.</p>
+    </section>
+
+    <section data-slide id="en-time" data-title="Hvad hvis Must alene kræver 33 timer?" data-steps="2" data-mode="hours" data-chapter="4" data-preview="2">
+      <h2>Hvad hvis Must alene kræver 33 timer?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="base" data-face="question">Vi har 32 timer tilbage. Det centrale lager viser sig at gøre reservationen ni timer dyrere. Hvad sker der med de fire Must-kort?</p>
+      <p class="cue" data-stepkey="extra" data-face="help" hidden>Kort 2 vokser fra 9 til 18 timer. Den samlede plan er nu på 41. Hvad sker der, hvis vi fjerner alle Should-kortene?</p>
+      <p class="cue" data-stepkey="over" data-face="review" hidden>Selv uden Should og Could fylder Must 33 timer. Vi kan ikke flytte os ud af problemet på tavlen. Hvad kan Erik ændre i aftalen?</p>
+    </section>
+
+    <section data-slide id="ny-aftale" data-title="Hvad kan Erik godkende?" data-steps="2" data-mode="choice" data-chapter="4" data-preview="2">
+      <h2>Hvad kan Erik godkende?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="ask" data-face="listening">Vi har to mulige veje. Hvad skal vi stadig kunne vise, hvis vi forenkler lageret?</p>
+      <p class="cue" data-stepkey="local" data-face="idea" hidden>Erik kan godkende, at demoen bruger et afgrænset lager med udvalgte sæt. Vi skal stadig gemme en reference og blokere dobbeltbooking. Estimér igen.</p>
+      <p class="cue" data-stepkey="more" data-face="approval" hidden>Hvis kort 2 igen kan klares på ni timer, er Must tilbage på 24. Hvis centrallageret er ufravigeligt, må vi skaffe tid eller ændre aftalen.</p>
+    </section>
+
+    <section data-slide id="naeste-gang" data-title="Er QR stadig kun et Could?" data-steps="2" data-mode="photo" data-chapter="5" data-preview="1">
+      <h2>Er QR stadig kun et Could?</h2>
+      <img class="photo" src="assets/prioritering.webp" alt="Projektgruppen prioriterer opgaver">
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="Næste åbent hus" data-face="question" data-label="200 sæt på én time" data-hint="Hvor mange sekunder er der pr. udlevering i gennemsnit?">Én medarbejder skal udlevere 200 sæt på en time. Vi ved, at det gamle opslag går for langsomt. Hvad skal vi kræve af systemet?</p>
+      <p class="cue" data-stepkey="Mål gennemløbet" data-face="idea" data-label="18 sekunder pr. sæt" data-hint="Det er tiden til hele udleveringen." hidden>3.600 sekunder delt med 200 giver 18 sekunder pr. sæt i gennemsnit for hele udleveringen. Et hurtigt opslag er kun en del af arbejdet.</p>
+      <p class="cue" data-stepkey="Prøv begge løsninger" data-face="approval" data-label="Hvad skal bestå?" data-hint="Test 200 udleveringer på 60 minutter." hidden>Det nye Must kan være at klare 200 udleveringer på en time. Test både QR og en hurtigere nummersøgning, før I vælger løsningen.</p>
+    </section>
+
+    <section data-slide id="workshop" data-title="Jeres egen tavle på 55 minutter" data-steps="3" data-mode="workshop" data-chapter="5" data-preview="3">
+      <h2>Jeres egen tavle på 55 minutter</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="1" data-face="listening">Gå sammen tre eller fire. Vælg en person til at godkende, en til at estimere og en til at føre tavlen. Begrund hver prioritet med en konsekvens.</p>
+      <p class="cue" data-stepkey="2" data-face="branch-switch" hidden>Nu mister I otte timer. Vis, hvilke kort der flytter sig, og skriv en kommentar til et af fravalgene. Hvem mærker det?</p>
+      <p class="cue" data-stepkey="3" data-face="help" hidden>Kort 2 bliver ni timer dyrere. Find to muligheder, vælg én og sig højt, hvad der kræver en ny godkendelse.</p>
+      <p class="cue" data-stepkey="4" data-face="release" hidden>Vis tavlen før og efter, læs et testbart Must op, og forklar ét fravalg. Slut med at vise det samme issue i begge visninger.</p>
+    </section>
+
+    <section data-slide id="afslutning" data-title="Kan et Must godt være Done?" data-steps="2" data-mode="exit" data-chapter="5" data-preview="2">
+      <h2>Kan et Must godt være Done?</h2>
+      <div class="scene"></div>
+      <p class="cue" data-stepkey="ask" data-face="question">Forklar sidemanden, hvad der skal ske, før vi kan flytte kort 3 til Done. Hvilket felt må vi ændre?</p>
+      <p class="cue" data-stepkey="answer" data-face="approval" hidden>Ja. Når forsøget med to gæster er bestået, viser Status, at arbejdet er færdigt. MoSCoW viser stadig, at kravet var nødvendigt for demoen.</p>
+      <p class="cue" data-stepkey="last" data-face="celebration" hidden>Inden I går, så vælg ét krav fra jeres eget projekt. Hvad sker der, hvis det ryger ud? Vis, hvor I ville skrive beslutningen på GitHub.</p>
+    </section>
+  </main>
+  <script src="board.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

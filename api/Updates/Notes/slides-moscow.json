@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "title": "Flyt opgaver på Gitmejsens MoSCoW-tavle",
+  "description": "Åbn Slides og søg efter MoSCoW. Følg ni opgaver på to tavler i GitHub Projects. Vælg Vis 30 slides og åbn slide 23. Træk kort til Won’t, indtil planen passer til 32 timer. Hvad må gæsterne til åbent hus undvære?",
+  "link": {
+    "path": "/slides/moscow",
+    "label": "Åbn MoSCoW i GitHub Projects"
+  },
+  "after": {
+    "id": "slides-moscow",
+    "alt": "Gitmejsen viser en plan på 32 timer. QR-opslag og mørk tilstand er flyttet fra Could til Won’t."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

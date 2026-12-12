@@ -1,0 +1,10 @@
+﻿Krav;Titel;Estimat (t);GitHub-link;Runde 1;Runde 2;Begrundelse;Konsekvens for brugeren
+#1;Se ledige sæt;7;;;;;
+#2;Reservér og vis reference;9;;;;;
+#3;Blokér dobbeltbooking;5;;;;;
+#4;Verificér brugerrejsen;3;;;;;
+#5;Send e-mailkvittering;5;;;;;
+#6;Filtrér på udstyrstype;3;;;;;
+#7;Slå sæt op via QR-mærke;4;;;;;
+#8;Tilføj mørk tilstand;4;;;;;
+#9;Byg særskilt mobilapp;18;;;;;
