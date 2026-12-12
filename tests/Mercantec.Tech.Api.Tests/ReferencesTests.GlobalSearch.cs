@@ -28,10 +28,13 @@ public sealed partial class ReferencesTests
     [Theory]
     [InlineData("Normalformer", "/slides/normalformer")]
     [InlineData("tredje normalform", "/slides/normalformer#tredje-normalform")]
-    public async Task Slides_search_distinguishes_the_normal_forms_deck_from_its_chapter(string query, string expected)
+    [InlineData("Idempotency", "/slides/idempotency")]
+    [InlineData("Bilbo H2", "/slides/idempotency")]
+    [InlineData("Kapløbet om ordre 42", "/slides/idempotency#kaploeb")]
+    public async Task Slides_search_distinguishes_the_deck_from_its_chapter(string query, string expected)
     {
         var matches = await GlobalSearchAs(User(student), query, Materials);
-        var deck = Assert.Single(matches.Items, hit => hit.Href.Split('#')[0] == "/slides/normalformer");
+        var deck = Assert.Single(matches.Items, hit => hit.Href.Split('#')[0] == expected.Split('#')[0]);
         Assert.Equal(expected, deck.Href);
         Assert.DoesNotContain(Mercantec.Tech.Web.Public.PublicGlobalSearch.Search(query),
             hit => hit.Href.StartsWith("/slides", StringComparison.Ordinal));

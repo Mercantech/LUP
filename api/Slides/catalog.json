@@ -333,5 +333,178 @@
       }
     ],
     "cover": "previews/normalformer.webp"
+  },
+  {
+    "slug": "idempotency",
+    "title": "Idempotency med Bilbo Backend",
+    "subject": "Backend",
+    "level": "H1 og H2",
+    "description": "Hvad sker der, når appen bestiller to glas marmelade og mister svaret? Følg ordre 42 fra HTTP-kald til PostgreSQL, og prøv selv i Bruno.",
+    "keywords": [
+      "idempotens",
+      "idempotent",
+      "Bilbo",
+      "Bilbos Bod",
+      "API",
+      "HTTP",
+      "POST",
+      "GET",
+      "PUT",
+      "DELETE",
+      "PATCH",
+      "retry",
+      "timeout",
+      "Idempotency-Key",
+      "requestId",
+      "ordrer",
+      "dubletter",
+      "C#",
+      "ASP.NET Core",
+      "EF Core",
+      "PostgreSQL",
+      "transaktion",
+      "samtidighed",
+      "integrationstest",
+      "H1",
+      "H2"
+    ],
+    "slides": [
+      {
+        "id": "idempotency",
+        "title": "Idempotency med Bilbo Backend",
+        "thumbnail": "previews/idempotency.webp"
+      },
+      {
+        "id": "timeout",
+        "title": "Hvor blev svaret af?",
+        "thumbnail": "previews/timeout.webp"
+      },
+      {
+        "id": "dobbeltkoeb",
+        "title": "Hvis hvert POST bliver et nyt køb",
+        "thumbnail": "previews/dobbeltkoeb.webp"
+      },
+      {
+        "id": "idempotens",
+        "title": "Hvad betyder idempotens?",
+        "thumbnail": "previews/idempotens.webp"
+      },
+      {
+        "id": "api-og-http",
+        "title": "Hvem bestemmer hvad – API eller HTTP?",
+        "thumbnail": "previews/api-og-http.webp"
+      },
+      {
+        "id": "http",
+        "title": "Sådan læser du en HTTP-udveksling",
+        "thumbnail": "previews/http.webp"
+      },
+      {
+        "id": "http-metoder",
+        "title": "Hvilke HTTP-metoder er idempotente?",
+        "thumbnail": "previews/http-metoder.webp"
+      },
+      {
+        "id": "delete",
+        "title": "Kan 204 og 404 begge være rigtige?",
+        "thumbnail": "previews/delete.webp"
+      },
+      {
+        "id": "patch",
+        "title": "PATCH – sæt til eller læg til?",
+        "thumbnail": "previews/patch.webp"
+      },
+      {
+        "id": "bestillingsnoegle",
+        "title": "Ét requestId pr. køb",
+        "thumbnail": "previews/bestillingsnoegle.webp"
+      },
+      {
+        "id": "samme-ordre",
+        "title": "To forsøg med den samme nøgle",
+        "thumbnail": "previews/samme-ordre.webp"
+      },
+      {
+        "id": "h1-proeve",
+        "title": "H1-øvelse – læs ordrebogen",
+        "thumbnail": "previews/h1-proeve.webp"
+      },
+      {
+        "id": "h2",
+        "title": "H2 – to kald på samme tid",
+        "thumbnail": "previews/h2.webp"
+      },
+      {
+        "id": "idempotency-key",
+        "title": "Idempotency-Key eller requestId?",
+        "thumbnail": "previews/idempotency-key.webp"
+      },
+      {
+        "id": "klient",
+        "title": "C# – hvor skal Guid.NewGuid stå?",
+        "thumbnail": "previews/klient.webp"
+      },
+      {
+        "id": "unik-noegle",
+        "title": "Et unikt indeks pr. kunde og requestId",
+        "thumbnail": "previews/unik-noegle.webp"
+      },
+      {
+        "id": "genkend",
+        "title": "Slå ordren op før lagertjekket",
+        "thumbnail": "previews/genkend.webp"
+      },
+      {
+        "id": "transaktion",
+        "title": "Gem ordre og lager i samme transaktion",
+        "thumbnail": "previews/transaktion.webp"
+      },
+      {
+        "id": "kaploeb",
+        "title": "Kapløbet om ordre 42",
+        "thumbnail": "previews/kaploeb.webp"
+      },
+      {
+        "id": "efter-konflikt",
+        "title": "Hvilken databasefejl må vi genkende?",
+        "thumbnail": "previews/efter-konflikt.webp"
+      },
+      {
+        "id": "sidste-glas",
+        "title": "To forskellige køb og ét glas",
+        "thumbnail": "previews/sidste-glas.webp"
+      },
+      {
+        "id": "retry",
+        "title": "Hvornår bør klienten prøve igen?",
+        "thumbnail": "previews/retry.webp"
+      },
+      {
+        "id": "graenser",
+        "title": "Hvor stopper garantien?",
+        "thumbnail": "previews/graenser.webp"
+      },
+      {
+        "id": "integrationstest",
+        "title": "Test både HTTP-svar og gemte data",
+        "thumbnail": "previews/integrationstest.webp"
+      },
+      {
+        "id": "lab",
+        "title": "H2-lab – afprøv POST i Bruno",
+        "thumbnail": "previews/lab.webp"
+      },
+      {
+        "id": "fordybelse",
+        "title": "Kilder og Bilbos kodekort",
+        "thumbnail": "previews/fordybelse.webp"
+      },
+      {
+        "id": "afslutning",
+        "title": "Tør du trykke igen?",
+        "thumbnail": "previews/afslutning.webp"
+      }
+    ],
+    "cover": "previews/idempotency.webp"
   }
 ]

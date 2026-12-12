@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-12",
+  "title": "Følg ordre 42 med Bilbo Backend",
+  "description": "Åbn Slides og søg efter idempotens. I Idempotency med Bilbo Backend kan I bruge piletasterne til at se, hvad der sker, når en bestilling sendes to gange. Vælg Vis 27 slides for at gå direkte til H2 om samtidige kald eller til øvelsen i Bruno.",
+  "link": { "path": "/slides/idempotency", "label": "Åbn Idempotency med Bilbo Backend" },
+  "after": {
+    "id": "slides-idempotency",
+    "alt": "Bilbo viser to forsøg med nøgle A. Begge peger på ordre 42, og der er tre glas tilbage på hylden."
+  },
+  "authors": ["Mathias"]
+}
