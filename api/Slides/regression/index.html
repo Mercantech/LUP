@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regression med Kamæleonen · Machine Learning</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="regression" class="cover" data-title="Regression med Kamæleonen">
+    <img class="studio" src="assets/studio.webp" alt="Kamæleonen ved tavlen i sit værksted.">
+    <div class="jacket">
+      <div class="eyebrow">Machine Learning</div>
+      <h1>Regression<i>med Kamæleonen</i></h1>
+      <p>Hvad koster en bolig<br>på <em>90 m²?</em></p>
+      <div class="tally" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section data-slide id="tal-eller-klasse" data-title="Regression eller klassifikation?" data-steps="2">
+    <header>Opgaven</header>
+    <h2>Hvilket svar skal modellen give?</h2>
+    <div class="split portrait">
+      <div class="notes">
+        <p>Vi har oplysninger om en bolig og vil lære af tidligere salg. Det kaldes <b>superviseret læring</b>, når vi træner på eksempler med kendte svar.</p>
+        <div class="pair"><span>Hvad bliver salgsprisen?</span><strong data-from="1">Regression · et beløb i kroner</strong></div>
+        <div class="pair"><span>Bliver boligen solgt i år?</span><strong data-from="2">Klassifikation · ja eller nej</strong></div>
+      </div>
+      <img class="hero" src="assets/predict.webp" alt="Kamæleonen undersøger en forudsigelse.">
+    </div>
+  </section>
+
+  <section data-slide id="salg" data-title="Fem salg og én skjult pris" data-steps="2" data-preview="1">
+    <header>Data</header>
+    <h2>Hvad ved vi, før vi giver et bud?</h2>
+    <div class="split">
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Bolig</th><th>Areal i m²</th><th>Pris i mio. kr.</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>40</td><td>1,20</td></tr>
+            <tr><td>B</td><td>60</td><td>1,30</td></tr>
+            <tr><td>C</td><td>80</td><td>2,00</td></tr>
+            <tr><td>D</td><td>100</td><td>2,10</td></tr>
+            <tr><td>E</td><td>120</td><td>2,90</td></tr>
+            <tr class="target"><td>Test</td><td>90</td><td>?</td></tr>
+          </tbody>
+        </table>
+        <small>Alle seks boliger er fiktive.</small>
+      </div>
+      <div class="notes">
+        <p>Vi kender de første fem priser. Hvilket tal skal modellen bruge som input?</p>
+        <p data-from="1"><b>x</b> er arealet, vores <i>feature</i>.<br><b>y</b> er prisen, vores <i>målvariabel</i>.</p>
+        <p class="answer" data-from="2">Testprisen for 90 m² forbliver skjult, til vi har valgt og trænet modellen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="punkter" data-title="Sådan læser du et punktdiagram" data-steps="1">
+    <header>Data</header>
+    <h2>Ét punkt er ét salg</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Gå mod højre for at finde arealet. Gå op for at læse prisen.</p>
+        <div class="ask"><img src="assets/curious.webp" alt="">Hvilken pris fik sælgeren for 60 m²?</div>
+        <p data-from="1" class="answer">1,30 mio. kr.<br>Større boliger koster generelt mere i vores fem salg.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="baseline" data-title="Baseline med gennemsnitsprisen" data-steps="2" data-preview="1">
+    <header>Første model</header>
+    <h2>Hvad hvis vi glemmer arealet?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Giv alle boliger samme pris. Hvilket fast bud giver den laveste gennemsnitlige kvadrerede fejl?</p>
+        <div data-from="1"><div class="number">1,90 <small>mio. kr.</small></div>Det er gennemsnittet af de fem priser.</div>
+        <p data-from="2" class="answer">Det er vores <b>baseline</b>. En mere avanceret model bør slå den på nye salg.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="linjen" data-title="Hældning, skæring og forudsigelse" data-steps="2" data-preview="1">
+    <header>Lineær regression</header>
+    <h2>En ret linje har to parametre</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <div class="formula">ŷ = a + b · x</div>
+        <p>Vi læser ŷ som “y-hat”. Det er modellens bud på prisen i mio. kr.</p>
+        <p data-from="1"><b>a = 0,70</b> er skæringen ved 0 m². Den ligger uden for vores data.</p>
+        <p data-from="2"><b>b = 0,015</b> er hældningen. For hver ekstra m² stiger buddet med 15.000 kr.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="residual" data-title="Residualets fortegn" data-steps="2" data-preview="1">
+    <header>Fejl</header>
+    <h2>Hvor meget rammer vi ved siden af?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Den første linje giver dette bud for 60 m².</p>
+        <div class="formula">0,70 + 0,015 · 60<br>= 1,60</div>
+        <p data-from="1"><b>Residual = målt − forudsagt</b><br>e = y − ŷ = 1,30 − 1,60</p>
+        <p data-from="2" class="answer"><b>−300.000 kr.</b><br>Et negativt residual betyder, at vi bød for højt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="kvadrater" data-title="Fra residualer til middelkvadratfejl" data-steps="2" data-preview="1">
+    <header>Tabsmål</header>
+    <h2>Hvorfor kvadrerer vi fejlene?</h2>
+    <div class="split">
+      <div class="ledger">
+        <table>
+          <thead><tr><th>m²</th><th>Pris</th><th>Bud</th><th>Fejl, e</th><th>e²</th></tr></thead>
+          <tbody>
+            <tr><td>40</td><td>1,20</td><td>1,30</td><td>−0,10</td><td><span data-from="1">0,01</span></td></tr>
+            <tr><td>60</td><td>1,30</td><td>1,60</td><td>−0,30</td><td><span data-from="1">0,09</span></td></tr>
+            <tr><td>80</td><td>2,00</td><td>1,90</td><td>+0,10</td><td><span data-from="1">0,01</span></td></tr>
+            <tr><td>100</td><td>2,10</td><td>2,20</td><td>−0,10</td><td><span data-from="1">0,01</span></td></tr>
+            <tr><td>120</td><td>2,90</td><td>2,50</td><td>+0,40</td><td><span data-from="1">0,16</span></td></tr>
+            <tr class="target"><td colspan="3">Sum</td><td>0,00</td><td><span data-from="1">0,28</span></td></tr>
+          </tbody>
+        </table>
+        <small>Priser og fejl i mio. kr. Sidste kolonne i (mio. kr.)².</small>
+      </div>
+      <div class="notes">
+        <p>Summen er nul, selv om vi rammer forkert fem gange.</p>
+        <p data-from="1">Når vi kvadrerer, tæller begge fortegn med. En dobbelt så stor fejl koster fire gange så meget.</p>
+        <div data-from="2" class="answer"><b>Middelkvadratfejl (MSE)</b><div class="formula">0,28 / 5 = 0,056</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="proev-selv" data-title="Flyt selv linjen og minimér MSE" data-steps="1">
+    <header>Forsøg</header>
+    <h2>Kan du få MSE under 0,030?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes lab">
+        <p>Flyt linjen med skyderne. Hold øje med de lodrette fejl.</p>
+        <label>Skæring a <output for="offset"></output><input id="offset" type="range" min="0" max="1" step=".01" value=".70"></label>
+        <label>Hældning b <output for="slope"></output><input id="slope" type="range" min=".010" max=".025" step=".001" value=".015"></label>
+        <div id="score" aria-live="polite"></div>
+        <button type="button" id="reset">Nulstil</button>
+        <p data-from="1" class="hint">Prøv at holde linjen gennem (80, 1,90), mens du gør den stejlere.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="mindste-kvadrater" data-title="Manim · Mindste kvadraters metode" data-steps="1" data-preview="1">
+    <header>Optimering</header>
+    <h2>Hvilken linje vinder?</h2>
+    <div class="split">
+      <div class="film">
+        <img data-at="0" src="assets/fit-start.webp" alt="Forsøgslinjen med MSE på 0,0560.">
+        <img data-at="1" src="assets/fit.webp" alt="Bedste linje for de fem boliger med MSE på 0,0272.">
+        <video muted playsinline preload="auto" hidden src="assets/fit.mp4" aria-label="Linjen drejer og residualerne ændrer sig."></video>
+      </div>
+      <div class="notes">
+        <p>Mindste kvadraters metode finder den linje, hvor summen af de kvadrerede fejl er mindst.</p>
+        <div data-at="0" class="ask"><img src="assets/loss.webp" alt="">Skal alle fem fejl blive mindre?</div>
+        <div data-at="1" class="answer"><div class="formula">ŷ = 0,22 + 0,021x</div>MSE falder fra 0,0560 til <b>0,0272</b>. Ved 100 m² vokser fejlen faktisk fra 0,10 til 0,22 mio. kr.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="prisbud" data-title="Hvad koster 90 m²?" data-steps="1">
+    <header>Forudsigelse</header>
+    <h2>Hvad vil du byde på 90 m²?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <div class="ask"><img src="assets/thinking.webp" alt="">Hvad får du, når du sætter 90 ind i linjens ligning?</div>
+        <div class="formula">ŷ = 0,22 + 0,021 · 90</div>
+        <div data-from="1" class="answer"><div class="number">2,11 <small>mio. kr.</small></div>Vi har stadig ikke set salgsprisen.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="centrum" data-title="Hvorfor går linjen gennem gennemsnittet?" data-steps="2" data-preview="1">
+    <header>Matematik</header>
+    <h2>Et fast punkt på den bedste linje</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Hold hældningen fast. Hvor højt skal linjen ligge?</p>
+        <div data-from="1"><p>Hvis buddene i snit er for lave, kan vi hæve linjen og sænke MSE. Ved minimum er gennemsnitsfejlen nul.</p></div>
+        <div data-from="2" class="answer">Med fri skæring går linjen gennem <b>(80, 1,90)</b>.<div class="formula">a = 1,90 − 80b</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="haeldning" data-title="Udled hældningen med centrerede data" data-steps="2" data-preview="1">
+    <header>Matematik</header>
+    <h2>Hvor kommer 0,021 fra?</h2>
+    <div class="split">
+      <div class="ledger">
+        <table>
+          <thead><tr><th>x</th><th>Δx</th><th>Δy</th><th>Δx · Δy</th><th>(Δx)²</th></tr></thead>
+          <tbody>
+            <tr><td>40</td><td>−40</td><td>−0,70</td><td>28</td><td>1.600</td></tr>
+            <tr><td>60</td><td>−20</td><td>−0,60</td><td>12</td><td>400</td></tr>
+            <tr><td>80</td><td>0</td><td>+0,10</td><td>0</td><td>0</td></tr>
+            <tr><td>100</td><td>20</td><td>+0,20</td><td>4</td><td>400</td></tr>
+            <tr><td>120</td><td>40</td><td>+1,00</td><td>40</td><td>1.600</td></tr>
+            <tr class="target"><td colspan="3">Sum</td><td>84</td><td>4.000</td></tr>
+          </tbody>
+        </table>
+        <small>Δx = x − 80 &nbsp; &nbsp; &nbsp; Δy = y − 1,90</small>
+      </div>
+      <div class="notes">
+        <p>Minimér summen af (Δy − b · Δx)². Sæt den afledte efter b lig nul.</p>
+        <div class="formula">Σ Δx · Δy = b · Σ (Δx)²</div>
+        <p data-from="1"><b>b = 84 / 4.000 = 0,021</b><br>Altså 21.000 kr. pr. ekstra m² i modellen.</p>
+        <p data-from="2" class="answer">Skæringen bliver<br><b>a = 1,90 − 80 · 0,021 = 0,22</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="tabsfunktion" data-title="Fra en linje til en parabel af fejl" data-steps="2" data-preview="1">
+    <header>Optimering</header>
+    <h2>Nu viser x-aksen en hældning</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Hold linjen gennem gennemsnittet. Hver hældning b giver én MSE for de fem boliger.</p>
+        <div class="formula small">ŷ = 1,90 + b(x − 80)</div>
+        <div data-from="1">For vores fem salg bliver tabet<div class="formula small">L(b) = 0,0272<br>+ 800(b − 0,021)²</div></div>
+        <p data-from="2" class="answer">Kvadratet er mindst ved <b>b = 0,021</b>. Tallet 800 kommer fra 4.000 / 5.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="et-skridt" class="dark" data-title="Beregn første skridt med gradient descent" data-steps="2" data-preview="1">
+    <header>Optimering</header>
+    <h2>Hvilken vej skal vi gå?</h2>
+    <div class="split equation">
+      <div>
+        <div class="large-formula">b<sub>ny</sub> = b − <em>η</em> · L′(b)</div>
+        <p>Begynd ved b = 0,010. Vælg en læringsrate <em>η = 0,00025</em>.</p>
+        <p data-from="1">L′(b) = 1.600(b − 0,021)<br>L′(0,010) = <em>−17,6</em></p>
+        <p data-from="2">0,010 − 0,00025 · (−17,6) = <em>0,0144</em></p>
+      </div>
+      <div class="guide"><img src="assets/gradient.webp" alt="Kamæleonen følger kurven med fingeren.">
+        <p data-at="0 1">Hvis tabskurven falder mod højre, skal b så stige eller falde?</p>
+        <p data-at="2">Vi trækker et negativt tal fra. Derfor stiger b.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="gradient" data-title="Manim · Seks skridt med gradient descent" data-steps="1" data-preview="1">
+    <header>Optimering</header>
+    <h2>Seks skridt mod minimum</h2>
+    <div class="split">
+      <div class="film">
+        <img data-at="0" src="assets/descent-start.webp" alt="Startpunktet på tabskurven ved b lig 0,010 og MSE lig 0,1240.">
+        <img data-at="1" src="assets/descent.webp" alt="Seks trin bringer hældningen fra 0,010 til cirka 0,02049 og MSE til 0,0274.">
+        <video muted playsinline preload="auto" hidden src="assets/descent.mp4" aria-label="Gradient descent i seks trin på tabskurven."></video>
+      </div>
+      <div class="notes">
+        <p>Hver opdatering bruger alle fem salg. Vi beregner gradienten igen efter hvert skridt.</p>
+        <p data-at="0">Kig på afstanden mellem punkterne. Hvad sker der med skridtlængden?</p>
+        <div data-at="1" class="answer">Gradienten nærmer sig nul, så skridtene bliver kortere.<div class="formula">b ≈ 0,02049</div>Den præcise løsning er 0,021.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="laeringsrate" data-title="Læringsrate og ustabil træning" data-steps="2" data-preview="1">
+    <header>Hyperparametre</header>
+    <h2>Kan et større skridt blive for stort?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Her viser x-aksen <b>antal opdateringer</b>. Vi starter med b = 0,010.</p>
+        <p><b>η = 0,00025</b><br>Afstanden til minimum ganges med 0,60 pr. skridt.</p>
+        <p data-from="1"><b>η = 0,0013</b><br>Vi springer over minimum og lander 8 % længere væk hver gang.</p>
+        <p data-from="2" class="answer">MSE stiger. Prøv en mindre læringsrate, og tjek enhederne.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="epoker" data-title="Batchstørrelse, iterationer og epoker" data-steps="2" data-preview="1">
+    <header>Hyperparametre</header>
+    <h2>Hvor mange gange ændrer vi vægtene?</h2>
+    <div class="split">
+      <div class="batches">
+        <div class="label">Én epoke &nbsp; · &nbsp; fem træningseksempler</div>
+        <div class="batchline"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+        <div class="batchlabels" data-from="1"><b>1. batch</b><b>2. batch</b><b>3.</b></div>
+        <p data-from="1">Vi beholder også den sidste bolig.</p>
+      </div>
+      <div class="notes">
+        <p>En <b>epoke</b> er én tur gennem træningssættet. En <b>batch</b> er den gruppe, der bruges til én opdatering.</p>
+        <p>Batchstørrelsen er 2. Hvor mange opdateringer giver 4 epoker?</p>
+        <div class="answer" data-from="2"><div class="number">12 <small>opdateringer</small></div>3 pr. epoke · 4 epoker</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="maal" data-title="MAE, MSE og RMSE i kroner" data-steps="2" data-preview="1">
+    <header>Evaluering</header>
+    <h2>Hvor stor er en typisk fejl?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Tilbage til den bedste linje. Den største absolutte fejl på træningsdata er 220.000 kr.</p>
+        <div data-from="1"><b>MAE = gennemsnit af |e|</b><div class="number">160.000 <small>kr.</small></div></div>
+        <div data-from="2"><b>RMSE = √MSE = √0,0272 mio. kr.</b><div class="number">≈ 164.924 <small>kr.</small></div>Store fejl vejer tungere i RMSE.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="r2" data-title="Hvad betyder R² på 0,928?" data-steps="2" data-preview="1">
+    <header>Evaluering</header>
+    <h2>Hvor meget hjælper arealet?</h2>
+    <div class="split">
+      <div class="bars">
+        <div class="label">Summen af kvadrerede fejl &nbsp; · &nbsp; træningsdata</div>
+        <p>Gennemsnittet <b>1,900</b></p><div class="track"><div></div></div>
+        <p>Linjen <b>0,136</b></p><div class="track"><div style="width:7.1579%"></div></div>
+        <small>Begge summer er målt i (mio. kr.)².</small>
+      </div>
+      <div class="notes">
+        <p>R² sammenligner linjens kvadrerede fejl med fejlene fra gennemsnittet.</p>
+        <div data-from="1"><div class="formula">1 − 0,136 / 1,900<br>≈ 0,928</div>Linjen forklarer ca. 93 % af variationen i de fem priser.</div>
+        <p data-from="2" class="answer">Det betyder ikke, at 93 % af buddene rammer plet. R² på nye data kan endda være negativ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="diagnose" data-title="Læs et residualplot" data-steps="2" data-preview="1">
+    <header>Fejlanalyse</header>
+    <h2>Er der et mønster i fejlene?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Vi ønsker residualer omkring nul uden en tydelig kurve. Se på de to yderste boliger.</p>
+        <div data-from="1"><b>Begge er over nul.</b> Linjen undervurderer priserne ved 40 og 120 m².</div>
+        <p data-from="2" class="answer">Måske bøjer sammenhængen. Fem salg er et spinkelt grundlag. Afprøv en kurve på udeladte salg.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="indflydelse" data-title="Når ét salg flytter linjen" data-steps="2" data-preview="1">
+    <header>Fejlanalyse</header>
+    <h2>Hvad betyder den største bolig?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Hold salget på 120 m² ude. Tilpas en ny linje til de fire andre boliger.</p>
+        <p data-from="1"><b>Hældningen falder</b><br>Fra 21.000 til 17.000 kr. pr. m². Punktet ligger langt fra gennemsnitsarealet og kan flytte linjen meget.</p>
+        <div data-from="2" class="answer">Det nye bud for 120 m² er 2,50 mio. kr. Fejlen er nu <b>+400.000 kr.</b> Undersøg salget, før du overvejer at fjerne det.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="kurver" data-title="Underfitting, overfitting og polynomier" data-steps="2" data-preview="1">
+    <header>Modelvalg</header>
+    <h2>Er nul træningsfejl målet?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p data-at="0">Et fast bud på 1,90 mio. kr. overser sammenhængen med areal. Det er <b>underfitting</b>.</p>
+        <p data-at="1">En andengradskurve tilføjer et led med x². Træningsfejlen falder i forhold til linjen.</p>
+        <p data-at="2">Et polynomium af grad 4 rammer alle fem salg. Mellem nogle punkter falder buddet, når arealet stiger.</p>
+        <div class="ask"><img src="assets/overfitting.webp" alt="">Hvordan opdager vi, om kurven har lært tilfældighederne?</div>
+        <p data-from="2" class="answer">Ved <b>overfitting</b> klarer modellen træningsdata godt, men har svært ved nye eksempler.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="krydsvalidering" data-title="Krydsvalidering med ét salg ad gangen" data-steps="2" data-preview="1">
+    <header>Modelvalg</header>
+    <h2>Lad én bolig vente udenfor</h2>
+    <div class="split">
+      <div class="folds">
+        <div class="label">Leave-one-out &nbsp; · &nbsp; fem runder</div>
+        <div class="matrix"></div>
+        <small>Grøn = træning &nbsp; &nbsp; Gul = validering</small>
+      </div>
+      <div class="notes">
+        <p>Træn på fire boliger. Gæt prisen på den femte. Gentag, så hvert salg får ét bud fra en model, der aldrig har set det.</p>
+        <p data-from="1"><b>Runde 1</b><br>Uden A giver linjen 0,85 mio. kr. for 40 m². Den faktiske pris er 1,20.</p>
+        <p data-from="2" class="answer">Saml fem fejl pr. model. Testboligen på 90 m² er stadig udenfor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="modelvalg" data-title="Vælg model på valideringsfejlen" data-steps="2">
+    <header>Modelvalg</header>
+    <h2>Hvilken model ville du vælge?</h2>
+    <div class="split">
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Model</th><th>Træning</th><th>Validering</th></tr></thead>
+          <tbody>
+            <tr><td>Gennemsnit</td><td>616.441</td><td><span data-from="1">770.552</span></td></tr>
+            <tr><td>Ret linje</td><td>164.924</td><td><span data-from="1">304.310</span></td></tr>
+            <tr><td>Andengrad</td><td>134.377</td><td><span data-from="1">312.911</span></td></tr>
+          </tbody>
+        </table>
+        <small>RMSE i kr. på fem bud. Lavere er bedre.</small>
+      </div>
+      <div class="notes">
+        <div class="ask"><img src="assets/validation.webp" alt="">Hvilken kolonne siger mest om næste bolig?</div>
+        <p data-from="1">Andengradskurven passer bedst til træningssættet. Linjen har lavest RMSE på de udeladte salg.</p>
+        <p data-from="2" class="answer">Vi vælger linjen. Forskellen er lille, og fem salg giver et usikkert resultat.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="test" data-title="Sluttest på 90 m²" data-steps="2">
+    <header>Sluttest</header>
+    <h2>Hvad blev boligen faktisk solgt for?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Vi har valgt linjen og trænet på alle fem salg. Buddet er <b>2,11 mio. kr.</b></p>
+        <div data-at="0" class="ask"><img src="assets/test-data.webp" alt="">Nu må vi åbne det sidste salg.</div>
+        <div data-from="1"><div class="number">2,30 <small>mio. kr.</small></div>Hvor meget tog vi fejl, og i hvilken retning?</div>
+        <p data-from="2" class="answer">2,30 − 2,11 = <b>+190.000 kr.</b><br>Vi bød for lavt. Ét salg kan ikke fortælle os, hvor stor fejlen typisk bliver.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="laekage" data-title="Datalækage og opdeling i tid" data-steps="2" data-preview="1">
+    <header>Datakvalitet</header>
+    <h2>Hvornår kender vi oplysningen?</h2>
+    <div class="split">
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Mulig feature</th><th>Ved vurderingen</th></tr></thead>
+          <tbody>
+            <tr><td>Areal</td><td><span data-from="1">Kendt</span></td></tr>
+            <tr><td>Byggeår</td><td><span data-from="1">Kendt</span></td></tr>
+            <tr class="warn"><td>Endelig pris pr. m²</td><td><span data-from="1">For sent</span></td></tr>
+            <tr class="warn"><td>Samlet liggetid</td><td><span data-from="1">For sent</span></td></tr>
+          </tbody>
+        </table>
+        <small>Vi vurderer boligen, før den kommer til salg.</small>
+      </div>
+      <div class="notes">
+        <p>En kollega foreslår fire input. Kan vi bruge dem alle?</p>
+        <p data-from="1"><b>Datalækage</b> opstår her, hvis modellen får oplysninger fra fremtiden. Pris pr. m² afslører ligefrem svaret sammen med arealet.</p>
+        <p data-from="2" class="answer">Skal vi spå om næste år, bør vi træne på ældre salg og validere på nyere. Tilpas også skalering på træningsdelen alene.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="udenfor" data-title="Ekstrapolation og usikkerhed" data-steps="2" data-preview="1">
+    <header>Usikkerhed</header>
+    <h2>Tør du give et bud på 200 m²?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p>Ved 90 m² er vi mellem kendte arealer. Det er <b>interpolation</b>.</p>
+        <div data-from="1"><div class="formula">0,22 + 0,021 · 200<br>= 4,42 mio. kr.</div>Her forlænger vi linjen ud over de største boliger. Det er <b>ekstrapolation</b>.</div>
+        <p data-from="2" class="answer">Vi mangler sammenlignelige salg. En RMSE på 165.000 kr. fra træningen giver os ingen sikker fejlgrænse her.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="flere-input" class="dark" data-title="Flere features og kausalitet" data-steps="2" data-preview="1">
+    <header>Flere variable</header>
+    <h2>To lige store boliger kan koste forskelligt</h2>
+    <div class="split equation">
+      <div>
+        <div class="large-formula">ŷ = a + b₁ · <em>areal</em> + b₂ · <em>alder</em></div>
+        <p>Vi kunne udvide datasættet med boligens alder i år på vurderingsdatoen.</p>
+        <p data-from="1">b₁ fortæller, hvordan buddet ændrer sig med én ekstra m², når alderen holdes fast.</p>
+        <p data-from="2">Vi skal træne på ny. Den gamle hældning på 21.000 kr. kan ændre sig.</p>
+      </div>
+      <div class="guide"><img src="assets/concerned.webp" alt="">
+        <p data-at="0 1">Giver en tilbygning på 10 m² altid 210.000 kr. mere?</p>
+        <p data-at="2">Nej. Sammenhængen i salgene beviser ingen årsag. Beliggenhed kan også spille ind.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="ridge" data-title="Regularisering med Ridge og Lasso" data-steps="2" data-preview="1">
+    <header>Flere variable</header>
+    <h2>Når to input næsten siger det samme</h2>
+    <div class="split portrait">
+      <div class="notes">
+        <p>Areal og antal værelser følges ofte ad. Små ændringer i data kan flytte meget vægt fra den ene variabel til den anden.</p>
+        <div data-from="1"><b>Ridge lægger en straf på store vægte.</b><div class="formula">Tab = Σ e² + λ · Σ bⱼ²</div>Skæringen a er fri. En større λ trækker vægtene mere mod nul.</div>
+        <p data-from="2" class="answer">Lasso straffer med λ · Σ |bⱼ| og kan sætte vægte helt til nul. Standardisér i hver træningsfold, og vælg λ ved krydsvalidering.</p>
+      </div>
+      <img class="hero" src="assets/tuning.webp" alt="Kamæleonen finjusterer sin violin.">
+    </div>
+  </section>
+
+  <section data-slide id="python" data-title="Træn en model i Python med scikit-learn" data-steps="2" data-preview="1">
+    <header>Python</header>
+    <h2>Fra de fem salg til én forudsigelse</h2>
+    <div class="split">
+      <pre><code><b>from</b> sklearn.linear_model <b>import</b> LinearRegression
+
+X = [[40], [60], [80], [100], [120]]
+y = [1.2, 1.3, 2.0, 2.1, 2.9]
+
+model = LinearRegression().fit(X, y)
+
+print(model.intercept_, model.coef_[0])
+print(model.predict([[90]])[0])</code></pre>
+      <div class="notes">
+        <p>Hver række i X er en bolig. Hver kolonne er en feature. Hvorfor bruger vi to sæt klammer om 90?</p>
+        <p data-from="1"><b>Én række, én kolonne.</b><br><code>fit</code> lærer a og b. <code>predict</code> bruger dem på en ny række.</p>
+        <p data-from="2" class="answer">Afrundet får du a = 0,22 og b = 0,021. Buddet er <b>2,11 mio. kr.</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="keras" data-title="En lineær model i Keras med Dense(1)" data-steps="2">
+    <header>Python</header>
+    <h2>Hvor gemmer linjen sig i et neuralt net?</h2>
+    <div class="split">
+      <pre><code><b>import</b> keras
+
+model = keras.Sequential([
+    keras.Input(shape=(1,)),
+    keras.layers.Dense(1)
+])
+
+model.compile(optimizer=<i>"adam"</i>, loss=<i>"mse"</i>)</code></pre>
+      <div class="notes">
+        <p>Ét input og én neuron med lineær aktivering. Hvor mange tal skal den lære?</p>
+        <p data-from="1"><b>To parametre.</b> Vægten svarer til b og bias til a. Outputtet er igen a + b · x.</p>
+        <p data-from="2" class="answer"><code>compile</code> vælger optimering og tab. Først <code>fit</code> træner modellen. Antal trin og læringsrate kan påvirke slutresultatet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="lab" data-title="Elevøvelse i boligpriser.ipynb" data-steps="2">
+    <header>Parøvelse</header>
+    <h2>Hvor meget flytter ét salg dit bud?</h2>
+    <div class="split portrait">
+      <div class="notes">
+        <p>Løs øvelsen om 120 m² i <b>boligpriser.ipynb</b>. Brug nu den samme model med fire salg til en ekstra opgave.</p>
+        <p>Når vi udelader 120 m², bliver buddet på 90 m² så højere eller lavere? Aflevér begge ligninger og en forklaring.</p>
+        <p data-from="1" class="answer"><b>Lavere.</b> Med fire salg får vi ŷ = 0,46 + 0,017x.<br>For 90 m² bliver det 1,99 mio. kr.</p>
+        <p data-from="2">Buddet falder med 120.000 kr. Vi undersøger følsomhed efter sluttesten. Skal vi vælge om, får vi brug for nye testdata.</p>
+      </div>
+      <img class="hero" src="assets/idea.webp" alt="Kamæleonen har en idé til et forsøg.">
+    </div>
+  </section>
+
+  <section data-slide id="kilder" data-title="Faglige kilder og videre arbejde">
+    <header>Videre arbejde</header>
+    <h2>Hvor kan du undersøge det selv?</h2>
+    <div class="reading">
+      <div><strong>Machine Learning i LUP</strong><p>Åbn <b>Regression</b> og <b>Opgaver til Regression</b>. Fortsæt med Auto MPG i kursusmappen <code>1.Regression</code>.</p></div>
+      <div><strong>scikit-learn</strong><p>Læs <i>Linear Models</i> om mindste kvadrater og regularisering. Find fejlmål og validering i <i>Model evaluation</i> og <i>Cross-validation</i>.</p></div>
+      <div><strong>Google og Keras</strong><p>Følg <i>Gradient descent</i> i Googles Machine Learning Crash Course. Sammenlign med Keras’ <i>Dense layer</i>.</p></div>
+      <div><strong>Boligøvelsen</strong><p>Find elevfil, formler og direkte kildelinks i LUP-projektet under <code>docs/slides/regression</code>.</p></div>
+    </div>
+  </section>
+
+  <section data-slide class="dark" id="slut" data-title="Din tur · forklar buddet på 90 m²" data-steps="2">
+    <header>Din tur</header>
+    <h2>Kan du forsvare dit bud?</h2>
+    <div class="split equation">
+      <div>
+        <div class="large-formula">90 m² &nbsp;→&nbsp; <em>2,11 mio. kr.</em></div>
+        <p>Forklar til din makker, hvordan modellen nåede frem til beløbet. Hvad betyder det, at residualet er positivt?</p>
+        <p data-from="1">Vi minimerede de kvadrerede fejl på fem salg. <em>0,22 + 0,021 · 90 = 2,11.</em></p>
+        <p data-from="2">Prisen blev 2,30 mio. kr. Vi bød <em>190.000 kr. for lavt</em>. Ét salg er for lidt til at vurdere modellen.</p>
+      </div>
+      <div class="guide"><img src="assets/proud.webp" alt="Kamæleonen nikker."><p>Hvilke nye salg vil du indsamle, før du bruger modellen igen?</p></div>
+    </div>
+  </section>
+</main>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

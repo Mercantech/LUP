@@ -1169,5 +1169,214 @@
       }
     ],
     "cover": "previews/oppetid.webp"
+  },
+  {
+    "slug": "regression",
+    "title": "Regression med Kamæleonen",
+    "subject": "Machine Learning",
+    "level": "Valgfag",
+    "description": "Hvad koster en bolig på 90 m²? Flyt selv linjen, følg gradient descent i Manim, og vælg en model med krydsvalidering, før du ser salgsprisen.",
+    "keywords": [
+      "lineær regression",
+      "maskinlæring",
+      "supervised learning",
+      "Kamæleonen",
+      "boligpriser",
+      "mindste kvadrater",
+      "residualer",
+      "gradient descent",
+      "læringsrate",
+      "epoker",
+      "batchstørrelse",
+      "MAE",
+      "MSE",
+      "RMSE",
+      "R²",
+      "krydsvalidering",
+      "overfitting",
+      "regularisering",
+      "Python",
+      "scikit-learn",
+      "Keras",
+      "Manim"
+    ],
+    "slides": [
+      {
+        "id": "regression",
+        "title": "Regression med Kamæleonen",
+        "thumbnail": "previews/regression.webp"
+      },
+      {
+        "id": "tal-eller-klasse",
+        "title": "Regression eller klassifikation?",
+        "thumbnail": "previews/tal-eller-klasse.webp"
+      },
+      {
+        "id": "salg",
+        "title": "Fem salg og én skjult pris",
+        "thumbnail": "previews/salg.webp"
+      },
+      {
+        "id": "punkter",
+        "title": "Sådan læser du et punktdiagram",
+        "thumbnail": "previews/punkter.webp"
+      },
+      {
+        "id": "baseline",
+        "title": "Baseline med gennemsnitsprisen",
+        "thumbnail": "previews/baseline.webp"
+      },
+      {
+        "id": "linjen",
+        "title": "Hældning, skæring og forudsigelse",
+        "thumbnail": "previews/linjen.webp"
+      },
+      {
+        "id": "residual",
+        "title": "Residualets fortegn",
+        "thumbnail": "previews/residual.webp"
+      },
+      {
+        "id": "kvadrater",
+        "title": "Fra residualer til middelkvadratfejl",
+        "thumbnail": "previews/kvadrater.webp"
+      },
+      {
+        "id": "proev-selv",
+        "title": "Flyt selv linjen og minimér MSE",
+        "thumbnail": "previews/proev-selv.webp"
+      },
+      {
+        "id": "mindste-kvadrater",
+        "title": "Manim · Mindste kvadraters metode",
+        "thumbnail": "previews/mindste-kvadrater.webp"
+      },
+      {
+        "id": "prisbud",
+        "title": "Hvad koster 90 m²?",
+        "thumbnail": "previews/prisbud.webp"
+      },
+      {
+        "id": "centrum",
+        "title": "Hvorfor går linjen gennem gennemsnittet?",
+        "thumbnail": "previews/centrum.webp"
+      },
+      {
+        "id": "haeldning",
+        "title": "Udled hældningen med centrerede data",
+        "thumbnail": "previews/haeldning.webp"
+      },
+      {
+        "id": "tabsfunktion",
+        "title": "Fra en linje til en parabel af fejl",
+        "thumbnail": "previews/tabsfunktion.webp"
+      },
+      {
+        "id": "et-skridt",
+        "title": "Beregn første skridt med gradient descent",
+        "thumbnail": "previews/et-skridt.webp"
+      },
+      {
+        "id": "gradient",
+        "title": "Manim · Seks skridt med gradient descent",
+        "thumbnail": "previews/gradient.webp"
+      },
+      {
+        "id": "laeringsrate",
+        "title": "Læringsrate og ustabil træning",
+        "thumbnail": "previews/laeringsrate.webp"
+      },
+      {
+        "id": "epoker",
+        "title": "Batchstørrelse, iterationer og epoker",
+        "thumbnail": "previews/epoker.webp"
+      },
+      {
+        "id": "maal",
+        "title": "MAE, MSE og RMSE i kroner",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "r2",
+        "title": "Hvad betyder R² på 0,928?",
+        "thumbnail": "previews/r2.webp"
+      },
+      {
+        "id": "diagnose",
+        "title": "Læs et residualplot",
+        "thumbnail": "previews/diagnose.webp"
+      },
+      {
+        "id": "indflydelse",
+        "title": "Når ét salg flytter linjen",
+        "thumbnail": "previews/indflydelse.webp"
+      },
+      {
+        "id": "kurver",
+        "title": "Underfitting, overfitting og polynomier",
+        "thumbnail": "previews/kurver.webp"
+      },
+      {
+        "id": "krydsvalidering",
+        "title": "Krydsvalidering med ét salg ad gangen",
+        "thumbnail": "previews/krydsvalidering.webp"
+      },
+      {
+        "id": "modelvalg",
+        "title": "Vælg model på valideringsfejlen",
+        "thumbnail": "previews/modelvalg.webp"
+      },
+      {
+        "id": "test",
+        "title": "Sluttest på 90 m²",
+        "thumbnail": "previews/test.webp"
+      },
+      {
+        "id": "laekage",
+        "title": "Datalækage og opdeling i tid",
+        "thumbnail": "previews/laekage.webp"
+      },
+      {
+        "id": "udenfor",
+        "title": "Ekstrapolation og usikkerhed",
+        "thumbnail": "previews/udenfor.webp"
+      },
+      {
+        "id": "flere-input",
+        "title": "Flere features og kausalitet",
+        "thumbnail": "previews/flere-input.webp"
+      },
+      {
+        "id": "ridge",
+        "title": "Regularisering med Ridge og Lasso",
+        "thumbnail": "previews/ridge.webp"
+      },
+      {
+        "id": "python",
+        "title": "Træn en model i Python med scikit-learn",
+        "thumbnail": "previews/python.webp"
+      },
+      {
+        "id": "keras",
+        "title": "En lineær model i Keras med Dense(1)",
+        "thumbnail": "previews/keras.webp"
+      },
+      {
+        "id": "lab",
+        "title": "Elevøvelse i boligpriser.ipynb",
+        "thumbnail": "previews/lab.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Faglige kilder og videre arbejde",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "slut",
+        "title": "Din tur · forklar buddet på 90 m²",
+        "thumbnail": "previews/slut.webp"
+      }
+    ],
+    "cover": "previews/regression.webp"
   }
 ]

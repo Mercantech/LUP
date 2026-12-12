@@ -1,0 +1,158 @@
+/* Værkstedets lyse papir og grønne tavle. Scenen skaleres af LUPs afspiller. */
+:root {
+    --paper: #fff8e9;
+    --ink: #143b33;
+    --teal: #096f5b;
+    --chalk: #fff9eb;
+    --board: #102e2a;
+    --mint: #8bf0bb;
+    --gold: #ffcf65;
+    --line: #cfcdb5;
+    --slide-paper: var(--paper);
+    --slide-ink: var(--ink);
+    --slide-backdrop: #0c211e;
+    --slide-focus: #cb542d;
+    --serif: Georgia, "Times New Roman", serif;
+}
+[hidden] { display: none !important; }
+[data-slide] {
+    padding: 46px 76px 60px;
+    font-size: 32px;
+    line-height: 1.33;
+    font-variant-numeric: tabular-nums;
+}
+h1, h2, p, pre { margin: 0; }
+header, .eyebrow, .label {
+    font: 700 21px/1.3 "Segoe UI", Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: var(--teal);
+}
+header::before { content: "Machine Learning    /    Regression    /"; white-space: pre; color: var(--ink); }
+header::after { content: ""; height: 2px; background: var(--line); flex: 1; }
+header span { order: 1; letter-spacing: .04em; font-weight: 500; }
+h2 {
+    margin-top: 30px;
+    font: 700 68px/1.09 var(--serif);
+    letter-spacing: -.038em;
+}
+.split {
+    display: grid;
+    grid-template-columns: 906px 1fr;
+    column-gap: 55px;
+    align-items: center;
+    height: 628px;
+    margin-top: 20px;
+}
+.notes, .equation > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+}
+.notes { text-wrap: pretty; }
+b, strong { color: var(--teal); font-weight: 700; }
+i { font-family: var(--serif); }
+small { font: 500 25px/1.35 "Segoe UI", Arial, sans-serif; }
+.answer { border-top: 3px solid #d6ad61; padding-top: 20px; }
+.ask { display: flex; align-items: center; gap: 18px; font: italic 35px/1.21 var(--serif); }
+.ask img { width: 140px; height: 155px; object-fit: contain; }
+.formula, .number, .large-formula { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.formula { font-size: 42px; line-height: 1.25; color: var(--teal); margin-block: 6px; letter-spacing: -.022em; }
+.formula.small { font-size: 38px; }
+.number { font-size: 68px; color: var(--teal); letter-spacing: -.04em; line-height: 1.24; margin-bottom: 5px; }
+.number small { font-size: 31px; letter-spacing: 0; }
+.portrait { grid-template-columns: 886px 1fr; gap: 70px; }
+.hero { width: 100%; max-height: 535px; object-fit: contain; }
+.portrait .notes { gap: 32px; font-size: 36px; }
+.pair { border-top: 2px solid var(--line); padding-top: 18px; min-height: 130px; }
+.pair span, .pair strong { display: block; }
+.pair strong { margin-top: 6px; font-size: 34px; }
+.ledger { align-self: center; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: right; padding: 13px 20px; border-bottom: 2px solid var(--line); }
+td:first-child, th:first-child { text-align: left; }
+th { background: var(--board); color: var(--chalk); font-size: 28px; padding-block: 16px; }
+th:first-child { border-radius: 12px 0 0 0; }
+th:last-child { border-radius: 0 12px 0 0; }
+tr.target, #modelvalg[data-step="2"] tr:nth-child(2) { background: #d3ebce; color: #155040; font-weight: 700; }
+#laekage:not([data-step="0"]) .warn { color: #9e3f24; background: #f7e4cf; }
+.ledger small { display: block; margin-top: 20px; color: #47665b; }
+.plot, .film, .bars, .batches, .folds, pre {
+    position: relative;
+    border-radius: 18px;
+    background: var(--board);
+    color: var(--chalk);
+}
+.plot, .film { width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+.plot svg, .film > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plot svg { font: 26px "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.plot .axis-title { font-weight: 600; }
+.plot .annotation { fill: var(--gold); font-weight: 700; font-size: 29px; }
+.film { margin-inline: -10px; width: calc(100% + 20px); }
+.film video { background: var(--board); }
+.film:has(video:not([hidden])) + .notes .answer { visibility: hidden; }
+.bars, .batches, .folds { padding: 50px; }
+.label { color: var(--mint); margin-bottom: 36px; }
+.bars p { display: flex; justify-content: space-between; }
+.bars b { color: var(--chalk); }
+.track { width: 100%; background: #294d46; margin: 13px 0 32px; }
+.track div { height: 46px; background: var(--gold); }
+.track:nth-of-type(3) div { background: var(--mint); }
+.batchline, .batchlabels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.batchline span { background: var(--mint); color: var(--board); padding: 30px 0; text-align: center; font-size: 54px; }
+#epoker:not([data-step="0"]) .batchline span:nth-child(3),
+#epoker:not([data-step="0"]) .batchline span:nth-child(4) { background: var(--gold); }
+.batchlabels b { grid-column: span 2; border-top: 3px solid; margin: 14px 0 36px; text-align: center; padding-top: 10px; color: var(--chalk); }
+.batchlabels b:last-child { grid-column: span 1; }
+.matrix { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); gap: 9px; margin-bottom: 24px; }
+.matrix span { font-size: 27px; align-self: center; }
+.matrix b { padding: 8px; text-align: center; background: #376658; color: var(--chalk); }
+.matrix b.out { background: var(--gold); color: var(--board); }
+#krydsvalidering[data-step="1"] .matrix > :nth-child(n+7) { opacity: .53; }
+code { font: .9em Consolas, monospace; }
+pre { padding: 50px 38px; font-size: 32px; line-height: 1.6; }
+pre b { color: var(--mint); }
+pre i { color: var(--gold); font-style: normal; font-family: inherit; }
+.lab { gap: 19px; }
+.lab label { font-size: 28px; font-weight: 600; }
+.lab output { float: right; color: var(--teal); }
+.lab input { display: block; width: 100%; margin: 4px 0; height: 32px; accent-color: var(--teal); cursor: ew-resize; }
+.lab button { align-self: start; color: var(--ink); background: transparent; padding: 8px 26px; border: 2px solid; border-radius: 10px; font: 600 26px "Segoe UI", sans-serif; cursor: pointer; }
+.lab button:hover { color: white; background: var(--ink); }
+.lab .hint { font-size: 27px; }
+#score { font: bold 37px/1.2 var(--serif); color: #92421f; }
+#score.hit { color: var(--teal); }
+.dark, .cover { background: var(--board); color: var(--chalk); }
+.dark header { color: var(--mint); }
+.dark header::before { color: var(--chalk); }
+.dark header::after { background: #42685d; }
+.dark em, .cover em { color: var(--gold); font-style: normal; }
+.equation { grid-template-columns: 935px 1fr; gap: 70px; font-size: 36px; }
+.large-formula { font-size: 66px; margin-bottom: 24px; letter-spacing: -.04em; }
+.guide { text-align: center; font: italic 36px/1.18 var(--serif); color: var(--mint); text-wrap: balance; }
+.guide img { width: 345px; height: 345px; margin-bottom: 14px; object-fit: contain; }
+.reading { display: grid; align-content: center; gap: 27px; height: 640px; }
+.reading > div { display: grid; grid-template-columns: 420px 1fr; gap: 50px; align-items: baseline; padding-top: 22px; border-top: 2px solid var(--line); }
+.reading strong { font: 700 37px/1.2 var(--serif); letter-spacing: -.025em; }
+#lab .notes { font-size: 32px; gap: 24px; }
+#haeldning .formula { font-size: 38px; }
+#maal .number { font-size: 59px; }
+.cover { isolation: isolate; padding: 0; }
+.studio { position: absolute; height: 100%; width: 57%; right: 0; object-fit: cover; object-position: 13% center; z-index: -2; }
+.jacket { width: 770px; height: 100%; padding: 113px 0 0 82px; background: var(--board); position: relative; }
+.jacket::before {
+    content: ""; position: absolute; top: 0; left: 76%; width: 235px; height: 100%;
+    background: var(--board); z-index: -1; border-radius: 0 50px 50px 0 / 0 450px 450px 0; border-right: 5px solid var(--gold);
+}
+.eyebrow { display: flex; align-items: center; gap: 20px; color: var(--mint); font-size: 26px; }
+.eyebrow::before { content: ""; width: 72px; height: 4px; background: currentColor; }
+h1 { margin-top: 106px; font: 700 127px/.98 var(--serif); letter-spacing: -.062em; }
+h1 i { display: block; color: var(--gold); font-size: 64px; margin-top: 20px; letter-spacing: -.04em; font-weight: 400; }
+.cover p { font-size: 48px; margin-top: 103px; line-height: 1.23; }
+.tally { position: absolute; bottom: 105px; left: 82px; width: 545px; height: 17px; border-top: 2px solid #7f9d8c; background: repeating-linear-gradient(90deg, #7f9d8c 0 2px, transparent 2px 34px); }
