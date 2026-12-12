@@ -53,6 +53,36 @@ public sealed class CharacterCollaborationGalleryTests
     }
 
     [Fact]
+    public async Task UptimeDaddy_has_one_duet_per_guest_and_one_shared_castle_portrait()
+    {
+        using var api = new CharacterQuizTestApi();
+        using var context = await CreateAnonymousContext(api);
+        var gallery = context.Render<GalleryPage>();
+        gallery.Find("#collaboration-character").Change("uptimedaddy");
+
+        var scenes = CharacterCatalog.Find("uptimedaddy")!.Collaborations;
+        var group = Assert.Single(scenes, scene => scene.Id == "uptimedaddy-driftsslottet");
+        var guests = group.ParticipantSlugs.Where(slug => slug != "uptimedaddy").ToHashSet();
+        Assert.Equal(14, guests.Count);
+        Assert.Equal(15, gallery.FindAll("figure[id^='collaboration-']").Count);
+        Assert.All(scenes, scene => Assert.NotNull(scene.Exercise));
+        foreach (var guest in guests)
+        {
+            var pair = Assert.Single(scenes, scene => scene.ParticipantSlugs.Count == 2 && scene.ParticipantSlugs.Contains(guest));
+            Assert.Contains(pair, CharacterCatalog.Find(guest)!.Collaborations);
+            Assert.Single(gallery.FindAll($"#{pair.Anchor}"));
+        }
+
+        var groupLinks = gallery.Find($"#{group.Anchor} details.collaboration-participants");
+        Assert.False(groupLinks.HasAttribute("open"));
+        Assert.Equal(15, groupLinks.QuerySelectorAll("a").Length);
+        var host = context.Render<CharacterDetail>(p => p.Add(c => c.Slug, "uptimedaddy"));
+        var guestLinks = host.Find($"#{group.Anchor} .character-collaboration-links");
+        Assert.Equal(14, guestLinks.QuerySelectorAll("a").Length);
+        Assert.Null(guestLinks.QuerySelector("a[href^='/characters/uptimedaddy#']"));
+    }
+
+    [Fact]
     public async Task Group_scene_appears_once_on_each_participant_profile_and_links_to_the_others()
     {
         using var api = new CharacterQuizTestApi();

@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-bilbo",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bilbo/portrait.webp",
+      "sha256": "5a27013e1d2232b5513138a5eeac8e558c831bd6a181c5709716bb7a0422c1ce"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nRustic blackberry jam stall under a burgundy awning at a summer medieval farmers market. At a counter on viewer left is the curly-haired stocky local jam vendor in green waistcoat, loose ivory shirt, pointed ears, rosy cheeks from reference two. He compares a tiny illustrated order receipt with a purple blackberry on it to UptimeDaddy’s error report. On the right the crowned green server mascot is holding a rugged tablet whose visible screen shows ONLY the large coral red digits \"503\" and a small blackberry next to it, no other writing. Two jars of blackberry jam, deep jewel tones. Both characters at the clear moment of realizing the order did not get through, warm collegial concern, soft green orchards in distance.",
+  "alt": "Bilbo holder en bestillingsseddel med brombær. På UptimeDaddys skærm står 503 ved siden af et brombær.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bilbo.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3001973,
+    "sha256": "7f1ea8c3c7956810b254658453e03257adcd45b760c62f9e194c775fcfc0a7e6"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bilbo.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 113646,
+    "sha256": "2d3a3b83f279adec1b6ab0c7dca1ba69a25e6f10c823c156725352738b4c1785"
+  }
+}

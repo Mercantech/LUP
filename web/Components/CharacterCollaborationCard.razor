@@ -31,15 +31,17 @@
                 }
             </div>
         }
-        <div class="character-collaboration-links">
-            @foreach (var slug in Scene.ParticipantSlugs)
-            {
-                @if (slug != ProfileSlug && CharacterCatalog.Find(slug) is { } participant)
-                {
-                    <a href="@($"{participant.Path}#{Scene.Anchor}")">Se billedet hos @participant.Name</a>
-                }
-            }
-        </div>
+        @if (Scene.ParticipantSlugs.Count > 4)
+        {
+            <details class="collaboration-participants">
+                <summary>Se karaktererne på billedet</summary>
+                @ParticipantLinks
+            </details>
+        }
+        else
+        {
+            @ParticipantLinks
+        }
     </figcaption>
 </figure>
 
@@ -47,4 +49,13 @@
     [Parameter, EditorRequired] public CharacterCollaboration Scene { get; set; } = default!;
     [Parameter] public string? ProfileSlug { get; set; }
 
+    private RenderFragment ParticipantLinks => @<div class="character-collaboration-links">
+        @foreach (var slug in Scene.ParticipantSlugs)
+        {
+            @if (slug != ProfileSlug && CharacterCatalog.Find(slug) is { } participant)
+            {
+                <a href="@($"{participant.Path}#{Scene.Anchor}")">Se billedet hos @participant.Name</a>
+            }
+        }
+    </div>;
 }

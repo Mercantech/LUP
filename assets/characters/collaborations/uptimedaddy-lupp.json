@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-lupp",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/about/lupp.webp",
+      "sha256": "0b49b7e0178e673b10d73ee29c79c846ed83798ec174775dd8eaa1e67d23c933"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nIn a playful midnight indigo game design lab UptimeDaddy is on the left watching an hourglass spinning in the center of the big GAME SCREEN. A tiny pixelated castle level with three stepping stones over lava and a glowing finish flag is visible there, the overlay hourglass indicates that the score upload is delayed. LUPP is the small rounded purple cube of modelling clay with two huge white googly eyes and a large yellow pencil laid diagonally across its face, no mouth or limbs. Perched beside a lilac game controller on viewer’s right, its eyes swivel curiously toward the stalled game. In front of UptimeDaddy two small mint lights on his monitor show the connection is still on.",
+  "alt": "Et timeglas dækker banen på skærmen. LUPP sidder ved controlleren, og UptimeDaddy viser en top i svartiden.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-lupp.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2312130,
+    "sha256": "577a8dc21ac3cc7ce94b15685c762572f3fce80cad318d6dc8b3e941f43a9a29"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-lupp.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 63144,
+    "sha256": "b62eeea20b6e2f5a184aeedf5ee1b34839cdbf205404ce80dc62991fe30bbfbc"
+  }
+}

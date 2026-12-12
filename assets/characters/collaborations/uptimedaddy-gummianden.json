@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-gummianden",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/gummianden/portrait-transparent.webp",
+      "sha256": "056b2fdae02f37312ec30679704134f98f4e02814c9c54d804f161337cda5113"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nIn the wood-paneled study of the monitoring castle on a rainy evening. A charming friendly yellow rubber duck in her terracotta knitted cardigan with a single button leans from the left with one wing cupped at her ear listening. UptimeDaddy, on the right, is piecing together what happened, with a large curling ivory printout of a log lying across the worn table. It has a vertical sequence of status dots, a green one, a SINGLE orange warning triangle and a red one with only short simple lines as log entries. He is pointing thoughtfully at the FIRST warning with a short pencil. Cozy little teal mug and brass desk lamp. Tactile textile details in the cardigan, reflected rain in the background.",
+  "alt": "Gummianden lytter, mens UptimeDaddy med en blyant udpeger advarslen før en fejl på den udrullede log.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-gummianden.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2552556,
+    "sha256": "42b08c9e917ae861875c83d4567d966c70450af2f51c4feb36036089715e69b5"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-gummianden.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 81192,
+    "sha256": "df92d085bfcb9e9037677b4f12ba81923ff7b4edce628c6a492304f1c6776f1b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-vatson",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/vatson/vatson.webp",
+      "sha256": "1e0e087fb2a56c6e0a018d893f1c95b75c37599687d57df55d6066165ced0c4f"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nSunny morning in the castle automation workshop. Seen in three-quarter view. The white flying teaching robot Vatson with a single antenna, black flexible arms and cyan LED smiling eyes on glossy dark screen hovers on the left. Vatson points at the belt of a small didactic tabletop conveyor; one stationary orange cube on a black rubber belt, two stacked unlit lamps, a lit amber indicator. UptimeDaddy on viewer’s right compares this to a tabletop panel with a single green status light and a large green check. Emphasize the contrast between a status that looks good and a physical test piece that is still stuck on the conveyor. Tactile construction with an arched sunlit window behind them.",
+  "alt": "Vatson peger på en klods på et modelbånd med en gul lampe. UptimeDaddy viser et grønt flueben på sin skærm.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-vatson.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2295590,
+    "sha256": "e071031743e08b5a8982d677c803396f6e8834e56f2d0005af1a6a8051cb5d69"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-vatson.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 77742,
+    "sha256": "e6965f3407c01af690ccd87ef13cf27081332a4c42a843c01f216e63efcd8b10"
+  }
+}

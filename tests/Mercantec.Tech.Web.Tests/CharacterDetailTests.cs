@@ -480,7 +480,7 @@ public sealed class CharacterDetailTests
         Assert.Equal(12, page.FindAll(".character-gallery figure pre code").Count);
         Assert.Equal(2, page.FindAll(".character-scenes figure").Count);
         Assert.Equal(2, page.FindAll(".character-residence figure").Count);
-        Assert.Equal(2, page.FindAll(".character-collaborations figure").Count);
+        Assert.Equal(4, page.FindAll(".character-collaborations figure").Count);
         Assert.Equal("65 %", page.Find(".binding-lab output").TextContent);
         page.Find("#iben-brightness").Input("33");
         Assert.Equal("33 %", page.Find(".binding-lab output").TextContent);
@@ -500,7 +500,7 @@ public sealed class CharacterDetailTests
     }
 
     [Fact]
-    public async Task KarlaProfileShowsFlutterArtworkAndLinksToBothCollaborators()
+    public async Task KarlaProfileShowsFlutterArtworkAndLinksToCollaborators()
     {
         using var api = new CharacterQuizTestApi();
         using var context = await LearningUiTestContext.CreateAsync(api);
@@ -523,7 +523,7 @@ public sealed class CharacterDetailTests
         Assert.Equal(new[] { "/images/characters/karla/home/outside.webp", "/images/characters/karla/home/inside.webp" },
             page.FindAll(".character-residence figure img").Select(image => image.GetAttribute("src")));
 
-        Assert.Equal(3, page.FindAll(".character-collaborations figure").Count);
+        Assert.Equal(5, page.FindAll(".character-collaborations figure").Count);
         Assert.Equal("/characters/iben#collaboration-iben-karla", page.Find("#collaboration-iben-karla .character-collaboration-links a").GetAttribute("href"));
         Assert.Equal("/characters/lupp#collaboration-karla-lupp", page.Find("#collaboration-karla-lupp .character-collaboration-links a").GetAttribute("href"));
         Assert.Equal("/characters/bilbo#collaboration-karla-bilbo", page.Find("#collaboration-karla-bilbo .character-collaboration-links a").GetAttribute("href"));

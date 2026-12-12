@@ -100,6 +100,7 @@ public sealed class AiControllerEmojiTests
     [InlineData("bee")]
     [InlineData("bat")]
     [InlineData("bilbo")]
+    [InlineData("uptimedaddy")]
     public async Task CharacterEmojiMetadataIsAuthoritativeAndKnownIdsSurviveSanitizing(string character)
     {
         SQLitePCL.Batteries_V2.Init();

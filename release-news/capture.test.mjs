@@ -176,7 +176,11 @@ test('browser launch failures return safe codes for every selected scenario with
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 54);
+  assert.equal(scenarios.length, 55);
+  const uptime = scenarios.find(scenario => scenario.id === 'uptimedaddy');
+  assert.equal(uptime.route, '/characters/uptimedaddy');
+  assert.equal(uptime.link.path, uptime.route);
+  assert.equal(JSON.parse(fixtureResponse('/api/knowledge-checks/characters/uptimedaddy').body)[0].questionCount, 6);
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, scenarios.length);
   for (const scenario of scenarios) assert.match(scenario.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const route = scenarios.find(scenario => scenario.id === 'hold-overview').route;

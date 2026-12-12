@@ -1,0 +1,347 @@
+{
+  "generator": "builtin-imagegen",
+  "reference": "concepts/01-monitorering.png",
+  "designCredit": "Daniel har skabt det originale design af UptimeDaddy.",
+  "url": "https://uptimedaddy.mercantec.tech/",
+  "prompt": "Use case: identity-preserve. Design ONE professional sprite atlas for a Danish school platform. Exactly 6 separate transparent emoji stickers of the SAME character in a LANDSCAPE 3:2 canvas arranged in a perfectly REGULAR GRID of 3 columns × 2 rows. Three stickers along the top row, three along the bottom row. Cell centers at 1/6, 3/6 and 5/6 across and 1/4 and 3/4 down the sheet. Absolutely essential: each sticker centered in its own invisible square with a continuous generous gutter of clear empty pixels between rows and columns. Keep at least 8% margin inside EACH cell all the way around, no touching, no cropped props, every crown fully visible. True transparent background all the way around each graphic, no physical backing, no sticker borders, no shadows on background, no drawn grid, no labels, no numbers, no text, no watermark.\nThe attached artwork is our exact character model. For every cell redraw just his large compact HEAD and tiny mitten hands in the specified pose with a single bold symbol or prop. No legs or lower body. UptimeDaddy is a rounded rectangular emerald-green face with mint freckles, tilted golden three-point crown with spherical finials, shiny black rectangular spectacles with entirely opaque pearl-white lenses, burgundy oval button nose, huge glossy black curled handlebar moustache. No mouth, no pupils. Keep this identity the same in all six, original rich dimensional cartoon gradients, dark confident silhouette, fun expressive tilts and clearly readable gesture. Do not copy reference tablet unless specifically requested. Each sticker must read clearly at 40 pixels. Change face angles, keep props large in foreground and close to head. No floating debris in the empty gutters.\n",
+  "sheets": [
+    {
+      "sourceArtifact": "exec-ceaf9b36-5c38-4122-bb92-d8799501d99d.png",
+      "sha256": "efe61a3b13a3789cb4b22a592c2a7ccc17c785884f590bc06d0237a307c75cf5",
+      "reactions": [
+        {
+          "id": "wave",
+          "title": "Vinker",
+          "alt": "UptimeDaddy vinker med en åben hånd.",
+          "action": "A cheerful wave hello with one raised open black mitten hand"
+        },
+        {
+          "id": "thumbs-up",
+          "title": "Godkendt",
+          "alt": "UptimeDaddy giver en stor tommel op.",
+          "action": "Enthusiastic large black thumbs up gesture"
+        },
+        {
+          "id": "applause",
+          "title": "Bifald",
+          "alt": "UptimeDaddy klapper i hænderne.",
+          "action": "Applauding with two clapping gloves and golden motion marks"
+        },
+        {
+          "id": "thanks",
+          "title": "Tak",
+          "alt": "UptimeDaddy krammer et rødt hjerte.",
+          "action": "Hugging a large red heart affectionately with both hands"
+        },
+        {
+          "id": "celebrate",
+          "title": "Fejring",
+          "alt": "UptimeDaddy fejrer med et konfettirør.",
+          "action": "Launching a colorful party popper with a short burst of curled ribbons"
+        },
+        {
+          "id": "success",
+          "title": "Sejr",
+          "alt": "UptimeDaddy løfter en gylden pokal.",
+          "action": "Proudly hoisting a golden trophy cup"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-be264d1c-6253-49e5-845c-a0216226685e.png",
+      "sha256": "662931ce69e7fa9daa71acfbe7d649e74c2e1b4348e1a22cfee53231e4952a6c",
+      "reactions": [
+        {
+          "id": "thinking",
+          "title": "Tænker",
+          "alt": "UptimeDaddy gnider sig i overskægget.",
+          "action": "Thoughtful one glove stroking his moustache, face tilted up"
+        },
+        {
+          "id": "question",
+          "title": "Et spørgsmål",
+          "alt": "UptimeDaddy holder et blåt spørgsmålstegn.",
+          "action": "Holding a big bright blue question mark and looking puzzled"
+        },
+        {
+          "id": "idea",
+          "title": "God idé",
+          "alt": "UptimeDaddy viser en lysende pære.",
+          "action": "A glowing golden lightbulb raised beside his face"
+        },
+        {
+          "id": "reading",
+          "title": "Fordybet",
+          "alt": "UptimeDaddy læser i en blå bog.",
+          "action": "Reading an open navy blue book with cream pages intensely"
+        },
+        {
+          "id": "listening",
+          "title": "Lytter",
+          "alt": "UptimeDaddy lytter gennem hovedtelefoner.",
+          "action": "Listening wearing bold lavender headphones around both sides of head, crown still on"
+        },
+        {
+          "id": "help",
+          "title": "Brug for hjælp",
+          "alt": "UptimeDaddy holder en redningskrans.",
+          "action": "Lifting an orange and white life ring close to his face"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-fd03ab67-f07b-4c66-952e-b721b317fdd0.png",
+      "sha256": "ebe1cbe025dd9a4bf22fe01f960e6f3218e388b683960b699cb65d0e249abd5a",
+      "reactions": [
+        {
+          "id": "coffee",
+          "title": "Kaffepause",
+          "alt": "UptimeDaddy løfter sin hvide kaffekop.",
+          "action": "Relishing a white ceramic cup filled with steaming coffee"
+        },
+        {
+          "id": "good-morning",
+          "title": "Godmorgen",
+          "alt": "UptimeDaddy hilser på morgensolen.",
+          "action": "Greeting a warm orange rising sun with golden rays next to cheek"
+        },
+        {
+          "id": "sleepy",
+          "title": "Søvnig",
+          "alt": "UptimeDaddy hviler hovedet på en pude.",
+          "action": "Sleepy leaning sideways onto a soft pale blue pillow"
+        },
+        {
+          "id": "night-shift",
+          "title": "Nattevagt",
+          "alt": "UptimeDaddy holder en tændt lanterne.",
+          "action": "Holding a glowing old-fashioned lantern in one hand for night watch"
+        },
+        {
+          "id": "break",
+          "title": "Pause",
+          "alt": "UptimeDaddy holder en sandwich.",
+          "action": "Holding a substantial triangular sandwich with lettuce and tomato"
+        },
+        {
+          "id": "royal",
+          "title": "Kongen af oppetid",
+          "alt": "UptimeDaddy bærer kongekappe og scepter.",
+          "action": "Regal in a royal purple cape with white fur trim and holding a gold scepter"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-02bc14fc-3728-4f97-80f8-b2fb0ae9470d.png",
+      "sha256": "5a2e9bcf37633a748a08b054317176323c51086a4fd9e7afb75505afe90e8247",
+      "reactions": [
+        {
+          "id": "surprise",
+          "title": "Overrasket",
+          "alt": "UptimeDaddy tager sig overrasket til kinderne.",
+          "action": "Startled, both black hands pressing cheeks and two golden surprise marks"
+        },
+        {
+          "id": "sad",
+          "title": "Trist",
+          "alt": "UptimeDaddy fælder en stor blå tåre.",
+          "action": "One big glistening blue tear rolling down cheek",
+          "offsetX": -20
+        },
+        {
+          "id": "angry",
+          "title": "Vred",
+          "alt": "UptimeDaddy damper af vrede.",
+          "action": "Angry, clenched fists, steam coming out left and right of head, red anger veins",
+          "offsetX": -12
+        },
+        {
+          "id": "nervous",
+          "title": "Nervøs",
+          "alt": "UptimeDaddy tørrer sveden af panden.",
+          "action": "Nervously wiping brow with a white handkerchief and one blue sweat drop"
+        },
+        {
+          "id": "facepalm",
+          "title": "Åh nej",
+          "alt": "UptimeDaddy slår en hånd for panden.",
+          "action": "Facepalm, one black gloved hand dramatically covering his forehead and one glass lens"
+        },
+        {
+          "id": "laugh",
+          "title": "Griner",
+          "alt": "UptimeDaddy griner med tårer i øjnene.",
+          "action": "Laughing, head tossed back sideways and tears of joy spilling out both sides of glasses"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-2c22f2b1-ceed-489a-af92-eeb0f0e1e01b.png",
+      "sha256": "b01d80691807db9a001e268a12618bb6c514d51aa928da020e9f408132c11a73",
+      "reactions": [
+        {
+          "id": "online",
+          "title": "Online",
+          "alt": "UptimeDaddy viser et hvidt flueben på en grøn knap.",
+          "action": "Showing a round bright green badge with a thick ivory-white checkmark"
+        },
+        {
+          "id": "outage",
+          "title": "Nedbrud",
+          "alt": "UptimeDaddy viser et hvidt kryds på en rød knap.",
+          "action": "Showing a round red badge with a bold white cross X"
+        },
+        {
+          "id": "warning",
+          "title": "Advarsel",
+          "alt": "UptimeDaddy viser en gul advarselstrekant.",
+          "action": "A large yellow caution triangle with a bold black exclamation mark"
+        },
+        {
+          "id": "alert",
+          "title": "Alarm",
+          "alt": "UptimeDaddy holder et blinkende rødt alarmlys.",
+          "action": "Holding a red flashing emergency beacon lamp on a dark base"
+        },
+        {
+          "id": "maintenance",
+          "title": "Vedligeholdelse",
+          "alt": "UptimeDaddy holder en stor skruenøgle.",
+          "action": "Wielding a large silver wrench angled upward next to face"
+        },
+        {
+          "id": "restart",
+          "title": "Genstart",
+          "alt": "UptimeDaddy viser en cirkelpil.",
+          "action": "Holding a vivid blue circular arrow symbol for restart"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-cde5076c-e5f3-4ab6-acab-87d03efc045e.png",
+      "sha256": "3d6d299658e1f8d42be1ffda940f98bcd5518552dc135aac52e589b5d079a7b2",
+      "reactions": [
+        {
+          "id": "check-logs",
+          "title": "Loganalyse",
+          "alt": "UptimeDaddy undersøger en log med en lup.",
+          "action": "Studying a cream paper log strip with a large round magnifying glass in front"
+        },
+        {
+          "id": "metrics",
+          "title": "Spidsbelastning",
+          "alt": "UptimeDaddy viser en kurve over svartiden.",
+          "action": "Pointing at a compact dark tablet with a mint response curve and one tall amber peak"
+        },
+        {
+          "id": "performance",
+          "title": "Ydeevne",
+          "alt": "UptimeDaddy viser en måler med viseren i det røde felt.",
+          "action": "Holding a bold round speedometer with green amber red segments and a large needle"
+        },
+        {
+          "id": "latency",
+          "title": "Svartid",
+          "alt": "UptimeDaddy holder et stopur.",
+          "action": "Timing with a silver stopwatch with cyan face and dark hands"
+        },
+        {
+          "id": "timeout",
+          "title": "Timeout",
+          "alt": "UptimeDaddy viser et timeglas.",
+          "action": "Showing a golden hourglass almost out of sand"
+        },
+        {
+          "id": "health-check",
+          "title": "Sundhedstjek",
+          "alt": "UptimeDaddy lytter med et stetoskop.",
+          "action": "Wearing a vivid blue stethoscope and holding the round silver chestpiece forward"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-9d5bea48-7539-4c63-b787-8690d30d695c.png",
+      "sha256": "89dfb111612890971255e1955acb7b6508e9f75953cc19fa8e37cee7ccec2276",
+      "reactions": [
+        {
+          "id": "server",
+          "title": "Serverstatus",
+          "alt": "UptimeDaddy viser en server med grønne statuslys.",
+          "action": "Showing a two-tier dark blue server stack with glowing green status lights"
+        },
+        {
+          "id": "network",
+          "title": "Netværk",
+          "alt": "UptimeDaddy viser et netværk af tre knudepunkter.",
+          "action": "Presenting three large bright blue nodes connected in a triangular network by bold white rods"
+        },
+        {
+          "id": "connection",
+          "title": "Forbindelse",
+          "alt": "UptimeDaddy holder et netværkskabel.",
+          "action": "Holding a large bright blue Ethernet cable plug with transparent squared connector and visible golden pins"
+        },
+        {
+          "id": "offline",
+          "title": "Ingen forbindelse",
+          "alt": "UptimeDaddy viser et afbrudt wi-fi-signal.",
+          "action": "Showing a bright blue Wi-Fi symbol crossed out with a thick red diagonal slash"
+        },
+        {
+          "id": "cloud",
+          "title": "Cloud",
+          "alt": "UptimeDaddy holder en lys sky.",
+          "action": "Lifting a large puffy white cloud outlined in sky blue with both hands"
+        },
+        {
+          "id": "backup",
+          "title": "Backup",
+          "alt": "UptimeDaddy holder en diskette.",
+          "action": "Holding a classic blue floppy disk with a light label and metallic shutter"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-c06726c2-78c0-46ea-90f7-555526f8cc95.png",
+      "sha256": "4b0203d465d578158697270a30a41d49a05506a197e19a9000b2588227e1a6a9",
+      "reactions": [
+        {
+          "id": "incident",
+          "title": "Hændelsesrapport",
+          "alt": "UptimeDaddy viser en rapport på et skrivebræt.",
+          "action": "Holding a brown clipboard with three green checkmarks on cream paper"
+        },
+        {
+          "id": "debugging",
+          "title": "Fejlfinding",
+          "alt": "UptimeDaddy har fundet en mariehøne på sin finger.",
+          "action": "Inspecting a large vivid red ladybug with black dots perched on one raised finger"
+        },
+        {
+          "id": "safe-lock",
+          "title": "Sikker forbindelse",
+          "alt": "UptimeDaddy viser en hængelås.",
+          "action": "Presenting a big gold padlock with steel shackle and black keyhole"
+        },
+        {
+          "id": "database",
+          "title": "Database",
+          "alt": "UptimeDaddy viser en database.",
+          "action": "Holding a stack of three blue database cylinders"
+        },
+        {
+          "id": "deploy",
+          "title": "Udrulning",
+          "alt": "UptimeDaddy sender en lille raket af sted.",
+          "action": "Launching a small white and red toy rocket tilted upwards with orange exhaust"
+        },
+        {
+          "id": "disk-full",
+          "title": "Disken er næsten fuld",
+          "alt": "UptimeDaddy viser en næsten fyldt disk.",
+          "action": "Holding a gray hard drive with a mostly full thick red capacity bar"
+        }
+      ]
+    }
+  ]
+}

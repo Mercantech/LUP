@@ -1,5 +1,7 @@
 # UptimeDaddy · Drift og oppetid
 
+Daniel har skabt det originale design af [UptimeDaddy](https://uptimedaddy.mercantec.tech/). Se også [den samlede karakterpakke til LUP](../README.md).
+
 UptimeDaddy hjælper eleverne med at opdage en ændring i svartiden, finde spor i loggen og tjekke, om tjenesten virker igen. De tre billeder kan bruges hver for sig eller som en lille øvelse i fejlsøgning.
 
 | Motiv | Spørgsmål til eleven |

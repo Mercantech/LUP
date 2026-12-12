@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-chameleon",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/chameleon/portrait-transparent.webp",
+      "sha256": "325dcb76839f9e7aec388d388ce9e58d0296e10be1a8c0817e0498914db2d4af"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nIn the golden sunlight of a violin workshop, a small scale green chameleon luthier with orange crest, textured scales and brown leather apron on viewer’s left draws attention to a length of brilliant polished violin wood resting before him. He and UptimeDaddy, on the right, compare a pair of white graph cards side by side, big in the middle foreground. The first card has clusters of sea-blue dots tightly together at the left of the card. The second card shows most of its orange dots clustered far to the right instead. This is data drift in an ML application used to sort violin wood. They are puzzling over the shifted measurements. Several warm orange violin forms hanging in the softly defocused workshop beyond.",
+  "alt": "Kamæleonen og UptimeDaddy sammenligner to diagrammer. De blå prikker ligger til venstre i det første, de orange til højre i det andet.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-chameleon.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2614698,
+    "sha256": "9105e1f68df9ffe2f1a73e675297071ed32d8a46a86d7a7ece2a9fe3a350ce2c"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-chameleon.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 91374,
+    "sha256": "5ed49e951e15aa65723c56d1c63fc38410190d5bd1a888127d6fb085b3bb7cf8"
+  }
+}

@@ -3,3 +3,9 @@
     flex-wrap: wrap;
     gap: 4px 16px;
 }
+
+.collaboration-participants summary {
+    color: var(--blue);
+    cursor: pointer;
+    padding-block: 6px;
+}

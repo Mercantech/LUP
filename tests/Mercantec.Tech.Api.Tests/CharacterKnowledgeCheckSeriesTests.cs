@@ -90,6 +90,53 @@ public sealed class CharacterKnowledgeCheckSeriesTests
     }
 
     [Fact]
+    public async Task SingleCharacterPublicationLeavesOtherMissingAndClosedQuizzesAlone()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+        var owner = Guid.NewGuid();
+        db.NotebookProfiles.Add(new NotebookProfile
+        {
+            Sub = owner, IsTeacher = true, DisplayName = "Underviser", UpdatedAtUtc = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync();
+        const string slug = "uptimedaddy";
+        var noOwner = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false);
+        Assert.Equal("no_unique_series_owner", Assert.Single(noOwner.Issues).Code);
+        Assert.Empty((await KnowledgeCheckSeriesPublisher.RunCharacterSeriesAsync(db, owner, dryRun: false)).Issues);
+        db.ChangeTracker.Clear();
+
+        var target = Assert.Single(CharacterKnowledgeCheckCatalog.QuizIds(slug));
+        var other = Assert.Single(CharacterKnowledgeCheckCatalog.QuizIds("karla"));
+        await db.KnowledgeCheckQuizzes.Where(q => q.Id == target || q.Id == other).ExecuteDeleteAsync();
+        var preview = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: true);
+        Assert.Equal(1, preview.DraftsToAdd);
+        Assert.Equal(1, preview.PublicationsToAdd);
+        Assert.Empty(await Controller(db).CharacterExercises(slug, default));
+        var result = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false);
+        Assert.Equal(1, result.Published);
+        Assert.Equal(owner, (await db.KnowledgeCheckQuizzes.SingleAsync(q => q.Id == target)).OwnerSub);
+        Assert.False(await db.KnowledgeCheckQuizzes.AnyAsync(q => q.Id == other));
+        var card = Assert.Single(await Controller(db).CharacterExercises(slug, default));
+        Assert.Equal("Fra alarm til stabil drift", card.Title);
+        Assert.Equal(6, card.QuestionCount);
+        Assert.Equal(0, (await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false)).Published);
+        await db.KnowledgeCheckPublications.Where(p => p.Id == card.Id)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.IsActive, false));
+        Assert.Equal(1, (await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false)).PreviouslyClosed);
+        Assert.Empty(await Controller(db).CharacterExercises(slug, default));
+
+        var another = QuizId("raymond-manglende-raekke");
+        var otherOwner = Guid.NewGuid();
+        await db.KnowledgeCheckQuizzes.Where(q => q.Id == another).ExecuteUpdateAsync(s => s.SetProperty(q => q.OwnerSub, otherOwner));
+        var ambiguous = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, "karla", dryRun: false);
+        Assert.Equal("no_unique_series_owner", Assert.Single(ambiguous.Issues).Code);
+        Assert.False(await db.KnowledgeCheckQuizzes.AnyAsync(q => q.Id == other));
+    }
+
+    [Fact]
     public async Task CharacterCardsAndCatalogUseNewestActivePracticeAndKeepOlderAttempts()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");

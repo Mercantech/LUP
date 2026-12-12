@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-bee",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bee/portrait.webp",
+      "sha256": "8cecede2b65b30a1a2a7a985398d59a2928691e02c7bdbdd83438c3fcc7d4b44"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nIn the warm lamp light of a secret hexagon-themed room at the castle, the friendly yellow flying bee with matching navy hoodie and yellow strings, two curled antennae and cyan goggles on her forehead is at the right. She wields a chunky black marker and redacts a single sensitive line in a curled printout held by UptimeDaddy on the left. The printout is a clean white sheet with a big grey user icon now obscured by a thick black stroke and a clear red error triangle still visible below beside a few horizontal dashes. UptimeDaddy nods approval. Privacy-minded redaction of personal information from a support log. Emphasize the marker in action, no legible script.",
+  "alt": "Cyberbien streger en personoplysning ud på en log, som UptimeDaddy holder. Fejlmarkeringen er stadig synlig.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bee.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2551033,
+    "sha256": "d8b53c1d6366256d07180bec03c0fc43776956cf34de61292d456e7c809692fa"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bee.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 82806,
+    "sha256": "85e2a4a571612fd013bfe1263e1b70df775cfa3d46f1c3f33f38b949d32c73b6"
+  }
+}

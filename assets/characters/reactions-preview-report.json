@@ -4302,5 +4302,389 @@
     "previewBytes": 80634,
     "originalSha256": "0269ed03a0818b61e41d5bd900297eb372041e47e141f78d78ce7db5ff260dd3",
     "previewSha256": "64ffc5af5b42304c3636d38b342e4e4ebade8bcaf141733fbfb3c64c37d9b13c"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/wave.png",
+    "preview": "/images/characters/uptimedaddy/reactions/wave.webp",
+    "originalBytes": 508298,
+    "previewBytes": 39298,
+    "originalSha256": "e8fed647443e29dd69d0019704db57414bb0e579de289df643d713a2e0cb70b8",
+    "previewSha256": "0b3ee8378d2b8d528b0e0ebbf0c8579846b8ae0b64956f48599ccd9005b66be5"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/thumbs-up.png",
+    "preview": "/images/characters/uptimedaddy/reactions/thumbs-up.webp",
+    "originalBytes": 520946,
+    "previewBytes": 38732,
+    "originalSha256": "e790fcad583411c0eb53d744f99ffc0c4eb8d2ae6a8db639f28cf86a94ca6180",
+    "previewSha256": "4e953c04fca71f74cdd780e8b265e4952217bf4be06e51e3751b0c34ef34206f"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/applause.png",
+    "preview": "/images/characters/uptimedaddy/reactions/applause.webp",
+    "originalBytes": 522880,
+    "previewBytes": 36904,
+    "originalSha256": "45bac7f433118310e758cd81645c544f485dd0cdd1a2680648e572b43602dea2",
+    "previewSha256": "b13a994824dde5697d82903ab99039d98e00443dea8714aee7d2a23fd87f1330"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/thanks.png",
+    "preview": "/images/characters/uptimedaddy/reactions/thanks.webp",
+    "originalBytes": 508369,
+    "previewBytes": 35924,
+    "originalSha256": "96094bb6b7b6d4f8c3f7cd47bf2e52dc7a24bf1188ae2a2439d97efb5653e48e",
+    "previewSha256": "156782e2a2363bc30b2d252e93cbc1fad09668a6e5ed6cc7602b1193f8a3ec32"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/celebrate.png",
+    "preview": "/images/characters/uptimedaddy/reactions/celebrate.webp",
+    "originalBytes": 585341,
+    "previewBytes": 50936,
+    "originalSha256": "10d4b7ad38ceb7b522fe555c3b338a5de0adb4cf611fd392edfdc4c663b87926",
+    "previewSha256": "93c6608e03c683943404c923776b8cb936833e338c62c034ebd3f19876e5c1d1"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/success.png",
+    "preview": "/images/characters/uptimedaddy/reactions/success.webp",
+    "originalBytes": 537854,
+    "previewBytes": 48518,
+    "originalSha256": "902187a08d0bbfa3ad6bca6494972febfa4c73e78810a0088b79f7ddeb2654da",
+    "previewSha256": "bca8351651af5e5c1acfee7e5741e7eb77d4cc9700ea272e516fbc966ec7f7fc"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/thinking.png",
+    "preview": "/images/characters/uptimedaddy/reactions/thinking.webp",
+    "originalBytes": 491883,
+    "previewBytes": 32914,
+    "originalSha256": "ad1ea0719dfef0f58bce0ff24adc5dccb57d15fbe436cf85a4d1013dd8a1ff25",
+    "previewSha256": "5e6f29498857a6985d6cc68c14fad1285a866f9f910d1efa4a4e2297b0b1577c"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/question.png",
+    "preview": "/images/characters/uptimedaddy/reactions/question.webp",
+    "originalBytes": 532290,
+    "previewBytes": 38318,
+    "originalSha256": "84dc597a0d7f486e10a05cb0cf796461adc79b22eb86c70c381017ec844166af",
+    "previewSha256": "ed17496327d0abc1562985c49e386893a3218c87a58e85cd185c1695513e5006"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/idea.png",
+    "preview": "/images/characters/uptimedaddy/reactions/idea.webp",
+    "originalBytes": 511551,
+    "previewBytes": 41152,
+    "originalSha256": "4c97978e58e682999c3b66832b77ddfbd73b6172edbe30d40de54236664cd035",
+    "previewSha256": "f32ea41576476b8973bce8d55f28cadf65697729231d90131761359f7d6a6011"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/reading.png",
+    "preview": "/images/characters/uptimedaddy/reactions/reading.webp",
+    "originalBytes": 505241,
+    "previewBytes": 40744,
+    "originalSha256": "4855f6167bb58aedc060f442a3518e468ac4bc2cb1c31bbdcdd2fb87acbe3629",
+    "previewSha256": "63be2a5d01f819a3b91093182978aa530dc294e39304dec44c6e6b8b4c359633"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/listening.png",
+    "preview": "/images/characters/uptimedaddy/reactions/listening.webp",
+    "originalBytes": 523535,
+    "previewBytes": 39936,
+    "originalSha256": "9c9dc46d29ed99a95237d11563a037c684e8e345b1df037e25e1dc53862e1fca",
+    "previewSha256": "f52e8058bbd8bb0bf833df724a32a5016b0bd624d24c83f5488c1f42fa00587d"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/help.png",
+    "preview": "/images/characters/uptimedaddy/reactions/help.webp",
+    "originalBytes": 528173,
+    "previewBytes": 44282,
+    "originalSha256": "140d1cb501254d2ad11c8f489c6226bd7d2b6d0ec19f3114ffcaa5f19b998aad",
+    "previewSha256": "de11b2d39f4ffa4a58bb555f07375ffac3c08cb2a440e45d016f4d1851c14696"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/coffee.png",
+    "preview": "/images/characters/uptimedaddy/reactions/coffee.webp",
+    "originalBytes": 517341,
+    "previewBytes": 39238,
+    "originalSha256": "d1ef31b3be0e4115e39356457dbea702b368d2f872f5ea9a3a613e2c52582920",
+    "previewSha256": "5c99758b0b7769174d4387215e87fba63aab1c2b1af35ecc9c701dc4d5f6ef72"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/good-morning.png",
+    "preview": "/images/characters/uptimedaddy/reactions/good-morning.webp",
+    "originalBytes": 554681,
+    "previewBytes": 46290,
+    "originalSha256": "9d48fbc57bae353db461db2757d236507784957b2dfe092cd595f42345e403a4",
+    "previewSha256": "8ecc770f13ba2ddc28146dc0f8afc5642d8ca85a17f14ca6064f810327f0d515"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/sleepy.png",
+    "preview": "/images/characters/uptimedaddy/reactions/sleepy.webp",
+    "originalBytes": 535718,
+    "previewBytes": 37464,
+    "originalSha256": "f946c934a92e9eb90cedcbaa693b1d4f311742d32d393d1698250f51d97d6e51",
+    "previewSha256": "ef8b9a2b2049907c85b06942e91a66f12d0550af506153ca924d2b1a3cb8298b"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/night-shift.png",
+    "preview": "/images/characters/uptimedaddy/reactions/night-shift.webp",
+    "originalBytes": 537488,
+    "previewBytes": 44420,
+    "originalSha256": "35fd97efe6d32538bae80466aa8ebd9dac52129da11383b02b2326e0d764cba3",
+    "previewSha256": "087ae846877f9441956f6007e5f86fb582a351eb5f3609c7e4b8865c91a8daf2"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/break.png",
+    "preview": "/images/characters/uptimedaddy/reactions/break.webp",
+    "originalBytes": 559316,
+    "previewBytes": 45280,
+    "originalSha256": "e560c702cacbe6f92e4975ffcfca38f33ea75f253e319e3ad6ae66a925253cf8",
+    "previewSha256": "74b5d2f4d1e756bb3b72db20ff678323734af1ae952c19a3742a90e5a3f32606"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/royal.png",
+    "preview": "/images/characters/uptimedaddy/reactions/royal.webp",
+    "originalBytes": 605186,
+    "previewBytes": 51268,
+    "originalSha256": "9dade7075aea93401b1531fe35da6870486e39529567ff931436787310d970ea",
+    "previewSha256": "5901d566c09c503c3eb39b673af641ee9a49c3c0a0276d8a88ba4c831e645ea9"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/surprise.png",
+    "preview": "/images/characters/uptimedaddy/reactions/surprise.webp",
+    "originalBytes": 495817,
+    "previewBytes": 42548,
+    "originalSha256": "5523ca3c32613db94efa5b96c102d86939a84725ce7663dc0f4834035d0b749f",
+    "previewSha256": "a3222060471e75ad9ffe3d26b1fe4d3df3b63e6b205a694877f7258c0ac5726e"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/sad.png",
+    "preview": "/images/characters/uptimedaddy/reactions/sad.webp",
+    "originalBytes": 511184,
+    "previewBytes": 40566,
+    "originalSha256": "3ab0d2af0b8ca440ba3632a0d501d3e48f0ed55421b42836bea5a12a448eb8aa",
+    "previewSha256": "e6c15ddfcca081a4e89ffb66b21ac54fdaf4cd81308e14b8b62e25307983c1d8"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/angry.png",
+    "preview": "/images/characters/uptimedaddy/reactions/angry.webp",
+    "originalBytes": 535085,
+    "previewBytes": 48164,
+    "originalSha256": "3133d2df59e1de320eb67b95ece7503f8b7a78352fd9ea5bca0b3e4dfae3b451",
+    "previewSha256": "5f37d08bb3acfd99651dee14ad96881ab12943669ebbc0926e358055455ea924"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/nervous.png",
+    "preview": "/images/characters/uptimedaddy/reactions/nervous.webp",
+    "originalBytes": 519007,
+    "previewBytes": 44470,
+    "originalSha256": "028217a3f3e1b64d3131fbcd165fc44acc0a8050af298db8be45ea7bcba3385c",
+    "previewSha256": "77214c7760a564ffec5ebe6c9be16ec27bfb0cb884f1b6afcdbb455eecbc9975"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/facepalm.png",
+    "preview": "/images/characters/uptimedaddy/reactions/facepalm.webp",
+    "originalBytes": 501145,
+    "previewBytes": 41872,
+    "originalSha256": "ff24255f3678516a563c8b13afbffbd1a62e39196e58ee07c51e40f275269b22",
+    "previewSha256": "14b47e855baa13f7e33cb6e12b35c37f395cedce46c51f0d7ce4ad928e97e7cf"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/laugh.png",
+    "preview": "/images/characters/uptimedaddy/reactions/laugh.webp",
+    "originalBytes": 527696,
+    "previewBytes": 48256,
+    "originalSha256": "770fea65dd311e29c31c553923ca38c0f0ce254d2905a39bce2cbb6e01270819",
+    "previewSha256": "f0aa95cf43a45292c9584c84ff52e7e105ce95770eba6434e9cfe39324f4c060"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/online.png",
+    "preview": "/images/characters/uptimedaddy/reactions/online.webp",
+    "originalBytes": 507419,
+    "previewBytes": 37192,
+    "originalSha256": "b33210e1bf539781f125e206150a939f67050651c23d0264ab861ff5e0c122cf",
+    "previewSha256": "a958da81f51c08b9723727916049d93c5a78099d41a3401ea643aa74ec5649ef"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/outage.png",
+    "preview": "/images/characters/uptimedaddy/reactions/outage.webp",
+    "originalBytes": 518046,
+    "previewBytes": 37004,
+    "originalSha256": "cdab09175b52e5d17c89fc66cd51f54f582dd216e04a74255773b9c868653138",
+    "previewSha256": "c91fd2bab4d743852954f658754a2b7278877253cd79a64267d3147b7637ca56"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/warning.png",
+    "preview": "/images/characters/uptimedaddy/reactions/warning.webp",
+    "originalBytes": 498795,
+    "previewBytes": 35534,
+    "originalSha256": "24a6084bc6c8875aedb5bacbcaf8363c8a81ee9ddca8c01af3301853e85c5de3",
+    "previewSha256": "92d5f1caca68057af7ee9b91b72555c7edc1717bcb5aad8722466fc2fcc70468"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/alert.png",
+    "preview": "/images/characters/uptimedaddy/reactions/alert.webp",
+    "originalBytes": 517990,
+    "previewBytes": 38104,
+    "originalSha256": "7d9e38f05d17dcf26eea54a0eef95c1969be4e2759f7241e3623ae0d2a90b2d2",
+    "previewSha256": "3ee20a01b5ffb316e455388157e43d85ed187c8e47eb194813b4768efedc12a7"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/maintenance.png",
+    "preview": "/images/characters/uptimedaddy/reactions/maintenance.webp",
+    "originalBytes": 520380,
+    "previewBytes": 39282,
+    "originalSha256": "55d9c401e6e2745c047da26c757d5e40e7eecbdb59dec5fa24cf7b3b77d47359",
+    "previewSha256": "68897385da6a75bb1e4154837dedcc1517b510fd851cf9ef166f87ec961e053c"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/restart.png",
+    "preview": "/images/characters/uptimedaddy/reactions/restart.webp",
+    "originalBytes": 498878,
+    "previewBytes": 38834,
+    "originalSha256": "8cdf99408edde77041d5506fd8bd224f69da7040f84e0a5915ce382dd9ece70e",
+    "previewSha256": "bbb5c352477efaf6f04765c881666d463a40d8f38d94ff1a51f10c8748628c36"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/check-logs.png",
+    "preview": "/images/characters/uptimedaddy/reactions/check-logs.webp",
+    "originalBytes": 534050,
+    "previewBytes": 43724,
+    "originalSha256": "8e67fe80710c52e854eeec0f9b9529ac81531f0b5ed94d9c8ba1a72fa100e2d4",
+    "previewSha256": "dbe9c8fdc3e47bd0dc4d0a4f3344350b80680a0b0f2cb97019ea6afd075b9b2c"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/metrics.png",
+    "preview": "/images/characters/uptimedaddy/reactions/metrics.webp",
+    "originalBytes": 528535,
+    "previewBytes": 41186,
+    "originalSha256": "1888a35e6d313f515895687569a4e12d9ae24271608b18f41883277c663ddc03",
+    "previewSha256": "0ebe39e1741c00bdafa68cc5335d887da308a80838e0d1e58f2b09292d58b637"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/performance.png",
+    "preview": "/images/characters/uptimedaddy/reactions/performance.webp",
+    "originalBytes": 512515,
+    "previewBytes": 42554,
+    "originalSha256": "524a32aa891f9b5b2d95b2ee7d861f80ae106a55b08e851ad4eb5e137c43efa5",
+    "previewSha256": "e8283286598f650d8f68675e55775a8feeda8c5e6149fac018118489b0234640"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/latency.png",
+    "preview": "/images/characters/uptimedaddy/reactions/latency.webp",
+    "originalBytes": 520960,
+    "previewBytes": 44222,
+    "originalSha256": "867f80a81c7b6e014749eed609f32b714a733f4927bb28912c14ae00bacc05e4",
+    "previewSha256": "d579da9731af9b38f8fbf7fd1c36085ba448b7a6241fd8d03c46c04c4d2430e2"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/timeout.png",
+    "preview": "/images/characters/uptimedaddy/reactions/timeout.webp",
+    "originalBytes": 549957,
+    "previewBytes": 45552,
+    "originalSha256": "a0c122bcdbaba0f2d7df9abb8e213d9348524599001bf2605f53cfc640064189",
+    "previewSha256": "a1594c945ba90a928b23508c497c73f30b4d84cafdc26a12a13b8f9e7b10945b"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/health-check.png",
+    "preview": "/images/characters/uptimedaddy/reactions/health-check.webp",
+    "originalBytes": 525342,
+    "previewBytes": 44078,
+    "originalSha256": "a05774d0b1728d420b058e34fb6e8d4cbcc38a5527e9dd5b11ca0bc9162147c0",
+    "previewSha256": "f883e5278c16e8fa5969e43cd8d2a315253e6fac7db57671ae7f592a03e3f9d2"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/server.png",
+    "preview": "/images/characters/uptimedaddy/reactions/server.webp",
+    "originalBytes": 512292,
+    "previewBytes": 37178,
+    "originalSha256": "1c01dc29efc4aba7a88c81745c26444199093b275d6ac2e18e403bf09d4f56e4",
+    "previewSha256": "d051aec040edac31efec91faa9790773358702e2a4b500759243a528c33c4fa4"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/network.png",
+    "preview": "/images/characters/uptimedaddy/reactions/network.webp",
+    "originalBytes": 528488,
+    "previewBytes": 40768,
+    "originalSha256": "088f6b09cdbb9e870001d8492c3e344731b1b4b3dcbe51d841467ef2bebd540c",
+    "previewSha256": "5cbbe12f31c0fc261f28b51bbec3b169daadbc6693d0c1d8a5e530d4371c2a20"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/connection.png",
+    "preview": "/images/characters/uptimedaddy/reactions/connection.webp",
+    "originalBytes": 533500,
+    "previewBytes": 42508,
+    "originalSha256": "c1e183793349de637cb6e03eb356682ffaa70df77bdd2964f9fe426e5388e5d6",
+    "previewSha256": "8a8ec7ddc3bd27ba1d79808b531a4750fa7b45e7ce1128e47849449131366e3d"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/offline.png",
+    "preview": "/images/characters/uptimedaddy/reactions/offline.webp",
+    "originalBytes": 509116,
+    "previewBytes": 40498,
+    "originalSha256": "db5edfb4cab8a93308e8356fd402b3496416eca08de2b624f9cc6e9bdd9ee30f",
+    "previewSha256": "1a2a2df12a4b65d0b45ca434331a56c229857233ef1ee9eea176ac9fc7d93458"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/cloud.png",
+    "preview": "/images/characters/uptimedaddy/reactions/cloud.webp",
+    "originalBytes": 504403,
+    "previewBytes": 39670,
+    "originalSha256": "410645d39262888c97aa6c04c7083910a575e4effa7fb1f6b831f82f7c601979",
+    "previewSha256": "f83b408a91e496fa20942bca181e6c162cda419b35cd738a8db2bd8ff29ee621"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/backup.png",
+    "preview": "/images/characters/uptimedaddy/reactions/backup.webp",
+    "originalBytes": 509243,
+    "previewBytes": 38734,
+    "originalSha256": "4f13dd8509bcdf0e28d81d95e680712c0d6221e299d09bff760059f6604db644",
+    "previewSha256": "8f7b7a1ad8a9a6983e660024cfeff1829b008a9c8849c5ce720d8fd1fa45a705"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/incident.png",
+    "preview": "/images/characters/uptimedaddy/reactions/incident.webp",
+    "originalBytes": 529712,
+    "previewBytes": 42780,
+    "originalSha256": "b1b38c6bd5a667bc95ac0ecce70b515aa90c291bc20036658e3893fa94dd10c5",
+    "previewSha256": "9d6b516f587676395a876d78396d716eb5b47b49cd33412faa783be505030cf3"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/debugging.png",
+    "preview": "/images/characters/uptimedaddy/reactions/debugging.webp",
+    "originalBytes": 531741,
+    "previewBytes": 44090,
+    "originalSha256": "19541470f258da1ee9897e4ca00a87a2d87b15a27fdbeb166b3ccba249928e23",
+    "previewSha256": "b4ac9f11484c36354a2de952c5066579b8cef7aa1e0ee6045a6015db8114a834"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/safe-lock.png",
+    "preview": "/images/characters/uptimedaddy/reactions/safe-lock.webp",
+    "originalBytes": 520517,
+    "previewBytes": 42856,
+    "originalSha256": "8f9353a982d3569d797614b754b79af872a841e08c1a6d5a482569d027bfc602",
+    "previewSha256": "7177d81103f6df34e995593f53aef7381f0c289fc80f222792e4187d48be6e87"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/database.png",
+    "preview": "/images/characters/uptimedaddy/reactions/database.webp",
+    "originalBytes": 520304,
+    "previewBytes": 40790,
+    "originalSha256": "e12f31436a1460fdfea7d34849616161ca47424b20819c975d0704ddca4ac1cf",
+    "previewSha256": "d515ea47d19ce41d543dd36cde3600c5ad6c6cd42921784ae79af6fb0b526419"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/deploy.png",
+    "preview": "/images/characters/uptimedaddy/reactions/deploy.webp",
+    "originalBytes": 558109,
+    "previewBytes": 45680,
+    "originalSha256": "95963d4d4cf04b518f3a19faac6637e7705ccceb1020516ccce0cc7edee7736a",
+    "previewSha256": "a453689bd79834b03381b2ba73e27b3f3fe4edce85b7df3254942af3f3f40a0d"
+  },
+  {
+    "image": "/images/characters/uptimedaddy/reactions/disk-full.png",
+    "preview": "/images/characters/uptimedaddy/reactions/disk-full.webp",
+    "originalBytes": 495484,
+    "previewBytes": 39636,
+    "originalSha256": "24423dd3daf9ef2c37428333a7ea38d053901fde0b5f94d1df9ca5010ce7d72b",
+    "previewSha256": "973863323769eae76adef016d6477c48be13c23717b792eaf53600ce721fd434"
   }
 ]

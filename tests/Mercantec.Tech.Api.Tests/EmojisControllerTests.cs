@@ -225,6 +225,7 @@ public sealed class EmojisControllerTests : IAsyncLifetime
         Assert.Equal(30, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "gitmejsen"));
         Assert.Equal(48, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "karla"));
         Assert.Equal(48, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "iben"));
+        Assert.Equal(48, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "uptimedaddy"));
         Assert.Equal(12, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "beaver"));
         Assert.Equal(12, CharacterEmojiCatalog.All.Count(item => item.CharacterSlug == "fox"));
         Assert.Equal("Tænkepause", CharacterEmojiCatalog.All.Single(item => item.Name == "beaver_thinking").Title);
@@ -263,12 +264,26 @@ public sealed class EmojisControllerTests : IAsyncLifetime
                 Assert.Contains("maskinlæring", item.Keywords!);
                 Assert.Contains("kamæleon", item.Keywords!);
             }
+            if (asset.CharacterSlug == "uptimedaddy")
+            {
+                Assert.StartsWith("UptimeDaddy", item.AltText);
+                Assert.Equal((512, 512), (asset.Width, asset.Height));
+                Assert.Contains("monitorering", item.Keywords!);
+                Assert.Contains("oppetid", item.Keywords!);
+                Assert.Contains("logning", item.Keywords!);
+                Assert.DoesNotContain("raymond", item.Keywords!);
+            }
             Assert.Equal(new DateTimeOffset(2026, 11, 8, 0, 0, 0, TimeSpan.Zero), item.UpdatedAtUtc);
         }
         Assert.Equal("learning", items.Single(item => item.Name == "lupp_idea").Category);
         Assert.Equal("smileys", items.Single(item => item.Name == "fox_idea").Category);
         Assert.Equal("technology", items.Single(item => item.Name == "chameleon_classify").Category);
         Assert.Equal("everyday", items.Single(item => item.Name == "chameleon_banjo").Category);
+        Assert.Equal("technology", items.Single(item => item.Name == "uptimedaddy_check_logs").Category);
+        Assert.Equal("learning", items.Single(item => item.Name == "uptimedaddy_idea").Category);
+        Assert.Equal("everyday", items.Single(item => item.Name == "uptimedaddy_royal").Category);
+        Assert.Equal("gestures", items.Single(item => item.Name == "uptimedaddy_wave").Category);
+        Assert.Equal("smileys", items.Single(item => item.Name == "uptimedaddy_facepalm").Category);
         var stash = items.Single(item => item.Name == "gitmejsen_stash");
         Assert.Equal("technology", stash.Category);
         Assert.Contains("git", stash.Keywords!);
@@ -344,6 +359,7 @@ public sealed class EmojisControllerTests : IAsyncLifetime
     [InlineData("bilbo")]
     [InlineData("karla")]
     [InlineData("iben")]
+    [InlineData("uptimedaddy")]
     public async Task BuiltInCharacterEmojisCannotBeRenamedOrDeleted(string character)
     {
         var asset = CharacterEmojiCatalog.All.First(item => item.CharacterSlug == character);

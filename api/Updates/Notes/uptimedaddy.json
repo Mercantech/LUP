@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "title": "Følg en alarm med UptimeDaddy",
+  "description": "Åbn Oversigt, vælg Karakterer og mød UptimeDaddy i Driftsslottet. Søg efter 503 i de 16 infografikker, eller hent en af de 48 emojis til dine noter. Daniel har skabt det originale design.",
+  "link": {
+    "path": "/characters/uptimedaddy",
+    "label": "Mød UptimeDaddy"
+  },
+  "after": {
+    "id": "uptimedaddy",
+    "alt": "UptimeDaddy i LUP med fire portrætvalg og link til UptimeDaddy."
+  }
+}

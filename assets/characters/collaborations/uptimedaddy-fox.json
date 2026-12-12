@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-fox",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/about/fox.webp",
+      "sha256": "55d546057d613594f8ad44a6ea1c5aaa4899b753fcdeff4c80a33b17ccefdbd5"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nGolden late afternoon in a village train-station café beside a large pale window. A confident rust-red fox in brick red blazer, ivory blouse, bushy fox tail with white tip, on viewer’s left, is drawing a small test timeline with a pencil in a cream-colored notebook. UptimeDaddy on the right shows an upright panel displaying a sequence of green dots evenly spaced horizontally; one short and simple RED pulse runs above and BETWEEN two green dots. This visualizes a very short incident occurring BETWEEN scheduled checks. Both lean toward the pattern, intrigued. One cup of coffee on the counter.",
+  "alt": "Ræv tegner i sin notesbog. UptimeDaddy viser en kort rød top mellem to grønne målepunkter.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-fox.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2867700,
+    "sha256": "9835318239bc711f7046dcaca3f4235a669ac327c5c670f5344ec38173731569"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-fox.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 95168,
+    "sha256": "3d9e0122809e782943734bec1b7da11388bc00d17471e366e99f702ef5635d7b"
+  }
+}

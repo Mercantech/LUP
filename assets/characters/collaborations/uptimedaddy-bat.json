@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-bat",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bat/portrait.webp",
+      "sha256": "5c15516ee9e4755d31081e62a9b62e09aa6c99b3af15a2f537991568107941fc"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nOn the rooftop weather station of a royal monitoring castle at violet dusk. A velvety russet leaf-nosed bat with enormous ears, ear notch, plum coat, brocade waistcoat and cream cravat, no human hands, is on the left by a small brass weather vane, dark grey blinking sensor box with short antenna and a tiny wind cup instrument. UptimeDaddy on the right shows a teal screen with a single horizontal row of evenly spaced green dots with a clear missing gap in the middle, marking the place where no reading came through. The bat points at the gap with a small silver teaspoon. Both looking thoughtfully at the gap. Small town below.",
+  "alt": "Næsebladet viser med sin teske et hul i rækken af grønne målinger på UptimeDaddys skærm ved vejrstationen.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bat.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2805574,
+    "sha256": "4f9b39048ae908f738b7a58d4275e70f8a592bf67d96ee71258c4e4f80424de5"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-bat.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 92824,
+    "sha256": "f783377500f91206a2ba63b991e01ef6ef76ef2407da4bddf635d70ffb854243"
+  }
+}

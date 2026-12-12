@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-beaver",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/about/beaver.webp",
+      "sha256": "52cca15174b8c1aa1144f23f42e3bf81980c4657af6e4ebfb8ea23f58b9c4dd1"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nIn the timber built server workshop on the riverbank, sunlight glints on water through the window. A friendly furry beaver with two front teeth, flattish scaly tail, dark square reading glasses and blue work jacket at viewer’s right holds out a navy clipboard with three green tick marks. UptimeDaddy at viewer’s left has just stopped a big brass mechanical stopwatch beside a newly restored small server with three green status lights. A small blue archive box sits nearby. They are measuring the time it took to restore a backup AND test the service. Focus on the stopwatch and shared satisfaction.",
+  "alt": "UptimeDaddy stopper et stort messingur ved en server. Bæver viser tre flueben på sin tjekliste.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-beaver.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2840135,
+    "sha256": "e0693a1221372af138e7bd4ee6a01f70a2aab0eff7d01e89308cf5e4908176bc"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-beaver.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 98460,
+    "sha256": "7fa5eda26652e1ff615bef5b8bb215358416b4acfbcfee9350244522d3a422a9"
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "sources": {
+    "slo": {
+      "label": "Google SRE · Måltal og tilgængelighed",
+      "href": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    "monitor": {
+      "label": "Google SRE · Monitorering og svartider",
+      "href": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    "health": {
+      "label": "Microsoft Learn · Sundhedstjek i ASP.NET Core",
+      "href": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0"
+    },
+    "http": {
+      "label": "IETF · HTTP-statuskoder i RFC 9110",
+      "href": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    "logging": {
+      "label": "Microsoft Learn · Logning i .NET",
+      "href": "https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/overview"
+    },
+    "otel": {
+      "label": "OpenTelemetry · Felter i logposter",
+      "href": "https://opentelemetry.io/docs/specs/otel/logs/data-model/"
+    },
+    "time": {
+      "label": "IETF · Tidsstempler i RFC 3339",
+      "href": "https://www.rfc-editor.org/rfc/rfc3339.html"
+    },
+    "alert": {
+      "label": "Prometheus · Regler for alarmer",
+      "href": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+    },
+    "incident": {
+      "label": "Google SRE · Håndtering af hændelser",
+      "href": "https://sre.google/sre-book/managing-incidents/"
+    },
+    "post": {
+      "label": "Google SRE · Læring efter nedbrud",
+      "href": "https://sre.google/sre-book/postmortem-culture/"
+    },
+    "trouble": {
+      "label": "Google SRE · Systematisk fejlsøgning",
+      "href": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    "uptime": {
+      "label": "UptimeDaddy · Åbn platformen",
+      "href": "https://uptimedaddy.mercantec.tech/"
+    }
+  },
+  "lessons": [
+    {
+      "id": "01-oppetid",
+      "stage": "1. Monitorering",
+      "title": "Hvor længe var tjenesten oppe?",
+      "summary": "Af 60 planlagte tjek lykkedes 57. Det giver 95 % vellykkede tjek.",
+      "alt": "En ring viser 57 vellykkede og 3 fejlede tjek. En tidslinje viser, at fejlene ligger lige efter hinanden.",
+      "exercise": "Hvad bliver resultatet, hvis kun ét af de 60 tjek fejler?",
+      "explanation": [
+        "Klassen tjekker bibliotekets API én gang i minuttet i en time. Alle målingerne blev gennemført. Hvert tjek tæller som en succes, hvis svaret er HTTP 200 og indeholder den forventede bogliste.",
+        "Divider de 57 vellykkede tjek med alle 60 og gang med 100. Resultatet er 95 %. Med kun én fejl får du i stedet 59 ud af 60, altså cirka 98,3 %.",
+        "Andelen af vellykkede tjek er et skøn over oppetiden. Et kort udfald mellem to tjek kan gå ubemærket hen. Angiv derfor altid måleperioden, intervallet og definitionen af en succes."
+      ],
+      "sources": [
+        "slo",
+        "monitor"
+      ],
+      "code": ""
+    },
+    {
+      "id": "02-svartid",
+      "stage": "1. Monitorering",
+      "title": "Hvem venter længst?",
+      "summary": "Når ét kald tager et helt sekund, kan gennemsnittet skjule en langsom oplevelse.",
+      "alt": "Ni korte søjler viser svartider på 100 ms. Den tiende når 1.000 ms. Gennemsnittet er 190 ms.",
+      "exercise": "Hvor mange af de ti kald tager længere end 200 ms?",
+      "explanation": [
+        "Vi sender ti ens forespørgsler til boglisten og måler tiden fra afsendelse til hele svaret er modtaget. Alle ti svar indeholder de forventede data.",
+        "Ni svar tager 100 ms hver. Det sidste tager 1.000 ms. Summen er 1.900 ms, så gennemsnittet er 190 ms. Medianen, den midterste værdi i de sorterede tider, er 100 ms.",
+        "Kun ét kald tager over 200 ms. En grænse for gennemsnittet alene ville overse det langsomme kald. Undersøg også, hvor mange kald der overskrider jeres mål, og se på fejlsvar separat."
+      ],
+      "sources": [
+        "monitor",
+        "slo"
+      ],
+      "code": ""
+    },
+    {
+      "id": "03-sundhedstjek",
+      "stage": "1. Monitorering",
+      "title": "Er tjenesten klar til trafik?",
+      "summary": "Et program kan godt køre, mens det stadig venter på databasen.",
+      "alt": "Sundhedstjekket /live svarer 200, fordi programmet kører. /ready svarer 503, fordi databasen mangler.",
+      "exercise": "Hvilket svar skal ændre sig, før vi sender brugere videre?",
+      "explanation": [
+        "Et sundhedstjek er et lille kald med et aftalt formål. I vores ASP.NET Core-eksempel svarer /live på, om programmet kan behandle en forespørgsel. Tjekket afhænger ikke af databasen.",
+        "Ruten /ready undersøger også, om den database, som boglisten kræver, kan nås. Uden den forbindelse svarer /ready med HTTP 503. Programmet er i live, men det er endnu ikke klar til den opgave.",
+        "Vent med at sende trafik til denne instans, indtil /ready igen svarer 200. Prøv derefter at åbne selve boglisten. Et sundhedstjek dækker kun de forhold, det er sat op til at undersøge."
+      ],
+      "sources": [
+        "health",
+        "http"
+      ],
+      "code": ""
+    },
+    {
+      "id": "04-http-status",
+      "stage": "1. Monitorering",
+      "title": "Hvad fortæller HTTP-koden?",
+      "summary": "Læs statuskoden sammen med den forespørgsel, der udløste svaret.",
+      "alt": "Tre forespørgsler til biblioteket giver svarene 200, 404 og 503 med en forklaring til hver.",
+      "exercise": "Du får 503. Hvad vil du undersøge, før du prøver igen?",
+      "explanation": [
+        "HTTP 200 betyder her, at serveren behandlede vores GET-kald. Kontrollér også indholdet. En tom liste kan være et gyldigt svar eller et tegn på, at der mangler data.",
+        "Ved 404 har serveren ikke fundet den ønskede ressource eller vil ikke oplyse, om den findes. Tjek adressen og bogens id, før du melder hele biblioteket nede.",
+        "Ved 503 kan tjenesten ikke behandle kaldet i øjeblikket. Gem tid og sti, og sammenlign med loggen. Hvis svaret indeholder Retry-After, fortæller feltet, hvor længe klienten bør vente før næste forsøg."
+      ],
+      "sources": [
+        "http",
+        "trouble"
+      ],
+      "code": ""
+    },
+    {
+      "id": "05-logniveau",
+      "stage": "2. Logning",
+      "title": "Hvor alvorlig er beskeden?",
+      "summary": "Vælg logniveau efter, hvad hændelsen betyder for den opgave, der kører.",
+      "alt": "Tre linjer fra en .NET-log skelner mellem Information ved start, Warning ved et nyt forsøg og Error ved et mislykket kald.",
+      "exercise": "Hvilket niveau passer, hvis et ekstra forsøg lykkes?",
+      "explanation": [
+        "En applikationslog beskriver hændelser inde i programmet. I .NET kan Information bruges, når importen af dagens bogliste starter som planlagt.",
+        "En forsinkelse kan give en Warning, selv om et nyt forsøg redder importen. Log derefter den vellykkede afslutning som Information. Du kan nu se både problemet og resultatet.",
+        "Hvis importen opgiver efter alle forsøg, kan Error beskrive den mislykkede handling. Undersøg, om brugerne stadig kan se gårsdagens liste, før du vurderer konsekvensen."
+      ],
+      "sources": [
+        "logging",
+        "otel"
+      ],
+      "code": ""
+    },
+    {
+      "id": "06-logfelter",
+      "stage": "2. Logning",
+      "title": "Gør loggen søgbar",
+      "summary": "Gem sti, statuskode og svartid som felter, du kan filtrere hver for sig.",
+      "alt": "En struktureret logpost har felterne Path med værdien /books, Status med tallet 503 og ElapsedMs med tallet 820.",
+      "exercise": "Hvilke to felter finder alle 503-svar fra boglisten?",
+      "explanation": [
+        "En læsbar sætning er nyttig, når du undersøger én hændelse. Ved mange tusinde kald hjælper det, hvis de samme oplysninger også er gemt i navngivne felter.",
+        "I eksemplet er Path tekst, mens Status og ElapsedMs er tal. Vælg først Path lig med /books og derefter Status lig med 503. Sortér de fundne hændelser efter ElapsedMs for at se de langsomste øverst.",
+        "Med ILogger kan du bruge pladsholdere i en fast beskedskabelon. Vælg en logudbyder, der gemmer felterne, og tjek det faktiske output. Brug de samme feltnavne og måleenheder i hele programmet."
+      ],
+      "sources": [
+        "logging",
+        "otel"
+      ],
+      "code": "logger.LogWarning(\"GET {Path} gav {Status} efter {ElapsedMs} ms\",\n    \"/books\", 503, 820);"
+    },
+    {
+      "id": "07-tidsstempler",
+      "stage": "2. Logning",
+      "title": "To ure, ét tidspunkt",
+      "summary": "Sammenlign tidsstempler i samme tidszone, før du sætter hændelser i rækkefølge.",
+      "alt": "Klokken 09.14 UTC og 10.14 dansk vintertid den 8. januar er samme tidspunkt. UTC-forskellen er én time.",
+      "exercise": "Hvilket UTC-tidspunkt svarer til 10.17 med forskydningen +01:00?",
+      "explanation": [
+        "Overvågningen viser 10.14 i Danmark den 8. januar. Applikationen skriver 09.14 UTC. Når du medregner forskydningen på en time, peger begge ure på samme øjeblik.",
+        "I et RFC 3339-tidsstempel betyder Z, at tidspunktet er i UTC. Endelsen +01:00 betyder, at den viste tid ligger én time foran UTC. Træk derfor en time fra 10.17 for at finde 09.17 UTC.",
+        "Læs forskydningen fra det konkrete tidsstempel. Den kan ændre sig med sommertid. Brug også datoen, når en omregning går hen over midnat."
+      ],
+      "sources": [
+        "time",
+        "otel"
+      ],
+      "code": "2026-01-08T09:14:00Z\n2026-01-08T10:14:00+01:00"
+    },
+    {
+      "id": "08-foelg-kaldet",
+      "stage": "2. Logning",
+      "title": "Hvilke linjer hører sammen?",
+      "summary": "Følg det samme forespørgsels-id, når flere brugere kalder API’et samtidig.",
+      "alt": "Loggen viser tre linjer med id A17 omkring en databasefejl og en uvedkommende linje med id B42. A17 ender med HTTP 503.",
+      "exercise": "Hvad gik galt på A17, lige før API’et svarede 503?",
+      "explanation": [
+        "Et kald til /books begynder med id A17. Mens det venter på databasen, bliver et andet kald med id B42 færdigt. To linjer ved siden af hinanden kan altså beskrive forskellige forespørgsler.",
+        "Filtrér efter A17 og sortér efter tid. Nu kan du se, at ventetiden på et databasesvar overskred en grænse, inden API’et returnerede 503. Årsagen til den lange ventetid skal stadig undersøges.",
+        "A17 er vores korte lokale eksempel på et forespørgsels-id. Når kald krydser flere tjenester, kan loglinjer også knyttes til en fælles TraceId, hvis tjenesterne sender sporingskonteksten videre."
+      ],
+      "sources": [
+        "otel",
+        "trouble"
+      ],
+      "code": ""
+    },
+    {
+      "id": "09-alarmer",
+      "stage": "3. Drift",
+      "title": "Hvornår går alarmen?",
+      "summary": "Her udløses alarmen først efter to minutter med en vedvarende fejl.",
+      "alt": "Tre målinger klokken 10.14, 10.15 og 10.16 viser en vedvarende fejl. Efter to minutter udløses alarmen.",
+      "exercise": "Hvad sker der, hvis tjenesten svarer normalt kl. 10.15?",
+      "explanation": [
+        "Vores tænkte alarmregel bliver evalueret hvert minut. Klokken 10.14 opdager den første fejl ved et kald til boglisten. Reglen kræver to minutters sammenhængende fejl, så alarmen afventer.",
+        "Klokken 10.15 er betingelsen stadig opfyldt. Klokken 10.16 har den været opfyldt i to minutter, og alarmen udløses. Et normalt svar klokken 10.15 ville have afbrudt denne ventetid.",
+        "I Prometheus angiver feltet »for« denne ventetid. Vælg den ud fra brugernes behov. Lang ventetid fjerner noget støj, men kan også forsinke hjælpen. Forklar altid, hvad vagten skal undersøge."
+      ],
+      "sources": [
+        "alert",
+        "monitor"
+      ],
+      "code": ""
+    },
+    {
+      "id": "10-haendelser",
+      "stage": "3. Drift",
+      "title": "Hvem gør hvad under et nedbrud?",
+      "summary": "Når boglisten er utilgængelig, hjælper en klar rollefordeling hele holdet.",
+      "alt": "En hændelse fordeles mellem en koordinator, en tekniker og en person, der giver brugerne besked.",
+      "exercise": "Formulér en kort besked om, hvad brugerne oplever lige nu.",
+      "explanation": [
+        "Start med konsekvensen. I dette eksempel kan brugerne ikke åbne boglisten. Koordinatoren noterer tidspunktet og aftaler, hvem der må foretage ændringer.",
+        "Teknikeren prøver fejlen med et testkald og undersøger de relevante logs. Holdet skriver beslutninger og ændringer på den samme tidslinje, så to personer ikke forsøger forskellige rettelser på én gang.",
+        "Den kommunikationsansvarlige kan skrive »Boglisten er utilgængelig. Vi undersøger fejlen og giver en ny status kl. 10.30.« Vent med at angive årsagen, til den er bekræftet."
+      ],
+      "sources": [
+        "incident",
+        "trouble"
+      ],
+      "code": ""
+    },
+    {
+      "id": "11-nedetid",
+      "stage": "3. Drift",
+      "title": "Hvor længe varede fejlen?",
+      "summary": "Målinger med ét minuts mellemrum viser kun, hvad der skete ved hvert tjek.",
+      "alt": "Sidste gode svar er klokken 10.13. Tre fejlsvar efterfølges af det første gode svar klokken 10.17.",
+      "exercise": "Kan du afgøre, om udfaldet begyndte præcis kl. 10.14?",
+      "explanation": [
+        "Ved 10.13 er alt i orden. Første fejlsvar kommer 10.14, og sidste fejlsvar kommer 10.16. Det næste tjek lykkes 10.17. Der er tre minutter fra første målte fejl til første målte succes.",
+        "Ved ét sammenhængende udfald må det være begyndt mellem 10.13 og 10.14 og sluttet mellem 10.16 og 10.17. De fem målinger fortæller ikke, præcis hvornår skiftene skete.",
+        "Led efter hændelser i applikationsloggen omkring begge skift. Sammenhold dem med brugeroplevelsen, og angiv usikkerheden i beskrivelsen af nedetiden."
+      ],
+      "sources": [
+        "slo",
+        "trouble"
+      ],
+      "code": ""
+    },
+    {
+      "id": "12-verificering",
+      "stage": "3. Drift",
+      "title": "Virker boglisten igen?",
+      "summary": "Gentag den handling, der fejlede, og tjek både svaret og indholdet.",
+      "alt": "Tre kontroller viser HTTP 200, en bogliste med de forventede 12 bøger og tre nye målinger under 200 ms.",
+      "exercise": "Hvilken kontrol afslører et tomt svar med HTTP 200?",
+      "explanation": [
+        "Gentag det oprindelige kald efter rettelsen. Brug samme sti og de samme testdata, så du kan sammenligne resultatet med det, der fejlede.",
+        "I vores fiktive bibliotek skal der være 12 bøger. Et svar med HTTP 200 og en tom liste ville dumpe indholdstjekket. Bed også en testbruger åbne listen gennem den almindelige brugerflade.",
+        "Se efter flere normale målinger. De tre nye svartider er alle under klassens mål på 200 ms. Notér, hvad der virkede, og aftal en opfølgende forbedring, så samme fejl opdages tidligere."
+      ],
+      "sources": [
+        "trouble",
+        "post"
+      ],
+      "code": ""
+    },
+    {
+      "id": "13-monitor",
+      "stage": "4. UptimeDaddy",
+      "title": "Hvilken sti holder du øje med?",
+      "summary": "I UptimeDaddy kan to stier på samme domæne give forskellige svar.",
+      "alt": "Domænet bibliotek.example har to stier. Forsiden svarer 200 og /books svarer 503. Intervallet er 60 sekunder.",
+      "exercise": "Hvad ville du overse, hvis du kun målte på forsiden?",
+      "explanation": [
+        "I det fiktive eksempel har monitoren bibliotek.example et interval på 60 sekunder. Den undersøger to stier på samme tjeneste. Den ene henter forsiden, den anden henter boglisten.",
+        "Fold monitoren ud for at sammenligne stierne. På forsiden ser vi 200, mens /books svarer 503. Det er derfor muligt at få et normalt svar fra forsiden, selv om eleverne ikke kan finde en bog.",
+        "Vælg en sti, der afspejler den funktion, brugerne har brug for. Sammenlign status og svartid ved de næste tjek. Undersøg også indholdet i selve appen."
+      ],
+      "sources": [
+        "uptime",
+        "http"
+      ],
+      "code": ""
+    },
+    {
+      "id": "14-dashboard",
+      "stage": "4. UptimeDaddy",
+      "title": "Hvad betyder de 66,7 procent?",
+      "summary": "På UptimeDaddys delte dashboard viser det øverste tal, hvor mange der er oppe nu.",
+      "alt": "To af tre komponenter er oppe. Dashboardet viser 66,7 procent lige nu, mens hver komponent har sin egen historik.",
+      "exercise": "Hvor finder du udviklingen for én bestemt komponent?",
+      "explanation": [
+        "Se på den delte statusside med tre komponenter. To er oppe, og én er nede. Tallet ved Uptime øverst beregnes her som to divideret med tre gange 100, altså cirka 66,7 %.",
+        "Dette øjebliksbillede fortæller, hvor stor en del af de viste komponenter der er oppe. Det fortæller ikke, hvor længe den enkelte komponent har virket.",
+        "Find Bogliste i tabellen Komponenter, og se på historikken i kolonnen Oversigt. Sammenlign interval og antal tjek, før du sammenligner udviklingen for forskellige tjenester."
+      ],
+      "sources": [
+        "uptime",
+        "slo"
+      ],
+      "code": ""
+    },
+    {
+      "id": "15-haendelseslog",
+      "stage": "4. UptimeDaddy",
+      "title": "Fra hændelse til applikationslog",
+      "summary": "Brug tidspunkt og sti fra UptimeDaddy til at finde det rigtige udsnit af loggen.",
+      "alt": "UptimeDaddy registrerer et 503-svar fra /books klokken 10.14. En separat log viser en timeout ved 09.14 UTC.",
+      "exercise": "Hvad ved du om årsagen til fejlen, og hvad mangler du at teste?",
+      "explanation": [
+        "I UptimeDaddy kan du filtrere hændelser på type og sti. Find nedbruddet på /books klokken 10.14 dansk vintertid. Ved den senere genoprettelse kan du også se den registrerede nedetid.",
+        "Åbn den overvågede tjenestes egen applikationslog. Sammenlign tiderne i UTC, og find hændelserne på /books omkring 09.14. Fejlen og beskeden om timeout er to forskellige observationer.",
+        "Et sammenfald i tid er et spor. Bekræft med et fælles id, hvis det findes, og undersøg om andre samtidige kald oplevede samme ventetid. Det er stadig åbent, hvorfor databasen var langsom."
+      ],
+      "sources": [
+        "uptime",
+        "time",
+        "trouble"
+      ],
+      "code": ""
+    },
+    {
+      "id": "16-statusside",
+      "stage": "4. UptimeDaddy",
+      "title": "Hvad kan andre se?",
+      "summary": "En udgivet statusside i UptimeDaddy kan åbnes uden login via det offentlige link.",
+      "alt": "En oversigt går fra valg af to komponenter via Publicér til en statusside med komponenter og hændelser.",
+      "exercise": "Hvad vil du kontrollere i et privat vindue, før du deler linket?",
+      "explanation": [
+        "Vælg de komponenter, der må vises, og giv dem forståelige visningsnavne. I øvelsen bruger vi kun fiktive tjenester. Et visningsnavn er ingen garanti for, at alle tekniske detaljer er skjult.",
+        "I dashboardets indstillinger bruges Publicér til at gøre siden tilgængelig uden login. Under Offentligt link kan du derefter finde adressen. Lad ejeren beslutte, hvad der skal deles.",
+        "Kontrollér som udlogget besøgende, hvad der står under Komponenter og Seneste hændelser. Kig også på stier, adresser og statuskoder. Undlad at udgive tavlen, hvis den viser interne oplysninger."
+      ],
+      "sources": [
+        "uptime",
+        "incident"
+      ],
+      "code": ""
+    }
+  ]
+}

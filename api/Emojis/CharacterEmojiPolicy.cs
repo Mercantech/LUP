@@ -31,6 +31,7 @@ public static class CharacterEmojiPolicy
             "gitmejsen" => "Gitmejsen",
             "karla" => "Karla Eremitkrebs",
             "iben" => "Iben Ildflue",
+            "uptimedaddy" => "UptimeDaddy",
             _ => "raymond"
         };
         var reaction = emoji.Name[(emoji.CharacterSlug.Length + 1)..];
@@ -49,6 +50,7 @@ public static class CharacterEmojiPolicy
             "gitmejsen" => new[] { "Git", "versionsstyring", "version control", "topmejse" },
             "karla" => new[] { "Flutter", "Dart", "mobiludvikling", "app", "eremitkrebs" },
             "iben" => new[] { "Blazor", "Razor", "C#", ".NET", "Ildflue" },
+            "uptimedaddy" => new[] { "oppetid", "uptime", "drift", "monitorering", "logning", "logging" },
             _ => new[] { "sikkerhed", "test", emoji.CharacterSlug == "beaver" ? "blåt team" : "rødt team" }
         };
         var keywords = EmojiMetadataPolicy.Keywords(new[] { characterName, emoji.CharacterSlug, emoji.Title, "emoji", "reaktion" }
@@ -127,6 +129,12 @@ public static class CharacterEmojiPolicy
             "thinking" or "surprise" when emoji.CharacterSlug == "iben" => "smileys",
             "break" when emoji.CharacterSlug == "iben" => "everyday",
             _ when emoji.CharacterSlug == "iben" => "technology",
+            "idea" when emoji.CharacterSlug == "uptimedaddy" => "learning",
+            "thanks" or "celebrate" or "success" when emoji.CharacterSlug == "uptimedaddy" => "gestures",
+            "night_shift" or "break" or "royal" when emoji.CharacterSlug == "uptimedaddy" => "everyday",
+            "thinking" or "surprise" or "sad" or "angry" or "nervous" or "facepalm" or "laugh"
+                when emoji.CharacterSlug == "uptimedaddy" => "smileys",
+            _ when emoji.CharacterSlug == "uptimedaddy" => "technology",
             _ => "smileys"
         };
         return new(EmojiMetadataPolicy.CleanText(emoji.Alt, EmojiMetadataPolicy.MaxAltText), category, keywords);

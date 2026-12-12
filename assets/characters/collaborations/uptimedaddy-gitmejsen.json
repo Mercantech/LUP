@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-gitmejsen",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/gitmejsen/portrait-transparent.webp",
+      "sha256": "2d6828c391f0744aa2a948e6be367eb3a87bc33c4fd132317d46cf74cfa5b6aa"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nEarly morning light in a study built into the sitting branches of a large oak tree, blue mountain view. Clever little crested tit called Gitmejsen on the right with spiky black and cream head feathers, brown wings, and bright blue knit kerchief, standing on the top edge of a wide corkboard. UptimeDaddy to the left carefully pins a single golden release flag on the board just before a sharp orange spike on a mint-green response time line. The bird attentively examines the gap between the flag and the spike. The miniature board has no writing. An analogy for correlating a software deployment with a delay.",
+  "alt": "Gitmejsen kigger ned fra korktavlen, mens UptimeDaddy sætter et gult flag på kurven lige før en top.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-gitmejsen.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3206811,
+    "sha256": "e41ad6eab77487e710f0291d909599e287b6d74b08edf507273950967335300d"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-gitmejsen.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 110308,
+    "sha256": "42c92bff723c549bba1a969aacdca05105defa846ee0b31681ddb68963c48246"
+  }
+}

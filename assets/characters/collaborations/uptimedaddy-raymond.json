@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-raymond",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/raymond/neutral.webp",
+      "sha256": "a6dcd3b8bb003ccafaa476bcd410d862ab55cc0c49e140b3f743e622bc166509"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nAt the grand walnut desk of a whimsical old database library. The friendly blue elephant professor Raymond, his soft curving trunk, big ears, warm brown eyes, small blue tuft, round thin bronze glasses from reference, tweed professor jacket now visible, is on the right. UptimeDaddy on the left shows him a large freestanding dark teal display with three simple amber horizontal duration bars, one dramatically longer than the other two. Raymond uses the tip of his trunk to point to a matching amber tab on the sticking-out drawer of a small tabletop card catalogue. Simple visual story: the longest part of the wait is searching the database. Shelves, brass knobs, dusty shafts of golden sunlight, quiet delight at a discovery.",
+  "alt": "UptimeDaddy sammenligner tre tidsbjælker. Raymond finder et gult kartotekskort med snablen.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-raymond.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2812631,
+    "sha256": "7a632ddac78dcc919626f78c611bf49cc5e69a56265fd079b7950b69b061a3fe"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-raymond.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 101426,
+    "sha256": "cbe794bbf755158bbf95582a9f019eecbd2d7cfb75dcad871f2a538f785f6090"
+  }
+}

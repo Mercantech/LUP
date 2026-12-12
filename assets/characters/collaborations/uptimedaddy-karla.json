@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-karla",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/karla/portrait.webp",
+      "sha256": "8256ba7a81c863153b3a660a8f92a2a0640aacf852f0a6c191fd5139399da3d9"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nCloudy early morning on a coastal village terrace, sun through sea haze. Coral orange hermit crab Karla on the left has her thick wavy turquoise spiral shell, brown eyes on elegant eyestalks, plum waistcoat and claws. She is holding forward a phone in one claw: big amber offline wifi icon, picture card of a soup bowl beneath it, tiny clock icon in corner. On the right UptimeDaddy holds a second device displaying a big green status check for the kitchen API. The phone has lost connection but the service is still running. Muted fishing boats, a ceramic bowl of steaming soup on the table. Both compare what the two devices say.",
+  "alt": "Karla viser en telefon med et afbrudt wi-fi-symbol og en suppe. UptimeDaddy viser et grønt flueben på sin skærm.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-karla.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 2901447,
+    "sha256": "5bbab1aa74c82242893ec0d5da0e4a98332ec9ad67ac553e6c54b6bb4a36b5ef"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-karla.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 102916,
+    "sha256": "aa30c86865acf72fc68649112d456155421c72e9afcb2bc54ec3d838eb578702"
+  }
+}

@@ -246,6 +246,10 @@ export function fixtureResponse(urlLike, method = 'GET') {
       isAllDay: false, location: 'Mødelokale 2', isOnlineMeeting: false, isPrivate: false, isCancelled: false, showAs: 'busy' }] });
   if (p === 'emojis') return json([{ id: fixtureId(500), name: 'vatson', contentType: 'image/webp', sizeBytes: 1000, updatedAtUtc: stamp,
     contentUrl: '/images/characters/vatson/vatson.webp', category: 'people', keywords: ['lup'], altText: 'Vatson – testemoji' }]);
+  if (p === 'knowledge-checks/characters/uptimedaddy') return json([{
+    id: 'ac378b90-9da2-4ecc-aaef-96d2b03d8273', title: 'Fra alarm til stabil drift', topic: 'Monitorering og logning',
+    questionCount: 6, estimatedMinutes: 6, difficulty: 'Begynder'
+  }]);
   if (p === 'character-artwork') {
     const slug = url.searchParams.get('characterSlug');
     const offset = Number(url.searchParams.get('offset') || 0);

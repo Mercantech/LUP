@@ -564,6 +564,128 @@ internal static class CharacterCollaborations
             {
                 TeachingSource = new("Rune Run · LUPPs undervisningskort", "/characters/lupp#character-gallery-title", false, false)
             }
+        },
+        new("uptimedaddy-lupp", ["uptimedaddy", "lupp"], "LUPP og UptimeDaddy · Hvor blev min rekord af?",
+            "LUPP når målstregen på rekordtid. Mens spillet sender resultatet, står timeglasset og drejer. UptimeDaddy måler både den tid, spilleren venter, og den tid, serveren bruger.",
+            "Et timeglas dækker banen på skærmen. LUPP sidder ved controlleren, og UptimeDaddy viser en top i svartiden.")
+        {
+            Exercise = new("Spildesign · Ventetid fra klik til kvittering",
+                "Der går 2.400 ms fra mål til kvittering. Serveren bruger 180 ms på at gemme pointene. Hvor meget af ventetiden er stadig uforklaret, og hvad vil du måle nu?",
+                "Der mangler at blive forklaret 2.220 ms. Mål, hvornår spillet sender forespørgslen, modtager svaret og viser kvitteringen. Så kan du skelne ventetid i spillet fra tiden på netværket.")
+        },
+        new("uptimedaddy-vatson", ["uptimedaddy", "vatson"], "Vatson og UptimeDaddy · Hvorfor står klodsen stille?",
+            "På Vatsons modelbånd står en orange klods helt stille. UptimeDaddy får stadig svar fra styringen. Hvad skal de måle for at vide, om båndet flytter klodser?",
+            "Vatson peger på en klods på et modelbånd med en gul lampe. UptimeDaddy viser et grønt flueben på sin skærm.")
+        {
+            Exercise = new("Automation · Fra kontakt til funktion",
+                "En klods passerer første sensor efter 2 sekunder og skal nå den næste inden for 5 sekunder. Styringen svarer hvert sekund, men efter 8 sekunder er der stadig kun én registrering. Hvilke to tilstande vil du vise?",
+                "Styringen svarer. Transporten er forsinket, for klodsen skulle være registreret ved den anden sensor senest efter 7 sekunder. Undersøg, om klodsen nåede frem, og om sensoren registrerede den.")
+        },
+        new("uptimedaddy-gummianden", ["uptimedaddy", "gummianden"], "Gummianden og UptimeDaddy · Læs linjen før fejlen",
+            "UptimeDaddy begynder ved den røde fejl i loggen. Gummianden lægger vingen til øret. Da han fortæller historien fra begyndelsen, får han øje på en tidligere advarsel.",
+            "Gummianden lytter, mens UptimeDaddy med en blyant udpeger advarslen før en fejl på den udrullede log.")
+        {
+            Exercise = new("Fejlsøgning · Tidslinje i loggen",
+                "Følg kald A7 i loggen. Hvilken linje vil du undersøge, før du ser på selve fejlen? Forklar din makker, hvorfor B2 må behandles for sig.",
+                "A7 venter på en databaseforbindelse, inden tidsfristen udløber. Tjek ventetiden for forbindelser. At B2 lykkes, fortæller kun, at et andet kald gennemføres.",
+                "09:14:00  A7  INFO   start\n09:14:01  A7  WARN   waiting for DB connection\n09:14:02  B2  INFO   completed\n09:14:04  A7  ERROR  timeout")
+        },
+        new("uptimedaddy-raymond", ["uptimedaddy", "raymond"], "Raymond og UptimeDaddy · Den langsomme søgning",
+            "Det tager for lang tid at søge i Raymonds katalog. UptimeDaddy deler svartiden op, så Raymond kan se, hvilken SQL-forespørgsel det bedst kan betale sig at undersøge.",
+            "UptimeDaddy sammenligner tre tidsbjælker. Raymond finder et gult kartotekskort med snablen.")
+        {
+            Exercise = new("SQL · Mål før du ændrer",
+                "Tre trin kører efter hinanden. Søgningen tager 640 ms, opslaget af detaljer 110 ms og opbygningen af svaret 50 ms. Hvilken andel tager søgningen, og hvordan vil du afprøve en forbedring?",
+                "Søgningen tager 640 af 800 ms, altså 80 %. Se på forespørgslens kørselsplan. Gentag målingen med samme søgeord og samme data, og kontrollér, at resultatet stadig er det samme.")
+        },
+        new("uptimedaddy-bilbo", ["uptimedaddy", "bilbo"], "Bilbo og UptimeDaddy · Hvilken ordre fik 503?",
+            "To kunder besøger Bilbos syltetøjsbod samtidig. UptimeDaddy ser et HTTP 503-svar. Bilbo skal finde det rigtige kald i API-loggen, før han kan fortælle kunden, hvad der skete.",
+            "Bilbo holder en bestillingsseddel med brombær. På UptimeDaddys skærm står 503 ved siden af et brombær.")
+        {
+            Exercise = new("Backend · Følg et kald gennem API’et",
+                "Overvågningen viser 503 for kald J8. Find de tilhørende linjer. Hvad vil du kontrollere, før kunden sender bestillingen igen?",
+                "J8 ventede på lageret og endte med 503. Kvitteringen tilhører J9. Tjek i ordresystemet, om J8 allerede blev gemt, så et nyt forsøg ikke opretter en dobbeltordre.",
+                "11:05:02  J8  POST /ordrer\n11:05:02  J9  POST /ordrer\n11:05:03  J9  201 Created\n11:05:04  J8  timeout ved lageropslag\n11:05:04  J8  503 Service Unavailable")
+        },
+        new("uptimedaddy-chameleon", ["uptimedaddy", "chameleon"], "Kamæleonen og UptimeDaddy · Nye målinger fra værkstedet",
+            "Kamæleonen bruger en model til at sortere violintræ. Tjenesten svarer hurtigt, men UptimeDaddy opdager, at vægten på de nye træstykker adskiller sig fra vægten i træningsdata.",
+            "Kamæleonen og UptimeDaddy sammenligner to diagrammer. De blå prikker ligger til venstre i det første, de orange til højre i det andet.")
+        {
+            Exercise = new("Maskinlæring · Ændringer i inputdata",
+                "I træningssættet vejede 8 ud af 100 stykker over 400 g. I dag er det 32 ud af 100. Beregn forskellen i procentpoint. Hvordan kan du afgøre, om modellen er blevet dårligere?",
+                "Andelen steg fra 8 % til 32 %, altså 24 procentpoint. Tjek først vægtens enhed og kalibrering. Sammenlign dernæst modellens svar med en fagpersons bedømmelse af nye stykker træ.")
+        },
+        new("uptimedaddy-whale", ["uptimedaddy", "whale"], "Docker og UptimeDaddy · Klar til trafik?",
+            "På havnen hænger den nye container stadig i kranen. Docker har startet den, men UptimeDaddy venter på, at den kan betjene brugerne, før han lukker den gamle version ned.",
+            "Ved kajen viser den gamle container et grønt flueben. Den nye har en advarsel, og Docker løfter luffen, mens UptimeDaddy ser til.")
+        {
+            Exercise = new("Udrulning · Hvornår er den nye version klar?",
+                "Den gamle version svarer 200. Den nye skal bestå tre tjek i træk, før trafikken flyttes. Ved hvilket tjek kan Docker skifte, hvis den nye svarer 200, 503, 200, 200 og 200?",
+                "Ved femte tjek. Et 503-svar afbryder rækken, så kun de sidste tre svar tæller. Lad den gamle version betjene brugerne, indtil den nye består.")
+        },
+        new("uptimedaddy-bee", ["uptimedaddy", "bee"], "Cyberbien og UptimeDaddy · Hvad skal med i fejlsagen?",
+            "UptimeDaddy vil vise en kollega, at et opslag fejlede. Cyberbien hjælper med at vælge de felter, kollegaen behøver for at finde hændelsen.",
+            "Cyberbien streger en personoplysning ud på en log, som UptimeDaddy holder. Fejlmarkeringen er stadig synlig.")
+        {
+            Exercise = new("Logning · Del et brugbart uddrag",
+                "En fiktiv log har tidspunkt, mailadresse, sessionsnøgle, kald-id og HTTP-status. Skriv et nyt uddrag, hvor en kollega kan finde kaldet uden at modtage mailadresse og sessionsnøgle.",
+                "Et eksempel er »10:14:03 UTC · kald K4 · HTTP 503«. Tidspunkt og kald-id hjælper med at finde hændelsen. Tjek den færdige tekst, inden du deler den.")
+        },
+        new("uptimedaddy-bat", ["uptimedaddy", "bat"], "Næsebladet og UptimeDaddy · Da vinden forsvandt",
+            "Vejrstationen på Driftsslottet sender normalt en måling hvert minut. Næsebladet tror, at vinden har lagt sig. UptimeDaddy undersøger, om vejrstationen overhovedet sendte noget.",
+            "Næsebladet viser med sin teske et hul i rækken af grønne målinger på UptimeDaddys skærm ved vejrstationen.")
+        {
+            Exercise = new("IoT · Manglende måling eller nul?",
+                "Vindmåleren sender 4 m/s kl. 18.00, intet kl. 18.01 og 0 m/s kl. 18.02. Tegn de tre minutter, og forklar, hvordan du vil vise det midterste.",
+                "Lad grafen have et hul kl. 18.01. Kl. 18.02 har du en målt værdi på nul. Tjek sensorens seneste besked og forbindelsen for at undersøge hullet.")
+        },
+        new("uptimedaddy-gitmejsen", ["uptimedaddy", "gitmejsen"], "Gitmejsen og UptimeDaddy · Hvilken version kørte?",
+            "Gitmejsen finder to ændringer i Git. UptimeDaddy sætter et flag på grafen på det tidspunkt, hvor den nye version faktisk kom i drift.",
+            "Gitmejsen kigger ned fra korktavlen, mens UptimeDaddy sætter et gult flag på kurven lige før en top.")
+        {
+            Exercise = new("Git · Sammenlign udrulning og svartid",
+                "Version A kom i drift kl. 8.00. Version B blev gemt i Git kl. 8.10 og kom i drift kl. 8.40. Svartiden steg kl. 8.43. Hvor skal flaget for B stå, og hvad vil du undersøge?",
+                "Sæt flaget ved 8.40. Stigningen kom tre minutter senere. Sammenlign A og B ved samme belastning, og tjek om andre forhold, fx antallet af besøgende, ændrede sig samtidig.")
+        },
+        new("uptimedaddy-karla", ["uptimedaddy", "karla"], "Karla og UptimeDaddy · Dagens suppe fra i går",
+            "Karlas opskriftsapp viser gårsdagens suppe. Telefonen er offline, mens UptimeDaddy stadig får svar fra køkkenets API. Hvad kan appen fortælle kunden?",
+            "Karla viser en telefon med et afbrudt wi-fi-symbol og en suppe. UptimeDaddy viser et grønt flueben på sin skærm.")
+        {
+            Exercise = new("Flutter · Lokale data uden forbindelse",
+                "Appen hentede suppen i går kl. 17. Nu er klokken 11 næste dag. Skriv en kort besked om, hvor gammel opskriften er, og hvad brugeren kan gøre.",
+                "»Du er offline. Opskriften blev hentet for 18 timer siden. Prøv igen, når du har forbindelse.« Et grønt tjek fra en anden enhed fortæller ikke, om telefonen har kontakt.")
+        },
+        new("uptimedaddy-iben", ["uptimedaddy", "iben"], "Iben og UptimeDaddy · Blev kladden gemt?",
+            "Iben redigerer en tekst i sin Blazor-app, da forbindelsen ryger. Teksten står stadig på skærmen. UptimeDaddy leder efter en kvittering fra serveren.",
+            "Iben peger på en kladde under et brudt kædeled på sin bærbare. UptimeDaddy følger med over kaffekoppen.")
+        {
+            Exercise = new("Blazor · Vis forskel på en kladde og en gemt tekst",
+                "Serveren bekræfter version 7. Iben skriver version 8, men forbindelsen forsvinder, inden et svar når frem. Hvilken besked skal hun se, og hvad kan appen gøre ved genforbindelse?",
+                "Vis fx »Kladden er her stadig. Vi mangler svar fra serveren.« Bevar teksten og hent den gemte version, når forbindelsen vender tilbage. Sammenlign den med kladden, før appen overskriver noget.")
+        },
+        new("uptimedaddy-beaver", ["uptimedaddy", "beaver"], "Bæver og UptimeDaddy · Hvornår stopper uret?",
+            "Bæver gendanner en sikkerhedskopi i et testmiljø. UptimeDaddy lader stopuret køre, mens Bæver tjekker, at en bruger igen kan finde og åbne sine filer.",
+            "UptimeDaddy stopper et stort messingur ved en server. Bæver viser tre flueben på sin tjekliste.")
+        {
+            Exercise = new("Test · Tiden til en brugbar tjeneste",
+                "Øvelsen starter kl. 9.02. Kl. 9.09 svarer serveren, og kl. 9.14 lykkes det at åbne testfilen. Kravet er, at filen kan åbnes inden for ti minutter. Bestod forsøget?",
+                "Der gik 12 minutter, så forsøget overskred målet med 2 minutter. Hvis uret var stoppet, da serveren svarede efter 7 minutter, ville testen have overset ventetiden på filen.")
+        },
+        new("uptimedaddy-fox", ["uptimedaddy", "fox"], "Ræv og UptimeDaddy · Udfaldet mellem to tjek",
+            "Ræv kunne ikke købe billet på stationen. UptimeDaddy finder kun grønne tjek. De tegner de to tidslinjer oven på hinanden for at finde ud af, hvordan begge dele kan være rigtigt.",
+            "Ræv tegner i sin notesbog. UptimeDaddy viser en kort rød top mellem to grønne målepunkter.")
+        {
+            Exercise = new("Test · Hvad fanger måleintervallet?",
+                "Et tjek kører kl. 12.00.00 og igen kl. 12.01.00. Billetsalget er nede fra 12.00.20 til 12.00.35. Tegn i stedet tjek hvert tiende sekund fra kl. 12.00.00. Hvilket tjek ligger mellem udfaldets start og slutning?",
+                "Kl. 12.00.30 ligger inde i udfaldet. Begge oprindelige tjek lå udenfor. Selv en helt grøn liste af målinger kan derfor dække over korte udfald.")
+        },
+        new("uptimedaddy-driftsslottet", ["uptimedaddy", "lupp", "vatson", "gummianden", "raymond", "bilbo", "chameleon", "whale", "bee", "bat", "gitmejsen", "karla", "iben", "beaver", "fox"], "Hele holdet i Driftsslottet · Hvad skete der under udfaldet?",
+            "UptimeDaddy samler alle 14 gæster i tronsalen. De lægger hver deres observation på samme tidslinje, så de kan forklare både det, brugeren oplevede, og det, overvågningen fangede.",
+            "Alle 15 LUP-karakterer er samlet i tre rækker mellem serverne i Driftsslottet. I midten viser UptimeDaddy en graf med en gul top.")
+        {
+            Exercise = new("Drift · Fælles gennemgang af en hændelse",
+                "Fordel rollerne mellem jer. Gitmejsen ser en udrulning kl. 10.02, Bilbo finder et 503-svar kl. 10.05, og Karla får en ny opskrift kl. 10.09. Tegn tidslinjen. Skriv én observation, én mulig forklaring og ét spørgsmål, der stadig er åbent.",
+                "Bilbo har et dokumenteret 503-svar kl. 10.05. En fejl i den nye version er en mulig forklaring. Undersøg, om Bilbos kald ramte den version. Karlas vellykkede opslag viser heller ikke, hvornår samtlige brugere igen fik adgang.")
         }
     ];
 

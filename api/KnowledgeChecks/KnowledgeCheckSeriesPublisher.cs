@@ -14,11 +14,12 @@ internal static class KnowledgeCheckSeriesPublisher
 {
     internal static async Task<int> RunCommandAsync(string[] args, IConfiguration configuration)
     {
-        if (args.Length is < 3 or > 4 || args[1] is not ("publish-legacy" or "publish-character-series")
-            || !Guid.TryParse(args[2], out var owner) || owner == Guid.Empty
+        var owner = Guid.Empty;
+        if (args.Length is < 3 or > 4 || args[1] is not ("publish-legacy" or "publish-character-series" or "publish-character")
+            || args[1] != "publish-character" && (!Guid.TryParse(args[2], out owner) || owner == Guid.Empty)
             || args.Length == 4 && args[3] != "--dry-run")
         {
-            Console.WriteLine(Write(new { error = "usage", command = "knowledge-checks (publish-legacy|publish-character-series) OWNER_SUB [--dry-run]" }));
+            Console.WriteLine(Write(new { error = "usage", command = "knowledge-checks ((publish-legacy|publish-character-series) OWNER_SUB | publish-character SLUG) [--dry-run]" }));
             return 2;
         }
 
@@ -33,9 +34,12 @@ internal static class KnowledgeCheckSeriesPublisher
         {
             await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options);
             var dryRun = args.Length == 4;
-            var result = args[1] == "publish-character-series"
-                ? await RunCharacterSeriesAsync(db, owner, dryRun)
-                : await RunLegacyAsync(db, owner, dryRun);
+            var result = args[1] switch
+            {
+                "publish-character" => await RunCharacterAsync(db, args[2], dryRun),
+                "publish-character-series" => await RunCharacterSeriesAsync(db, owner, dryRun),
+                _ => await RunLegacyAsync(db, owner, dryRun)
+            };
             Console.WriteLine(Write(result));
             return result.Issues.Length == 0 ? 0 : 1;
         }
@@ -62,6 +66,26 @@ internal static class KnowledgeCheckSeriesPublisher
         RunAsync(db, owner, CharacterKnowledgeCheckCatalog.All
             .ToDictionary(item => item.Key, item => new SeriesDraft(item.Value.Key, item.Value.Draft)),
             characterSeries: true, dryRun, ct);
+
+    // A single addition to an existing series must never publish another character's pending drafts.
+    internal static async Task<BatchResult> RunCharacterAsync(AppDbContext db, string slug, bool dryRun,
+        CancellationToken ct = default)
+    {
+        var catalog = CharacterKnowledgeCheckCatalog.All;
+        var templates = catalog.Where(item => item.Value.CharacterSlug == slug)
+            .ToDictionary(item => item.Key, item => new SeriesDraft(item.Value.Key, item.Value.Draft));
+        if (templates.Count == 0)
+            return new(dryRun, 0, 0, 0, 0, 0, 0, 0, null, [new(null, "unknown_character")]);
+
+        var ids = catalog.Keys.ToArray();
+        var owners = await db.KnowledgeCheckPublications.AsNoTracking()
+            .Where(p => p.IsActive && p.HoldId == null && p.MaxAttempts == null && p.FeedbackMode == AfterSubmit
+                && ids.Contains(p.Version.QuizId))
+            .Select(p => p.Version.Quiz.OwnerSub).Distinct().Take(2).ToArrayAsync(ct);
+        if (owners.Length != 1)
+            return new(dryRun, templates.Count, 0, 0, 0, 0, 0, 0, null, [new(null, "no_unique_series_owner")]);
+        return await RunAsync(db, owners[0], templates, characterSeries: true, dryRun, ct);
+    }
 
     private static async Task<BatchResult> RunAsync(AppDbContext db, Guid owner,
         IReadOnlyDictionary<Guid, SeriesDraft> templates, bool characterSeries, bool dryRun, CancellationToken ct)

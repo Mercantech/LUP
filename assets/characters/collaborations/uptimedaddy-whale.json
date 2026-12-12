@@ -1,0 +1,30 @@
+{
+  "id": "uptimedaddy-whale",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "assets/characters/uptimedaddy/concepts/01-monitorering.png",
+      "sha256": "d8f63bb07a17d23be768b15442fa7a5b8f2fe466818f473d91303cd50dd4e9dd"
+    },
+    {
+      "path": "web/wwwroot/images/characters/whale/portrait-transparent.webp",
+      "sha256": "85490b2a05edc3499846b1789678cd8feebe56a8745933300511c397012af92f"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce a single finished LANDSCAPE 3:2 full-bleed illustration for the Danish LUP learning gallery. Two original teacher mascots based on TWO image references, equally prominent. Keep both identities, faces, body shapes, their exact signature clothes, proportions and colors as in references, in NEW poses. Reference one is the short chunky bright emerald and lime rectangular server mascot UptimeDaddy, with his tilted three-tip gold crown, white reflective opaque glasses in thick black frames (no eyes visible), tiny burgundy nose, curled black handlebar moustache, black necktie, mitten hands. Reference two is his teaching partner. Restage them interacting naturally, both facing the specific teaching object, show faces clearly. The props from the two reference portraits may be omitted. Create a cinematic miniature with richly textured dimensional shapes, warm sensitive illustrated detail, tactile materials, believable contact shadows, contrasting warm and cool directional light, soft receding environment, a bold readable foreground silhouette and expressive body language. Frame tightly with no one cut off at the crown. Each scene is a single composition, not a diptych. Use only a few simple pictograms, NO words or lettering or pseudo-text, no numbers unless explicitly required, no labels, watermark, logo, border or UI overlay. No extra characters.\nAt the stormy castle harbor during a clearing shower. The grizzled humpback sea captain Docker on the left has a mustard wool cap, navy knit jersey and pocket radio; rises from the ocean beside the quay. UptimeDaddy stands on wet dock on the right. Together they are looking at two small intermodal shipping containers on the quay representing two deployments. One old navy container has a glowing green check on it, one newer cream and orange container with an amber warning triangle dangles gently from a dock crane above it. The whale is signalling the crane to wait with one outstretched flipper; UptimeDaddy compares status, coffee mug in his mitten, sunset reflection on water and wet wood.",
+  "alt": "Ved kajen viser den gamle container et grønt flueben. Den nye har en advarsel, og Docker løfter luffen, mens UptimeDaddy ser til.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-whale.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3307147,
+    "sha256": "992c1263ab8883ab27bbc795562af994cd0502857d5877806f814ad880d7ecf1"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/uptimedaddy-whale.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 137402,
+    "sha256": "a27684271538d78cab8952085a1684140d3ee692542cb9d5ce2a00f659f5988b"
+  }
+}

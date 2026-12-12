@@ -2657,6 +2657,134 @@
           }
         ]
       }
+    },
+    {
+      "key": "uptimedaddy-fra-alarm-til-drift",
+      "characterSlug": "uptimedaddy",
+      "intro": "En bestilling i Bilbos syltetøjsbod er gået i stå. Følg alarmen med mig fra Driftsslottet til butikkens log, og find ud af, hvornår kunderne kan bestille igen.",
+      "difficulty": "Begynder",
+      "draft": {
+        "title": "Fra alarm til stabil drift",
+        "topic": "Monitorering og logning",
+        "description": "Følg en fejl i Bilbos butik, sammenlign målinger med logs og afgør, om rettelsen virker.",
+        "estimatedMinutes": 6,
+        "questions": [
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb401",
+            "kind": "single",
+            "prompt": "Bilbos butik plejer at svare på 200 ms. Nu går der 3.000 ms, og kunden får stadig HTTP 200. Hvad viser målingen?",
+            "options": [
+              "Butikken har været nede i tre minutter.",
+              "Bestillingen er gennemført præcis én gang.",
+              "Svartiden er 15 gange så lang som normalt.",
+              "Netværket har tabt 15 pakker."
+            ],
+            "correctOptions": [
+              2
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "3.000 delt med 200 giver 15. Svaret kom frem, men en ventetid på tre sekunder kan stadig være et problem for kunden.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          },
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb402",
+            "kind": "single",
+            "prompt": "Kl. 10.02 får overvågningen HTTP 503 fra butikkens bestillingsside. Hvad ved vi nu?",
+            "options": [
+              "Tjenesten kunne ikke håndtere forespørgslen på det tidspunkt.",
+              "Databasen er med sikkerhed fuld.",
+              "Browseren har ingen internetforbindelse.",
+              "Alle sider på serveren er nede."
+            ],
+            "correctOptions": [
+              0
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "503 betyder, at tjenesten i øjeblikket ikke kan håndtere forespørgslen. Svaret fortæller hverken den præcise årsag eller hvilke andre sider der er påvirket.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          },
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb403",
+            "kind": "single",
+            "prompt": "Alarmen gælder POST /ordrer kl. 10.02.14 UTC. Hvilken linje i butikkens applikationslog vil du undersøge først?",
+            "options": [
+              "10.02.14 UTC  GET /billeder  200",
+              "10.02.14 UTC  POST /login  401",
+              "08.02.14 UTC  POST /ordrer  503",
+              "10.02.14 UTC  POST /ordrer  503"
+            ],
+            "correctOptions": [
+              3
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Den sidste linje passer på tidspunkt, tidszone, metode, sti og status. Et fælles forespørgsels-id kan hjælpe dig med at bekræfte sammenhængen.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          },
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb404",
+            "kind": "single",
+            "prompt": "En kunde har forsøgt to gange. Hvad hjælper dig bedst med at følge det første forsøg fra API til lager i flere logs?",
+            "options": [
+              "At samle alle linjer med niveauet Error",
+              "At søge efter det første forsøgs sporings-id i begge tjenester",
+              "At filtrere på dagens dato alene",
+              "At sortere linjerne efter længde"
+            ],
+            "correctOptions": [
+              1
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Når tjenesterne fører samme sporings-id videre, kan du adskille de to forsøg og følge det ene på tværs af tjenester.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          },
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb405",
+            "kind": "single",
+            "prompt": "Alle ti tjenester på statussiden svarer lige nu. Én af dem var nede i præcis 6 minutter i løbet af den seneste time. Hvad var dens oppetid i den time?",
+            "options": [
+              "100 %",
+              "94 %",
+              "90 %",
+              "60 %"
+            ],
+            "correctOptions": [
+              2
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Tjenesten var oppe i 54 ud af 60 minutter. Det giver 90 %. De ti grønne markeringer beskriver kun, hvordan tjenesterne har det lige nu.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          },
+          {
+            "id": "afcd3344-4b53-4a63-a6b8-3910799bb406",
+            "kind": "single",
+            "prompt": "Efter en rettelse svarer butikkens sundhedstjek igen. Hvad gør du, før kongen kan holde kaffepause?",
+            "options": [
+              "Gentager en sikker testbestilling og følger fejl og svartider over flere målinger",
+              "Lukker hændelsen alene på baggrund af det første grønne tjek",
+              "Tømmer loggen, så gamle fejl ikke tæller med",
+              "Hæver alarmgrænsen, indtil grafen bliver grøn"
+            ],
+            "correctOptions": [
+              0
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "En testbestilling afprøver kundens vej gennem butikken. Flere målinger kan afsløre, om fejlen vender tilbage, selvom sundhedstjekket svarer.",
+            "learnMoreUrl": "/characters/uptimedaddy#character-gallery-title",
+            "learnMoreTitle": "UptimeDaddys infografikker om drift"
+          }
+        ]
+      }
     }
   ]
 }

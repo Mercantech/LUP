@@ -246,6 +246,48 @@ public static class CharacterCatalog
                     "Kamæleonen i en koralfarvet blomsterskjorte spiller banjo på en træterrasse ved havet.")
             ]
         },
+        new("uptimedaddy", "UptimeDaddy", "Kongen af oppetid", "Driftsslottet · Monitorering og logning", false,
+            "Følg en alarm fra den første langsomme forespørgsel til det øjeblik, hvor brugerne igen kan åbne siden.",
+            "Øverst i Driftsslottet står en trone af servere. Herfra holder UptimeDaddy øje med svartiderne i hele riget. Når en alarm lyder, sætter han kaffekoppen fra sig og spørger: »Hvornår virkede det sidst?« Sammen følger I sporene i målingerne og i tjenestens log. Daniel har skabt det originale design af UptimeDaddy.",
+            ["Oppetid", "Monitorering", "Logging", "HTTP", "Fejlsøgning"],
+            [new("Kongen", "/images/characters/uptimedaddy/portrait.webp", "UptimeDaddy byder velkommen med guldkrone, briller, sort overskæg og slips."),
+             new("Svartid", "/images/characters/uptimedaddy/monitorering.webp", "UptimeDaddy peger på en spids i svartidskurven."),
+             new("På sporet", "/images/characters/uptimedaddy/loganalyse.webp", "UptimeDaddy finder et rødt 503-svar med sit forstørrelsesglas."),
+             new("I drift", "/images/characters/uptimedaddy/tilbage-i-drift.webp", "UptimeDaddy hæver kaffekoppen ved en server med grønne lys.")],
+            [new("En langsom syltetøjsbod", "En bestilling hos Bilbo plejer at tage 200 millisekunder. Nu tager den tre sekunder, selvom serveren stadig svarer. UptimeDaddy beder dig finde det første langsomme svar og undersøge, hvor mange kunder der ventede."),
+             new("Hvem så fejlen først?", "UptimeDaddy har set et HTTP 503-svar. Bilbo har en log fra sin tjeneste. Sammenlign tidszone, tidspunkt og den kaldte adresse, før I konkluderer, at de to spor hører sammen."),
+             new("Kaffetesten", "Når lampen lyser grønt, vil kongen gerne have sin kaffe tilbage. Men først skal du gentage den bestilling, som fejlede, og se, om svartiden holder sig normal over flere målinger.")],
+            [new("Besøg UptimeDaddy", "https://uptimedaddy.mercantec.tech/", true, false),
+             new("Se de 16 infografikker", "/characters/uptimedaddy#character-gallery-title", false, false)])
+        {
+            Illustrations = InfographicsFor("uptimedaddy"),
+            IllustrationsLabel = "infografikker",
+            IllustrationsDescription = "Undersøg monitorering, logning og drift i 12 infografikker. De sidste fire viser, hvordan du bruger UptimeDaddy til at følge en tjeneste.",
+            AnimationSubject = "monitorering og drift",
+            Animations =
+            [
+                new("response", "Når svartiden stiger", "Monitorering · Svartid", "Følg kurven. Hvornår begynder brugerne at vente længere, og hvor hurtigt falder svartiden igen?",
+                    "/images/characters/uptimedaddy/animations/response.gif", "/images/characters/uptimedaddy/animations/response.png", "UptimeDaddy følger en stigning i svartiden på sin skærm.", 512, 512),
+                new("inspect", "Find sporet i loggen", "Logning · Fejlsøgning", "Tag tidspunktet fra alarmen med over i loggen. Læs også de linjer, der kom lige før fejlen.",
+                    "/images/characters/uptimedaddy/animations/inspect.gif", "/images/characters/uptimedaddy/animations/inspect.png", "UptimeDaddy undersøger en log med et forstørrelsesglas.", 512, 512),
+                new("online", "Tilbage i drift", "Drift · Kontrol", "Serveren svarer igen. Hvilken handling ville du gentage for at se, om tjenesten også virker for brugeren?",
+                    "/images/characters/uptimedaddy/animations/online.gif", "/images/characters/uptimedaddy/animations/online.png", "UptimeDaddy fejrer med kaffe, da serverens status skifter til grøn.", 512, 512)
+            ],
+            Reactions = ReactionsFor("uptimedaddy"),
+            LargeReactionPreviews = true,
+            ReactionsDescription = "Find 48 emojis fra Driftsslottet. Brug dem i LUPs editor, eller hent dem som transparente PNG-filer.",
+            ScenesDescription = "Følg kongen på nattevagt, i arkivet og mellem serverne. Selv en konge holder kaffepause og klæder sig på til Fancy Friday og Hawaii-onsdag.",
+            Scenes =
+            [
+                UptimeScene("night-watch", "Nattevagten", "En alarm fanger UptimeDaddys opmærksomhed ved kontrolpulten om natten."),
+                UptimeScene("log-trail", "På sporet i arkivet", "UptimeDaddy følger en lang strimmel loglinjer med sin lup."),
+                UptimeScene("cable", "Den løse forbindelse", "Kongen undersøger et gult netværkskabel mellem serverne."),
+                UptimeScene("coffee", "Første kop efter vagten", "UptimeDaddy brygger kaffe i slottets køkken i morgenlyset."),
+                ..OutfitScenes("uptimedaddy",
+                    "UptimeDaddy i bordeaux smoking med butterfly i slottets oplyste balsal.",
+                    "Kongen i blomstret hawaiiskjorte ved en bærbar computer på stranden.")
+            ]
+        },
         new("whale", "Docker", "Havnekaptajn · Underviser i DevNet og deployment", "Deploy or die · DevNet", false,
             "Den gamle pukkelhval, der lærer dig at bygge, udrulle og holde øje med containerbaserede applikationer.",
             "Docker har sejlet containerskibe i al slags vejr. Nu underviser den gamle havnekaptajn i Linux, API’er, netværk og udrulning med Docker Compose. Han fører stadig logbog i hånden. Hvis nogen siger »den er nok klar«, lægger han kaffen fra sig og beder om at se målingerne.",
@@ -461,6 +503,9 @@ public static class CharacterCatalog
     public static CharacterProfile? Find(string? slug) =>
         All.FirstOrDefault(character => string.Equals(character.Slug, slug, StringComparison.OrdinalIgnoreCase));
 
+    private static CharacterIllustration UptimeScene(string file, string title, string alt) =>
+        OutfitScene("uptimedaddy", file, title, alt);
+
     private static CharacterIllustration[] OutfitScenes(string slug, string fancyFridayAlt, string hawaiiAlt) =>
     [
         OutfitScene(slug, "fancy-friday", "Fancy Friday", fancyFridayAlt),
@@ -487,6 +532,7 @@ public static class CharacterCatalog
         }).ToArray();
 
     private static CharacterIllustration[] InfographicsFor(string slug) => CharacterInfographicCatalog.All.Concat(ChameleonInfographicCatalog.All)
+        .Concat(UptimeDaddyInfographicCatalog.All)
         .Where(asset => asset.CharacterSlug == slug)
         .Select(asset => new CharacterIllustration(asset.Title, asset.Image, asset.Alt, asset.Width, asset.Height)
         {

@@ -44,11 +44,27 @@ Ved rene tekstændringer kan `--reuse-previews` tilføjes. Scriptet kontrollerer
 da hashes for begge billeder og genbruger kun de allerede validerede filer.
 Flaget er strikt: en manglende rapportpost eller en ændret kendt fil afvises.
 
-Ved nye katalogposter bruges `--add-new`. Eksisterende PNG- og WebP-filer
-hashkontrolleres og genbruges byte for byte; kun poster uden en tidligere
-rapportpost får genereret en ny forhåndsvisning. Ændrede kendte filer afvises.
+Ved nye katalogposter bruges `--add-new`. Eksisterende lokale PNG- og WebP-filer
+hashkontrolleres og genbruges byte for byte. For allerede arkiverede originaler
+sammenlignes filstørrelsen og SHA-256 i arkivets manifest med rapporten.
+Kun poster uden en tidligere rapportpost får genereret en ny forhåndsvisning.
+Ændrede kendte filer afvises.
 De to genbrugsflag kan ikke kombineres. Uden flag genskabes alle forhåndsvisninger.
 
 Dette er kun pakning af statiske webaktiver. Docker-build og appens runtime
 kræver ikke Sharp. `reactions-preview-report.json` dokumenterer filstørrelser
 og hashes for originaler og forhåndsvisninger.
+
+## UptimeDaddy
+
+Daniel har skabt det originale design af [UptimeDaddy](https://uptimedaddy.mercantec.tech/).
+De 48 reaktioner er udtrukket fra otte transparente ImageGen-ark med seks
+motiver på hvert ark. Hvert udsnit bevarer sine oprindelige 512 × 512 pixels.
+[Manifestet](uptimedaddy/reactions.json) indeholder reference, fælles prompt,
+de seks motiver i læserækkefølge pr. ark, kildefilernes SHA-256 og de to
+justerede udsnit omkring dampen ved den vrede figur.
+
+Kør `node scripts/register-uptimedaddy-emojis.mjs` for at validere de 48 PNG'er
+og registrere deres faste id'er i kataloget. Angiv kun mappen med de otte
+ImageGen-ark som argument, hvis PNG'erne skal udtrækkes på ny.
+Afslut med `node scripts/prepare-character-emoji-assets.mjs --add-new`.
