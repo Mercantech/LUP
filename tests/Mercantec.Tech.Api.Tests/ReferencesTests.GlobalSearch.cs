@@ -34,6 +34,8 @@ public sealed partial class ReferencesTests
     [InlineData("Binding i Blazor", "/slides/blazor-bind")]
     [InlineData("Iben H1", "/slides/blazor-bind")]
     [InlineData("oninput", "/slides/blazor-bind#oninput")]
+    [InlineData("Entity Framework Core", "/slides/orm-ef-core")]
+    [InlineData("Hvad gør SaveChangesAsync?", "/slides/orm-ef-core#gem")]
     public async Task Slides_search_distinguishes_the_deck_from_its_chapter(string query, string expected)
     {
         var matches = await GlobalSearchAs(User(student), query, Materials);

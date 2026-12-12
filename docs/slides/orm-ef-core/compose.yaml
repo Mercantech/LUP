@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    network_mode: none
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_DB: bilbo
+      # Et nyt tilfældigt kodeord ved opstart. Labbet bruger kun den lokale socket.
+      POSTGRES_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+    tmpfs:
+      - /var/lib/postgresql/data:size=256m
+    volumes:
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(cat /proc/1/comm) = postgres && pg_isready -q -U postgres -d bilbo"]
+      interval: 1s
+      timeout: 3s
+      retries: 45
+
+  lab:
+    build: .
+    network_mode: none
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__JamDb: Host=/var/run/postgresql;Database=bilbo;Username=postgres
+    volumes:
+      - socket:/var/run/postgresql:ro
+
+volumes:
+  socket:

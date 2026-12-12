@@ -713,5 +713,228 @@
       }
     ],
     "cover": "previews/blazor-bind.webp"
+  },
+  {
+    "slug": "orm-ef-core",
+    "title": "ORM med Bilbo Backend og EF Core",
+    "subject": "Backend",
+    "level": "H1 og H2",
+    "description": "Hvornår bliver fem glas til tre i databasen? Følg ordre 42 fra C# til PostgreSQL med EF Core, læs den SQL, som LINQ bliver til, og tæl kald sammen med Raymond.",
+    "keywords": [
+      "ORM",
+      "Object-Relational Mapping",
+      "Entity Framework Core",
+      "EF Core",
+      "Bilbo",
+      "Bilbos Bod",
+      "Raymond",
+      "C#",
+      ".NET",
+      "PostgreSQL",
+      "Npgsql",
+      "SQL",
+      "LINQ",
+      "DbContext",
+      "DbSet",
+      "Change Tracker",
+      "AsNoTracking",
+      "SaveChangesAsync",
+      "FindAsync",
+      "migrationer",
+      "entitet",
+      "primærnøgle",
+      "fremmednøgle",
+      "relationer",
+      "transaktion",
+      "samtidighed",
+      "N+1",
+      "projektion",
+      "JOIN",
+      "H1",
+      "H2"
+    ],
+    "slides": [
+      {
+        "id": "orm",
+        "title": "Hvad er en ORM? EF Core med Bilbo Backend",
+        "thumbnail": "previews/orm.webp"
+      },
+      {
+        "id": "fem-eller-tre",
+        "title": "Fem eller tre glas?",
+        "thumbnail": "previews/fem-eller-tre.webp"
+      },
+      {
+        "id": "definition",
+        "title": "Object-Relational Mapping",
+        "thumbnail": "previews/definition.webp"
+      },
+      {
+        "id": "varekort",
+        "title": "Fra klasse til tabel og fra objekt til række",
+        "thumbnail": "previews/varekort.webp"
+      },
+      {
+        "id": "manuel",
+        "title": "Hvad gør EF Core for os?",
+        "thumbnail": "previews/manuel.webp"
+      },
+      {
+        "id": "lagene",
+        "title": "Fra HTTP til PostgreSQL og tilbage",
+        "thumbnail": "previews/lagene.webp"
+      },
+      {
+        "id": "dbcontext",
+        "title": "DbContext og DbSet",
+        "thumbnail": "previews/dbcontext.webp"
+      },
+      {
+        "id": "relation",
+        "title": "Én vare kan indgå i mange ordrer",
+        "thumbnail": "previews/relation.webp"
+      },
+      {
+        "id": "linq",
+        "title": "Læs LINQ linje for linje",
+        "thumbnail": "previews/linq.webp"
+      },
+      {
+        "id": "udfoerelse",
+        "title": "Hvornår bliver SQL sendt?",
+        "thumbnail": "previews/udfoerelse.webp"
+      },
+      {
+        "id": "sql",
+        "title": "Den SQL som EF Core sender",
+        "thumbnail": "previews/sql.webp"
+      },
+      {
+        "id": "materialisering",
+        "title": "Materialisering – fra række til objekt",
+        "thumbnail": "previews/materialisering.webp"
+      },
+      {
+        "id": "ordre-42",
+        "title": "Opret ordre 42 i hukommelsen",
+        "thumbnail": "previews/ordre-42.webp"
+      },
+      {
+        "id": "gem",
+        "title": "Hvad gør SaveChangesAsync?",
+        "thumbnail": "previews/gem.webp"
+      },
+      {
+        "id": "h1-proeve",
+        "title": "H1-øvelse – hvad kan den næste kunde se?",
+        "thumbnail": "previews/h1-proeve.webp"
+      },
+      {
+        "id": "h2",
+        "title": "H2 – undersøg den SQL, som EF Core danner",
+        "thumbnail": "previews/h2.webp"
+      },
+      {
+        "id": "model",
+        "title": "Konventioner og Fluent API",
+        "thumbnail": "previews/model.webp"
+      },
+      {
+        "id": "mapping",
+        "title": "Når kolonnen og egenskaben har forskellige navne",
+        "thumbnail": "previews/mapping.webp"
+      },
+      {
+        "id": "migration",
+        "title": "Migrationer og modelsnapshot",
+        "thumbnail": "previews/migration.webp"
+      },
+      {
+        "id": "scaffold",
+        "title": "Fra eksisterende database til C# med scaffolding",
+        "thumbnail": "previews/scaffold.webp"
+      },
+      {
+        "id": "levetid",
+        "title": "En DbContext pr. arbejdsopgave",
+        "thumbnail": "previews/levetid.webp"
+      },
+      {
+        "id": "tracking",
+        "title": "Change Tracker før og efter SaveChanges",
+        "thumbnail": "previews/tracking.webp"
+      },
+      {
+        "id": "skrivning",
+        "title": "UPDATE og INSERT i én transaktion",
+        "thumbnail": "previews/skrivning.webp"
+      },
+      {
+        "id": "version",
+        "title": "Optimistisk samtidighed med Version",
+        "thumbnail": "previews/version.webp"
+      },
+      {
+        "id": "identitet",
+        "title": "FindAsync eller SingleAsync?",
+        "thumbnail": "previews/identitet.webp"
+      },
+      {
+        "id": "as-no-tracking",
+        "title": "Kan AsNoTracking gemme en ændring?",
+        "thumbnail": "previews/as-no-tracking.webp"
+      },
+      {
+        "id": "ordrebog",
+        "title": "Tre ordrer og to forskellige varer",
+        "thumbnail": "previews/ordrebog.webp"
+      },
+      {
+        "id": "n-plus-en",
+        "title": "N+1 – tæl forespørgslerne",
+        "thumbnail": "previews/n-plus-en.webp"
+      },
+      {
+        "id": "projektion",
+        "title": "Fra fire opslag til ét JOIN",
+        "thumbnail": "previews/projektion.webp"
+      },
+      {
+        "id": "include",
+        "title": "Hvornår giver Include mening?",
+        "thumbnail": "previews/include.webp"
+      },
+      {
+        "id": "filter",
+        "title": "Hvor udføres Where?",
+        "thumbnail": "previews/filter.webp"
+      },
+      {
+        "id": "oversaettelse",
+        "title": "Når LINQ ikke kan oversættes til SQL",
+        "thumbnail": "previews/oversaettelse.webp"
+      },
+      {
+        "id": "lab",
+        "title": "H1-lab – kør Bilbos Bod med EF Core",
+        "thumbnail": "previews/lab.webp"
+      },
+      {
+        "id": "h2-lab",
+        "title": "H2-lab – mål antallet af SQL-kald",
+        "thumbnail": "previews/h2-lab.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Kilder og Bilbos kodekort",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "afslutning",
+        "title": "Forklar en ORM med dine egne ord",
+        "thumbnail": "previews/afslutning.webp"
+      }
+    ],
+    "cover": "previews/orm.webp"
   }
 ]

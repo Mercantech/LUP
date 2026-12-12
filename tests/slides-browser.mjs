@@ -205,12 +205,27 @@ try {
     await search.fill('');
     await page.getByLabel('Fag',{exact:true}).selectOption('');
     await page.getByLabel('Hovedforløb').selectOption('');
+    await search.fill('Entity Framework Core');
+    await deck('orm-ef-core').locator('.open-index').click();
+    await page.locator('.overview a[href$="#gem"]').click();
+    await at('gem',0);
+    const savedStock = frame.locator('#gem .two-books > div:last-child strong:visible');
+    assert.equal(await savedStock.innerText(),'5 glas');
+    await key('PageDown');await at('gem',1);
+    await page.waitForTimeout(650);
+    assert.equal(await savedStock.innerText(),'5 glas');
+    await key('PageDown');await at('gem',2);
+    assert.equal(await savedStock.innerText(),'3 glas');
+    await key('PageUp');await at('gem',1);
+    assert.equal(await savedStock.innerText(),'5 glas');
+    await page.locator('.player-bar a').first().click();
+    await search.fill('');
     await page.setViewportSize({width:375,height:820});
     await coversReady();
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding og mobil.');
+    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));

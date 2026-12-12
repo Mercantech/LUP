@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORM med Bilbo Backend · EF Core</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="orm" data-title="Hvad er en ORM? EF Core med Bilbo Backend" class="cover">
+    <div>
+      <p class="label">Bilbo Backend &nbsp; / &nbsp; H1 og H2</p>
+      <h1>Hvad er<br>en <em>ORM?</em></h1>
+      <p class="sub">Fra C# til SQL med <strong>EF Core</strong></p>
+    </div>
+    <img src="assets/ef-core.webp" alt="Bilbo forbinder sin bestillingsseddel med databasen.">
+  </section>
+
+  <section data-slide id="fem-eller-tre" data-title="Fem eller tre glas?" data-steps="2" data-preview="1">
+    <header><span>H1 &nbsp; / &nbsp; Bilbos Bod</span><h2>Hvor mange glas står der i databasen?</h2></header>
+    <div class="counting">
+      <div>
+        <p>Bilbos C#-objekt</p>
+        <strong data-at="0">5</strong><strong data-from="1">3</strong>
+        <code data-at="0">jam.Stock</code><code data-from="1">jam.Stock -= 2;</code>
+      </div>
+      <img src="assets/question.webp" alt="Bilbo beder klassen forudsige lageret.">
+      <div>
+        <p>Rækken i PostgreSQL</p>
+        <strong data-at="0 2">5</strong><strong data-at="1">?</strong>
+        <code>Jams.Stock</code>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Ida vil købe to glas brombærmarmelade. Bilbo har hentet varen fra databasen.</p>
+      <p data-at="1">Bilbo har trukket to fra i C#. Hvad ser Raymond, hvis han læser rækken fra en anden forbindelse lige nu?</p>
+      <p data-at="2"><b>Fem.</b> Bilbo har ændret et objekt i hukommelsen. Der er endnu ikke sendt en opdatering til databasen.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="definition" data-title="Object-Relational Mapping" data-steps="3">
+    <header><span>H1 &nbsp; / &nbsp; Begrebet</span><h2>Object-Relational Mapping</h2></header>
+    <div class="definition">
+      <p>En ORM er et værktøj, der forbinder <b>objekter i dit program</b> med <em>rækker i en relationsdatabase</em>.</p>
+      <div class="bridge">
+        <div><small>C#</small><strong>Jam</strong><code>jam.Stock</code></div>
+        <div class="link"><span>EF Core</span><i>⟷</i></div>
+        <div><small>PostgreSQL</small><strong>Jams</strong><code>"Stock"</code></div>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Hvad skal EF Core vide for at kunne hente den rigtige værdi til <code>jam.Stock</code>?</p>
+      <p data-at="1"><b>Mapping</b> er reglerne for, hvordan typer, egenskaber og nøgler hænger sammen. Værktøjet kaldes en <b>mapper</b>.</p>
+      <p data-at="2">På vej ind bygger EF Core objekter af data. På vej ud kan det omsætte ændringer i objekter til SQL.</p>
+      <p data-at="3">Vores ORM hedder <b>Entity Framework Core</b>, forkortet EF Core. PostgreSQL er databasen, der gemmer rækkerne.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="varekort" data-title="Fra klasse til tabel og fra objekt til række" data-steps="4" data-preview="1">
+    <header><span>H1 &nbsp; / &nbsp; Sådan læser du en mapping</span><h2>Hvilken række er Bilbos marmelade?</h2></header>
+    <div class="duo">
+      <div class="pane compact" data-at="0">
+        <h3>C# &nbsp; / &nbsp; Klassen i Model.cs</h3>
+        <pre>public sealed class Jam
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = "";
+    public int Stock { get; set; }
+    public Guid Version { get; set; }
+        = Guid.NewGuid();
+}</pre>
+      </div>
+      <div class="pane" data-from="1">
+        <h3>C# &nbsp; / &nbsp; Et objekt af typen Jam</h3>
+        <pre>var jam = new Jam
+{
+    <span data-lit="2 4">Id = 1</span>,
+    <span data-lit="3">Name = "Brombær"</span>,
+    <span data-lit="3">Stock = 5</span>
+};</pre>
+      </div>
+      <div data-table="mapping"></div>
+    </div>
+    <footer>
+      <p data-at="0">Klassen beskriver en vare. Vi kalder den en <b>entitet</b>, fordi vi kan følge den samme vare via dens nøgle. Version er skjult i tabellen.</p>
+      <p data-at="1">Ét konkret objekt kaldes en instans. Find rækken med de samme værdier. Hvad identificerer den?</p>
+      <p data-at="2">I modellen svarer typen <code>Jam</code> til tabellen <code>Jams</code>. Objektet med id 1 svarer til den markerede række.</p>
+      <p data-at="3">En egenskab svarer her til en kolonne. C#-typen <code>int</code> på Stock passer til <code>integer</code> i PostgreSQL.</p>
+      <p data-at="4"><b>Primærnøglen</b> fastholder identiteten. Brombær kan få et nyt navn og stadig være vare 1.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="manuel" data-title="Hvad gør EF Core for os?" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Fra database til program</span><h2>Hvem flytter værdierne over i C#?</h2></header>
+    <div class="duo">
+      <div class="pane">
+        <h3>Manuel mapping &nbsp; / &nbsp; Fra en læst række</h3>
+        <pre>var jam = new Jam
+{
+    Id = reader.GetInt64(0),
+    Name = reader.GetString(1),
+    Stock = reader.GetInt32(2),
+    Version = reader.GetGuid(3)
+};</pre>
+      </div>
+      <div class="aside" data-at="0"><img src="assets/debugging.webp" alt="Bilbo undersøger felterne på sin seddel."><p>Hvad hvis kolonnerne bytter plads?</p></div>
+      <div data-from="1">
+        <div class="pane alt">
+          <h3>EF Core &nbsp; / &nbsp; Første opslag</h3>
+          <pre>var jam = await db.Jams
+    .FindAsync(1L);</pre>
+        </div>
+        <p class="note">EF Core kender kolonnerne og datatyperne fra sin model. Den bruger nøglen til opslaget.</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Med en datalæser er det her vores ansvar at matche hvert kolonnenummer med den rigtige egenskab.</p>
+      <p data-at="1">EF Core genererer forespørgslen og fylder objektet. Hvilket arbejde har vi stadig selv ansvaret for?</p>
+      <p data-at="2">Vi vælger data, adgangsregler og forretningsregler. EF Core kan fx ikke gætte, hvor mange glas Ida må købe.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="lagene" data-title="Fra HTTP til PostgreSQL og tilbage" data-steps="3" data-preview="2">
+    <header><span>H1 &nbsp; / &nbsp; API, ORM og database</span><h2>Hvem taler med hvem?</h2></header>
+    <div class="journey">
+      <div class="route">
+        <div><small>Klient</small><b>HTTP</b></div>
+        <div data-from="1"><small>API</small><b>ASP.NET Core</b></div>
+        <div data-from="2"><small>ORM og udbyder</small><b>EF Core + Npgsql</b></div>
+        <div data-from="3"><small>Database</small><b>PostgreSQL</b></div>
+      </div>
+      <div class="message">
+        <code data-at="0">GET /jams/1</code>
+        <code data-at="1">var jam = await db.Jams.FindAsync(1L);</code>
+        <code data-at="2">SELECT … FROM "Jams" WHERE "Id" = @p</code>
+        <code data-at="3">200 OK &nbsp; { "id": 1, "name": "Brombær", "stock": 5 }</code>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi giver Bilbos øvekatalog en læserute. Hvem skal modtage HTTP-kaldet?</p>
+      <p data-at="1">API’et fortolker ruten og kontrollerer adgang. Det beder en ny kontekst om vare 1.</p>
+      <p data-at="2">EF Core bruger Npgsql som PostgreSQL-udbyder. Sammen omsætter de opslaget til SQL med en parameter.</p>
+      <p data-at="3">PostgreSQL returnerer en række. EF Core bygger objektet. API’et vælger felter og sender JSON tilbage.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="dbcontext" data-title="DbContext og DbSet" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Koden i Bilbos API</span><h2>Hvad gemmer der sig bag <code>db.Jams</code>?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>C# &nbsp; / &nbsp; Uddrag af Bilbos model</h3>
+        <pre>public sealed class <span data-lit="1">JamDbContext</span>(
+    DbContextOptions&lt;JamDbContext&gt; options)
+    : DbContext(options)
+{
+    public <span data-lit="2">DbSet&lt;Jam&gt; Jams</span> =&gt; Set&lt;Jam&gt;();
+    public DbSet&lt;Order&gt; Orders =&gt; Set&lt;Order&gt;();
+}</pre>
+      </div>
+      <img src="assets/dbcontext.webp" alt="Bilbo viser sin bog med varer og ordrer.">
+    </div>
+    <footer>
+      <p data-at="0">Når vi får en <code>JamDbContext db</code>, har vi så allerede hentet alle varerne?</p>
+      <p data-at="1"><b>Nej.</b> DbContext holder styr på én arbejdsopgave. Den kan spørge databasen og spore ændringer i objekter.</p>
+      <p data-at="2">Et <code>DbSet&lt;Jam&gt;</code> er en indgang til at søge og ændre varer. Rækkerne hentes, når vi udfører en forespørgsel.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="relation" data-title="Én vare kan indgå i mange ordrer" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Fremmednøgler og navigationer</span><h2>Hvordan finder en ordre sin vare?</h2></header>
+    <div class="relation">
+      <div class="ticket">
+        <small>Order &nbsp; / &nbsp; Udkast</small>
+        <p>Id <b>42</b></p>
+        <p class="foreign">JamId <b>1</b></p>
+        <p>Quantity <b>2</b></p>
+      </div>
+      <div class="pointer" data-from="1"><code>JamId → Id</code><i></i></div>
+      <div data-table="relation"></div>
+    </div>
+    <footer>
+      <p data-at="0">Ida bestiller to glas af vare 1. Ordren har sit eget id. Hvilken værdi skal vi slå op i varetabellen?</p>
+      <p data-at="1"><code>Order.JamId</code> er en fremmednøgle til <code>Jam.Id</code>. Flere ordrer kan pege på samme vare.</p>
+      <p data-at="2"><code>order.Jam</code> er en navigation til et objekt i C#. Databasen gemmer nøglens værdi. Objektet skal indlæses.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="linq" data-title="Læs LINQ linje for linje" data-steps="3" data-preview="1">
+    <header><span>H1 &nbsp; / &nbsp; LINQ</span><h2>Hvilke varer kan Ida købe to af?</h2></header>
+    <div class="duo">
+      <div class="pane">
+        <h3>C# &nbsp; / &nbsp; Forespørgsel på startlageret</h3>
+        <pre>var min = 2;
+var query = db.Jams
+    <span data-lit="1">.Where(j =&gt; j.Stock &gt;= min)</span>
+    <span data-lit="2">.OrderBy(j =&gt; j.Id)</span>
+    <span data-lit="3">.Select(j =&gt; new {
+        j.Name, j.Stock
+    });</span></pre>
+      </div>
+      <div data-table="linq"></div>
+    </div>
+    <footer>
+      <p data-at="0"><b>LINQ</b> er C#’s sprog til forespørgsler. Læs først udtrykket, og gæt resultatet. Vi har endnu ikke sendt SQL.</p>
+      <p data-at="1"><code>Where</code> vælger rækker. Både fem og præcis to opfylder kravet. Hindbær falder fra.</p>
+      <p data-at="2"><code>OrderBy</code> fastlægger rækkefølgen. Uden sortering kan vi ikke regne med at få vare 1 før vare 3.</p>
+      <p data-at="3"><code>Select</code> vælger resultatets form. Vi vil kun vise navn og lager. Hvornår henter vi de to rækker?</p>
+    </footer>
+  </section>
+
+  <section data-slide id="udfoerelse" data-title="Hvornår bliver SQL sendt?" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Udskudt udførelse</span><h2>Hvornår får PostgreSQL noget at lave?</h2></header>
+    <div class="steps">
+      <div><code>var query = db.Jams.Where(…).Select(…);</code><strong>0 kald</strong></div>
+      <div><code>var sql = query.ToQueryString();</code><strong data-at="0">?</strong><strong data-from="1">0 kald</strong></div>
+      <div><code>var rows = await query.ToListAsync();</code><strong data-at="0 1">?</strong><strong data-at="2">1 kald</strong></div>
+    </div>
+    <footer>
+      <p data-at="0">Et <code>IQueryable</code> beskriver en forespørgsel. Hvilken linje i eksemplet får databasen til at læse data?</p>
+      <p data-at="1"><code>ToQueryString()</code> viser den SQL, som EF Core forventer at bruge. Den henter ingen rækker.</p>
+      <p data-at="2"><code>ToListAsync()</code> udfører forespørgslen. Her sender Npgsql ét SELECT, og vi får listen tilbage.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="sql" data-title="Den SQL som EF Core sender" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Raymond læser SQL-loggen</span><h2>Hvor blev variablen <code>min</code> af?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>Npgsql &nbsp; / &nbsp; SQL fra øvelsen</h3>
+        <pre>SELECT j."Name", j."Stock"
+FROM "Jams" AS j
+WHERE j."Stock" &gt;= <span data-lit="1 2">@min</span>
+ORDER BY j."Id"</pre>
+        <p data-from="1" class="param">Parameter &nbsp; @min = 2</p>
+      </div>
+      <div class="aside" data-at="0 1"><img src="assets/raymond.webp" alt="Raymond undersøger forespørgslen."><p>Hvilke kolonner kommer retur?</p></div>
+      <div data-at="2" data-table="result"></div>
+    </div>
+    <footer>
+      <p data-at="0">Find <code>Where</code>, <code>OrderBy</code> og <code>Select</code> fra C# i Raymonds SQL. Hvor står tallet to?</p>
+      <p data-at="1">Npgsql sender værdien separat som parameter. Kan databasen godt sortere på Id uden at returnere Id?</p>
+      <p data-at="2"><b>Ja.</b> Her bruger databasen Id til sortering. Hver af de to resultatrækker indeholder kun Name og Stock.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="materialisering" data-title="Materialisering – fra række til objekt" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Materialisering</span><h2>Hvordan bliver en række til et objekt?</h2></header>
+    <div class="duo">
+      <div data-table="materialize"></div>
+      <div class="pane alt">
+        <h3>C# &nbsp; / &nbsp; Resultat af ToListAsync</h3>
+        <pre>rows[0].Name  <span data-at="0">→ ?</span><span data-from="1">→ "Brombær"</span>
+rows[0].Stock <span data-at="0">→ ?</span><span data-from="1">→ 5</span>
+
+rows[1].Name  <span data-at="0 1">→ ?</span><span data-at="2">→ "Jordbær"</span>
+rows[1].Stock <span data-at="0 1">→ ?</span><span data-at="2">→ 2</span></pre>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">At materialisere betyder at danne C#-værdier og objekter ud fra resultatet. Hvad står på indeks 0?</p>
+      <p data-at="1">Første række bliver første objekt. Vi valgte selv formen med <code>Select</code>. Hvad står på indeks 1?</p>
+      <p data-at="2">Listen indeholder to anonyme objekter med navn og lager. Der indgår ingen <code>Jam</code>-entiteter, som EF skal spore.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="ordre-42" data-title="Opret ordre 42 i hukommelsen" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Fra læsning til køb</span><h2>Nu vil Ida købe to glas</h2></header>
+    <div class="mentor">
+      <div class="pane compact">
+        <h3>C# &nbsp; / &nbsp; Øvelse med kendt vare og gyldigt køb</h3>
+        <pre>var jam = await db.Jams.FindAsync(1L);
+<span data-from="1">jam!.Stock -= 2;
+jam.Version = Guid.NewGuid();</span>
+
+<span data-from="2">db.Orders.Add(new Order {
+    Id = 42, JamId = jam.Id, Quantity = 2,
+    CustomerId = "Ida", RequestId = Guid.NewGuid()
+});</span></pre>
+      </div>
+      <div class="aside">
+        <img src="assets/jam.webp" alt="Bilbo har fundet den rigtige vare.">
+        <p data-at="0">Vare 1 · 5 glas</p>
+        <p data-at="1">Vare 1 · 3 glas</p>
+        <p data-at="2">Ordre 42 · 2 glas</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi henter en hel <code>Jam</code>, så EF Core kan spore den. Vi ved, at vare 1 findes. I API’et skal vi tjekke det.</p>
+      <p data-at="1">Objektet har nu tre glas og et nyt versionsnummer. Hvad mangler Bilbo at registrere?</p>
+      <p data-at="2"><code>Add</code> registrerer ordren i konteksten. I øvelsen sætter vi selv id 42. I API’et bestemmer serveren id og kunde.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="gem" data-title="Hvad gør SaveChangesAsync?" data-steps="3" data-preview="1">
+    <header><span>H1 &nbsp; / &nbsp; Ordre 42</span><h2>Hvornår bliver fem til tre?</h2></header>
+    <div class="board">
+      <div class="two-books">
+        <div><small>C# &nbsp; / &nbsp; DbContext</small><strong>3 glas</strong><p>Ny ordre 42</p></div>
+        <div class="transfer">
+          <span data-at="0">?</span>
+          <span data-at="1">Add</span>
+          <span data-from="2">Commit</span>
+          <i data-from="2"></i>
+        </div>
+        <div><small>PostgreSQL &nbsp; / &nbsp; Gemt</small><strong data-at="0 1">5 glas</strong><strong data-from="2">3 glas</strong>
+          <p data-at="0 1">Ingen ordrer</p><p data-from="2">Ordre 42</p>
+        </div>
+      </div>
+      <div class="message">
+        <code data-at="0 1">db.Orders.Add(order);</code>
+        <code data-at="2">var count = await db.SaveChangesAsync();</code>
+        <code data-at="3">count = 2 &nbsp; · &nbsp; 1 ændret vare + 1 ny ordre</code>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi har kaldt <code>Add</code>. Kan Raymond se Idas ordre fra en anden forbindelse nu?</p>
+      <p data-at="1">Kun i konteksten. En ny forbindelse ser fem glas og ingen ordre. Hvilket kald mangler vi?</p>
+      <p data-at="2"><b>SaveChangesAsync</b> gemmer ændringerne. Efter commit ser en ny læsning både vareændringen og ordren.</p>
+      <p data-at="3">Tallet to tæller gemte poster i EF Core. Vi kunne have solgt fire glas og stadig gemt to poster.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="h1-proeve" data-title="H1-øvelse – hvad kan den næste kunde se?" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Din tur</span><h2>Hvad ser den næste kunde?</h2></header>
+    <div class="duo">
+      <div class="pane">
+        <h3>C# &nbsp; / &nbsp; Et nyt opslag efter ordre 42</h3>
+        <pre>var jam = await db.Jams
+    .FindAsync(1L);
+
+jam!.Stock = 0;
+<span class="comment">// Konteksten lukkes her.</span></pre>
+      </div>
+      <div class="aside">
+        <img src="assets/linq.webp" data-at="0" alt="Bilbo venter på et svar.">
+        <p data-at="0">Nul eller tre?</p>
+        <div class="answer" data-from="1"><strong>3</strong><p>glas i databasen</p></div>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Bilbo sætter lageret til nul og afslutter sin arbejdsopgave. En anden kunde henter varen i en ny kontekst.</p>
+      <p data-at="1"><b>Tre glas.</b> Uden et gemmekald forsvinder den lokale ændring med konteksten. Hvad hvis Bilbo havde gemt?</p>
+      <p data-at="2">Efter en vellykket gemning ville næste kunde se nul. I Bilbos model skal vi også skifte <code>Version</code> ved ændringen.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="h2" data-title="H2 – undersøg den SQL, som EF Core danner" data-steps="1" class="chapter">
+    <div>
+      <p class="label">H2 &nbsp; / &nbsp; Med Raymond</p>
+      <h2>Hvad sker der bag LINQ?</h2>
+      <p>Bilbo vil have tre ordrer med varenavne. Raymond tæller kald til databasen.</p>
+      <strong data-at="0">Hvor mange kald er nødvendige?</strong>
+      <strong data-at="1">Ét kan være nok. Først skal vi se, hvordan EF Core kender relationen.</strong>
+    </div>
+    <img src="assets/bilbo-raymond.webp" alt="Bilbo og Raymond følger vejen fra C# gennem EF Core til SQL.">
+  </section>
+
+  <section data-slide id="model" data-title="Konventioner og Fluent API" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; EF-modellen</span><h2>Hvordan kender EF Core relationen?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>OnModelCreating &nbsp; / &nbsp; Fluent API</h3>
+        <pre>model.Entity&lt;Order&gt;()
+    <span data-lit="1">.HasOne(o =&gt; o.Jam)
+    .WithMany()</span>
+    <span data-lit="1">.HasForeignKey(o =&gt; o.JamId)</span>
+    <span data-lit="2">.OnDelete(DeleteBehavior.Restrict);</span></pre>
+      </div>
+      <img src="assets/relations.webp" alt="Bilbo forbinder varetabellen med ordretabellen.">
+    </div>
+    <footer>
+      <p data-at="0">EF Core følger konventioner. Fx bliver <code>Id</code> normalt primærnøgle. Her beskriver vi relationen eksplicit.</p>
+      <p data-at="1">En ordre har én vare. En vare kan optræde på mange ordrer. Hvad sker der, hvis Bilbo sletter vare 1?</p>
+      <p data-at="2"><b>Restrict</b> beskytter ordrehistorikken. Med fremmednøglen i databasen afvises sletningen, mens ordre 42 peger på varen.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="mapping" data-title="Når kolonnen og egenskaben har forskellige navne" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; En variant af varetabellen</span><h2>Skal kolonnen hedde Stock?</h2></header>
+    <div class="duo">
+      <div>
+        <p class="lead">Et ældre lager har allerede en kolonne, der hedder <code>antal</code>.</p>
+        <p class="note">Bilbo vil stadig skrive <code>jam.Stock</code> i C#.</p>
+      </div>
+      <div class="pane alt" data-at="0">
+        <h3>Eksisterende PostgreSQL-tabel</h3>
+        <pre>Id   Name       antal
+ 1   Brombær        3</pre>
+      </div>
+      <div class="pane" data-from="1">
+        <h3>EF Core &nbsp; / &nbsp; Tilpas modellen</h3>
+        <pre>model.Entity&lt;Jam&gt;()
+    .Property(j =&gt; j.Stock)
+    <mark>.HasColumnName("antal");</mark></pre>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Hvor skal vi fortælle EF Core, at de to navne betegner samme værdi?</p>
+      <p data-at="1">Vi kan angive kolonnenavnet i modellen. Hvilket navn skal stå i SQL, når vi filtrerer på <code>j.Stock</code>?</p>
+      <p data-at="2">SQL bruger kolonnen <code>antal</code>. I resten af Bilbos eksempel følger vi den oprindelige model med <code>Stock</code>.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="migration" data-title="Migrationer og modelsnapshot" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Fra model til databaseskema</span><h2>Hvornår får tabellen en ny kolonne?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>Eksempel i en kopi af Bilbos projekt</h3>
+        <pre>public string? Description { get; set; }
+<span data-from="1">
+<span class="comment"># I terminalen</span>
+dotnet ef migrations add AddDescription
+dotnet ef migrations script</span>
+<span data-from="2">dotnet ef database update</span></pre>
+      </div>
+      <img src="assets/migration.webp" alt="Bilbo sammenligner to versioner af databaseskemaet.">
+    </div>
+    <footer>
+      <p data-at="0">Vi tilføjer en valgfri beskrivelse. Findes kolonnen allerede i PostgreSQL, når C#-koden bygger?</p>
+      <p data-at="1">EF sammenligner modellen med sidste modelsnapshot og genererer en migration. Tjek den nye kolonne og SQL-scriptet.</p>
+      <p data-at="2">Kør <code>database update</code> på øvedatabasen. Test gamle rækker med NULL. Gem migration og snapshot i Git.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="scaffold" data-title="Fra eksisterende database til C# med scaffolding" data-steps="1">
+    <header><span>H2 &nbsp; / &nbsp; Når tabellerne allerede findes</span><h2>Kan vi gå den anden vej?</h2></header>
+    <div class="board">
+      <div class="route directions">
+        <div><small>Start</small><b>PostgreSQL</b></div>
+        <div><small>Læs skemaet</small><b>Scaffolding</b></div>
+        <div><small>Resultat</small><b>DbContext og klasser</b></div>
+      </div>
+      <div class="pane">
+        <h3>EF Core CLI &nbsp; / &nbsp; Nyt øveprojekt med konfigureret JamDb</h3>
+        <pre>dotnet ef dbcontext scaffold "Name=ConnectionStrings:JamDb"
+    Npgsql.EntityFrameworkCore.PostgreSQL --no-onconfiguring</pre>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Kør kommandoen på én linje. EF læser tabeller, kolonner og nøgler. Kan værktøjet også udlede Bilbos salgsregler?</p>
+      <p data-at="1"><b>Nej.</b> Kontrollér relationer, null-værdier og navne. En regel om højst 12 glas pr. køb kræver stadig kode eller en constraint.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="levetid" data-title="En DbContext pr. arbejdsopgave" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; ASP.NET Core og dependency injection</span><h2>Hvor længe lever en DbContext?</h2></header>
+    <div class="board">
+      <div class="pane">
+        <h3>Program.cs &nbsp; / &nbsp; Før builder.Build()</h3>
+        <pre>var cs = builder.Configuration.GetConnectionString("JamDb")
+    ?? throw new InvalidOperationException("JamDb mangler");
+builder.Services.AddDbContext&lt;JamDbContext&gt;(o =&gt; o.UseNpgsql(cs));</pre>
+      </div>
+      <div class="scopes">
+        <p>HTTP-kald A &nbsp;→&nbsp; <b>DbContext A</b></p>
+        <p data-from="1">HTTP-kald B &nbsp;→&nbsp; <b>DbContext B</b></p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0"><code>AddDbContext</code> registrerer konteksten som scoped. Deler to samtidige HTTP-kald så én kontekst?</p>
+      <p data-at="1">Hvert kald får som standard sin egen kontekst. Den frigives ved afslutningen. Begge kan bruge samme database.</p>
+      <p data-at="2"><b>DbContext er ikke trådsikker.</b> Afvent en operation, før du starter den næste på samme instans.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="tracking" data-title="Change Tracker før og efter SaveChanges" data-steps="3" data-preview="1">
+    <header><span>H2 &nbsp; / &nbsp; Ordre 42 i slowmotion</span><h2>Hvad husker Change Tracker?</h2></header>
+    <div class="board">
+      <div class="message">
+        <code data-at="0">var jam = await db.Jams.FindAsync(1L);</code>
+        <code data-at="1">jam!.Stock -= 2; &nbsp; jam.Version = Guid.NewGuid();</code>
+        <code data-at="2">db.Orders.Add(order);</code>
+        <code data-at="3">await db.SaveChangesAsync();</code>
+      </div>
+      <div data-table="tracking"></div>
+    </div>
+    <footer>
+      <p data-at="0">Når EF Core sporer en entitet, husker den normalt et øjebliksbillede af de oprindelige værdier.</p>
+      <p data-at="1">Efter <code>DetectChanges()</code> er varen <b>Modified</b>. EF ser forskellen mellem fem og tre. Hvad er den nye ordre?</p>
+      <p data-at="2"><b>Added.</b> EF planlægger UPDATE og INSERT. Ved normal brug kalder SaveChanges selv DetectChanges.</p>
+      <p data-at="3">Efter vellykket gemning er begge <b>Unchanged</b>. Tre er den nye referenceværdi. Et ekstra gemmekald har intet at skrive.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="skrivning" data-title="UPDATE og INSERT i én transaktion" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Det faktiske gemmekald</span><h2>Hvorfor er der to SQL-sætninger?</h2></header>
+    <div class="board">
+      <div class="pane compact">
+        <h3>Npgsql &nbsp; / &nbsp; Ordre 42</h3>
+        <pre><span data-lit="1">UPDATE "Jams" SET "Stock" = @p0, "Version" = @p1</span>
+WHERE "Id" = @p2 AND "Version" = @p3;
+
+<span data-lit="2">INSERT INTO "Orders" ("Id", "CustomerId", "JamId", "Quantity", "RequestId")</span>
+VALUES (@p4, @p5, @p6, @p7, @p8);</pre>
+      </div>
+      <p class="note" data-at="0">Ét kald til SaveChangesAsync. Én databasekommando i loggen. To ændringer.</p>
+      <p class="note" data-at="1">Vare 1 · Lager 3 · Ny version · Kun hvis den gamle version matcher</p>
+      <p class="note" data-at="2">Ordre 42 · Ida · Vare 1 · To glas · Unik bestillingsnøgle</p>
+    </div>
+    <footer>
+      <p data-at="0">Kan I udpege sætningen for <b>Modified</b> og sætningen for <b>Added</b>?</p>
+      <p data-at="1"><b>UPDATE</b> retter den eksisterende vare. Hvad hvis PostgreSQL derefter afviser den nye ordre?</p>
+      <p data-at="2">Ved fejl ruller transaktionen også lagerændringen tilbage. Her lykkes begge dele, så der er tre glas tilbage.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="version" data-title="Optimistisk samtidighed med Version" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; To kunder, samme vare</span><h2>Begge kunder så fem glas på lager</h2></header>
+    <div class="board">
+      <div data-table="version"></div>
+      <div class="message"><code>model.Entity&lt;Jam&gt;().Property(j =&gt; j.Version).IsConcurrencyToken();</code></div>
+    </div>
+    <footer>
+      <p data-at="0">To kontekster læser fem glas og samme versionsnummer V1. Ida køber to. En anden kunde vil købe ét.</p>
+      <p data-at="1">Idas køb har ændret versionen til V2. Hvad sker der, hvis den anden kontekst prøver at skrive fire med V1?</p>
+      <p data-at="2">Ingen række matcher. EF Core kaster <code>DbUpdateConcurrencyException</code>. Genlæs og vurder købet igen.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="identitet" data-title="FindAsync eller SingleAsync?" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Identitet i konteksten</span><h2>Samme objekt, men hvor mange opslag?</h2></header>
+    <div class="duo">
+      <div class="pane">
+        <h3>Forsøg A &nbsp; / &nbsp; En tom kontekst</h3>
+        <pre>var a = await db.Jams.FindAsync(1L);
+var b = await db.Jams.FindAsync(1L);</pre>
+        <p class="param" data-at="0">Antal SELECT &nbsp; ?</p>
+        <p class="param" data-from="1">1 SELECT &nbsp; · &nbsp; Samme objekt</p>
+      </div>
+      <div class="pane alt">
+        <h3>Forsøg B &nbsp; / &nbsp; En anden tom kontekst</h3>
+        <pre>var a = await db.Jams
+    .SingleAsync(j =&gt; j.Id == 1);
+var b = await db.Jams
+    .SingleAsync(j =&gt; j.Id == 1);</pre>
+        <p class="param" data-at="0 1">Antal SELECT &nbsp; ?</p>
+        <p class="param" data-at="2">2 SELECT &nbsp; · &nbsp; Samme objekt</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi kører begge forsøg med tracking. Forudsig antal forespørgsler og værdien af <code>ReferenceEquals(a, b)</code>.</p>
+      <p data-at="1"><code>FindAsync</code> leder først efter primærnøglen i konteksten. Anden gang er varen allerede sporet.</p>
+      <p data-at="2"><code>SingleAsync</code> spørger databasen begge gange. EF genbruger den sporede instans, når nøglen er kendt.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="as-no-tracking" data-title="Kan AsNoTracking gemme en ændring?" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Læsning uden sporing</span><h2>Hvorfor forsvandt ændringen?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>C# &nbsp; / &nbsp; En ny kontekst efter ordre 42</h3>
+        <pre>var jam = await db.Jams
+    <span data-lit="1 2">.AsNoTracking()</span>
+    .SingleAsync(j =&gt; j.Id == 1);
+
+jam.Stock = 0;
+var n = await db.SaveChangesAsync();</pre>
+      </div>
+      <div class="aside">
+        <img data-at="0" src="assets/save-changes.webp" alt="Bilbo venter på at få ændringerne gemt.">
+        <p data-at="0">Hvad bliver n?</p>
+        <div class="answer" data-from="1"><strong>0</strong><p>gemte poster</p></div>
+        <p data-at="2">3 glas i databasen</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Bilbo ændrer en løs kopi i C#. Forudsig både returværdien og lageret i en ny kontekst.</p>
+      <p data-at="1">Objektet er <b>Detached</b>. Konteksten følger det ikke. Gemmekaldet sender ingen SQL.</p>
+      <p data-at="2">Brug fx <code>AsNoTracking()</code> til en ren læsning af entiteter. Til en rettelse kan du hente og ændre en sporet vare.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="ordrebog" data-title="Tre ordrer og to forskellige varer" data-steps="2" data-preview="1">
+    <header><span>H2 &nbsp; / &nbsp; Idas ordrehistorik</span><h2>Hvilke varer har Ida købt?</h2></header>
+    <div class="duo">
+      <div data-table="orders"></div>
+      <div data-table="stock"></div>
+    </div>
+    <footer>
+      <p data-at="0">Efter ordre 42 køber Ida et glas jordbær og et glas brombær. Vi viser kun de felter, vi skal bruge.</p>
+      <p data-at="1">Ordre 42 og 44 peger begge på vare 1. Hvor mange brombærglas har Ida købt, og hvor mange er tilbage?</p>
+      <p data-at="2">Hun har købt tre glas brombær. Der er to tilbage. Hvordan får vi varenavnet med på hver ordre i ét opslag?</p>
+    </footer>
+  </section>
+
+  <section data-slide id="n-plus-en" data-title="N+1 – tæl forespørgslerne" data-steps="3" data-preview="1">
+    <header><span>H2 &nbsp; / &nbsp; N+1-problemet</span><h2>Tre ordrer. Hvor mange SQL-kald?</h2></header>
+    <div class="mentor">
+      <div class="pane compact">
+        <h3>C# &nbsp; / &nbsp; Ét vareopslag i hver omgang</h3>
+        <pre>var orders = await db.Orders
+    .Where(o =&gt; o.CustomerId == customerId)
+    .OrderBy(o =&gt; o.Id).ToListAsync();
+
+foreach (var order in orders)
+{
+    var jam = await db.Jams
+        <span data-lit="1 2 3">.SingleAsync(j =&gt; j.Id == order.JamId);</span>
+    Console.WriteLine((order.Id, jam.Name,
+        order.Quantity));
+}</pre>
+      </div>
+      <div class="calls">
+        <h3>SQL-log</h3>
+        <p>1 &nbsp; Ordrer for Ida</p>
+        <p data-from="1">2 &nbsp; Vare 1 · Brombær</p>
+        <p data-from="2">3 &nbsp; Vare 3 · Jordbær</p>
+        <p data-from="3">4 &nbsp; Vare 1 · Brombær</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Først kommer alle tre ordrer i én liste. Hvad spørger den første omgang af løkken efter?</p>
+      <p data-at="1">Ordre 42 udløser et opslag på vare 1. Hvad med ordre 43?</p>
+      <p data-at="2">Ordre 43 henter vare 3. Sidste ordre har samme vare som den første. Sender <code>SingleAsync</code> SQL igen?</p>
+      <p data-at="3"><b>Fire kald.</b> Ét for listen og ét pr. ordre. Med 100 ordrer bliver det 101 kald i denne løkke.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="projektion" data-title="Fra fire opslag til ét JOIN" data-steps="2" data-preview="1">
+    <header><span>H2 &nbsp; / &nbsp; Projektion med en navigation</span><h2>Kan Raymond hente det hele i ét kald?</h2></header>
+    <div class="duo">
+      <div class="pane compact">
+        <h3>LINQ &nbsp; / &nbsp; Idas ordrer</h3>
+        <pre>var rows = await db.Orders
+    .Where(o =&gt; o.CustomerId == customerId)
+    .OrderBy(o =&gt; o.Id)
+    .Select(o =&gt; new {
+        o.Id,
+        <mark>o.Jam.Name</mark>,
+        o.Quantity
+    })
+    .ToListAsync();</pre>
+      </div>
+      <div class="aside" data-at="0"><img src="assets/raymond.webp" alt="Raymond leder efter relationen."><p>Hvilke nøgler skal forbindes?</p></div>
+      <div class="pane alt compact" data-at="1">
+        <h3>SQL &nbsp; / &nbsp; Fra loggen</h3>
+        <pre>SELECT o."Id", j."Name", o."Quantity"
+FROM "Orders" AS o
+<mark>INNER JOIN "Jams" AS j</mark>
+    ON o."JamId" = j."Id"
+WHERE o."CustomerId" = @customerId
+ORDER BY o."Id"</pre>
+      </div>
+      <div data-at="2" data-table="joined"></div>
+    </div>
+    <footer>
+      <p data-at="0">I stedet for at slå varen op i en løkke vælger vi de ønskede felter direkte. Hvordan finder EF Core navnet?</p>
+      <p data-at="1">Navigationen <code>o.Jam.Name</code> bliver her til et INNER JOIN på den krævede relation. Hvilke rækker får vi?</p>
+      <p data-at="2"><b>Samme tre ordrer med ét kald.</b> Vi målte antallet af udførte databasekommandoer i begge løsninger.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="include" data-title="Hvornår giver Include mening?" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Vælg resultatets form</span><h2>Vil vi vise data eller arbejde med objekter?</h2></header>
+    <div class="duo">
+      <div class="pane compact">
+        <h3>En ordreliste i API’et</h3>
+        <pre>var list = await mine
+    .Select(o =&gt; new {
+        o.Id, o.Jam.Name, o.Quantity
+    })
+    .ToListAsync();</pre>
+        <p class="param" data-from="1">Værdier til visning</p>
+      </div>
+      <div class="pane alt compact">
+        <h3>Ordrer med tilhørende vareobjekter</h3>
+        <pre>var orders = await mine
+    .Include(o =&gt; o.Jam)
+    .ToListAsync();
+
+var jam = orders[0].Jam;</pre>
+        <p class="param" data-at="2">Ordre og vare indlæst</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0"><code>mine</code> er Idas tre ordrer som en filtreret forespørgsel. Hvilken løsning passer bedst til en kort liste?</p>
+      <p data-at="1">Projektionen vælger tre værdier. Vi behøver ikke <code>Include</code> for at få varenavnet med i den oversatte SQL.</p>
+      <p data-at="2"><code>Include</code> indlæser også de relaterede entiteter. Det er nyttigt, når vi skal arbejde videre med hele objekter.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="filter" data-title="Hvor udføres Where?" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Database eller hukommelse?</span><h2>Hvad koster en tidlig ToListAsync?</h2></header>
+    <div class="duo">
+      <div class="pane compact">
+        <h3>A &nbsp; / &nbsp; Filtrér før hentning</h3>
+        <pre>var rows = await db.Jams
+    <mark>.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    .ToListAsync();</pre>
+        <p class="param" data-from="1">1 række fra PostgreSQL</p>
+      </div>
+      <div class="pane alt compact">
+        <h3>B &nbsp; / &nbsp; Filtrér efter hentning</h3>
+        <pre>var all = await db.Jams.ToListAsync();
+var rows = all
+    <mark>.Where(j =&gt; j.Stock &gt;= 2)</mark>.ToList();</pre>
+        <p class="param" data-at="2">3 rækker fra PostgreSQL</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi er nu på slutlageret med 2, 0 og 1 glas. Begge ender med én vare. Hvor mange rækker krydser netværket?</p>
+      <p data-at="1">A lægger betingelsen i SQL. PostgreSQL kan nøjes med at sende Brombær. Hvor sker filtreringen i B?</p>
+      <p data-at="2">B henter hele tabellen og filtrerer i C#. Begge bruger ét kald, men de flytter forskellige datamængder.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="oversaettelse" data-title="Når LINQ ikke kan oversættes til SQL" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Grænsen for oversættelse</span><h2>Kan EF Core forstå al C#?</h2></header>
+    <div class="mentor">
+      <div class="pane">
+        <h3>Bilbos egen metode &nbsp; / &nbsp; Uden SQL-mapping</h3>
+        <pre>static bool KanSaelges(int n) =&gt; n &gt; 0;
+
+var varer = await db.Jams
+<span data-at="0 1">    .Where(j =&gt; <mark>KanSaelges(j.Stock)</mark>)</span><span data-at="2">    .Where(j =&gt; <mark>j.Stock &gt; 0</mark>)</span>
+    .ToListAsync();</pre>
+      </div>
+      <img src="assets/conflict.webp" alt="Bilbo finder en betingelse, der ikke kan oversættes.">
+    </div>
+    <footer>
+      <p data-at="0">Koden bygger. Kan Npgsql oversætte kaldet til vores egen metode inde i <code>Where</code>?</p>
+      <p data-at="1">Her fejler oversættelsen, når forespørgslen udføres. EF Core flytter ikke automatisk dette filter til klienten.</p>
+      <p data-at="2">Skriv en betingelse, udbyderen kan oversætte. Kontrollér SQL’en og resultatet. Nu kommer vare 1 og 3 med.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="lab" data-title="H1-lab – kør Bilbos Bod med EF Core" data-steps="2">
+    <header><span>H1 &nbsp; / &nbsp; Makkerøvelse i Bilbos ORM-lab</span><h2>Kan I forudsige resultatet?</h2></header>
+    <div class="board">
+      <div class="pane compact">
+        <h3>Pak øveprojektet ud &nbsp; / &nbsp; Kør fra mappen med compose.yaml</h3>
+        <pre>docker compose up --build --attach lab --exit-code-from lab</pre>
+      </div>
+      <ol class="tasks">
+        <li>Kør først uden ændringer. Find SQL og startlageret i terminalen.</li>
+        <li>Åbn <code>Program.cs</code>. Skift <code>min</code> fra 2 til 3. Hvilke varer kommer med?</li>
+        <li>Gendan <code>min</code>. Skift til <code>Buy(42, jam, 3)</code>. Hvad er slutlageret?</li>
+      </ol>
+    </div>
+    <footer>
+      <p data-at="0">Skriv jeres bud inden hver kørsel. Hvert forsøg starter med fem brombærglas, nul hindbærglas og to jordbærglas.</p>
+      <p data-at="1"><b>Filteret med tre.</b> Kun Brombær kommer med. Jordbær har to glas. Filteret ændrer ingen lagertal.</p>
+      <p data-at="2"><b>Større køb.</b> To glas brombær er tilbage efter ordre 42. Efter ordre 44 er lageret 1, 0 og 1 glas i id-rækkefølge.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="h2-lab" data-title="H2-lab – mål antallet af SQL-kald" data-steps="2">
+    <header><span>H2 &nbsp; / &nbsp; Mål jeres egen løsning</span><h2>Hvad koster én ekstra ordre?</h2></header>
+    <div class="mentor">
+      <div>
+        <div class="pane compact">
+          <h3>Program.cs &nbsp; / &nbsp; Gendan først standardtallene</h3>
+          <pre>await Buy(43, strawberry, 1);
+await Buy(44, saved, 1);
+<mark>await Buy(45, saved, 1);</mark></pre>
+        </div>
+        <p class="note">Tilføj den markerede linje. Find de to tællere i terminalen og sammenlign ordrelisterne.</p>
+      </div>
+      <div class="aside">
+        <img src="assets/integration-test.webp" alt="Bilbo sammenligner kørslens resultat med sin forventning.">
+        <p data-at="0">Løkke og projektion?</p>
+        <p data-at="1">5 kald mod 1</p>
+        <p data-at="2">Samme 4 ordrer</p>
+      </div>
+    </div>
+    <footer>
+      <p data-at="0">Vi kender nu svaret for tre ordrer. Hvor mange SQL-kald vil I forvente for fire?</p>
+      <p data-at="1">Én liste og fire vareopslag giver fem kald. Projektionen henter hele resultatet med ét JOIN. Hvad skal ellers testes?</p>
+      <p data-at="2">Kontrollér også id, navn, antal og rækkefølge. En hurtigere forespørgsel skal stadig give de rigtige data.</p>
+    </footer>
+  </section>
+
+  <section data-slide id="kilder" data-title="Kilder og Bilbos kodekort" class="reading">
+    <header><span>H1 og H2 &nbsp; / &nbsp; Videre arbejde</span><h2>Hvor kan I undersøge det selv?</h2></header>
+    <div class="mentor">
+      <dl>
+        <dt>Bilbo Backend i undervisningen · LUP</dt>
+        <dd>Kort 04 om konteksten, 06–08 om modellen og LINQ, 10–11 om køb og samtidighed.</dd>
+        <dt>SQL-H1 · ORM</dt>
+        <dd>Lektion 1 om objektmodeller og lektion 3 om SQL bag LINQ.</dd>
+        <dt>Microsoft Learn · EF Core</dt>
+        <dd>How Queries Work · Change Tracking · Efficient Querying · Migrations Overview</dd>
+        <dt>Npgsql · PostgreSQL</dt>
+        <dd>Npgsql Entity Framework Core Provider</dd>
+      </dl>
+      <img src="assets/dbcontext.webp" alt="Bilbo holder kodekortene frem.">
+    </div>
+    <footer><p>Forsøgene bruger EF Core 10, Npgsql og PostgreSQL 16. SQL’en kan se anderledes ud med en anden udbyder eller version.</p></footer>
+  </section>
+
+  <section data-slide id="afslutning" data-title="Forklar en ORM med dine egne ord" data-steps="2" class="chapter closing">
+    <div>
+      <p class="label">H1 og H2 &nbsp; / &nbsp; Tilbage ved disken</p>
+      <h2>Fem glas<br>bliver til tre</h2>
+      <p data-at="0">Forklar en makker, hvad en ORM gør, uden at bruge ordet “automatisk”.</p>
+      <p data-at="1">EF Core forbinder en Jam i C# med en række i Jams. Den bruger nøglen til at kende varen igen.</p>
+      <p data-at="2">EF Core sporer ændringen og sender SQL ved SaveChanges. Efter commit er tre glas gemt i PostgreSQL.</p>
+      <strong data-at="0">Hvor er de fem glas blevet til tre?</strong>
+      <strong data-at="1">Hvornår ser Raymond de tre glas?</strong>
+      <strong data-at="2">Læs koden. Tjek SQL. Genlæs data.</strong>
+    </div>
+    <img src="assets/ef-core.webp" alt="Bilbo viser sammenhængen mellem varen og den gemte række.">
+  </section>
+</main>
+<script src="../shared/components/table.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>
