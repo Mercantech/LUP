@@ -1426,6 +1426,9 @@
       "Keras",
       "Manim"
     ],
+    "characterSlugs": [
+      "chameleon"
+    ],
     "slides": [
       {
         "id": "regression",
