@@ -121,7 +121,9 @@ test('worker installation does not prefetch either login-runtime URL but still c
 
     await f.install();
 
-    assert.deepEqual(f.fetched, [{ url: origin + '/js/other-feature.js', cache: 'no-cache' }]);
+    // The offline page also has its own script, logo and small character previews.
+    assert.deepEqual(f.fetched.filter(request => request.url.startsWith(origin + '/js/')),
+        [{ url: origin + '/js/other-feature.js', cache: 'no-cache' }]);
     assert.equal(f.entries.has(unversioned), false);
     assert.equal(f.entries.has(current), false);
     assert.equal(f.entries.has(origin + '/js/other-feature.js'), true);
@@ -136,13 +138,18 @@ test('the worker precaches the updated logo once for static and animated uses', 
     assert.deepEqual(f.fetched.filter(request => request.url.includes(logo)), [
         { url: versioned, cache: 'no-cache' },
     ]);
+    const fetchCount = f.fetched.length;
     assert.equal((await f.fetch(versioned)).status, 200);
     assert.equal((await f.fetch(origin + '/' + logo)).status, 200);
-    assert.equal(f.fetched.length, 2, 'both references are available from the cache after installation');
+    assert.equal(f.fetched.length, fetchCount, 'both references are available from the cache after installation');
 });
 
 test('large character originals and animations load on demand and only requested media are cached', async () => {
     const originals = [
+        'images/characters/uptimedaddy/reactions/check-logs.png',
+        'images/characters/uptimedaddy/animations/online.gif',
+        'images/characters/uptimedaddy/infographics/15-haendelseslog.png',
+        'images/characters/collaborations/uptimedaddy-driftsslottet.png',
         'images/characters/chameleon/reactions/banjo.png',
         'images/characters/chameleon/animations/learn-pattern.gif',
         'images/characters/chameleon/infographics/08-overfitting.png',
@@ -150,7 +157,8 @@ test('large character originals and animations load on demand and only requested
     ];
     const f = fixture({ assets: originals });
     await f.install();
-    assert.equal(f.fetched.length, 1, 'installation fetches the ordinary module only');
+    assert.deepEqual(f.fetched.filter(request => originals.includes(new URL(request.url).pathname.slice(1))), []);
+    assert.equal(f.entries.has(origin + '/images/characters/lupp/reactions/explaining.webp'), true);
     for (const asset of originals) assert.equal(f.entries.has(origin + '/' + asset), false);
 
     const requested = origin + '/' + originals[1];
