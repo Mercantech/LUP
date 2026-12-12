@@ -5,6 +5,8 @@ WORKDIR /app
 COPY release-news/package.json release-news/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY release-news/ ./
+COPY api/Slides/sql-joins/previews/sql-joins.webp /api/Slides/sql-joins/previews/
+COPY api/Slides/order-by/previews/order-by.webp /api/Slides/order-by/previews/
 COPY web/wwwroot/js/logo-stack-engine.js ./arcade-stack-engine.mjs
 COPY web/wwwroot/js/birthday-cake-engine.js ./birthday-cake-engine.mjs
 USER pwuser

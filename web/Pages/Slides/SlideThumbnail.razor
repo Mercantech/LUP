@@ -1,0 +1,32 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<div class="slide-preview">
+    @if (_image is not null)
+    {
+        <img src="@_image" alt="" width="640" height="360" decoding="async" />
+    }
+    else if (_error) { <span>Billedet kunne ikke hentes</span> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+    private readonly CancellationTokenSource _stop = new();
+    private string? _image;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!SlideDeck.IsAssetPath(Path)) { _error = true; return; }
+        try
+        {
+            using var response = await Http.GetAsync($"slides/{Slug}/files/{Path}", _stop.Token);
+            response.EnsureSuccessStatusCode();
+            var bytes = await response.Content.ReadAsByteArrayAsync(_stop.Token);
+            _image = $"data:{response.Content.Headers.ContentType?.MediaType};base64,{Convert.ToBase64String(bytes)}";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = true; }
+    }
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

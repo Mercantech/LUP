@@ -1,0 +1,204 @@
+/* SQL-H1. Stable row heights let the class track a single order through every reveal. */
+#stage {
+  --paper: #ebf4ff;
+  --ink: #122e50;
+  --primary: #1a4678;
+  --brand: #1654a3;
+  --mint: #b6f0d7;
+  --leaf: #086452;
+  --line: #c4d6eb;
+  --mono: Consolas, 'Liberation Mono', 'Courier New', monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 36px/1.26 'Segoe UI', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#stage [data-slide] {
+  background: var(--paper);
+  padding: 54px 84px 68px;
+  overflow: hidden;
+}
+#stage [hidden] { display: none !important; }
+#stage :is(h1, h2, h3, p, pre) { margin: 0; }
+#stage code { font-family: var(--mono); }
+#stage h2 {
+  font-size: 70px;
+  font-weight: 720;
+  line-height: 1.1;
+  letter-spacing: -2.6px;
+}
+#stage h3 {
+  font-size: 53px;
+  line-height: 1.15;
+  letter-spacing: -1.6px;
+}
+#stage .cover-copy {
+  position: absolute;
+  left: 102px;
+  top: 147px;
+  z-index: 1;
+}
+#stage :is(.course, .heading p, .guide p) {
+  font-weight: 650;
+  font-size: 32px;
+  color: var(--brand);
+}
+#stage .course {
+  padding: 0 0 21px;
+  border-bottom: 4px solid var(--primary);
+  width: 253px;
+}
+#stage h1 {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -8px;
+  font-size: 154px;
+  line-height: 1.15;
+  font-weight: 800;
+  margin: 28px 0 34px;
+}
+#stage h1 span { color: var(--brand); }
+#stage .lead { font-size: 60px; line-height: 1.17; letter-spacing: -1.9px; font-weight: 600; }
+#stage .hosts { margin-top: 42px; font-size: 36px; color: var(--primary); }
+#stage .hero {
+  position: absolute;
+  width: 701px;
+  height: 701px;
+  top: 81px;
+  right: 38px;
+  object-fit: contain;
+}
+#stage #sql-joins {
+  background: radial-gradient(ellipse at 86% 54%, #d2e8ff, transparent 56%), var(--paper);
+}
+#stage .heading {
+  height: 177px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding-bottom: 27px;
+}
+#stage .guide {
+  display: flex;
+  gap: 34px;
+  align-items: center;
+  height: 177px;
+  padding-bottom: 24px;
+}
+#stage .guide img { width: 188px; height: 188px; object-fit: contain; }
+#stage .guide p { margin-bottom: 6px; }
+#stage .observation {
+  position: absolute;
+  top: 750px;
+  left: 84px;
+  right: 84px;
+  height: 88px;
+  line-height: 1.25;
+  font-size: 36px;
+  font-weight: 520;
+  letter-spacing: -.5px;
+}
+#stage .observation code { color: var(--brand); font-weight: 700; }
+#stage .observation strong { color: var(--leaf); }
+#stage .board {
+  display: grid;
+  position: relative;
+  align-items: start;
+}
+#stage .sources { grid-template-columns: 577px 633px; justify-content: space-between; }
+#stage .matching { grid-template-columns: 356px 435px 426px; justify-content: space-between; }
+#stage .comparison { grid-auto-columns: 1fr; grid-auto-flow: column; gap: 32px; }
+#stage .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#stage .wires path { stroke: var(--brand); stroke-width: 6; fill: none; stroke-linecap: round; }
+#stage .wires path.bridge { stroke: var(--paper); stroke-width: 14; }
+#stage .wires circle { fill: var(--brand); }
+#stage .wires .earlier { opacity: .46; }
+
+#stage .slide-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+  font-size: 42px;
+  color: var(--ink);
+}
+#stage .slide-table caption {
+  color: white;
+  text-align: left;
+  font: bold 39px/84px var(--mono);
+  background: var(--primary);
+  padding: 0 36px;
+  border-radius: 21px 21px 0 0;
+}
+#stage .slide-table caption small {
+  float: right;
+  font: 500 30px/84px 'Segoe UI', Arial, sans-serif;
+}
+#stage .preserved caption { background: var(--leaf); }
+#stage .slide-table :is(td, th) {
+  text-align: left;
+  padding: 0 36px;
+  background: white;
+  border-bottom: 2px solid var(--line);
+  height: 82px;
+}
+#stage .slide-table th {
+  font-size: 34px;
+  color: #42617f;
+  font-weight: 600;
+  height: 74px;
+}
+#stage .slide-table tr > :last-child { text-align: right; }
+#stage :is(.customers,.orders,.purchase) th { font-family: var(--mono); font-weight: 700; }
+#stage .slide-table tr:last-child td { border-bottom-color: transparent; }
+#stage .slide-table tr:last-child td:first-child { border-bottom-left-radius: 21px; }
+#stage .slide-table tr:last-child td:last-child { border-bottom-right-radius: 21px; }
+#stage .slide-table .is-null { color: #576986; font: bold .92em var(--mono); }
+#stage .slide-table .is-marked td { background: var(--mint); color: #003e32; font-weight: 700; }
+#stage .slide-table .is-key { color: var(--brand); }
+#stage .slide-table tr.is-marked .is-key { background: #c5e0ff; color: #0c4078; }
+#stage .slide-table tr.is-marked:has(.is-key) td:not(.is-key) { background: #dcecff; color: var(--ink); }
+#stage .matching .slide-table :is(td, th, caption) { padding-inline: 24px; }
+#stage .matching .slide-table th { font-size: 30px; }
+#stage .matching .slide-table caption { font-size: 36px; }
+#stage .matching .orders th:first-child { width: 66%; }
+#stage .matching .customers th:first-child { width: 60%; }
+#stage .matching .result:has(tbody:empty) th:first-child { border-bottom-left-radius: 21px; }
+#stage .matching .result:has(tbody:empty) th:last-child { border-bottom-right-radius: 21px; }
+#stage .unmatched .slide-table .is-marked td { background: #ffe4bb; color: #713e0e; }
+#stage .workbench {
+  display: grid;
+  grid-template-columns: 817px 1fr;
+  align-items: start;
+  gap: 52px;
+}
+#stage .sql {
+  display: block;
+  color: white;
+  background: #102d50;
+  font: 38px/60px var(--mono);
+  border-radius: 23px;
+  padding: 33px 0;
+  white-space: pre;
+}
+#stage .sql span { display: inline-block; padding: 0 36px; width: 100%; }
+#stage .sql b { color: #95cdff; }
+#stage .sql .active {
+  background: #214f72;
+  box-shadow: inset 8px 0 #75eac7;
+}
+#stage .sql .active b, #stage .sql .blank { color: #94f5d6; }
+#stage .explain { align-self: center; padding-right: 20px; }
+#stage .explain p { margin-top: 25px; font-size: 39px; line-height: 1.34; }
+#stage .explain code { color: var(--brand); font-weight: 700; }
+#stage #join-betingelsen .workbench { margin-top: 36px; gap: 65px; }
+#stage #join-betingelsen .sql { line-height: 68px; }
+#stage .challenge {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 590px 1fr;
+  gap: 85px;
+  min-height: 423px;
+}
+#stage .challenge h3 { font-size: 75px; letter-spacing: -3px; }
+#stage .challenge th:first-child { width: 37%; }
+#stage .challenge .purchase caption { background: var(--leaf); }

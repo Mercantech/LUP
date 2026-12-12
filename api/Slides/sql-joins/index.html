@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL JOINs med Raymond</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="sql-joins" data-title="SQL JOINs med Raymond" data-steps="0">
+      <div class="cover-copy">
+        <p class="course">Database på H1</p>
+        <h1>SQL <span>JOINs</span></h1>
+        <p class="lead">Hvem har bestilt hvad<br>i minicaféen?</p>
+        <p class="hosts">Med Raymond</p>
+      </div>
+      <img class="hero" src="assets/join.webp" alt="Raymond forbinder to tabeller">
+    </section>
+
+    <section data-slide id="minicafeen" data-title="Kunder og ordrer" data-steps="2" data-preview="2">
+      <header class="guide">
+        <img src="assets/primary-key.webp" alt="">
+        <div>
+          <p>Raymond i minicaféen</p>
+          <h2 data-when="0">Hvem har lagt ordre 10?</h2>
+          <h2 data-when="1">Kunde 1 er Anna.</h2>
+          <h2 data-when="2">Anna har lagt to ordrer.</h2>
+        </div>
+      </header>
+      <div class="board sources">
+        <div class="customers"></div>
+        <div class="orders"></div>
+        <svg class="wires" aria-hidden="true"></svg>
+      </div>
+      <p class="observation" data-when="0">Hvor står kundens nummer på ordren?</p>
+      <p class="observation" data-when="1"><code>customers.id</code> er kundens primærnøgle.</p>
+      <p class="observation" data-when="2">Fremmednøglen <code>orders.customer_id</code> kan pege på samme kunde flere gange.</p>
+    </section>
+
+    <section data-slide id="join-betingelsen" data-title="Sådan læser du en JOIN" data-steps="2" data-preview="1">
+      <header class="heading">
+        <p>Fra tabeller til SQL</p>
+        <h2>Sådan læser du en JOIN</h2>
+      </header>
+      <div class="workbench">
+        <pre class="sql" aria-label="SQL-forespørgsel"><code><span data-line="2"><b>SELECT</b> c.name <b>AS</b> kunde,</span>
+<span data-line="2">       o.id <b>AS</b> ordre</span>
+<span data-line="0"><b>FROM</b> customers <b>AS</b> c</span>
+<span data-line="0"><b>INNER JOIN</b> orders <b>AS</b> o</span>
+<span data-line="1">  <b>ON</b> c.id = o.customer_id</span>
+<span data-line="2"><b>ORDER BY</b> c.id, o.id;</span></code></pre>
+        <aside class="explain">
+          <div data-when="0">
+            <h3>To korte navne</h3>
+            <p><code>c</code> står for kunderne.<br><code>o</code> står for ordrerne.</p>
+            <p>De kaldes aliaser.</p>
+          </div>
+          <div data-when="1">
+            <h3>Find hvert par</h3>
+            <p><code>ON</code> angiver betingelsen for et match.</p>
+            <p>Her skal kundenumrene være ens.</p>
+          </div>
+          <div data-when="2">
+            <h3>Vis resultatet</h3>
+            <p>Vælg navn og ordrenummer.</p>
+            <p>Sortér først efter kunde-id og derefter efter ordre-id.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section data-slide id="inner-join" data-title="INNER JOIN finder par" data-steps="3" data-preview="3">
+      <header class="heading">
+        <p>INNER JOIN</p>
+        <h2>Ét match giver én række</h2>
+      </header>
+      <div class="board matching">
+        <div class="customers"></div>
+        <div class="orders"></div>
+        <div class="result"></div>
+        <svg class="wires" aria-hidden="true"></svg>
+      </div>
+      <p class="observation" data-when="0">Følg <code>c.id = o.customer_id</code> fra venstre mod højre.</p>
+      <p class="observation" data-when="1">Anna matcher ordre 10. Begge har kundenummer 1.</p>
+      <p class="observation" data-when="2">Ordre 12 matcher også Anna. Hendes navn kommer med igen.</p>
+      <p class="observation" data-when="3">Bo matcher ordre 11. Vi har nu tre par fordelt på to kunder.</p>
+    </section>
+
+    <section data-slide id="left-join" data-title="LEFT JOIN bevarer alle kunder" data-steps="2" data-preview="2">
+      <header class="guide">
+        <img src="assets/question.webp" alt="">
+        <div>
+          <p>Raymond</p>
+          <h2 data-when="0">Hvor blev Clara af?</h2>
+          <h2 data-when="1">Clara har ingen ordre.</h2>
+          <h2 data-when="2">Hvilken række er ny?</h2>
+        </div>
+      </header>
+      <div class="board comparison">
+        <div class="result"></div>
+        <div class="extra"></div>
+      </div>
+      <p class="observation" data-when="0"><code>FROM customers AS c INNER JOIN orders AS o</code></p>
+      <p class="observation" data-when="1"><code>FROM customers AS c <strong>LEFT JOIN</strong> orders AS o</code></p>
+      <p class="observation" data-when="2"><code>LEFT JOIN</code> bevarer alle kunder. Uden et match får ordrefelterne værdien <code>NULL</code>.</p>
+    </section>
+
+    <section data-slide id="ordre-13" data-title="Den anonyme ordre" data-steps="1" data-preview="1">
+      <header class="guide">
+        <img src="assets/thinking.webp" alt="">
+        <div>
+          <p>Raymond</p>
+          <h2 data-when="0">Kommer ordre 13 med i LEFT JOIN?</h2>
+          <h2 data-when="1">Ordre 13 mangler en kunde.</h2>
+        </div>
+      </header>
+      <div class="board sources">
+        <div class="customers"></div>
+        <div class="orders"></div>
+        <svg class="wires" aria-hidden="true"></svg>
+      </div>
+      <p class="observation" data-when="0">Vi starter stadig med <code>customers</code> til venstre.</p>
+      <p class="observation" data-when="1">Ingen kunde matcher <code>NULL</code>. Den anonyme ordre er derfor udeladt i begge resultater.</p>
+    </section>
+
+    <section data-slide id="uden-ordrer" data-title="Find kunder uden ordrer" data-steps="2" data-preview="1">
+      <header class="heading">
+        <p>Prøv selv</p>
+        <h2>Hvem har aldrig bestilt noget?</h2>
+      </header>
+      <div class="workbench">
+        <pre class="sql" aria-label="SQL-forespørgsel"><code><span><b>SELECT</b> c.name <b>AS</b> kunde,</span>
+<span>       o.id <b>AS</b> ordre</span>
+<span><b>FROM</b> customers <b>AS</b> c</span>
+<span><b>LEFT JOIN</b> orders <b>AS</b> o</span>
+<span>  <b>ON</b> c.id = o.customer_id</span>
+<span data-when="0" class="blank">  …</span><span data-when="1 2" data-line="1 2"><b>WHERE</b> o.id <b>IS NULL</b></span>
+<span><b>ORDER BY</b> c.id, o.id;</span></code></pre>
+        <div class="result"></div>
+      </div>
+      <p class="observation" data-when="0">Hvilken betingelse kan udvælge kunder uden et match?</p>
+      <p class="observation" data-when="1">En rigtig ordre har altid et id. Hvem bliver tilbage efter filtreringen?</p>
+      <p class="observation" data-when="2"><code>IS NULL</code> finder den række, hvor der mangler et ordrenummer.</p>
+    </section>
+
+    <section data-slide id="ny-ordre" data-title="Når Clara køber kaffe" data-steps="1">
+      <header class="guide">
+        <img src="assets/coffee.webp" alt="">
+        <div>
+          <p>Et nyt køb i minicaféen</p>
+          <h2>Clara køber en kop kaffe.</h2>
+        </div>
+      </header>
+      <div class="challenge" data-when="0">
+        <div class="purchase"></div>
+        <h3>Hvor mange rækker giver hver JOIN nu?</h3>
+      </div>
+      <div class="board comparison" data-when="1">
+        <div class="result"></div>
+        <div class="extra"></div>
+      </div>
+      <p class="observation" data-when="0">Clara har kundenummer 3 og får ordre 14. Alle andre data er uændrede.</p>
+      <p class="observation" data-when="1">Begge giver fire rækker, fordi alle tre kunder nu har mindst én ordre.</p>
+    </section>
+  </main>
+  <script src="../shared/components/table.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

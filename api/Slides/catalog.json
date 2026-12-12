@@ -1,0 +1,104 @@
+[
+  {
+    "slug": "sql-joins",
+    "title": "SQL JOINs med Raymond",
+    "subject": "Database",
+    "level": "H1",
+    "description": "Følg minicaféens kunder og ordrer. Se, hvorfor Clara først kommer med ved LEFT JOIN.",
+    "keywords": [
+      "SQL",
+      "JOIN",
+      "INNER JOIN",
+      "LEFT JOIN",
+      "Raymond",
+      "NULL",
+      "fremmednøgler",
+      "tabeller",
+      "minicafé",
+      "databaser"
+    ],
+    "cover": "previews/sql-joins.webp",
+    "slides": [
+      {
+        "id": "sql-joins",
+        "title": "SQL JOINs med Raymond",
+        "thumbnail": "previews/sql-joins.webp"
+      },
+      {
+        "id": "minicafeen",
+        "title": "Kunder og ordrer",
+        "thumbnail": "previews/minicafeen.webp"
+      },
+      {
+        "id": "join-betingelsen",
+        "title": "Sådan læser du en JOIN",
+        "thumbnail": "previews/join-betingelsen.webp"
+      },
+      {
+        "id": "inner-join",
+        "title": "INNER JOIN finder par",
+        "thumbnail": "previews/inner-join.webp"
+      },
+      {
+        "id": "left-join",
+        "title": "LEFT JOIN bevarer alle kunder",
+        "thumbnail": "previews/left-join.webp"
+      },
+      {
+        "id": "ordre-13",
+        "title": "Den anonyme ordre",
+        "thumbnail": "previews/ordre-13.webp"
+      },
+      {
+        "id": "uden-ordrer",
+        "title": "Find kunder uden ordrer",
+        "thumbnail": "previews/uden-ordrer.webp"
+      },
+      {
+        "id": "ny-ordre",
+        "title": "Når Clara køber kaffe",
+        "thumbnail": "previews/ny-ordre.webp"
+      }
+    ]
+  },
+  {
+    "slug": "order-by",
+    "title": "ORDER BY med Raymond",
+    "subject": "Database",
+    "level": "H1",
+    "description": "Sortér minicaféens kunder efter navn og by. Følg Anna, når rækkefølgen vender.",
+    "keywords": [
+      "SQL",
+      "ORDER BY",
+      "sortering",
+      "ASC",
+      "DESC",
+      "Raymond",
+      "minicafé",
+      "databaser"
+    ],
+    "cover": "previews/order-by.webp",
+    "slides": [
+      {
+        "id": "order-by",
+        "title": "ORDER BY med Raymond",
+        "thumbnail": "previews/order-by.webp"
+      },
+      {
+        "id": "retning",
+        "title": "Stigende og faldende",
+        "thumbnail": "previews/retning.webp"
+      },
+      {
+        "id": "to-kolonner",
+        "title": "Når to kunder bor i samme by",
+        "thumbnail": "previews/to-kolonner.webp"
+      },
+      {
+        "id": "forudsig",
+        "title": "Forudsig rækkefølgen",
+        "thumbnail": "previews/forudsig.webp"
+      }
+    ]
+  }
+]

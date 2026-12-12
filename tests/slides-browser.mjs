@@ -1,0 +1,123 @@
+// dotnet run --project web --no-launch-profile --urls http://127.0.0.1:5328
+// node tests/slides-browser.mjs [local origin]. Auth & API are isolated browser fixtures.
+import assert from 'node:assert/strict';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { browserSeed, createCaptureFixtures } from '../release-news/fixtures.mjs';
+
+const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:5328').origin;
+assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname));
+const {chromium} = createRequire(new URL('../release-news/package.json',import.meta.url))('playwright');
+const files = new URL('../api/Slides/',import.meta.url);
+const dest = new URL('../.tools/slides-qa/',import.meta.url);
+await mkdir(dest,{recursive:true});
+const browser = await chromium.launch();
+const context = await browser.newContext({serviceWorkers:'block', viewport:{width:1380,height:850}});
+const page = await context.newPage();
+const seed = browserSeed();
+const fixtures = createCaptureFixtures();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => {
+    if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) console.log(m.text().slice(0,320));
+});
+page.setDefaultTimeout(15000);
+await page.addInitScript(s => {
+    if (window !== parent) return;
+    sessionStorage.setItem('mt_access_token',s.token);
+    sessionStorage.setItem('mt_expires_at',s.expiresAt);
+    localStorage.setItem('lup-theme','light');
+},seed);
+await page.route('**/*',async route=>{
+    const req = route.request(), url = new URL(req.url());
+    if (url.origin !== origin) return route.abort();
+    if (/^\/appsettings.*\.json$/.test(url.pathname)) return route.fulfill({ json:{
+        ApiBaseUrl:origin+'/api/', Auth:{ClientId:'fixture',Authority:'https://invalid.example',RedirectPath:'/auth/callback'}
+    }});
+    if (url.pathname.startsWith('/api/slides')){
+        if (req.headers().authorization !== 'Bearer '+seed.token) return route.fulfill({status:401});
+        const path = url.pathname.slice('/api/slides/'.length);
+        const file = path ? path.replace(/\/document$/,'/index.html').replace('/files/','/') : 'catalog.json';
+        const ref = new URL(file,files);
+        assert.ok(ref.href.startsWith(files.href));
+        return route.fulfill({body:await readFile(ref), contentType:file.endsWith('webp')?'image/webp':
+            file.endsWith('json')?'application/json':'application/octet-stream'});
+    }
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/hubs/'))
+        return route.fulfill(await fixtures(req.url(),req.method()) ?? {status:404});
+    return route.continue();
+});
+const snap = async name=>page.screenshot({path:new URL(name+'.png',dest).pathname.replace(/^\/(?=[A-Z]:)/i,'')});
+const key = k=>page.keyboard.press(k);
+const frame=page.frameLocator('iframe[title]');
+const at = (id,step)=>frame.locator('#stage[data-slide-id="'+id+'"][data-step="'+step+'"]').waitFor();
+try {
+    await page.goto(origin+'/slides',{waitUntil:'domcontentloaded'});
+    await page.locator('.slide-preview img').first().waitFor({timeout:60000});
+    await page.waitForFunction(()=>[...document.querySelectorAll('.slide-preview img')].filter(i=>i.naturalWidth).length>=2);
+    await snap('gallery');
+    const capture = await page.locator('.slide-library').screenshot();
+    const webp = await page.evaluate(async data=>{
+        const img=new Image();
+        img.src='data:image/png;base64,'+data;
+        await img.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=img.width;canvas.height=img.height;
+        canvas.getContext('2d').drawImage(img,0,0);
+        return canvas.toDataURL('image/webp',.9).split(',')[1];
+    },capture.toString('base64'));
+    await writeFile(new URL('gallery.webp',dest),Buffer.from(webp,'base64'));
+    const search=page.getByRole('searchbox');
+    await search.fill('ukendt-fag-123');
+    await page.getByText('Nulstil søgning og filtre').click();
+    await page.getByLabel('Fag',{exact:true}).selectOption('Database');
+    await page.getByLabel('Hovedforløb').selectOption('H1');
+    await search.pressSequentially('LEFT JOIN',{delay:50});
+    await page.waitForFunction(()=>document.querySelectorAll('article.deck').length===1);
+    await page.locator('.deck .open-index').click();
+    await page.locator('.overview img').nth(7).waitFor();
+    await snap('index');
+    await page.locator('a[href$="#left-join"]').click();
+    await at('left-join',0);
+    assert.ok(await frame.locator('body').evaluate(()=>{try{void parent.document;return false}catch{return true}}));
+    await key('PageDown');
+    await at('left-join',1);
+    await key('PageDown');
+    await page.waitForTimeout(740);
+    await at('left-join',1);
+    assert.equal(await frame.locator('#left-join tbody tr:visible').count(),4);
+    await key('ArrowRight');
+    await at('left-join',2);
+    await page.waitForTimeout(650);
+    await snap('compare');
+    assert.equal(await frame.locator('#left-join table:visible').count(),2);
+    await key('PageUp'); await at('left-join',1);
+    await key('PageUp'); await at('left-join',0);
+    await key('PageUp'); await at('inner-join',3);
+    await page.locator('[data-action=fullscreen]').click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.locator('.player-bar a').first().click();
+    await search.waitFor();
+    assert.equal(await search.inputValue(),'LEFT JOIN');
+    await page.locator('.deck .start').click();
+    await at('sql-joins',0);
+    await key('PageDown');await at('minicafeen',0);
+    await key('ArrowLeft');await at('sql-joins',0);
+    await page.locator('.player-bar a').first().click();
+    await search.fill('ORDER BY');
+    await page.locator('.deck .start').first().click();
+    await at('order-by',0);
+    await page.locator('.player-bar a').first().click();
+    await search.fill('');
+    await page.setViewportSize({width:375,height:820});
+    await page.locator('.slide-preview img').nth(1).waitFor();
+    await snap('mobile');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors,[]);
+    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY og mobil.');
+} catch (e) {
+    await snap('failed');
+    console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));
+    throw e;
+} finally { await browser.close(); }

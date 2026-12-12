@@ -1,0 +1,2 @@
+.slide-preview { display:grid; place-items:center; background:var(--tint); aspect-ratio:16/9; color:var(--muted); font-size:14px; }
+.slide-preview img { width:100%; height:auto; display:block; }

@@ -32,6 +32,7 @@
                     <a href="/courses" class="@(HoldsIsCurrent ? "active" : null)" aria-current="@(HoldsIsCurrent ? "true" : null)">Mine hold</a>
                     <a href="/valgfag" class="@(ElectivesIsCurrent ? "active" : null)" aria-current="@(ElectivesIsCurrent ? "page" : null)">Valgfag</a>
                     <a href="/library" class="@(LibraryIsCurrent ? "active" : null)" aria-current="@(LibraryIsCurrent ? "true" : null)">Oversigt</a>
+                    <NavLink href="/slides">Slides</NavLink>
                     <a href="/notes" class="@(NotebookIsCurrent ? "active" : null)" aria-current="@(NotebookIsCurrent ? "true" : null)">Notesbøger</a>
                 </nav>
                 <details class="lup-mobile-nav">
@@ -40,6 +41,7 @@
                         <a href="/courses" class="@(HoldsIsCurrent ? "active" : null)" aria-current="@(HoldsIsCurrent ? "true" : null)">Mine hold</a>
                         <a href="/valgfag" class="@(ElectivesIsCurrent ? "active" : null)" aria-current="@(ElectivesIsCurrent ? "page" : null)">Valgfag</a>
                         <a href="/library">Oversigt</a>
+                        <NavLink href="/slides">Slides</NavLink>
                         <a href="/notes">Notesbøger</a>
                         @foreach (var link in NotebookLinks) { <NavLink href="@link.Href">@link.Label</NavLink> }
                     </nav>

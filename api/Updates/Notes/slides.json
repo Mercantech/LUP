@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "title": "Gennemgå SQL med Raymond i Slides",
+  "description": "Åbn Slides og vælg SQL JOINs med Raymond. Brug klikkeren eller piletasterne til at se, hvilke kunder der får en række i resultatet. Vælg Vis 8 slides i galleriet for at springe direkte til LEFT JOIN.",
+  "link": {
+    "path": "/slides",
+    "label": "Åbn Slides"
+  },
+  "after": {
+    "id": "slides",
+    "alt": "Slides med de to præsentationer SQL JOINs og ORDER BY, søgefelt og filtre for fag og hovedforløb."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

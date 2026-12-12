@@ -1,0 +1,20 @@
+/* Skalér hele tavlen, så alle illustrationer og tabeller bevarer deres proportioner. */
+:root {
+    --slide-backdrop: #0c1525;
+    --slide-paper: #fff;
+    --slide-ink: #122541;
+    --slide-font: "Segoe UI", Arial, sans-serif;
+    --slide-focus: #2272da;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow-x: clip; }
+body { background: var(--slide-backdrop); font-family: var(--slide-font); color: var(--slide-ink); }
+*, *::before, *::after { box-sizing: border-box; }
+#stage { width: 1600px; transform-origin: top left; }
+html[data-player] body { overflow-y: clip; }
+html[data-player] #stage { position: absolute; top: 50%; left: 50%; transform-origin: center; height: 900px; transform: translate(-50%, -50%) scale(var(--stage-scale,1)); }
+[data-slide] { position: relative; width: 1600px; height: 900px; overflow: clip; background: var(--slide-paper); }
+[data-slide][hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--slide-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+}

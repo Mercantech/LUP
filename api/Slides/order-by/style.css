@@ -1,0 +1,68 @@
+/* Minicaféens gæstebog. The paper and the highlighted customer stay constant. */
+#stage {
+  --ink: #31221f;
+  --copper: #923a21;
+  --rule: #c9b9a2;
+  --cream: #fcf6e8;
+  --mono: Consolas, 'Liberation Mono', 'Courier New', monospace;
+  color: var(--ink);
+  font: 500 36px/1.32 'Segoe UI', Arial, sans-serif;
+  background: var(--cream);
+}
+#stage [data-slide] { background: var(--cream); padding: 72px 86px; }
+#stage [hidden] { display: none !important; }
+#stage :is(h1, h2, p, pre) { margin: 0; }
+#stage :is(h1, h2) { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -3px; }
+#stage h2 { font-size: 80px; line-height: 1.15; }
+#stage :is(header,.opening) > p { font-size: 31px; font-weight: 650; color: var(--copper); }
+#stage header { display: grid; gap: 8px; padding-bottom: 32px; border-bottom: 3px solid var(--ink); }
+#stage .demo {
+  display: grid;
+  grid-template-columns: 696px 1fr;
+  gap: 58px;
+  min-height: 478px;
+  align-items: center;
+}
+#stage code { font-family: var(--mono); }
+#stage pre { font-size: 35px; line-height: 1.4; }
+#stage :is(code b, footer code, p code) { color: var(--copper); font-weight: 700; }
+#stage strong { background: #ffcd66; font-weight: 700; }
+#stage .demo p { margin-top: 37px; max-width: 655px; }
+#stage footer { font-size: 32px; padding-top: 20px; border-top: 2px solid var(--rule); }
+#stage #order-by { background: #ffda8b; }
+#stage .opening { position: absolute; top: 150px; left: 80px; }
+#stage .opening > p { color: var(--ink); }
+#stage h1 { font-size: 134px; letter-spacing: -5px; margin: 28px 0 42px; line-height: 1.1; }
+#stage h1 em { color: var(--copper); }
+#stage .opening h2 { font-size: 71px; font-weight: 400; line-height: 1.14; letter-spacing: -1.6px; }
+#stage .opening .byline { margin-top: 56px; padding-top: 18px; border-top: 3px solid var(--ink); width: fit-content; }
+#stage #order-by img { position: absolute; top: 122px; right: 68px; width: 631px; height: 631px; }
+#stage #forudsig img { justify-self: center; width: 450px; height: 450px; }
+#stage .slide-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+  font-size: 42px;
+  color: var(--ink);
+  text-align: left;
+}
+#stage .slide-table caption {
+  padding: 5px 0 17px;
+  text-align: left;
+  font: bold 36px Georgia, 'Times New Roman', serif;
+  letter-spacing: -.5px;
+}
+#stage .slide-table :is(td, th) { padding: 0 24px; height: 86px; }
+#stage .slide-table td { background: #fffdf6; border-bottom: 2px solid var(--rule); }
+#stage .slide-table th {
+  font: 600 32px var(--mono);
+  background: var(--ink);
+  color: white;
+  height: 68px;
+}
+#stage .slide-table th.is-key { color: #ffda8b; }
+#stage .slide-table td.is-key { font-weight: 700; }
+#stage .slide-table .is-marked td { background: #ffda8b; color: #562002; border-bottom-color: #dcaa50; }
+#stage .slide-table .is-marked { position: relative; z-index: 1; }
+#stage .slide-table th:first-child { width: 18%; }

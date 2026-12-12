@@ -10,6 +10,21 @@ namespace Mercantec.Tech.Api.Tests;
 
 public sealed partial class ReferencesTests
 {
+    [Fact]
+    public async Task Slides_are_searchable_only_for_members_and_link_to_the_matching_slide()
+    {
+        const string pilot = "/slides/sql-joins";
+        Assert.DoesNotContain(Mercantec.Tech.Web.Public.PublicGlobalSearch.Search("SQL JOINs"),
+            hit => hit.Href.StartsWith("/slides", StringComparison.Ordinal));
+        Assert.Contains((await GlobalSearchAs(User(student), "slides", Pages)).Items, hit => hit.Href == "/slides");
+        Assert.Contains((await GlobalSearchAs(User(student), "sql joins", All)).Items, hit => hit.Href == pilot);
+        Assert.Contains((await GlobalSearchAs(User(teacher, true), "Raymond H1", Materials)).Items, hit => hit.Href == pilot);
+        var targeted = await GlobalSearchAs(User(outsider), "left join", Materials);
+        Assert.Single(targeted.Items, hit => hit.Href == pilot + "#left-join");
+        Assert.DoesNotContain((await GlobalSearchAs(User(student), "left join", Files)).Items,
+            hit => hit.Href.StartsWith("/slides", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("MCP", All)]
     [InlineData("Claude", Pages)]

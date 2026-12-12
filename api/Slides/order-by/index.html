@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORDER BY med Raymond</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="order-by" data-title="ORDER BY med Raymond" data-steps="0">
+      <div class="opening">
+        <p>Database på H1</p>
+        <h1>ORDER <em>BY</em></h1>
+        <h2>Følg Anna gennem<br>minicaféens kundeliste.</h2>
+        <p class="byline">Med Raymond</p>
+      </div>
+      <img src="assets/sort.webp" alt="Raymond sorterer rækker i en tabel">
+    </section>
+
+    <section data-slide id="retning" data-title="Stigende og faldende" data-steps="2" data-preview="1">
+      <header>
+        <p>Sortér efter navn</p>
+        <h2 data-when="0">Hvor står Anna?</h2>
+        <h2 data-when="1">Fra A til Å</h2>
+        <h2 data-when="2">Fra Å til A</h2>
+      </header>
+      <div class="demo">
+        <div>
+          <pre><code><b>SELECT</b> id, name, city
+<b>FROM</b> customers<span data-when="0">;</span><span data-when="1 2">
+<b>ORDER BY</b> name <strong data-when="1">ASC</strong><strong data-when="2">DESC</strong>;</span></code></pre>
+          <p data-when="0">Uden <code>ORDER BY</code> er rækkefølgen ikke garanteret. Her er ét muligt resultat.</p>
+          <p data-when="1"><code>ASC</code> sorterer stigende. Det er standarden, når retningen udelades.</p>
+          <p data-when="2"><code>DESC</code> sorterer faldende. Hele rækken flytter med Anna, også hendes id og by.</p>
+        </div>
+        <div class="ledger"></div>
+      </div>
+      <footer>Sorteringen ændrer kun den viste rækkefølge. De gemte data er uændrede.</footer>
+    </section>
+
+    <section data-slide id="to-kolonner" data-title="Når to kunder bor i samme by" data-steps="2" data-preview="1">
+      <header>
+        <p>Sortér efter to kolonner</p>
+        <h2 data-when="0">Hvem står først i Viborg?</h2>
+        <h2 data-when="1">Anna før Clara</h2>
+        <h2 data-when="2">Clara før Anna</h2>
+      </header>
+      <div class="demo">
+        <div>
+          <pre><code><b>SELECT</b> id, name, city
+<b>FROM</b> customers
+<b>ORDER BY</b> city <b>COLLATE</b> "C"<span data-when="0">;</span><span data-when="1 2">,
+         <strong data-when="1">name ASC</strong><strong data-when="2">name DESC</strong>;</span></code></pre>
+          <p data-when="0">Begge bor i Viborg. Byen alene afgør ikke deres indbyrdes rækkefølge.</p>
+          <p data-when="1">Når byen er den samme, sorterer vi videre efter navn i stigende orden.</p>
+          <p data-when="2">Det er kun navnene i samme by, der bytter plads. Bo står stadig først.</p>
+        </div>
+        <div class="ledger"></div>
+      </div>
+      <footer>Med <code>COLLATE "C"</code> i PostgreSQL kommer Aarhus før Viborg ved stigende sortering.</footer>
+    </section>
+
+    <section data-slide id="forudsig" data-title="Forudsig rækkefølgen" data-steps="1">
+      <header>
+        <p>Raymond spørger</p>
+        <h2 data-when="0">Hvem kommer først nu?</h2>
+        <h2 data-when="1">Anna, Clara og til sidst Bo.</h2>
+      </header>
+      <div class="demo">
+        <div>
+          <pre><code><b>SELECT</b> id, name, city
+<b>FROM</b> customers
+<b>ORDER BY</b> city <b>COLLATE</b> "C" <strong>DESC</strong>,
+         name <strong>ASC</strong>;</code></pre>
+          <p data-when="0">Læs hver retning for sig. Hvilken by kommer først? Hvilket navn kommer først i den by?</p>
+          <p data-when="1">Faldende by sætter Viborg først. Stigende navn sætter Anna før Clara.</p>
+        </div>
+        <img src="assets/eureka.webp" data-when="0" alt="Raymond har fået en idé">
+        <div class="ledger" data-when="1"></div>
+      </div>
+      <footer>Hver kolonne i <code>ORDER BY</code> kan have sin egen retning.</footer>
+    </section>
+  </main>
+  <script src="../shared/components/table.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

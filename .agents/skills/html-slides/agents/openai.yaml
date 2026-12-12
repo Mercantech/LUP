@@ -1,0 +1,4 @@
+interface:
+  display_name: "LUP Slides"
+  short_description: "Byg og ret klikstyrede præsentationer til LUP"
+  default_prompt: "Brug $html-slides til at lave en LUP-præsentation af lektionen med trinvis gennemgang og klikker."

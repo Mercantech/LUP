@@ -3,6 +3,7 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.References;
+using Mercantec.Tech.Api.Slides;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Public;
 using Microsoft.EntityFrameworkCore;
@@ -56,14 +57,40 @@ internal sealed class GlobalSearchService(AppDbContext db, TimeProvider clock)
         if (Includes(Category.People)) privateHits.AddRange(await PeopleAsync(user, sub, ct));
         if (Includes(Category.KnowledgeChecks)) privateHits.AddRange(await KnowledgeChecksAsync(user, sub, publishedOnly, ct));
         if (Includes(Category.Electives)) privateHits.AddRange(await ElectivesAsync(user, publishedOnly, ct));
-        if (Includes(Category.Pages)) privateHits.AddRange(PublicGlobalSearch.MemberPages());
+        if (Includes(Category.Pages))
+        {
+            privateHits.AddRange(PublicGlobalSearch.MemberPages());
+            privateHits.Add(new(Category.Pages, "Side", "Slides", "/slides", "Undervisning", "Præsentationer til undervisningen"));
+        }
 
         var matches = publicHits.Concat(privateHits.Where(hit => PublicGlobalSearch.Matches(hit, query)))
+            .Concat(Includes(Category.Materials) ? SlideHits(query) : [])
             .DistinctBy(hit => hit.Href, StringComparer.Ordinal);
         var ordered = PublicGlobalSearch.Rank(matches, query).ToArray();
         var items = ordered.Skip(offset).Take(limit).Select(hit => hit.Description is { Length: > 200 } description
             ? hit with { Description = description[..(char.IsHighSurrogate(description[199]) ? 199 : 200)].TrimEnd() + "…" } : hit);
         return new(items.ToArray(), ordered.Length);
+    }
+
+    private static IEnumerable<GlobalSearchHit> SlideHits(string query)
+    {
+        var terms = PublicGlobalSearch.SearchWords(query);
+        foreach (var deck in SlideCatalog.Decks)
+        {
+            var context = $"{deck.Subject} · {deck.Level}";
+            var index = $"{deck.Title} Slides {context} {deck.Description} {string.Join(' ', deck.Keywords)} "
+                + string.Join(' ', deck.Slides.Select(slide => slide.Title));
+            if (!terms.All(term => index.Contains(term, StringComparison.CurrentCultureIgnoreCase))) continue;
+
+            // Return a single result per deck. A precise slide query can start at that
+            // slide, whereas subject, keyword and deck searches start at the cover.
+            var target = deck.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ? null
+                : deck.Slides.FirstOrDefault(slide => slide.Title.Equals(query, StringComparison.CurrentCultureIgnoreCase)
+                    || slide.Id.Replace('-', ' ').Equals(query, StringComparison.CurrentCultureIgnoreCase));
+            var href = $"/slides/{deck.Slug}";
+            yield return new(Category.Materials, "Slides", deck.Title, target is null ? href : $"{href}#{target.Id}",
+                target is null ? context : $"{context} · {target.Title}", deck.Description);
+        }
     }
 
     private async Task<List<GlobalSearchHit>> PeopleAsync(ClaimsPrincipal user, Guid sub, CancellationToken ct)

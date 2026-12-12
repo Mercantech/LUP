@@ -1,0 +1,147 @@
+@page "/slides"
+@page "/slides/{Slug}/oversigt"
+@implements IDisposable
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<PageTitle>@(_selected?.Title ?? "Slides") · LUP</PageTitle>
+<div class="slide-library">
+    @if (Slug is not null)
+    {
+        <a class="library-back" href="@LibraryUrl">Tilbage til Slides</a>
+    }
+    <header class="library-heading">
+        <h1>@(_selected?.Title ?? "Slides")</h1>
+        @if (Slug is null)
+        {
+            <div class="slide-filters" role="search" aria-label="Find en præsentation">
+                <label class="slide-search">
+                    <UiIcon Name="search" />
+                    <input type="search" placeholder="Søg efter emne eller figur" aria-label="Søg i Slides"
+                           maxlength="120" value="@Query" @oninput='e => Filter("q", e.Value)' />
+                </label>
+                <select aria-label="Fag" value="@Subject" @onchange='e => Filter("fag", e.Value)'>
+                    <option value="">Alle fag</option>
+                    @foreach (var value in _decks.Select(d => d.Subject).Distinct().Order())
+                    {
+                        <option value="@value">@value</option>
+                    }
+                </select>
+                <select aria-label="Hovedforløb" value="@Level" @onchange='e => Filter("trin", e.Value)'>
+                    <option value="">Alle hovedforløb</option>
+                    @foreach (var value in _decks.Select(d => d.Level).Distinct().Order())
+                    {
+                        <option value="@value">@value</option>
+                    }
+                </select>
+            </div>
+        }
+        else if (_selected is { } current)
+        {
+            <a class="action" href="@DeckUrl(current)">Start fra begyndelsen</a>
+        }
+    </header>
+    @if (_failed)
+    {
+        <div class="feedback" role="alert">
+            <p>Slides kunne ikke indlæses.</p>
+            <button type="button" class="secondary" @onclick="LoadAsync">Prøv igen</button>
+        </div>
+    }
+    else if (_loading)
+    {
+        <div class="loading" role="status">Henter slides…</div>
+    }
+    else if (_selected is { } deck)
+    {
+        <p class="description">@deck.Description</p>
+        <ol class="slide-grid overview">
+            @for (int i = 0; i < deck.Slides.Length; i++)
+            {
+                var slide = deck.Slides[i];
+                <li @key="(deck.Slug, slide.Id)">
+                    <a class="start" href="@(DeckUrl(deck) + "#" + slide.Id)">
+                        <SlideThumbnail Slug="@deck.Slug" Path="@slide.Thumbnail" />
+                        <span class="slide-name"><span>@(i + 1)</span>@slide.Title</span>
+                    </a>
+                </li>
+            }
+        </ol>
+    }
+    else if (Slug is not null)
+    {
+        <p role="alert">Præsentationen findes ikke længere.</p>
+    }
+    else if (_decks.Length == 0)
+    {
+        <p role="status">Der er endnu ingen udgivne præsentationer.</p>
+    }
+    else if (Matches.Length == 0)
+    {
+        <div class="feedback">
+            <p role="status">Ingen præsentationer matcher dit valg.</p>
+            <a class="secondary" href="/slides">Nulstil søgning og filtre</a>
+        </div>
+    }
+    else
+    {
+        <div class="slide-grid">
+            @foreach (var item in Matches)
+            {
+                <article @key="item.Slug" class="deck">
+                    <a class="start" href="@DeckUrl(item)" aria-label="@($"Start {item.Title}")">
+                        <SlideThumbnail Slug="@item.Slug" Path="@item.Cover" />
+                        <div class="caption">
+                            <h2>@item.Title</h2>
+                            <span class="subject">@item.Subject <span>/</span> @item.Level</span>
+                            <p>@item.Description</p>
+                        </div>
+                    </a>
+                    <a class="open-index" href="@($"/slides/{item.Slug}/oversigt{QueryString}")"
+                       aria-label="@($"Vis {item.Slides.Length} slides i {item.Title}")">
+                        <UiIcon Name="panel" /> Vis @item.Slides.Length slides <UiIcon Name="chevron" />
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    [SupplyParameterFromQuery(Name = "fag")] public string? Subject { get; set; }
+    [SupplyParameterFromQuery(Name = "trin")] public string? Level { get; set; }
+    private readonly CancellationTokenSource _stop = new();
+    private SlideDeck[] _decks = [];
+    private bool _failed, _loading = true;
+    private SlideDeck? _selected => _decks.FirstOrDefault(d => d.Slug == Slug);
+    private string QueryString => new Uri(Nav.Uri).Query;
+    private string LibraryUrl => "/slides" + QueryString;
+    private string DeckUrl(SlideDeck item) => $"/slides/{item.Slug}{QueryString}";
+
+    private SlideDeck[] Matches => _decks.Where(d =>
+        (string.IsNullOrEmpty(Subject) || Subject == d.Subject) &&
+        (string.IsNullOrEmpty(Level) || Level == d.Level) &&
+        (string.IsNullOrWhiteSpace(Query) || string.Join(" ", new[] { d.Title, d.Description, d.Subject, d.Level }
+            .Concat(d.Keywords).Concat(d.Slides.Select(s => s.Title)))
+            .Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase))).ToArray();
+
+    private void Filter(string key, object? value)
+    {
+        var text = value?.ToString();
+        Nav.NavigateTo(Nav.GetUriWithQueryParameter(key, string.IsNullOrEmpty(text) ? null : text), replace: true);
+    }
+    protected override Task OnInitializedAsync() => LoadAsync();
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _failed = false;
+        try { _decks = await Http.GetFromJsonAsync<SlideDeck[]>("slides", _stop.Token) ?? []; }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+        { _failed = true; }
+        finally { _loading = false; }
+    }
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}
