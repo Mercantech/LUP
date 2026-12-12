@@ -1,14 +1,14 @@
 {
   "date": "2026-12-12",
-  "title": "Gennemgå SQL med Raymond i Slides",
-  "description": "Åbn Slides og vælg SQL JOINs med Raymond. Brug klikkeren eller piletasterne til at se, hvilke kunder der får en række i resultatet. Vælg Vis 8 slides i galleriet for at springe direkte til LEFT JOIN.",
+  "title": "Gennemgå normalformer med Raymond i Slides",
+  "description": "Åbn Slides og vælg Normalformer med Raymond. Brug piletasterne eller klikkeren til at dele caféens ordreark i fire tabeller. Vælg Vis 40 slides i galleriet for at springe direkte til en normalform eller en øvelse.",
   "link": {
-    "path": "/slides",
-    "label": "Åbn Slides"
+    "path": "/slides/normalformer",
+    "label": "Åbn Normalformer med Raymond"
   },
   "after": {
     "id": "slides",
-    "alt": "Slides med de to præsentationer SQL JOINs og ORDER BY, søgefelt og filtre for fag og hovedforløb."
+    "alt": "Slides med SQL JOINs, ORDER BY og Normalformer med Raymond. Under den nye præsentation står Vis 40 slides."
   },
   "authors": [
     "Mathias"

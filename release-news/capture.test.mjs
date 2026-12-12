@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } from './fixtures.mjs';
@@ -175,13 +175,22 @@ test('browser launch failures return safe codes for every selected scenario with
   }
 });
 
+test('slides gallery mirrors the published catalogue but only serves covers', async () => {
+  assert.equal(scenarios.find(scenario => scenario.id === 'slides').route, '/slides');
+  const decks = JSON.parse(fixtureResponse('/api/slides').body);
+  assert.deepEqual(decks, JSON.parse(await readFile(new URL('../api/Slides/catalog.json', import.meta.url), 'utf8')));
+  for (const deck of decks) {
+    const path = '/api/slides/' + deck.slug;
+    const cover = fixtureResponse(path + '/files/' + deck.cover);
+    assert.equal(cover.body.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(fixtureResponse(path + '/document').status, 404);
+    for (const slide of deck.slides.filter(slide => slide.thumbnail !== deck.cover))
+      assert.equal(fixtureResponse(path + '/files/' + slide.thumbnail).status, 404);
+  }
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
   assert.equal(scenarios.length, 56);
-  assert.equal(scenarios.find(scenario => scenario.id === 'slides').route, '/slides');
-  for (const deck of JSON.parse(fixtureResponse('/api/slides').body)) {
-    const cover = fixtureResponse('/api/slides/' + deck.slug + '/files/' + deck.cover);
-    assert.equal(cover.body.toString('ascii', 8, 12), 'WEBP');
-  }
   const uptime = scenarios.find(scenario => scenario.id === 'uptimedaddy');
   assert.equal(uptime.route, '/characters/uptimedaddy');
   assert.equal(uptime.link.path, uptime.route);

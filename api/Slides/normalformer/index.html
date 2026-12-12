@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fra én rodet cafébon til fire tabeller. Raymond gennemgår normalisering, nøgler, afhængigheder og SQL.">
+  <title>Normalformer med Raymond</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <header class="rail">
+      <div class="brand"><img src="assets/pixel-lup.svg" alt="LUP"><strong>Database</strong><span>H1</span></div>
+      <div class="chapter"><span></span><div class="segments" aria-hidden="true"></div></div>
+    </header>
+    <footer class="position"><span class="step"></span><span class="counter"></span></footer>
+    <section data-slide id="normalformer" data-title="Normalformer med Raymond" data-steps="0" data-chapter="0" class="dark cover">
+      <img class="raymond" src="assets/normalize.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="title"><h1>Normalformer</h1><p>Hvor mange steder<br>skal Anna flytte?</p><strong>Med Raymond</strong></div><div class="receipt cover-slip"><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p></div></div>
+        <p class="cue"></p>
+      </div>
+    </section>
+
+    <section data-slide id="bonen" data-title="Hvad fortæller én bon?" data-steps="2" data-chapter="1" data-preview="2">
+      <h2>Hvad fortæller én bon?</h2>
+      <img class="raymond" src="assets/coffee.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div><div class="note "><h3>Anna køber ind</h3><p>Vi udvider minicaféen. En bon kan nu indeholde flere forskellige varer.</p></div></div></div>
+        <p class="cue">Hvor mange varer køber Anna, og hvor mange linjer står der på bonen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div><div class="big "><b>3 varer</b><p>2 linjer på 1 bon</p></div></div></div>
+        <p class="cue">Espresso står på én linje med antal 2. Den anden linje er en croissant.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div><div class="sheet " data-set="bon10" data-mark="hot:2"></div></div></div>
+        <p class="cue">De to linjebeløb er 56,00 kr. og 22,50 kr. Tilsammen giver de <strong>78,50 kr.</strong></p>
+      </div>
+    </section>
+
+    <section data-slide id="ordrearket" data-title="Hvor mange steder skal Anna flytte?" data-steps="3" data-chapter="1" data-preview="1">
+      <h2>Hvor mange steder skal Anna flytte?</h2>
+      <img class="raymond" src="assets/curious.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="ark"></div></div>
+        <p class="cue">By betyder kundens <strong>aktuelle</strong> by. Anna flytter fra Viborg til Randers. Hvor skal vi rette?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="sheet " data-set="ark" data-mark="hot:0.2,1.2,3.2 key:0.1,1.1,3.1"></div></div>
+        <p class="cue">Tre celler på to boner beskriver én og samme oplysning om Anna.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="sheet " data-set="rettet" data-mark="key:0.2 bad:1.2,3.2"></div></div>
+        <p class="cue">Vi retter den første celle. Hvilken by vil næste medarbejder nu finde?</p>
+      </div>
+      <div class="view" data-at="3" hidden>
+        <div class="board"><div class="sheet " data-set="flyttet" data-mark="key:0.2,1.2,3.2"></div></div>
+        <p class="cue"><strong>Opdateringsanomali.</strong> Hver ekstra kopi kræver endnu en rettelse. Vi går tilbage til arket før flytningen.</p>
+      </div>
+    </section>
+
+    <section data-slide id="indsaetning" data-title="Kan vi sætte en ny vare på menuen?" data-steps="1" data-chapter="1">
+      <h2>Kan vi sætte en ny vare på menuen?</h2>
+      <img class="raymond" src="assets/confused.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="note "><h3>Chokoladebolle</h3><p>Den koster 18 kr. Ingen har endnu bestilt den.</p></div><div class="sheet " data-set="forslag"></div></div></div>
+        <p class="cue">En række i arket skal beskrive et salg. Hvilke værdier kan vi ikke udfylde?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="note "><h3>Indsættelsesanomali</h3><p>Varen kræver en ordre, før vi kan registrere den.</p></div><div class="sheet " data-set="forslag" data-mark="bad:0.0,0.1,0.3"></div></div></div>
+        <p class="cue">En opdigtet ordre vil forurene salgsrapporten. Vi har brug for et sted, hvor varen kan eksistere alene.</p>
+      </div>
+    </section>
+
+    <section data-slide id="sletning" data-title="Hvad forsvinder med sidste salg?" data-steps="2" data-chapter="1" data-preview="2">
+      <h2>Hvad forsvinder med sidste salg?</h2>
+      <img class="raymond" src="assets/warning.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="ark" data-mark="hot:1.*"></div></div>
+        <p class="cue">Kun én linje nævner en croissant. Forestil jer, at Anna fortryder den del af bestillingen.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="sheet " data-set="efter"></div></div>
+        <p class="cue"><strong>Sletteanomali.</strong> Nu kan vi heller ikke se, at caféen fører croissanter. Varen og salget delte samme række.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair equal"><div class="sheet " data-set="efter"></div><div class="sheet " data-set="varer" data-mark="key:2.*"></div></div></div>
+        <p class="cue">Med en særskilt varetabel kan vi fjerne en linje og beholde varen. Vi bruger de oprindelige køb i resten af eksemplet.</p>
+      </div>
+    </section>
+
+    <section data-slide id="normalisering" data-title="Hvad er normalisering?" data-steps="2" data-chapter="1" class="dark" data-preview="1">
+      <h2>Hvad er normalisering?</h2>
+      <img class="raymond" src="assets/proud.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="stack"><div class="fields"><span class="piece " data-move="field-Bon">Bon</span><span class="piece " data-move="field-Kunde">Kunde</span><span class="piece " data-move="field-Navn">Navn</span><span class="piece " data-move="field-By">By</span><span class="piece " data-move="field-Vare">Vare</span><span class="piece " data-move="field-Varenavn">Varenavn</span><span class="piece " data-move="field-Antal">Antal</span></div><div class="note "><h3>Flere slags fakta i samme række</h3><p>Arket blander, hvem Anna er, hvad caféen sælger, og hvad hun købte.</p></div></div></div>
+        <p class="cue">Normalisering er en metode til at organisere tabeller ud fra, hvilke felter der bestemmer andre felter.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="stack"><div class="flow"><span class="piece " data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece key" data-move="field-Navn">Navn</span><span class="piece key" data-move="field-By">By</span></div></div><div class="flow"><span class="piece " data-move="field-Vare">Vare</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece hot" data-move="field-Varenavn">Varenavn</span></div></div><div class="flow"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece " data-move="field-Antal">Antal</span></div></div></div></div>
+        <p class="cue">Målet er, at vi kan ændre én oplysning ét sted og stadig samle data korrekt. En normalform er et sæt krav, vi tester en tabel imod.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="note "><h3>1NF, 2NF og 3NF</h3><p>Vi undersøger først cellerne, så hele nøglen og til sidst de øvrige afhængigheder.</p></div><div class="note "><h3>Fra model til SQL</h3><p>Vi samler tabellerne igen og tester bonen. Bagefter udforsker vi BCNF, 4NF og 5NF.</p></div></div></div>
+        <p class="cue">Inden vi tegner tabellerne, må vi kende reglerne for en rigtig bestilling.</p>
+      </div>
+    </section>
+
+    <section data-slide id="regler" data-title="Hvad må én række betyde?" data-steps="1" data-chapter="1" class="dark">
+      <h2>Hvad må én række betyde?</h2>
+      <img class="raymond" src="assets/idea-notes.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="big "><b>Én bon</b><p>Én registreret kunde</p></div><div class="note "><h3>Caféens regler</h3><p>En kunde kan få flere boner. Hver bon får sit eget nummer.</p></div></div></div>
+        <p class="cue">Vi ser kun på køb med en kendt kunde. Kundenummeret følger kunden, også når navn eller by skifter.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>Én linje</b><p>Én vare på én bon</p></div><div class="note "><h3>Samme vare igen?</h3><p>Vi lægger antallet sammen. På en given bon har varen én aftalt stykpris.</p></div></div></div>
+        <p class="cue">Hvis to ens varer skal sælges til forskellige priser på samme bon, må vi ændre reglen og bruge fx linjenumre.</p>
+      </div>
+    </section>
+
+    <section data-slide id="foerste-normalform" data-title="Første normalform" data-steps="1" data-chapter="2" class="dark rule">
+      <img class="raymond" src="assets/thinking.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>1NF</b><h3>Hvad er én værdi?</h3></div><div class="sheet compact" data-set="liste" data-mark="hot:0.2"></div></div></div>
+        <p class="cue">Hvordan finder vi alle køb af espresso uden at fortolke tekst i en celle?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>1NF</b><h3>Én værdi i hver celle</h3></div><div class="note "><h3>Vælg en enhed</h3><p>Her vil vi slå én vare op, tælle den og knytte den til en bon. En liste skjuler de enkelte varer.</p></div></div></div>
+        <p class="cue">Atomar betyder, at vi behandler værdien som én enhed i modellen. Et navn kan sagtens bestå af flere ord.</p>
+      </div>
+    </section>
+
+    <section data-slide id="gentagelser" data-title="Hvad gør vi med vare nummer tre?" data-steps="2" data-chapter="2">
+      <h2>Hvad gør vi med vare nummer tre?</h2>
+      <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="gentag" data-mark="key:1,2 hot:3,4"></div></div>
+        <p class="cue">En elev foreslår to faste pladser. Hvilke kolonner mangler, hvis Anna tilføjer en latte?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet compact" data-set="gentag" data-mark="bad:1.3,1.4"></div><div class="note "><h3>En gentaget gruppe</h3><p>Hver ny plads kræver flere kolonner og ændret SQL. De fleste pladser står måske tomme.</p></div></div></div>
+        <p class="cue">Kolonnerne kan indeholde atomare værdier hver for sig. Problemet er den faste grænse for antal varer.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="sheet " data-set="ark" data-mark="key:0.0,1.0 hot:0.3,1.3"></div></div>
+        <p class="cue">Giv hver vare sin egen række på bonen. En ekstra vare kræver nu kun en ekstra række.</p>
+      </div>
+    </section>
+
+    <section data-slide id="en-linje" data-title="Fra liste til ordrelinjer" data-steps="2" data-chapter="2" data-preview="2">
+      <h2>Fra liste til ordrelinjer</h2>
+      <img class="raymond" src="assets/normalize.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="liste" data-mark="hot:0.2"></div></div>
+        <p class="cue">Følg bon 10. Hvad skal vi kopiere, når listen deles i to?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="sheet " data-set="ark" data-mark="key:0.0,1.0 hot:0.3,0.4,1.3,1.4"></div></div>
+        <p class="cue">Begge linjer får samme bonnummer. Antal og vare kan nu behandles hver for sig.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="sheet wide" data-set="flad" data-mark="key:0,4"></div></div>
+        <p class="cue">Vi tilføjer id’er og priser. <strong>Listepris</strong> er dagens menupris. <strong>Stykpris</strong> er det, kunden betalte pr. stk.</p>
+      </div>
+    </section>
+
+    <section data-slide id="kandidatnoegle" data-title="Hvilke felter udpeger én linje?" data-steps="2" data-chapter="3" data-preview="2">
+      <h2>Hvilke felter udpeger én linje?</h2>
+      <img class="raymond" src="assets/primary-key.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="kort" data-mark="hot:0.0,1.0"></div><div class="big "><b>Bon 10</b><p>Espresso eller croissant?</p></div></div></div>
+        <p class="cue">Bonnummeret gentages. Alene fortæller det kun, hvilken bon vi kigger på.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="kort" data-mark="hot:2.1,3.1"></div><div class="big "><b>Vare 2</b><p>Bon 11 eller bon 12?</p></div></div></div>
+        <p class="cue">Varenummeret kan heller ikke stå alene. Begge kunder har købt en latte.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="kort" data-mark="key:0,1 hot:0.2"></div><div class="stack"><div class="flow"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><span class="arrow" aria-hidden="true">→</span><span class="piece hot" data-move="field-Antal">Antal</span></div><p class="remark">Hvert par findes højst én gang.</p></div></div></div>
+        <p class="cue">Kombinationen er unik efter caféens regel. Fjern ét felt, så forsvinder garantien. Det er en <strong>kandidatnøgle.</strong></p>
+      </div>
+    </section>
+
+    <section data-slide id="noegletyper" data-title="Hvor lidt kan vi nøjes med?" data-steps="2" data-chapter="3" class="dark" data-preview="1">
+      <h2>Hvor lidt kan vi nøjes med?</h2>
+      <img class="raymond" src="assets/primary-key.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span><span class="piece " data-move="field-Antal">Antal</span></div><div class="note "><h3>Supernøgle</h3><p>Felterne identificerer en linje entydigt. Må vi fjerne noget og stadig finde samme linje?</p></div></div></div>
+        <p class="cue">En supernøgle må godt indeholde flere felter end nødvendigt. Find det overflødige felt.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><div class="note "><h3>Kandidatnøgle</h3><p>En minimal supernøgle. Ingen ægte delmængde identificerer alle linjer entydigt.</p></div></div></div>
+        <p class="cue">Antal kan fjernes. Minimal betyder her, at ingen felter i netop denne nøgle kan undværes.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="schema"><h3>Primærnøgle</h3><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div></div><div class="note "><h3>Vi vælger én</h3><p>En tabel kan have flere kandidatnøgler. Én vælges som primærnøgle, og de andre er stadig kandidatnøgler.</p></div></div></div>
+        <p class="cue">En nøgleattribut indgår i mindst én kandidatnøgle. De øvrige kalder vi ikke-nøgleattributter.</p>
+      </div>
+    </section>
+
+    <section data-slide id="funktionel-afhaengighed" data-title="Hvad betyder det, at X bestemmer Y?" data-steps="2" data-chapter="3" data-preview="1">
+      <h2>Hvad betyder det, at X bestemmer Y?</h2>
+      <img class="raymond" src="assets/curious.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="by" data-mark="key:0"></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-By">By</span></div><p class="remark">Samme X skal altid give samme Y.</p></div></div></div>
+        <p class="cue">En <strong>funktionel afhængighed</strong> er en regel for alle lovlige rækker. Her ser vi også kunde 3, Clara.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="fejl" data-mark="key:0.0,1.0 bad:0.2,1.2"></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><span class="piece bad" data-move="field-By">By</span></div><p class="remark">Kunde 1 har to aktuelle byer.</p></div></div></div>
+        <p class="cue">Vi kan modbevise en regel med to rækker. De er enige om kundenummeret og uenige om byen.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="by" data-mark="hot:0.2,2.2 key:0.0,2.0"></div><div class="stack"><div class="flow"><span class="piece " data-move="field-By">By</span><span class="arrow" aria-hidden="true">→</span><span class="piece bad" data-move="field-Kunde?">Kunde?</span></div><p class="remark">Anna og Clara bor begge i Viborg.</p></div></div></div>
+        <p class="cue">Retningen betyder noget. Ens by behøver ikke give ens kunde. Gode eksempler alene kan aldrig bevise reglen.</p>
+      </div>
+    </section>
+
+    <section data-slide id="lukning" data-title="Kan nøglen nå alle felter?" data-steps="2" data-chapter="3" class="dark" data-preview="2">
+      <h2>Kan nøglen nå alle felter?</h2>
+      <img class="raymond" src="assets/eureka.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="stack"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><p class="remark">Vi starter med de to id’er. Hvilke andre oplysninger kan vi udlede?</p></div></div>
+        <p class="cue">En attributmængdes <strong>lukning</strong> er alle de felter, dens værdier bestemmer ifølge reglerne.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="stack"><div class="flow"><span class="piece " data-move="field-Bon">Bon</span><span class="arrow" aria-hidden="true">→</span><span class="piece key" data-move="field-Kunde">Kunde</span></div><div class="flow"><span class="piece " data-move="field-Vare">Vare</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece hot" data-move="field-Varenavn">Varenavn</span><span class="piece hot" data-move="field-Listepris">Listepris</span></div></div></div></div>
+        <p class="cue">Bonen giver os kunden. Varenummeret giver os navnet på varen og dagens pris.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="stack"><div class="flow"><span class="piece " data-move="field-Bon">Bon</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece key" data-move="field-Navn">Navn</span><span class="piece key" data-move="field-By">By</span></div></div><div class="flow"><span class="piece " data-move="field-Vare">Vare</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece hot" data-move="field-Varenavn">Varenavn</span><span class="piece hot" data-move="field-Listepris">Listepris</span></div></div><div class="flow"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece " data-move="field-Antal">Antal</span><span class="piece " data-move="field-Stykpris">Stykpris</span></div></div></div></div>
+        <p class="cue">Følg pilene, til intet nyt kan tilføjes. Vi når alle ni felter. Derfor er parret en supernøgle.</p>
+      </div>
+    </section>
+
+    <section data-slide id="anden-normalform" data-title="Anden normalform" data-steps="2" data-chapter="4" class="dark rule">
+      <img class="raymond" src="assets/thinking.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>2NF</b><h3>Hele nøglen</h3></div><div class="stack"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><div class="fields"><span class="piece " data-move="field-Kunde">Kunde</span><span class="piece " data-move="field-Varenavn">Varenavn</span><span class="piece " data-move="field-Antal">Antal</span></div></div></div></div>
+        <p class="cue">Hvilket af de tre nederste felter har brug for begge dele af nøglen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>2NF</b><h3>Hele nøglen</h3></div><div class="stack"><div class="flow"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><span class="arrow" aria-hidden="true">→</span><span class="piece hot" data-move="field-Antal">Antal</span></div><p class="remark">Kunde kræver kun bonen. Varenavn kræver kun varen.</p></div></div></div>
+        <p class="cue">Ud over 1NF kræver 2NF, at hver ikke-nøgleattribut afhænger fuldt af <strong>hver kandidatnøgle.</strong></p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>2NF</b><h3>Delvis afhængighed</h3></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Vare">Vare</span><span class="arrow" aria-hidden="true">→</span><span class="piece bad" data-move="field-Varenavn">Varenavn</span></div><p class="remark">En del af nøglen er allerede nok.</p></div></div></div>
+        <p class="cue">Varenavn er et eksempel på en delvis afhængighed. Den samme vares navn bliver gentaget på tværs af boner.</p>
+      </div>
+    </section>
+
+    <section data-slide id="varedata" data-title="Hvilke felter følger varen?" data-steps="2" data-chapter="4" data-preview="1">
+      <h2>Hvilke felter følger varen?</h2>
+      <img class="raymond" src="assets/normalize.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="varelinjer" data-mark="hot:2.*,3.*"></div></div>
+        <p class="cue">Find begge køb af vare 2. Hvilke felter vil ændre sig samtidigt, hvis caféen retter en fejl i menuen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet compact" data-set="varelinjer" data-mark="key:1 hot:2,3"></div><div class="sheet " data-set="varer" data-mark="key:0 hot:1,2"></div></div></div>
+        <p class="cue">Varenummeret bestemmer varenavn og listepris. Vi gemmer hvert varenummer én gang i <strong>vare.</strong></p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="kort" data-mark="key:1"></div><div class="sheet " data-set="varer" data-mark="key:0 hot:1.*"></div></div></div>
+        <p class="cue">Linjen beholder varenummeret som fremmednøgle. Latte har nu ét navn på menuen, men kan stadig sælges mange gange.</p>
+      </div>
+    </section>
+
+    <section data-slide id="bondata" data-title="Hvilke felter følger bonen?" data-steps="2" data-chapter="4" data-preview="2">
+      <h2>Hvilke felter følger bonen?</h2>
+      <img class="raymond" src="assets/foreign-key.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="gentagne" data-mark="hot:0.*,1.*"></div></div>
+        <p class="cue">Hvorfor gentager vi navn og by på begge linjer på bon 10?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet compact" data-set="gentagne" data-mark="key:0 hot:1,2,3"></div><div class="sheet compact" data-set="hoved" data-mark="key:0"></div></div></div>
+        <p class="cue">Vi samler de fire linjer til tre forskellige bonhoveder. Bon 10 har kun én kunde.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="kort" data-mark="key:0"></div><div class="sheet " data-set="hoved" data-mark="key:0 hot:0.2,2.2,0.3,2.3"></div></div></div>
+        <p class="cue">Nu er modellen i 2NF. Anna har dog stadig sin by stående på to forskellige boner. Hvad mangler vi?</p>
+      </div>
+    </section>
+
+    <section data-slide id="koebspris" data-title="Hører prisen altid til varen?" data-steps="2" data-chapter="4" data-preview="1">
+      <h2>Hører prisen altid til varen?</h2>
+      <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="priser" data-mark="key:2.1,3.1 hot:2.3,3.3,2.4,3.4"></div></div>
+        <p class="cue">Bo og Anna køber samme latte. Hvorfor må den ene af priserne gerne være forskellig?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet compact" data-set="priser" data-mark="hot:3.3,3.4"></div><div class="note "><h3>Anna får rabat</h3><p>Dagens listepris er 35 kr. Anna betaler kun 32 kr. pr. latte på bon 12.</p></div></div></div>
+        <p class="cue">En vare har én aktuel listepris. Den aftalte stykpris afhænger af både bon og vare.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="stack"><div class="flow"><span class="piece " data-move="field-Vare">Vare</span><span class="arrow" aria-hidden="true">→</span><span class="piece key" data-move="field-Listepris">Listepris</span></div><div class="flow"><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece key" data-move="field-Vare">Vare</span></div><span class="arrow" aria-hidden="true">→</span><span class="piece hot" data-move="field-Stykpris">Stykpris</span></div></div></div>
+        <p class="cue">To beløb kan være ens i dag og stadig beskrive to forskellige kendsgerninger.</p>
+      </div>
+    </section>
+
+    <section data-slide id="surrogatnoegle" data-title="Kan et nyt id reparere tabellen?" data-steps="2" data-chapter="4" data-preview="1">
+      <h2>Kan et nyt id reparere tabellen?</h2>
+      <img class="raymond" src="assets/question.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="id" data-mark="key:0"></div></div>
+        <p class="cue">Vi vælger Id som ny primærnøgle. Caféen tillader stadig kun én linje pr. vare pr. bon. Er vi i 2NF?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="sheet " data-set="id" data-mark="key:1,2 hot:2.3,3.3"></div></div>
+        <p class="cue"><strong>Nej.</strong> Kombinationen af bon og vare er stadig en kandidatnøgle. Varenavn afhænger kun af vare.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="schema"><h3>Linje</h3><div class="fields"><span class="piece key" data-move="field-Id">Id</span><span class="piece " data-move="field-Bon">Bon</span><span class="piece " data-move="field-Vare">Vare</span><span class="piece " data-move="field-Antal">Antal</span></div></div><div class="note "><h3>Bevar begge garantier</h3><p>Brug også <code>UNIQUE (bon_id, vare_id)</code> og kræv en værdi i begge felter.</p></div></div></div>
+        <p class="cue">Flyt varenavnet til varetabellen. Et løbenummer gør det lettere at pege på en række, men ændrer ikke afhængighederne.</p>
+      </div>
+    </section>
+
+    <section data-slide id="tredje-normalform" data-title="Tredje normalform" data-steps="2" data-chapter="5" class="dark rule">
+      <img class="raymond" src="assets/thinking.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>3NF</b><h3>Hvem bestemmer byen?</h3></div><div class="sheet compact" data-set="hoved" data-mark="hot:0.3,2.3"></div></div></div>
+        <p class="cue">Bonnummeret er hele nøglen. Alligevel gentager vi Annas by. Hvilket andet felt kan fortælle os, hvor hun bor?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>3NF</b><h3>En transitiv afhængighed</h3></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Bon">Bon</span><span class="arrow" aria-hidden="true">→</span><span class="piece key" data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-By">By</span></div><p class="remark">Bonen giver os kunden. Kunden giver os byen.</p></div></div></div>
+        <p class="cue">I bontabellen er Kunde ikke en supernøgle, og By indgår ikke i en kandidatnøgle. Derfor bryder Kunde → By med 3NF.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>3NF</b><h3>Én aktuel by pr. kunde</h3></div><div class="stack"><div class="schema"><h3>Bon</h3><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece " data-move="field-Kunde">Kunde</span></div></div><div class="schema"><h3>Kunde</h3><div class="fields"><span class="piece key" data-move="field-Kunde">Kunde</span><span class="piece " data-move="field-Navn">Navn</span><span class="piece " data-move="field-By">By</span></div></div></div></div></div>
+        <p class="cue">Vi flytter navn og by til en tabel med Kunde som nøgle. Så kan vi rette Annas by ét sted.</p>
+      </div>
+    </section>
+
+    <section data-slide id="kunde-og-bon" data-title="Sådan flytter vi kundens data" data-steps="2" data-chapter="5" data-preview="1">
+      <h2>Sådan flytter vi kundens data</h2>
+      <img class="raymond" src="assets/normalize.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="hoved" data-mark="key:1 hot:2,3"></div></div>
+        <p class="cue">Er det nok bare at slette kolonnerne med navn og by?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="hoved" data-mark="key:1 hot:2,3"></div><div class="sheet " data-set="kunder" data-mark="key:0"></div></div></div>
+        <p class="cue">Først opretter vi én række pr. kunde. Er to rækker uenige om byen, skal vi afklare det ved kilden.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="boner" data-mark="key:1"></div><div class="sheet " data-set="kunder" data-mark="key:0"></div></div></div>
+        <p class="cue">Så fjerner vi kopierne. Fremmednøglen i Bon peger tilbage på kunden, så navnet stadig kan findes.</p>
+      </div>
+    </section>
+
+    <section data-slide id="formel-3nf" data-title="Den præcise regel for 3NF" data-steps="2" data-chapter="5" data-preview="1">
+      <h2>Den præcise regel for 3NF</h2>
+      <img class="raymond" src="assets/primary-key.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="big "><b>X → A</b><p>Ét felt på højre side</p></div><div class="note "><h3>Triviel afhængighed</h3><p>Hvis A allerede er en del af X, følger reglen automatisk. Fx bestemmer (Bon, Vare) altid Bon.</p></div></div></div>
+        <p class="cue">Undersøg alle de afhængigheder, der gælder, også dem vi kan udlede. De trivielle er altid tilladt.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>X → A</b><p>Når A ligger uden for X</p></div><div class="note "><h3>To muligheder</h3><p>X skal være en supernøgle, eller A skal indgå i mindst én kandidatnøgle.</p></div></div></div>
+        <p class="cue">Hver ikke-triviel afhængighed skal opfylde mindst én af de to betingelser. Senere ser vi, hvorfor undtagelsen er vigtig.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="hoved" data-mark="bad:0.3,2.3 key:0.1,2.1"></div><div class="note "><h3>Kunde → By</h3><p>Kunde identificerer flere boner. By indgår ikke i nogen kandidatnøgle her.</p></div></div></div>
+        <p class="cue">Begge betingelser fejler i den gamle bontabel. I kundetabellen er kundenummeret en supernøgle.</p>
+      </div>
+    </section>
+
+    <section data-slide id="diagram" data-title="Fire tabeller fra ét ark" data-steps="2" data-chapter="5" class="dark" data-preview="2">
+      <h2>Fire tabeller fra ét ark</h2>
+      <img class="raymond" src="assets/foreign-key.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="model" data-links="0"></div></div>
+        <p class="cue">De understregede felter er primærnøgler. Hvilken tabel har en nøgle, der består af to felter?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="model" data-links="1"></div></div>
+        <p class="cue">En kunde kan have mange boner. Hver bon peger på én kunde. <strong>FK</strong> betyder fremmednøgle.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="model" data-links="3"></div></div>
+        <p class="cue">Linje forbinder Bon og Vare. En bon kan rumme mange varer, og samme vare kan optræde på mange boner.</p>
+      </div>
+    </section>
+
+    <section data-slide id="flytning" data-title="Hvor mange steder skal Anna nu flytte?" data-steps="2" data-chapter="5" data-preview="1">
+      <h2>Hvor mange steder skal Anna nu flytte?</h2>
+      <img class="raymond" src="assets/eureka.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="kunder" data-mark="hot:0.2"></div><div class="sheet " data-set="ark" data-mark="hot:0.2,1.2,3.2" data-caption="Visning fra et JOIN"></div></div></div>
+        <p class="cue">Vi gemmer kun én aktuel by. Hvor mange felter i visningen vil ændre sig ved næste opslag?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="opdateret" data-mark="key:0.2"></div><div class="sheet " data-set="flyttet" data-mark="key:0.2,1.2,3.2" data-caption="Samme JOIN efter flytning"></div></div></div>
+        <p class="cue">Én gemt rettelse, tre synlige ændringer. En gentagelse i et søgeresultat giver ikke tre kopier at vedligeholde.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="note "><h3>Hvor bor Anna nu?</h3><p>Kunde 1 bor i Randers. Den aktuelle by hører til kunden.</p></div><div class="note "><h3>Hvor blev købet leveret?</h3><p>Hvis ordre 10 blev leveret i Viborg, hører leveringsbyen til den konkrete levering.</p></div></div></div>
+        <p class="cue">Tidspunktet er en del af betydningen. En adresseændring må ikke omskrive leveringshistorikken.</p>
+      </div>
+    </section>
+
+    <section data-slide id="sql-noegler" data-title="Hvad kan databasen selv afvise?" data-steps="2" data-chapter="6" class="dark" data-preview="1">
+      <h2>Hvad kan databasen selv afvise?</h2>
+      <img class="raymond" src="assets/typing.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+<span>  bon_id  INT REFERENCES bon(bon_id),</span>
+<span>  vare_id INT REFERENCES vare(vare_id),</span>
+<span>  antal INT NOT NULL CHECK (antal &gt; 0),</span>
+<span>  stykpris NUMERIC(8,2) NOT NULL,</span>
+<span class="lit">  PRIMARY KEY (bon_id, vare_id)</span>
+<span>);</span></code></pre><div class="note "><h3>Primærnøgle</h3><p>Hvert par af bon og vare skal være unikt. Begge felter er obligatoriske.</p></div></div></div>
+        <p class="cue">Vi bruger PostgreSQL. Tabellerne bon og vare findes allerede. Må vi indsætte vare 1 på bon 10 igen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+<span>  bon_id  INT REFERENCES bon(bon_id),</span>
+<span>  vare_id INT REFERENCES vare(vare_id),</span>
+<span>  antal INT NOT NULL CHECK (antal &gt; 0),</span>
+<span>  stykpris NUMERIC(8,2) NOT NULL,</span>
+<span class="lit">  PRIMARY KEY (bon_id, vare_id)</span>
+<span>);</span></code></pre><div class="sheet " data-set="dublet" data-mark="bad:1.*"></div></div></div>
+        <p class="cue">Nej. Den anden række bruger samme nøgle. Vi må opdatere antal, hvis den nye vare har samme stykpris.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+<span class="lit">  bon_id  INT REFERENCES bon(bon_id),</span>
+<span class="lit">  vare_id INT REFERENCES vare(vare_id),</span>
+<span class="lit">  antal INT NOT NULL CHECK (antal &gt; 0),</span>
+<span>  stykpris NUMERIC(8,2) NOT NULL,</span>
+<span>  PRIMARY KEY (bon_id, vare_id)</span>
+<span>);</span></code></pre><div class="note "><h3>To andre kontroller</h3><p>REFERENCES kræver en eksisterende bon og vare. CHECK afviser nul og negative antal.</p></div></div></div>
+        <p class="cue">En fremmednøgle forhindrer en løs reference. Den afgør ikke, om kunden har fået den rigtige pris.</p>
+      </div>
+    </section>
+
+    <section data-slide id="saml-igen" data-title="Kan vi genskabe ordrearket?" data-steps="2" data-chapter="6" data-preview="2">
+      <h2>Kan vi genskabe ordrearket?</h2>
+      <img class="raymond" src="assets/join.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+<span>       l.antal, l.stykpris</span>
+<span>FROM bon AS b</span>
+<span class="lit">JOIN kunde AS k USING (kunde_id)</span>
+<span>JOIN linje AS l USING (bon_id)</span>
+<span>JOIN vare AS v USING (vare_id)</span>
+<span>ORDER BY b.bon_id, v.vare_id;</span></code></pre><div class="sheet " data-set="boner" data-mark="key:1"></div></div></div>
+        <p class="cue">USING sammenligner kolonner med samme navn. Tre boner finder hver én kunde. Hvad sker der ved næste JOIN?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+<span>       l.antal, l.stykpris</span>
+<span>FROM bon AS b</span>
+<span>JOIN kunde AS k USING (kunde_id)</span>
+<span class="lit">JOIN linje AS l USING (bon_id)</span>
+<span>JOIN vare AS v USING (vare_id)</span>
+<span>ORDER BY b.bon_id, v.vare_id;</span></code></pre><div class="sheet " data-set="kort" data-mark="key:0 hot:0.0,1.0"></div></div></div>
+        <p class="cue">Bon 10 matcher to linjer. Derfor får vi fire rækker fra de tre boner.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+<span>       l.antal, l.stykpris</span>
+<span>FROM bon AS b</span>
+<span>JOIN kunde AS k USING (kunde_id)</span>
+<span>JOIN linje AS l USING (bon_id)</span>
+<span class="lit">JOIN vare AS v USING (vare_id)</span>
+<span>ORDER BY b.bon_id, v.vare_id;</span></code></pre><div class="sheet compact" data-set="udskrift" data-mark="key:2"></div></div></div>
+        <p class="cue">Varen giver navnet, og linjen giver stykprisen. Vi har fået alle fire oprindelige købslinjer tilbage.</p>
+      </div>
+    </section>
+
+    <section data-slide id="tabsfri" data-title="Hvornår er en opdeling tabsfri?" data-steps="2" data-chapter="6">
+      <h2>Hvornår er en opdeling tabsfri?</h2>
+      <img class="raymond" src="assets/join.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="boner" data-mark="key:0"></div><div class="sheet " data-set="kort" data-mark="key:0"></div></div></div>
+        <p class="cue">Vi deler et bonark i Bon og Linje. Det eneste fælles felt er Bon. Hvilken af tabellerne har Bon som nøgle?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="stack"><div class="flow"><span class="piece " data-move="field-Bon">Bon</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-Kunde">Kunde</span></div><p class="remark">Bonnummeret bestemmer alle felter i Bon. Hver linje kan derfor højst finde ét bonhoved.</p></div></div>
+        <p class="cue">Når vi projicerer det oprindelige ark, har hver linje også et match. Samlingen genskaber præcis de oprindelige rækker.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>R₁ ∩ R₂</b><p>De fælles felter</p></div><div class="note "><h3>Test for to dele</h3><p>Når vi kun bruger funktionelle afhængigheder, skal de fælles felter bestemme hele R₁ eller hele R₂.</p></div></div></div>
+        <p class="cue">Tabsfrihed gælder for alle lovlige data. At rækkeantallet tilfældigvis passer i ét eksempel er ikke et bevis.</p>
+      </div>
+    </section>
+
+    <section data-slide id="falske-par" data-title="Hvordan opstår tre falske salg?" data-steps="2" data-chapter="6" data-preview="2">
+      <h2>Hvordan opstår tre falske salg?</h2>
+      <img class="raymond" src="assets/warning.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="boner" data-mark="key:1"></div><div class="sheet " data-set="kv" data-mark="key:0"></div></div></div>
+        <p class="cue">Vi prøver en forkert opdeling. Hvilke varer har Anna købt, og kan vi stadig se, på hvilken bon hun købte dem?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="korrekt"></div><div class="sheet tight" data-set="falsk" data-caption="Alle kombinationer"></div></div></div>
+        <p class="cue">Anna har to boner og tre varer. JOIN på kunden alene giver seks kombinationer for Anna og én for Bo.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="korrekt"></div><div class="sheet tight" data-set="falsk" data-mark="bad:2.*,4.*,5.*" data-caption="Tre falske par"></div></div></div>
+        <p class="cue">De ekstra par er 10 med Latte og 12 med Espresso eller Croissant. Vi mistede forbindelsen mellem bon og vare.</p>
+      </div>
+    </section>
+
+    <section data-slide id="bonpris" data-title="Espresso stiger fra 28 til 30 kr." data-steps="2" data-chapter="6" data-preview="2">
+      <h2>Espresso stiger fra 28 til 30 kr.</h2>
+      <img class="raymond" src="assets/coffee.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="kaffe" data-mark="hot:0.2"></div><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div></div></div>
+        <p class="cue">Caféen retter menukortet. Hvad bør der stå, hvis vi udskriver Annas gamle bon igen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big wrong"><b>82,50 kr.</b><p>Genberegnet med listeprisen</p></div><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>60,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>82,50 kr.</b></p><small>Espresso pr. stk. 30,00 kr.</small></div></div></div>
+        <p class="cue">Her er fejlen. To espressoer til 30 kr. giver 60 kr. Vi har lagt fire kroner til et køb, der er afsluttet.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><pre class="sql"><code><span class="lit">SELECT SUM(antal * stykpris)</span>
+<span>FROM linje</span>
+<span>WHERE bon_id = 10;</span></code></pre><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div></div></div>
+        <p class="cue">Hent den aftalte stykpris fra linjen. Den rigtige bon er stadig <strong>78,50 kr.</strong></p>
+      </div>
+    </section>
+
+    <section data-slide id="bon-total" data-title="Skal totalen være en ekstra kolonne?" data-steps="1" data-chapter="6" class="dark">
+      <h2>Skal totalen være en ekstra kolonne?</h2>
+      <img class="raymond" src="assets/question.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT bon_id,</span>
+<span class="lit">       SUM(antal * stykpris) AS total</span>
+<span>FROM linje</span>
+<span>GROUP BY bon_id</span>
+<span>ORDER BY bon_id;</span></code></pre><div class="sheet " data-set="sum" data-mark="hot:2.1"></div></div></div>
+        <p class="cue">Anna betalte 32 kr. for hver af de to latte på bon 12. Hvad sker der med en gemt total, hvis nogen retter antallet?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="note "><h3>Beregn ved læsning</h3><p>Et almindeligt SQL-view kan give samme rapport ud fra linjerne, hver gang vi spørger.</p></div><div class="note "><h3>Gem en afledt kopi</h3><p>En materialiseret rapport kan læses direkte. Beslut hvornår den opdateres, og hvem der opdager afvigelser.</p></div></div></div>
+        <p class="cue">En gemt total på bonen kan godt afhænge af nøglen og stadig blive forældet. Mål behovet, før I denormaliserer.</p>
+      </div>
+    </section>
+
+    <section data-slide id="barista" data-title="Hvem laver Annas latte?" data-steps="2" data-chapter="7" data-preview="1">
+      <h2>Hvem laver Annas latte?</h2>
+      <img class="raymond" src="assets/coffee.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="favorit" data-mark="hot:0.*"></div><div class="note "><h3>Caféens nye regel</h3><p>Hver kunde vælger højst én favoritbarista pr. drik. Hver barista laver kun én slags drik.</p></div></div></div>
+        <p class="cue">To baristaer kan godt lave samme drik. Hvilke felter kan sammen identificere et bestemt valg?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="favorit" data-mark="key:0,1"></div><div class="stack"><div class="flow"><div class="fields"><span class="piece key" data-move="field-Kunde">Kunde</span><span class="piece key" data-move="field-Drik">Drik</span></div><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-Barista">Barista</span></div><p class="remark">Kunde og drik bestemmer baristaen.</p></div></div></div>
+        <p class="cue">En kunde kan have flere favoritter, én for hver drik. Flere kunder kan godt bestille samme drik.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="favorit" data-mark="key:0,2"></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Barista">Barista</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-Drik">Drik</span></div><p class="remark">Kunde og barista udpeger også hele rækken.</p></div></div></div>
+        <p class="cue">Vi har to kandidatnøgler. Alle tre felter indgår i mindst én nøgle. Dermed opfylder tabellen 3NF.</p>
+      </div>
+    </section>
+
+    <section data-slide id="bcnf" data-title="Boyce-Codd-normalform" data-steps="1" data-chapter="7" class="dark rule" data-preview="1">
+      <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>BCNF</b><h3>En strengere regel</h3></div><div class="note "><h3>For hver ikke-triviel X → A</h3><p>X skal være en supernøgle. Det gælder også, hvis A indgår i en kandidatnøgle.</p></div></div></div>
+        <p class="cue">Se på reglen Barista → Drik. Kan vi finde én bestemt kunde ved kun at kende baristaen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>BCNF</b><h3>Her fejler testen</h3></div><div class="sheet " data-set="favorit" data-mark="bad:0.2,2.2 hot:0.1,2.1"></div></div></div>
+        <p class="cue">Mia laver kun latte, men både Anna og Bo har valgt hende. Barista bestemmer drikken uden at være en supernøgle.</p>
+      </div>
+    </section>
+
+    <section data-slide id="bevar-reglen" data-title="Kan vi stadig håndhæve begge regler?" data-steps="2" data-chapter="7" data-preview="1">
+      <h2>Kan vi stadig håndhæve begge regler?</h2>
+      <img class="raymond" src="assets/question.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="barista" data-mark="key:0"></div><div class="sheet " data-set="valg" data-mark="key:1"></div></div></div>
+        <p class="cue">Vi deler tabsfrit på Barista. Nu optræder hver baristas drik kun ét sted. Vi ansætter også Noa, som laver latte.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="barista" data-mark="hot:0.*,2.*"></div><div class="sheet " data-set="to" data-mark="hot:0.* bad:3.*"></div></div></div>
+        <p class="cue">Anna vælger også Noa. Begge tabeller kan hver for sig være gyldige. Hvilken regel bryder den samlede visning?</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>2 baristaer</b><p>Anna har valgt både Mia og Noa til latte.</p></div><div class="note "><h3>Afhængigheden gik tabt</h3><p>Vi kan kun se bruddet på (Kunde, Drik) → Barista ved at tjekke på tværs af tabellerne.</p></div></div></div>
+        <p class="cue">Tabsfrihed og bevarelse af afhængigheder er to forskellige krav. En 3NF-løsning kan gøre kontrollen enklere.</p>
+      </div>
+    </section>
+
+    <section data-slide id="fjerde-normalform" data-title="Fjerde normalform" data-steps="2" data-chapter="7" class="dark rule" data-preview="1">
+      <img class="raymond" src="assets/thinking.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>4NF</b><h3>Uafhængige valg</h3></div><div class="stack"><div class="fields"><span class="piece key" data-move="field-Havre">Havre</span><span class="piece key" data-move="field-Soja">Soja</span></div><div class="fields"><span class="piece hot" data-move="field-Karamel">Karamel</span><span class="piece hot" data-move="field-Vanilje">Vanilje</span></div><p class="remark">Latte fås med begge slags mælk og begge slags sirup.</p></div></div></div>
+        <p class="cue">Hvis alle slags mælk passer til alle slags sirup, hvor mange kombinationer skal ét ark så indeholde?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>4NF</b><h3>To gange to</h3></div><div class="sheet " data-set="multi" data-mark="key:1 hot:2"></div></div></div>
+        <p class="cue">De to uafhængige lister giver fire rækker. En tredje sirup kræver to nye rækker, selv om mælkevalget er uændret.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>4NF</b><h3>Flerværdiafhængighed</h3></div><div class="stack"><div class="flow"><span class="piece " data-move="field-Drik">Drik</span><span class="arrow" aria-hidden="true">↠</span><span class="piece key" data-move="field-Mælk">Mælk</span></div><div class="flow"><span class="piece " data-move="field-Drik">Drik</span><span class="arrow" aria-hidden="true">↠</span><span class="piece hot" data-move="field-Sirup">Sirup</span></div></div></div></div>
+        <p class="cue">For hver ikke-triviel flerværdiafhængighed X ↠ Y skal X være en supernøgle. Drik er ikke en supernøgle i kombinationstabellen.</p>
+      </div>
+    </section>
+
+    <section data-slide id="uafhaengighed" data-title="Hvornår må vi dele menuen?" data-steps="1" data-chapter="7">
+      <h2>Hvornår må vi dele menuen?</h2>
+      <img class="raymond" src="assets/curious.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="maelk" data-mark="key:0"></div><div class="sheet " data-set="sirup" data-mark="key:0"></div></div></div>
+        <p class="cue">Et JOIN på Drik danner alle fire muligheder igen. Hvad hvis havre og vanilje ikke må kombineres?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="multi" data-mark="bad:1.*"></div><div class="note "><h3>Nu er valgene afhængige</h3><p>To lister ville stadig tillade havre og vanilje. Vi må gemme de tilladte kombinationer eller håndhæve en særskilt regel.</p></div></div></div>
+        <p class="cue">En uafhængighed er en forretningsregel. Den kan ikke udledes af, at alle fire kombinationer ses i dag.</p>
+      </div>
+    </section>
+
+    <section data-slide id="femte-normalform" data-title="Femte normalform" data-steps="2" data-chapter="7" class="dark rule" data-preview="1">
+      <img class="raymond" src="assets/thinking.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>5NF</b><h3>Tre par og en aftale</h3></div><div class="sheet " data-set="levering" data-mark="key:0.0,0.1,1.0,1.2,2.1,2.2"></div></div></div>
+        <p class="cue">Ida bager brød. Ida leverer til Øst. Øst får brød fra Kim. Må Ida så også levere brød til Øst?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>5NF</b><h3>Når parrene ikke er nok</h3></div><div class="sheet " data-set="ekstra" data-mark="bad:3.*"></div></div></div>
+        <p class="cue">Tre tabeller med hvert sit par vil genskabe en fjerde aftale. Hvis aftalerne kræver særskilt godkendelse, er det en fejl.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair mode-grid"><div class="mode"><b>5NF</b><h3>JOIN-afhængigheder</h3></div><div class="note "><h3>Hvornår er tre par nok?</h3><p>Kun hvis alle tre par tilsammen altid er tilstrækkelige. Så genskaber deres JOIN netop de tilladte aftaler.</p></div></div></div>
+        <p class="cue">I 5NF skal enhver ikke-triviel JOIN-afhængighed følge af kandidatnøglerne.</p>
+      </div>
+    </section>
+
+    <section data-slide id="proeve" data-title="Din tur. Hvad er den højeste normalform?" data-steps="3" data-chapter="8">
+      <h2>Din tur. Hvad er den højeste normalform?</h2>
+      <img class="raymond" src="assets/question.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="sheet " data-set="hold"></div></div>
+        <p class="cue">Hvert kursus har én titel. Hver elev får ét pointtal pr. kursus. Elev og Kursus er id’er. Hvad er nøglen?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="sheet " data-set="hold" data-mark="key:0,1"></div></div>
+        <p class="cue">Elev og Kursus udpeger én række. Der er ingen andre kandidatnøgler. Hvilket felt afhænger kun af en del af nøglen?</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="sheet " data-set="hold" data-mark="key:1 hot:2"></div></div>
+        <p class="cue"><strong>Kun 1NF.</strong> Titlen afhænger af Kursus alene. Point afhænger af både Elev og Kursus. Hvordan deler I arket?</p>
+      </div>
+      <div class="view" data-at="3" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="score" data-mark="key:0,1"></div><div class="sheet " data-set="kursus" data-mark="key:0"></div></div></div>
+        <p class="cue">I kan nu rette kursets titel én gang. De viste regler giver ingen delvise eller transitive afhængigheder i de to tabeller.</p>
+      </div>
+    </section>
+
+    <section data-slide id="hurtigtest" data-title="Hvilken regel bryder vi først?" data-steps="2" data-chapter="8" class="dark">
+      <h2>Hvilken regel bryder vi først?</h2>
+      <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="stack"><div class="schema"><h3>Salg</h3><div class="fields"><span class="piece key" data-move="field-Bon">Bon</span><span class="piece " data-move="field-Kunde">Kunde</span><span class="piece " data-move="field-Navn">Navn</span><span class="piece " data-move="field-By">By</span></div></div><div class="flow"><span class="piece " data-move="field-Bon">Bon</span><span class="arrow" aria-hidden="true">→</span><span class="piece " data-move="field-Kunde">Kunde</span><span class="arrow" aria-hidden="true">→</span><div class="fields"><span class="piece " data-move="field-Navn">Navn</span><span class="piece " data-move="field-By">By</span></div></div></div></div>
+        <p class="cue">Hver celle har én værdi. Bon er eneste kandidatnøgle. Vi har ingen konstante felter. Er problemet 2NF eller 3NF?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>2NF</b><p>Én nøgle med ét felt</p></div><div class="note "><h3>3NF fejler</h3><p>Kunde bestemmer Navn og By, men kan ikke identificere en bestemt bon. Navn og By er ikke nøgleattributter.</p></div></div></div>
+        <p class="cue">Det er en transitiv afhængighed. Hvilke to tabeller gør det muligt at rette Annas by ét sted?</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="sheet " data-set="boner" data-mark="key:0"></div><div class="sheet " data-set="kunder" data-mark="key:0"></div></div></div>
+        <p class="cue">Bon gemmer kun kundens id. Kunde gemmer navn og by. Kan I forklare, hvorfor denne opdeling er tabsfri?</p>
+      </div>
+    </section>
+
+    <section data-slide id="huskeregler" data-title="Sådan undersøger du en ny tabel" data-steps="2" data-chapter="8">
+      <h2>Sådan undersøger du en ny tabel</h2>
+      <img class="raymond" src="assets/idea-notes.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="big "><b>1NF</b><p>Hvad betyder én række?</p></div><div class="note "><h3>Beskriv først data</h3><p>Vælg en enhed for hvert felt. Adskil lister, og skriv de regler ned, der altid skal gælde.</p></div></div></div>
+        <p class="cue">Udpeg alle minimale nøgler. Skriv derefter de funktionelle afhængigheder som pile.</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>2NF</b><p>Er en del af nøglen nok?</p></div><div class="note "><h3>Test alle kandidatnøgler</h3><p>Led efter en ikke-nøgleattribut, som afhænger af en ægte del af en kandidatnøgle.</p></div></div></div>
+        <p class="cue">I caféen afslørede Vare → Varenavn en delvis afhængighed.</p>
+      </div>
+      <div class="view" data-at="2" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>3NF</b><p>Hvad bestemmer feltet?</p></div><div class="note "><h3>Tjek hver ikke-triviel pil</h3><p>Venstresiden skal være en supernøgle, eller feltet til højre skal indgå i en kandidatnøgle.</p></div></div></div>
+        <p class="cue">Prøv en indsættelse, en opdatering og en sletning. Kontrollér både tabsfrihed og de regler, I stadig kan håndhæve.</p>
+      </div>
+    </section>
+
+    <section data-slide id="konklusion" data-title="Hvor mange steder skal Anna flytte?" data-steps="1" data-chapter="8" class="dark">
+      <h2>Hvor mange steder skal Anna flytte?</h2>
+      <img class="raymond" src="assets/applause.webp" alt="Raymond">
+      <div class="view" data-at="0">
+        <div class="board"><div class="pair "><div class="sheet " data-set="ark" data-mark="hot:0.2,1.2,3.2"></div><div class="note "><h3>Forklar med egne ord</h3><p>Hvorfor måtte vi dele byen ud, mens vi beholdt en stykpris på hver linje?</p></div></div></div>
+        <p class="cue">Brug ordene nøgle, afhængighed og tidspunkt. Hvilken oplysning skal vi stadig kunne læse om fem år?</p>
+      </div>
+      <div class="view" data-at="1" hidden>
+        <div class="board"><div class="pair "><div class="big "><b>Ét sted.</b><p>Kunde 1 bor nu i Randers.</p></div><div class="note "><h3>Bonen er stadig 78,50 kr.</h3><p>Kundenummeret bestemmer den aktuelle by. Bonnummer og vare bestemmer den historiske stykpris.</p></div></div></div>
+        <p class="cue">Når I kan begrunde placeringen af hvert felt og samle de oprindelige rækker igen, kan I forsvare jeres design.</p>
+      </div>
+    </section>
+  </main>
+  <script src="../shared/components/table.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

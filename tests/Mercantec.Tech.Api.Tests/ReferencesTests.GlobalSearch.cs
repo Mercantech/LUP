@@ -26,6 +26,18 @@ public sealed partial class ReferencesTests
     }
 
     [Theory]
+    [InlineData("Normalformer", "/slides/normalformer")]
+    [InlineData("tredje normalform", "/slides/normalformer#tredje-normalform")]
+    public async Task Slides_search_distinguishes_the_normal_forms_deck_from_its_chapter(string query, string expected)
+    {
+        var matches = await GlobalSearchAs(User(student), query, Materials);
+        var deck = Assert.Single(matches.Items, hit => hit.Href.Split('#')[0] == "/slides/normalformer");
+        Assert.Equal(expected, deck.Href);
+        Assert.DoesNotContain(Mercantec.Tech.Web.Public.PublicGlobalSearch.Search(query),
+            hit => hit.Href.StartsWith("/slides", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData("MCP", All)]
     [InlineData("Claude", Pages)]
     [InlineData("Codex", Pages)]

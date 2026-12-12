@@ -21,11 +21,16 @@
         if (!SlideDeck.IsAssetPath(Path)) { _error = true; return; }
         try
         {
-            using var response = await Http.GetAsync($"slides/{Slug}/files/{Path}", _stop.Token);
+            // Opening a slide may dispose this thumbnail before its request resumes.
+            var token = _stop.Token;
+            using var response = await Http.GetAsync($"slides/{Slug}/files/{Path}", token);
+            token.ThrowIfCancellationRequested();
             response.EnsureSuccessStatusCode();
-            var bytes = await response.Content.ReadAsByteArrayAsync(_stop.Token);
+            var bytes = await response.Content.ReadAsByteArrayAsync(token);
+            token.ThrowIfCancellationRequested();
             _image = $"data:{response.Content.Headers.ContentType?.MediaType};base64,{Convert.ToBase64String(bytes)}";
         }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = true; }
     }
     public void Dispose() { _stop.Cancel(); _stop.Dispose(); }

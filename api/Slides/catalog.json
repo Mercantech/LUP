@@ -100,5 +100,238 @@
         "thumbnail": "previews/forudsig.webp"
       }
     ]
+  },
+  {
+    "slug": "normalformer",
+    "title": "Normalformer med Raymond",
+    "subject": "Database",
+    "level": "H1",
+    "description": "Hvor mange steder skal Anna flytte? Del minicaféens ordreark i fire tabeller, og undersøg normalformerne fra 1NF til 5NF.",
+    "keywords": [
+      "Normalisering",
+      "Normal Forms",
+      "database design",
+      "databaser",
+      "SQL",
+      "Raymond",
+      "1NF",
+      "2NF",
+      "3NF",
+      "BCNF",
+      "4NF",
+      "5NF",
+      "Boyce-Codd",
+      "funktionelle afhængigheder",
+      "kandidatnøgler",
+      "anomalier",
+      "primærnøgle",
+      "fremmednøgle",
+      "denormalisering",
+      "tabsfri opdeling",
+      "minicafé"
+    ],
+    "slides": [
+      {
+        "id": "normalformer",
+        "title": "Normalformer med Raymond",
+        "thumbnail": "previews/normalformer.webp"
+      },
+      {
+        "id": "bonen",
+        "title": "Hvad fortæller én bon?",
+        "thumbnail": "previews/bonen.webp"
+      },
+      {
+        "id": "ordrearket",
+        "title": "Hvor mange steder skal Anna flytte?",
+        "thumbnail": "previews/ordrearket.webp"
+      },
+      {
+        "id": "indsaetning",
+        "title": "Kan vi sætte en ny vare på menuen?",
+        "thumbnail": "previews/indsaetning.webp"
+      },
+      {
+        "id": "sletning",
+        "title": "Hvad forsvinder med sidste salg?",
+        "thumbnail": "previews/sletning.webp"
+      },
+      {
+        "id": "normalisering",
+        "title": "Hvad er normalisering?",
+        "thumbnail": "previews/normalisering.webp"
+      },
+      {
+        "id": "regler",
+        "title": "Hvad må én række betyde?",
+        "thumbnail": "previews/regler.webp"
+      },
+      {
+        "id": "foerste-normalform",
+        "title": "Første normalform",
+        "thumbnail": "previews/foerste-normalform.webp"
+      },
+      {
+        "id": "gentagelser",
+        "title": "Hvad gør vi med vare nummer tre?",
+        "thumbnail": "previews/gentagelser.webp"
+      },
+      {
+        "id": "en-linje",
+        "title": "Fra liste til ordrelinjer",
+        "thumbnail": "previews/en-linje.webp"
+      },
+      {
+        "id": "kandidatnoegle",
+        "title": "Hvilke felter udpeger én linje?",
+        "thumbnail": "previews/kandidatnoegle.webp"
+      },
+      {
+        "id": "noegletyper",
+        "title": "Hvor lidt kan vi nøjes med?",
+        "thumbnail": "previews/noegletyper.webp"
+      },
+      {
+        "id": "funktionel-afhaengighed",
+        "title": "Hvad betyder det, at X bestemmer Y?",
+        "thumbnail": "previews/funktionel-afhaengighed.webp"
+      },
+      {
+        "id": "lukning",
+        "title": "Kan nøglen nå alle felter?",
+        "thumbnail": "previews/lukning.webp"
+      },
+      {
+        "id": "anden-normalform",
+        "title": "Anden normalform",
+        "thumbnail": "previews/anden-normalform.webp"
+      },
+      {
+        "id": "varedata",
+        "title": "Hvilke felter følger varen?",
+        "thumbnail": "previews/varedata.webp"
+      },
+      {
+        "id": "bondata",
+        "title": "Hvilke felter følger bonen?",
+        "thumbnail": "previews/bondata.webp"
+      },
+      {
+        "id": "koebspris",
+        "title": "Hører prisen altid til varen?",
+        "thumbnail": "previews/koebspris.webp"
+      },
+      {
+        "id": "surrogatnoegle",
+        "title": "Kan et nyt id reparere tabellen?",
+        "thumbnail": "previews/surrogatnoegle.webp"
+      },
+      {
+        "id": "tredje-normalform",
+        "title": "Tredje normalform",
+        "thumbnail": "previews/tredje-normalform.webp"
+      },
+      {
+        "id": "kunde-og-bon",
+        "title": "Sådan flytter vi kundens data",
+        "thumbnail": "previews/kunde-og-bon.webp"
+      },
+      {
+        "id": "formel-3nf",
+        "title": "Den præcise regel for 3NF",
+        "thumbnail": "previews/formel-3nf.webp"
+      },
+      {
+        "id": "diagram",
+        "title": "Fire tabeller fra ét ark",
+        "thumbnail": "previews/diagram.webp"
+      },
+      {
+        "id": "flytning",
+        "title": "Hvor mange steder skal Anna nu flytte?",
+        "thumbnail": "previews/flytning.webp"
+      },
+      {
+        "id": "sql-noegler",
+        "title": "Hvad kan databasen selv afvise?",
+        "thumbnail": "previews/sql-noegler.webp"
+      },
+      {
+        "id": "saml-igen",
+        "title": "Kan vi genskabe ordrearket?",
+        "thumbnail": "previews/saml-igen.webp"
+      },
+      {
+        "id": "tabsfri",
+        "title": "Hvornår er en opdeling tabsfri?",
+        "thumbnail": "previews/tabsfri.webp"
+      },
+      {
+        "id": "falske-par",
+        "title": "Hvordan opstår tre falske salg?",
+        "thumbnail": "previews/falske-par.webp"
+      },
+      {
+        "id": "bonpris",
+        "title": "Espresso stiger fra 28 til 30 kr.",
+        "thumbnail": "previews/bonpris.webp"
+      },
+      {
+        "id": "bon-total",
+        "title": "Skal totalen være en ekstra kolonne?",
+        "thumbnail": "previews/bon-total.webp"
+      },
+      {
+        "id": "barista",
+        "title": "Hvem laver Annas latte?",
+        "thumbnail": "previews/barista.webp"
+      },
+      {
+        "id": "bcnf",
+        "title": "Boyce-Codd-normalform",
+        "thumbnail": "previews/bcnf.webp"
+      },
+      {
+        "id": "bevar-reglen",
+        "title": "Kan vi stadig håndhæve begge regler?",
+        "thumbnail": "previews/bevar-reglen.webp"
+      },
+      {
+        "id": "fjerde-normalform",
+        "title": "Fjerde normalform",
+        "thumbnail": "previews/fjerde-normalform.webp"
+      },
+      {
+        "id": "uafhaengighed",
+        "title": "Hvornår må vi dele menuen?",
+        "thumbnail": "previews/uafhaengighed.webp"
+      },
+      {
+        "id": "femte-normalform",
+        "title": "Femte normalform",
+        "thumbnail": "previews/femte-normalform.webp"
+      },
+      {
+        "id": "proeve",
+        "title": "Din tur. Hvad er den højeste normalform?",
+        "thumbnail": "previews/proeve.webp"
+      },
+      {
+        "id": "hurtigtest",
+        "title": "Hvilken regel bryder vi først?",
+        "thumbnail": "previews/hurtigtest.webp"
+      },
+      {
+        "id": "huskeregler",
+        "title": "Sådan undersøger du en ny tabel",
+        "thumbnail": "previews/huskeregler.webp"
+      },
+      {
+        "id": "konklusion",
+        "title": "Hvor mange steder skal Anna flytte?",
+        "thumbnail": "previews/konklusion.webp"
+      }
+    ],
+    "cover": "previews/normalformer.webp"
   }
 ]

@@ -4,6 +4,11 @@ import { createArcadeFixture } from './arcade-fixture.mjs';
 import { createCakeFixture } from './cake-fixture.mjs';
 import { readFileSync } from 'node:fs';
 
+const slideRoot = new URL('../api/Slides/', import.meta.url);
+const slideCatalog = JSON.parse(readFileSync(new URL('catalog.json', slideRoot), 'utf8'));
+const slideCovers = new Map(slideCatalog.map(({ slug, cover }) =>
+  [`slides/${slug}/files/${cover}`, new URL(`${slug}/${cover}`, slideRoot)]));
+
 export const FIXED_TIME = '2026-11-09T09:00:00.000Z';
 export const fixtureId = number => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000001`;
 export const ids = Object.freeze({ workspace: fixtureId(11), hold: fixtureId(22), course: fixtureId(33),
@@ -150,18 +155,9 @@ export function createCaptureFixtures() {
 export function fixtureResponse(urlLike, method = 'GET') {
   const url = new URL(urlLike, 'http://fixture.invalid');
   const p = url.pathname.replace(/^\/api\/?/, '');
-  if (p === 'slides') return json([
-    { slug: 'sql-joins', title: 'SQL JOINs med Raymond', description: 'Sammenlign kunder og ordrer fra minicaféen.',
-      subject: 'Database', level: 'H1', keywords: ['SQL'], cover: 'previews/sql-joins.webp',
-      slides: Array.from({length: 8}, (_, i) => ({ id: 'slide-' + i, title: 'Eksempel ' + (i + 1), thumbnail: 'previews/sql-joins.webp' })) },
-    { slug: 'order-by', title: 'ORDER BY med Raymond', description: 'Sortér kunderne efter navn og by.',
-      subject: 'Database', level: 'H1', keywords: ['SQL'], cover: 'previews/order-by.webp',
-      slides: Array.from({length: 4}, (_, i) => ({ id: 'slide-' + i, title: 'Eksempel ' + (i + 1), thumbnail: 'previews/order-by.webp' })) }
-  ]);
-  for (const slug of ['sql-joins', 'order-by']) {
-    if (p === `slides/${slug}/files/previews/${slug}.webp`)
-      return { status: 200, contentType: 'image/webp', body: readFileSync(new URL(`../api/Slides/${slug}/previews/${slug}.webp`, import.meta.url)) };
-  }
+  if (p === 'slides') return json(slideCatalog);
+  if (slideCovers.has(p))
+    return { status: 200, contentType: 'image/webp', body: readFileSync(slideCovers.get(p)) };
   if (method !== 'GET' && method !== 'HEAD') {
     if (method === 'POST' && p === 'notebooks/mine') return json({ id: N, ownerSub: T, ownerName: 'Underviser QA', canEdit: true, canShare: true });
     if (method === 'POST' && p === 'references/graph') {

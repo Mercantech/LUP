@@ -9,6 +9,7 @@ const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:5328').origin;
 assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname));
 const {chromium} = createRequire(new URL('../release-news/package.json',import.meta.url))('playwright');
 const files = new URL('../api/Slides/',import.meta.url);
+const catalog = JSON.parse(await readFile(new URL('catalog.json', files), 'utf8'));
 const dest = new URL('../.tools/slides-qa/',import.meta.url);
 await mkdir(dest,{recursive:true});
 const browser = await chromium.launch();
@@ -19,6 +20,7 @@ const fixtures = createCaptureFixtures();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => {
+    if (m.text().includes('Unhandled exception rendering component')) errors.push(m.text().slice(0,320));
     if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) console.log(m.text().slice(0,320));
 });
 page.setDefaultTimeout(15000);
@@ -51,10 +53,14 @@ const snap = async name=>page.screenshot({path:new URL(name+'.png',dest).pathnam
 const key = k=>page.keyboard.press(k);
 const frame=page.frameLocator('iframe[title]');
 const at = (id,step)=>frame.locator('#stage[data-slide-id="'+id+'"][data-step="'+step+'"]').waitFor();
+const deck = slug => page.locator('article.deck').filter({has:page.locator(`a.open-index[href^="/slides/${slug}/oversigt"]`)});
+const coversReady = () => page.waitForFunction(count =>
+    [...document.querySelectorAll('article.deck .slide-preview img')].filter(i => i.naturalWidth).length === count,
+    catalog.length);
 try {
     await page.goto(origin+'/slides',{waitUntil:'domcontentloaded'});
     await page.locator('.slide-preview img').first().waitFor({timeout:60000});
-    await page.waitForFunction(()=>[...document.querySelectorAll('.slide-preview img')].filter(i=>i.naturalWidth).length>=2);
+    await coversReady();
     await snap('gallery');
     const capture = await page.locator('.slide-library').screenshot();
     const webp = await page.evaluate(async data=>{
@@ -67,15 +73,15 @@ try {
         return canvas.toDataURL('image/webp',.9).split(',')[1];
     },capture.toString('base64'));
     await writeFile(new URL('gallery.webp',dest),Buffer.from(webp,'base64'));
-    const search=page.getByRole('searchbox');
+    const search=page.getByRole('searchbox',{name:'Søg i Slides'});
     await search.fill('ukendt-fag-123');
     await page.getByText('Nulstil søgning og filtre').click();
     await page.getByLabel('Fag',{exact:true}).selectOption('Database');
     await page.getByLabel('Hovedforløb').selectOption('H1');
     await search.pressSequentially('LEFT JOIN',{delay:50});
-    await page.waitForFunction(()=>document.querySelectorAll('article.deck').length===1);
-    await page.locator('.deck .open-index').click();
-    await page.locator('.overview img').nth(7).waitFor();
+    await deck('sql-joins').locator('.open-index').click();
+    await page.waitForFunction(count=>document.querySelectorAll('.overview img').length===count,
+        catalog.find(d=>d.slug==='sql-joins').slides.length);
     await snap('index');
     await page.locator('a[href$="#left-join"]').click();
     await at('left-join',0);
@@ -100,22 +106,38 @@ try {
     await page.locator('.player-bar a').first().click();
     await search.waitFor();
     assert.equal(await search.inputValue(),'LEFT JOIN');
-    await page.locator('.deck .start').click();
+    await deck('sql-joins').locator('.start').click();
     await at('sql-joins',0);
     await key('PageDown');await at('minicafeen',0);
     await key('ArrowLeft');await at('sql-joins',0);
     await page.locator('.player-bar a').first().click();
     await search.fill('ORDER BY');
-    await page.locator('.deck .start').first().click();
+    await deck('order-by').locator('.start').click();
     await at('order-by',0);
     await page.locator('.player-bar a').first().click();
+    await search.fill('Tredje normalform');
+    await deck('normalformer').locator('.open-index').click();
+    await page.locator('.overview a[href$="#tredje-normalform"]').click();
+    await at('tredje-normalform',0);
+    await page.locator('[data-action=fullscreen]').click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await frame.locator('#stage img:visible').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+    await snap('tredje-normalform');
+    await key('PageDown');await at('tredje-normalform',1);
+    assert.deepEqual(await frame.locator('#tredje-normalform .piece:visible').allTextContents(), ['Bon','Kunde','By']);
+    await key('PageUp');await at('tredje-normalform',0);
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'Tredje normalform');
     await search.fill('');
+    await page.getByLabel('Fag',{exact:true}).selectOption('');
+    await page.getByLabel('Hovedforløb').selectOption('');
     await page.setViewportSize({width:375,height:820});
-    await page.locator('.slide-preview img').nth(1).waitFor();
+    await coversReady();
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY og mobil.');
+    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));
