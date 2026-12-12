@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "title": "Lær Linux med Knud Kernal",
+  "description": "Vælg Karakterer i Oversigt, og åbn Knud Kernal. Følg en temperaturmåling fra den første kommando til fejlfinding på Ubuntu Server og Debian. Vælg Natroden under portrættet for at møde Knuds hemmelige nattevagt.",
+  "link": {
+    "path": "/characters/knud",
+    "label": "Mød Knud Kernal"
+  },
+  "after": {
+    "id": "knud",
+    "alt": "Knud Kernal med sin hjemmelavede terminal og fire portrætter, blandt dem Natroden."
+  }
+}

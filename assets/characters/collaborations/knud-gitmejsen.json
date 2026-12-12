@@ -1,0 +1,30 @@
+{
+  "id": "knud-gitmejsen",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/gitmejsen/portrait-transparent.webp",
+      "sha256": "2d6828c391f0744aa2a948e6be367eb3a87bc33c4fd132317d46cf74cfa5b6aa"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn a sunny wood and glass weather station in the arctic, the tiny, curious crested tit songbird of the second reference perches to the right, with an upright patterned crest, brown feathers and a bright cobalt scarf, real songbird, no hands. Knud to the left is examining an open narrow paper folder. A yellow note with a tiny thermometer symbol and a second white note with a tiny gear symbol are pinned against a wooden board. The bird gently plucks ONLY the note with the tiny gear with its beak. An analogy for saving changes to the measuring script separately from constantly changing temperature readings. Knud leans on the wooden work table with a knowing smile.",
+  "alt": "Gitmejsen løfter sedlen med et tandhjul. Knud har også hængt en seddel med et termometer på tavlen.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-gitmejsen.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3489977,
+    "sha256": "a997413f7843bb4c252ff6213a8eb5bc583233bd3c5abc039a1577612c2300bd"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-gitmejsen.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 162564,
+    "sha256": "23a12fb54035115b40e45a6363a5575652bd475f9565206ca1dc2af33de2288b"
+  }
+}

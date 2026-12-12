@@ -50,8 +50,8 @@ else
             <div class="character-bio">
                 <p class="characters-eyebrow">@character.Home</p>
                 <h1 id="character-name">@character.Name</h1>
-                <p class="character-subtitle">@character.Role</p>
-                <p class="character-description">@character.Description</p>
+                <p class="character-subtitle">@(SelectedAppearance?.Persona ?? character.Role)</p>
+                <p class="character-description" aria-live="polite">@(SelectedAppearance?.Story ?? character.Description)</p>
                 <ul class="character-tags" aria-label="Kendetegn">
                     @foreach (var tag in character.Tags) { <li>@tag</li> }
                 </ul>
@@ -96,7 +96,14 @@ else
         <div class="character-features">
             @foreach (var feature in character.Features)
             {
-                <section><h2>@feature.Title</h2><p>@feature.Description</p></section>
+                <section>
+                    <h2>@feature.Title</h2>
+                    <p>@feature.Description</p>
+                    @if (feature.Source is { } source)
+                    {
+                        <a class="character-feature-source" href="@source.Href" target="_blank" rel="noopener noreferrer">@source.Label<span class="visually-hidden"> (åbner i ny fane)</span></a>
+                    }
+                </section>
             }
         </div>
 

@@ -1,0 +1,30 @@
+{
+  "id": "knud-bat",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bat/portrait.webp",
+      "sha256": "5c15516ee9e4755d31081e62a9b62e09aa6c99b3af15a2f537991568107941fc"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nOn the roof of the arctic ice dome at dusk. The dapper russet leaf-nosed bat with gigantic ears, an ear notch, plum coat, brown brocade waistcoat and cream cravat, no human hands, points with his silver teaspoon from the left to a little red thermometer sensor. Its curling black cable goes to a portable green terminal in front of Knud on the right. A rhythm of three lit green bulbs then ONE dark bulb then a green bulb on a simple status strip across the screen. Knud leans toward the dark spot. Aurora, draft blowing his scarf, snowy peaks, cold stars. An illustration of a missing sensor reading.",
+  "alt": "Næsebladet peger på en lille sensor ved siden af Knuds skærm, hvor en af fem lamper er mørk.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bat.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3738190,
+    "sha256": "1901d30aa84017505282e8822f2b5556a85a895b97267d96b45405d5ec258094"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bat.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 168350,
+    "sha256": "2014a575a257ba2ec9ec51b01197536f3440a8616443fbc6cab1a5601a653040"
+  }
+}

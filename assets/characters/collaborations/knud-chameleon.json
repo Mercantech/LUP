@@ -1,0 +1,30 @@
+{
+  "id": "knud-chameleon",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/chameleon/portrait-transparent.webp",
+      "sha256": "325dcb76839f9e7aec388d388ce9e58d0296e10be1a8c0817e0498914db2d4af"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn a violin maker's workshop under the arctic ice. The gentle green teaching chameleon with orange ridge, rolled-up ivory shirt, coiled tail and brown leather apron from reference two stands on the left holding a violin in one hand, gesturing toward a big paper chart taped to a wooden music stand. A scatter of ten closely grouped dark blue dots near the bottom and a SINGLE orange outlier dot far above. To the right Knud squints upward at the high orange point through a raised magnifying glass in a comic pose. A tiny red thermometer clipped to the board. Amber violins, curling wood shavings and warm daylight.",
+  "alt": "En orange prik svæver over en klynge blå målinger. Kamæleonen peger, mens Knud undersøger afstanden med sin lup.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-chameleon.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3733828,
+    "sha256": "87d1041f5ae70c323135c1373359fb1eceb743cf8b52d5d4ea4cd6c90f1975f9"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-chameleon.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 180238,
+    "sha256": "c0f66fbe1af41eea0b3a45cdcd7d3c917fa2cba33c67cb64ff644de4157cd7c6"
+  }
+}

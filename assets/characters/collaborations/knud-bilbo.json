@@ -1,0 +1,30 @@
+{
+  "id": "knud-bilbo",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bilbo/portrait.webp",
+      "sha256": "5a27013e1d2232b5513138a5eeac8e558c831bd6a181c5709716bb7a0422c1ce"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn the rosy little blackberries-preserves pantry carved into an igloo, wooden shelves of jam sparkle in morning sunlight. Our curly auburn-haired short stocky jam maker with a green waistcoat, loose ivory shirt and large bare feet peers over a neat line of three different jars of blackberry jam on a counter, each with a little bright red thermometer label. Knud's beak has flared out into a funny orange trumpet with an open round end as he reacts, his tiny gold glasses bouncing. He discovers that the fourth jar at the far end of the line has no label at all. Friendly broad physical comedy, clear surprise marks.",
+  "alt": "Knuds næb strækker sig som et horn, da han peger på Bilbos fjerde glas uden etiket.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bilbo.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3890909,
+    "sha256": "829725165b706db54bc8cea77d1bc2b8c9089fd77279d8146231dc516693bd35"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bilbo.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 201514,
+    "sha256": "1f81c9e3ab8f0ab6305f48877dad5dda0aa0d1a91bfd9148a4873759114a0fd0"
+  }
+}

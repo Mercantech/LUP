@@ -1,0 +1,30 @@
+{
+  "id": "knud-iben",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/iben/iben-fritlagt.webp",
+      "sha256": "bc45a2653ff724e2c1067e200bf189cbee86890fb00272d37560c378f2cb42c3"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nThe blue-green control deck of an ice submarine. Iben the young adult hovering firefly programmer on the right, dark curly ponytail, two feelers, purple overshirt and indigo wing covers over segmented amber glowing abdomen, no glasses, leans in to show her visitor a vintage computer screen with simple three bars of equal height, separated by an empty gap with a question mark in a dashed rectangle. Tiny red thermometer in the corner of the screen. Knud on left traces the gap, a blank paper strip in his other flipper as he puzzles over a missing measurement. Rich marine blue and orange hues, arctic undersea view through porthole.",
+  "alt": "Iben og Knud ser et spørgsmålstegn mellem to gule søjler på skærmen i en ubåd under isen.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-iben.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3090032,
+    "sha256": "7d941ad3876ebae2d76b3ed99dd56b566e4d478523211fe42772c6c0a3559edc"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-iben.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 145074,
+    "sha256": "ad078c035bfc0db4dcc34da6fc13f31aa890ce6e1af7ba7de1a636bc021c2ec9"
+  }
+}

@@ -1,0 +1,355 @@
+{
+  "generator": "builtin-imagegen",
+  "reference": "/images/characters/knud/portrait.png",
+  "prompt": "Use case: identity-preserve. Design ONE professional sprite atlas for a Danish school platform. Exactly 6 separate transparent emoji stickers of the SAME character in a LANDSCAPE 3:2 canvas arranged in a perfectly REGULAR GRID of 3 columns × 2 rows. Three stickers along the top row, three along the bottom row. Cell centers at 1/6, 3/6 and 5/6 across and 1/4 and 3/4 down the sheet. Absolutely essential: each sticker centered in its own invisible square with a continuous generous gutter of clear empty pixels between rows and columns. Keep at least 10% margin inside EACH cell all the way around, no touching, no cropped props, every tuft of hair, flipper and prop fully visible. True transparent background all the way around each graphic, no physical backing, no sticker borders, no shadows on background, no drawn grid, no labels, no numbers, no text, no watermark, no logos.\nThe attached artwork is our exact character model. For every cell redraw just his large expressive HEAD, shoulders and tiny black flippers in the specified pose with a single bold symbol or prop. No legs or lower body. Keep each bust fully inside its cell including all hair and ink outlines. Do not include the reference machine unless requested in this specific cell. Knud Kernal is a slim, friendly eccentric inventor penguin, with a wild swept jet-black mane and distinctive white streak, bushy white eyebrows, small gold round glasses, long tapered orange beak, white face with white feathery cheek tufts, bright yellow scarf, blue waistcoat, white lab coat, one red screwdriver in its breast pocket. Match the reference exactly, including all characteristic features. Each cell should be a different dynamic pose and expression with a new head tilt, eyes looking in the relevant direction. Exact original mid-century 1950s European printed humor comic-book look, bold hand-inked black line, subtle halftone screentone, warm rich offset colors, solid warm cream-white areas. No 3D, no anime. Keep each expression and bold accent instantly legible at emoji size, no floating particles in the empty gutters.\n",
+  "sheets": [
+    {
+      "sourceArtifact": "exec-103004e7-ae5a-4e25-a912-8823b78760af.png",
+      "sha256": "95f073fb6920b9441a87e641f94de7a74195703e2ba14ce11dc7bb9768163c07",
+      "extraReference": "exec-10968e5d-431f-404f-b33e-1601ea6dfac0.png",
+      "promptPrefix": "Reference 1 is the character identity. Reference 2 shows the correct 3x2 grid and transparent sticker delivery. Replace all six gestures and props with those specified below. Preserve full genuine transparency from reference 2. BACKGROUND ALPHA MUST BE ZERO. Six isolated ink drawings printed directly on clear acetate with blank transparent air around each complete figure. No white or tinted background, no grain on background, no color outside the outlines and no shadow whatsoever. ",
+      "reactions": [
+        {
+          "id": "wave",
+          "title": "Hej fra Knud",
+          "alt": "Knud Kernal vinker med en løftet luffe.",
+          "action": "A joyful wave hello with an open black flipper raised beside the head and a warm open-beak grin"
+        },
+        {
+          "id": "thumbs-up",
+          "title": "Godkendt",
+          "alt": "Knud Kernal giver en tommel op.",
+          "action": "A cheerful unmistakable thumbs-up with his black flipper"
+        },
+        {
+          "id": "applause",
+          "title": "Bifald",
+          "alt": "Knud Kernal klapper ivrigt med lufferne.",
+          "action": "Clapping his two flippers with black action ticks and a pleased smile"
+        },
+        {
+          "id": "thanks",
+          "title": "Tusind tak",
+          "alt": "Knud Kernal holder et stort rødt hjerte.",
+          "action": "Hugging a large red heart affectionately with both flippers",
+          "cropWidth": 480
+        },
+        {
+          "id": "celebrate",
+          "title": "Hurra",
+          "alt": "Knud Kernal fyrer et farverigt konfettirør af.",
+          "action": "Launching a colorful party popper with a short burst of curled ribbons",
+          "offsetX": -20
+        },
+        {
+          "id": "success",
+          "title": "Det virker",
+          "alt": "Knud Kernal løfter en gylden pokal.",
+          "action": "Proudly hoisting a golden trophy cup",
+          "offsetX": -11
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-a985a8a3-8cd3-405b-8486-c5c7f77c809c.png",
+      "sha256": "3cb390ae544e3ac158dbff34e7c07042e5ee1079a41cfdd72591e2e940b470d3",
+      "extraReference": "exec-10968e5d-431f-404f-b33e-1601ea6dfac0.png",
+      "promptPrefix": "Reference 1 is the character identity. Reference 2 shows the correct 3x2 grid and transparent sticker delivery. Replace all six gestures and props with those specified below. Preserve full genuine transparency from reference 2. BACKGROUND ALPHA MUST BE ZERO. Six isolated ink drawings printed directly on clear acetate with blank transparent air around each complete figure. No white or tinted background, no grain on background, no color outside the outlines and no shadow whatsoever. ",
+      "reactions": [
+        {
+          "id": "thinking",
+          "title": "Tænkepause",
+          "alt": "Knud Kernal holder en luffe under næbbet.",
+          "action": "One flipper under beak, eyebrow cocked, looking upwards in thought"
+        },
+        {
+          "id": "question",
+          "title": "Et spørgsmål",
+          "alt": "Knud Kernal viser et blåt spørgsmålstegn.",
+          "action": "Holding a big bright blue question mark and looking puzzled"
+        },
+        {
+          "id": "idea",
+          "title": "En lys idé",
+          "alt": "Knud Kernal viser en lysende pære.",
+          "action": "Sudden discovery, a glowing warm lightbulb raised beside his face"
+        },
+        {
+          "id": "reading",
+          "title": "Fordybet",
+          "alt": "Knud Kernal læser i en rød bog.",
+          "action": "Reading an open deep red book with cream pages intensely, eyes lowered through his glasses"
+        },
+        {
+          "id": "listening",
+          "title": "Jeg lytter",
+          "alt": "Knud Kernal lytter gennem hovedtelefoner.",
+          "action": "Listening with bold purple headphones on both sides of the head, mane still visible",
+          "offsetX": -16
+        },
+        {
+          "id": "help",
+          "title": "Brug for hjælp",
+          "alt": "Knud Kernal holder en redningskrans.",
+          "action": "Lifting an orange and white life ring close to his face",
+          "offsetX": -13
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-6dd66e96-d2be-4137-a6dd-7eff074d5bd3.png",
+      "sha256": "d8bbcd218662a0e40abd7feacb91e5527bb43b923a48bfd2fa600781ce48acab",
+      "reactions": [
+        {
+          "id": "coffee",
+          "title": "Kaffepause",
+          "alt": "Knud Kernal løfter en dampende kaffekop.",
+          "action": "Relishing a white ceramic cup filled with steaming coffee, relaxed eyelids"
+        },
+        {
+          "id": "good-morning",
+          "title": "Godmorgen",
+          "alt": "Knud Kernal hilser på morgensolen.",
+          "action": "Greeting a warm orange rising sun with golden rays next to cheek"
+        },
+        {
+          "id": "sleepy",
+          "title": "Søvnig",
+          "alt": "Knud Kernal hviler hovedet på en pude.",
+          "action": "Sound asleep with closed eyes, leaning sideways onto a soft pale blue pillow"
+        },
+        {
+          "id": "fish",
+          "title": "Frokost",
+          "alt": "Knud Kernal holder en sølvblank fisk.",
+          "action": "Delightedly holding a small silver blue fish close to his chest"
+        },
+        {
+          "id": "cold",
+          "title": "Frostvejr",
+          "alt": "Knud Kernal skutter sig ved et snefnug.",
+          "action": "Shivering with scarf wrapped tight and a large blue snowflake beside him"
+        },
+        {
+          "id": "music",
+          "title": "Musikpause",
+          "alt": "Knud Kernal synger en melodi.",
+          "action": "Singing, eyes closed, open beak with two black music notes tucked close to cheek"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-97f043fe-dc9e-49a0-86d8-0d18f7683b2e.png",
+      "sha256": "14638df8d8d85e49957744f401fede66b5fac310fe631665a67a54f2a8be697c",
+      "reactions": [
+        {
+          "id": "noot-noot",
+          "title": "NOOT NOOT",
+          "alt": "Knud Kernal spidser sit orange næb som et horn i overraskelse.",
+          "action": "Signature NOOT NOOT surprise: eyes perfectly round, his OWN orange beak comically extends into a single flared trumpet tube with round open orange rim, pointing three quarters right. It is the beak itself, no separate trumpet or instrument, no text"
+        },
+        {
+          "id": "sad",
+          "title": "Øv",
+          "alt": "Knud Kernal fælder en stor blå tåre.",
+          "action": "Drooping eyebrows and one big glistening blue tear rolling down his cheek"
+        },
+        {
+          "id": "angry",
+          "title": "Nu er det nok",
+          "alt": "Knud Kernal damper af vrede.",
+          "action": "Angry little steam puffs by the ears, knitted eyebrows, tightly clenched flippers"
+        },
+        {
+          "id": "nervous",
+          "title": "Nervøs",
+          "alt": "Knud Kernal tørrer sveden af panden.",
+          "action": "Nervously wiping brow with a white handkerchief and one blue sweat drop"
+        },
+        {
+          "id": "facepalm",
+          "title": "Åh nej",
+          "alt": "Knud Kernal slår en luffe for panden.",
+          "action": "Facepalm, one black flipper dramatically covering his forehead and one eye"
+        },
+        {
+          "id": "laugh",
+          "title": "Sikke et grin",
+          "alt": "Knud Kernal griner med tårer i øjnene.",
+          "action": "Laughing, head tossed back and tears of joy spilling out both sides of glasses"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-10968e5d-431f-404f-b33e-1601ea6dfac0.png",
+      "sha256": "82a4c6154120637ce9940bbc2762e6ebd975751642e47f3a6748918e09218b7d",
+      "reactions": [
+        {
+          "id": "terminal",
+          "title": "Terminal",
+          "alt": "Knud Kernal viser en terminal med en kommandoprompt.",
+          "action": "Holding up a large dark teal terminal screen with only two mint symbols >_ and smiling"
+        },
+        {
+          "id": "typing",
+          "title": "Tastatur",
+          "alt": "Knud Kernal skriver på et tastatur.",
+          "action": "Typing enthusiastically with both flippers on a cream mechanical keyboard, three action strokes"
+        },
+        {
+          "id": "folder",
+          "title": "Mappe",
+          "alt": "Knud Kernal åbner en gul mappe.",
+          "action": "Opening a large yellow file folder with a white page inside"
+        },
+        {
+          "id": "find",
+          "title": "Find en fil",
+          "alt": "Knud Kernal leder efter en fil med en lup.",
+          "action": "Searching a white paper file through a large brass magnifying glass in front of one eye"
+        },
+        {
+          "id": "pipe",
+          "title": "Pipe",
+          "alt": "Knud Kernal forbinder to kommandoer med et rør.",
+          "action": "Holding a blue metal elbow pipe with a thick red outgoing arrow, curious expression"
+        },
+        {
+          "id": "script",
+          "title": "Shellscript",
+          "alt": "Knud Kernal viser et sammenrullet script.",
+          "action": "Holding up a curled cream scroll with a few bold short black dashes to represent a script, no actual writing"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-58db0ef3-fbd6-4e06-97b5-c3ae911b4a2f.png",
+      "sha256": "696f8e84615c7acebb32bcbc3b34618e694d1935d29190aa8c3c14acd82944c0",
+      "reactions": [
+        {
+          "id": "root",
+          "title": "Root-adgang",
+          "alt": "Knud Kernal løfter en gylden nøgle.",
+          "action": "Holding up a single ornate large golden key with firm seriousness"
+        },
+        {
+          "id": "permissions",
+          "title": "Rettigheder",
+          "alt": "Knud Kernal viser en hængelås.",
+          "action": "Presenting a big brass padlock with steel shackle and black keyhole"
+        },
+        {
+          "id": "users",
+          "title": "Brugere",
+          "alt": "Knud Kernal viser et blåt adgangskort.",
+          "action": "Presenting a big blue ID badge with an ivory simple user silhouette on it"
+        },
+        {
+          "id": "process",
+          "title": "Proces",
+          "alt": "Knud Kernal drejer et tandhjul.",
+          "action": "Turning a big petrol blue cogwheel with one flipper"
+        },
+        {
+          "id": "stop",
+          "title": "Stop processen",
+          "alt": "Knud Kernal viser et rødt stopskilt.",
+          "action": "Holding up a red octagonal stop sign with a white horizontal dash"
+        },
+        {
+          "id": "restart",
+          "title": "Genstart",
+          "alt": "Knud Kernal viser en blå cirkelpil.",
+          "action": "Holding a large vivid blue circular arrow symbol for restart"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-b95dd147-efe4-4aae-a227-041068273de8.png",
+      "sha256": "de3581d8d1e9151a7240cc3daddbf771728d0200ad14a0cdb826cb452f4fe1c8",
+      "reactions": [
+        {
+          "id": "package",
+          "title": "Pakke",
+          "alt": "Knud Kernal holder en brun pakke.",
+          "action": "Holding up a brown cardboard box wrapped in string"
+        },
+        {
+          "id": "disk",
+          "title": "Lagerplads",
+          "alt": "Knud Kernal viser en harddisk.",
+          "action": "Holding up a silver hard disk drive with one circular platter and spindle arm"
+        },
+        {
+          "id": "network",
+          "title": "Netværk",
+          "alt": "Knud Kernal viser tre forbundne knudepunkter.",
+          "action": "Presenting three bright blue nodes in a triangle connected by thick dark rods"
+        },
+        {
+          "id": "server",
+          "title": "Server",
+          "alt": "Knud Kernal viser en server med grønne statuslys.",
+          "action": "Showing a two-tier dark blue server stack with glowing green status lights"
+        },
+        {
+          "id": "logs",
+          "title": "Logfiler",
+          "alt": "Knud Kernal læser en lang logstrimmel.",
+          "action": "Surprised to see a long curling paper log strip full of black dashes, one red line in the middle"
+        },
+        {
+          "id": "backup",
+          "title": "Backup",
+          "alt": "Knud Kernal holder en blå diskette.",
+          "action": "Showing a classic blue floppy disk with a light label and metallic shutter"
+        }
+      ]
+    },
+    {
+      "sourceArtifact": "exec-5e12a8f8-b595-4c02-8485-17f42eff69f4.png",
+      "sha256": "10251e69dd800b977aa55c287842e5b03cf90f5fcba9ea5a40d3c82f038f0c57",
+      "reactions": [
+        {
+          "id": "prototype",
+          "title": "Prototype",
+          "alt": "Knud Kernal viser en lille opfindelse.",
+          "action": "Proudly showing a whimsical miniature handmade wind-up contraption with a propeller and winding key"
+        },
+        {
+          "id": "repair",
+          "title": "Reparation",
+          "alt": "Knud Kernal gør sin røde skruetrækker klar.",
+          "action": "Gripping a large red handled screwdriver firmly, sleeves rolled, determined"
+        },
+        {
+          "id": "debugging",
+          "title": "Fejlfinding",
+          "alt": "Knud Kernal finder en mariehøne på sin luffe.",
+          "action": "Inspecting a vivid red ladybug with black dots perched on one raised flipper"
+        },
+        {
+          "id": "experiment",
+          "title": "Forsøg",
+          "alt": "Knud Kernal undersøger en boblende kolbe.",
+          "action": "Examining a conical laboratory flask with bubbling bright green liquid"
+        },
+        {
+          "id": "natroden",
+          "title": "Natroden",
+          "alt": "Knud Kernal forvandler sig til Natroden og tager sin sorte øjenmaske på.",
+          "action": "SECRET IDENTITY: wearing a black domino eye mask, deep petrol-blue cape with vivid orange lining, lifts mask into place with flipper. Show both eyes in the mask. Keep white hair stripe and eyebrows",
+          "offsetX": -28
+        },
+        {
+          "id": "night-watch",
+          "title": "Natroden på vagt",
+          "alt": "Knud Kernal lyser med en lommelygte iført Natrodens maske og kappe.",
+          "action": "SECRET IDENTITY: wearing a black domino eye mask and deep petrol-blue cape with vivid orange lining, turning sideways and inspecting with a glowing yellow flashlight, keep white hair stripe and eyebrows",
+          "offsetX": -28,
+          "cropWidth": 540
+        }
+      ]
+    }
+  ]
+}

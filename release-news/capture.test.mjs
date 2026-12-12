@@ -190,7 +190,11 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 56);
+  assert.equal(scenarios.length, 57);
+  const knud = scenarios.find(scenario => scenario.id === 'knud');
+  assert.equal(knud.route, '/characters/knud');
+  assert.equal(knud.link.path, knud.route);
+  assert.equal(JSON.parse(fixtureResponse('/api/knowledge-checks/characters/knud').body)[0].questionCount, 6);
   const uptime = scenarios.find(scenario => scenario.id === 'uptimedaddy');
   assert.equal(uptime.route, '/characters/uptimedaddy');
   assert.equal(uptime.link.path, uptime.route);

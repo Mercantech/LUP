@@ -1,0 +1,30 @@
+{
+  "id": "knud-fox",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/about/fox.webp",
+      "sha256": "55d546057d613594f8ad44a6ea1c5aaa4899b753fcdeff4c80a33b17ccefdbd5"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn a cozy arctic railway station test kitchen. On the right a thoughtful fox with russet fur, long bushy white-tipped tail, cream blouse, brick blazer, notebook and pencil. Knud on the left shows three oversized old-fashioned thermometer gauges mounted side by side on his workbench. The red level in the left gauge ends JUST BELOW a dark marker line, in the middle gauge exactly at the line, and in the right gauge just above it with a red warning lamp glowing overhead. The other warning lamps stay unlit. Fox notes results, Knud points with his flipper to the middle thermometer. The three gauges tell the story of a boundary test.",
+  "alt": "Knud og Ræv tester tre termometre. Kun lampen over det termometer, der overskrider stregen, lyser rødt.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-fox.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3610829,
+    "sha256": "4db073fbb376938c82fd0886a8ec7e0da8a144a62d2f684f9fc3b5ec715b7811"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-fox.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 168088,
+    "sha256": "18962ed0092a89d10013e46fd7d7f2bfa23c2a51ddac6614401ffea8108b7563"
+  }
+}

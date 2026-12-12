@@ -1,0 +1,30 @@
+{
+  "id": "knud-vatson",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/vatson/vatson.webp",
+      "sha256": "1e0e087fb2a56c6e0a018d893f1c95b75c37599687d57df55d6066165ced0c4f"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nAt the 1950s automation console of a little ice station built of giant white ice blocks. The friendly hovering white robot Vatson from reference two with a single antenna, black accordion arms and cyan LED smiling eyes on glossy dark screen is on the left, pointing at three physical thermometers mounted side by side on one small blue board. The three show increasing levels on their red stems. Knud, on viewer's right, checks the last thermometer while a little green terminal spits out a white tape with a bold upward trend line. Sunlight from an ice window catches his glasses.",
+  "alt": "Vatson peger på tre termometre, mens Knuds maskine skriver en temperaturkurve ud.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-vatson.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3872957,
+    "sha256": "68de61d2d992de3473c59e5824a44c4a3e536e483242261ceadde18eb9292e0c"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-vatson.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 173952,
+    "sha256": "200fe98fb0eedf7ece12899a83552cca47854c72ae6ebd5cc083c8a12f83284a"
+  }
+}

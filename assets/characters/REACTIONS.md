@@ -28,7 +28,7 @@ bevarer transparens og billedudsnit. GIF-animationer og andre eksisterende
 illustrationer er uændrede.
 
 `shared/CharacterEmojiCatalog.cs` er fælles kilde for profilgallerier og
-`/api/emojis`, så Blazor og React-editoren ser de samme 120 karakteremojis. De er
+`/api/emojis`, så Blazor og React-editoren ser de samme karakteremojis. De er
 indbyggede og kan ikke omdøbes eller slettes i emoji-administrationen. Ældre
 uploadede emojis og deres shortcodes bevares ved eventuelle navnekollisioner.
 Vatsons eksisterende emojis følger deres hidtidige integration.
@@ -68,3 +68,20 @@ Kør `node scripts/register-uptimedaddy-emojis.mjs` for at validere de 48 PNG'er
 og registrere deres faste id'er i kataloget. Angiv kun mappen med de otte
 ImageGen-ark som argument, hvis PNG'erne skal udtrækkes på ny.
 Afslut med `node scripts/prepare-character-emoji-assets.mjs --add-new`.
+
+## Knud Kernal
+
+Knuds 48 reaktioner viser blandt andet hans hornnæb i **NOOT NOOT**, arbejdet
+med Linux og opfindelser samt to udgaver af Natroden. Søg på `Knud Kernal`
+i noternes emojivælger for at se hele pakken. Søg på `Natroden` for at se
+de to motiver med maske og kappe.
+
+[Manifestet](knud/reactions.json) beskriver de otte transparente ImageGen-ark,
+filernes SHA-256, motiverne og de justerede udsnit. De færdige PNG'er er
+512 × 512 pixels. Natrodens lommelygte kræver et bredere udsnit, som skaleres
+proportionalt. Motivet med hjertet får gennemsigtig luft i siderne.
+
+Kør `node scripts/register-knud-emojis.mjs` for at validere og registrere
+PNG'erne. Angiv mappen med de otte kildeark som argument, hvis PNG'erne skal
+udtrækkes på ny. Kør derefter
+`node scripts/prepare-character-emoji-assets.mjs --add-new`.

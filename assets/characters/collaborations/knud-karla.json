@@ -1,0 +1,30 @@
+{
+  "id": "knud-karla",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/karla/portrait.webp",
+      "sha256": "8256ba7a81c863153b3a660a8f92a2a0640aacf852f0a6c191fd5139399da3d9"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn a snowy coastal cafeteria built from an old red fishing boat with little ice-covered portholes, morning sun through sea haze. Coral-orange hermit crab Karla on the left has her thick wavy turquoise spiral shell, brown eyes on elegant eyestalks, plum waistcoat and claws. She is holding forward a phone in one claw: big old-fashioned round clock icon with both hands pointing toward the top, picture of a red thermometer below it. On the right Knud points his pencil at a different analog wall clock displaying three o'clock. A steaming bowl of soup in the foreground. Both compare the time of a cached measurement with the current time.",
+  "alt": "Karla holder en telefon med et ur og et termometer. Knud peger på uret over deres bord.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-karla.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3775825,
+    "sha256": "c56785a5f6b58dd14c3b82c3c57f60f35b808dab353150cca7e54a00c3d8c140"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-karla.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 186980,
+    "sha256": "25835902a4bca8c6aae11b2299987fbcd33f7adf6ff8fa2dd349ae213a07b18c"
+  }
+}

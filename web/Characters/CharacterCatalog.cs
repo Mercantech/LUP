@@ -246,6 +246,57 @@ public static class CharacterCatalog
                     "Kamæleonen i en koralfarvet blomsterskjorte spiller banjo på en træterrasse ved havet.")
             ]
         },
+        new("knud", "Knud Kernal", "Opfinder og Linux-underviser", "Igloen /home/knud", false,
+            "Tag plads ved Knuds terminal. Find din første fil, læs en log og få gang i temperaturmåleren under isen.",
+            "Knud Thompson Ritchie Tanenbaum Torvalds Kernal har bygget et tastatur, der selv går hen til eleven. »Du taster. Jeg sidder lige her.« I hans iglo lærer du Linux fra den første kommando til drift af en server. Viser måleren pludselig 99 °C, får du først et højt NOOT NOOT! Så undersøger I loggen og tjekker, om målingen kan passe.",
+            ["Linux", "Ubuntu Server", "Debian", "Operativsystemer"],
+            [new("Knud", "/images/characters/knud/portrait.webp", "Knud i hvid kittel og med små guldbriller rækker sin hjemmelavede terminal frem."),
+             new("Opfinderen", "/images/characters/knud/opfinder.webp", "Knud tegner en computer med støvler ved tegnebordet."),
+             new("NOOT NOOT!", "/images/characters/knud/noot.webp", "Knuds næb bliver til en tragt, og brillerne flyver i vejret."),
+             new("Natroden", "/images/characters/knud/natroden.webp", "Knud i øjenmaske og blågrøn kappe holder et netværksstik op mod månen.")
+             {
+                 Persona = "Natroden · Igloens hemmelige nattevagt",
+                 Story = "Da lyset slukker, vender Knud kitlen på vrangen. En kappe folder sig ud, og Natroden lister ind mellem serverne. »Jeg kan høre en fejl,« hvisker han. Kappen sidder fast i en blæserrist. Før du bruger sudo, så prøv hans første trick. Skriv whoami for at se, hvilken bruger du arbejder som. Måske har du allerede den adgang, du skal bruge."
+             }],
+            [new("Hvorfor har Knud fire mellemnavne?", "I 1969 begyndte Ken Thompson og Dennis Ritchie arbejdet med Unix på Bell Labs. Ritchie udviklede også sproget C. I dag kan du stadig følge Unix-idéen om ét samlet mappetræ fra roden / ned til /home/knud.")
+             { Source = new("Thompson og Ritchie hos Computer History Museum", "https://computerhistory.org/profile/ken-thompson/", true, false) },
+             new("1983 · Værktøjet i lommen", "Richard Stallman annoncerede GNU, et projekt for et frit styresystem. På Ubuntu Server og Debian kan du skrive ls --version. Kig efter GNU coreutils. Programmet ls viser dig mappens indhold og beder kernen om hjælp til at læse det.")
+             { Source = new("Den første GNU-meddelelse", "https://www.gnu.org/gnu/initial-announcement.html", true, false) },
+             new("1987 · Et styresystem, man kan skille ad", "Andrew S. Tanenbaum udviklede MINIX til sin lærebog om operativsystemer. Studerende kunne læse koden og undersøge, hvordan systemet fordeler arbejdet mellem programmer. Det er ham, Knud har sit tredje mellemnavn fra.")
+             { Source = new("Tanenbaum om MINIX som undervisningssystem", "https://research.vu.nl/ws/files/74102263/11021#page=9", true, false) },
+             new("1991 · Linus og Linux-kernen", "Linus Torvalds brugte selv MINIX, før han begyndte på Linux-kernen. Knuds sidste mellemnavn og runde briller er en hilsen til Linus. Prøv uname -r for at se versionen af din kerne. På engelsk hedder den kernel. Kun pingvinen hedder Kernal.")
+             { Source = new("Linus Torvalds hos Computer History Museum", "https://computerhistory.org/profile/linus-torvalds/", true, false) }],
+            [new("Lær Linux med Knud", "/characters/knud#character-gallery-title", false, false),
+             new("Se Knud og Linus", "/characters/knud#character-scenes-title", false, false)])
+        {
+            Illustrations = InfographicsFor("knud"),
+            IllustrationsLabel = "infografikker",
+            IllustrationsDescription = "Begynd med en tom terminal på Ubuntu Server eller Debian. Følg temperaturerne i igloen gennem 14 Linux-øvelser og to indblik i operativsystemet. Åbn en forklaring for at se kommandoer og kilder.",
+            AnimationSubject = "Linux og fejlfinding",
+            Animations =
+            [
+                new("echo", "Ekko i igloen", "Terminal · Standardoutput", "Skriv echo NOOT NOOT i terminalen. Du får ordene tilbage på skærmen. Lyden må Knud selv levere.",
+                    "/images/characters/knud/animations/echo.gif", "/images/characters/knud/animations/echo.png", "Knud spærrer øjnene op og trutter med næbbet, så brillerne flyver.", 512, 512),
+                new("temperatur", "99 °C under isen", "Målinger · Log", "Læs de tre sidste målinger med tail -n 3 ~/iglo/temperatur.csv. Hvad viser linjerne lige før og efter den høje temperatur?",
+                    "/images/characters/knud/animations/temperatur.gif", "/images/characters/knud/animations/temperatur.png", "Knud undersøger termometeret med en lup, da temperaturen stiger og falder igen.", 512, 512),
+                new("forbindelse", "Natroden følger kablet", "Netværk · Forbindelse", "Hvad viser ip link før og efter, at kablet er sat i? Et fysisk link er første spor. Hvordan ville du tjekke, om målingerne også når frem?",
+                    "/images/characters/knud/animations/forbindelse.gif", "/images/characters/knud/animations/forbindelse.png", "Natroden finder et løst stik. Lampen skifter fra rød til grøn, da han sætter det i.", 512, 512)
+            ],
+            Reactions = ReactionsFor("knud"),
+            LargeReactionPreviews = true,
+            ReactionsDescription = "Søg blandt 48 reaktioner fra værkstedet under isen. Prøv NOOT eller Natroden, og brug din favorit i dine noter.",
+            ScenesDescription = "To fantasimøder med Linus Torvalds, en gående computer og en nattevagt med kappe. Knud lægger også kitlen til Fancy Friday og Hawaii-onsdag.",
+            Scenes =
+            [
+                OutfitScene("knud", "linus-1991", "Helsinki, 1991", "Knud balancerer med disketter, mens en ung Linus Torvalds arbejder ved sin computer. Tegnet fantasiscene."),
+                OutfitScene("knud", "linus-driver", "Hvor sidder driveren?", "Linus Torvalds viser et grafikkort frem. Knud leder efter driveren med lup i en tænkt forelæsning."),
+                OutfitScene("knud", "skridt", "En computer på egne ben", "Knud afprøver en gående computer med pedaler og et par solide sko."),
+                OutfitScene("knud", "nattevagt", "Natroden på sporet", "Med en lommelygte i vingen opdager Natroden, at hans kappe sidder fast i en blæserrist."),
+                ..OutfitScenes("knud",
+                    "Knud i smoking og gul butterfly danser med en mekanisk grammofon.",
+                    "Knud i rød hawaiiskjorte prøver en terminal bygget af en kokosnød.")
+            ]
+        },
         new("uptimedaddy", "UptimeDaddy", "Kongen af oppetid", "Driftsslottet · Monitorering og logning", false,
             "Følg en alarm fra den første langsomme forespørgsel til det øjeblik, hvor brugerne igen kan åbne siden.",
             "Øverst i Driftsslottet står en trone af servere. Herfra holder UptimeDaddy øje med svartiderne i hele riget. Når en alarm lyder, sætter han kaffekoppen fra sig og spørger: »Hvornår virkede det sidst?« Sammen følger I sporene i målingerne og i tjenestens log. Daniel har skabt det originale design af UptimeDaddy.",
@@ -533,6 +584,7 @@ public static class CharacterCatalog
 
     private static CharacterIllustration[] InfographicsFor(string slug) => CharacterInfographicCatalog.All.Concat(ChameleonInfographicCatalog.All)
         .Concat(UptimeDaddyInfographicCatalog.All)
+        .Concat(KnudInfographicCatalog.All)
         .Where(asset => asset.CharacterSlug == slug)
         .Select(asset => new CharacterIllustration(asset.Title, asset.Image, asset.Alt, asset.Width, asset.Height)
         {
@@ -587,8 +639,15 @@ public sealed record CharacterProfile(string Slug, string Name, string Role, str
 }
 
 public sealed record CharacterMaterialGroup(string Label, int Count, string SectionId, string Preview, string Alt);
-public sealed record CharacterAppearance(string Name, string Image, string Alt);
-public sealed record CharacterFeature(string Title, string Description);
+public sealed record CharacterAppearance(string Name, string Image, string Alt)
+{
+    public string? Persona { get; init; }
+    public string? Story { get; init; }
+}
+public sealed record CharacterFeature(string Title, string Description)
+{
+    public CharacterLink? Source { get; init; }
+}
 public sealed record CharacterLink(string Label, string Href, bool External, bool RequiresLogin);
 public sealed record CharacterIllustration(string Title, string Image, string Alt, int Width, int Height)
 {

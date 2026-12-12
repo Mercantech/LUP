@@ -1,0 +1,30 @@
+{
+  "id": "knud-uptimedaddy",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/uptimedaddy/portrait.webp",
+      "sha256": "029eccb13d63fd6df64022868f2fa35ce34be608473d6102e44593893b230e7c"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nDeep inside the igloo's nocturnal blue control room, green glass vacuum tubes, ice blocks and old server racks in the background. The stout rectangular green server king with black moustache, black necktie, three-pointed gold crown and opaque white spectacles from reference two stands on the left and holds his tablet showing a mint line chart with ONE sharp dramatic amber peak. At the right Knud is the eccentric scientist from image one in a highly surprised pose: his orange beak comically stretches into a long TRUMPET shape with a wide round open end, his golden glasses flying up. Knud's gloved flipper points to his own little green CRT terminal whose screen reads just the exact warm orange characters \"99°C\". A big red rotating warning lamp flashes. Clear, playful, no dialogue or other writing.",
+  "alt": "UptimeDaddy viser en top på sin kurve. Knuds briller flyver op, og næbbet bliver til et horn, da skærmen viser 99 °C.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-uptimedaddy.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3900968,
+    "sha256": "5d66d650996aba0672bafde55e367a213615938a916ae0795ed7bc49f9839cec"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-uptimedaddy.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 184984,
+    "sha256": "330cfe2861c8537f1aac8c57374e08a471dd624549e9bc09d4870dd1ecacd86c"
+  }
+}

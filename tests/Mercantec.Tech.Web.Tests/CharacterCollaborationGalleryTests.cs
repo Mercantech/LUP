@@ -64,7 +64,8 @@ public sealed class CharacterCollaborationGalleryTests
         var group = Assert.Single(scenes, scene => scene.Id == "uptimedaddy-driftsslottet");
         var guests = group.ParticipantSlugs.Where(slug => slug != "uptimedaddy").ToHashSet();
         Assert.Equal(14, guests.Count);
-        Assert.Equal(15, gallery.FindAll("figure[id^='collaboration-']").Count);
+        Assert.Equal(17, gallery.FindAll("figure[id^='collaboration-']").Count);
+        Assert.DoesNotContain("knud", group.ParticipantSlugs);
         Assert.All(scenes, scene => Assert.NotNull(scene.Exercise));
         foreach (var guest in guests)
         {
@@ -80,6 +81,49 @@ public sealed class CharacterCollaborationGalleryTests
         var guestLinks = host.Find($"#{group.Anchor} .character-collaboration-links");
         Assert.Equal(14, guestLinks.QuerySelectorAll("a").Length);
         Assert.Null(guestLinks.QuerySelector("a[href^='/characters/uptimedaddy#']"));
+    }
+
+    [Fact]
+    public async Task Knud_meets_each_igloo_guest_once_and_shares_an_exercise_on_both_profiles()
+    {
+        using var api = new CharacterQuizTestApi();
+        using var context = await CreateAnonymousContext(api);
+        var gallery = context.Render<GalleryPage>();
+        gallery.Find("#collaboration-character").Change("knud");
+
+        var scenes = CharacterCatalog.Find("knud")!.Collaborations;
+        var igloo = Assert.Single(scenes, scene => scene.Id == "knud-igloen");
+        Assert.Equal(16, igloo.ParticipantSlugs.Distinct().Count());
+        Assert.Equal(16, gallery.FindAll("figure[id^='collaboration-']").Count);
+        Assert.Equal(16, gallery.FindAll($"#{igloo.Anchor} .character-collaboration-links a").Count);
+        foreach (var guest in igloo.ParticipantSlugs.Where(slug => slug != "knud"))
+        {
+            var pair = Assert.Single(scenes, scene => scene.ParticipantSlugs.Count == 2 && scene.ParticipantSlugs.Contains(guest));
+            var partner = CharacterCatalog.Find(guest)!;
+            Assert.Contains(pair, partner.Collaborations);
+            Assert.Contains(igloo, partner.Collaborations);
+        }
+
+        var pairId = "collaboration-knud-uptimedaddy";
+        foreach (var slug in new[] { "knud", "uptimedaddy" })
+        {
+            var page = context.Render<CharacterDetail>(p => p.Add(c => c.Slug, slug));
+            var pair = page.Find($"#{pairId}");
+            var partner = slug == "knud" ? "uptimedaddy" : "knud";
+            Assert.NotNull(pair.QuerySelector($"a[href='/characters/{partner}#{pairId}']"));
+            Assert.Contains("service.log", pair.QuerySelector(".character-collaboration-command")!.TextContent);
+            Assert.Contains("99 °C", pair.QuerySelector(".character-collaboration-answer")!.TextContent);
+        }
+        Assert.All(scenes, scene =>
+        {
+            var exercise = Assert.IsType<CharacterCollaborationExercise>(scene.Exercise);
+            Assert.False(string.IsNullOrWhiteSpace(exercise.ExpectedResult));
+            var setup = gallery.Find($"#{scene.Anchor} details.character-collaboration-setup");
+            Assert.False(setup.HasAttribute("open"));
+            Assert.Contains("mktemp -d", setup.TextContent);
+            Assert.Contains("/home/knud/iglo", setup.TextContent);
+            Assert.Contains("2026-01-08T09:14:00Z,99", setup.TextContent);
+        });
     }
 
     [Fact]
@@ -121,11 +165,11 @@ public sealed class CharacterCollaborationGalleryTests
             Assert.Contains("Prøv selv", block.TextContent, StringComparison.Ordinal);
             Assert.Contains(exercise.Topic, block.TextContent, StringComparison.Ordinal);
             Assert.Contains(exercise.Task, block.TextContent, StringComparison.Ordinal);
-            var details = Assert.Single(block.QuerySelectorAll("details"));
+            var details = Assert.Single(block.QuerySelectorAll("details.character-collaboration-answer"));
             Assert.Equal("Vis forventet resultat", details.QuerySelector("summary")!.TextContent.Trim());
             Assert.Contains(exercise.ExpectedResult, details.TextContent, StringComparison.Ordinal);
             Assert.False(details.HasAttribute("open"));
-            var code = block.QuerySelector("pre code");
+            var code = block.QuerySelector("pre.character-collaboration-command code");
             Assert.Equal(exercise.StarterCode?.Trim().ReplaceLineEndings("\n"),
                 code?.TextContent.Trim().ReplaceLineEndings("\n"));
             var source = block.QuerySelector(".character-collaboration-source");

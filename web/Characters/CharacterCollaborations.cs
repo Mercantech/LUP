@@ -4,6 +4,22 @@ internal static class CharacterCollaborations
 {
     public const string Path = "/characters/collaborations";
 
+    private static readonly CharacterExercisePreparation KnudPractice = new(
+        "Opret Knuds øvefiler i terminalen",
+        "Kør denne blok én gang i en terminal på Ubuntu Server eller Debian. Den laver en midlertidig kopi af mappestrukturen under /home/knud med tre målinger og et lille loguddrag. Når stien vises, kan du bruge $iglo i alle Knuds øvelser i samme terminal.",
+        """
+        demo=$(mktemp -d) &&
+        iglo="$demo/home/knud/iglo" &&
+        mkdir -p "$iglo" &&
+        printf '%s\n' \
+          '2026-01-08T09:13:00Z,21' \
+          '2026-01-08T09:14:00Z,99' \
+          '2026-01-08T09:15:00Z,22' > "$iglo/temperatur.csv" &&
+        chmod 600 "$iglo/temperatur.csv" &&
+        printf '%s\n' '09:14:00Z start' '09:14:01Z gemt' > "$iglo/service.log" &&
+        echo "$iglo"
+        """);
+
     public static IReadOnlyList<CharacterCollaboration> All { get; } =
     [
         new("bilbo-raymond", ["bilbo", "raymond"], "Bilbo og Raymond · Fra C# til SQL",
@@ -686,6 +702,255 @@ internal static class CharacterCollaborations
             Exercise = new("Drift · Fælles gennemgang af en hændelse",
                 "Fordel rollerne mellem jer. Gitmejsen ser en udrulning kl. 10.02, Bilbo finder et 503-svar kl. 10.05, og Karla får en ny opskrift kl. 10.09. Tegn tidslinjen. Skriv én observation, én mulig forklaring og ét spørgsmål, der stadig er åbent.",
                 "Bilbo har et dokumenteret 503-svar kl. 10.05. En fejl i den nye version er en mulig forklaring. Undersøg, om Bilbos kald ramte den version. Karlas vellykkede opslag viser heller ikke, hvornår samtlige brugere igen fik adgang.")
+        },
+        new("knud-lupp", ["knud", "lupp"], "Knud og LUPP · Find vej til filen",
+            "LUPP har tegnet vejen gennem en isbane. Knud følger en anden rute fra sin hjemmemappe /home/knud gennem mappen iglo til filen temperatur.csv.",
+            "LUPP tegner en rute på et kort, mens Knud viser en mappe med en temperaturfil på skærmen.")
+        {
+            Exercise = new("GF2 · Navigér i terminalen",
+                "Åbn øvemappen med cd. Brug pwd til at vise, hvor du står, ls til at se filerne og head til at læse den første linje. Hvad var temperaturen?",
+                "Stien ender på /home/knud/iglo. Her ligger temperatur.csv og service.log. Den første måling er 21 °C kl. 09.13 UTC. Parenteserne lader dig besøge mappen uden at flytte dig permanent.",
+                """
+                (cd "$iglo" && pwd && ls && head -n 1 temperatur.csv)
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-vatson", ["knud", "vatson"], "Knud og Vatson · Hvilken måling er nyest?",
+            "Vatson vil vise den nyeste temperatur i kontrolrummet. Knud har gemt målingerne i den rækkefølge, de kom ind.",
+            "Vatson peger på tre termometre, mens Knuds maskine skriver en temperaturkurve ud.")
+        {
+            Exercise = new("GF2 · Læs slutningen af en fil",
+                "Vis de sidste to linjer med tail. Find tidspunkt og temperatur på hver side af kommaet. Hvor meget ændrede temperaturen sig på et minut?",
+                "Kl. 09.14 UTC står der 99 °C og kl. 09.15 UTC 22 °C. Temperaturen faldt med 77 grader. Prøv at ændre 2 til 1 for kun at vise den nyeste linje.",
+                """
+                tail -n 2 "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-gummianden", ["knud", "gummianden"], "Knud og Gummianden · Stort eller lille t?",
+            "Knud læser et filnavn højt for Gummianden. Hun lytter tålmodigt, men et stort T lyder præcis som et lille t.",
+            "Knud og Gummianden sammenligner to mapper, den ene mærket T og den anden t.")
+        {
+            Exercise = new("GF2 · Undersøg et filnavn",
+                "Brug ls til at finde det nøjagtige navn. Prøv de to stavemåder. Hvad sker der på et Linux-filsystem, der skelner mellem store og små bogstaver?",
+                "Det første kald til head leder efter Temperatur.csv med stort T og melder, at filen mangler. Tegnene || betyder, at det næste kald kører, hvis det første fejler. Med lille t får du første række.",
+                """
+                ls "$iglo"
+                head -n 1 "$iglo/Temperatur.csv" || head -n 1 "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-raymond", ["knud", "raymond"], "Knud og Raymond · To felter i hver række",
+            "Raymond vil gemme målingerne i en tabel. Knud undersøger kolonnerne i CSV-filen, før de vælger datatyper.",
+            "Raymond holder et kartotekskort. Knud sorterer temperaturkort i tre små træskuffer.")
+        {
+            Exercise = new("GF2 · Udtræk en kolonne",
+                "Kør cut to gange. Hvad gør kommaet efter -d, og hvilke kolonner vil du oprette til de to felter?",
+                "Kommaet adskiller felterne. Første felt er et tidsstempel i UTC, andet felt er en temperatur i °C. Du får 21, 99 og 22 i temperaturkolonnen. Vælg en taltype med plads til decimaler, hvis sensoren kan sende dem.",
+                """
+                cut -d, -f1 "$iglo/temperatur.csv"
+                cut -d, -f2 "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-bilbo", ["knud", "bilbo"], "Knud og Bilbo · Glasset uden etiket",
+            "Bilbo har fire glas syltetøj og kun tre etiketter. Knud tester, om hans lille program også kan finde en række, hvor temperaturen mangler.",
+            "Knuds næb strækker sig som et horn, da han peger på Bilbos fjerde glas uden etiket.")
+        {
+            Exercise = new("Linux · Fang en ufuldstændig måling",
+                "Send de tre målinger og en ekstra række uden temperatur gennem awk. Kommaet deler felterne, og NR er linjens nummer. Hvad skriver programmet, og ændres filen?",
+                "Du får tallet 4, fordi andet felt er tomt i den sidste række. Den ekstra linje sendes direkte til awk gennem røret. Tæl selv linjerne i originalen med wc -l. Der er stadig tre.",
+                """
+                { cat "$iglo/temperatur.csv"
+                  echo '2026-01-08T09:16:00Z,'
+                } | awk -F, '$2 == "" { print NR }'
+                wc -l < "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-chameleon", ["knud", "chameleon"], "Knud og Kamæleonen · En prik langt fra de andre",
+            "Kamæleonen har fundet en måling, der skiller sig ud. Inden de bruger data til en model, vil Knud sammenligne den største måling med den midterste.",
+            "En orange prik svæver over en klynge blå målinger. Kamæleonen peger, mens Knud undersøger afstanden med sin lup.")
+        {
+            Exercise = new("Linux · Sortér efter talværdi",
+                "Udtræk temperaturerne og sortér dem med sort -n. Find medianen i de tre målinger, og forklar, hvorfor du vil beholde originalfilen.",
+                "Rækkefølgen er 21, 22, 99. Medianen er 22 °C. En kontrolmåling kan hjælpe med at afgøre, om 99 var en reel temperatur eller en målefejl. Originalfilen bevarer også rækkefølgen i tid.",
+                """
+                cut -d, -f2 "$iglo/temperatur.csv" | sort -n
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-whale", ["knud", "whale"], "Knud og Docker · To stier til samme måling",
+            "Docker vil vise temperaturerne i en container. Knud har filen på værtsmaskinen, hvor mappen iglo skal stilles til rådighed som /data i containeren med læseadgang.",
+            "På kajen forbinder et kabel en mappe mærket med et termometer med Dockers blå container.")
+        {
+            Exercise = new("Serverdrift · Stier på værten og i en container",
+                "Kontrollér med test -r, at din bruger kan læse filen på værten. Brug derefter basename til at finde filnavnet. Hvilken sti skal programmet i containeren åbne, hvis mappen er monteret som aftalt?",
+                "Stien bliver /data/temperatur.csv. Kommandoerne tester kun værtens adgang og viser den planlagte sti. Tjek også læseadgang som programmets bruger inde i en rigtig container.",
+                """
+                test -r "$iglo/temperatur.csv" && echo "Værten kan læse filen"
+                navn=$(basename "$iglo/temperatur.csv")
+                echo "/data/$navn"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-bee", ["knud", "bee"], "Knud og Cyberbien · Hvem må læse logbogen?",
+            "Knud vil forstå, hvorfor han kan åbne målingerne, mens en anden almindelig bruger bliver afvist. Cyberbien beder ham undersøge rettighederne på både mappen og filen.",
+            "Cyberbien og Knud sammenligner to nøgler ved en låst bog med et termometer på forsiden.")
+        {
+            Exercise = new("Linux · Ejer, gruppe og andre",
+                "Vis ejer og rettigheder med stat. Hvad fortæller de tre cifre om, hvem der kan læse filen? Undersøg også, om en anden bruger kan gå gennem den midlertidige hovedmappe.",
+                "Filen har 600. Ejeren kan læse og skrive, mens gruppe og andre ingen adgang har. Den midlertidige hovedmappe har normalt 700. For at nå filen skal brugeren også have ret til at passere hver mappe i stien.",
+                """
+                stat -c "%A %a %U %n" "$demo" "$iglo" "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-bat", ["knud", "bat"], "Knud og Næsebladet · Minuttet uden data",
+            "Næsebladet sender en måling hvert minut. Knud lader som om én af beskederne forsvinder, så de kan se, hvordan et hul i rækken ser ud.",
+            "Næsebladet peger på en lille sensor ved siden af Knuds skærm, hvor en af fem lamper er mørk.")
+        {
+            Exercise = new("Linux · Undersøg tidsstempler",
+                "Vis først alle tidspunkter. Lad derefter sed springe anden række over i visningen. Hvornår burde den manglende måling være kommet? Tjek, at den stadig ligger i filen.",
+                "Der går to minutter fra 09.13 til 09.15. Målingen fra 09.14 UTC mangler i visningen. Sidste kommando finder den i filen. Et hul i serien fortæller ikke, hvor varmt der var.",
+                """
+                cut -d, -f1 "$iglo/temperatur.csv"
+                sed '2d' "$iglo/temperatur.csv"
+                sed -n '2p' "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-gitmejsen", ["knud", "gitmejsen"], "Knud og Gitmejsen · Hvad hører til i Git?",
+            "Knuds måleprogram ændres sjældent. Temperaturfilen vokser hvert minut. Gitmejsen vil kunne gennemgå rettelser i programmet uden at bladre gennem målinger.",
+            "Gitmejsen løfter sedlen med et tandhjul. Knud har også hængt en seddel med et termometer på tavlen.")
+        {
+            Exercise = new("Linux og Git · Vælg filer efter navn",
+                "Afprøv filteret på øvemappen, som har målinger og en log. Prøv også at sende en liste med det planlagte program maal.sh gennem filteret. Hvilket filnavn slipper gennem, og hvad bør ligge i Git?",
+                "Den første søgning giver ingen resultater. I listen matcher kun maal.sh. Gem programmet i Git og aftal et særskilt sted til driftsdata. Målefilen og loggen ændrer sig under kørsel.",
+                """
+                find "$iglo" -type f -name '*.sh'
+                printf '%s\n' maal.sh temperatur.csv service.log | grep '\.sh$'
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-karla", ["knud", "karla"], "Knud og Karla · Hvor frisk er målingen?",
+            "Karla viser temperaturen i en app. Den seneste værdi på telefonen og uret i caféen fortæller hver sin del af historien.",
+            "Karla holder en telefon med et ur og et termometer. Knud peger på uret over deres bord.")
+        {
+            Exercise = new("Linux · Sammenlign tid i UTC",
+                "Find tidspunktet for den nyeste måling. Brug GNU date til at omregne begge tidspunkter til sekunder, og beregn alderen kl. 09.20 UTC samme dag. Appen advarer efter 120 sekunder. Skal Karla vise en advarsel?",
+                "Målingen fra 09.15 UTC er 300 sekunder gammel. Vis tidspunktet og gør opmærksom på, at værdien er fem minutter gammel. Z i tidsstemplet betyder UTC.",
+                """
+                sidst=$(tail -n 1 "$iglo/temperatur.csv" | cut -d, -f1)
+                a=$(date -d "$sidst" +%s)
+                b=$(date -d '2026-01-08T09:20:00Z' +%s)
+                echo "$((b - a))"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-iben", ["knud", "iben"], "Knud og Iben · Et hul i grafen",
+            "Iben tegner temperaturer i sin Blazor-app. Knud vil bevare forskellen på en måling på nul grader og et felt uden nogen værdi.",
+            "Iben og Knud ser et spørgsmålstegn mellem to gule søjler på skærmen i en ubåd under isen.")
+        {
+            Exercise = new("Linux · Markér manglende værdier",
+                "Efter de tre målinger får programmet en tom værdi og en værdi på nul. Brug awk til at skelne mellem dem. Hvad skal Iben vise på skærmen til sidst?",
+                "De sidste to svar er »mangler« og 0. Vis et hul eller en besked for den første værdi. Tegn den næste som et målepunkt ved 0 °C. length tæller tegn, og tegnet 0 har længden 1.",
+                """
+                { cat "$iglo/temperatur.csv"
+                  echo '2026-01-08T09:16:00Z,'
+                  echo '2026-01-08T09:17:00Z,0'
+                } | awk -F, '{print length($2) ? $2 : "mangler"}'
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-beaver", ["knud", "beaver"], "Knud og Bæver · Er kopien hel?",
+            "Knud vil have en kopi af målingerne, før han prøver et nyt program. Bæver foreslår en kontrol, der også fanger en manglende linje.",
+            "Knud sammenligner to ens ark over en åben arkivkasse. Bæver holder et grønt flueben op.")
+        {
+            Exercise = new("Serverdrift · Kontrollér kopiens indhold",
+                "Brug mktemp til en ny, tom øvefil. Kopiér temperaturerne med cp, og sammenlign filerne med sha256sum. Afprøv derefter, hvad der sker, når du kun sender de to første linjer til samme værktøj.",
+                "De to første kontrolsummer er ens. Den tredje er anderledes, fordi en linje mangler. En kopi i samme mappe kan bruges til øvelsen. En reel sikkerhedskopi skal også kunne gendannes efter tab af maskinen.",
+                """
+                kopi=$(mktemp "$iglo/kopi.XXXXXX") &&
+                cp "$iglo/temperatur.csv" "$kopi" &&
+                sha256sum "$iglo/temperatur.csv" "$kopi"
+                head -n 2 "$iglo/temperatur.csv" | sha256sum
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-fox", ["knud", "fox"], "Knud og Ræv · Præcis på grænsen",
+            "Ræv vil vide, hvornår Knuds alarm tænder. De har aftalt en alarm ved mere end 30 °C og afprøver målinger på begge sider af grænsen.",
+            "Knud og Ræv tester tre termometre. Kun lampen over det termometer, der overskrider stregen, lyser rødt.")
+        {
+            Exercise = new("Linux · Test en betingelse",
+                "Afprøv først reglen på de tre målinger fra igloen. Prøv derefter med 29, 30 og 31. Erstat > med >= i den sidste kommando. Hvilken ekstra værdi kalder nu på hjælp?",
+                "Fra igloen udløser kun 99 en alarm. Ved testen med > 30 går alarmen kun ved 31. Med >= 30 melder både 30 og 31 sig. Vælg > for at følge aftalen.",
+                """
+                awk -F, '$2 > 30 {print $2}' "$iglo/temperatur.csv"
+                printf '%s\n' 29 30 31 | awk '$1 > 30'
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-uptimedaddy", ["knud", "uptimedaddy"], "Knud og UptimeDaddy · NOOT NOOT! 99 grader",
+            "UptimeDaddy får en alarm fra igloen. Knud sammenligner målingen med loggen fra knud-temperatur.service. I øvelsen har de et gemt loguddrag fra én kørsel.",
+            "UptimeDaddy viser en top på sin kurve. Knuds briller flyver op, og næbbet bliver til et horn, da skærmen viser 99 °C.")
+        {
+            Exercise = new("Serverdrift · Følg en alarm i loggen",
+                "Find linjen med 99 °C, find samme minut i øvelsens log, og se den efterfølgende måling. Hvad kan du allerede bekræfte? På en øveserver med tjenesten kan du også læse brugerloggen med journalctl --user -u knud-temperatur.service --utc.",
+                "Kl. 09.14 UTC står der 99 °C. Loggen viser start og gemt i det minut, og kl. 09.15 står der 22 °C. En vellykket skrivning bekræfter ikke, at temperaturen var rigtig. Sammenlign med en uafhængig måling.",
+                """
+                grep ',99$' "$iglo/temperatur.csv"
+                grep '^09:14:' "$iglo/service.log"
+                tail -n 1 "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
+        },
+        new("knud-igloen", ["knud", "lupp", "vatson", "gummianden", "raymond", "bilbo", "chameleon", "whale", "bee", "bat", "gitmejsen", "karla", "iben", "beaver", "fox", "uptimedaddy"], "Hele holdet ved /home/knud · Vagtens sidste tjek",
+            "Knud samler alle 15 gæster ved igloen. Inden næste hold overtager serverrummet, skal de kunne fortælle præcis, hvad der er målt, og hvad der stadig mangler at blive undersøgt.",
+            "Knud står med sin lille terminal midt mellem alle 15 gæster i tre rækker under nordlyset foran igloen med skiltet /home/knud.")
+        {
+            Exercise = new("Ubuntu Server og Debian · Overdrag en vagt",
+                "Fordel opgaverne. Én finder systemets navn i /etc/os-release. En anden tæller målinger og finder den højeste temperatur. Den sidste læser den nyeste række. Saml resultaterne i en besked til næste hold.",
+                "Systemnavnet afhænger af din installation. På både Ubuntu Server og Debian giver øvefilen tre rækker, en top på 99 °C kl. 09.14 UTC og senest 22 °C kl. 09.15 UTC. Bed næste hold efterprøve toppen med en ekstra sensor.",
+                """
+                grep '^PRETTY_NAME=' /etc/os-release
+                wc -l < "$iglo/temperatur.csv"
+                sort -t, -k2,2nr "$iglo/temperatur.csv" | head -n 1
+                tail -n 1 "$iglo/temperatur.csv"
+                """)
+            {
+                Preparation = KnudPractice
+            }
         }
     ];
 
@@ -705,4 +970,7 @@ public sealed record CharacterCollaboration(string Id, IReadOnlyList<string> Par
 public sealed record CharacterCollaborationExercise(string Topic, string Task, string ExpectedResult, string? StarterCode = null)
 {
     public CharacterLink? TeachingSource { get; init; }
+    public CharacterExercisePreparation? Preparation { get; init; }
 }
+
+public sealed record CharacterExercisePreparation(string Title, string Instructions, string Code);

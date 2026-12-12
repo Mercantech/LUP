@@ -1,0 +1,30 @@
+{
+  "id": "knud-bee",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/bee/portrait.webp",
+      "sha256": "8cecede2b65b30a1a2a7a985398d59a2928691e02c7bdbdd83438c3fcc7d4b44"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nCosy security desk at the entrance to the igloo's icy archive. Cyberbien, the friendly flying yellow bee in a navy hoodie with yellow drawstrings, two curled antennae and cyan goggles on her forehead on the left shows Knud the brass key to a little metal lock on a leather folder bearing a thermometer symbol. On the right Knud leans inquisitively toward the folder and holds a second, smaller key up for comparison. Snow falls outside a circular icy window, strong warm lamp light indoors, broad graphic compositions of blue and orange.",
+  "alt": "Cyberbien og Knud sammenligner to nøgler ved en låst bog med et termometer på forsiden.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bee.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3908104,
+    "sha256": "aa98ef4c3988d5f5994cffc62657737c2fd83adc8536a76d8e5e13f7bae09a91"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-bee.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 191538,
+    "sha256": "f70b71afbe34deecbb11c4353e4d106b1f67f1df27a6d4e03bdbfca926efab4d"
+  }
+}

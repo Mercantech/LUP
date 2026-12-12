@@ -15,12 +15,20 @@
             <div class="character-collaboration-exercise">
                 <h3>Prøv selv</h3>
                 <p class="character-collaboration-topic">@exercise.Topic</p>
+                @if (exercise.Preparation is { } preparation)
+                {
+                    <details class="character-collaboration-setup">
+                        <summary>@preparation.Title</summary>
+                        <p>@preparation.Instructions</p>
+                        <pre><code>@preparation.Code</code></pre>
+                    </details>
+                }
                 <p>@exercise.Task</p>
                 @if (exercise.StarterCode is { } starterCode)
                 {
-                    <pre><code>@starterCode</code></pre>
+                    <pre class="character-collaboration-command"><code>@starterCode</code></pre>
                 }
-                <details>
+                <details class="character-collaboration-answer">
                     <summary>Vis forventet resultat</summary>
                     <p>@exercise.ExpectedResult</p>
                 </details>

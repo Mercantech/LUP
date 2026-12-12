@@ -89,8 +89,10 @@ public sealed class CharacterKnowledgeCheckSeriesTests
         Assert.Equal(seriesCount, await db.KnowledgeCheckQuizzes.CountAsync());
     }
 
-    [Fact]
-    public async Task SingleCharacterPublicationLeavesOtherMissingAndClosedQuizzesAlone()
+    [Theory]
+    [InlineData("uptimedaddy", "Fra alarm til stabil drift")]
+    [InlineData("knud", "Temperaturerne i Knuds iglo")]
+    public async Task SingleCharacterPublicationLeavesOtherMissingAndClosedQuizzesAlone(string slug, string expectedTitle)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -102,15 +104,18 @@ public sealed class CharacterKnowledgeCheckSeriesTests
             Sub = owner, IsTeacher = true, DisplayName = "Underviser", UpdatedAtUtc = DateTimeOffset.UtcNow
         });
         await db.SaveChangesAsync();
-        const string slug = "uptimedaddy";
         var noOwner = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false);
         Assert.Equal("no_unique_series_owner", Assert.Single(noOwner.Issues).Code);
         Assert.Empty((await KnowledgeCheckSeriesPublisher.RunCharacterSeriesAsync(db, owner, dryRun: false)).Issues);
         db.ChangeTracker.Clear();
 
         var target = Assert.Single(CharacterKnowledgeCheckCatalog.QuizIds(slug));
+        Assert.All(CharacterKnowledgeCheckCatalog.All[target].Draft.Questions,
+            question => Assert.Equal($"/characters/{slug}#character-gallery-title", question.LearnMoreUrl));
         var other = Assert.Single(CharacterKnowledgeCheckCatalog.QuizIds("karla"));
         await db.KnowledgeCheckQuizzes.Where(q => q.Id == target || q.Id == other).ExecuteDeleteAsync();
+        var untouched = await db.KnowledgeCheckPublications.AsNoTracking().OrderBy(row => row.Id)
+            .Select(row => new { row.Id, row.IsActive, row.VersionId }).ToArrayAsync();
         var preview = await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: true);
         Assert.Equal(1, preview.DraftsToAdd);
         Assert.Equal(1, preview.PublicationsToAdd);
@@ -120,8 +125,11 @@ public sealed class CharacterKnowledgeCheckSeriesTests
         Assert.Equal(owner, (await db.KnowledgeCheckQuizzes.SingleAsync(q => q.Id == target)).OwnerSub);
         Assert.False(await db.KnowledgeCheckQuizzes.AnyAsync(q => q.Id == other));
         var card = Assert.Single(await Controller(db).CharacterExercises(slug, default));
-        Assert.Equal("Fra alarm til stabil drift", card.Title);
+        Assert.Equal(expectedTitle, card.Title);
         Assert.Equal(6, card.QuestionCount);
+        Assert.Equal(untouched, await db.KnowledgeCheckPublications.AsNoTracking()
+            .Where(row => row.Id != card.Id).OrderBy(row => row.Id)
+            .Select(row => new { row.Id, row.IsActive, row.VersionId }).ToArrayAsync());
         Assert.Equal(0, (await KnowledgeCheckSeriesPublisher.RunCharacterAsync(db, slug, dryRun: false)).Published);
         await db.KnowledgeCheckPublications.Where(p => p.Id == card.Id)
             .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.IsActive, false));

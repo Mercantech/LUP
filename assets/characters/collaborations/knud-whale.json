@@ -1,0 +1,30 @@
+{
+  "id": "knud-whale",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/whale/portrait-transparent.webp",
+      "sha256": "85490b2a05edc3499846b1789678cd8feebe56a8745933300511c397012af92f"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nOn the floating supply dock in front of an arctic research station in a fjord. A huge grizzled humpback whale captain with mustard wool cap, navy knit jersey and pocket radio leans from the water on the right, one flipper against the dock. Knud on the left is pointing from a large paper sheet with a simple red thermometer icon protruding from an OPEN ORANGE FOLDER on the dock to a miniature BLUE shipping container also marked with a thermometer. A short thick golden cable connects the folder to the little container. A single allegory for making the same data available to a container. Sea gull shapes far off, sunlit ice glints.",
+  "alt": "På kajen forbinder et kabel en mappe mærket med et termometer med Dockers blå container.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-whale.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3908854,
+    "sha256": "6823ea1a50aa4737cf7c05b7d1acd255184ea3572a4ff5e7f59d3d5f553b06df"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-whale.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 191336,
+    "sha256": "fd30078070bc34d7ef607f2a1168f2d851ccf92a7cdf81772a4bb2bd3d896827"
+  }
+}

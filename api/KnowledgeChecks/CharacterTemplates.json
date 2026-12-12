@@ -2785,6 +2785,134 @@
           }
         ]
       }
+    },
+    {
+      "key": "knud-fra-terminal-til-drift",
+      "characterSlug": "knud",
+      "intro": "Der er målt 99 °C under isen. NOOT NOOT! Hjælp mig med at læse filen, undersøge adgangen og få en ny måling fra igloens prøvetjeneste.",
+      "difficulty": "Begynder",
+      "draft": {
+        "title": "Temperaturerne i Knuds iglo",
+        "topic": "Linux, filer og tjenester",
+        "description": "Brug Linux-kommandoer, fortolk rettigheder og find årsagen til en manglende temperaturmåling.",
+        "estimatedMinutes": 6,
+        "questions": [
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2341",
+            "kind": "single",
+            "prompt": "Knud åbner en terminal på Ubuntu Server. Hvordan kommer han tilbage til sin hjemmemappe og ser hele stien?",
+            "options": [
+              "ls -a",
+              "cd \"$HOME\" og derefter pwd",
+              "cd / og derefter whoami",
+              "pwd og derefter ls -l"
+            ],
+            "correctOptions": [
+              1
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "cd skifter mappe, og pwd viser den aktuelle sti. Hos Knud er svaret /home/knud. På din egen konto kan stien være en anden.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          },
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2342",
+            "kind": "single",
+            "prompt": "Knud står i mappen med temperatur.csv. Filen er lang, og nye målinger tilføjes nederst. Hvilken kommando viser kun den seneste måling?",
+            "options": [
+              "wc -l temperatur.csv",
+              "head -n 1 temperatur.csv",
+              "ls -l temperatur.csv",
+              "tail -n 1 temperatur.csv"
+            ],
+            "correctOptions": [
+              3
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "tail læser fra slutningen, og -n 1 vælger sidste linje. Det er den seneste måling, fordi nye linjer her tilføjes i tidsorden.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          },
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2343",
+            "kind": "single",
+            "prompt": "Linjerne har formen 2026-01-08T09:14:00Z,99. Hvad tæller grep ',99$' temperatur.csv | wc -l?",
+            "options": [
+              "Linjer, der slutter med præcis ,99",
+              "Alle temperaturer på mindst 99 °C",
+              "Alle forekomster af 99 i tidsstemplerne",
+              "Antallet af forskellige temperaturer"
+            ],
+            "correctOptions": [
+              0
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Kommaet står før temperaturen, og dollartegnet betyder slutningen af linjen. Røret sender kun de fundne linjer videre til wc -l, som tæller dem.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          },
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2344",
+            "kind": "single",
+            "prompt": "Mappen iglo tilhører Knud og har rettighederne drwx------. Filen inde i mappen kan læses af alle. Hvorfor kan eleven Lea som almindelig bruger alligevel ikke åbne den?",
+            "options": [
+              "Lea mangler skriveret til selve filen.",
+              "Filen skal have ret til at blive kørt som program.",
+              "Lea mangler x på mappen og kan derfor ikke følge stien.",
+              "Kun den bruger, der oprettede filen, kan læse en CSV-fil."
+            ],
+            "correctOptions": [
+              2
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Operativsystemet kontrollerer hvert led i stien. På en mappe betyder x, at man må slå navne op i den. Kun ejeren har den ret her.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          },
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2345",
+            "kind": "single",
+            "prompt": "Brugertjenesten knud-temperatur.service er stoppet. Loggen siger »cannot open ./maal.sh: No such file«. Hvad undersøger du først?",
+            "options": [
+              "Om målefilen har mindst fire linjer",
+              "Om tjenestens arbejdsmappe indeholder filen maal.sh med det rigtige navn",
+              "Om maskinen bruger Ubuntu eller Debian",
+              "Om temperaturen er over 99 °C"
+            ],
+            "correctOptions": [
+              1
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "Punktummet henviser til tjenestens arbejdsmappe. Se på arbejdsstien og filnavnet, før du retter noget. Der er forskel på store og små bogstaver i dette eksempel.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          },
+          {
+            "id": "22cbaaf3-508a-4737-ab8e-787f890b2346",
+            "kind": "single",
+            "prompt": "Prøvetjenesten skriver én simuleret måling ved hver start. Hvordan viser Knud bedst, at genstarten virkede?",
+            "options": [
+              "Han ser, at der står en gammel måling på 22 °C.",
+              "Han ser, at mappen iglo stadig findes.",
+              "Han kontrollerer, at filen har det samme navn som før.",
+              "Han sammenligner linjetallet før og efter og tjekker det nye UTC-tidsstempel og værdien."
+            ],
+            "correctOptions": [
+              3
+            ],
+            "acceptedAnswers": [],
+            "manualGrading": false,
+            "explanation": "En ekstra linje med det forventede tidspunkt og den simulerede temperatur viser, at netop denne start gav et resultat. Status active (exited) alene siger ikke, hvad filen indeholder.",
+            "learnMoreUrl": "/characters/knud#character-gallery-title",
+            "learnMoreTitle": "Knuds infografikker om Linux og serverdrift"
+          }
+        ]
+      }
     }
   ]
 }

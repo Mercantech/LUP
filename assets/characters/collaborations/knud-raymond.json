@@ -1,0 +1,30 @@
+{
+  "id": "knud-raymond",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/characters/raymond/professor.webp",
+      "sha256": "c1e69dfda26d3223874ac58d5241f7fbd086dbb98569b55d9aedc120891750f1"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn the long blue ice archive library. At the left, friendly blue elephant professor Raymond with bronze round glasses, cream cardigan, blue shirt and big ears uses his gently curved trunk to pull a pale yellow crisp index card out of a wooden catalogue. Knud on the right is skilfully sliding three similar cards with red thermometer pictograms into a neat three-column sorter like the drawers of a database. One striped red tab is clearly separated from the others. Warm wood and brass, frozen walls, theatrical light.",
+  "alt": "Raymond holder et kartotekskort. Knud sorterer temperaturkort i tre små træskuffer.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-raymond.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3888814,
+    "sha256": "2f90d43d8e6c98917bf012b7714d14ed1c131a021a1c4ae2d3a1e2e013f17e5d"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-raymond.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 193396,
+    "sha256": "0992f66be002be4a175804617d36505c35fbc885008bf5bd44fdf235894f5b24"
+  }
+}

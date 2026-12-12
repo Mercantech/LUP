@@ -32,6 +32,7 @@ public static class CharacterEmojiPolicy
             "karla" => "Karla Eremitkrebs",
             "iben" => "Iben Ildflue",
             "uptimedaddy" => "UptimeDaddy",
+            "knud" => "Knud Kernal",
             _ => "raymond"
         };
         var reaction = emoji.Name[(emoji.CharacterSlug.Length + 1)..];
@@ -51,6 +52,8 @@ public static class CharacterEmojiPolicy
             "karla" => new[] { "Flutter", "Dart", "mobiludvikling", "app", "eremitkrebs" },
             "iben" => new[] { "Blazor", "Razor", "C#", ".NET", "Ildflue" },
             "uptimedaddy" => new[] { "oppetid", "uptime", "drift", "monitorering", "logning", "logging" },
+            "knud" when reaction is "natroden" or "night_watch" => new[] { "Linux", "pingvin", "Natroden", "maske", "kappe" },
+            "knud" => new[] { "Linux", "terminal", "shell", "pingvin", "opfinder" },
             _ => new[] { "sikkerhed", "test", emoji.CharacterSlug == "beaver" ? "blåt team" : "rødt team" }
         };
         var keywords = EmojiMetadataPolicy.Keywords(new[] { characterName, emoji.CharacterSlug, emoji.Title, "emoji", "reaktion" }
@@ -135,6 +138,12 @@ public static class CharacterEmojiPolicy
             "thinking" or "surprise" or "sad" or "angry" or "nervous" or "facepalm" or "laugh"
                 when emoji.CharacterSlug == "uptimedaddy" => "smileys",
             _ when emoji.CharacterSlug == "uptimedaddy" => "technology",
+            "idea" or "prototype" or "experiment" when emoji.CharacterSlug == "knud" => "learning",
+            "thanks" or "celebrate" or "success" when emoji.CharacterSlug == "knud" => "gestures",
+            "fish" or "cold" or "music" or "natroden" or "night_watch" when emoji.CharacterSlug == "knud" => "everyday",
+            "thinking" or "noot_noot" or "sad" or "angry" or "nervous" or "facepalm" or "laugh"
+                when emoji.CharacterSlug == "knud" => "smileys",
+            _ when emoji.CharacterSlug == "knud" => "technology",
             _ => "smileys"
         };
         return new(EmojiMetadataPolicy.CleanText(emoji.Alt, EmojiMetadataPolicy.MaxAltText), category, keywords);

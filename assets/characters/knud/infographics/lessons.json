@@ -1,0 +1,437 @@
+{
+  "sources": {
+    "ubuntu": {
+      "label": "Ubuntu · Kom i gang med terminalen",
+      "href": "https://ubuntu.com/tutorials/command-line-for-beginners"
+    },
+    "debian": {
+      "label": "Debian · Grundlæggende Unix-kommandoer",
+      "href": "https://www.debian.org/doc/manuals/debian-reference/ch01.en.html"
+    },
+    "list": {
+      "label": "Linux-manual · ls",
+      "href": "https://man7.org/linux/man-pages/man1/ls.1.html"
+    },
+    "mode": {
+      "label": "Linux-manual · chmod",
+      "href": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+    },
+    "bash": {
+      "label": "Bash-manual · Kommandoer og omdirigering",
+      "href": "https://man7.org/linux/man-pages/man1/bash.1.html"
+    },
+    "count": {
+      "label": "Linux-manual · wc",
+      "href": "https://man7.org/linux/man-pages/man1/wc.1.html"
+    },
+    "time": {
+      "label": "IETF · Tidsstempler i RFC 3339",
+      "href": "https://www.rfc-editor.org/rfc/rfc3339.html"
+    },
+    "tail": {
+      "label": "Linux-manual · tail",
+      "href": "https://man7.org/linux/man-pages/man1/tail.1.html"
+    },
+    "grep": {
+      "label": "Linux-manual · grep",
+      "href": "https://man7.org/linux/man-pages/man1/grep.1.html"
+    },
+    "kernel": {
+      "label": "Linux-manual · Systemkald",
+      "href": "https://man7.org/linux/man-pages/man2/syscalls.2.html"
+    },
+    "uname": {
+      "label": "Linux-manual · uname",
+      "href": "https://man7.org/linux/man-pages/man1/uname.1.html"
+    },
+    "access": {
+      "label": "Linux-manual · Opslag i en filsti",
+      "href": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+    },
+    "cp": {
+      "label": "Linux-manual · cp",
+      "href": "https://man7.org/linux/man-pages/man1/cp.1.html"
+    },
+    "sha": {
+      "label": "Linux-manual · sha256sum",
+      "href": "https://man7.org/linux/man-pages/man1/sha256sum.1.html"
+    },
+    "disk": {
+      "label": "Linux-manual · df",
+      "href": "https://man7.org/linux/man-pages/man1/df.1.html"
+    },
+    "space": {
+      "label": "Linux-manual · du",
+      "href": "https://man7.org/linux/man-pages/man1/du.1.html"
+    },
+    "osRelease": {
+      "label": "Debian · os-release",
+      "href": "https://manpages.debian.org/trixie/systemd/os-release.5.en.html"
+    },
+    "dpkg": {
+      "label": "Debian · dpkg-query",
+      "href": "https://manpages.debian.org/trixie/dpkg/dpkg-query.1.en.html"
+    },
+    "apt": {
+      "label": "Debian · apt-cache",
+      "href": "https://manpages.debian.org/trixie/apt/apt-cache.8.en.html"
+    },
+    "debpkg": {
+      "label": "Debian · Pakkehåndtering",
+      "href": "https://www.debian.org/doc/manuals/debian-reference/ch02.en.html"
+    },
+    "ubpkg": {
+      "label": "Ubuntu Server · Pakkehåndtering",
+      "href": "https://documentation.ubuntu.com/server/how-to/software/package-management/"
+    },
+    "jobs": {
+      "label": "Linux-manual · ps",
+      "href": "https://man7.org/linux/man-pages/man1/ps.1.html"
+    },
+    "systemdRun": {
+      "label": "Debian · systemd-run",
+      "href": "https://manpages.debian.org/trixie/systemd/systemd-run.1.en.html"
+    },
+    "exec": {
+      "label": "Debian · Arbejdsmappe og procesmiljø",
+      "href": "https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html"
+    },
+    "service": {
+      "label": "Debian · systemd.service",
+      "href": "https://manpages.debian.org/trixie/systemd/systemd.service.5.en.html"
+    },
+    "sys": {
+      "label": "Debian · systemctl",
+      "href": "https://manpages.debian.org/trixie/systemd/systemctl.1.en.html"
+    },
+    "journal": {
+      "label": "Debian · journalctl",
+      "href": "https://manpages.debian.org/trixie/systemd/journalctl.1.en.html"
+    },
+    "date": {
+      "label": "Linux-manual · date",
+      "href": "https://man7.org/linux/man-pages/man1/date.1.html"
+    }
+  },
+  "lessons": [
+    {
+      "id": "01-hjem",
+      "stage": "1. GF2 · Terminal",
+      "subject": "Linux",
+      "title": "Hvor er jeg i terminalen?",
+      "summary": "Find din egen hjemmemappe i Bash på Ubuntu Server eller Debian.",
+      "alt": "Knud holder en lille iglo. Terminalen viser /home/knud som eksempel på hans hjemmemappe og knud som brugernavn.",
+      "exercise": "Hvad står der på din skærm i stedet for knud?",
+      "explanation": [
+        "Åbn en terminal på en Linux-øvemaskine. Brug din almindelige konto og kommandofortolkeren Bash. Kør én linje ad gangen med Enter. På billederne markerer $ starten på et eksempel. Du skal kun skrive kommandoen efter tegnet.",
+        "cd betyder skift mappe. $HOME er en variabel, som indeholder stien til din hjemmemappe. Behold dollartegnet inde i kommandoen. pwd viser, hvor du står, og whoami viser navnet på den bruger, som kører kommandoen.",
+        "Hos Knud er svarene /home/knud og knud. På din konto er navnet som regel et andet. Brug samme terminal til resten af forløbet. Har du lukket den efter kort 2, kan du finde øvelsen igen med cd \"$HOME/iglo\"."
+      ],
+      "sources": [
+        "ubuntu",
+        "debian"
+      ],
+      "code": "cd \"$HOME\"\npwd\nwhoami"
+    },
+    {
+      "id": "02-iglo",
+      "stage": "1. GF2 · Terminal",
+      "subject": "Linux",
+      "title": "En mappe til målingerne",
+      "summary": "Opret din egen iglo, gå ind i den, og kontrollér adressen.",
+      "alt": "Stien /home/knud/iglo består af rodmappen, home, brugeren knud og øvemappen iglo.",
+      "exercise": "Hvordan kan du se, at du er inde i din nye mappe?",
+      "explanation": [
+        "Opret kun en ny, tom øvemappe på din egen konto. mkdir opretter mappen. Indstillingen -m 700 giver dig adgang og holder mappen privat. Efter && udføres cd kun, hvis det lykkedes at oprette mappen.",
+        "Hvis der allerede ligger en mappe med navnet iglo, så stop og undersøg den. Brug en anden tom øvekonto, hvis indholdet tilhører et andet projekt. De næste trin opretter filer i øvemappen.",
+        "Hos Knud viser pwd nu /home/knud/iglo. Kontrollér, at din sti ender på /iglo. Kommandoen ls -a viser også de to særlige navne . og .. for den aktuelle mappe og dens forælder."
+      ],
+      "sources": [
+        "ubuntu",
+        "list",
+        "mode"
+      ],
+      "code": "mkdir -m 700 \"$HOME/iglo\" && cd \"$HOME/iglo\"\npwd\nls -a"
+    },
+    {
+      "id": "03-maalinger",
+      "stage": "1. GF2 · Terminal",
+      "subject": "Linux",
+      "title": "Skriv tre temperaturer i en fil",
+      "summary": "Hver linje består af et tidspunkt i UTC og en temperatur i hele grader Celsius.",
+      "alt": "Tre kommaseparerede målinger viser 21, 99 og 22 °C fra klokken 09.13 til 09.15 UTC den 8. januar.",
+      "exercise": "Hvor mange linjer skal wc -l vise, hvis du kører eksemplet én gang?",
+      "explanation": [
+        "Tjek med pwd, at du står i din tomme øvemappe fra kort 2. Kopiér hele blokken nedenfor én gang. En omvendt skråstreg sidst på linjen fortsætter kommandoen på den næste. Der må ikke stå mellemrum efter den.",
+        "printf skriver hver måling på sin egen linje. Tegnene >> tilføjer teksten sidst i temperatur.csv og opretter filen, hvis den mangler. Selv om filen er lille, er det et eksempel på data i CSV-format. Her er der ingen overskriftslinje.",
+        "wc -l skal vise 3. Får du 6, har du sandsynligvis kørt eksemplet to gange. Behold dine data og regn med det ekstra sæt i de næste øvelser. Målingerne er opdigtede, og Z betyder, at tiden er angivet i UTC."
+      ],
+      "sources": [
+        "bash",
+        "count",
+        "time"
+      ],
+      "code": "printf '%s\\n' '2026-01-08T09:13:00Z,21' \\\n  '2026-01-08T09:14:00Z,99' \\\n  '2026-01-08T09:15:00Z,22' >> temperatur.csv\nwc -l temperatur.csv"
+    },
+    {
+      "id": "04-tail",
+      "stage": "1. GF2 · Terminal",
+      "subject": "Linux",
+      "title": "Læs den nyeste måling",
+      "summary": "Knud føjer altid de nyeste målinger til bunden af temperatur.csv.",
+      "alt": "tail -n 2 viser de to nederste linjer med 99 og 22 °C. tail -n 1 viser kun 22 °C klokken 09.15 UTC.",
+      "exercise": "Hvad målte føleren lige før den seneste måling?",
+      "explanation": [
+        "Kommandoen tail viser den sidste del af en fil. Indstillingen -n 2 vælger de sidste to linjer. Læs dem fra oven og ned. I Knuds eksempel står der først 99 °C klokken 09.14 og så 22 °C klokken 09.15.",
+        "Skift antallet til 1. Nu er det kun den nederste linje, der vises. Sammenlign tidsstemplet og temperaturen med linjen ovenover.",
+        "tail kender ikke datoerne. Kommandoen vælger linjer ud fra placeringen i filen. Hvis en måling blev afleveret for sent, kunne den nederste linje derfor have et ældre tidsstempel end linjen ovenover."
+      ],
+      "sources": [
+        "tail",
+        "debian"
+      ],
+      "code": "tail -n 2 temperatur.csv\ntail -n 1 temperatur.csv"
+    },
+    {
+      "id": "05-grep",
+      "stage": "2. Data og adgang",
+      "subject": "Linux",
+      "title": "NOOT NOOT! Hvor står der 99 °C?",
+      "summary": "Find en bestemt temperatur med grep, og send de fundne linjer videre til wc.",
+      "alt": "Et rør forbinder grep og wc. Tre målinger bliver til én linje, der slutter med ,99, og derefter tallet 1.",
+      "exercise": "Vil en temperatur på 199 °C også blive talt med?",
+      "explanation": [
+        "grep leder efter et mønster i hver linje. I det viste mønster kræver vi et komma, to nitaller og straks derefter linjens slutning. De enkelte anførselstegn sørger for, at Bash sender mønsteret uændret til grep.",
+        "En måling på 199 °C slutter med ,199. Der står et ettal efter kommaet, så den passer ikke på mønsteret. Kontrollér først den linje, grep fandt, og se efter tidspunktet 09.14 UTC.",
+        "En lodret streg kaldes et rør eller en pipe. Den sender resultatet af grep videre til wc -l. Med ét sæt af Knuds prøvedata får du tallet 1. En usædvanlig måling er et spor. Undersøg også føleren."
+      ],
+      "sources": [
+        "grep",
+        "bash",
+        "count"
+      ],
+      "code": "grep ',99$' temperatur.csv\ngrep ',99$' temperatur.csv | wc -l"
+    },
+    {
+      "id": "06-program-og-kerne",
+      "stage": "2. Data og adgang",
+      "subject": "OS",
+      "title": "Hvem åbner egentlig filen?",
+      "summary": "Et program beder operativsystemets kerne om adgang til filerne på disken.",
+      "alt": "Bash starter programmet tail. Programmet beder Linux-kernen om at åbne filen og læse data.",
+      "exercise": "Hvilken af kommandoerne cd og tail er indbygget i Bash?",
+      "explanation": [
+        "Bash er den kommandofortolker, du skriver til. I en almindelig Bash-session viser type -t cd ordet builtin. Bash ændrer sin egen arbejdsmappe, så det næste kald bruger den nye sti.",
+        "type -t tail viser normalt file. Bash finder og starter et særskilt program. Programmet beder kernen om at åbne filen og hente data gennem systemkald. Hvis du ser alias eller function, har din konto tilpasset kommandoen.",
+        "Kernen fordeler blandt andet adgang til filer, hukommelse og processortid. uname -s viser her Linux på både Debian og Ubuntu Server. Den engelske fagbetegnelse er kernel. Knuds efternavn staves Kernal."
+      ],
+      "sources": [
+        "kernel",
+        "bash",
+        "uname"
+      ],
+      "code": "type -t cd\ntype -t tail\nuname -s"
+    },
+    {
+      "id": "07-rettigheder",
+      "stage": "2. Data og adgang",
+      "subject": "Linux",
+      "title": "Hvem må læse temperatur.csv?",
+      "summary": "Brug chmod på din egen øvefil, og aflæs rettighederne i tre grupper.",
+      "alt": "Efter chmod 600 viser ls -l rettighederne -rw-------. Ejeren kan læse og skrive. Gruppen og andre har ingen rettigheder.",
+      "exercise": "Hvorfor har ejeren brug for både r og w?",
+      "explanation": [
+        "Kontrollér med id -un, at du er logget ind som dig selv. Arbejd kun i din egen iglo med filen fra kort 3. chmod 600 giver ejeren læse- og skriveret. Filens gruppe og andre får ingen rettigheder.",
+        "Læs de første ti tegn i ls -l. Første tegn viser filtypen. Derefter kommer tre felter med tre tegn i hvert. I -rw------- kan ejeren læse med r og skrive med w. Målefilen skal ikke køres som et program.",
+        "tail kræver, at du kan læse filen. Når måleren senere skal tilføje en linje, har den brug for skriveret. I denne øvelse kører måleren som dig, så der er ingen grund til at åbne filen for alle."
+      ],
+      "sources": [
+        "mode",
+        "list",
+        "debian"
+      ],
+      "code": "id -un\nchmod 600 temperatur.csv\nls -l temperatur.csv"
+    },
+    {
+      "id": "08-adgang",
+      "stage": "2. Data og adgang",
+      "subject": "OS",
+      "title": "En åben fil bag en lukket dør",
+      "summary": "Operativsystemet kontrollerer både vejen gennem mapperne og selve filen.",
+      "alt": "Knuds mappe har rwx------. Lea mangler x på mappen, så hun kan ikke slå filnavnet op, selv om filen i eksemplet er læsbar for alle.",
+      "exercise": "Kan Lea åbne filen, hvis Knud kun ændrer filens læseret?",
+      "explanation": [
+        "Forestil dig en anden almindelig bruger, Lea. Hun har ingen særrettigheder. På tegningen kan alle læse filen, men kun ejeren kan gå gennem mappen iglo. Dette er et tankeeksperiment. Du skal beholde din private øvefil.",
+        "På en mappe giver r mulighed for at læse listen af navne, mens x giver mulighed for at slå et navn op i mappen. Lea skal have x på hvert led af stien og læseret til selve filen. Derfor er en ændring af filen alene utilstrækkelig.",
+        "ls -ld viser mapperne selv. Se efter drwx------ for punktummet, som betegner din iglo. Din hjemmemappe kan se anderledes ud. Sammenlign med kort 7, og forklar, hvor Lea ville blive stoppet først på din maskine."
+      ],
+      "sources": [
+        "access",
+        "mode",
+        "debian"
+      ],
+      "code": "ls -ld \"$HOME\" .\nls -l temperatur.csv"
+    },
+    {
+      "id": "09-kopi",
+      "stage": "3. Administration",
+      "subject": "Linux",
+      "title": "Har kopien alle målingerne?",
+      "summary": "Gem et øjebliksbillede af filen, før du starter måleren.",
+      "alt": "To logbøger har samme indhold. De viste SHA-256-værdier er ens, selv om filnavnene er forskellige.",
+      "exercise": "Hvorfor kan de to kontrolsummer blive forskellige senere?",
+      "explanation": [
+        "Brug cp -i til at kopiere temperatur.csv til kopi.csv i øvemappen. Bogstavet i får cp til at spørge, hvis en fil med samme navn allerede findes. Afvis overskrivning, hvis du vil bevare en tidligere kopi.",
+        "Kør sha256sum på begge filer. Du skal sammenligne de lange tal- og bogstavrækker først på de to linjer. Er de ens, er det meget stærk evidens for, at filernes indhold er ens. Filnavnene kan godt være forskellige.",
+        "Når den næste måling føjes til temperatur.csv, ændres dens kontrolsum. Kopien bliver ved med at vise den gamle tilstand. En kopi på samme disk hjælper dig med at sammenligne ændringer, men et diskhavari kan ramme begge filer."
+      ],
+      "sources": [
+        "cp",
+        "sha"
+      ],
+      "code": "cp -i temperatur.csv kopi.csv\nsha256sum temperatur.csv kopi.csv"
+    },
+    {
+      "id": "10-plads",
+      "stage": "3. Administration",
+      "subject": "Linux",
+      "title": "Er der plads til flere målinger?",
+      "summary": "Skeln mellem pladsen på hele filsystemet og pladsen til de to filer.",
+      "alt": "df viser ledig plads på hele filsystemet. du viser diskforbruget for temperatur.csv og kopi.csv hver for sig.",
+      "exercise": "Hvilken kommando viser, hvor meget plads der er tilbage?",
+      "explanation": [
+        "Kør df -h . i øvemappen. Punktummet vælger det filsystem, som rummer mappen. Se efter tallet under Avail eller den tilsvarende overskrift på dit sprog. Det viser tilgængelig plads.",
+        "Kør derefter du -h på begge filer. Hver linje viser den plads på disken, som den pågældende fil optager. Selv en meget lille fil kan optage en hel blok, så du kan for eksempel se 4K for hver fil.",
+        "Maskinens størrelse bestemmer dit resultat. Et næsten fyldt filsystem kan gøre det svært at gemme målinger, selv om øvemappen er lille. Find først ud af, hvad der bruger pladsen."
+      ],
+      "sources": [
+        "disk",
+        "space"
+      ],
+      "code": "df -h .\ndu -h temperatur.csv kopi.csv"
+    },
+    {
+      "id": "11-distribution",
+      "stage": "3. Administration",
+      "subject": "Linux",
+      "title": "Ubuntu Server eller Debian?",
+      "summary": "Find distributionen, og tjek hvilke værktøjer der allerede er installeret.",
+      "alt": "Ubuntu og Debian kan begge vise systemets navn og pakken bash. Pakken procps med ps kan mangle på en minimal Debian-installation.",
+      "exercise": "Hvordan kan du tjekke, om pakken procps er installeret?",
+      "explanation": [
+        "Læs PRETTY_NAME i /etc/os-release. Det viser distributionens eget navn. I vores test var det Ubuntu 24.04.5 LTS og Debian GNU/Linux 13. Begge bruger Linux-kernen, men pakker og versioner kan variere.",
+        "dpkg-query -W viser de lokale pakkeversioner. På en minimal Debian-installation kan procps mangle, så kommandoen ps på næste kort er utilgængelig. På vores Ubuntu-installation var den med. Installationsvalget betyder mere her end navnet på distributionen.",
+        "apt-cache policy bash viser blandt andet den installerede version og den version, APT ville vælge ud fra de lokale pakkelister. Kommandoen ændrer ingen pakker. Mangler du procps, så bed underviseren om en øvemaskine med pakken."
+      ],
+      "sources": [
+        "osRelease",
+        "dpkg",
+        "apt",
+        "debpkg",
+        "ubpkg"
+      ],
+      "code": "grep '^PRETTY_NAME=' /etc/os-release\ndpkg-query -W bash coreutils procps\napt-cache policy bash"
+    },
+    {
+      "id": "12-proces",
+      "stage": "3. Administration",
+      "subject": "Linux",
+      "title": "Fang en proces, før den slutter",
+      "summary": "Start dit eget lille baggrundsjob, og find det ved hjælp af dets procesnummer.",
+      "alt": "En tidslinje viser, at Bash starter sleep, at ps finder processen via dens PID, og at wait venter på afslutningen.",
+      "exercise": "Hvorfor kan listen være tom, hvis du venter med at køre ps?",
+      "explanation": [
+        "Dette trin bruger ps fra pakken procps. Kopiér hele blokken på én gang. sleep 3 venter i tre sekunder. Tegnet & lader Bash fortsætte med de næste kommandoer med det samme.",
+        "Bash gemmer nummeret på det seneste baggrundsjob i $!. Her kopierer vi det til variablen pid. ps vælger dette nummer og viser navnet sleep sammen med et PID, der sandsynligvis er anderledes end Knuds.",
+        "wait venter på dit eget job. Når de tre sekunder er gået, er processen afsluttet. Et sent opslag kan derfor kun vise overskriften. Gentag hele blokken, hvis du vil se et nyt procesnummer."
+      ],
+      "sources": [
+        "jobs",
+        "bash"
+      ],
+      "code": "sleep 3 &\npid=$!\nps -p \"$pid\" -o pid,comm\nwait \"$pid\""
+    },
+    {
+      "id": "13-proevetjeneste",
+      "stage": "4. Serverdrift",
+      "subject": "Linux",
+      "title": "Natroden starter en tjeneste",
+      "summary": "Kør et enkelt måleforsøg med din egen brugers systemd. Første forsøg skal fejle.",
+      "alt": "En midlertidig systemd-tjeneste med navnet knud-temperatur.service prøver at læse maal.sh i igloen. Filen mangler.",
+      "exercise": "Hvilken mappe bruger tjenesten, når den leder efter maal.sh?",
+      "explanation": [
+        "Brug en almindelig konto på en Ubuntu Server- eller Debian-øvemaskine med en aktiv systemd-brugersession. Fortsæt i samme terminal frem til kort 16. En minimal container har ofte ingen brugerbus. Ved »Failed to connect to bus« skal du skifte til en fuld øvemaskine.",
+        "Kontrollér med pwd og ls -a, at du er i din egen iglo fra kort 2 med temperatur.csv og uden maal.sh. Kør kun forsøget, hvis navnet knud-temperatur.service er ledigt. Stop ved en besked om, at enheden findes i forvejen. Andre tjenester skal blive, som de er.",
+        "systemd-run opretter en midlertidig brugertjeneste. $PWD er den mappe, du står i, hos Knud /home/knud/iglo. Her skal /bin/sh læse ./maal.sh. Beskeden om oprettelse bekræfter kun, at systemd tog imod opgaven. Undersøg forsøget på næste kort."
+      ],
+      "sources": [
+        "systemdRun",
+        "exec",
+        "service"
+      ],
+      "code": "systemd-run --user --unit=knud-temperatur \\\n  --working-directory=\"$PWD\" --remain-after-exit \\\n  /bin/sh ./maal.sh"
+    },
+    {
+      "id": "14-journal",
+      "stage": "4. Serverdrift",
+      "subject": "Linux",
+      "title": "Hvorfor kom der ingen måling?",
+      "summary": "Sammenlign tjenestens status med den konkrete fejl i journalen.",
+      "alt": "Tjenesten har status failed. I journalen står der cannot open ./maal.sh. Tjek filnavn og arbejdsmappe.",
+      "exercise": "Hvilken oplysning i journalen fortæller dig, hvad du skal lede efter?",
+      "explanation": [
+        "Systemctl viser, hvad der skete ved den sidste start. Se efter failed i statusfeltet. Kommandoen kan selv returnere en fejlkode her, fordi tjenesten ikke kører. Fortsæt med journalctl i samme terminal.",
+        "Med --user ser du din brugers tjenester, og -u afgrænser journalen til denne enhed. -n 12 vælger de seneste tolv linjer. Se efter en besked som »cannot open ./maal.sh: No such file«. Ordlyden afhænger af maskinens sprog og kommandofortolker.",
+        "Kontrollér navn og arbejdsmappe med pwd og ls -a. Hvis brugerjournalen er tom, kan du også se programstien og afslutningskoden i status. I dette forsøg mangler scriptet. Temperaturfilen ligger der allerede."
+      ],
+      "sources": [
+        "sys",
+        "journal",
+        "exec"
+      ],
+      "code": "systemctl --user status knud-temperatur.service --no-pager\njournalctl --user -u knud-temperatur.service -n 12 --no-pager"
+    },
+    {
+      "id": "15-genstart",
+      "stage": "4. Serverdrift",
+      "subject": "Linux",
+      "title": "Giv måleren sin opskrift",
+      "summary": "Opret det manglende script, og prøv den samme tjeneste igen.",
+      "alt": "Scriptet maal.sh bruger date i UTC og føjer en simuleret måling på 22 °C til temperatur.csv. Derefter genstartes tjenesten.",
+      "exercise": "Hvorfor skal scriptet bruge to større end-tegn i stedet for ét?",
+      "explanation": [
+        "Bliv i din egen øvemappe fra kort 13. Fortsæt kun, hvis det er din midlertidige tjeneste, og maal.sh mangler. Kopiér blokken samlet. Den første linje opretter filen maal.sh. Ordet SLUT skal stå alene på sin linje, så Bash afslutter indlæsningen.",
+        "date -u henter det aktuelle tidspunkt i UTC og sætter værdien 22 efter kommaet. Det er en simuleret temperatur. Tegnene >> tilføjer en linje. Et enkelt > foran temperatur.csv ville fjerne de gamle målinger.",
+        "systemctl --user restart starter din opgave igen. Tjenesten bruger /bin/sh til at læse scriptet, så den behøver kun læseret til maal.sh. Vent et øjeblik, og kontrollér resultatet på næste kort."
+      ],
+      "sources": [
+        "bash",
+        "date",
+        "sys"
+      ],
+      "code": "cat > maal.sh <<'SLUT'\ndate -u '+%Y-%m-%dT%H:%M:%SZ,22' >> temperatur.csv\nSLUT\nsystemctl --user restart knud-temperatur.service"
+    },
+    {
+      "id": "16-drift",
+      "stage": "4. Serverdrift",
+      "subject": "Linux",
+      "title": "Bevis, at måleren virker",
+      "summary": "Kontrollér tid, værdi og antal linjer, før du afslutter prøvetjenesten.",
+      "alt": "En ny UTC-linje med temperaturen 22 °C får filen til at vokse fra tre til fire linjer. Tjenesten står som active (exited).",
+      "exercise": "Hvorfor er det ikke nok at se 22 °C i filens sidste linje?",
+      "explanation": [
+        "Læs den sidste linje, og sammenlign dens tidspunkt med date -u. Du skal se et nyt tidspunkt i UTC tæt på genstarten. I eksempeldataene var den sidste temperatur allerede 22 °C, så temperaturen alene er ikke bevis.",
+        "wc -l skal nu vise én linje mere end på kort 3, normalt fire i alt. Med --remain-after-exit kan status vise active (exited). Det betyder i denne øvelse, at kommandoen er færdig, og at systemd stadig regner enheden som aktiv.",
+        "Den sidste kommando stopper din egen midlertidige enhed fra kort 13. Kør den kun for denne øvelse. Filerne bliver liggende. Opgaven skrev én måling ved start. For at måle med faste intervaller skulle du også planlægge, hvornår jobbet køres."
+      ],
+      "sources": [
+        "tail",
+        "count",
+        "date",
+        "service",
+        "sys"
+      ],
+      "code": "tail -n 1 temperatur.csv\nwc -l temperatur.csv\ndate -u\nsystemctl --user status knud-temperatur.service --no-pager\nsystemctl --user stop knud-temperatur.service"
+    }
+  ]
+}

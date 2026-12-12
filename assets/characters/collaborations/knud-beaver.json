@@ -1,0 +1,30 @@
+{
+  "id": "knud-beaver",
+  "generator": "Built-in ImageGen",
+  "references": [
+    {
+      "path": "web/wwwroot/images/characters/knud/portrait.png",
+      "sha256": "2baefbb104c77cc8705f7f4d3962dcf0a717db54e6efed6beb80976b4e2c079f"
+    },
+    {
+      "path": "web/wwwroot/images/about/beaver.webp",
+      "sha256": "52cca15174b8c1aa1144f23f42e3bf81980c4657af6e4ebfb8ea23f58b9c4dd1"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Produce ONE finished landscape 3:2, 1536 by 1024, full bleed illustration for the Danish LUP learning gallery. Two original teaching mascots equally prominent with a clear shared action and a friendly, smart comic beat. Use both references as exact identities. Everything including the second guest must be REDRAWN in the beautiful vintage 1950s comic style of reference ONE: fluid varied brush-ink outlines, confident funny expressions, clean flat blocks of rich colors, cream-colored matte paper with subtle printed Ben-Day dots, stylized Arctic setting, lively graphic silhouette, a few expressive accent strokes and strong contrast. No CGI or photography. Character one Knud is the slim black and white inventor penguin: unmistakable huge wild swept black hair with white stripe, very bushy white eyebrows and cheek feathers, tiny gold wire glasses low on long orange beak, yellow neckerchief, navy waistcoat under white scientist coat with red screwdriver and orange lining, black flipper hands, orange webbed feet. Second character has the exact clothes and shape from reference two. Preserve their identity while changing their poses to tell this story. Any portrait props may be omitted. Frame clear faces with intact hair and hats. One shared location and one visual focus, appealing at small scale. No additional characters, prose, numbers, speech balloons, lettering, pseudo-text, UI overlays, logos, frames or watermark. Use simple pictograms.\nIn the sunlit timber server workshop beside the arctic riverbank. A friendly furry beaver with two front teeth, flattish scaly tail, dark square reading glasses and blue work jacket at viewer’s right holds out a bright green card marked with a single big check. Knud on the left compares a duplicate of a paper record with the original. Two matching white sheets side by side with exactly the same red thermometer pictogram and a few short identical dashes below. An open little blue storage trunk in the foreground and antique computer tape reels on a server rack in background. They are checking a backup copy. Satisfied, companionable moment.",
+  "alt": "Knud sammenligner to ens ark over en åben arkivkasse. Bæver holder et grønt flueben op.",
+  "original": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-beaver.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 3794615,
+    "sha256": "e91af004432eb74e73b5f6bdc91c4f87fa84226b6b7c0cec24edcc5cc31796f1"
+  },
+  "preview": {
+    "path": "web/wwwroot/images/characters/collaborations/knud-beaver.webp",
+    "width": 768,
+    "height": 512,
+    "bytes": 177826,
+    "sha256": "a6599c225bd2c532e2bd390b4eaa6ac7da7e5a4dffdd9d82428d5c4b6a9ce640"
+  }
+}

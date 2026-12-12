@@ -4686,5 +4686,389 @@
     "previewBytes": 39636,
     "originalSha256": "24423dd3daf9ef2c37428333a7ea38d053901fde0b5f94d1df9ca5010ce7d72b",
     "previewSha256": "973863323769eae76adef016d6477c48be13c23717b792eaf53600ce721fd434"
+  },
+  {
+    "image": "/images/characters/knud/reactions/wave.png",
+    "preview": "/images/characters/knud/reactions/wave.webp",
+    "originalBytes": 529476,
+    "previewBytes": 70124,
+    "originalSha256": "86d34a775d14b7c93ea3b10bce7db32adce5d8ca3ba63d045fcbf96b31e7dc4d",
+    "previewSha256": "ad319c74a37ec02fed0a5a703cb01a218686db40fa11c1eef5a670affaf9d979"
+  },
+  {
+    "image": "/images/characters/knud/reactions/thumbs-up.png",
+    "preview": "/images/characters/knud/reactions/thumbs-up.webp",
+    "originalBytes": 545775,
+    "previewBytes": 73978,
+    "originalSha256": "0f768a4c740c31a388a93a06155660cb6598c80cea5b10299a506c57f3d7fcf9",
+    "previewSha256": "7244f700330af3195e323c08e54b84c8a7c3c3def59c86391dcb3947a5704780"
+  },
+  {
+    "image": "/images/characters/knud/reactions/applause.png",
+    "preview": "/images/characters/knud/reactions/applause.webp",
+    "originalBytes": 515352,
+    "previewBytes": 68148,
+    "originalSha256": "2a3b6dfdfbc8cede7f98b435566a9d1a8a19d1bea311a010193dd3682ddecb4d",
+    "previewSha256": "e057ff1187ec025ba81174361c3c231cbddf28cf71fc92bfe3e5bb726c370b70"
+  },
+  {
+    "image": "/images/characters/knud/reactions/thanks.png",
+    "preview": "/images/characters/knud/reactions/thanks.webp",
+    "originalBytes": 515507,
+    "previewBytes": 67184,
+    "originalSha256": "29a4e7086d5e6f68f4a4c80913cb8cab1b86b28e2896cf4d5c910d39d0001859",
+    "previewSha256": "ab567c2ef5e696607fcef6ea5ee3253d4a45b498bfb8f19109dbae21c3faaf34"
+  },
+  {
+    "image": "/images/characters/knud/reactions/celebrate.png",
+    "preview": "/images/characters/knud/reactions/celebrate.webp",
+    "originalBytes": 590846,
+    "previewBytes": 83370,
+    "originalSha256": "4c8b5924521823b9ae862bf4829dadd9d73e2e23a5fe1fdf785e5f967cee5ef2",
+    "previewSha256": "7db5c4e3ed333ca2a913d1dfb319a4dcdc69aff098b8d40d1af25d4a83028a23"
+  },
+  {
+    "image": "/images/characters/knud/reactions/success.png",
+    "preview": "/images/characters/knud/reactions/success.webp",
+    "originalBytes": 600774,
+    "previewBytes": 84052,
+    "originalSha256": "6950484a3dcb58493f1e1d9ea017e1652c4bff5e12016096aad756028f420ff4",
+    "previewSha256": "cb2abb110039f7410302860b16fd72f71a290ffee448e5ffc7c4796c67544c76"
+  },
+  {
+    "image": "/images/characters/knud/reactions/thinking.png",
+    "preview": "/images/characters/knud/reactions/thinking.webp",
+    "originalBytes": 517055,
+    "previewBytes": 68450,
+    "originalSha256": "e512b3691b9db2ab3e9f87ab8cdd5271a0a656fb14844071d76facf024a9236d",
+    "previewSha256": "10d9936c47401f5e5d7bdd389f1e589893ecd3bf4d55005e4f016672e1c5e3a0"
+  },
+  {
+    "image": "/images/characters/knud/reactions/question.png",
+    "preview": "/images/characters/knud/reactions/question.webp",
+    "originalBytes": 603478,
+    "previewBytes": 91090,
+    "originalSha256": "5957930c1d99fac189521f18e51ec7938ad5527db71026d610f1b8cbdd620b55",
+    "previewSha256": "f99050f134a825b07898e9a088e0f5a59d4c4092152a5979f80e363e972a5089"
+  },
+  {
+    "image": "/images/characters/knud/reactions/idea.png",
+    "preview": "/images/characters/knud/reactions/idea.webp",
+    "originalBytes": 601022,
+    "previewBytes": 92206,
+    "originalSha256": "06376f55d67ea77bdde78f0174613e425052f17e38efec9e59ec66abd6110b8f",
+    "previewSha256": "e1da80181d56e12002872635dd0609c38528d9e127fdc970d8e923edae849f15"
+  },
+  {
+    "image": "/images/characters/knud/reactions/reading.png",
+    "preview": "/images/characters/knud/reactions/reading.webp",
+    "originalBytes": 563304,
+    "previewBytes": 84502,
+    "originalSha256": "407bb568218c87bb6866797111979e9ed4cfbcb3c629a0454478ce978e713a93",
+    "previewSha256": "7eb28ae3718012d3b2d4e5ebb02686ac189ab10280793e418dbcacecc1852f44"
+  },
+  {
+    "image": "/images/characters/knud/reactions/listening.png",
+    "preview": "/images/characters/knud/reactions/listening.webp",
+    "originalBytes": 567799,
+    "previewBytes": 79942,
+    "originalSha256": "5bed4ab241d67a88ec1d4613b89b57134a9da10b094f58a41fb03e7e0e1314c1",
+    "previewSha256": "514fd1db4385ecf29dc187e919c04c7a40b255a096cbe43e66a68d44752e9834"
+  },
+  {
+    "image": "/images/characters/knud/reactions/help.png",
+    "preview": "/images/characters/knud/reactions/help.webp",
+    "originalBytes": 593250,
+    "previewBytes": 91314,
+    "originalSha256": "80a05c69b9681a0685f0882c028ecd646425cf12e63fbae3c8add0e4c293edca",
+    "previewSha256": "73d46d221d949d0385ad216648e576ed2f0d959636d26531be816c478e682679"
+  },
+  {
+    "image": "/images/characters/knud/reactions/coffee.png",
+    "preview": "/images/characters/knud/reactions/coffee.webp",
+    "originalBytes": 573813,
+    "previewBytes": 93502,
+    "originalSha256": "c8ff2afcf37e66ed9d4637ecd00e14b084c5efd18cf3028475b484aa40ed6f73",
+    "previewSha256": "e161ac3a9aedf3065fd4a64bdd9b87674353e7aea47db3ad62af3e14ef311dfd"
+  },
+  {
+    "image": "/images/characters/knud/reactions/good-morning.png",
+    "preview": "/images/characters/knud/reactions/good-morning.webp",
+    "originalBytes": 621867,
+    "previewBytes": 100896,
+    "originalSha256": "bf52f82e7f8bff7aa319c06d3939cecbf7f603d8fde6ef2a4bb591235d20a682",
+    "previewSha256": "3a120d4ea563010f89ad897dc96eb802670cf73893ffd0c529aa3a9776872fda"
+  },
+  {
+    "image": "/images/characters/knud/reactions/sleepy.png",
+    "preview": "/images/characters/knud/reactions/sleepy.webp",
+    "originalBytes": 567692,
+    "previewBytes": 86698,
+    "originalSha256": "469c7249bbeceb293d498bae155cc4f33c48dfd2b96497f084f8d8c5693f5dc4",
+    "previewSha256": "a1d56cf51bd0a8e748098871dd053f5c3a6cda815d8a07db7c788983e60f03f1"
+  },
+  {
+    "image": "/images/characters/knud/reactions/fish.png",
+    "preview": "/images/characters/knud/reactions/fish.webp",
+    "originalBytes": 594103,
+    "previewBytes": 94780,
+    "originalSha256": "73dcaeb4cb3c51a17f6a975113e742b27b566f806f0803fdcc94eefd17320e36",
+    "previewSha256": "d6e4a1f11043a21a0d3c57fc71c0f0350049da0211048b3964ee49413bdc7ec4"
+  },
+  {
+    "image": "/images/characters/knud/reactions/cold.png",
+    "preview": "/images/characters/knud/reactions/cold.webp",
+    "originalBytes": 649040,
+    "previewBytes": 109478,
+    "originalSha256": "65c0f4bf7401964e0e86ab1fe36b4ce34eb171ab13dd0a3c608e83f7a36b50e0",
+    "previewSha256": "e88f292dbeade7485fd9002b9eb443e02a7bfa3cd494496e86f25576a55e4743"
+  },
+  {
+    "image": "/images/characters/knud/reactions/music.png",
+    "preview": "/images/characters/knud/reactions/music.webp",
+    "originalBytes": 604200,
+    "previewBytes": 97172,
+    "originalSha256": "8bedc14ed378a6b186c06f7afc80106f823f3d44d373b7d316d37434abe374f5",
+    "previewSha256": "a75977a13d57ca8cd1b88eebace10f46bf2c6ce54d26e2745253d61737cf33bc"
+  },
+  {
+    "image": "/images/characters/knud/reactions/noot-noot.png",
+    "preview": "/images/characters/knud/reactions/noot-noot.webp",
+    "originalBytes": 558654,
+    "previewBytes": 81208,
+    "originalSha256": "5c2eb3ea81484a87df1fee8f184488bc2670a6a5dfcaef213596acc38bfa48f5",
+    "previewSha256": "a71a48e4c3dd710dcfe680f3ddd1a6028469df297d3e0ac2128d66a69960db77"
+  },
+  {
+    "image": "/images/characters/knud/reactions/sad.png",
+    "preview": "/images/characters/knud/reactions/sad.webp",
+    "originalBytes": 526464,
+    "previewBytes": 74392,
+    "originalSha256": "f91d66913e3e6836196c106857c0a9ea7d4db7d099a06a5b94cfdffb1c8429d0",
+    "previewSha256": "668fc0d22c5dfdb56233af1d57a82e0b53637fc72cf9f0c611ed33cc2f539cf3"
+  },
+  {
+    "image": "/images/characters/knud/reactions/angry.png",
+    "preview": "/images/characters/knud/reactions/angry.webp",
+    "originalBytes": 545640,
+    "previewBytes": 82120,
+    "originalSha256": "f0d7762334cdf3050080d6d1deb9933bc672b8c45622f618037fea9e916f9f29",
+    "previewSha256": "42128de0793f07a73f605deb716e9c66e7f74bd6446abc117ecc65c8d615ba8d"
+  },
+  {
+    "image": "/images/characters/knud/reactions/nervous.png",
+    "preview": "/images/characters/knud/reactions/nervous.webp",
+    "originalBytes": 537666,
+    "previewBytes": 74192,
+    "originalSha256": "d0dec08d4843d9d98cbfa4e9c4332242aabe1859a289841fa14b73e999e762f2",
+    "previewSha256": "41fa1e865901a136ad4b8b097b0b329c70b182576e3ee42181636bd1ecb2a554"
+  },
+  {
+    "image": "/images/characters/knud/reactions/facepalm.png",
+    "preview": "/images/characters/knud/reactions/facepalm.webp",
+    "originalBytes": 517395,
+    "previewBytes": 74086,
+    "originalSha256": "6b9f917c296ed0f31b208b4ec8a1c847c4e0d52dfaa830e417304561a45f9c23",
+    "previewSha256": "e6e1b39a29b743b7adca8c76fe63e18d2c59c85e293ceaa4c1763645b06705e3"
+  },
+  {
+    "image": "/images/characters/knud/reactions/laugh.png",
+    "preview": "/images/characters/knud/reactions/laugh.webp",
+    "originalBytes": 571984,
+    "previewBytes": 81762,
+    "originalSha256": "af3b955f5d40839e933d7df1d9ee6adb40fe17ad384e54d67e7338e2b83c48a1",
+    "previewSha256": "d6116153cde29369329a95d5f22dc4d12420e3ebc23f2c68bb94e8f7dac903d3"
+  },
+  {
+    "image": "/images/characters/knud/reactions/terminal.png",
+    "preview": "/images/characters/knud/reactions/terminal.webp",
+    "originalBytes": 542442,
+    "previewBytes": 75136,
+    "originalSha256": "c82c9f6cb0233a42160376f6473e22f6820a66f7f8b82c1c61034af5e7079ee5",
+    "previewSha256": "128c0d7492d8558a985c6a785d983e403b5d7d7d197cbf8995115b595b93c8af"
+  },
+  {
+    "image": "/images/characters/knud/reactions/typing.png",
+    "preview": "/images/characters/knud/reactions/typing.webp",
+    "originalBytes": 568370,
+    "previewBytes": 83050,
+    "originalSha256": "dda7c0423ad26c60c3fbb362361ef105c55cf8025edb9c71ad2860a9ff658071",
+    "previewSha256": "70478b2c85d8ad4460b6c19fbd343b596d09861ac388b740e0f6aa137caf8aff"
+  },
+  {
+    "image": "/images/characters/knud/reactions/folder.png",
+    "preview": "/images/characters/knud/reactions/folder.webp",
+    "originalBytes": 547118,
+    "previewBytes": 76148,
+    "originalSha256": "9acb9b97a237f8cca7397059973b1290ab8aacf120d50af705b688648c1e60b5",
+    "previewSha256": "fcc3884ab3f7aa5a2bff1e81f66084ea295386712c1b659ff920157b8e40cea8"
+  },
+  {
+    "image": "/images/characters/knud/reactions/find.png",
+    "preview": "/images/characters/knud/reactions/find.webp",
+    "originalBytes": 544817,
+    "previewBytes": 79092,
+    "originalSha256": "a7b665a59f6ca0b680fa3e52835620101177bf99c8055116ad1dde4752810486",
+    "previewSha256": "15ed102f6329887323798b1896bdce173c161029a97b03fc41382fea762237a4"
+  },
+  {
+    "image": "/images/characters/knud/reactions/pipe.png",
+    "preview": "/images/characters/knud/reactions/pipe.webp",
+    "originalBytes": 559911,
+    "previewBytes": 76520,
+    "originalSha256": "758c7b484333a9b886bfa2e84266dae07f8d04e8553c8ff150a4b9284b19f736",
+    "previewSha256": "d8c2d144bd7b981ac2d6006a488a1d5275d4fc2350b71ba54ab1523beb7dd9bd"
+  },
+  {
+    "image": "/images/characters/knud/reactions/script.png",
+    "preview": "/images/characters/knud/reactions/script.webp",
+    "originalBytes": 570231,
+    "previewBytes": 79290,
+    "originalSha256": "8c95aae2fbc98303ce7d0e0f76dfad02f4a15ad8ad9338491ed60fb99b74b166",
+    "previewSha256": "928212c64e24b2ed128ff73555f5720a492aeff4af0784022b5f48b9e63865e3"
+  },
+  {
+    "image": "/images/characters/knud/reactions/root.png",
+    "preview": "/images/characters/knud/reactions/root.webp",
+    "originalBytes": 554707,
+    "previewBytes": 76068,
+    "originalSha256": "8681a73cf9f89d3d0df4121a6eb2b3394143af87c9e336721f212f8517f35998",
+    "previewSha256": "06e2225361cb21d6a53de938255368eada738164ee24ee61b1217f6aacac5830"
+  },
+  {
+    "image": "/images/characters/knud/reactions/permissions.png",
+    "preview": "/images/characters/knud/reactions/permissions.webp",
+    "originalBytes": 564253,
+    "previewBytes": 73966,
+    "originalSha256": "248854a7e4073b75db4763e65a0b7847f4683af0a7e09ba139efe24e131a6582",
+    "previewSha256": "086c56a1a5fd4d97cc4f6d51c76f3946d92274f3e80966026a2fd62cd0dc5494"
+  },
+  {
+    "image": "/images/characters/knud/reactions/users.png",
+    "preview": "/images/characters/knud/reactions/users.webp",
+    "originalBytes": 555858,
+    "previewBytes": 70404,
+    "originalSha256": "94d5d955f0e3db6585f91c33cdacfbb0291f7f7200df1f885ea8a9a19868a0e1",
+    "previewSha256": "01ff850fe7200677746f136e8c746346843fa2f85c8e8cce055b67ef86b463cf"
+  },
+  {
+    "image": "/images/characters/knud/reactions/process.png",
+    "preview": "/images/characters/knud/reactions/process.webp",
+    "originalBytes": 530771,
+    "previewBytes": 72406,
+    "originalSha256": "b331df68631bb3190d8ad656620367b5adbaed2022efccb29a60ecadcc9cf5a4",
+    "previewSha256": "46f9fbbabe6f353648737b8ee3fceebbc5fa85d01cf5ee8bea210fc6dc059f74"
+  },
+  {
+    "image": "/images/characters/knud/reactions/stop.png",
+    "preview": "/images/characters/knud/reactions/stop.webp",
+    "originalBytes": 567091,
+    "previewBytes": 74156,
+    "originalSha256": "878e16ec6ca1c95b7a0f659dd0583d61b3b58f2d758d7fa6fdc95dc80f94dc31",
+    "previewSha256": "2a25caedd4daac9c291af4278a00629770a75ea35b6897a8ce2cc9b3430b14ac"
+  },
+  {
+    "image": "/images/characters/knud/reactions/restart.png",
+    "preview": "/images/characters/knud/reactions/restart.webp",
+    "originalBytes": 573485,
+    "previewBytes": 72584,
+    "originalSha256": "146a66cce6392887ad768d8aaf3066bbaec4c4b870b3fa5028e2149a0705af49",
+    "previewSha256": "ce4eb2eff52d966f48ecc022e0ea979cd4193ee58fddd078d74160dd1db669c5"
+  },
+  {
+    "image": "/images/characters/knud/reactions/package.png",
+    "preview": "/images/characters/knud/reactions/package.webp",
+    "originalBytes": 553529,
+    "previewBytes": 79120,
+    "originalSha256": "caf65418746f29d21b547074c20fbb967898f809c05d5d40c0567ac7c1d174fa",
+    "previewSha256": "d3811ef96649325729ed644cf21ff4d71fbf25b48c7759513636eaee96e51ff5"
+  },
+  {
+    "image": "/images/characters/knud/reactions/disk.png",
+    "preview": "/images/characters/knud/reactions/disk.webp",
+    "originalBytes": 551019,
+    "previewBytes": 78692,
+    "originalSha256": "b3722ee332137133997ff50682eaa54804d1fe602d3f30856528cfd4a1408653",
+    "previewSha256": "070e03ffcf54b39e43ccac7e1e3d9315f02e168e280217da895f081ce2dbee5c"
+  },
+  {
+    "image": "/images/characters/knud/reactions/network.png",
+    "preview": "/images/characters/knud/reactions/network.webp",
+    "originalBytes": 553977,
+    "previewBytes": 74412,
+    "originalSha256": "1a3ed5e2f9df5ea835f69da9a6565e32defe4107e6b5eba3ac1d3e79ce4af9b0",
+    "previewSha256": "55a0a0294ec2215c079616dcd73db57ae9500e1bf06489785b033756884e2fa0"
+  },
+  {
+    "image": "/images/characters/knud/reactions/server.png",
+    "preview": "/images/characters/knud/reactions/server.webp",
+    "originalBytes": 553857,
+    "previewBytes": 73696,
+    "originalSha256": "90f62971be07baea736aa1c6f160ad3f493a58287dd48c77214ec7409f31fd3b",
+    "previewSha256": "01b2bbb3cc649ce0d188d7e86014748f0575df17352b215e1a2997806b525bc5"
+  },
+  {
+    "image": "/images/characters/knud/reactions/logs.png",
+    "preview": "/images/characters/knud/reactions/logs.webp",
+    "originalBytes": 544491,
+    "previewBytes": 73966,
+    "originalSha256": "1680149c9b43a0d04fe743e19002c698cc85c7a504eb8d11f89799270ff2843a",
+    "previewSha256": "8d46c397aea39cf7662ebecb64b15d5d0edc3744cb6025ad7753481b973c5e08"
+  },
+  {
+    "image": "/images/characters/knud/reactions/backup.png",
+    "preview": "/images/characters/knud/reactions/backup.webp",
+    "originalBytes": 568883,
+    "previewBytes": 79278,
+    "originalSha256": "106c0d73c1afc6341a121aee5920b598636cf29228facbaaa765568e4aae65e6",
+    "previewSha256": "6dac84e6e1bab5b8580901450f2051d72ca54b1103ced954c8f68fd887b64e51"
+  },
+  {
+    "image": "/images/characters/knud/reactions/prototype.png",
+    "preview": "/images/characters/knud/reactions/prototype.webp",
+    "originalBytes": 607997,
+    "previewBytes": 96968,
+    "originalSha256": "edba5b9ef7f3af5c7e74cb5fb1762161378e41a556fd844cbf5982500f63d0b5",
+    "previewSha256": "4f4d7db48b5aa271e398d4dc07e19dd336078d35a5e1d0ddf46ff97997a11190"
+  },
+  {
+    "image": "/images/characters/knud/reactions/repair.png",
+    "preview": "/images/characters/knud/reactions/repair.webp",
+    "originalBytes": 568299,
+    "previewBytes": 87552,
+    "originalSha256": "c3efbf8c60c2a5751a4673e4d56f1589cbb07a737c81913f0e5408ec4a90531d",
+    "previewSha256": "a42429219b6a00ae35e6dd7173c08242ec2a87b796664dffb76dddec006682bf"
+  },
+  {
+    "image": "/images/characters/knud/reactions/debugging.png",
+    "preview": "/images/characters/knud/reactions/debugging.webp",
+    "originalBytes": 567974,
+    "previewBytes": 86848,
+    "originalSha256": "850c4760a6ed4723eb001396ca3d0e2ab10194a32967b7d0892ee80541f865b8",
+    "previewSha256": "8672f291012bdbb8d8c961d0605cc38c1f30da07893780559e69da7f157c3b58"
+  },
+  {
+    "image": "/images/characters/knud/reactions/experiment.png",
+    "preview": "/images/characters/knud/reactions/experiment.webp",
+    "originalBytes": 599749,
+    "previewBytes": 94902,
+    "originalSha256": "194c6c3b2acc3380a0a50d726bfff625a77994a28e0be79976ad028566ff924a",
+    "previewSha256": "eaea7b15394d873c90d3744c71ceae77fae8f8fa6dc0f21c68838f4ae648ac25"
+  },
+  {
+    "image": "/images/characters/knud/reactions/natroden.png",
+    "preview": "/images/characters/knud/reactions/natroden.webp",
+    "originalBytes": 596486,
+    "previewBytes": 89316,
+    "originalSha256": "d21441aa60dac83c49a402adedea703861deeb8d54f9d163f427e56a07c5da8d",
+    "previewSha256": "bfbb613acc0730b8974be663babf7a2daac72895637c8f6e169f371fd6d2a250"
+  },
+  {
+    "image": "/images/characters/knud/reactions/night-watch.png",
+    "preview": "/images/characters/knud/reactions/night-watch.webp",
+    "originalBytes": 379591,
+    "previewBytes": 89340,
+    "originalSha256": "48ed746396fa198db3586c3a0730b76ee22af6fb7d5e2b82995a5250ffd7d248",
+    "previewSha256": "f84dda98fd2829b18d206ae2083201d437d418cb760bde01d77d1eff1d2ad854"
   }
 ]
