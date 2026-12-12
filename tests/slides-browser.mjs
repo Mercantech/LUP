@@ -219,6 +219,41 @@ try {
     await key('PageUp');await at('gem',1);
     assert.equal(await savedStock.innerText(),'5 glas');
     await page.locator('.player-bar a').first().click();
+    await search.fill('SELECT i SQL');
+    await deck('sql-select').locator('.open-index').click();
+    await page.locator('.overview a[href$="#viborg"]').click();
+    await at('viborg',0);
+    const viborg = frame.locator('#viborg');
+    const finishStep = () => frame.locator('#stage').evaluate(stage =>
+        Promise.all(stage.getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.finished)));
+    await page.locator('[data-action=fullscreen]').click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    for (let step=1;step<=3;step++) {
+        assert.equal(await viborg.locator('.result').count(),0);
+        await key('PageDown');await at('viborg',step);await finishStep();
+    }
+    assert.deepEqual(await viborg.locator('.result tbody td').allTextContents(),['Anna Jensen','Clara Holm','Freja Olsen']);
+    assert.equal(await viborg.locator('.source tbody tr').count(),6);
+    await snap('sql-select');
+    await key('PageUp');await at('viborg',2);
+    assert.equal(await viborg.locator('.result').count(),0);
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.locator('.player-bar a[href*="/oversigt"]').click();
+    await page.locator('.overview a[href$="#proev-selv"]').click();
+    await at('proev-selv',0);
+    const cafe = frame.locator('#proev-selv');
+    await cafe.getByLabel('Vælg kolonner').selectOption('city, name');
+    await cafe.getByLabel('Vælg by').selectOption('Aalborg');
+    await cafe.getByRole('button',{name:'Kør'}).click();
+    assert.deepEqual(await cafe.locator('.result tbody td').allTextContents(),['Aalborg','David Lund']);
+    await cafe.getByLabel('Vælg by').selectOption('Odense');
+    await cafe.getByRole('button',{name:'Kør'}).click();
+    assert.equal(await cafe.locator('.result tbody tr').count(),0);
+    assert.deepEqual(await cafe.locator('.result th').allTextContents(),['city','name']);
+    await finishStep();
+    await key('PageDown');await at('proev-selv',1);
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'SELECT i SQL');
     await search.fill('');
     await page.setViewportSize({width:375,height:820});
     await coversReady();

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "title": "Søg i Raymonds café med SELECT",
+  "description": "Åbn Slides og søg efter SELECT. Følg med, når Raymond finder kunder fra Viborg og flytter deres navne over i resultatet. Vælg Vis 33 slides og åbn slide 30 for selv at vælge kolonner og by. Gæt svaret, før du trykker Kør.",
+  "link": {
+    "path": "/slides/sql-select",
+    "label": "Åbn SELECT i SQL med Raymond"
+  },
+  "after": {
+    "id": "slides-sql-select",
+    "alt": "Raymond viser seks kunder. Tre har Viborg i kolonnen city, og deres navne står i resultatet til højre."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

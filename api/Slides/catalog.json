@@ -936,5 +936,207 @@
       }
     ],
     "cover": "previews/orm.webp"
+  },
+  {
+    "slug": "sql-select",
+    "title": "SELECT i SQL med Raymond",
+    "subject": "Database",
+    "level": "H1",
+    "description": "Søg i Raymonds café. Vælg kolonner, filtrér kunder og varer, og følg cellerne fra tabellen til svaret. Byg en forespørgsel på tavlen.",
+    "keywords": [
+      "SQL",
+      "SELECT",
+      "Raymond",
+      "SELECT FROM",
+      "første forespørgsel",
+      "query",
+      "søgning",
+      "rækker",
+      "kolonner",
+      "tabel",
+      "WHERE",
+      "Viborg",
+      "customers",
+      "products",
+      "pris",
+      "LIKE",
+      "IS NULL",
+      "AND",
+      "OR",
+      "AS",
+      "DISTINCT",
+      "LIMIT",
+      "BETWEEN",
+      "PostgreSQL",
+      "cafédatabase"
+    ],
+    "slides": [
+      {
+        "id": "sql-select",
+        "title": "SELECT i SQL med Raymond",
+        "thumbnail": "previews/sql-select.webp"
+      },
+      {
+        "id": "cafeen",
+        "title": "Hvem bor i Viborg?",
+        "thumbnail": "previews/cafeen.webp"
+      },
+      {
+        "id": "laes-tabellen",
+        "title": "Sådan læser du en tabel",
+        "thumbnail": "previews/laes-tabellen.webp"
+      },
+      {
+        "id": "foerste-soegning",
+        "title": "Find kunderne med øjnene",
+        "thumbnail": "previews/foerste-soegning.webp"
+      },
+      {
+        "id": "forespoergsel",
+        "title": "Fra spørgsmål til SQL",
+        "thumbnail": "previews/forespoergsel.webp"
+      },
+      {
+        "id": "navne",
+        "title": "Hent alle kundernes navne",
+        "thumbnail": "previews/navne.webp"
+      },
+      {
+        "id": "stjernen",
+        "title": "Hvad gemmer der sig bag stjernen?",
+        "thumbnail": "previews/stjernen.webp"
+      },
+      {
+        "id": "to-kolonner",
+        "title": "Hent navn og by i samme svar",
+        "thumbnail": "previews/to-kolonner.webp"
+      },
+      {
+        "id": "raekkefoelge",
+        "title": "Hvad sker der, hvis vi bytter om?",
+        "thumbnail": "previews/raekkefoelge.webp"
+      },
+      {
+        "id": "alias",
+        "title": "Giv kolonnerne danske overskrifter",
+        "thumbnail": "previews/alias.webp"
+      },
+      {
+        "id": "viborg",
+        "title": "Hvem bor i Viborg? Brug WHERE",
+        "thumbnail": "previews/viborg.webp"
+      },
+      {
+        "id": "aarhus",
+        "title": "Skift kun byen til Aarhus",
+        "thumbnail": "previews/aarhus.webp"
+      },
+      {
+        "id": "ingen-fund",
+        "title": "Hvad betyder et tomt resultat?",
+        "thumbnail": "previews/ingen-fund.webp"
+      },
+      {
+        "id": "mangler-mail",
+        "title": "Hvem mangler en e-mailadresse?",
+        "thumbnail": "previews/mangler-mail.webp"
+      },
+      {
+        "id": "begynder-med",
+        "title": "Find navne, der begynder med A",
+        "thumbnail": "previews/begynder-med.webp"
+      },
+      {
+        "id": "slutter-med",
+        "title": "Hvilke navne ender på sen?",
+        "thumbnail": "previews/slutter-med.webp"
+      },
+      {
+        "id": "gentagelser",
+        "title": "Hvor mange byer har vi?",
+        "thumbnail": "previews/gentagelser.webp"
+      },
+      {
+        "id": "distinct",
+        "title": "Vis hver by én gang",
+        "thumbnail": "previews/distinct.webp"
+      },
+      {
+        "id": "menu",
+        "title": "Hvad koster varerne i caféen?",
+        "thumbnail": "previews/menu.webp"
+      },
+      {
+        "id": "prisskilt",
+        "title": "Hvad koster én espresso?",
+        "thumbnail": "previews/prisskilt.webp"
+      },
+      {
+        "id": "under",
+        "title": "Hvad kan jeg købe for under 35 kr.?",
+        "thumbnail": "previews/under.webp"
+      },
+      {
+        "id": "hoejst",
+        "title": "Hvad ændrer ét lighedstegn?",
+        "thumbnail": "previews/hoejst.webp"
+      },
+      {
+        "id": "begge-krav",
+        "title": "Kun drikke til højst 35 kr.",
+        "thumbnail": "previews/begge-krav.webp"
+      },
+      {
+        "id": "enten-eller",
+        "title": "Hvad hvis én betingelse er nok?",
+        "thumbnail": "previews/enten-eller.webp"
+      },
+      {
+        "id": "interval",
+        "title": "Fra 25 til 35 kr. inklusive",
+        "thumbnail": "previews/interval.webp"
+      },
+      {
+        "id": "sortering",
+        "title": "Sæt den laveste pris øverst",
+        "thumbnail": "previews/sortering.webp"
+      },
+      {
+        "id": "kun-to",
+        "title": "Hvilke to varer er billigst?",
+        "thumbnail": "previews/kun-to.webp"
+      },
+      {
+        "id": "lager",
+        "title": "Er den billigste vare på lager?",
+        "thumbnail": "previews/lager.webp"
+      },
+      {
+        "id": "fejljagt",
+        "title": "Find fejlen i min søgning",
+        "thumbnail": "previews/fejljagt.webp"
+      },
+      {
+        "id": "proev-selv",
+        "title": "Byg en søgning med Raymond",
+        "thumbnail": "previews/proev-selv.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Din tur. Hvad koster bagværket?",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "sidste-spoergsmaal",
+        "title": "Hvem får vi tilbage?",
+        "thumbnail": "previews/sidste-spoergsmaal.webp"
+      },
+      {
+        "id": "husk",
+        "title": "Tre spørgsmål til din næste SELECT",
+        "thumbnail": "previews/husk.webp"
+      }
+    ],
+    "cover": "previews/sql-select.webp"
   }
 ]
