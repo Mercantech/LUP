@@ -4,7 +4,7 @@
     "title": "SQL JOINs med Raymond",
     "subject": "Database",
     "level": "H1",
-    "description": "Følg minicaféens kunder og ordrer. Se, hvorfor Clara først kommer med ved LEFT JOIN.",
+    "description": "Se alle 12 mulige par i minicaféen. Skift mellem fire JOIN-typer, følg en ordre gennem tre tabeller, og undersøg, hvorfor Clara forsvinder med et filter.",
     "keywords": [
       "SQL",
       "JOIN",
@@ -15,7 +15,29 @@
       "fremmednøgler",
       "tabeller",
       "minicafé",
-      "databaser"
+      "databaser",
+      "PostgreSQL",
+      "RIGHT JOIN",
+      "FULL OUTER JOIN",
+      "CROSS JOIN",
+      "SELF JOIN",
+      "ER-diagram",
+      "kardinalitet",
+      "primærnøgle",
+      "anti-join",
+      "ON",
+      "WHERE",
+      "COUNT",
+      "COALESCE",
+      "SUM",
+      "NOT EXISTS",
+      "NOT IN",
+      "matchmatrix",
+      "ordrepar",
+      "dobbeltoptælling"
+    ],
+    "characterSlugs": [
+      "raymond"
     ],
     "cover": "previews/sql-joins.webp",
     "slides": [
@@ -30,9 +52,29 @@
         "thumbnail": "previews/minicafeen.webp"
       },
       {
+        "id": "relationen",
+        "title": "ER-diagram · primærnøgle, fremmednøgle og kardinalitet",
+        "thumbnail": "previews/relationen.webp"
+      },
+      {
+        "id": "krydsprodukt",
+        "title": "CROSS JOIN · alle 12 kombinationer",
+        "thumbnail": "previews/krydsprodukt.webp"
+      },
+      {
+        "id": "matchmatrix",
+        "title": "Matchmatrix · sand, falsk og ukendt",
+        "thumbnail": "previews/matchmatrix.webp"
+      },
+      {
         "id": "join-betingelsen",
         "title": "Sådan læser du en JOIN",
         "thumbnail": "previews/join-betingelsen.webp"
+      },
+      {
+        "id": "forkert-noegle",
+        "title": "Fejlfinding · to forskellige id’er",
+        "thumbnail": "previews/forkert-noegle.webp"
       },
       {
         "id": "inner-join",
@@ -50,14 +92,119 @@
         "thumbnail": "previews/ordre-13.webp"
       },
       {
+        "id": "right-join",
+        "title": "RIGHT JOIN og omvendt LEFT JOIN",
+        "thumbnail": "previews/right-join.webp"
+      },
+      {
+        "id": "full-join",
+        "title": "FULL OUTER JOIN · begge sider",
+        "thumbnail": "previews/full-join.webp"
+      },
+      {
+        "id": "join-kort",
+        "title": "Interaktivt diagram · sammenlign fire JOIN-typer",
+        "thumbnail": "previews/join-kort.webp"
+      },
+      {
+        "id": "antal-raekker",
+        "title": "Rækketal · sådan tæller du par og manglende match",
+        "thumbnail": "previews/antal-raekker.webp"
+      },
+      {
         "id": "uden-ordrer",
-        "title": "Find kunder uden ordrer",
+        "title": "Find kunder uden ordrer · anti-join",
         "thumbnail": "previews/uden-ordrer.webp"
+      },
+      {
+        "id": "not-exists",
+        "title": "NOT EXISTS · samme spørgsmål uden gentagne kunder",
+        "thumbnail": "previews/not-exists.webp"
+      },
+      {
+        "id": "not-in",
+        "title": "NOT IN og NULL · når svaret er ukendt",
+        "thumbnail": "previews/not-in.webp"
+      },
+      {
+        "id": "on-filter",
+        "title": "Filtrering i ON · behold alle kunder",
+        "thumbnail": "previews/on-filter.webp"
+      },
+      {
+        "id": "where-filter",
+        "title": "Filtrering i WHERE · fra fire rækker til én",
+        "thumbnail": "previews/where-filter.webp"
+      },
+      {
+        "id": "on-eller-where",
+        "title": "Sammenlign ON og WHERE med samme LEFT JOIN",
+        "thumbnail": "previews/on-eller-where.webp"
+      },
+      {
+        "id": "tael-ordrer",
+        "title": "COUNT(*) eller COUNT(o.id) · tæl efter et LEFT JOIN",
+        "thumbnail": "previews/tael-ordrer.webp"
+      },
+      {
+        "id": "antal-varer",
+        "title": "SUM og COALESCE · ordrer eller solgte styk",
+        "thumbnail": "previews/antal-varer.webp"
+      },
+      {
+        "id": "ordrekaeden",
+        "title": "Diagram · kunder, ordrer og produkter",
+        "thumbnail": "previews/ordrekaeden.webp"
+      },
+      {
+        "id": "to-joins",
+        "title": "To JOINs · vis alle ordrer med varenavn",
+        "thumbnail": "previews/to-joins.webp"
+      },
+      {
+        "id": "brudt-kaede",
+        "title": "Fejlfinding · når næste JOIN fjerner en kunde",
+        "thumbnail": "previews/brudt-kaede.webp"
+      },
+      {
+        "id": "usolgt",
+        "title": "Øvelse · find usolgte produkter",
+        "thumbnail": "previews/usolgt.webp"
+      },
+      {
+        "id": "to-roller",
+        "title": "SELF JOIN · to roller for den samme tabel",
+        "thumbnail": "previews/to-roller.webp"
+      },
+      {
+        "id": "self-join",
+        "title": "SQL til SELF JOIN · undgå spejlvendte par",
+        "thumbnail": "previews/self-join.webp"
+      },
+      {
+        "id": "ordrepar",
+        "title": "Mange match · to gange to ordrer giver fire par",
+        "thumbnail": "previews/ordrepar.webp"
+      },
+      {
+        "id": "dobbelttaelling",
+        "title": "Dobbeltoptælling · tjek hvad én række betyder",
+        "thumbnail": "previews/dobbelttaelling.webp"
+      },
+      {
+        "id": "vaelg-join",
+        "title": "Quiz · vælg den rigtige JOIN",
+        "thumbnail": "previews/vaelg-join.webp"
       },
       {
         "id": "ny-ordre",
         "title": "Når Clara køber kaffe",
         "thumbnail": "previews/ny-ordre.webp"
+      },
+      {
+        "id": "afslutning",
+        "title": "Slutopgave · skriv to JOINs og forklar resultatet",
+        "thumbnail": "previews/afslutning.webp"
       }
     ]
   },
@@ -66,7 +213,7 @@
     "title": "ORDER BY med Raymond",
     "subject": "Database",
     "level": "H1",
-    "description": "Sortér minicaféens kunder efter navn og by. Følg Anna, når rækkefølgen vender.",
+    "description": "Følg Anna gennem kundelisten, og find caféens to største ordrer. Prøv flere sorteringsnøgler, NULL, LIMIT og en delt andenplads i PostgreSQL.",
     "keywords": [
       "SQL",
       "ORDER BY",
@@ -75,7 +222,21 @@
       "DESC",
       "Raymond",
       "minicafé",
-      "databaser"
+      "databaser",
+      "PostgreSQL",
+      "sorteringsnøgler",
+      "COLLATE",
+      "NULLS LAST",
+      "NULLS FIRST",
+      "LIMIT",
+      "OFFSET",
+      "WITH TIES",
+      "GROUP BY",
+      "SUM",
+      "delt andenplads"
+    ],
+    "characterSlugs": [
+      "raymond"
     ],
     "cover": "previews/order-by.webp",
     "slides": [
@@ -85,9 +246,24 @@
         "thumbnail": "previews/order-by.webp"
       },
       {
+        "id": "uden-sortering",
+        "title": "Hvem står først uden ORDER BY?",
+        "thumbnail": "previews/uden-sortering.webp"
+      },
+      {
         "id": "retning",
         "title": "Stigende og faldende",
         "thumbnail": "previews/retning.webp"
+      },
+      {
+        "id": "foelg-raekken",
+        "title": "Følg hver række fra ASC til DESC",
+        "thumbnail": "previews/foelg-raekken.webp"
+      },
+      {
+        "id": "tekst",
+        "title": "Hvilken by kommer først med COLLATE?",
+        "thumbnail": "previews/tekst.webp"
       },
       {
         "id": "to-kolonner",
@@ -98,6 +274,56 @@
         "id": "forudsig",
         "title": "Forudsig rækkefølgen",
         "thumbnail": "previews/forudsig.webp"
+      },
+      {
+        "id": "ordrer",
+        "title": "Fire ordrer og tre ens antal",
+        "thumbnail": "previews/ordrer.webp"
+      },
+      {
+        "id": "top-to",
+        "title": "Vælg en entydig top to med LIMIT",
+        "thumbnail": "previews/top-to.webp"
+      },
+      {
+        "id": "side-to",
+        "title": "Vis to boner ad gangen med OFFSET",
+        "thumbnail": "previews/side-to.webp"
+      },
+      {
+        "id": "delt-plads",
+        "title": "Tag alle på en delt plads med WITH TIES",
+        "thumbnail": "previews/delt-plads.webp"
+      },
+      {
+        "id": "null",
+        "title": "Vælg placering af NULL i PostgreSQL",
+        "thumbnail": "previews/null.webp"
+      },
+      {
+        "id": "filtrer",
+        "title": "Fra WHERE over ORDER BY til LIMIT",
+        "thumbnail": "previews/filtrer.webp"
+      },
+      {
+        "id": "udtryk",
+        "title": "Sortér efter en beregning med AS",
+        "thumbnail": "previews/udtryk.webp"
+      },
+      {
+        "id": "salg",
+        "title": "Sortér grupper efter SUM",
+        "thumbnail": "previews/salg.webp"
+      },
+      {
+        "id": "find-fejlen",
+        "title": "Find fejlen i en blandet sortering",
+        "thumbnail": "previews/find-fejlen.webp"
+      },
+      {
+        "id": "din-tur",
+        "title": "Skriv caféens top to fra bunden",
+        "thumbnail": "previews/din-tur.webp"
       }
     ]
   },

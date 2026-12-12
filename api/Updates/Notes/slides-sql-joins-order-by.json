@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-12",
+  "title": "Følg caféens ordrer gennem JOIN og ORDER BY",
+  "description": "Åbn Slides og søg efter Raymond. Vælg Vis 33 slides under SQL JOINs og gå til slide 13. Skift mellem INNER, LEFT, RIGHT og FULL for at se, hvornår Clara og den anonyme ordre kommer med. I ORDER BY viser 17 slides, hvordan du sorterer caféens boner og afgør en delt andenplads.",
+  "link": { "path": "/slides/sql-joins/#join-kort", "label": "Prøv JOIN-diagrammet" },
+  "after": {
+    "id": "slides-sql-joins-order-by",
+    "alt": "På slide 13 viser FULL JOIN tre match samt Clara uden ordre og ordre 13 uden kunde."
+  },
+  "authors": ["Mathias"]
+}
