@@ -25,10 +25,13 @@
 .notice h1 { width:100%; text-align:center; font-size:22px; }
 .notice :is(a,button) { background:var(--hover); }
 .slide-player:fullscreen .player-bar { position:absolute; inset:auto 0 0; background:var(--rail); }
-.slide-player:fullscreen[data-quiet] .player-bar:not(:focus-within) { transform:translateY(100%); pointer-events:none; }
+.slide-player:fullscreen[data-quiet] .player-bar:not(:focus-within):not(:has(dialog[open])) { transform:translateY(100%); pointer-events:none; }
 @media (max-width:760px) {
     .player-bar { gap:0; padding-inline:4px; }
     .player-bar span { display:none; }
     .progress-label { font-size:13px; }
     .slide-player .player-bar :is(button,a) { padding:0 8px; }
+}
+@media (max-width:360px) {
+    .slide-player .player-bar :is(button,a) { min-width:39px; }
 }

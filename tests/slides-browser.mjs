@@ -39,6 +39,17 @@ await page.route('**/*',async route=>{
     if (url.pathname.startsWith('/api/slides')){
         if (req.headers().authorization !== 'Bearer '+seed.token) return route.fulfill({status:401});
         const path = url.pathname.slice('/api/slides/'.length);
+        const download = /^([a-z0-9-]+)\/download\/(final|steps)\.(pdf|pptx)$/.exec(path);
+        if (download) {
+            const [,slug,variant,ext] = download;
+            const name = slug + (variant === 'steps' ? '-alle-trin' : '') + '.' + ext;
+            return route.fulfill({
+                body: 'fixture ' + path,
+                headers: { 'Content-Disposition': 'attachment; filename="' + name + '"' },
+                contentType: ext === 'pdf' ? 'application/pdf' :
+                    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            });
+        }
         const file = path ? path.replace(/\/document$/,'/index.html').replace('/files/','/') : 'catalog.json';
         const ref = new URL(file,files);
         assert.ok(ref.href.startsWith(files.href));
@@ -62,6 +73,33 @@ try {
     await page.locator('.slide-preview img').first().waitFor({timeout:60000});
     await coversReady();
     await snap('gallery');
+    const dialog = page.getByRole('dialog',{ name: 'Download slides' });
+    const trigger = deck('sql-joins').locator('.download-trigger');
+    await trigger.click();
+    await dialog.waitFor();
+    const save = async format => {
+        const [file] = await Promise.all([
+            page.waitForEvent('download'),
+            dialog.getByRole('button',{name:'Download ' + format}).click()
+        ]);
+        await dialog.waitFor({state:'hidden'});
+        return file;
+    };
+    const pdf = await save('PDF');
+    assert.equal(pdf.suggestedFilename(),'sql-joins.pdf');
+    assert.equal(await readFile(await pdf.path(),'utf8'),'fixture sql-joins/download/final.pdf');
+    await trigger.click();
+    await dialog.getByRole('radio',{name:'PowerPoint'}).check();
+    await dialog.getByRole('radio',{name:/Alle kliktrin/}).check();
+    const pptx = await save('PowerPoint');
+    assert.equal(pptx.suggestedFilename(),'sql-joins-alle-trin.pptx');
+    assert.equal(await readFile(await pptx.path(),'utf8'),'fixture sql-joins/download/steps.pptx');
+    await trigger.click();
+    await dialog.getByRole('radio',{name:'HTML'}).check();
+    const html = await save('HTML');
+    assert.equal(html.suggestedFilename(),'sql-joins.html');
+    const offline = await readFile(await html.path(),'utf8');
+    assert.ok(offline.includes('sandbox="allow-scripts"') && !offline.includes(seed.token));
     const capture = await page.locator('.slide-library').screenshot();
     const webp = await page.evaluate(async data=>{
         const img=new Image();
@@ -92,6 +130,13 @@ try {
     await page.waitForTimeout(740);
     await at('left-join',1);
     assert.equal(await frame.locator('#left-join tbody tr:visible').count(),4);
+    await page.locator('.player-bar .download-trigger').click();
+    await dialog.waitFor();
+    assert.notEqual(await dialog.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await key('ArrowRight');
+    await key('Escape');
+    await dialog.waitFor({state:'hidden'});
+    await at('left-join',1);
     await key('ArrowRight');
     await at('left-join',2);
     await page.waitForTimeout(650);
@@ -299,7 +344,7 @@ try {
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core, SELECT, MoSCoW og mobil.');
+    console.log('Slides OK: download i tre formater, galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core, SELECT, MoSCoW og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));

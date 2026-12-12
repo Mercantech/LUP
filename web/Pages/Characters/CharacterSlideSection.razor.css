@@ -24,7 +24,7 @@ header a { font-size: .9rem; }
 article {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-rows: 1fr auto;
     border: 1px solid var(--rule);
     border-radius: .75rem;

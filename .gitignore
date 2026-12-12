@@ -31,6 +31,7 @@ publish/
 
 ## Notion editor and collaboration dependencies / generated browser bundle
 editor/node_modules/
+api/SlideExports/node_modules/
 collaboration/node_modules/
 web/wwwroot/notion-editor/
 image-tools/node_modules/

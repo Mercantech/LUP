@@ -25,9 +25,10 @@
 .caption p { margin:8px 0 0; }
 .subject { font-size:13px; color:var(--muted); }
 .subject span { margin:0 4px; }
-.open-index { border-top:1px solid var(--rule); color:var(--blue); padding:12px 16px; font-size:14px; font-weight:600; min-height:46px; }
+.overview-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.deck-actions { display:flex; border-top:1px solid var(--rule); }
+.open-index { flex:1; color:var(--blue); padding:12px 16px; font-size:14px; font-weight:600; min-height:46px; }
 .open-index:hover { background:var(--tint); }
-.open-index ::deep svg:last-child { margin-left:auto; }
 .slide-library :is(a,button,input,select):focus-visible { outline:3px solid var(--blue); outline-offset:-3px; }
 .library-back { display:inline-block; padding:12px 0; font-size:14px; }
 .description { max-width:68ch; margin:-12px 0 20px; }

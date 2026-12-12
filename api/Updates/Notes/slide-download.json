@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-12",
+  "title": "Hent slides som PDF, PowerPoint eller HTML",
+  "description": "Åbn Slides, og vælg Download ved en præsentation. Vælg Én side pr. slide for at få de færdige slides eller Alle kliktrin for også at få spørgsmål og mellemtrin. PowerPoint viser billeder med tekst i talernoterne. Åbn HTML-filen i en browser for at bruge øvelserne uden internet.",
+  "link": { "path": "/slides", "label": "Find slides" },
+  "after": {
+    "id": "slide-download",
+    "alt": "Download af Bilbos ORM-slides med valgene PDF, PowerPoint og HTML samt én side pr. slide eller alle kliktrin."
+  },
+  "authors": ["Mathias"]
+}

@@ -72,6 +72,17 @@ USER $APP_UID
 ENV PreviewWorker__Enabled=true
 ENV PreviewWorker__Only=true
 
+FROM mcr.microsoft.com/playwright:v1.64.1-noble AS slide-exports
+WORKDIR /build
+COPY api/SlideExports/package*.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY api/SlideExports/ ./
+COPY api/Slides/ /slides/
+USER pwuser
+RUN --network=none --mount=type=cache,id=lup-slide-exports,target=/cache,uid=1001,sharing=locked \
+    SLIDE_EXPORT_CACHE=/cache node build.mjs /slides /tmp/exports
+
 FROM final AS runtime
 RUN install -d -m 0700 /var/lib/lup-keys
 COPY --from=release-info /release.json /app/release.json
+COPY --from=slide-exports /tmp/exports/ /app/slide-downloads/

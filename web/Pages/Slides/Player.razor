@@ -23,6 +23,7 @@
             <a href="@Gallery" aria-label="Tilbage til Slides"><UiIcon Name="close" /> <span>Slides</span></a>
             <a href="@IndexUrl" aria-label="Vis alle slides"><UiIcon Name="panel" /> <span>Oversigt</span></a>
             <div class="progress-label" aria-live="polite" aria-atomic="true"></div>
+            <SlideDownload Deck="deck" Variant="player" />
             <button type="button" data-action="previous" aria-label="Forrige trin" disabled><UiIcon Name="chevron" /></button>
             <button type="button" data-action="next" aria-label="Næste trin" disabled><UiIcon Name="chevron" /></button>
             <button type="button" data-action="fullscreen" aria-label="Fuldskærm" aria-pressed="false"><UiIcon Name="screen" /> <span>Fuldskærm</span></button>
@@ -42,7 +43,7 @@
     private SlideDeck? _deck;
     private string? _error;
     private IJSObjectReference? _module;
-    private DotNetObjectReference<Player>? _self;
+    private DotNetObjectReference<SlideAssetReader>? _self;
     private string Gallery => "/slides" + new Uri(Nav.Uri).Query;
     private string IndexUrl => $"/slides/{Slug}/oversigt" + new Uri(Nav.Uri).Query;
     private void Retry() => Nav.Refresh(forceReload: true);
@@ -63,12 +64,12 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_deck is null || _error is not null || _self is not null) return;
-        _self = DotNetObjectReference.Create(this);
+        _self = DotNetObjectReference.Create(new SlideAssetReader(Http, _deck.Slug, _stop.Token));
         try
         {
             var token = _stop.Token;
             var document = await Http.GetStringAsync($"slides/{_deck.Slug}/document", token);
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", token, "./js/slides-player.js?v=1");
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", token, "./js/slides-player.js?v=2");
             await _module.InvokeVoidAsync("mount", token, _root, _self, document, _deck.Slides.Select(s => s.Id).ToArray());
         }
         catch (Exception) when (_stop.IsCancellationRequested) { }
@@ -77,15 +78,6 @@
             _error = "Et slide eller en tilhørende fil kunne ikke åbnes.";
             StateHasChanged();
         }
-    }
-
-    [JSInvokable]
-    public Task<byte[]> ReadAsset(bool shared, string path)
-    {
-        if (_deck is null || !SlideDeck.IsAssetPath(path))
-            throw new ArgumentException("Ugyldig filsti.");
-        var folder = shared ? "shared" : _deck.Slug;
-        return Http.GetByteArrayAsync($"slides/{folder}/files/{path}", _stop.Token);
     }
 
     public async ValueTask DisposeAsync()

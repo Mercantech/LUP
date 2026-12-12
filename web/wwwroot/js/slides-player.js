@@ -6,7 +6,7 @@ const types = {
     avif: 'image/avif', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm'
 };
 
-async function bundle(source, client, start) {
+export async function bundle(source, client, start) {
     const doc = new DOMParser().parseFromString(source, 'text/html');
     const policy = doc.createElement('meta');
     policy.httpEquiv = 'Content-Security-Policy';
@@ -123,6 +123,7 @@ export async function mount(root, client, documentHtml, ids) {
         });
     }
     listen(window, 'keydown', e => {
+        if (root.querySelector('dialog[open]')) return;
         if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
         if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,a')) return;
         const keys = { PageDown:'next', ArrowRight:'next', ArrowDown:'next', Enter:'next', ' ':'next',

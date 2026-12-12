@@ -5,6 +5,7 @@ using Mercantec.Tech.Web.Characters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 
 namespace Mercantec.Tech.Api.Tests;
 
@@ -28,6 +29,39 @@ public sealed class SlidesControllerTests
         Assert.IsType<UnauthorizedResult>(controller.Catalog().Result);
         Assert.IsType<UnauthorizedResult>(controller.Document("sql-joins"));
         Assert.IsType<UnauthorizedResult>(controller.Asset("shared", "navigation.js"));
+        Assert.IsType<UnauthorizedResult>(controller.Download("sql-joins", "final.pdf", new ConfigurationManager()));
+    }
+
+    [Theory]
+    [InlineData("final.pdf", "sql-joins.pdf", "application/pdf")]
+    [InlineData("steps.pdf", "sql-joins-alle-trin.pdf", "application/pdf")]
+    [InlineData("final.pptx", "sql-joins.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")]
+    [InlineData("steps.pptx", "sql-joins-alle-trin.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")]
+    public void Downloads_are_private_attachments_for_published_decks(string file, string download, string type)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var config = new ConfigurationManager { ["Slides:ExportDirectory"] = root.FullName };
+            var controller = Controller(Member());
+            Assert.IsType<NotFoundResult>(controller.Download("sql-joins", file, config));
+            var folder = root.CreateSubdirectory("sql-joins");
+            var path = Path.Combine(folder.FullName, file);
+            File.WriteAllText(path, "fixture");
+            var result = Assert.IsType<PhysicalFileResult>(controller.Download("sql-joins", file, config));
+            Assert.Equal(path, result.FileName);
+            Assert.Equal(type, result.ContentType);
+            Assert.Equal(download, result.FileDownloadName);
+            Assert.Equal("nosniff", controller.Response.Headers.XContentTypeOptions);
+
+            File.WriteAllText(Path.Combine(folder.FullName, "index.html"), "fixture");
+            Assert.IsType<NotFoundResult>(controller.Download("sql-joins", "index.html", config));
+            Assert.IsType<NotFoundResult>(controller.Download("sql-joins", "../sql-joins/" + file, config));
+            Assert.IsType<NotFoundResult>(controller.Download("./sql-joins", file, config));
+            folder.MoveTo(Path.Combine(root.FullName, "unpublished"));
+            Assert.IsType<NotFoundResult>(controller.Download("unpublished", file, config));
+        }
+        finally { root.Delete(recursive: true); }
     }
 
     [Fact]

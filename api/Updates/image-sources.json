@@ -1540,5 +1540,15 @@
     "sourceRevision": "e827f7a2 + badge- og afleveringseffekter",
     "sourceSha256": "8f4b3733863650652842063bc01bfabf66ae4d69a6710bc9b5fa81d9bc9ea58a",
     "note": "Det faktiske badgekort åbnet via Se dit badge i den lokale browser med en fiktiv elev og tildeling. Glimtet er fastholdt på medaljen."
+  },
+  "slide-download": {
+    "source": ".tools/slide-download-qa/slide-download.png",
+    "crop": null,
+    "size": [441, 444],
+    "bytes": 22286,
+    "captureDate": "2026-12-12",
+    "sourceRevision": "81e06b01 + download af slides",
+    "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
+    "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   }
 }

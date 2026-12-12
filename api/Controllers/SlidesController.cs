@@ -25,6 +25,27 @@ public sealed class SlidesController : ControllerBase
         return ContentFile(SlideCatalog.Document(slug), "text/html; charset=utf-8");
     }
 
+    [HttpGet("{slug}/download/{fileName}")]
+    public IActionResult Download(string slug, string fileName, [FromServices] IConfiguration configuration)
+    {
+        if (!IsMember) return Unauthorized();
+        if (!SlideCatalog.IsPublished(slug) ||
+            fileName is not ("final.pdf" or "steps.pdf" or "final.pptx" or "steps.pptx"))
+            return NotFound();
+
+        var directory = configuration["Slides:ExportDirectory"] ?? "slide-downloads";
+        var path = Path.Combine(Path.GetFullPath(directory, AppContext.BaseDirectory), slug, fileName);
+        if (!System.IO.File.Exists(path)) return NotFound();
+
+        var suffix = fileName.StartsWith("steps.", StringComparison.Ordinal) ? "-alle-trin" : "";
+        var extension = Path.GetExtension(fileName);
+        var type = extension == ".pdf" ? "application/pdf" :
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
+        return PhysicalFile(path, type, slug + suffix + extension);
+    }
+
     [HttpGet("{slug}/files/{**path}")]
     public IActionResult Asset(string slug, string? path)
     {

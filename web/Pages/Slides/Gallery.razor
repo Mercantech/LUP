@@ -38,7 +38,10 @@
         }
         else if (_selected is { } current)
         {
-            <a class="action" href="@DeckUrl(current)">Start fra begyndelsen</a>
+            <div class="overview-actions">
+                <a class="action" href="@DeckUrl(current)">Start fra begyndelsen</a>
+                <SlideDownload @key="current.Slug" Deck="current" Variant="overview" />
+            </div>
         }
     </header>
     @if (_failed)
@@ -97,10 +100,13 @@
                             <p>@item.Description</p>
                         </div>
                     </a>
-                    <a class="open-index" href="@($"/slides/{item.Slug}/oversigt{QueryString}")"
-                       aria-label="@($"Vis {item.Slides.Length} slides i {item.Title}")">
-                        <UiIcon Name="panel" /> Vis @item.Slides.Length slides <UiIcon Name="chevron" />
-                    </a>
+                    <div class="deck-actions">
+                        <a class="open-index" href="@($"/slides/{item.Slug}/oversigt{QueryString}")"
+                           aria-label="@($"Vis {item.Slides.Length} slides i {item.Title}")">
+                            <UiIcon Name="panel" /> Vis @item.Slides.Length slides
+                        </a>
+                        <SlideDownload Deck="item" />
+                    </div>
                 </article>
             }
         </div>

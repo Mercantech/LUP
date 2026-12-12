@@ -38,6 +38,8 @@ internal static partial class SlideCatalog
         return Array.AsReadOnly(decks);
     }
 
+    public static bool IsPublished(string slug) => Published.Contains(slug);
+
     public static Stream? Document(string slug) =>
         Published.Contains(slug) ? Open($"{slug}/index.html") : null;
 
