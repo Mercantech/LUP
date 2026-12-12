@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Følg input, hændelser og C#-felter gennem Ibens lysdæmper og navneskilt i Blazor.">
+  <title>Binding i Blazor med Iben Ildflue</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <header class="rail">
+      <div class="brand"><img src="assets/pixel-lup.svg" alt="LUP"><strong>Programmering</strong><span>H1</span></div>
+      <div class="chapter"><span>Blazor</span><div class="track" aria-hidden="true"></div></div>
+    </header>
+    <footer class="count"><b></b><small></small></footer>
+    <div class="mentor">
+      <img src="assets/bind.webp" alt="Iben Ildflue" data-actor="bind" hidden>
+      <img src="assets/thinking.webp" alt="Iben tænker" data-actor="thinking" hidden>
+      <img src="assets/input.webp" alt="Iben viser tekstfeltet" data-actor="input" hidden>
+      <img src="assets/debug.webp" alt="Iben leder efter fejl" data-actor="debug" hidden>
+      <img src="assets/idea.webp" alt="Iben får en idé" data-actor="idea" hidden>
+      <img src="assets/click.webp" alt="Iben klikker" data-actor="click" hidden>
+      <img src="assets/callback.webp" alt="Iben sender en værdi" data-actor="callback" hidden>
+      <img src="assets/celebrate.webp" alt="Iben fejrer resultatet" data-actor="celebrate" hidden>
+    </div>
+    <div hidden id="prop"><img src="assets/lantern.webp" alt="" class="lantern"></div>
+    <section data-slide id="blazor-bind" data-title="Binding i Blazor med Iben Ildflue" data-steps="0" data-chapter="0" data-pose="bind" data-view="cover" class="night">
+      <div class="headline">
+        <h1>Binding i<br><span>Blazor</span></h1>
+        <p>Hvordan hænger et felt på siden<br>sammen med en variabel i C#?</p>
+        <div class="host"><img src="assets/blazor-logo.png" alt="Blazor">Med Iben Ildflue</div>
+      </div>
+      <img class="hero" src="assets/iben-fritlagt.webp" alt="Iben Ildflue viser vejen fra koden til siden">
+      <code class="signature">@bind</code>
+    </section>
+
+    <section data-slide id="lyset" data-title="Hvad ændrer sig, når jeg trækker?" data-steps="2" data-preview="2" data-chapter="0" data-pose="thinking" data-view="lamp">
+      <h2>Hvad ændrer sig, når jeg trækker?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+       @bind=&quot;lys&quot; @bind:event=&quot;oninput&quot; /&gt;
+&lt;output&gt;@lys %&lt;/output&gt;
+
+@code {
+    private int lys = 30;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Skyderen står på 30. Hvis jeg trækker den til 80, hvor mange steder skal vi så rette i koden?</p>
+      <p class="cue" data-at="1" hidden>Browseren sender den nye værdi. Blazor omsætter den til et heltal og skriver 80 i C#-feltet lys.</p>
+      <p class="cue" data-at="2" hidden>Blazor viser den nye værdi. Skyderen og procenttallet læser samme felt. Lanternens lys illustrerer styrken.</p>
+    </section>
+
+    <section data-slide id="razor" data-title="Hvor bor variablen?" data-steps="2" data-chapter="0" data-pose="idea" data-view="name">
+      <h2>Hvor bor variablen?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;h3&gt;Hej @navn&lt;/h3&gt;
+
+@code {
+    private string navn = &quot;Iben&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">I en .razor-fil står sidens markup og komponentens C# sammen. Find startværdien i koden.</p>
+      <p class="cue" data-at="1" hidden>Feltet hedder navn. Typen string fortæller, at det indeholder tekst. Hver forekomst af komponenten har sit eget felt.</p>
+      <p class="cue" data-at="2" hidden>I markup skifter @ til et C#-udtryk. Når Blazor tegner komponenten, bliver @navn til teksten Iben.</p>
+    </section>
+
+    <section data-slide id="interaktiv" data-title="Hvornår kan siden svare?" data-steps="2" data-preview="1" data-chapter="0" data-pose="click" data-view="explain">
+      <h2>Hvornår kan siden svare?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>@page &quot;/ibens-lanterne&quot;
+@rendermode InteractiveServer
+
+&lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
+
+@code {
+    private int lys = 30;
+    private void Daemp() =&gt; lys = 20;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Et statisk svar fra serveren kan vise HTML. Hvor skal C#-metoden køre, når vi trykker på knappen?</p>
+      <p class="cue" data-at="1" hidden>Vores eksempel bruger en Blazor Web App med Interactive Server slået til. Her kører komponentens C# på serveren.</p>
+      <p class="cue" data-at="2" hidden>I Blazor WebAssembly kører C# i browseren. Begge interaktive modeller understøtter den samme binding.</p>
+    </section>
+
+    <section data-slide id="retninger" data-title="Hvilken vej går værdien?" data-steps="2" data-preview="2" data-chapter="0" data-pose="bind" data-view="flow" class="night">
+      <h2>Hvilken vej går værdien?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Når vi viser et felt i markup, går værdien fra C# ud på siden. Det kalder vi envejsbinding.</p>
+      <p class="cue" data-at="1" hidden>Et klik går den modsatte vej. Browseren fortæller komponenten, hvad der skete.</p>
+      <p class="cue" data-at="2" hidden>Tovejsbinding kombinerer de to retninger. Koden giver feltet en værdi og modtager senere brugerens ændring.</p>
+    </section>
+
+    <section data-slide id="envejsbinding" data-title="Er value nok til at gemme teksten?" data-steps="2" data-preview="1" data-chapter="1" data-pose="thinking" data-view="name">
+      <h2>Er value nok til at gemme teksten?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input value=&quot;@navn&quot; /&gt;
+&lt;p&gt;Hej @navn&lt;/p&gt;
+
+@code {
+    private string navn = &quot;Iben&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Feltet og hilsenen viser begge Iben. Vi erstatter teksten i feltet med Liv. Hvad vil C# så indeholde?</p>
+      <p class="cue" data-at="1" hidden>Feltet viser det, vi skrev. Der er endnu ingen handler, der skriver den nye tekst tilbage til navn.</p>
+      <p class="cue" data-at="2" hidden>Selv efter Tab er hilsenen stadig Hej Iben. Feltets synlige tekst og C#-værdien kan være forskellige.</p>
+    </section>
+
+    <section data-slide id="haendelse" data-title="Hvordan læser vi selv en ændring?" data-steps="2" data-preview="1" data-chapter="1" data-pose="input" data-view="name">
+      <h2>Hvordan læser vi selv en ændring?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input value=&quot;@navn&quot; @onchange=&quot;Laes&quot; /&gt;
+&lt;p&gt;Hej @navn&lt;/p&gt;
+
+@code {
+    private string navn = &quot;Iben&quot;;
+    private void Laes(ChangeEventArgs e)
+        =&gt; navn = e.Value?.ToString() ?? &quot;&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi tilmelder metoden Laes. Brugeren har skrevet Liv, men er endnu ikke gået ud af tekstfeltet.</p>
+      <p class="cue" data-at="1" hidden>Ved Tab udløser det ændrede tekstfelt change. Laes får den nye værdi i e.Value og gemmer teksten i navn.</p>
+      <p class="cue" data-at="2" hidden>Efter en almindelig Blazor-hændelse får komponenten en ny rendering. Hilsenen læser nu Liv.</p>
+    </section>
+
+    <section data-slide id="tovejsbinding" data-title="Hvad gør @bind for os?" data-steps="2" data-preview="1" data-chapter="1" data-pose="bind" data-view="compare">
+      <h2>Hvad gør @bind for os?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi har skrevet to opgaver i hånden. Hvilken del læser fra C#, og hvilken del skriver tilbage?</p>
+      <p class="cue" data-at="1" hidden>For et almindeligt tekstfelt klarer @bind begge dele. Det er en forklaringsmodel. Blazor håndterer også typekonvertering.</p>
+      <p class="cue" data-at="2" hidden>Udtrykket skal kunne modtage en ny værdi. Du kan binde til et felt eller en skrivbar egenskab.</p>
+    </section>
+
+    <section data-slide id="onchange" data-title="Hvornår kører onchange?" data-steps="2" data-preview="1" data-chapter="1" data-pose="input" data-view="name">
+      <h2>Hvornår kører onchange?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input @bind=&quot;navn&quot; /&gt;
+&lt;p&gt;Hej @navn&lt;/p&gt;
+
+@code {
+    private string navn = &quot;Iben&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">På et almindeligt tekstfelt bruger @bind som standard onchange. Vi skriver et a efter Iben.</p>
+      <p class="cue" data-at="1" hidden>Markøren står stadig i feltet. Hvad viser hilsenen, inden jeg trykker Tab?</p>
+      <p class="cue" data-at="2" hidden>Når vi forlader det ændrede tekstfelt med Tab, kommer change. Nu opdateres navn, og hilsenen følger med.</p>
+    </section>
+
+    <section data-slide id="oninput" data-title="Hvornår kører oninput?" data-steps="2" data-preview="1" data-chapter="1" data-pose="input" data-view="name">
+      <h2>Hvornår kører oninput?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input @bind=&quot;navn&quot;
+       @bind:event=&quot;oninput&quot; /&gt;
+&lt;p&gt;Hej @navn&lt;/p&gt;
+
+@code {
+    private string navn = &quot;Iben&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi ændrer kun, hvilken hændelse bindingen lytter til. Hvad sker der nu, når vi skriver et a?</p>
+      <p class="cue" data-at="1" hidden>input kommer, så snart teksten ændres. C# har allerede modtaget Ibena, og hilsenen er opdateret, mens feltet har fokus.</p>
+      <p class="cue" data-at="2" hidden>Vi trykker Tab. Teksten var allerede overført. Også en indsættelse fra udklipsholderen kan udløse input.</p>
+    </section>
+
+    <section data-slide id="sammenlign" data-title="To felter, samme tastetryk" data-steps="2" data-preview="1" data-chapter="1" data-pose="thinking" data-view="duel">
+      <h2>To felter, samme tastetryk</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Begge felter begynder med Iben. I denne sammenligning har de hver sin C#-variabel.</p>
+      <p class="cue" data-at="1" hidden>Vi tilføjer et a i hvert forsøg. I hvilken af de to komponenter er hilsenen allerede skiftet?</p>
+      <p class="cue" data-at="2" hidden>Efter Tab er resultatet ens. Vælg tidspunkt efter behov. Et direkte filter og et felt, der først bekræftes til sidst, kræver forskellig adfærd.</p>
+    </section>
+
+    <section data-slide id="typer" data-title="Hvilken type skal feltet have?" data-steps="2" data-preview="2" data-chapter="2" data-pose="idea" data-view="types">
+      <h2>Hvilken type skal feltet have?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Tekst kan være et navn eller et postnummer med foranstillet nul. Hvornår har vi brug for at regne på en værdi?</p>
+      <p class="cue" data-at="1" hidden>Vi vælger int til hele procentpoint. Blazor omsætter inputværdien til den type, som C#-feltet forventer.</p>
+      <p class="cue" data-at="2" hidden>Et afkrydsningsfelt har to tilstande. Her binder vi til bool, så true er tændt, og false er slukket.</p>
+    </section>
+
+    <section data-slide id="skyder" data-title="Hvordan bliver 30 til 80?" data-steps="3" data-preview="2" data-chapter="2" data-pose="input" data-view="lamp">
+      <h2>Hvordan bliver 30 til 80?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+       @bind=&quot;lys&quot; @bind:event=&quot;oninput&quot; /&gt;
+
+&lt;output&gt;@lys %&lt;/output&gt;
+
+@code {
+    private int lys = 30;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">min og max angiver skyderens interval. Feltets startværdi er 30. Hvor kommer procenttegnet fra?</p>
+      <p class="cue" data-at="1" hidden>Vi trækker skyderen mod højre. For hvert input modtager bindingen en ny værdi og opdaterer heltallet.</p>
+      <p class="cue" data-at="2" hidden>C# gemmer tallet 80. Procenttegnet står som almindelig tekst efter @lys i output.</p>
+      <p class="cue" data-at="3" hidden>Hvis vi fjerner @bind:event, vil skyderen normalt først aflevere ændringen, når vi afslutter trækket.</p>
+    </section>
+
+    <section data-slide id="onclick" data-title="Hvad hvis C# ændrer værdien først?" data-steps="2" data-preview="1" data-chapter="2" data-pose="click" data-view="lamp">
+      <h2>Hvad hvis C# ændrer værdien først?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;range&quot; @bind=&quot;lys&quot; /&gt;
+&lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
+&lt;output&gt;@lys %&lt;/output&gt;
+
+@code {
+    private int lys = 80;
+    private void Daemp() =&gt; lys = 20;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi starter ved 80. Hvad forventer I sker med skyderen, når jeg klikker på Dæmp?</p>
+      <p class="cue" data-at="1" hidden>Klikket kalder Daemp. Metoden skriver 20 i lys. Her ser vi øjeblikket før den nye visning.</p>
+      <p class="cue" data-at="2" hidden>Komponenten tegnes igen. Nu læser både skyderen og procenttallet værdien 20. Metoden behøver ikke finde felterne i HTML.</p>
+    </section>
+
+    <section data-slide id="checkbox" data-title="Hvad gemmer et flueben?" data-steps="2" data-preview="1" data-chapter="2" data-pose="click" data-view="lamp">
+      <h2>Hvad gemmer et flueben?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
+&lt;output&gt;@(taendt ? &quot;Tændt&quot; : &quot;Slukket&quot;)&lt;/output&gt;
+
+@code {
+    private bool taendt = true;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Blazor binder en checkbox til dens checked-tilstand. Hvilken boolsk værdi svarer til et markeret felt?</p>
+      <p class="cue" data-at="1" hidden>Vi fjerner fluebenet. Browseren sender ændringen, og taendt får værdien false.</p>
+      <p class="cue" data-at="2" hidden>Et klik mere giver true. Udtrykket med spørgsmålstegnet vælger nu teksten Tændt.</p>
+    </section>
+
+    <section data-slide id="select" data-title="Hvad gemmer en dropdown?" data-steps="2" data-preview="2" data-chapter="2" data-pose="idea" data-view="select">
+      <h2>Hvad gemmer en dropdown?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;select @bind=&quot;farve&quot;&gt;
+    &lt;option value=&quot;amber&quot;&gt;Rav&lt;/option&gt;
+    &lt;option value=&quot;mint&quot;&gt;Mint&lt;/option&gt;
+&lt;/select&gt;
+
+@code {
+    private string farve = &quot;amber&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">I menuen står der Rav. Hvilken tekst står der i C#-feltet farve?</p>
+      <p class="cue" data-at="1" hidden>Optionens value er amber. Vi kan derfor vise et dansk navn og beholde en stabil værdi i koden.</p>
+      <p class="cue" data-at="2" hidden>Når jeg vælger Mint, udløses change. Komponenten modtager værdien mint med lille m.</p>
+    </section>
+
+    <section data-slide id="konvertering" data-title="Hvad sker der med ugyldig tekst?" data-steps="3" data-preview="1" data-chapter="2" data-pose="debug" data-view="number">
+      <h2>Hvad sker der med ugyldig tekst?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;text&quot; @bind=&quot;lys&quot; /&gt;
+&lt;p&gt;Lysstyrke @lys %&lt;/p&gt;
+
+@code {
+    private int lys = 30;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Det er et almindeligt tekstfelt med en binding til int. Hvad tror I sker, hvis vi skriver 8x?</p>
+      <p class="cue" data-at="1" hidden>Mens markøren bliver i feltet, kan browseren vise teksten 8x. Den er endnu ikke forsøgt konverteret her.</p>
+      <p class="cue" data-at="2" hidden>Ved Tab kan 8x ikke omsættes til int. Den enkle binding går tilbage til den seneste gyldige værdi, 30.</p>
+      <p class="cue" data-at="3" hidden>Et tal kan godt være et gyldigt heltal og samtidig ligge uden for vores interval. Hvordan kan vi stoppe 140?</p>
+    </section>
+
+    <section data-slide id="get-set" data-title="Hvem bestemmer, om 140 er tilladt?" data-steps="2" data-preview="2" data-chapter="3" data-pose="bind" data-view="number">
+      <h2>Hvem bestemmer, om 140 er tilladt?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;number&quot; @bind:get=&quot;lys&quot;
+       @bind:set=&quot;SaetLys&quot; /&gt;
+
+@code {
+    private int lys = 30;
+    private void SaetLys(int vaerdi)
+        =&gt; lys = Math.Clamp(vaerdi, 0, 100);
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">@bind:get fortæller, hvad feltet skal vise. @bind:set peger på metoden, der modtager den nye værdi. De bruges sammen.</p>
+      <p class="cue" data-at="1" hidden>Brugeren skriver 140 og forlader feltet. SaetLys får tallet 140. Hvad vil metoden lægge i lys?</p>
+      <p class="cue" data-at="2" hidden>Math.Clamp begrænser tallet til intervallet fra 0 til 100. Nu får både felt og procenttal værdien 100.</p>
+    </section>
+
+    <section data-slide id="after" data-title="Hvad kan vi gøre efter en binding?" data-steps="2" data-preview="2" data-chapter="3" data-pose="callback" data-view="name">
+      <h2>Hvad kan vi gøre efter en binding?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input @bind=&quot;navn&quot;
+       @bind:after=&quot;BekraeftNavn&quot; /&gt;
+&lt;p&gt;@kvittering&lt;/p&gt;
+
+@code {
+    private void BekraeftNavn() =&gt;
+        kvittering =
+            $&quot;Navnet er bekræftet som {navn}.&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi har allerede felterne navn og kvittering. Brugeren har skrevet Liv. Hvilket navn kan metoden læse ved Tab?</p>
+      <p class="cue" data-at="1" hidden>Først tildeler bindingen den nye værdi. Tænk det som to skridt i samme hændelse.</p>
+      <p class="cue" data-at="2" hidden>Så kører BekraeftNavn og læser Liv. @bind:after kan også kalde en metode, der returnerer Task.</p>
+    </section>
+
+    <section data-slide id="valg" data-title="Hvornår skal koden køre?" data-steps="2" data-chapter="3" data-pose="thinking" data-view="flow" class="night">
+      <h2>Hvornår skal koden køre?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi skal justere en værdi, inden den bruges. Hvilket værktøj giver os kontrol over selve tildelingen?</p>
+      <p class="cue" data-at="1" hidden>Vi vil skrive en kvittering med det navn, der lige er gemt i feltet. Her skal den nye værdi allerede være tildelt.</p>
+      <p class="cue" data-at="2" hidden>Vi vil filtrere en liste, mens man skriver. Hvilken browserhændelse skal bestemme tidspunktet?</p>
+    </section>
+
+    <section data-slide id="proev-selv" data-title="Prøv Ibens lysdæmper" data-steps="3" data-preview="1" data-chapter="3" data-pose="click" data-view="lab">
+      <h2>Prøv Ibens lysdæmper</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Træk i skyderen eller brug klikkeren. Vælg Dæmp, og se både felt og lanterne reagere. Page Down fortsætter også fra et aktivt felt.</p>
+      <p class="cue" data-at="1" hidden>Nu står lys på 80. Hvad skal være tilbage, hvis vi slukker og tænder igen uden at flytte skyderen?</p>
+      <p class="cue" data-at="2" hidden>Vi gemmer stadig 80 i lys, men taendt er false. Lampen kan derfor slukkes uden at glemme den valgte lysstyrke.</p>
+      <p class="cue" data-at="3" hidden>Tændt igen. Samme lysstyrke som før. I den kørbare Razor-udgave kan I selv ændre metoden Daemp.</p>
+    </section>
+
+    <section data-slide id="bind-value" data-title="Hvorfor står der nogle gange @bind-Value?" data-steps="2" data-chapter="4" data-pose="thinking" data-view="compare">
+      <h2>Hvorfor står der nogle gange @bind-Value?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Venstre side er et HTML-element. Højre side er en Razor-komponent. Hvad fortæller det store V os?</p>
+      <p class="cue" data-at="1" hidden>På en komponent er Value navnet på den parameter, vi binder til. En komponent med parameteren Lys kan i stedet tilbyde @bind-Lys.</p>
+      <p class="cue" data-at="2" hidden>Læg mærke til store og små bogstaver. @bind skrives med småt, og parameternavnet skal følge komponentens navn på parameteren.</p>
+    </section>
+
+    <section data-slide id="parameter" data-title="Hvem ejer lysstyrken?" data-steps="2" data-chapter="4" data-pose="bind" data-view="lamp">
+      <h2>Hvem ejer lysstyrken?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;LysSkyder Value=&quot;lys&quot; /&gt;
+&lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
+
+@code {
+    private int lys = 30;
+    private void Daemp() =&gt; lys = 20;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi flytter skyderen til en komponent med navnet LysSkyder. Forælderen beholder feltet lys og giver tallet videre som Value.</p>
+      <p class="cue" data-at="1" hidden>Knappen i forælderen ændrer lys. Ved næste rendering får barnet værdien 20.</p>
+      <p class="cue" data-at="2" hidden>Vi har kun sendt en værdi ned. Hvordan får forælderen besked, når en bruger trækker i barnets skyder?</p>
+    </section>
+
+    <section data-slide id="eventcallback" data-title="Barnet sender et nyt tal tilbage" data-steps="2" data-preview="1" data-chapter="4" data-pose="callback" data-view="explain">
+      <h2>Barnet sender et nyt tal tilbage</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>LysSkyder.razor</h3>
+          <pre><code>[Parameter]
+public int Value { get; set; }
+
+[Parameter]
+public EventCallback&lt;int&gt; ValueChanged
+    { get; set; }
+
+private Task SendLys(int vaerdi)
+    =&gt; ValueChanged.InvokeAsync(vaerdi);</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Dette er et udsnit af barnets @code. Value indeholder det tal, barnet fik ved sidste rendering.</p>
+      <p class="cue" data-at="1" hidden>For at @bind-Value kan virke, skal den tilhørende callback hedde ValueChanged og passe til typen.</p>
+      <p class="cue" data-at="2" hidden>SendLys videresender det foreslåede tal. Forælderen afgør, hvad der skal gemmes i lys.</p>
+    </section>
+
+    <section data-slide id="lysskyder" data-title="Sådan forbinder barnet skyderen" data-steps="2" data-preview="1" data-chapter="4" data-pose="input" data-view="lamp">
+      <h2>Sådan forbinder barnet skyderen</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>LysSkyder.razor</h3>
+          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+       @bind:get=&quot;Value&quot;
+       @bind:set=&quot;SendLys&quot;
+       @bind:event=&quot;oninput&quot; /&gt;
+
+@code {
+    // Value og ValueChanged fra før
+    private Task SendLys(int vaerdi)
+        =&gt; ValueChanged.InvokeAsync(vaerdi);
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Get læser den aktuelle parameter. Set sender den nye værdi videre, så vi undgår at overskrive barnets parameter direkte.</p>
+      <p class="cue" data-at="1" hidden>Brugeren trækker til 75. Barnet sender 75 gennem ValueChanged. Her venter vi på den nye værdi fra forælderen.</p>
+      <p class="cue" data-at="2" hidden>Når forælderen har opdateret sit felt og tegner igen, kommer den nye værdi ned i Value.</p>
+    </section>
+
+    <section data-slide id="udfold-binding" data-title="Hvad betyder @bind-Value i forælderen?" data-steps="1" data-chapter="4" data-pose="idea" data-view="compare">
+      <h2>Hvad betyder @bind-Value i forælderen?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi har både en værdi, der skal ned, og en callback, der skal tilbage. Hvilken linje i højre side opdaterer lys?</p>
+      <p class="cue" data-at="1" hidden>Kortformen står for begge retninger. Skriver vi selv ValueChanged, kan vi give forælderens handler et andet navn og tilføje regler.</p>
+    </section>
+
+    <section data-slide id="hele-turen" data-title="Følg tallet gennem begge komponenter" data-steps="2" data-preview="1" data-chapter="4" data-pose="callback" data-view="flow" class="night">
+      <h2>Følg tallet gennem begge komponenter</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi starter med lys lig 30. Hvem har den værdi, som hele siden skal følge?</p>
+      <p class="cue" data-at="1" hidden>Brugeren vælger 75. Barnet melder ændringen tilbage til forælderen.</p>
+      <p class="cue" data-at="2" hidden>Derefter får barnet den nye parameter. Den samme værdi kan nu bruges andre steder på siden.</p>
+    </section>
+
+    <section data-slide id="editform" data-title="Hvordan binder vi en formular?" data-steps="2" data-preview="1" data-chapter="4" data-pose="bind" data-view="explain">
+      <h2>Hvordan binder vi en formular?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;EditForm Model=&quot;model&quot;&gt;
+    &lt;DataAnnotationsValidator /&gt;
+    &lt;InputText @bind-Value=&quot;model.Navn&quot; /&gt;
+    &lt;ValidationMessage
+        For=&quot;() =&gt; model.Navn&quot; /&gt;
+    &lt;button type=&quot;submit&quot;&gt;Gem&lt;/button&gt;
+&lt;/EditForm&gt;</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">I denne formular har vi en model med egenskaben Navn. Hvor gemmer InputText brugerens tekst?</p>
+      <p class="cue" data-at="1" hidden>Modellen har [Required] på Navn. Med DataAnnotationsValidator kan Blazor kontrollere reglen, når vi sender formularen.</p>
+      <p class="cue" data-at="2" hidden>Binding opdaterer modellen i hukommelsen. Vil vi gemme på en server, skal vi også skrive en handler, fx til OnValidSubmit.</p>
+    </section>
+
+    <section data-slide id="to-handlere" data-title="Fejljagt. Hvem har allerede taget onchange?" data-steps="2" data-chapter="5" data-pose="debug" data-view="explain">
+      <h2>Fejljagt. Hvem har allerede taget onchange?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input @bind=&quot;navn&quot;
+       @onchange=&quot;Laes&quot; /&gt;</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Begge attributter ser fornuftige ud hver for sig. Hvorfor kan denne kombination ikke kompileres?</p>
+      <p class="cue" data-at="1" hidden>Begge vil registrere en handler til den samme onchange. Vælg én måde at håndtere ændringen på.</p>
+      <p class="cue" data-at="2" hidden>BekraeftNavn er nu en metode uden argumenter. Den læser den værdi, som bindingen allerede har gemt.</p>
+    </section>
+
+    <section data-slide id="forkert-type" data-title="Fejljagt. Kan denne værdi skrives tilbage?" data-steps="2" data-chapter="5" data-pose="debug" data-view="explain">
+      <h2>Fejljagt. Kan denne værdi skrives tilbage?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input @bind=&quot;Beskrivelse&quot; /&gt;
+
+@code {
+    private int lys = 30;
+    private string Beskrivelse =&gt; $&quot;{lys} %&quot;;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Vi kan læse teksten 30 %. Hvilken linje i koden gør det umuligt at skrive en ny tekst tilbage?</p>
+      <p class="cue" data-at="1" hidden>Beskrivelse beregnes ud fra lys. Egenskaben har ingen setter, så den kan ikke stå på venstre side af en tildeling.</p>
+      <p class="cue" data-at="2" hidden>Nu har vi ét felt, vi kan redigere. Beskrivelse bliver beregnet på ny, når komponenten tegnes.</p>
+    </section>
+
+    <section data-slide id="navneskilt" data-title="Prøv selv. Hvornår ændres navneskiltet?" data-steps="2" data-preview="1" data-chapter="5" data-pose="input" data-view="practice">
+      <h2>Prøv selv. Hvornår ændres navneskiltet?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Skriv i det første felt. Hold en pause før Tab. Gentag i det andet felt. De to forsøg har hver sin variabel.</p>
+      <p class="cue" data-at="1" hidden>Et klik med fjernbetjeningen demonstrerer samme forsøg. I begge felter står Liv. Hvilket C#-felt venter stadig?</p>
+      <p class="cue" data-at="2" hidden>Efter Tab har begge variable værdien Liv. I det kørbare Razor-eksempel deler de to felter i stedet ét navn. Prøv at forklare forskellen.</p>
+    </section>
+
+    <section data-slide id="forudsig" data-title="Hvad viser de to tal efter et klik?" data-steps="2" data-chapter="5" data-pose="thinking" data-view="lamp">
+      <h2>Hvad viser de to tal efter et klik?</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
+&lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
+&lt;output&gt;@synligtLys %&lt;/output&gt;
+
+@code {
+    private int lys = 80;
+    private bool taendt = false;
+    private int synligtLys =&gt; taendt ? lys : 0;
+    private void Daemp() =&gt; lys = 20;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Lampen er slukket, og lys er 80. Jeg klikker på Dæmp. Forudsig både lys og synligtLys.</p>
+      <p class="cue" data-at="1" hidden>Daemp ændrer lys til 20. Men taendt er stadig false, så det beregnede synlige lys er 0 %.</p>
+      <p class="cue" data-at="2" hidden>Nu sætter jeg fluebenet. Udtrykket læser den gemte styrke på 20. Vi behøvede ikke gemme endnu en kopi.</p>
+    </section>
+
+    <section data-slide id="opgave" data-title="Din tur. Byg en natlampe" data-steps="2" data-chapter="5" data-pose="idea" data-view="explain">
+      <h2>Din tur. Byg en natlampe</h2>
+      <div class="scene paired">
+        <div class="editor"><h3>IbensLanterne.razor</h3>
+          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+       ____ /&gt;
+&lt;button @onclick=&quot;Nat&quot;&gt;Natlys&lt;/button&gt;
+&lt;output&gt;@lys %&lt;/output&gt;
+
+@code {
+    private int lys = 30;
+    private void Nat() =&gt; ____;
+}</code></pre>
+          <div class="watch"></div>
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Udfyld hullerne to og to. Tallet skal følge skyderen under hele trækket. Natlys skal sætte lysstyrken til 10 %.</p>
+      <p class="cue" data-at="1" hidden>Første hul får både en værdi og en hændelse. Hvilken tildeling skal stå i metoden?</p>
+      <p class="cue" data-at="2" hidden>Test først 30 til 80 med skyderen, så 80 til 10 med knappen. Kan I også få en checkbox til at slukke uden at miste de 10?</p>
+    </section>
+
+    <section data-slide id="husk" data-title="Hvilken binding skal jeg vælge?" data-steps="2" data-preview="2" data-chapter="5" data-pose="celebrate" data-view="recap" class="night">
+      <h2>Hvilken binding skal jeg vælge?</h2>
+      <div class="scene">
+        <div class="display"></div>
+      </div>
+      <p class="cue" data-at="0">Begynd med spørgsmålet om ejerskab. Hvilket felt eller hvilken egenskab er det, resten af siden læser fra?</p>
+      <p class="cue" data-at="1" hidden>Vælg derefter tidspunktet. Behøver C# en værdi for hver redigering, eller er det nok, når brugeren er færdig?</p>
+      <p class="cue" data-at="2" hidden>Til sidst vælger du grænsen. Er det et HTML-element eller en komponent med sin egen parameter og callback?</p>
+    </section>
+  </main>
+  <script src="steps.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

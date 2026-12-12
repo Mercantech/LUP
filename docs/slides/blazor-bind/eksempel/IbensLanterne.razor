@@ -1,0 +1,55 @@
+@page "/ibens-lanterne"
+@rendermode InteractiveServer
+
+<PageTitle>Ibens lanterne</PageTitle>
+
+<article style="max-width: 36rem; margin: auto; font: 1.15rem/1.5 system-ui">
+    <h1>Ibens lanterne</h1>
+
+    <fieldset>
+        <legend>Navneskilt</legend>
+        <p>Skriv i det første felt, og tryk Tab. Prøv så det andet felt.</p>
+        <p>
+            <label>Ved ændring
+                <input @bind="navn" @bind:after="BekraeftNavn" />
+            </label>
+        </p>
+        <p>
+            <label>Mens du skriver
+                <input @bind="navn" @bind:event="oninput" />
+            </label>
+        </p>
+        <p>På skiltet står der <strong>@navn</strong>.</p>
+        <p>Seneste kvittering fra det første felt<br /><output>@kvittering</output></p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Lysdæmper</legend>
+        <p>Prøv at skrive 145. Sluk så lanternen, og kig på skyderen.</p>
+        <p><label><input type="checkbox" @bind="taendt" /> Tænd lanternen</label></p>
+        <p><LysSkyder @bind-Value="lys" /></p>
+        <p>
+            <label>Lysstyrke i procent
+                <input type="number" @bind:get="lys" @bind:set="SaetLys" />
+            </label>
+            <button type="button" @onclick="Daemp">Dæmp til 20 %</button>
+        </p>
+        <p>
+            <meter min="0" max="100" value="@synligtLys" aria-label="Synligt lys"></meter>
+            <output>@synligtLys % synligt lys</output>
+        </p>
+    </fieldset>
+</article>
+
+@code {
+    private string navn = "Iben";
+    private int lys = 30;
+    private bool taendt = true;
+    private string kvittering = "Du har ikke bekræftet et navn endnu.";
+
+    private int synligtLys => taendt ? lys : 0;
+
+    private void BekraeftNavn() => kvittering = $"Navnet er bekræftet som {navn}.";
+    private void SaetLys(int vaerdi) => lys = Math.Clamp(vaerdi, 0, 100);
+    private void Daemp() => lys = 20;
+}

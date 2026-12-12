@@ -506,5 +506,212 @@
       }
     ],
     "cover": "previews/idempotency.webp"
+  },
+  {
+    "slug": "blazor-bind",
+    "title": "Binding i Blazor med Iben Ildflue",
+    "subject": "Programmering",
+    "level": "H1",
+    "description": "Følg værdien fra Ibens tekstfelt og lysdæmper til C# og tilbage. Prøv selv forskellen på onchange og oninput.",
+    "keywords": [
+      "Iben",
+      "Ildflue",
+      "Blazor",
+      "C#",
+      "Razor",
+      "binding",
+      "binds",
+      "databinding",
+      "envejsbinding",
+      "tovejsbinding",
+      "@bind",
+      "oninput",
+      "onchange",
+      "onclick",
+      "@bind:after",
+      "@bind:get",
+      "@bind:set",
+      "@bind-Value",
+      "EventCallback",
+      "ValueChanged",
+      "EditForm",
+      "InputText",
+      "komponenter",
+      "variable",
+      "lysdæmper"
+    ],
+    "slides": [
+      {
+        "id": "blazor-bind",
+        "title": "Binding i Blazor med Iben Ildflue",
+        "thumbnail": "previews/blazor-bind.webp"
+      },
+      {
+        "id": "lyset",
+        "title": "Hvad ændrer sig, når jeg trækker?",
+        "thumbnail": "previews/lyset.webp"
+      },
+      {
+        "id": "razor",
+        "title": "Hvor bor variablen?",
+        "thumbnail": "previews/razor.webp"
+      },
+      {
+        "id": "interaktiv",
+        "title": "Hvornår kan siden svare?",
+        "thumbnail": "previews/interaktiv.webp"
+      },
+      {
+        "id": "retninger",
+        "title": "Hvilken vej går værdien?",
+        "thumbnail": "previews/retninger.webp"
+      },
+      {
+        "id": "envejsbinding",
+        "title": "Er value nok til at gemme teksten?",
+        "thumbnail": "previews/envejsbinding.webp"
+      },
+      {
+        "id": "haendelse",
+        "title": "Hvordan læser vi selv en ændring?",
+        "thumbnail": "previews/haendelse.webp"
+      },
+      {
+        "id": "tovejsbinding",
+        "title": "Hvad gør @bind for os?",
+        "thumbnail": "previews/tovejsbinding.webp"
+      },
+      {
+        "id": "onchange",
+        "title": "Hvornår kører onchange?",
+        "thumbnail": "previews/onchange.webp"
+      },
+      {
+        "id": "oninput",
+        "title": "Hvornår kører oninput?",
+        "thumbnail": "previews/oninput.webp"
+      },
+      {
+        "id": "sammenlign",
+        "title": "To felter, samme tastetryk",
+        "thumbnail": "previews/sammenlign.webp"
+      },
+      {
+        "id": "typer",
+        "title": "Hvilken type skal feltet have?",
+        "thumbnail": "previews/typer.webp"
+      },
+      {
+        "id": "skyder",
+        "title": "Hvordan bliver 30 til 80?",
+        "thumbnail": "previews/skyder.webp"
+      },
+      {
+        "id": "onclick",
+        "title": "Hvad hvis C# ændrer værdien først?",
+        "thumbnail": "previews/onclick.webp"
+      },
+      {
+        "id": "checkbox",
+        "title": "Hvad gemmer et flueben?",
+        "thumbnail": "previews/checkbox.webp"
+      },
+      {
+        "id": "select",
+        "title": "Hvad gemmer en dropdown?",
+        "thumbnail": "previews/select.webp"
+      },
+      {
+        "id": "konvertering",
+        "title": "Hvad sker der med ugyldig tekst?",
+        "thumbnail": "previews/konvertering.webp"
+      },
+      {
+        "id": "get-set",
+        "title": "Hvem bestemmer, om 140 er tilladt?",
+        "thumbnail": "previews/get-set.webp"
+      },
+      {
+        "id": "after",
+        "title": "Hvad kan vi gøre efter en binding?",
+        "thumbnail": "previews/after.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Hvornår skal koden køre?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "proev-selv",
+        "title": "Prøv Ibens lysdæmper",
+        "thumbnail": "previews/proev-selv.webp"
+      },
+      {
+        "id": "bind-value",
+        "title": "Hvorfor står der nogle gange @bind-Value?",
+        "thumbnail": "previews/bind-value.webp"
+      },
+      {
+        "id": "parameter",
+        "title": "Hvem ejer lysstyrken?",
+        "thumbnail": "previews/parameter.webp"
+      },
+      {
+        "id": "eventcallback",
+        "title": "Barnet sender et nyt tal tilbage",
+        "thumbnail": "previews/eventcallback.webp"
+      },
+      {
+        "id": "lysskyder",
+        "title": "Sådan forbinder barnet skyderen",
+        "thumbnail": "previews/lysskyder.webp"
+      },
+      {
+        "id": "udfold-binding",
+        "title": "Hvad betyder @bind-Value i forælderen?",
+        "thumbnail": "previews/udfold-binding.webp"
+      },
+      {
+        "id": "hele-turen",
+        "title": "Følg tallet gennem begge komponenter",
+        "thumbnail": "previews/hele-turen.webp"
+      },
+      {
+        "id": "editform",
+        "title": "Hvordan binder vi en formular?",
+        "thumbnail": "previews/editform.webp"
+      },
+      {
+        "id": "to-handlere",
+        "title": "Fejljagt. Hvem har allerede taget onchange?",
+        "thumbnail": "previews/to-handlere.webp"
+      },
+      {
+        "id": "forkert-type",
+        "title": "Fejljagt. Kan denne værdi skrives tilbage?",
+        "thumbnail": "previews/forkert-type.webp"
+      },
+      {
+        "id": "navneskilt",
+        "title": "Prøv selv. Hvornår ændres navneskiltet?",
+        "thumbnail": "previews/navneskilt.webp"
+      },
+      {
+        "id": "forudsig",
+        "title": "Hvad viser de to tal efter et klik?",
+        "thumbnail": "previews/forudsig.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Din tur. Byg en natlampe",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "husk",
+        "title": "Hvilken binding skal jeg vælge?",
+        "thumbnail": "previews/husk.webp"
+      }
+    ],
+    "cover": "previews/blazor-bind.webp"
   }
 ]

@@ -31,6 +31,9 @@ public sealed partial class ReferencesTests
     [InlineData("Idempotency", "/slides/idempotency")]
     [InlineData("Bilbo H2", "/slides/idempotency")]
     [InlineData("Kapløbet om ordre 42", "/slides/idempotency#kaploeb")]
+    [InlineData("Binding i Blazor", "/slides/blazor-bind")]
+    [InlineData("Iben H1", "/slides/blazor-bind")]
+    [InlineData("oninput", "/slides/blazor-bind#oninput")]
     public async Task Slides_search_distinguishes_the_deck_from_its_chapter(string query, string expected)
     {
         var matches = await GlobalSearchAs(User(student), query, Materials);

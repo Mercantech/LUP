@@ -148,13 +148,69 @@ try {
     assert.equal(await stock.count(),3);
     assert.equal(await frame.locator('#samme-ordre .orders strong:visible').count(),2);
     await page.locator('.player-bar a').first().click();
+    await search.fill('oninput');
+    await page.getByLabel('Fag',{exact:true}).selectOption('Programmering');
+    await page.getByLabel('Hovedforløb').selectOption('H1');
+    await deck('blazor-bind').locator('.open-index').click();
+    await page.locator('.overview a[href$="#oninput"]').click();
+    await at('oninput',0);
+    const nameValue = frame.locator('#oninput [data-state="navn"]:visible');
+    const readName = async () => (await nameValue.innerText()).trim().replace(/^"|"$/g,'');
+    assert.equal(await readName(),'Iben');
+    await page.locator('[data-action=fullscreen]').click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await key('PageDown');await at('oninput',1);
+    await frame.locator('#stage').evaluate(stage=>Promise.all([
+        ...stage.getAnimations({subtree:true})
+            .filter(a=>a.playState==='running' && a.playbackRate && Number.isFinite(a.effect?.getComputedTiming().endTime))
+            .map(a=>a.finished),
+        ...[...stage.querySelectorAll('img')].filter(i=>i.getClientRects().length).map(i=>i.decode())
+    ]));
+    assert.equal(await readName(),'Ibena');
+    await snap('blazor-bind');
+    await key('PageDown');await at('oninput',2);
+    assert.equal(await readName(),'Ibena');
+    await key('PageUp');await at('oninput',1);
+    await key('PageUp');await at('oninput',0);
+    assert.equal(await readName(),'Iben');
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.locator('.player-bar a[href*="/oversigt"]').click();
+    await page.locator('.overview a[href$="#proev-selv"]').click();
+    await at('proev-selv',0);
+    const lab = frame.locator('#proev-selv');
+    await lab.getByRole('slider').fill('65');
+    assert.equal(await lab.locator('output').innerText(),'65 %');
+    await lab.getByRole('checkbox').click();
+    assert.equal(await lab.locator('output').innerText(),'0 %');
+    assert.equal(await lab.locator('[data-state=lys]').innerText(),'65');
+    await lab.getByRole('checkbox').click();
+    assert.equal(await lab.locator('output').innerText(),'65 %');
+    await lab.getByRole('button').click();
+    assert.equal(await lab.locator('output').innerText(),'20 %');
+    await key('PageDown');await at('proev-selv',1);
+    await page.locator('.player-bar a[href*="/oversigt"]').click();
+    await page.locator('.overview a[href$="#navneskilt"]').click();
+    await at('navneskilt',0);
+    const names = frame.locator('#navneskilt input');
+    const greetings = frame.locator('#navneskilt .greeting');
+    await names.first().fill('Liv');
+    assert.equal(await greetings.first().innerText(),'Hej Iben');
+    await key('Tab');
+    assert.equal(await greetings.first().innerText(),'Hej Liv');
+    await names.last().fill('Emil');
+    assert.equal(await greetings.last().innerText(),'Hej Emil');
+    await key('PageDown');await at('navneskilt',1);
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'oninput');
     await search.fill('');
+    await page.getByLabel('Fag',{exact:true}).selectOption('');
+    await page.getByLabel('Hovedforløb').selectOption('');
     await page.setViewportSize({width:375,height:820});
     await coversReady();
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform og mobil.');
+    console.log('Slides OK: galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));

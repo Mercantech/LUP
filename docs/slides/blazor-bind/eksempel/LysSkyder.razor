@@ -1,0 +1,13 @@
+<label>
+    Lysstyrke
+    <input type="range" min="0" max="100"
+           @bind:get="Value" @bind:set="SendLys" @bind:event="oninput" />
+</label>
+<output>@Value %</output>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+
+    private Task SendLys(int vaerdi) => ValueChanged.InvokeAsync(vaerdi);
+}

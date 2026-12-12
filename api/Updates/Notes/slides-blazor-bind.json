@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "title": "Prøv Blazor-binding med Iben Ildflue",
+  "description": "Åbn Slides og søg efter Blazor. Skriv i Ibens to navnefelter og se, hvornår C# får den nye tekst. Prøv også at slukke lysdæmperen. Kan klassen gætte, hvilken værdi skyderen har, når lyset tændes igen?",
+  "link": {
+    "path": "/slides/blazor-bind",
+    "label": "Åbn Binding i Blazor"
+  },
+  "after": {
+    "id": "slides-blazor-bind",
+    "alt": "Iben viser, hvordan oninput opdaterer C#-feltet navn og hilsenen Hej Ibena, mens markøren stadig står i tekstfeltet."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}
