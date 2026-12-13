@@ -7,6 +7,7 @@
   <title>SELECT i SQL med Raymond</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage">
@@ -37,7 +38,7 @@
         <p>Din første</p>
         <h1>SELECT</h1>
         <h2>Søg i caféens database<br>med Raymond</h2>
-        <code><b>SELECT</b> name <b>FROM</b> customers;</code>
+        <code data-syntax="sql" data-syntax-theme="dark"><b>SELECT</b> name <b>FROM</b> customers;</code>
       </div>
       <div class="sun"></div>
       <img class="hero" src="assets/coffee.webp" alt="Raymond med en kop kaffe">
@@ -96,14 +97,14 @@
       <h2>Hent navn og by i samme svar</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="coffee" data-label="Kun det nødvendige" data-hint="Navn og by">Jeg skal bruge en liste til skranken. Hvilke to kolonner skal jeg hente, hvis der kun må stå navn og by?</p>
-      <p class="cue" data-phase="cols" data-actor="typing" data-label="name, city" data-hint="Kommaet adskiller felterne" hidden>Skriv kolonnenavnene med et komma imellem. Forudsig overskrifterne i resultatet fra venstre mod højre.</p>
+      <p class="cue" data-phase="cols" data-actor="typing" data-label="name, city" data-label-syntax="sql" data-hint="Kommaet adskiller felterne" hidden>Skriv kolonnenavnene med et komma imellem. Forudsig overskrifterne i resultatet fra venstre mod højre.</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Begge værdier følger med fra hver række. Vi kan stadig se, at Bo Nielsen bor i Aarhus.</p>
     </section>
 
     <section data-slide id="raekkefoelge" data-title="Hvad sker der, hvis vi bytter om?" data-steps="2" data-chapter="1" data-mode="query" data-preview="2" data-sql="SELECT city, name FROM customers;">
       <h2>Hvad sker der, hvis vi bytter om?</h2>
       <div class="scene"></div>
-      <p class="cue" data-phase="ask" data-actor="skeptical" data-label="city, name" data-hint="Hvad flytter sig?">Nu står city først. Bytter vi om på kunderne eller på kolonnerne?</p>
+      <p class="cue" data-phase="ask" data-actor="skeptical" data-label="city, name" data-label-syntax="sql" data-hint="Hvad flytter sig?">Nu står city først. Bytter vi om på kunderne eller på kolonnerne?</p>
       <p class="cue" data-phase="cols" data-actor="reading" data-label="Først city" data-hint="Derefter name" hidden>Forestil jer den første linje i svaret. Hvad står til venstre for Anna Jensen?</p>
       <p class="cue" data-phase="answer" data-actor="eureka" hidden>Kolonnerne kommer i den rækkefølge, vi skriver dem. Rækkernes rækkefølge er først sikret, når vi bruger ORDER BY.</p>
     </section>
@@ -120,7 +121,7 @@
       <h2>Hvem bor i Viborg? Brug WHERE</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="question" data-label="To forskellige opgaver" data-hint="Hvad tester vi, og hvad viser vi?">Nu vender vi tilbage til caféens første spørgsmål. Hvilken kolonne skal vi undersøge, og hvilken skal vi vise?</p>
-      <p class="cue" data-phase="where" data-actor="filter" data-label="Hvilken by?" data-hint="city = 'Viborg'" hidden>WHERE tester hver række. Vi sammenligner city med teksten Viborg. Tekstværdien står mellem to enkelte anførselstegn.</p>
+      <p class="cue" data-phase="where" data-actor="filter" data-label="Hvilken by?" data-hint="city = 'Viborg'" data-hint-syntax="sql" hidden>WHERE tester hver række. Vi sammenligner city med teksten Viborg. Tekstværdien står mellem to enkelte anførselstegn.</p>
       <p class="cue" data-phase="hits" data-actor="curious" data-label="Tre rækker passer" data-hint="Hvad står efter SELECT?" hidden>Rækkerne med id 1, 3 og 6 opfylder kravet. Kommer selve byen med i svaret?</p>
       <p class="cue" data-phase="answer" data-actor="eureka" hidden>Vi får Anna Jensen, Clara Holm og Freja Olsen. Vi brugte city til at finde dem og name til at vise dem.</p>
     </section>
@@ -129,7 +130,7 @@
       <h2>Skift kun byen til Aarhus</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="question" data-label="Samme kolonne" data-hint="Ny søgetekst">Jeg ændrer ét ord i forespørgslen. Find de nye kunder, før jeg trykker frem.</p>
-      <p class="cue" data-phase="hits" data-actor="filter" data-label="2 af 6 rækker" data-hint="city = 'Aarhus'" hidden>To rækker opfylder det nye krav. Hvilke to navne skal vi kopiere over?</p>
+      <p class="cue" data-phase="hits" data-actor="filter" data-label="2 af 6 rækker" data-hint="city = 'Aarhus'" data-hint-syntax="sql" hidden>To rækker opfylder det nye krav. Hvilke to navne skal vi kopiere over?</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Bo Nielsen og Eva Mikkelsen bor i Aarhus. Tabellen til venstre har stadig alle seks kunder.</p>
     </section>
 
@@ -145,7 +146,7 @@
       <h2>Hvem mangler en e-mailadresse?</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="curious" data-label="Find en manglende værdi" data-hint="Kig i email">Vi vil gerne kontakte alle kunder. Hvordan ser vi, hvem vi skal spørge om en e-mailadresse?</p>
-      <p class="cue" data-phase="hits" data-actor="filter" data-label="IS NULL" data-hint="En manglende værdi" hidden>NULL betyder her, at vi ikke har registreret en adresse. Brug IS NULL til at teste det. Hvilket navn får vi?</p>
+      <p class="cue" data-phase="hits" data-actor="filter" data-label="IS NULL" data-label-syntax="sql" data-hint="En manglende værdi" hidden>NULL betyder her, at vi ikke har registreret en adresse. Brug IS NULL til at teste det. Hvilket navn får vi?</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Clara Holm er den eneste. En tom tekst og en manglende værdi er to forskellige ting i SQL.</p>
     </section>
 
@@ -153,14 +154,14 @@
       <h2>Find navne, der begynder med A</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="thinking" data-label="Et mønster" data-hint="Første bogstav er A">Jeg kan kun huske første bogstav. Kan jeg finde kunden uden at kende hele navnet?</p>
-      <p class="cue" data-phase="where" data-actor="filter" data-label="LIKE 'A%'" data-hint="A først, så resten" hidden>LIKE sammenligner teksten med et mønster. Efter A kan procenttegnet stå for nul, ét eller flere tegn. Hvem passer?</p>
+      <p class="cue" data-phase="where" data-actor="filter" data-label="LIKE 'A%'" data-label-syntax="sql" data-hint="A først, så resten" hidden>LIKE sammenligner teksten med et mønster. Efter A kan procenttegnet stå for nul, ét eller flere tegn. Hvem passer?</p>
       <p class="cue" data-phase="answer" data-actor="eureka" hidden>Anna Jensen er det eneste navn her, der starter med stort A. Hvad ville der ske, hvis procenttegnet stod først?</p>
     </section>
 
     <section data-slide id="slutter-med" data-title="Hvilke navne ender på sen?" data-steps="2" data-chapter="2" data-mode="query" data-preview="2" data-sql="SELECT name FROM customers WHERE name LIKE '%sen';" data-hits="1 2 5 6" data-focus="name">
       <h2>Hvilke navne ender på sen?</h2>
       <div class="scene"></div>
-      <p class="cue" data-phase="ask" data-actor="question" data-label="LIKE '%sen'" data-hint="Valgfri start, fast slutning">Nu står procenttegnet først. Find selv de tre sidste bogstaver i hvert navn. Hvor mange passer?</p>
+      <p class="cue" data-phase="ask" data-actor="question" data-label="LIKE '%sen'" data-label-syntax="sql" data-hint="Valgfri start, fast slutning">Nu står procenttegnet først. Find selv de tre sidste bogstaver i hvert navn. Hvor mange passer?</p>
       <p class="cue" data-phase="hits" data-actor="reading" data-label="Fire passer" data-hint="Hvad indeholder name?" hidden>Jensen, Nielsen, Mikkelsen og Olsen har samme slutning. Er det kun efternavnene, vi får tilbage?</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Vi får fire hele navne. LIKE afgør, om rækken kommer med. SELECT name henter hele værdien.</p>
     </section>
@@ -184,7 +185,7 @@
       <h2>Hvad koster varerne i caféen?</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="coffee" data-label="Skift tabel" data-hint="Fra kunder til varer">Jeg skal skrive prisskilte. Hvilken tabel finder jeg nu efter FROM, og hvad beskriver én række?</p>
-      <p class="cue" data-phase="cols" data-actor="reading" data-label="name, price" data-hint="Vare og pris" hidden>Her betyder name navnet på en vare. price indeholder prisen i kroner. Find selv prisen på en croissant.</p>
+      <p class="cue" data-phase="cols" data-actor="reading" data-label="name, price" data-label-syntax="sql" data-hint="Vare og pris" hidden>Her betyder name navnet på en vare. price indeholder prisen i kroner. Find selv prisen på en croissant.</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>En croissant koster 22,50 kr. SQL viser prisen som 22.50. Der er otte varer og derfor otte rækker i vores liste.</p>
     </section>
 
@@ -199,7 +200,7 @@
     <section data-slide id="under" data-title="Hvad kan jeg købe for under 35 kr.?" data-steps="2" data-chapter="3" data-mode="query" data-preview="2" data-sql="SELECT name, price FROM products WHERE price &lt; 35;" data-hits="1 3 5 6" data-focus="price">
       <h2>Hvad kan jeg købe for under 35 kr.?</h2>
       <div class="scene"></div>
-      <p class="cue" data-phase="ask" data-actor="skeptical" data-label="Se på grænsen" data-hint="35.00 &lt; 35 ?">En latte koster præcis 35 kr. Kommer den med, når jeg skriver mindre end 35?</p>
+      <p class="cue" data-phase="ask" data-actor="skeptical" data-label="Se på grænsen" data-hint="35.00 &lt; 35 ?" data-hint-syntax="sql">En latte koster præcis 35 kr. Kommer den med, når jeg skriver mindre end 35?</p>
       <p class="cue" data-phase="hits" data-actor="filter" data-label="Fire priser passer" data-hint="Latte ligger på grænsen" hidden>Tallene 28, 22.50, 25 og 18 er alle mindre end 35. Skriv tallet 35 uden anførselstegn.</p>
       <p class="cue" data-phase="answer" data-actor="reading" hidden>Latte mangler. Under 35 udelukker selve grænsen. Læg mærke til, hvad der sker, når vi tilføjer et lighedstegn.</p>
     </section>
@@ -207,7 +208,7 @@
     <section data-slide id="hoejst" data-title="Hvad ændrer ét lighedstegn?" data-steps="2" data-chapter="3" data-mode="query" data-preview="2" data-sql="SELECT name, price FROM products WHERE price &lt;= 35;" data-hits="1 2 3 5 6" data-focus="price">
       <h2>Hvad ændrer ét lighedstegn?</h2>
       <div class="scene"></div>
-      <p class="cue" data-phase="ask" data-actor="question" data-label="Under eller lig med" data-hint="price &lt;= 35">Denne gang må varen koste højst 35 kr. Find tegnet, der er kommet til i betingelsen.</p>
+      <p class="cue" data-phase="ask" data-actor="question" data-label="Under eller lig med" data-hint="price &lt;= 35" data-hint-syntax="sql">Denne gang må varen koste højst 35 kr. Find tegnet, der er kommet til i betingelsen.</p>
       <p class="cue" data-phase="hits" data-actor="eureka" data-label="Én mere" data-hint="35.00 er også tilladt" hidden>Nu opfylder Latte også kravet. Vi tog udgangspunkt i de samme otte varer. Hvor mange er der nu i svaret?</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Fem varer koster højst 35 kr. Vi har både drikke og bagværk i resultatet. Hvordan får jeg kun det, jeg kan drikke?</p>
     </section>
@@ -216,8 +217,8 @@
       <h2>Kun drikke til højst 35 kr.</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="question" data-label="Begge krav skal passe" data-hint="Pris og kategori">Jeg har to krav. Hvilken vare er billig nok, men falder fra, fordi den ikke er noget at drikke?</p>
-      <p class="cue" data-phase="mid" data-actor="filter" data-label="1. Pris" data-hint="price &lt;= 35" hidden>Først ser vi på prisgrænsen. Fem varer er billige nok. Se nu på category i hver af de fem rækker.</p>
-      <p class="cue" data-phase="hits" data-actor="thinking" data-label="2. Kategori" data-hint="category = 'Drikke'" hidden>Croissant og Chokoladebolle er begge bagværk. AND kræver, at den samme række består begge prøver.</p>
+      <p class="cue" data-phase="mid" data-actor="filter" data-label="1. Pris" data-hint="price &lt;= 35" data-hint-syntax="sql" hidden>Først ser vi på prisgrænsen. Fem varer er billige nok. Se nu på category i hver af de fem rækker.</p>
+      <p class="cue" data-phase="hits" data-actor="thinking" data-label="2. Kategori" data-hint="category = 'Drikke'" data-hint-syntax="sql" hidden>Croissant og Chokoladebolle er begge bagværk. AND kræver, at den samme række består begge prøver.</p>
       <p class="cue" data-phase="answer" data-actor="applause" hidden>Espresso, Latte og Te består begge prøver. Smoothie er også en drik, men koster 42 kr. og er derfor for dyr.</p>
     </section>
 
@@ -242,7 +243,7 @@
       <h2>Sæt den laveste pris øverst</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="sort" data-label="Sortér svaret" data-hint="Billigst først">Find det mindste tal i price. Hvilken vare skal flyttes længst op på listen?</p>
-      <p class="cue" data-phase="where" data-actor="sort" data-label="price ASC" data-hint="Fra lav til høj" hidden>ORDER BY vælger, hvad vi sorterer efter. ASC betyder stigende. Hold øje med den vare, der koster 18 kr.</p>
+      <p class="cue" data-phase="where" data-actor="sort" data-label="price ASC" data-label-syntax="sql" data-hint="Fra lav til høj" hidden>ORDER BY vælger, hvad vi sorterer efter. ASC betyder stigende. Hold øje med den vare, der koster 18 kr.</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Chokoladebolle er billigst. Hver pris flytter sammen med det rigtige navn. DESC ville sætte den dyreste vare øverst.</p>
     </section>
 
@@ -258,7 +259,7 @@
       <h2>Er den billigste vare på lager?</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="curious" data-label="Syv eller otte?" data-hint="Læs in_stock">in_stock fortæller, om en vare er på lager. TRUE betyder ja og FALSE betyder nej. Hvilken vare skal ud af konkurrencen?</p>
-      <p class="cue" data-phase="mid" data-actor="filter" data-label="1. På lager" data-hint="in_stock = TRUE" hidden>Chokoladebolle har værdien FALSE. Vi tager den ud af resultatet, før vi finder de to laveste priser.</p>
+      <p class="cue" data-phase="mid" data-actor="filter" data-label="1. På lager" data-hint="in_stock = TRUE" data-hint-syntax="sql" hidden>Chokoladebolle har værdien FALSE. Vi tager den ud af resultatet, før vi finder de to laveste priser.</p>
       <p class="cue" data-phase="hits" data-actor="sort" data-label="2. Laveste priser" data-hint="ORDER BY og LIMIT 2" hidden>Kig kun på priserne for de syv varer på lager. Find de to billigste og sæt dem i rækkefølge.</p>
       <p class="cue" data-phase="answer" data-actor="applause" hidden>Croissant til 22,50 kr. og Te til 25 kr. er de to billigste varer på lager. Vi skulle bruge in_stock, selv om svaret kun viser navn og pris.</p>
     </section>
@@ -283,7 +284,7 @@
       <h2>Din tur. Hvad koster bagværket?</h2>
       <div class="scene"></div>
       <p class="cue" data-phase="guess" data-actor="thinking" data-label="Skriv SQL først" data-hint="Hvilken kolonne skal testes?">Skriv en forespørgsel to og to. Jeg vil se navn og pris på alt bagværk. Vælg først tabellen, så kolonnerne og til sidst betingelsen.</p>
-      <p class="cue" data-phase="where" data-actor="typing" data-label="Læs betingelsen" data-hint="category = 'Bagværk'" hidden>Sammenlign med min løsning. Står der et komma mellem name og price? Har I enkelte anførselstegn omkring Bagværk?</p>
+      <p class="cue" data-phase="where" data-actor="typing" data-label="Læs betingelsen" data-hint="category = 'Bagværk'" data-hint-syntax="sql" hidden>Sammenlign med min løsning. Står der et komma mellem name og price? Har I enkelte anførselstegn omkring Bagværk?</p>
       <p class="cue" data-phase="hits" data-actor="filter" data-label="To slags bagværk" data-hint="Hvad bad vi om?" hidden>To rækker opfylder kravet. Skal de begge med, selv om den ene vare er udsolgt?</p>
       <p class="cue" data-phase="answer" data-actor="proud" hidden>Ja. Vi bad om alt bagværk. Hvis vi kun ville have det, vi kunne købe nu, kunne vi tilføje AND in_stock = TRUE.</p>
     </section>
@@ -293,7 +294,7 @@
       <div class="scene"></div>
       <p class="cue" data-phase="ask" data-actor="question" data-label="Gæt før vi kører" data-hint="Én overskrift og hvor mange navne?">Sidste udfordring. Forudsig både overskriften og alle navnene i svaret. Hvad gør AS her?</p>
       <p class="cue" data-phase="mid" data-actor="filter" data-label="Viborg" data-hint="Anna, Clara og Freja" hidden>Tre kunder bor i Viborg. Læs de sidste tre bogstaver i hvert navn. Hvem falder fra?</p>
-      <p class="cue" data-phase="hits" data-actor="reading" data-label="To består begge krav" data-hint="name AS kunde" hidden>Clara Holm bor i Viborg, men hendes navn ender ikke på sen. Hvad hedder kolonnen i vores svar?</p>
+      <p class="cue" data-phase="hits" data-actor="reading" data-label="To består begge krav" data-hint="name AS kunde" data-hint-syntax="sql" hidden>Clara Holm bor i Viborg, men hendes navn ender ikke på sen. Hvad hedder kolonnen i vores svar?</p>
       <p class="cue" data-phase="answer" data-actor="applause" hidden>Anna Jensen og Freja Olsen. Overskriften er kunde. I har både filtreret, valgt en kolonne og givet den et alias.</p>
     </section>
 
@@ -307,6 +308,7 @@
   </main>
   <script src="../shared/components/table.js"></script>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

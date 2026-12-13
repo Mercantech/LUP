@@ -49,15 +49,15 @@
 .cover-copy p {font:italic 700 84px/1 Georgia,serif;letter-spacing:-3px}
 .cover-copy h2 {font-size:51px;line-height:1.12;letter-spacing:-1.7px;font-weight:640}
 .cover-copy code {display:block;width:max-content;margin-top:55px;padding:20px 30px;background:var(--ink);color:var(--white);font:500 36px/1.1 var(--mono);border-radius:13px;box-shadow:0 7px 0 var(--saffron)}
-.cover-copy b,.sql b,.keyword {color:var(--butter)}
+.cover-copy b,.sql b {color:var(--butter)}
 .sun {position:absolute;right:110px;top:154px;width:565px;height:565px;background:var(--saffron);border-radius:50%}
 .hero {position:absolute;right:64px;top:84px;width:660px;height:660px;object-fit:contain;filter:drop-shadow(0 11px 0 #11304e1a)}
 /* Forespørgsel, kildetabel og det udsnit, vi sender videre. */
 .scene {position:absolute;inset:181px 66px 202px;display:grid;align-items:center}
 [data-mode=query] .scene,[data-mode=wide] .scene,[data-mode=lab] .scene {grid-template-rows:77px 1fr;gap:17px}
 .sql {font:600 var(--size,36px)/1.1 var(--mono);white-space:pre;display:flex;align-items:center;justify-content:center;height:77px;background:var(--ink);color:var(--white);border-radius:14px}
-.sql .literal {color:#81f1dc}
-.sql .hot {background:#33597d;border-block:6px solid #33597d;box-shadow:0 3px 0 var(--saffron)}
+.cover-copy code,.sql {--syntax-keyword:var(--butter);--syntax-string:#81f1dc}
+.sql .hot {background:#274e71;border-block:6px solid #274e71;box-shadow:0 3px 0 var(--saffron)}
 .board {display:grid;grid-template-columns: minmax(0,820px) 100px minmax(0,1fr);align-items:center;height:100%}
 .board.wide {grid-template-columns:1fr}
 .source,.result,.sample {min-width:0}
@@ -122,7 +122,7 @@
 .part .sql {font-size:42px}
 .part.current {background:var(--butter)}
 .lab {display:flex;align-items:center;gap:16px;font-size:33px}
-.lab select,.lab button {padding:5px 12px;border-radius:8px;cursor:pointer;background:var(--white);font:600 31px/1.1 var(--mono);color:var(--ink);border:0;height:52px}
+.lab select,.lab button {color-scheme:light;padding:5px 12px;border-radius:8px;cursor:pointer;background:var(--white);font:600 31px/1.1 var(--mono);color:var(--ink);border:0;height:52px}
 .lab select:last-of-type {margin-inline:-13px}
 .lab button {padding:0 31px;font:750 29px var(--slide-font);background:var(--saffron)}
 .lab button:hover,.lab select:hover {background:#ffe5a7}

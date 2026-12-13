@@ -31,16 +31,7 @@
     }
   }
 
-  // Behold alle linjeskift fra Razor-udsnittet. Farv kun tekst, aldrig HTML fra eleven.
-  function syntax(line) {
-    const parts = line.split(/(\/\/.*|\$?"[^"]*"|@[a-zA-Z][\w:-]*|\b(?:private|public|int|bool|string|void|true|false|Task|EventCallback|Parameter|[0-9]+)\b)/g);
-    return parts.map((word,i)=>{
-      if (!(i%2)) return escape(word);
-      const type = word.startsWith('//') ? 'comment' : word.includes('"') ? 'string'
-        : word.startsWith('@') ? 'directive' : 'keyword';
-      return '<span class="'+type+'">'+escape(word)+'</span>';
-    }).join('');
-  }
+  // Behold linjeskift og klikmarkeringer, når afspilleren farver det samlede kodeudsnit.
   function codeLines(container,code,lines='') {
     const selected = lines.split(' ').map(Number);
     const rows = code.split('\n');
@@ -49,9 +40,9 @@
     const size = Math.min(34,Math.floor(maxWidth/(.615*maxLength)),Math.floor(345/(1.28*rows.length)));
     container.style.fontSize = size+'px';
     container.innerHTML = rows.map((line,i)=>'<span class="line'+(selected.includes(i+1)?' chosen':'')+'">'+
-      (syntax(line)||' ')+'</span>').join('\n');
+      (escape(line)||' ')+'</span>').join('\n');
   }
-  const register = (key,value) => '<code>'+key+' = <b data-state="'+key+'">'+escape(quoted(value))+'</b></code>';
+  const register = (key,value) => '<code data-syntax="text">'+key+' = <b data-state="'+key+'">'+escape(quoted(value))+'</b></code>';
   const badge = text => '<div class="event">'+escape(text)+'</div>';
   const field = (text,focus) => '<div class="field'+(focus?' typing':'')+'">'+escape(text)+'</div>';
   const slider = v => '<div class="slider" style="--v:'+v+'%;--ratio:'+v/100+'"><span class="fill"></span><i></i></div>';
@@ -119,12 +110,14 @@
       const [tagName,value]=v.split('|');
       if(i) path.insertAdjacentHTML('beforeend','<div class="wire" aria-hidden="true">'+
         (s.direction==='both'?'<i class="back"></i><i></i>':'<i class="'+(s.direction==='in'?'back':'')+'"></i>')+'</div>');
-      path.insertAdjacentHTML('beforeend','<div class="stop"><span>'+tagName+'</span><code>'+escape(value)+'</code></div>');
+      const syntax = tagName === 'C#' || value.includes(' = ') ? 'csharp' : 'text';
+      path.insertAdjacentHTML('beforeend','<div class="stop"><span>'+tagName+'</span><code data-syntax="'+syntax+'" data-syntax-theme="dark">'+escape(value)+'</code></div>');
     });
   }
 
   function sideBySide(screen,s) {
-    screen.innerHTML = pane(s.a,'<pre><code></code></pre>')+pane(s.b,'<pre><code></code></pre>');
+    const example = (title,syntax='razor') => pane(title,'<pre data-syntax="'+syntax+'" data-syntax-theme="dark"><code></code></pre>');
+    screen.innerHTML = example(s.a,s.leftSyntax)+example(s.b,s.rightSyntax);
     screen.querySelectorAll('pre code').forEach((el,i)=>codeLines(el,i?s.right:s.left));
   }
   function duel(screen,s,live) {
@@ -133,7 +126,7 @@
       const source = i?'@bind="straks" @bind:event="oninput"':'@bind="senere"';
       const box = live ? '<input type="text" class="field" aria-label="'+title+'" maxlength="16" autocomplete="off">'
         : field(s.typed,s.focus);
-      return pane(title,'<code class="snippet">'+source+'</code>'+box+
+      return pane(title,'<code class="snippet" data-syntax="razor">'+source+'</code>'+box+
         '<div class="result">'+register(i?'straks':'senere',value)+'<div class="greeting">Hej '+value+'</div></div>');
     }).join('');
     if (!live) return;
@@ -177,8 +170,12 @@
       ['Skyder','int lys = 30;',slider(30)],
       ['Afkrydsning','bool taendt = true;',tick(true)]
     ];
-    screen.innerHTML = rows.map(([a,b,c],i)=>'<div class="fact'+(+s.lines===i+1?' current':'')+'"><strong>'+a+
-      '</strong><code>'+escape(b)+'</code><div>'+c+'</div></div>').join('');
+    screen.innerHTML = rows.map(([a,b,c],i)=>{
+      const current = +s.lines===i+1;
+      const theme = recap && !current ? 'dark' : 'light';
+      return '<div class="fact'+(current?' current':'')+'"><strong>'+a+
+        '</strong><code data-syntax="'+(recap?'razor':'csharp')+'" data-syntax-theme="'+theme+'">'+escape(b)+'</code><div>'+c+'</div></div>';
+    }).join('');
   }
 
   // Lad klikkeren virke, selv når fokus står i øvelsen. Piletaster i et input

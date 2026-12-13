@@ -160,7 +160,7 @@
 #stage .window { width: 50%; text-align: center; padding-top: 8px; border-top: 6px solid var(--copper); color: var(--copper); }
 #side-to[data-step="2"] .window { margin-left: 50%; }
 #side-to .demo > div:last-child { height: 374px; }
-#filtrer[data-step="1"] .filter, #filtrer[data-step="2"] .sort, #filtrer[data-step="3"] .limit { background: var(--teal); }
+#filtrer[data-step="1"] .filter, #filtrer[data-step="2"] .sort, #filtrer[data-step="3"] .limit { background: #10504f; }
 #stage .tally { display: grid; gap: 28px; }
 #stage .tally div { padding: 18px 32px; border-left: 8px solid var(--teal); background: #dfede4; }
 #stage .tally div:first-child { border-color: var(--copper); background: var(--gold); }

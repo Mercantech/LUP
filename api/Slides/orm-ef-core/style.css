@@ -22,7 +22,7 @@
 }
 p, h1, h2, h3, pre, dl, dd, ol { margin: 0; }
 header { position: relative; }
-header > span, header::after, .label, small, h3 {
+header span, header::after, .label, small, h3 {
     font: bold 24px/1.28 var(--slide-font);
     color: var(--rust);
     letter-spacing: .085em;
@@ -155,33 +155,8 @@ pre { font-size: 30px; line-height: 1.31; }
 #projektion pre { font-size: 26px; }
 #oversaettelse pre { font-size: 29px; }
 pre mark, pre .lit { background: var(--honey); color: #302414; }
-/* De samme syntaksroller på tavlen, i brødteksten og under den gule klikmarkering. */
-pre {
-    --cs-keyword: #92d2ff;
-    --cs-flow: #eab5ff;
-    --cs-type: #75ebc4;
-    --cs-method: #ffd778;
-    --cs-property: #c5e9ff;
-    --cs-string: #ffae87;
-    --cs-number: #c1e68c;
-}
-code[data-cs], pre mark, pre .lit {
-    --cs-keyword: #0b4795;
-    --cs-flow: #732172;
-    --cs-type: #005d48;
-    --cs-method: #823900;
-    --cs-property: #06495a;
-    --cs-string: #932e12;
-    --cs-number: #465909;
-}
-code[data-cs] { color: var(--slide-ink); }
-.cs-keyword { color: var(--cs-keyword); }
-.cs-flow { color: var(--cs-flow); }
-.cs-type { color: var(--cs-type); }
-.cs-method { color: var(--cs-method); }
-.cs-property { color: var(--cs-property); }
-.cs-string { color: var(--cs-string); }
-.cs-number { color: var(--cs-number); }
+pre mark, pre .lit { color-scheme: light; }
+code[data-syntax="csharp"] { color: var(--slide-ink); }
 .comment { color: #acd9d0; }
 .param { color: var(--honey); margin-top: 30px; font-size: 32px; font-weight: 650; }
 .route { grid-template-columns: 18% 22% 27% 21%; gap: 4%; }
@@ -204,7 +179,7 @@ code[data-cs] { color: var(--slide-ink); }
     font-size: 36px;
     margin-top: 60px;
 }
-.message code:not([data-cs]) { color: #693319; }
+.message code:not([data-syntax="csharp"]) { color: #693319; }
 .relation { grid-template-columns: 31% 19% 46%; gap: 2%; }
 .ticket { padding: 25px 32px; background: #ffefce; border-block: 4px solid #c78d49; }
 .ticket p { display: flex; justify-content: space-between; padding: 18px 0; font: 37px var(--mono); }

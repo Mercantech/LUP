@@ -6,6 +6,7 @@
   <title>Idempotency med Bilbo Backend</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
 <main id="stage">
@@ -23,7 +24,7 @@
     <header><span>H1 &nbsp; / &nbsp; Et køb i Bilbos Bod</span><h2>Hvor blev svaret af?</h2></header>
     <div class="trace">
       <div class="lanes"><b>Kundens app</b><b>Bilbos API</b><b>Database</b></div>
-      <div class="flight"><strong>POST /orders</strong> · 2 glas</div>
+      <div class="flight"><strong data-syntax="http">POST /orders</strong> · 2 glas</div>
       <div class="flight right" data-from="1">Gem ordre <strong>#42</strong></div>
       <div class="flight right back" data-from="1">Gemt · <strong>3 glas tilbage</strong></div>
       <div class="flight back lost" data-from="2"><strong>201 Created</strong></div>
@@ -51,7 +52,7 @@
       <img src="assets/surprised.webp" alt="Bilbo opdager den ekstra bestilling.">
     </div>
     <footer>
-      <p data-at="0">Forestil dig, at Bilbo opretter en ordre for hvert <code>POST /orders</code>.</p>
+      <p data-at="0">Forestil dig, at Bilbo opretter en ordre for hvert <code data-syntax="http">POST /orders</code>.</p>
       <p data-at="1">Svaret på ordre 42 forsvinder. Appen sender samme bestilling igen. Hvor mange glas er tilbage?</p>
       <p data-at="2"><b>Ét glas.</b> To forsøg blev til to køb. Kunden ville kun købe to glas i alt.</p>
     </footer>
@@ -76,7 +77,7 @@
     <div class="codepair">
       <div class="terminal">
         <h3>Varekataloget &nbsp; / &nbsp; En administrator retter et navn</h3>
-        <pre><b>PUT</b> <mark>/jams/1</mark> HTTP/1.1
+        <pre data-syntax="http" data-syntax-theme="dark"><b>PUT</b> <mark>/jams/1</mark> HTTP/1.1
 Host: bod.example
 Content-Type: application/json
 
@@ -89,7 +90,7 @@ Content-Type: application/json
       </div>
     </div>
     <footer>
-      <p data-at="0"><b>HTTP</b> er protokollen for kald og svar. Med <code>PUT</code> sender vi den ønskede tilstand. Hvad hedder varen bagefter?</p>
+      <p data-at="0"><b>HTTP</b> er protokollen for kald og svar. Med <code data-syntax="http">PUT</code> sender vi den ønskede tilstand. Hvad hedder varen bagefter?</p>
       <p data-at="1"><b>API’et</b> er aftalen om ruter og data. Hos Bilbo kan en administrator sætte varens navn. Hvad gør samme kald igen?</p>
       <p data-at="2">Navnet er stadig Brombær. Kunden kan læse den samme vare, selv om serveren har logget to kald.</p>
     </footer>
@@ -100,7 +101,7 @@ Content-Type: application/json
     <div class="exchange">
       <div class="terminal">
         <h3>App → API &nbsp; / &nbsp; Request</h3>
-        <pre><b>POST</b> /orders HTTP/1.1
+        <pre data-syntax="http" data-syntax-theme="dark"><b>POST</b> /orders HTTP/1.1
 Host: bod.example
 Content-Type: application/json
 
@@ -113,7 +114,7 @@ Content-Type: application/json
       <div data-at="0" class="aside"><img src="assets/question.webp" alt=""><p>Hvilket felt kan genkende købet?</p></div>
       <div class="terminal" data-from="1">
         <h3>API → App &nbsp; / &nbsp; Response</h3>
-        <pre>HTTP/1.1 <b>201 Created</b>
+        <pre data-syntax="http" data-syntax-theme="dark">HTTP/1.1 <b>201 Created</b>
 <mark>Location: /orders/42</mark>
 Content-Type: application/json
 
@@ -126,8 +127,8 @@ Content-Type: application/json
     </div>
     <footer>
       <p data-at="0">Metoden og stien vælger handlingen. Efter den tomme linje kommer data i JSON. Nogle headers er udeladt.</p>
-      <p data-at="1"><code>requestId</code> følger købet. Bilbo vælger ordrenummer 42. Hvad bruger appen <code>Location</code> til?</p>
-      <p data-at="2">Appen kan læse den gemte ordre med <code>GET /orders/42</code>. Et vellykket opslag giver <b>200 OK</b>.</p>
+      <p data-at="1"><code data-syntax="json">requestId</code> følger købet. Bilbo vælger ordrenummer 42. Hvad bruger appen <code data-syntax="http">Location</code> til?</p>
+      <p data-at="2">Appen kan læse den gemte ordre med <code data-syntax="http">GET /orders/42</code>. Et vellykket opslag giver <b>200 OK</b>.</p>
     </footer>
   </section>
 
@@ -147,8 +148,8 @@ Content-Type: application/json
     <div class="pair">
       <div class="changes">
         <div><small>Før vi starter</small><p>Vare 9 findes og har ingen ordrer.</p></div>
-        <div><code>DELETE /jams/9</code><b data-at="0">?</b><b data-from="1">204 No Content</b></div>
-        <div><code>DELETE /jams/9</code><b data-at="0 1">?</b><b data-at="2">404 Not Found</b></div>
+        <div><code data-syntax="http">DELETE /jams/9</code><b data-at="0">?</b><b data-from="1">204 No Content</b></div>
+        <div><code data-syntax="http">DELETE /jams/9</code><b data-at="0 1">?</b><b data-at="2">404 Not Found</b></div>
       </div>
       <div class="item"><img src="assets/jam-jar.png" alt="Et glas i øvekataloget"><p data-at="0">Vare 9</p><p data-from="1">Varen er væk</p></div>
     </div>
@@ -162,15 +163,15 @@ Content-Type: application/json
   <section data-slide id="patch" data-title="PATCH – sæt til eller læg til?" data-steps="2">
     <header><span>H1 &nbsp; / &nbsp; PATCH i en tænkt indkøbskurv</span><h2>“Sæt til to” eller “læg to til”?</h2></header>
     <div class="patch">
-      <p><code>PATCH /cart/items/1</code> &nbsp; · &nbsp; Kurven er tom før hvert forsøg.</p>
+      <p><code data-syntax="http">PATCH /cart/items/1</code> &nbsp; · &nbsp; Kurven er tom før hvert forsøg.</p>
       <div class="calc"><b>Handling</b><b>Start</b><b>Første kald</b><b>Gentagelse</b></div>
-      <div class="calc"><code>{ "set": 2 }</code><span>0</span><span>2</span><strong data-at="0">?</strong><strong data-from="1">2 glas</strong></div>
-      <div class="calc"><code>{ "add": 2 }</code><span>0</span><span>2</span><strong data-at="0 1">?</strong><strong class="red" data-at="2">4 glas</strong></div>
+      <div class="calc"><code data-syntax="json">{ "set": 2 }</code><span>0</span><span>2</span><strong data-at="0">?</strong><strong data-from="1">2 glas</strong></div>
+      <div class="calc"><code data-syntax="json">{ "add": 2 }</code><span>0</span><span>2</span><strong data-at="0 1">?</strong><strong class="red" data-at="2">4 glas</strong></div>
     </div>
     <footer>
       <p data-at="0">Dette API har to egne instruktioner. Forudsig antallet, når vi gentager hver af dem.</p>
-      <p data-at="1">Når vi sætter antallet til to, er målet allerede nået efter første kald. Hvad sker der med <code>add</code>?</p>
-      <p data-at="2">Kun <code>set</code> er idempotent her. Med <code>add</code> ændrer hver gentagelse antallet igen.</p>
+      <p data-at="1">Når vi sætter antallet til to, er målet allerede nået efter første kald. Hvad sker der med <code data-syntax="json">add</code>?</p>
+      <p data-at="2">Kun <code data-syntax="json">set</code> er idempotent her. Med <code data-syntax="json">add</code> ændrer hver gentagelse antallet igen.</p>
     </footer>
   </section>
 
@@ -178,9 +179,9 @@ Content-Type: application/json
     <header><span>H1 &nbsp; / &nbsp; Tilbage i Bilbos Bod</span><h2>Et nyt forsøg eller et nyt køb?</h2></header>
     <div class="pair">
       <div>
-        <p class="lead">Appen laver en unik bestillingsnøgle, før den sender første <code>POST</code>.</p>
-        <div class="keyline"><b>A</b><code>a7d8c142-a693-40af-97af-12f084055701</code></div>
-        <p class="copy">Vi forkorter denne værdi til <b>A</b>. Den følger med i feltet <code>requestId</code> i JSON.</p>
+        <p class="lead">Appen laver en unik bestillingsnøgle, før den sender første <code data-syntax="http">POST</code>.</p>
+        <div class="keyline"><b>A</b><code data-syntax="text">a7d8c142-a693-40af-97af-12f084055701</code></div>
+        <p class="copy">Vi forkorter denne værdi til <b>A</b>. Den følger med i feltet <code data-syntax="json">requestId</code> i JSON.</p>
       </div>
       <img src="assets/jam.webp" alt="Bilbo viser kundens vare.">
     </div>
@@ -207,7 +208,7 @@ Content-Type: application/json
     <footer>
       <p data-at="0">Samme kunde. Samme vare. Vi starter igen med fem glas og en tom ordretabel.</p>
       <p data-at="1">Ordre 42 er gemt, men svaret forsvinder. Hvor mange glas står der efter næste forsøg med A?</p>
-      <p data-at="2"><b>Stadig tre.</b> Bilbo finder ordre 42 og sender igen <code>201 Created</code> med <code>Location: /orders/42</code>.</p>
+      <p data-at="2"><b>Stadig tre.</b> Bilbo finder ordre 42 og sender igen <code data-syntax="http">201 Created</code> med <code data-syntax="http">Location: /orders/42</code>.</p>
     </footer>
   </section>
 
@@ -241,7 +242,7 @@ Content-Type: application/json
     <div class="duo compare">
       <div class="terminal">
         <h3>Bilbos API &nbsp; / &nbsp; I JSON</h3>
-        <pre><b>POST</b> /orders HTTP/1.1
+        <pre data-syntax="http" data-syntax-theme="dark"><b>POST</b> /orders HTTP/1.1
 Content-Type: application/json
 
 { "jamId": 1, "quantity": 2,
@@ -249,7 +250,7 @@ Content-Type: application/json
       </div>
       <div class="terminal">
         <h3>Tænkt variant &nbsp; / &nbsp; I en HTTP-header</h3>
-        <pre><b>POST</b> /orders HTTP/1.1
+        <pre data-syntax="http" data-syntax-theme="dark"><b>POST</b> /orders HTTP/1.1
 Content-Type: application/json
 <mark>Idempotency-Key: "A"</mark>
 
@@ -268,14 +269,14 @@ Content-Type: application/json
     <div class="codepair">
       <div class="terminal">
         <h3>HttpClient &nbsp; / &nbsp; To forsøg på samme køb</h3>
-        <pre data-at="0"><b>Task&lt;HttpResponseMessage&gt;</b> SendAsync() =&gt;
+        <pre data-syntax="csharp" data-at="0" data-syntax-theme="dark"><b>Task&lt;HttpResponseMessage&gt;</b> SendAsync() =&gt;
     client.PostAsJsonAsync("/orders",
         new CreateOrderRequest(1, 2,
             <mark>Guid.NewGuid()</mark>), ct);
 
 var first = await SendAsync();
 <span>// Ved timeout prøver vi SendAsync() igen.</span></pre>
-        <pre data-from="1">var order = new CreateOrderRequest(
+        <pre data-syntax="csharp" data-from="1" data-syntax-theme="dark">var order = new CreateOrderRequest(
     1, 2, <mark>Guid.NewGuid()</mark>);
 
 <b>Task&lt;HttpResponseMessage&gt;</b> SendAsync() =&gt;
@@ -302,7 +303,7 @@ var first = await SendAsync();
     <div class="duo">
       <div class="terminal">
         <h3>OnModelCreating &nbsp; / &nbsp; EF Core</h3>
-        <pre>model.Entity&lt;Order&gt;()
+        <pre data-syntax="csharp" data-syntax-theme="dark">model.Entity&lt;Order&gt;()
   .HasIndex(x =&gt; new {
       <mark>x.CustomerId, x.RequestId</mark>
   })
@@ -313,7 +314,7 @@ var first = await SendAsync();
       <div class="owners"></div>
     </div>
     <footer>
-      <p data-at="0">Bilbo læser kundens id fra det validerede tokens <code>sub</code>. Hvilken kombination afviser databasen?</p>
+      <p data-at="0">Bilbo læser kundens id fra det validerede tokens <code data-syntax="json">sub</code>. Hvilken kombination afviser databasen?</p>
       <p data-at="1">Det unikke indeks blokerer et ekstra par <b>(Ida, A)</b>. Hvad sker der, hvis Noa også sender A?</p>
       <p data-at="2"><b>(Noa, A)</b> er et andet par. Noa får sin egen ordre. Afgræns også opslag til kunden.</p>
     </footer>
@@ -324,7 +325,7 @@ var first = await SendAsync();
     <div class="codepair">
       <div class="terminal">
         <h3>C# &nbsp; / &nbsp; Efter login og validering</h3>
-        <pre>var existing = await FindOrder(
+        <pre data-syntax="csharp" data-syntax-theme="dark">var existing = await FindOrder(
     db, customerId, input.RequestId, ct);
 
 <b>if</b> (existing is not null)
@@ -343,7 +344,7 @@ var first = await SendAsync();
     </div>
     <footer>
       <p data-at="0">Ville et tidligt lagertjek give kunden det rigtige svar?</p>
-      <p data-at="1">De to glas er allerede trukket. <code>Replay</code> sammenligner <code>jamId</code> og <code>quantity</code>. Hvad hvis antallet er ændret?</p>
+      <p data-at="1">De to glas er allerede trukket. <code data-syntax="csharp">Replay</code> sammenligner <code data-syntax="json">jamId</code> og <code data-syntax="json">quantity</code>. Hvad hvis antallet er ændret?</p>
       <p data-at="2">Bilbo afviser ændringen. API’et gemmer kun nøglen ved et gennemført køb, så et afvist input binder den ikke.</p>
     </footer>
   </section>
@@ -353,7 +354,7 @@ var first = await SendAsync();
     <div class="codepair">
       <div class="terminal">
         <h3>SaveOrder &nbsp; / &nbsp; Samme DbContext</h3>
-        <pre>jam.Stock -= input.Quantity;
+        <pre data-syntax="csharp" data-syntax-theme="dark">jam.Stock -= input.Quantity;
 jam.Version = Guid.NewGuid();
 db.Orders.Add(order);
 
@@ -385,7 +386,7 @@ db.Orders.Add(order);
       <div data-from="3"><small>Genlæs</small><span>Én række i Orders</span><strong>201 · /orders/42</strong></div>
     </div>
     <footer>
-      <p data-at="0">Hver server bruger sin egen <code>DbContext</code>. Begge har passeret det første opslag.</p>
+      <p data-at="0">Hver server bruger sin egen <code data-syntax="csharp">DbContext</code>. Begge har passeret det første opslag.</p>
       <p data-at="1">Server 1 får gemt først. Kan server 2 gemme både ordre og lagerændring?</p>
       <p data-at="2">Enten det unikke indeks eller varens version afslører konflikten. Hvad skal server 2 svare?</p>
       <p data-at="3">Server 2 læser vinderens ordre og tjekker indholdet. Det matcher, så kunden får samme kvittering.</p>
@@ -396,7 +397,7 @@ db.Orders.Add(order);
     <header><span>H2 &nbsp; / &nbsp; C# efter rollback</span><h2>Er enhver fejl en dublet?</h2></header>
     <div class="terminal wide">
       <h3>CreateOrder &nbsp; / &nbsp; Uddrag af fejlhåndteringen</h3>
-      <pre><b>catch</b> (DbUpdateException ex) <b>when</b> (
+      <pre data-syntax="csharp" data-syntax-theme="dark"><b>catch</b> (DbUpdateException ex) <b>when</b> (
     ex is DbUpdateConcurrencyException ||
     ex.InnerException is PostgresException {
         SqlState: "23505", ConstraintName: <mark>"UX_Orders_Customer_Request"</mark> })
@@ -409,7 +410,7 @@ db.Orders.Add(order);
     <footer>
       <p data-at="0">Filtrér på versionskonflikt eller en dublet på præcis dette indeks. Andre fejl går til fælles fejlhåndtering.</p>
       <p data-at="1">Fjern de fejlede ændringer fra EF Core og slå op igen. Hvad hvis en anden bestilling vandt lageret?</p>
-      <p data-at="2">Mangler ordren, får kunden <b>409</b>. Findes den, tjekker <code>Replay</code> vare og antal før et eventuelt 201-svar.</p>
+      <p data-at="2">Mangler ordren, får kunden <b>409</b>. Findes den, tjekker <code data-syntax="csharp">Replay</code> vare og antal før et eventuelt 201-svar.</p>
     </footer>
   </section>
 
@@ -418,7 +419,7 @@ db.Orders.Add(order);
     <div class="codepair">
       <div class="terminal">
         <h3>Forenklet SQL &nbsp; / &nbsp; Begge læste version V1</h3>
-        <pre><b>UPDATE</b> "Jams"
+        <pre data-syntax="sql" data-syntax-theme="dark"><b>UPDATE</b> "Jams"
 <b>SET</b> "Stock" = 0,
     "Version" = @newVersion
 <b>WHERE</b> "Id" = 1
@@ -434,7 +435,7 @@ db.Orders.Add(order);
     <footer>
       <p data-at="0">C og D har hver sin nøgle og vil købe ét glas hver. Hvorfor er det unikke indeks utilstrækkeligt?</p>
       <p data-at="1">Begge nøgler er lovlige. C gemmer først og skifter version. Hvor mange rækker matcher D nu?</p>
-      <p data-at="2">EF Core opdager nul ændrede rækker via <code>IsConcurrencyToken()</code>. D får 409. Lageret ender på nul.</p>
+      <p data-at="2">EF Core opdager nul ændrede rækker via <code data-syntax="csharp">IsConcurrencyToken()</code>. D får 409. Lageret ender på nul.</p>
     </footer>
   </section>
 
@@ -444,7 +445,7 @@ db.Orders.Add(order);
     <footer>
       <p data-at="0">Et retry er et nyt forsøg på samme handling. Hvilke problemer kan forsvinde, hvis appen venter lidt?</p>
       <p data-at="1">Brug få forsøg med voksende pauser og lidt tilfældig variation. Respektér brugerens afbrydelse.</p>
-      <p data-at="2">Prøv kun et <code>POST</code> igen, når API’ets kontrakt gør det forsvarligt. En ny nøgle kan skabe et ekstra køb.</p>
+      <p data-at="2">Prøv kun et <code data-syntax="http">POST</code> igen, når API’ets kontrakt gør det forsvarligt. En ny nøgle kan skabe et ekstra køb.</p>
     </footer>
   </section>
 
@@ -473,7 +474,7 @@ db.Orders.Add(order);
     <div class="codepair">
       <div class="terminal">
         <h3>C# &nbsp; / &nbsp; Testklient med samme identitet</h3>
-        <pre>var a = new CreateOrderRequest(1, 2, Guid.NewGuid());
+        <pre data-syntax="csharp" data-syntax-theme="dark">var a = new CreateOrderRequest(1, 2, Guid.NewGuid());
 var x = await client.PostAsJsonAsync("/orders", a);
 var y = await client.PostAsJsonAsync("/orders", a);
 
@@ -494,7 +495,7 @@ Assert.Equal(3, (await db.Jams.SingleAsync()).Stock);</span></pre>
     <footer>
       <p data-at="0">Start med en isoleret PostgreSQL-testdatabase. Hvad vil du kontrollere i de to svar?</p>
       <p data-at="1">Begge svar kan se rigtige ud, selv om lageret er trukket to gange. Hvad skal vi måle?</p>
-      <p data-at="2">Brug en ny <code>DbContext</code> til at tælle ordrer og læse lageret. Gentag med to samtidige HTTP-kald.</p>
+      <p data-at="2">Brug en ny <code data-syntax="csharp">DbContext</code> til at tælle ordrer og læse lageret. Gentag med to samtidige HTTP-kald.</p>
     </footer>
   </section>
 
@@ -503,7 +504,7 @@ Assert.Equal(3, (await db.Jams.SingleAsync()).Stock);</span></pre>
     <div class="duo">
       <div class="terminal">
         <h3>Bilbos øve-API &nbsp; / &nbsp; Body → JSON</h3>
-        <pre><b>POST</b> {{baseUrl}}/orders
+        <pre data-syntax="http" data-syntax-theme="dark"><b>POST</b> {{baseUrl}}/orders
 
 {
   "jamId": 1,
@@ -514,13 +515,13 @@ Assert.Equal(3, (await db.Jams.SingleAsync()).Stock);</span></pre>
       </div>
       <ol class="lab">
         <li>Start med fem glas, én testkunde og en tom ordretabel.</li>
-        <li>Send to gange. Sammenlign status, <code>Location</code> og lager.</li>
+        <li>Send to gange. Sammenlign status, <code data-syntax="http">Location</code> og lager.</li>
         <li>Skift kun antal til tre. Send igen.</li>
         <li>Skift tilbage til to. Brug nu et nyt GUID.</li>
       </ol>
     </div>
     <footer>
-      <p data-at="0">Sæt <code>baseUrl</code> til jeres lokale øve-API. Brug en testidentitet som på Bilbos kort 15. Skriv jeres bud først.</p>
+      <p data-at="0">Sæt <code data-syntax="text">baseUrl</code> til jeres lokale øve-API. Brug en testidentitet som på Bilbos kort 15. Skriv jeres bud først.</p>
       <p data-at="1"><b>Samme nøgle, samme data.</b> To gange 201 med samme Location. Én ordre og tre glas tilbage.</p>
       <p data-at="2"><b>Samme nøgle, ændret antal.</b> 409. Ordren og de tre glas på lager er uændrede.</p>
       <p data-at="3"><b>Ny nøgle, to glas.</b> 201 med en ny Location. To ordrer og ét glas tilbage. Bekræft begge tal i databasen.</p>
@@ -542,7 +543,7 @@ Assert.Equal(3, (await db.Jams.SingleAsync()).Stock);</span></pre>
       </dl>
       <img src="assets/marmeladeordren.webp" alt="Bilbo viser sin bestillingsseddel ved disken.">
     </div>
-    <footer><p>Find <b>Bilbo Backend</b> i LUPs karakterbibliotek. På kort 12 kan I følge <code>CreateOrder</code> fra start til slut.</p></footer>
+    <footer><p>Find <b>Bilbo Backend</b> i LUPs karakterbibliotek. På kort 12 kan I følge <code data-syntax="csharp">CreateOrder</code> fra start til slut.</p></footer>
   </section>
 
   <section data-slide id="afslutning" data-title="Tør du trykke igen?" data-steps="2" class="chapter closing">
@@ -561,6 +562,7 @@ Assert.Equal(3, (await db.Jams.SingleAsync()).Stock);</span></pre>
 </main>
 <script src="../shared/components/table.js"></script>
 <script src="demo.js"></script>
+<script src="../shared/components/syntax.js"></script>
 <script src="../shared/navigation.js"></script>
 </body>
 </html>

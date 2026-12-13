@@ -31,9 +31,9 @@ window.ibenSteps = {
     {"lines":"2","direction":"out","typed":"Liv","value":"Liv","event":"Ny visning"}
   ],
   "tovejsbinding": [
-    {"lines":"","direction":"","left":"<input value=\"@navn\"\n       @onchange=\"Laes\" />","right":"value læser fra C#.\nLaes skriver til C#.","a":"Manuel kobling","b":"To opgaver"},
+    {"lines":"","direction":"","left":"<input value=\"@navn\"\n       @onchange=\"Laes\" />","right":"value læser fra C#.\nLaes skriver til C#.","rightSyntax":"text","a":"Manuel kobling","b":"To opgaver"},
     {"lines":"","direction":"out","left":"<input value=\"@navn\"\n       @onchange=\"Laes\" />","right":"<input @bind=\"navn\" />","a":"Med egen handler","b":"Med @bind"},
-    {"lines":"","direction":"","left":"private string navn = \"Iben\";","right":"public string Navn { get; set; }\n    = \"Iben\";","a":"Et felt","b":"En egenskab"}
+    {"lines":"","direction":"","left":"private string navn = \"Iben\";","right":"public string Navn { get; set; }\n    = \"Iben\";","leftSyntax":"csharp","rightSyntax":"csharp","a":"Et felt","b":"En egenskab"}
   ],
   "onchange": [
     {"lines":"1","direction":"out","typed":"Iben","value":"Iben","event":"Start"},
@@ -125,7 +125,7 @@ window.ibenSteps = {
   ],
   "udfold-binding": [
     {"lines":"","direction":"out","a":"Kort form","b":"Samme idé skrevet ud","left":"<LysSkyder\n    @bind-Value=\"lys\" />","right":"<LysSkyder Value=\"lys\"\n    ValueChanged=\"GemLys\" />\n\n@code {\n    private void GemLys(int tal)\n        => lys = tal;\n}"},
-    {"lines":"","direction":"in","a":"Værdien går ned","b":"Et valg kommer tilbage","left":"Value=\"lys\"","right":"ValueChanged=\"GemLys\"\n\n// Når barnet sender 75\nGemLys(75);"}
+    {"lines":"","direction":"in","leftSyntax":"csharp","rightSyntax":"csharp","a":"Værdien går ned","b":"Et valg kommer tilbage","left":"Value=\"lys\"","right":"ValueChanged=\"GemLys\"\n\n// Når barnet sender 75\nGemLys(75);"}
   ],
   "hele-turen": [
     {"lines":"","direction":"out","nodes":["Forælder|lys = 30","Barn|Value = 30","Skyder|30 %"],"detail":"Forælderen ejer feltet. Barnet får en parameter."},

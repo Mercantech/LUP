@@ -24,6 +24,19 @@ const browser = await chromium.launch();
 async function visit(page, item) {
     const actual = await page.locator('#stage').evaluate(stage => {
         const slide = stage.querySelector('[data-slide]:not([hidden])');
+        const context = slide.id + ' trin ' + stage.dataset.step;
+        for (const code of slide.querySelectorAll('pre,code')) {
+            if (!code.closest('[data-syntax]') && !code.querySelector('[data-syntax]')) {
+                throw new Error('Mangler data-syntax på ' + context + ' ved ' + code.textContent.trim().slice(0, 40));
+            }
+        }
+        for (const block of slide.querySelectorAll('[data-syntax]')) {
+            const language = block.dataset.syntax;
+            if (language === 'text') continue;
+            if (!window.SlideSyntax?.supports(language)) throw new Error('Ukendt sprog eller manglende script på ' + context + ' (' + language + ')');
+            if (!getComputedStyle(block).getPropertyValue('--syntax-keyword')) throw new Error('Mangler syntax.css på ' + context);
+        }
+        if (slide.querySelector('lup-token lup-token')) throw new Error('Dobbelt syntaksfarvning på ' + context);
         return [slide.id, Number(stage.dataset.step), slide.innerText.trim(),
             slide.scrollWidth - slide.clientWidth, slide.scrollHeight - slide.clientHeight];
     });

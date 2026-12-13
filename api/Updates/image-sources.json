@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slide-syntax": {
+    "source": ".tools/standard-syntax/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 74662,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "b6cdfe76 + fælles syntaksfarver",
+    "sourceSha256": "65ff22e9106775fd9837e275682675d9f6cdd377cc89772b60ae7ca7cf7922d1",
+    "note": "Første klik i Bilbos HTTP-eksempel i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
   "slides-orm-ef-core": {
     "source": ".tools/orm-colors/player.png",
     "crop": null,

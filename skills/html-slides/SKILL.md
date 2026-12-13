@@ -20,6 +20,7 @@ Underviseren præsenterer på storskærm med klikker. Du skriver og tester filer
 3. Tjek `api/Slides/catalog.json` for eksisterende sæt med samme titel, link eller faglige mål. Ved en rettelse finder du det stabile slide-id og bevarer slug og eksisterende ankre, også ved indsættelser. Test også de tilstødende trin. Hvis opgaven kan betyde både en ændring i et udgivet sæt og en ny variant, så afklar dette før overskrivning.
 4. Vælg et visuelt greb til emnet. Gør tekst, akser og markeringer læselige på bageste række. Lad en faglig figur udpege en konkret detalje eller stille et spørgsmål. Vent på et tryk, før svaret afsløres. Beslut hvad eleven ser efter hvert tryk frem og tilbage.
 5. Læs [komponenter og filformat](components.md) i denne mappe. Byg i `api/Slides/<slug>/` med fast HTML, CSS, JavaScript og lokale medier. Brug den fælles afspiller. Tilpas eller udvid komponentbiblioteket, når det gavner forklaringen. Giv sættet sin egen visuelle identitet.
+6. Brug som standard [fælles syntaksfarver](components.md#syntaksfarver) til al kode, også korte udtryk, kommandoer og interaktive eksempler. Angiv sprog med `data-syntax`. Tjek læsbarheden på både baggrunden og de linjer, der fremhæves undervejs.
 
 ## Kontrol og udgivelse
 

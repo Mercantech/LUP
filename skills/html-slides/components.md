@@ -29,6 +29,28 @@ Se `api/Slides/sql-joins/` og `api/Slides/order-by/` for to forskellige designs 
 
 Scenen er 1600 × 900. Hold de nederste 50 pixels fri til navigation. Angiv lokale medier som `<img src="assets/..." alt="...">` i HTML. Brug relative `href` og `src` i eget sæt eller `../shared/`. LUP henter de beskyttede filer og samler dem i afspilleren. Undgå eksterne kald, dynamiske filstier, imports, CSS-`url()` og afhængigheder til fagprojektet ved visning.
 
+## Syntaksfarver
+
+Brug de fælles lokale filer i alle sæt med kode. Tilføj CSS i `head` efter `base.css` og scripts før `demo.js` og `navigation.js`.
+
+```html
+<link rel="stylesheet" href="../shared/components/syntax.css">
+<script src="../shared/components/syntax.js"></script>
+<!-- Tilføj også dette script ved HTML eller Razor -->
+<script src="../shared/components/razor.js"></script>
+```
+
+Angiv sproget på kodeblokken eller det korte udtryk. Brug `csharp`, `sql`, `http`, `json`, `shell`, `python`, `html` eller `razor`. Brug kun `text` til ufarvet indhold som filstier, rå logtekst og betjeningsfelter inde i kode. Opdel blandede eksempler i elementer med hvert sit sprog. HTTP med en JSON-krop kan stå samlet.
+
+```html
+<pre data-syntax="csharp" data-syntax-theme="dark"><code>var rows = await db.Orders.<mark>ToListAsync</mark>();</code></pre>
+<p>Hvilke rækker vælger <code data-syntax="sql">WHERE city = 'Viborg'</code>?</p>
+```
+
+Farverne passer som udgangspunkt til en lys baggrund. Brug `data-syntax-theme="dark"` på mørke flader og `data-syntax-theme="light"` på lyse markeringer i dem. Hvis en markering skifter baggrund ved klik, så skift også `color-scheme` i den aktive CSS-regel. Behold `mark` og kliktrin til at vise, hvad eleverne skal følge.
+
+Afspilleren farver automatisk efter hvert `renderStep`. Ved ændringer mellem trin, fx i en øvelse, skal du sætte eksemplets `textContent` og kalde `SlideSyntax.highlight(element)` på det opdaterede område. Udvid det fælles bibliotek og dets test ved nye sprog. Kør `node --test tests/slides-syntax.test.mjs` ved ændringer i farvningen.
+
 ## Trin og tabeller
 
 `data-steps` er antal ekstra tryk efter startbilledet. Værdien `1` giver trin 0 og 1. `window.renderStep` modtager det aktive element `slide`, et nulbaseret slideindeks `index`, et nulbaseret trin `step` samt `animate`. Tegn hele trinnets sluttilstand deterministisk, også når man går tilbage. Brug CSS-animationer eller Web Animations API til overgangen, respekter reduceret bevægelse og undgå timere, der kan afsløre næste svar.

@@ -7,6 +7,7 @@
   <title>Binding i Blazor med Iben Ildflue</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage">
@@ -33,14 +34,14 @@
         <div class="host"><img src="assets/blazor-logo.png" alt="Blazor">Med Iben Ildflue</div>
       </div>
       <img class="hero" src="assets/iben-fritlagt.webp" alt="Iben Ildflue viser vejen fra koden til siden">
-      <code class="signature">@bind</code>
+      <code class="signature" data-syntax="razor">@bind</code>
     </section>
 
     <section data-slide id="lyset" data-title="Hvad ændrer sig, når jeg trækker?" data-steps="2" data-preview="2" data-chapter="0" data-pose="thinking" data-view="lamp">
       <h2>Hvad ændrer sig, når jeg trækker?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
        @bind=&quot;lys&quot; @bind:event=&quot;oninput&quot; /&gt;
 &lt;output&gt;@lys %&lt;/output&gt;
 
@@ -61,7 +62,7 @@
       <h2>Hvor bor variablen?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;h3&gt;Hej @navn&lt;/h3&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;h3&gt;Hej @navn&lt;/h3&gt;
 
 @code {
     private string navn = &quot;Iben&quot;;
@@ -80,7 +81,7 @@
       <h2>Hvornår kan siden svare?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>@page &quot;/ibens-lanterne&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>@page &quot;/ibens-lanterne&quot;
 @rendermode InteractiveServer
 
 &lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
@@ -113,7 +114,7 @@
       <h2>Er value nok til at gemme teksten?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input value=&quot;@navn&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input value=&quot;@navn&quot; /&gt;
 &lt;p&gt;Hej @navn&lt;/p&gt;
 
 @code {
@@ -133,7 +134,7 @@
       <h2>Hvordan læser vi selv en ændring?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input value=&quot;@navn&quot; @onchange=&quot;Laes&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input value=&quot;@navn&quot; @onchange=&quot;Laes&quot; /&gt;
 &lt;p&gt;Hej @navn&lt;/p&gt;
 
 @code {
@@ -165,7 +166,7 @@
       <h2>Hvornår kører onchange?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input @bind=&quot;navn&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input @bind=&quot;navn&quot; /&gt;
 &lt;p&gt;Hej @navn&lt;/p&gt;
 
 @code {
@@ -185,7 +186,7 @@
       <h2>Hvornår kører oninput?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input @bind=&quot;navn&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input @bind=&quot;navn&quot;
        @bind:event=&quot;oninput&quot; /&gt;
 &lt;p&gt;Hej @navn&lt;/p&gt;
 
@@ -226,7 +227,7 @@
       <h2>Hvordan bliver 30 til 80?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
        @bind=&quot;lys&quot; @bind:event=&quot;oninput&quot; /&gt;
 
 &lt;output&gt;@lys %&lt;/output&gt;
@@ -249,7 +250,7 @@
       <h2>Hvad hvis C# ændrer værdien først?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;range&quot; @bind=&quot;lys&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;range&quot; @bind=&quot;lys&quot; /&gt;
 &lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
 &lt;output&gt;@lys %&lt;/output&gt;
 
@@ -271,7 +272,7 @@
       <h2>Hvad gemmer et flueben?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
 &lt;output&gt;@(taendt ? &quot;Tændt&quot; : &quot;Slukket&quot;)&lt;/output&gt;
 
 @code {
@@ -291,7 +292,7 @@
       <h2>Hvad gemmer en dropdown?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;select @bind=&quot;farve&quot;&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;select @bind=&quot;farve&quot;&gt;
     &lt;option value=&quot;amber&quot;&gt;Rav&lt;/option&gt;
     &lt;option value=&quot;mint&quot;&gt;Mint&lt;/option&gt;
 &lt;/select&gt;
@@ -313,7 +314,7 @@
       <h2>Hvad sker der med ugyldig tekst?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;text&quot; @bind=&quot;lys&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;text&quot; @bind=&quot;lys&quot; /&gt;
 &lt;p&gt;Lysstyrke @lys %&lt;/p&gt;
 
 @code {
@@ -334,7 +335,7 @@
       <h2>Hvem bestemmer, om 140 er tilladt?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;number&quot; @bind:get=&quot;lys&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;number&quot; @bind:get=&quot;lys&quot;
        @bind:set=&quot;SaetLys&quot; /&gt;
 
 @code {
@@ -356,7 +357,7 @@
       <h2>Hvad kan vi gøre efter en binding?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input @bind=&quot;navn&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input @bind=&quot;navn&quot;
        @bind:after=&quot;BekraeftNavn&quot; /&gt;
 &lt;p&gt;@kvittering&lt;/p&gt;
 
@@ -410,7 +411,7 @@
       <h2>Hvem ejer lysstyrken?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;LysSkyder Value=&quot;lys&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;LysSkyder Value=&quot;lys&quot; /&gt;
 &lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
 
 @code {
@@ -431,7 +432,7 @@
       <h2>Barnet sender et nyt tal tilbage</h2>
       <div class="scene paired">
         <div class="editor"><h3>LysSkyder.razor</h3>
-          <pre><code>[Parameter]
+          <pre data-syntax="csharp" data-syntax-theme="dark"><code>[Parameter]
 public int Value { get; set; }
 
 [Parameter]
@@ -454,7 +455,7 @@ private Task SendLys(int vaerdi)
       <h2>Sådan forbinder barnet skyderen</h2>
       <div class="scene paired">
         <div class="editor"><h3>LysSkyder.razor</h3>
-          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
        @bind:get=&quot;Value&quot;
        @bind:set=&quot;SendLys&quot;
        @bind:event=&quot;oninput&quot; /&gt;
@@ -497,7 +498,7 @@ private Task SendLys(int vaerdi)
       <h2>Hvordan binder vi en formular?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;EditForm Model=&quot;model&quot;&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;EditForm Model=&quot;model&quot;&gt;
     &lt;DataAnnotationsValidator /&gt;
     &lt;InputText @bind-Value=&quot;model.Navn&quot; /&gt;
     &lt;ValidationMessage
@@ -518,7 +519,7 @@ private Task SendLys(int vaerdi)
       <h2>Fejljagt. Hvem har allerede taget onchange?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input @bind=&quot;navn&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input @bind=&quot;navn&quot;
        @onchange=&quot;Laes&quot; /&gt;</code></pre>
           <div class="watch"></div>
         </div>
@@ -534,7 +535,7 @@ private Task SendLys(int vaerdi)
       <h2>Fejljagt. Kan denne værdi skrives tilbage?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input @bind=&quot;Beskrivelse&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input @bind=&quot;Beskrivelse&quot; /&gt;
 
 @code {
     private int lys = 30;
@@ -564,7 +565,7 @@ private Task SendLys(int vaerdi)
       <h2>Hvad viser de to tal efter et klik?</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;checkbox&quot; @bind=&quot;taendt&quot; /&gt;
 &lt;button @onclick=&quot;Daemp&quot;&gt;Dæmp&lt;/button&gt;
 &lt;output&gt;@synligtLys %&lt;/output&gt;
 
@@ -588,7 +589,7 @@ private Task SendLys(int vaerdi)
       <h2>Din tur. Byg en natlampe</h2>
       <div class="scene paired">
         <div class="editor"><h3>IbensLanterne.razor</h3>
-          <pre><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
+          <pre data-syntax="razor" data-syntax-theme="dark"><code>&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot;
        ____ /&gt;
 &lt;button @onclick=&quot;Nat&quot;&gt;Natlys&lt;/button&gt;
 &lt;output&gt;@lys %&lt;/output&gt;
@@ -619,6 +620,8 @@ private Task SendLys(int vaerdi)
   </main>
   <script src="steps.js"></script>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="../shared/components/razor.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

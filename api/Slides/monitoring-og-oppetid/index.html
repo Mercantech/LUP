@@ -5,6 +5,7 @@
   <title>Monitoring og oppetid med UptimeDaddy</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage">
@@ -17,7 +18,7 @@
 
       <figure>
         <figcaption>
-          <code>GET /api/rooms</code>
+          <code data-syntax="http" data-syntax-theme="dark">GET /api/rooms</code>
           <span class="ok">200 OK</span>
           <span class="fail">503 Utilgængelig</span>
         </figcaption>
@@ -89,6 +90,7 @@
     </section>
   </main>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

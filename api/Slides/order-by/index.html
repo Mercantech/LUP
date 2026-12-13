@@ -7,6 +7,7 @@
   <title>ORDER BY med Raymond</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage">
@@ -29,9 +30,9 @@
       <h2>Er Anna altid den første?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, name, city
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, name, city
 <b>FROM</b> customers<span data-when="2">
-<strong>ORDER BY id</strong></span>;</code></pre>
+<strong data-syntax-theme="light">ORDER BY id</strong></span>;</code></pre>
           <p data-when="0">Anna står øverst og har det laveste id. Men hvor i koden står der noget om rækkefølgen?</p>
           <p data-when="1">Nu står Clara først. Forespørgslen tillader begge rækkefølger.</p>
           <p data-when="2">Kundernes id’er er unikke. Vi har nu bestemt hver enkelt plads.</p>
@@ -41,8 +42,8 @@
       <footer>
         <img src="assets/question.webp" alt="Raymond spørger">
         <p data-when="0">Jeg kørte den samme SQL i går. Hvem kan stå øverst i dag?</p>
-        <p data-when="1">Uden <code>ORDER BY</code> er rækkefølgen åben. Hvordan får vi Anna først hver gang med disse data?</p>
-        <p data-when="2"><code>ORDER BY id</code> sætter den laveste værdi først. Anna har id 1.</p>
+        <p data-when="1">Uden <code data-syntax="sql">ORDER BY</code> er rækkefølgen åben. Hvordan får vi Anna først hver gang med disse data?</p>
+        <p data-when="2"><code data-syntax="sql">ORDER BY id</code> sætter den laveste værdi først. Anna har id 1.</p>
       </footer>
     </section>
 
@@ -52,12 +53,12 @@
       <h2 data-when="2">Anna rykker ned</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, name, city
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, name, city
 <b>FROM</b> customers<span data-when="1 2">
-<b>ORDER BY</b> name <strong data-when="1">ASC</strong><strong data-when="2">DESC</strong></span>;</code></pre>
+<b>ORDER BY</b> name <strong data-syntax-theme="light" data-when="1">ASC</strong><strong data-syntax-theme="light" data-when="2">DESC</strong></span>;</code></pre>
           <p data-when="0">Her er ét muligt resultat. Hold øje med den gule række.</p>
-          <p data-when="1"><code>ASC</code> betyder stigende. Vi kan også nøjes med <code>ORDER BY name</code>.</p>
-          <p data-when="2"><code>DESC</code> betyder faldende. Clara står nu øverst, og Anna står nederst.</p>
+          <p data-when="1"><code data-syntax="sql">ASC</code> betyder stigende. Vi kan også nøjes med <code data-syntax="sql">ORDER BY name</code>.</p>
+          <p data-when="2"><code data-syntax="sql">DESC</code> betyder faldende. Clara står nu øverst, og Anna står nederst.</p>
         </div>
         <div class="ledger"></div>
       </div>
@@ -73,7 +74,7 @@
       <h2>Hvem beholder sin plads?</h2>
       <div class="slope">
         <div>
-          <code>ORDER BY name <b>ASC</b></code>
+          <code data-syntax="sql">ORDER BY name <b>ASC</b></code>
           <div class="ticket anna"><small>1</small>Anna <span>Viborg</span></div>
           <div class="ticket"><small>2</small>Bo <span>Aarhus</span></div>
           <div class="ticket"><small>3</small>Clara <span>Viborg</span></div>
@@ -84,7 +85,7 @@
           <path class="trace" data-when="1 2" d="M0 56 C220 56 236 280 456 280"/>
         </svg>
         <div>
-          <code>ORDER BY name <b>DESC</b></code>
+          <code data-syntax="sql">ORDER BY name <b>DESC</b></code>
           <div class="ticket" data-when="2"><small>3</small>Clara <span>Viborg</span></div>
           <div class="ticket" data-when="2"><small>2</small>Bo <span>Aarhus</span></div>
           <div class="ticket anna" data-when="1 2"><small>1</small>Anna <span>Viborg</span></div>
@@ -102,12 +103,12 @@
       <h2>Kommer Aarhus før Viborg?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT DISTINCT</b> city<span data-when="1 2"> <strong>COLLATE "C"</strong>
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT DISTINCT</b> city<span data-when="1 2"> <strong data-syntax-theme="light">COLLATE "C"</strong>
        <b>AS</b> city</span>
 <b>FROM</b> customers
-<b>ORDER BY</b> city<span data-when="2"> <strong>DESC</strong></span>;</code></pre>
-          <p data-when="0"><code>DISTINCT</code> viser hver by én gang. Hvilke regler afgør rækkefølgen?</p>
-          <p data-when="1 2">Med <code>COLLATE "C"</code> sammenligner PostgreSQL tekstens bytes. A har værdien 65, V har værdien 86.</p>
+<b>ORDER BY</b> city<span data-when="2"> <strong data-syntax-theme="light">DESC</strong></span>;</code></pre>
+          <p data-when="0"><code data-syntax="sql">DISTINCT</code> viser hver by én gang. Hvilke regler afgør rækkefølgen?</p>
+          <p data-when="1 2">Med <code data-syntax="sql">COLLATE "C"</code> sammenligner PostgreSQL tekstens bytes. A har værdien 65, V har værdien 86.</p>
         </div>
         <div data-when="0" class="question"><img src="assets/confused.webp" alt="Raymond overvejer rækkefølgen"><p>Aa eller V?</p></div>
         <div data-when="1 2" class="ledger"></div>
@@ -115,8 +116,8 @@
       <footer>
         <img src="assets/coffee.webp" alt="Raymond">
         <p data-when="0">Tekst følger kolonnens sorteringsregler. De kan variere fra database til database.</p>
-        <p data-when="1">Vi bruger <code>"C"</code> på bynavne herfra. Hvilken by får vi først med <code>DESC</code>?</p>
-        <p data-when="2">Med <code>"C"</code> og <code>DESC</code> kommer V før A. Danske regler kan tælle Aa som Å.</p>
+        <p data-when="1">Vi bruger <code data-syntax="sql">"C"</code> på bynavne herfra. Hvilken by får vi først med <code data-syntax="sql">DESC</code>?</p>
+        <p data-when="2">Med <code data-syntax="sql">"C"</code> og <code data-syntax="sql">DESC</code> kommer V før A. Danske regler kan tælle Aa som Å.</p>
       </footer>
     </section>
 
@@ -126,13 +127,13 @@
       <h2 data-when="2">Clara før Anna</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, name, city
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, name, city
 <b>FROM</b> customers
 <b>ORDER BY</b> city <b>COLLATE</b> "C"<span data-when="1 2">,
-         <strong data-when="1">name ASC</strong><strong data-when="2">name DESC</strong></span>;</code></pre>
+         <strong data-syntax-theme="light" data-when="1">name ASC</strong><strong data-syntax-theme="light" data-when="2">name DESC</strong></span>;</code></pre>
           <p data-when="0">Begge bor i Viborg. Byen alene afgør ikke deres indbyrdes rækkefølge.</p>
           <p data-when="1">Ved samme by afgør næste kolonne rækkefølgen. A kommer før C.</p>
-          <p data-when="2"><code>DESC</code> gælder kun for navnet. Aarhus står stadig øverst.</p>
+          <p data-when="2"><code data-syntax="sql">DESC</code> gælder kun for navnet. Aarhus står stadig øverst.</p>
         </div>
         <div class="ledger"></div>
       </div>
@@ -149,13 +150,13 @@
       <h2 data-when="2">Anna, Clara og til sidst Bo</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, name, city
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, name, city
 <b>FROM</b> customers
-<b>ORDER BY</b> city <b>COLLATE</b> "C" <strong>DESC</strong>,
-         name <strong>ASC</strong>;</code></pre>
+<b>ORDER BY</b> city <b>COLLATE</b> "C" <strong data-syntax-theme="light">DESC</strong>,
+         name <strong data-syntax-theme="light">ASC</strong>;</code></pre>
           <p data-when="0">Skriv de tre navne i den rækkefølge, du forventer.</p>
           <p data-when="1">Hvilken by kommer først? Find alle kunder fra den by.</p>
-          <p data-when="2">Viborg kommer først med <code>DESC</code>. I Viborg sætter <code>ASC</code> Anna før Clara.</p>
+          <p data-when="2">Viborg kommer først med <code data-syntax="sql">DESC</code>. I Viborg sætter <code data-syntax="sql">ASC</code> Anna før Clara.</p>
         </div>
         <div data-when="0" class="question"><img src="assets/question.webp" alt="Raymond spørger"><p>Først by, så navn</p></div>
         <div class="ledger" data-when="1 2"></div>
@@ -164,7 +165,7 @@
         <img src="assets/eureka.webp" alt="Raymond">
         <p data-when="0">Hvilken af de to kolonner afgør Bos plads?</p>
         <p data-when="1">Bo er den eneste fra Aarhus. Hvilken regel skiller de to kunder i Viborg?</p>
-        <p data-when="2">Hvis to kunder i samme by også delte navn, kunne vi tilføje <code>id</code> som tredje nøgle.</p>
+        <p data-when="2">Hvis to kunder i samme by også delte navn, kunne vi tilføje <code data-syntax="text">id</code> som tredje nøgle.</p>
       </footer>
     </section>
 
@@ -172,10 +173,10 @@
       <h2>Hvor mange kopper står der på hver bon?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, customer_id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, customer_id, quantity
 <b>FROM</b> orders
-<b>ORDER BY</b> <strong data-when="0">id</strong><strong data-when="1 2">quantity DESC</strong>;</code></pre>
-          <p data-when="0"><code>id</code> er bonnummeret. <code>quantity</code> er antal kopper. Bon 13 er et anonymt køb.</p>
+<b>ORDER BY</b> <strong data-syntax-theme="light" data-when="0">id</strong><strong data-syntax-theme="light" data-when="1 2">quantity DESC</strong>;</code></pre>
+          <p data-when="0"><code data-syntax="text">id</code> er bonnummeret. <code data-syntax="text">quantity</code> er antal kopper. Bon 13 er et anonymt køb.</p>
           <p data-when="1">Bon 10 er alene om to kopper. Hvor mange boner er der med én kop?</p>
           <p data-when="2">Tre boner har samme antal. Der er tre mulige kandidater til andenpladsen.</p>
         </div>
@@ -185,7 +186,7 @@
         <img src="assets/coffee.webp" alt="Raymond med en kop kaffe">
         <p data-when="0">Hvilken bon skal stå øverst, hvis vi vil se flest kopper først?</p>
         <p data-when="1">Kan vi allerede nu sige, hvem der får andenpladsen?</p>
-        <p data-when="2">Alle fire boner er med. <code>ORDER BY</code> samler aldrig ens værdier i én række.</p>
+        <p data-when="2">Alle fire boner er med. <code data-syntax="sql">ORDER BY</code> samler aldrig ens værdier i én række.</p>
       </footer>
     </section>
 
@@ -193,11 +194,11 @@
       <h2>Hvem får andenpladsen?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, quantity
 <b>FROM</b> orders
-<b>ORDER BY</b> quantity DESC<span data-when="2 3">, <strong data-when="2">id ASC</strong><strong data-when="3">id DESC</strong></span>
+<b>ORDER BY</b> quantity DESC<span data-when="2 3">, <strong data-syntax-theme="light" data-when="2">id ASC</strong><strong data-syntax-theme="light" data-when="3">id DESC</strong></span>
 <b>LIMIT</b> 2;</code></pre>
-          <p data-when="0 1"><code>LIMIT 2</code> giver højst to rækker. Kan bon 13 få den sidste plads i stedet for bon 11?</p>
+          <p data-when="0 1"><code data-syntax="sql">LIMIT 2</code> giver højst to rækker. Kan bon 13 få den sidste plads i stedet for bon 11?</p>
           <p data-when="2 3">Ved samme antal vinder det <span data-when="2">laveste</span><span data-when="3">højeste</span> bonnummer. Nu er alle pladser afgjort.</p>
         </div>
         <div class="ledger"></div>
@@ -215,10 +216,10 @@
       <h2>Hvilke boner står på side to?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, quantity
 <b>FROM</b> orders
 <b>ORDER BY</b> quantity DESC, id<span data-when="1 2">
-<b>LIMIT</b> 2 <strong data-when="1">OFFSET 0</strong><strong data-when="2">OFFSET 2</strong></span>;</code></pre>
+<b>LIMIT</b> 2 <strong data-syntax-theme="light" data-when="1">OFFSET 0</strong><strong data-syntax-theme="light" data-when="2">OFFSET 2</strong></span>;</code></pre>
           <p data-when="0">Vi viser to boner pr. side. Hvilke to skal vi springe over for at nå side to?</p>
           <p data-when="1">Side 1 springer ingen over og tager de første to rækker.</p>
           <p data-when="2">Side 2 springer to rækker over og tager de næste to.</p>
@@ -236,8 +237,8 @@
       </div>
       <footer>
         <img src="assets/thinking.webp" alt="Raymond bladrer i bonerne">
-        <p data-when="0"><code>OFFSET</code> angiver antallet af rækker, der skal springes over.</p>
-        <p data-when="1">Behold sorteringen og <code>LIMIT 2</code>. Hvilken værdi skal <code>OFFSET</code> have nu?</p>
+        <p data-when="0"><code data-syntax="sql">OFFSET</code> angiver antallet af rækker, der skal springes over.</p>
+        <p data-when="1">Behold sorteringen og <code data-syntax="sql">LIMIT 2</code>. Hvilken værdi skal <code data-syntax="sql">OFFSET</code> have nu?</p>
         <p data-when="2">Brug samme entydige sortering på begge sider. Hvis data ændrer sig undervejs, kan en bon skifte side.</p>
       </footer>
     </section>
@@ -246,12 +247,12 @@
       <h2>Skal alle på andenpladsen med?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, quantity
 <b>FROM</b> orders
-<b>ORDER BY</b> quantity DESC<span data-when="2">, <strong>id</strong></span>
-<span data-when="0"><b>LIMIT</b> 2</span><span data-when="1 2"><b>FETCH FIRST</b> 2 <b>ROWS</b> <strong>WITH TIES</strong></span>;</code></pre>
+<b>ORDER BY</b> quantity DESC<span data-when="2">, <strong data-syntax-theme="light">id</strong></span>
+<span data-when="0"><b>LIMIT</b> 2</span><span data-when="1 2"><b>FETCH FIRST</b> 2 <b>ROWS</b> <strong data-syntax-theme="light">WITH TIES</strong></span>;</code></pre>
           <p data-when="0">Caféen vil belønne førstepladsen og alle, som deler andenpladsen.</p>
-          <p data-when="1">Med <code>WITH TIES</code> følger resten af de lige placerede boner med.</p>
+          <p data-when="1">Med <code data-syntax="sql">WITH TIES</code> følger resten af de lige placerede boner med.</p>
           <p data-when="2">Nu sammenligner vi både antal og id. Ingen boner deler længere plads.</p>
         </div>
         <div class="ledger"></div>
@@ -260,7 +261,7 @@
         <img src="assets/skeptical.webp" alt="Raymond vurderer en delt placering">
         <p data-when="0">Hvor mange boner skal vi have med for at opfylde ønsket?</p>
         <p data-when="1">Alle fire. De tre gule boner har én kop hver. Hvad sker der, hvis vi også sorterer efter id?</p>
-        <p data-when="2"><code>WITH TIES</code> bruger hele listen i <code>ORDER BY</code>. Udelad id, hvis kun antallet skal tælle.</p>
+        <p data-when="2"><code data-syntax="sql">WITH TIES</code> bruger hele listen i <code data-syntax="sql">ORDER BY</code>. Udelad id, hvis kun antallet skal tælle.</p>
       </footer>
     </section>
 
@@ -268,21 +269,21 @@
       <h2>Hvor lander den anonyme bon?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, customer_id
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, customer_id
 <b>FROM</b> orders
-<b>ORDER BY</b> customer_id <strong data-when="0">ASC</strong><strong data-when="1 2">DESC</strong><span data-when="2">
-         <strong>NULLS LAST</strong></span>, id;</code></pre>
-          <p data-when="0">Bon 13 har ingen tilknyttet kunde. Med <code>ASC</code> placerer PostgreSQL som standard <code>NULL</code> sidst.</p>
-          <p data-when="1">Med <code>DESC</code> kommer <code>NULL</code> som standard først. Bon 13 rykker helt op.</p>
-          <p data-when="2"><code>NULLS LAST</code> vælger pladsen direkte. De kendte kundenumre står stadig i faldende orden.</p>
+<b>ORDER BY</b> customer_id <strong data-syntax-theme="light" data-when="0">ASC</strong><strong data-syntax-theme="light" data-when="1 2">DESC</strong><span data-when="2">
+         <strong data-syntax-theme="light">NULLS LAST</strong></span>, id;</code></pre>
+          <p data-when="0">Bon 13 har ingen tilknyttet kunde. Med <code data-syntax="sql">ASC</code> placerer PostgreSQL som standard <code data-syntax="sql">NULL</code> sidst.</p>
+          <p data-when="1">Med <code data-syntax="sql">DESC</code> kommer <code data-syntax="sql">NULL</code> som standard først. Bon 13 rykker helt op.</p>
+          <p data-when="2"><code data-syntax="sql">NULLS LAST</code> vælger pladsen direkte. De kendte kundenumre står stadig i faldende orden.</p>
         </div>
         <div class="ledger"></div>
       </div>
       <footer>
         <img src="assets/question.webp" alt="Raymond spørger om bon 13">
-        <p data-when="0">Hvor kommer bon 13 til at stå, når vi vender retningen på <code>customer_id</code>?</p>
+        <p data-when="0">Hvor kommer bon 13 til at stå, når vi vender retningen på <code data-syntax="text">customer_id</code>?</p>
         <p data-when="1">Hvordan kan vi beholde det højeste kendte kundenummer øverst og den anonyme bon nederst?</p>
-        <p data-when="2">Brug <code>NULLS FIRST</code> eller <code>NULLS LAST</code>, når placeringen skal være tydelig.</p>
+        <p data-when="2">Brug <code data-syntax="sql">NULLS FIRST</code> eller <code data-syntax="sql">NULLS LAST</code>, når placeringen skal være tydelig.</p>
       </footer>
     </section>
 
@@ -290,7 +291,7 @@
       <h2>Hvem har den mindste ordre?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, customer_id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, customer_id, quantity
 <b>FROM</b> orders
 <span class="filter"><b>WHERE</b> customer_id <b>IS NOT NULL</b></span>
 <span class="sort"><b>ORDER BY</b> quantity ASC, id DESC</span>
@@ -307,7 +308,7 @@
         <p data-when="0">Følg de fire boner gennem forespørgslen. Hvilken bon fjerner filteret?</p>
         <p data-when="1">Tre boner går videre. Hvilke to står lige på antal?</p>
         <p data-when="2">Hvilken række er tilbage, når vi sætter grænsen til én?</p>
-        <p data-when="3"><code>WHERE</code> vælger rækkerne, <code>ORDER BY</code> placerer dem, og <code>LIMIT</code> begrænser antallet.</p>
+        <p data-when="3"><code data-syntax="sql">WHERE</code> vælger rækkerne, <code data-syntax="sql">ORDER BY</code> placerer dem, og <code data-syntax="sql">LIMIT</code> begrænser antallet.</p>
       </footer>
     </section>
 
@@ -315,13 +316,13 @@
       <h2>Hvilket navn har færrest tegn?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> name<span data-when="1 2">,
-       <b>char_length</b>(name) <b>AS</b> <strong>tegn</strong></span>
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> name<span data-when="1 2">,
+       <b>char_length</b>(name) <b>AS</b> <strong data-syntax-theme="light">tegn</strong></span>
 <b>FROM</b> customers
-<b>ORDER BY</b> <span data-when="0 1">name</span><strong data-when="2">tegn</strong>, id;</code></pre>
+<b>ORDER BY</b> <span data-when="0 1">name</span><strong data-syntax-theme="light" data-when="2">tegn</strong>, id;</code></pre>
           <p data-when="0">Et navneskilt har kun plads til tre tegn. Hvilket navn passer?</p>
-          <p data-when="1"><code>char_length</code> tæller tegn. Med <code>AS</code> kalder vi den beregnede kolonne <code>tegn</code>.</p>
-          <p data-when="2">Vi kan bruge kolonnens nye navn i <code>ORDER BY</code>. Bo rykker øverst.</p>
+          <p data-when="1"><code data-syntax="sql">char_length</code> tæller tegn. Med <code data-syntax="sql">AS</code> kalder vi den beregnede kolonne <code data-syntax="text">tegn</code>.</p>
+          <p data-when="2">Vi kan bruge kolonnens nye navn i <code data-syntax="sql">ORDER BY</code>. Bo rykker øverst.</p>
         </div>
         <div class="ledger"></div>
       </div>
@@ -329,7 +330,7 @@
         <img src="assets/eureka.webp" alt="Raymond får en idé">
         <p data-when="0">Kan vi få det korteste navn øverst uden at gemme længden i tabellen?</p>
         <p data-when="1">Vi sorterer stadig alfabetisk. Hvilket ord skal vi udskifte i sidste linje?</p>
-        <p data-when="2">Vi viser kun navn og længde. Her kan vi stadig bruge <code>id</code> ved lige lange navne.</p>
+        <p data-when="2">Vi viser kun navn og længde. Her kan vi stadig bruge <code data-syntax="text">id</code> ved lige lange navne.</p>
       </footer>
     </section>
 
@@ -337,13 +338,13 @@
       <h2>Hvilken drik sælger caféen mest af?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> product_id,
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> product_id,
        <b>SUM</b>(quantity) <b>AS</b> kopper
 <b>FROM</b> orders
 <b>GROUP BY</b> product_id
-<b>ORDER BY</b> <strong>kopper DESC</strong>, product_id;</code></pre>
+<b>ORDER BY</b> <strong data-syntax-theme="light">kopper DESC</strong>, product_id;</code></pre>
           <p data-when="0">Vare 1 er espresso. Vare 2 er latte. Begge står på to boner.</p>
-          <p data-when="1"><code>GROUP BY</code> giver én række pr. solgt vare. <code>SUM</code> lægger kopperne sammen.</p>
+          <p data-when="1"><code data-syntax="sql">GROUP BY</code> giver én række pr. solgt vare. <code data-syntax="sql">SUM</code> lægger kopperne sammen.</p>
           <p data-when="2">Espresso vinder med tre kopper. Latte får andenpladsen med to.</p>
         </div>
         <div class="ledger orders" data-when="0 2"></div>
@@ -355,8 +356,8 @@
       <footer>
         <img src="assets/coffee.webp" alt="Raymond tæller kopper">
         <p data-when="0">Hvad skal vi tælle for at kåre en vinder, når begge drikke har lige mange boner?</p>
-        <p data-when="1">Nu har vi to summer. Hvilken får førstepladsen med <code>kopper DESC</code>?</p>
-        <p data-when="2"><code>COUNT(*)</code> ville give to boner til hver. Her tæller vi solgte kopper.</p>
+        <p data-when="1">Nu har vi to summer. Hvilken får førstepladsen med <code data-syntax="sql">kopper DESC</code>?</p>
+        <p data-when="2"><code data-syntax="sql">COUNT(*)</code> ville give to boner til hver. Her tæller vi solgte kopper.</p>
       </footer>
     </section>
 
@@ -364,20 +365,20 @@
       <h2>Hvorfor taber den største bon?</h2>
       <div class="demo">
         <div>
-          <pre><code><b>SELECT</b> id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark"><code><b>SELECT</b> id, quantity
 <b>FROM</b> orders
-<b>ORDER BY</b> quantity<span data-when="1"> <strong>ASC</strong></span><span data-when="2"> <strong>DESC</strong></span>, id DESC
+<b>ORDER BY</b> quantity<span data-when="1"> <strong data-syntax-theme="light">ASC</strong></span><span data-when="2"> <strong data-syntax-theme="light">DESC</strong></span>, id DESC
 <b>LIMIT</b> 1;</code></pre>
           <p data-when="0">Vi vil se flest kopper først og højeste id ved lighed. Hvilken bon returnerer koden?</p>
-          <p data-when="1">Uden en retning efter <code>quantity</code> bruger PostgreSQL <code>ASC</code>. Vi får den mindste mængde først.</p>
-          <p data-when="2">Nu står der <code>DESC</code> ved begge nøgler. To kopper vinder over én.</p>
+          <p data-when="1">Uden en retning efter <code data-syntax="text">quantity</code> bruger PostgreSQL <code data-syntax="sql">ASC</code>. Vi får den mindste mængde først.</p>
+          <p data-when="2">Nu står der <code data-syntax="sql">DESC</code> ved begge nøgler. To kopper vinder over én.</p>
         </div>
         <div data-when="0" class="question"><img src="assets/confused.webp" alt="Raymond undrer sig"><p>Bon 10 eller bon 13?</p></div>
         <div class="ledger" data-when="1 2"></div>
       </div>
       <footer>
         <img src="assets/skeptical.webp" alt="Raymond læser koden">
-        <p data-when="0">Gælder <code>DESC</code> for begge kolonner?</p>
+        <p data-when="0">Gælder <code data-syntax="sql">DESC</code> for begge kolonner?</p>
         <p data-when="1">Bon 13 har det højeste id blandt bonerne med én kop. Skift én retning for at få den største ordre.</p>
         <p data-when="2">Giv hver nøgle sin egen retning. Læs derefter hele sorteringen højt.</p>
       </footer>
@@ -391,10 +392,10 @@
             <h3>Raymonds bestilling</h3>
             <p>Kun kendte kunder.<br>Flest kopper først.<br>Ved lighed vinder højeste bonnummer.<br>Vis de to første boner.</p>
           </div>
-          <pre data-when="1 2 3"><code><b>SELECT</b> id, customer_id, quantity
+          <pre data-syntax="sql" data-syntax-theme="dark" data-when="1 2 3"><code><b>SELECT</b> id, customer_id, quantity
 <b>FROM</b> orders
 <b>WHERE</b> customer_id <b>IS NOT NULL</b><span data-when="2 3">
-<b>ORDER BY</b> quantity <strong>DESC</strong>, id <strong>DESC</strong>
+<b>ORDER BY</b> quantity <strong data-syntax-theme="light">DESC</strong>, id <strong data-syntax-theme="light">DESC</strong>
 <b>LIMIT</b> 2</span>;</code></pre>
           <p data-when="1">Bon 13 er ude. Hvilken nøgle afgør andenpladsen blandt de tre tilbage?</p>
           <p data-when="2">Skriv de to bonnumre, før vi viser resultatet.</p>
@@ -414,6 +415,7 @@
   </main>
   <script src="../shared/components/table.js"></script>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

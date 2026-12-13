@@ -100,10 +100,14 @@ html,body {overflow-x:clip}
 pre code {display:block;white-space:pre}
 .line {display:inline-block;width:100%;padding:0 24px;border-left:6px solid transparent;letter-spacing:-.35px}
 .line.chosen {background:var(--selection);border-color:var(--amber)}
-.directive {color:var(--amber);font-weight:650}
-.string {color:var(--mint)}
-.keyword {color:var(--pink)}
-.comment {color:var(--dim)}
+#stage pre[data-syntax-theme="dark"] {
+  --syntax-flow:var(--amber);
+  --syntax-keyword:var(--pink);
+  --syntax-string:var(--mint);
+  --syntax-property:var(--cyan);
+  --syntax-comment:var(--dim);
+}
+pre [data-token="flow"] {font-weight:650}
 .watch {display:flex;align-items:center;gap:24px;padding:12px 28px 16px;border-top:1px solid var(--nightline);font-size:32px;line-height:1.15;background:var(--plum)}
 .watch span {font:700 25px var(--sans);color:var(--dim)}
 .watch b {display:inline-block;color:var(--amber);font-variant-numeric:tabular-nums}

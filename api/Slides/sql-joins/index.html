@@ -7,6 +7,7 @@
   <title>SQL JOINs med Raymond</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage" tabindex="-1">
@@ -15,7 +16,7 @@
       <div class="chapter"><span></span><div class="segments" aria-hidden="true"></div></div>
     </header>
     <footer class="position"><strong></strong><span></span></footer>
-    <section data-slide id="sql-joins" data-title="SQL JOINs med Raymond" data-chapter="Minicaféen" class="night">
+    <section data-slide id="sql-joins" data-title="SQL JOINs med Raymond" data-chapter="Minicaféen" class="night" data-syntax-theme="dark">
       <div class="cover-copy">
         <p>Med Raymond</p>
         <h1>SQL <em>JOINs</em></h1>
@@ -37,11 +38,11 @@
       </div>
       <img class="raymond" src="assets/primary-key.webp" alt="Raymond">
       <p class="cue" data-when="0">Hvor står kundens nummer på ordren? Find det samme nummer i kundetabellen.</p>
-      <p class="cue" data-when="1" hidden>Ordre 10 har <code>customer_id = 1</code>. I tabellen til venstre har <strong>Anna</strong> nummer 1.</p>
-      <p class="cue" data-when="2" hidden>Følg begge linjer. Ordre 10 og 12 tilhører Anna, selv om hun kun står én gang i <code>customers</code>.</p>
+      <p class="cue" data-when="1" hidden>Ordre 10 har <code data-syntax="sql">customer_id = 1</code>. I tabellen til venstre har <strong>Anna</strong> nummer 1.</p>
+      <p class="cue" data-when="2" hidden>Følg begge linjer. Ordre 10 og 12 tilhører Anna, selv om hun kun står én gang i <code data-syntax="text">customers</code>.</p>
     </section>
 
-    <section data-slide id="relationen" data-title="ER-diagram · primærnøgle, fremmednøgle og kardinalitet" data-chapter="Nøgler og relationer" data-steps="2" data-preview="1" class="night">
+    <section data-slide id="relationen" data-title="ER-diagram · primærnøgle, fremmednøgle og kardinalitet" data-chapter="Nøgler og relationer" data-steps="2" data-preview="1" class="night" data-syntax-theme="dark">
       <h2>Hvor mange ordrer må en kunde have?</h2>
       <div class="board">
         <div class="er">
@@ -59,15 +60,15 @@
       </div>
       <img class="raymond" src="assets/foreign-key.webp" alt="Raymond">
       <p class="cue" data-when="0">En primærnøgle (PK) identificerer én række. Hvilken fremmednøgle (FK) peger på kunden?</p>
-      <p class="cue" data-when="1" hidden>Læs mod højre. <code>0..*</code> betyder nul eller flere ordrer. Clara har ingen, og Anna har to.</p>
-      <p class="cue" data-when="2" hidden>Læs mod venstre. En ordre har højst én kunde. <code>customer_id</code> må være <code>NULL</code>, hvis købet er anonymt.</p>
+      <p class="cue" data-when="1" hidden>Læs mod højre. <code data-syntax="text">0..*</code> betyder nul eller flere ordrer. Clara har ingen, og Anna har to.</p>
+      <p class="cue" data-when="2" hidden>Læs mod venstre. En ordre har højst én kunde. <code data-syntax="text">customer_id</code> må være <code data-syntax="sql">NULL</code>, hvis købet er anonymt.</p>
     </section>
 
     <section data-slide id="krydsprodukt" data-title="CROSS JOIN · alle 12 kombinationer" data-chapter="Nøgler og relationer" data-steps="2" data-preview="2">
       <h2>Hvad hvis alle kunder får alle ordrer?</h2>
       <div class="board">
         <div class="matrix-board"><div class="matrix"></div><div>
-          <pre class="sql"><code><span><b>FROM</b> customers c</span>
+          <pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>FROM</b> customers c</span>
 <span><b>CROSS</b> <b>JOIN</b> orders o</span></code></pre>
           <div class="view" data-when="0"><div class="note"><h3>3 × 4</h3><p>Hvor mange par kan vi danne?</p></div></div>
           <div class="view" data-when="1" hidden><div class="note"><h3>4 par</h3><p>Anna sættes sammen med hver ordre.</p></div></div>
@@ -76,7 +77,7 @@
       </div>
       <img class="raymond" src="assets/curious.webp" alt="Raymond">
       <p class="cue" data-when="0">Der er tre kunder og fire ordrer. Sæt en finger på Anna, og følg rækken mod højre.</p>
-      <p class="cue" data-when="1" hidden>Et <code>CROSS JOIN</code> danner alle kombinationer. Selv den anonyme ordre 13 bliver sat sammen med Anna.</p>
+      <p class="cue" data-when="1" hidden>Et <code data-syntax="sql">CROSS JOIN</code> danner alle kombinationer. Selv den anonyme ordre 13 bliver sat sammen med Anna.</p>
       <p class="cue" data-when="2" hidden>Bo og Clara får også fire par hver. Det giver mening til kombinationer, men hvem købte egentlig hvad?</p>
     </section>
 
@@ -84,7 +85,7 @@
       <h2>Hvilke af de 12 par passer sammen?</h2>
       <div class="board">
         <div class="matrix-board"><div class="matrix"></div><div>
-          <pre class="sql"><code><span data-line="0"><b>ON</b> c.id = o.customer_id</span></code></pre>
+          <pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="0"><b>ON</b> c.id = o.customer_id</span></code></pre>
           <div class="view" data-when="0"><div class="note"><h3>Prøv med Anna</h3><p>Hvornår er de to numre ens?</p></div></div>
           <div class="view" data-when="1" hidden><div class="note"><h3>2 match</h3><p>Anna har id 1. Det står på to ordrer.</p></div></div>
           <div class="view" data-when="2" hidden><div class="note"><h3>3 match</h3><p>Bo har id 2. Clara har id 3.</p></div></div>
@@ -92,39 +93,39 @@
         </div></div>
       </div>
       <img class="raymond" src="assets/thinking.webp" alt="Raymond">
-      <p class="cue" data-when="0">Under hvert ordrenummer står ordrens <code>customer_id</code>. Sammenlign det med nummeret ud for kunden.</p>
+      <p class="cue" data-when="0">Under hvert ordrenummer står ordrens <code data-syntax="text">customer_id</code>. Sammenlign det med nummeret ud for kunden.</p>
       <p class="cue" data-when="1" hidden>For Anna er betingelsen sand ved 10 og 12 og falsk ved 11. Hvad med Bo og Clara?</p>
       <p class="cue" data-when="2" hidden>Kun et sandt udtryk giver et match. Bo får ordre 11. Ingen ordre har Claras kundenummer.</p>
-      <p class="cue" data-when="3" hidden><code>1 = NULL</code> er ukendt. Det samme gælder for Bo og Clara. Ingen af de tre får ordre 13.</p>
+      <p class="cue" data-when="3" hidden><code data-syntax="sql">1 = NULL</code> er ukendt. Det samme gælder for Bo og Clara. Ingen af de tre får ordre 13.</p>
     </section>
 
     <section data-slide id="join-betingelsen" data-title="Sådan læser du en JOIN" data-chapter="Nøgler og relationer" data-steps="2" data-preview="1">
       <h2>Sådan læser du en JOIN</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span data-line="2"><b>SELECT</b> c.name <b>AS</b> kunde,</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="2"><b>SELECT</b> c.name <b>AS</b> kunde,</span>
 <span data-line="2">       o.id <b>AS</b> ordre</span>
 <span data-line="0"><b>FROM</b> customers <b>AS</b> c</span>
 <span data-line="0"><b>INNER</b> <b>JOIN</b> orders <b>AS</b> o</span>
 <span data-line="1">  <b>ON</b> c.id = o.customer_id</span>
 <span data-line="2"><b>ORDER BY</b> c.id, o.id;</span></code></pre></div><div>
-        <div class="view" data-when="0"><div class="note"><h3>To aliaser</h3><p><code>c</code> står for kunderne.<br><code>o</code> står for ordrerne.</p></div></div>
+        <div class="view" data-when="0"><div class="note"><h3>To aliaser</h3><p><code data-syntax="text">c</code> står for kunderne.<br><code data-syntax="text">o</code> står for ordrerne.</p></div></div>
         <div class="view" data-when="1" hidden><div class="note"><h3>Ét krav pr. par</h3><p>Kundens id skal være lig med kundenummeret på ordren.</p></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="inner"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/primary-key.webp" alt="Raymond">
-      <p class="cue" data-when="0">Begge tabeller har et felt, der hedder <code>id</code>. Skriv <code>c.id</code> eller <code>o.id</code>, så det er tydeligt, hvilket du mener.</p>
-      <p class="cue" data-when="1" hidden><code>ON</code> er betingelsen fra vores matrix. <code>INNER JOIN</code> beholder hvert par, hvor den er sand.</p>
-      <p class="cue" data-when="2" hidden><code>SELECT</code> giver kolonnerne navne. <code>ORDER BY</code> sorterer først efter kunde-id og derefter efter ordre-id.</p>
+      <p class="cue" data-when="0">Begge tabeller har et felt, der hedder <code data-syntax="text">id</code>. Skriv <code data-syntax="sql">c.id</code> eller <code data-syntax="sql">o.id</code>, så det er tydeligt, hvilket du mener.</p>
+      <p class="cue" data-when="1" hidden><code data-syntax="sql">ON</code> er betingelsen fra vores matrix. <code data-syntax="sql">INNER JOIN</code> beholder hvert par, hvor den er sand.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">SELECT</code> giver kolonnerne navne. <code data-syntax="sql">ORDER BY</code> sorterer først efter kunde-id og derefter efter ordre-id.</p>
     </section>
 
     <section data-slide id="forkert-noegle" data-title="Fejlfinding · to forskellige id’er" data-chapter="Nøgler og relationer" data-steps="2">
       <h2>Hvorfor får Raymond nul rækker?</h2>
       <div class="board">
-        <div class="split "><div><div class="query"><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="split "><div><div class="query"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span><b>JOIN</b> orders o</span></code></pre>
-        <div class="view" data-when="0 1"><pre class="sql"><code><span data-line="1">  <b>ON</b> c.id = o.id;</span></code></pre></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span data-line="2">  <b>ON</b> c.id = o.customer_id;</span></code></pre></div></div></div><div>
+        <div class="view" data-when="0 1"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="1">  <b>ON</b> c.id = o.id;</span></code></pre></div>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="2">  <b>ON</b> c.id = o.customer_id;</span></code></pre></div></div></div><div>
         <div class="view" data-when="0"><div class="sheet" data-set="keys"></div></div>
         <div class="view" data-when="1" hidden><div class="note"><h3>1, 2, 3 ≠ 10, 11, 12, 13</h3><p>Kundens id sammenlignes med ordrens eget id.</p></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="inner"></div></div></div></div>
@@ -132,7 +133,7 @@
       <img class="raymond" src="assets/warning.webp" alt="Raymond">
       <p class="cue" data-when="0">Forespørgslen kan køre. Peg på de to kolonner, den sammenligner. Hvad beskriver de hver især?</p>
       <p class="cue" data-when="1" hidden>Selv hvis to id’er tilfældigt er ens, viser det intet om køberen. Find den kolonne, der henviser til kunden.</p>
-      <p class="cue" data-when="2" hidden>Brug fremmednøglen <code>o.customer_id</code>. Et almindeligt <code>JOIN</code> betyder det samme som <code>INNER JOIN</code>.</p>
+      <p class="cue" data-when="2" hidden>Brug fremmednøglen <code data-syntax="sql">o.customer_id</code>. Et almindeligt <code data-syntax="sql">JOIN</code> betyder det samme som <code data-syntax="sql">INNER JOIN</code>.</p>
     </section>
 
     <section data-slide id="inner-join" data-title="INNER JOIN finder par" data-chapter="Hvilke rækker bliver?" data-steps="3" data-preview="3">
@@ -141,8 +142,8 @@
         <div class="diagram matching"><div class="customers"></div><div class="orders"></div><div class="result"></div><svg class="wires" aria-hidden="true"></svg></div>
       </div>
       <img class="raymond" src="assets/curious.webp" alt="Raymond">
-      <p class="cue" data-when="0">Følg <code>c.id = o.customer_id</code> fra venstre mod højre. Hvilken række skal vi skrive først?</p>
-      <p class="cue" data-when="1" hidden>Anna matcher ordre 10. Feltet til venstre i resultatet kommer fra <code>customers</code>, feltet til højre fra <code>orders</code>.</p>
+      <p class="cue" data-when="0">Følg <code data-syntax="sql">c.id = o.customer_id</code> fra venstre mod højre. Hvilken række skal vi skrive først?</p>
+      <p class="cue" data-when="1" hidden>Anna matcher ordre 10. Feltet til venstre i resultatet kommer fra <code data-syntax="text">customers</code>, feltet til højre fra <code data-syntax="text">orders</code>.</p>
       <p class="cue" data-when="2" hidden>Ordre 12 matcher også Anna. Samme navn står nu i to rækker med hver sit ordrenummer.</p>
       <p class="cue" data-when="3" hidden>Bo matcher ordre 11. Det giver <strong>tre par fordelt på to kunder</strong>. Hvem savner vi i resultatet?</p>
     </section>
@@ -153,9 +154,9 @@
         <div class="comparison"><div class="result"></div><div class="extra"></div></div>
       </div>
       <img class="raymond" src="assets/question.webp" alt="Raymond">
-      <p class="cue" data-when="0"><code>INNER JOIN</code> viser kun par. Hvordan får vi også kunder med, som aldrig har bestilt noget?</p>
-      <p class="cue" data-when="1" hidden>Start i <code>customers</code> og brug <code>LEFT JOIN orders</code>. Clara får én række med <code>NULL</code> i ordrefeltet.</p>
-      <p class="cue" data-when="2" hidden>Begge resultater har Annas to ordrer. <code>LEFT JOIN</code> tilføjer kun en ekstra række for en kunde uden match.</p>
+      <p class="cue" data-when="0"><code data-syntax="sql">INNER JOIN</code> viser kun par. Hvordan får vi også kunder med, som aldrig har bestilt noget?</p>
+      <p class="cue" data-when="1" hidden>Start i <code data-syntax="text">customers</code> og brug <code data-syntax="sql">LEFT JOIN orders</code>. Clara får én række med <code data-syntax="sql">NULL</code> i ordrefeltet.</p>
+      <p class="cue" data-when="2" hidden>Begge resultater har Annas to ordrer. <code data-syntax="sql">LEFT JOIN</code> tilføjer kun en ekstra række for en kunde uden match.</p>
     </section>
 
     <section data-slide id="ordre-13" data-title="Den anonyme ordre" data-chapter="Hvilke rækker bliver?" data-steps="1" data-preview="1">
@@ -164,20 +165,20 @@
         <div class="diagram sources"><div class="customers"></div><div class="orders"></div><svg class="wires" aria-hidden="true"></svg></div>
       </div>
       <img class="raymond" src="assets/thinking.webp" alt="Raymond">
-      <p class="cue" data-when="0">Vi starter stadig med <code>customers</code> til venstre. Kig på den sidste ordre, og forudsig resultatet.</p>
-      <p class="cue" data-when="1" hidden>Ordre 13 har <code>NULL</code> i selve tabellen. Den matcher ingen kunde. Her bevarer vi kunderne, så ordren falder ud.</p>
+      <p class="cue" data-when="0">Vi starter stadig med <code data-syntax="text">customers</code> til venstre. Kig på den sidste ordre, og forudsig resultatet.</p>
+      <p class="cue" data-when="1" hidden>Ordre 13 har <code data-syntax="sql">NULL</code> i selve tabellen. Den matcher ingen kunde. Her bevarer vi kunderne, så ordren falder ud.</p>
     </section>
 
     <section data-slide id="right-join" data-title="RIGHT JOIN og omvendt LEFT JOIN" data-chapter="Hvilke rækker bliver?" data-steps="2" data-preview="1">
       <h2>Hvordan får vi det anonyme køb med?</h2>
       <div class="board">
         <div class="split "><div>
-        <div class="view" data-when="0 1"><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="view" data-when="0 1"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span data-line="0 1"><b>RIGHT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> c.id = o.customer_id</span>
 <span><b>ORDER BY</b> c.id, o.id;</span></code></pre></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span data-line="2"><b>FROM</b> orders o</span>
 <span data-line="2"><b>LEFT</b> <b>JOIN</b> customers c</span>
 <span>  <b>ON</b> c.id = o.customer_id</span>
@@ -186,15 +187,15 @@
         <div class="view" data-when="1 2" hidden><div class="sheet" data-set="right" data-mark="3"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/coffee.webp" alt="Raymond">
-      <p class="cue" data-when="0"><code>RIGHT JOIN</code> bevarer alle rækker fra tabellen til højre. Hvor skal der stå <code>NULL</code> ved ordre 13?</p>
-      <p class="cue" data-when="1" hidden>Ordre 13 får <code>NULL</code> i navnefeltet. Clara har ingen ordre og er derfor væk. Kan du vende forespørgslen?</p>
-      <p class="cue" data-when="2" hidden>Start med <code>orders</code>, og skift til <code>LEFT JOIN</code>. Med de samme kolonner og samme sortering får du samme svar.</p>
+      <p class="cue" data-when="0"><code data-syntax="sql">RIGHT JOIN</code> bevarer alle rækker fra tabellen til højre. Hvor skal der stå <code data-syntax="sql">NULL</code> ved ordre 13?</p>
+      <p class="cue" data-when="1" hidden>Ordre 13 får <code data-syntax="sql">NULL</code> i navnefeltet. Clara har ingen ordre og er derfor væk. Kan du vende forespørgslen?</p>
+      <p class="cue" data-when="2" hidden>Start med <code data-syntax="text">orders</code>, og skift til <code data-syntax="sql">LEFT JOIN</code>. Med de samme kolonner og samme sortering får du samme svar.</p>
     </section>
 
     <section data-slide id="full-join" data-title="FULL OUTER JOIN · begge sider" data-chapter="Hvilke rækker bliver?" data-steps="2" data-preview="2">
       <h2>Kan vi beholde både Clara og ordre 13?</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span data-line="0"><b>FULL</b> <b>OUTER</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> c.id = o.customer_id</span>
@@ -206,10 +207,10 @@
       <img class="raymond" src="assets/eureka.webp" alt="Raymond">
       <p class="cue" data-when="0">Start med de tre par. Hvor mange rækker mangler vi for at få begge sider med?</p>
       <p class="cue" data-when="1" hidden>Først tilføjer vi kunden uden ordre. Hvilken ordre har vi stadig ikke gjort rede for?</p>
-      <p class="cue" data-when="2" hidden><code>FULL JOIN</code> bevarer begge sider. Clara og ordre 13 får <strong>hver sin række</strong>. Intet viser, at de hører sammen.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">FULL JOIN</code> bevarer begge sider. Clara og ordre 13 får <strong>hver sin række</strong>. Intet viser, at de hører sammen.</p>
     </section>
 
-    <section data-slide id="join-kort" data-title="Interaktivt diagram · sammenlign fire JOIN-typer" data-chapter="Hvilke rækker bliver?" data-steps="3" data-preview="3" class="night">
+    <section data-slide id="join-kort" data-title="Interaktivt diagram · sammenlign fire JOIN-typer" data-chapter="Hvilke rækker bliver?" data-steps="3" data-preview="3" class="night" data-syntax-theme="dark">
       <h2>Hvad ændrer sig, når vi skifter JOIN?</h2>
       <div class="board">
         <div class="explorer">
@@ -247,33 +248,33 @@
       </div>
       <img class="raymond" src="assets/thinking.webp" alt="Raymond">
       <p class="cue" data-when="0">Tegn fire bjælker. Farv hvert match grønt, en kunde uden ordre blåt og en ordre uden kunde gult.</p>
-      <p class="cue" data-when="1" hidden><code>INNER</code> giver tre rækker. De tre par er også med i de øvrige varianter.</p>
-      <p class="cue" data-when="2" hidden><code>LEFT</code> og <code>RIGHT</code> giver begge fire rækker i vores café. Andre data kan give to forskellige antal.</p>
-      <p class="cue" data-when="3" hidden><code>FULL</code> giver fem rækker. Hvis vi blot lagde de to firere sammen, ville vi tælle hvert match to gange.</p>
+      <p class="cue" data-when="1" hidden><code data-syntax="sql">INNER</code> giver tre rækker. De tre par er også med i de øvrige varianter.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">LEFT</code> og <code data-syntax="sql">RIGHT</code> giver begge fire rækker i vores café. Andre data kan give to forskellige antal.</p>
+      <p class="cue" data-when="3" hidden><code data-syntax="sql">FULL</code> giver fem rækker. Hvis vi blot lagde de to firere sammen, ville vi tælle hvert match to gange.</p>
     </section>
 
     <section data-slide id="uden-ordrer" data-title="Find kunder uden ordrer · anti-join" data-chapter="Filtre og optælling" data-steps="2" data-preview="1">
       <h2>Hvem har aldrig bestilt noget?</h2>
       <div class="board">
-        <div class="split "><div><div class="query"><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="split "><div><div class="query"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> c.id = o.customer_id</span></code></pre>
-        <div class="view" data-when="0"><pre class="sql"><code><span><b>WHERE</b> …;</span></code></pre></div>
-        <div class="view" data-when="1 2" hidden><pre class="sql"><code><span data-line="1 2"><b>WHERE</b> o.id <b>IS</b> <b>NULL</b>;</span></code></pre></div></div></div><div>
+        <div class="view" data-when="0"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>WHERE</b> …;</span></code></pre></div>
+        <div class="view" data-when="1 2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="1 2"><b>WHERE</b> o.id <b>IS</b> <b>NULL</b>;</span></code></pre></div></div></div><div>
         <div class="view" data-when="0 1"><div class="sheet" data-set="left"></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="without" data-mark="0"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/question.webp" alt="Raymond">
       <p class="cue" data-when="0">Du har alle kunderne foran dig. Hvilket felt mangler kun en værdi, når kunden ikke har en ordre?</p>
-      <p class="cue" data-when="1" hidden>En rigtig ordre har altid et id. <code>IS NULL</code> tester for en manglende værdi. Hvem er tilbage efter filteret?</p>
+      <p class="cue" data-when="1" hidden>En rigtig ordre har altid et id. <code data-syntax="sql">IS NULL</code> tester for en manglende værdi. Hvem er tilbage efter filteret?</p>
       <p class="cue" data-when="2" hidden>Kun Clara har en række uden ordrenummer. En sådan søgning efter manglende match kaldes et <strong>anti-join</strong>.</p>
     </section>
 
     <section data-slide id="not-exists" data-title="NOT EXISTS · samme spørgsmål uden gentagne kunder" data-chapter="Filtre og optælling" data-steps="2" data-preview="1">
       <h2>Findes der en ordre til kunden?</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span><b>SELECT</b> c.name</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name</span>
 <span><b>FROM</b> customers c</span>
 <span data-line="2"><b>WHERE</b> <b>NOT</b> <b>EXISTS</b> (</span>
 <span data-line="1">  <b>SELECT</b> 1 <b>FROM</b> orders o</span>
@@ -285,21 +286,21 @@
       </div>
       <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
       <p class="cue" data-when="0">Se på én kunde ad gangen. Den indre forespørgsel leder efter ordrer med netop den kundes id.</p>
-      <p class="cue" data-when="1" hidden><code>EXISTS</code> er sand, så snart der findes en række. Derfor er det nok at skrive <code>SELECT 1</code>.</p>
-      <p class="cue" data-when="2" hidden><code>NOT EXISTS</code> vender svaret om. Kun Clara har ingen match. Resultatet har højst én række pr. kunde.</p>
+      <p class="cue" data-when="1" hidden><code data-syntax="sql">EXISTS</code> er sand, så snart der findes en række. Derfor er det nok at skrive <code data-syntax="sql">SELECT 1</code>.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">NOT EXISTS</code> vender svaret om. Kun Clara har ingen match. Resultatet har højst én række pr. kunde.</p>
     </section>
 
     <section data-slide id="not-in" data-title="NOT IN og NULL · når svaret er ukendt" data-chapter="Filtre og optælling" data-steps="2">
       <h2>Hvorfor forsvinder Clara med NOT IN?</h2>
       <div class="board">
         <div class="split "><div>
-        <div class="view" data-when="0 1"><pre class="sql"><code><span><b>SELECT</b> c.name</span>
+        <div class="view" data-when="0 1"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name</span>
 <span><b>FROM</b> customers c</span>
 <span data-line="0"><b>WHERE</b> c.id <b>NOT</b> <b>IN</b> (</span>
 <span data-line="1">  <b>SELECT</b> customer_id</span>
 <span data-line="1">  <b>FROM</b> orders</span>
 <span>);</span></code></pre></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name</span>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name</span>
 <span><b>FROM</b> customers c</span>
 <span><b>WHERE</b> c.id <b>NOT</b> <b>IN</b> (</span>
 <span>  <b>SELECT</b> customer_id</span>
@@ -307,13 +308,13 @@
 <span data-line="2">  <b>WHERE</b> customer_id <b>IS</b> <b>NOT</b> <b>NULL</b></span>
 <span>);</span></code></pre></div></div><div>
         <div class="view" data-when="0"><div class="sheet" data-set="keys" data-mark="3"></div></div>
-        <div class="view" data-when="1" hidden><div class="note"><h3>Ukendt</h3><p><code>3 ≠ 1</code> og <code>3 ≠ 2</code> er sande. Men hvad med <code>3 ≠ NULL</code>?</p></div></div>
+        <div class="view" data-when="1" hidden><div class="note"><h3>Ukendt</h3><p><code data-syntax="text">3 ≠ 1</code> og <code data-syntax="text">3 ≠ 2</code> er sande. Men hvad med <code data-syntax="text">3 ≠ NULL</code>?</p></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="noCustomer" data-mark="0"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/warning.webp" alt="Raymond">
-      <p class="cue" data-when="0">Ordre 13 gør, at listen indeholder <code>NULL</code>. Hvad betyder det, når databasen skal udelukke hvert nummer?</p>
-      <p class="cue" data-when="1" hidden>For Clara er svaret ukendt. <code>WHERE</code> beholder kun sande svar, så forespørgslen giver nul rækker.</p>
-      <p class="cue" data-when="2" hidden>Fjern <code>NULL</code> fra listen, og Clara kommer med igen. Her udtrykker <code>NOT EXISTS</code> spørgsmålet mere direkte.</p>
+      <p class="cue" data-when="0">Ordre 13 gør, at listen indeholder <code data-syntax="sql">NULL</code>. Hvad betyder det, når databasen skal udelukke hvert nummer?</p>
+      <p class="cue" data-when="1" hidden>For Clara er svaret ukendt. <code data-syntax="sql">WHERE</code> beholder kun sande svar, så forespørgslen giver nul rækker.</p>
+      <p class="cue" data-when="2" hidden>Fjern <code data-syntax="sql">NULL</code> fra listen, og Clara kommer med igen. Her udtrykker <code data-syntax="sql">NOT EXISTS</code> spørgsmålet mere direkte.</p>
     </section>
 
     <section data-slide id="on-filter" data-title="Filtrering i ON · behold alle kunder" data-chapter="Filtre og optælling" data-steps="2" data-preview="1">
@@ -321,7 +322,7 @@
       <div class="board">
         <div class="split "><div>
         <div class="view" data-when="0"><div class="sheet" data-set="quantity"></div></div>
-        <div class="view" data-when="1 2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="view" data-when="1 2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> c.id = o.customer_id</span>
@@ -333,14 +334,14 @@
       </div>
       <img class="raymond" src="assets/coffee.webp" alt="Raymond">
       <p class="cue" data-when="0">Vi skal stadig kunne se alle kunder. Hvilken ordre opfylder kravet, og hvor skal betingelsen stå?</p>
-      <p class="cue" data-when="1" hidden>Et ekstra krav i <code>ON</code> betyder, at kun ordre 10 kan matche. Hvad sker der med Bo og Clara?</p>
-      <p class="cue" data-when="2" hidden>Bo har en ordre, men ingen der opfylder kravet. <code>LEFT JOIN</code> giver både Bo og Clara en række med <code>NULL</code>.</p>
+      <p class="cue" data-when="1" hidden>Et ekstra krav i <code data-syntax="sql">ON</code> betyder, at kun ordre 10 kan matche. Hvad sker der med Bo og Clara?</p>
+      <p class="cue" data-when="2" hidden>Bo har en ordre, men ingen der opfylder kravet. <code data-syntax="sql">LEFT JOIN</code> giver både Bo og Clara en række med <code data-syntax="sql">NULL</code>.</p>
     </section>
 
     <section data-slide id="where-filter" data-title="Filtrering i WHERE · fra fire rækker til én" data-chapter="Filtre og optælling" data-steps="2" data-preview="1">
       <h2>Hvorfor mangler Bo pludselig?</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id</span>
 <span><b>FROM</b> customers c</span>
 <span><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> c.id = o.customer_id</span>
@@ -351,24 +352,24 @@
         <div class="view" data-when="2" hidden><div class="sheet" data-set="whereFilter" data-mark="0"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/confused.webp" alt="Raymond">
-      <p class="cue" data-when="0">Nu står kravet i <code>WHERE</code>. Se først alle fire rækker fra <code>LEFT JOIN</code>. Hvilke opfylder kravet?</p>
-      <p class="cue" data-when="1" hidden>For Bo er <code>1 >= 2</code> falsk. For Clara er <code>NULL >= 2</code> ukendt. Kun Annas ordre 10 opfylder kravet.</p>
-      <p class="cue" data-when="2" hidden><code>WHERE</code> filtrerer resultatet efter JOIN. I denne forespørgsel forsvinder alle kunder uden en ordre på mindst to styk.</p>
+      <p class="cue" data-when="0">Nu står kravet i <code data-syntax="sql">WHERE</code>. Se først alle fire rækker fra <code data-syntax="sql">LEFT JOIN</code>. Hvilke opfylder kravet?</p>
+      <p class="cue" data-when="1" hidden>For Bo er <code data-syntax="sql">1 >= 2</code> falsk. For Clara er <code data-syntax="sql">NULL >= 2</code> ukendt. Kun Annas ordre 10 opfylder kravet.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">WHERE</code> filtrerer resultatet efter JOIN. I denne forespørgsel forsvinder alle kunder uden en ordre på mindst to styk.</p>
     </section>
 
-    <section data-slide id="on-eller-where" data-title="Sammenlign ON og WHERE med samme LEFT JOIN" data-chapter="Filtre og optælling" data-steps="2" data-preview="2" class="night">
+    <section data-slide id="on-eller-where" data-title="Sammenlign ON og WHERE med samme LEFT JOIN" data-chapter="Filtre og optælling" data-steps="2" data-preview="2" class="night" data-syntax-theme="dark">
       <h2>Hvor skal kravet stå?</h2>
       <div class="board">
-        <div class="split even"><div><div class="condition">ON <span>… AND o.quantity >= 2</span></div>
+        <div class="split even"><div><div class="condition" data-syntax="sql">ON <span>… AND o.quantity >= 2</span></div>
         <div class="view" data-when="0"><div class="note"><h3>Vis hele kundelisten</h3><p>Hvem får et tomt ordrefelt?</p></div></div>
-        <div class="view" data-when="1 2" hidden><div class="sheet" data-set="onFilter" data-mark="1 2"></div></div></div><div><div class="condition">WHERE <span>o.quantity >= 2</span></div>
+        <div class="view" data-when="1 2" hidden><div class="sheet" data-set="onFilter" data-mark="1 2"></div></div></div><div><div class="condition" data-syntax="sql">WHERE <span>o.quantity >= 2</span></div>
         <div class="view" data-when="0 1"><div class="note"><h3>Vis kun store køb</h3><p>Hvilken kunde har en ordre med mindst to styk?</p></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="whereFilter" data-mark="0"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/thinking.webp" alt="Raymond">
-      <p class="cue" data-when="0">Begge starter med <code>customers LEFT JOIN orders</code> på kundenummer. Forudsig de to resultater.</p>
-      <p class="cue" data-when="1" hidden><code>ON</code> afgør, hvilke par der passer sammen. Uden match får kunden stadig en plads i venstre resultat.</p>
-      <p class="cue" data-when="2" hidden><code>WHERE</code> afgør, hvilke rækker der består testen bagefter. Her er ordre 10 den eneste, der består.</p>
+      <p class="cue" data-when="0">Begge starter med <code data-syntax="sql">customers LEFT JOIN orders</code> på kundenummer. Forudsig de to resultater.</p>
+      <p class="cue" data-when="1" hidden><code data-syntax="sql">ON</code> afgør, hvilke par der passer sammen. Uden match får kunden stadig en plads i venstre resultat.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">WHERE</code> afgør, hvilke rækker der består testen bagefter. Her er ordre 10 den eneste, der består.</p>
     </section>
 
     <section data-slide id="tael-ordrer" data-title="COUNT(*) eller COUNT(o.id) · tæl efter et LEFT JOIN" data-chapter="Filtre og optælling" data-steps="2" data-preview="2">
@@ -376,7 +377,7 @@
       <div class="board">
         <div class="split "><div>
         <div class="view" data-when="0"><div class="sheet" data-set="left" data-mark="3"></div></div>
-        <div class="view" data-when="1 2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name,</span>
+        <div class="view" data-when="1 2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name,</span>
 <span data-line="1">       <b>COUNT</b>(*) <b>AS</b> raekker,</span>
 <span data-line="2">       <b>COUNT</b>(o.id) <b>AS</b> ordrer</span>
 <span><b>FROM</b> customers c</span>
@@ -389,9 +390,9 @@
         <div class="view" data-when="2" hidden><div class="sheet" data-set="counts" data-mark="2"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/skeptical.webp" alt="Raymond">
-      <p class="cue" data-when="0">Start med et <code>LEFT JOIN</code> uden ekstra filter. Hver kunde skal have én linje i rapporten.</p>
-      <p class="cue" data-when="1" hidden><code>GROUP BY</code> samler rækkerne pr. kunde. <code>COUNT(*)</code> tæller også Claras række med tomt ordrefelt.</p>
-      <p class="cue" data-when="2" hidden><code>COUNT(o.id)</code> springer <code>NULL</code> over. Clara har én resultatrække, men <strong>nul ordrer</strong>.</p>
+      <p class="cue" data-when="0">Start med et <code data-syntax="sql">LEFT JOIN</code> uden ekstra filter. Hver kunde skal have én linje i rapporten.</p>
+      <p class="cue" data-when="1" hidden><code data-syntax="sql">GROUP BY</code> samler rækkerne pr. kunde. <code data-syntax="sql">COUNT(*)</code> tæller også Claras række med tomt ordrefelt.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">COUNT(o.id)</code> springer <code data-syntax="sql">NULL</code> over. Clara har én resultatrække, men <strong>nul ordrer</strong>.</p>
     </section>
 
     <section data-slide id="antal-varer" data-title="SUM og COALESCE · ordrer eller solgte styk" data-chapter="Filtre og optælling" data-steps="2" data-preview="1">
@@ -399,7 +400,7 @@
       <div class="board">
         <div class="split "><div>
         <div class="view" data-when="0"><div class="sheet" data-set="leftQty" data-mark="0 1"></div></div>
-        <div class="view" data-when="1 2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name, <b>COUNT</b>(o.id) <b>AS</b> ordrer,</span>
+        <div class="view" data-when="1 2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, <b>COUNT</b>(o.id) <b>AS</b> ordrer,</span>
 <span data-line="1">       <b>SUM</b>(o.quantity) <b>AS</b> stk</span>
 <span><b>FROM</b> customers c</span>
 <span><b>LEFT</b> <b>JOIN</b> orders o</span>
@@ -408,12 +409,12 @@
 <span><b>ORDER BY</b> c.id;</span></code></pre></div></div><div>
         <div class="view" data-when="0"><div class="note"><h3>Én række pr. kunde</h3><p>Læg antal styk sammen for Anna. Hvad giver summen for Clara?</p></div></div>
         <div class="view" data-when="1" hidden><div class="sheet" data-set="sums" data-mark="2"></div></div>
-        <div class="view" data-when="2" hidden><div class="sheet" data-set="sumsZero" data-mark="2"></div><div class="fix"><code>COALESCE(SUM(o.quantity), 0)</code></div></div></div></div>
+        <div class="view" data-when="2" hidden><div class="sheet" data-set="sumsZero" data-mark="2"></div><div class="fix"><code data-syntax="sql">COALESCE(SUM(o.quantity), 0)</code></div></div></div></div>
       </div>
       <img class="raymond" src="assets/coffee.webp" alt="Raymond">
       <p class="cue" data-when="0">Ordre 10 indeholder to espressoer. Ordre 12 indeholder én latte. Hvad skal vi tælle, og hvad skal vi lægge sammen?</p>
-      <p class="cue" data-when="1" hidden>Anna har købt tre styk. For Clara har <code>SUM</code> ingen tal at lægge sammen, så resultatet er <code>NULL</code>.</p>
-      <p class="cue" data-when="2" hidden>Erstat summen med udtrykket til højre. <code>COALESCE</code> vælger den første værdi, der ikke er <code>NULL</code>.</p>
+      <p class="cue" data-when="1" hidden>Anna har købt tre styk. For Clara har <code data-syntax="sql">SUM</code> ingen tal at lægge sammen, så resultatet er <code data-syntax="sql">NULL</code>.</p>
+      <p class="cue" data-when="2" hidden>Erstat summen med udtrykket til højre. <code data-syntax="sql">COALESCE</code> vælger den første værdi, der ikke er <code data-syntax="sql">NULL</code>.</p>
     </section>
 
     <section data-slide id="ordrekaeden" data-title="Diagram · kunder, ordrer og produkter" data-chapter="Tre tabeller" data-steps="3" data-preview="3">
@@ -425,15 +426,15 @@
       </div>
       <img class="raymond" src="assets/foreign-key.webp" alt="Raymond">
       <p class="cue" data-when="0">Midt på tavlen står ordren. Brug hver af de to fremmednøgler til at finde ét navn.</p>
-      <p class="cue" data-when="1" hidden>Følg <code>customer_id</code> mod venstre. Det er Anna, der har bestilt. Hvilken vare har hun valgt?</p>
-      <p class="cue" data-when="2" hidden>Følg <code>product_id</code> mod højre. Vare nummer 1 er en espresso. Hvor mange har Anna købt?</p>
-      <p class="cue" data-when="3" hidden><code>quantity</code> er 2. Én række på bonen fortæller os nu, at Anna har købt to espressoer.</p>
+      <p class="cue" data-when="1" hidden>Følg <code data-syntax="text">customer_id</code> mod venstre. Det er Anna, der har bestilt. Hvilken vare har hun valgt?</p>
+      <p class="cue" data-when="2" hidden>Følg <code data-syntax="text">product_id</code> mod højre. Vare nummer 1 er en espresso. Hvor mange har Anna købt?</p>
+      <p class="cue" data-when="3" hidden><code data-syntax="text">quantity</code> er 2. Én række på bonen fortæller os nu, at Anna har købt to espressoer.</p>
     </section>
 
     <section data-slide id="to-joins" data-title="To JOINs · vis alle ordrer med varenavn" data-chapter="Tre tabeller" data-steps="2" data-preview="2">
       <h2>Hvilken JOIN skal stå hvor?</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span data-line="2"><b>SELECT</b> o.id, c.name <b>AS</b> kunde,</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="2"><b>SELECT</b> o.id, c.name <b>AS</b> kunde,</span>
 <span data-line="2">       p.name <b>AS</b> vare, o.quantity</span>
 <span data-line="0"><b>FROM</b> orders o</span>
 <span data-line="1"><b>LEFT</b> <b>JOIN</b> customers c</span>
@@ -446,23 +447,23 @@
         <div class="view" data-when="2" hidden><div class="sheet" data-set="report" data-mark="3"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/question.webp" alt="Raymond">
-      <p class="cue" data-when="0">Rapporten skal have alle fire ordrer. Vi begynder derfor med <code>orders</code>. Hvilken forbindelse kan mangle?</p>
-      <p class="cue" data-when="1" hidden>Kunden er valgfri. <code>LEFT JOIN</code> til kunder bevarer ordre 13 og giver den et tomt navnefelt.</p>
-      <p class="cue" data-when="2" hidden>Hver ordre skal pege på en gyldig vare. Derfor bevarer <code>JOIN products</code> alle fire ordrer i denne model.</p>
+      <p class="cue" data-when="0">Rapporten skal have alle fire ordrer. Vi begynder derfor med <code data-syntax="text">orders</code>. Hvilken forbindelse kan mangle?</p>
+      <p class="cue" data-when="1" hidden>Kunden er valgfri. <code data-syntax="sql">LEFT JOIN</code> til kunder bevarer ordre 13 og giver den et tomt navnefelt.</p>
+      <p class="cue" data-when="2" hidden>Hver ordre skal pege på en gyldig vare. Derfor bevarer <code data-syntax="sql">JOIN products</code> alle fire ordrer i denne model.</p>
     </section>
 
     <section data-slide id="brudt-kaede" data-title="Fejlfinding · når næste JOIN fjerner en kunde" data-chapter="Tre tabeller" data-steps="2" data-preview="1">
       <h2>Hvor forsvandt Clara denne gang?</h2>
       <div class="board">
         <div class="split "><div>
-        <div class="view" data-when="0 1"><pre class="sql"><code><span><b>SELECT</b> c.name, o.id, p.name</span>
+        <div class="view" data-when="0 1"><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id, p.name</span>
 <span><b>FROM</b> customers c</span>
 <span data-line="0"><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> o.customer_id = c.id</span>
 <span data-line="1"><b>JOIN</b> products p</span>
 <span data-line="1">  <b>ON</b> p.id = o.product_id</span>
 <span><b>ORDER BY</b> c.id, o.id;</span></code></pre></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span><b>SELECT</b> c.name, o.id, p.name</span>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> c.name, o.id, p.name</span>
 <span><b>FROM</b> customers c</span>
 <span><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> o.customer_id = c.id</span>
@@ -475,8 +476,8 @@
       </div>
       <img class="raymond" src="assets/warning.webp" alt="Raymond">
       <p class="cue" data-when="0">Nu skal alle <strong>kunder</strong> være med. Det første LEFT JOIN bevarer Clara. Hvad sker der ved det næste JOIN?</p>
-      <p class="cue" data-when="1" hidden>Clara har intet <code>product_id</code> at matche på. Det efterfølgende INNER JOIN fjerner derfor hendes række.</p>
-      <p class="cue" data-when="2" hidden>Brug også <code>LEFT JOIN</code> til varer. Så får Clara <code>NULL</code> i både ordre- og varefeltet.</p>
+      <p class="cue" data-when="1" hidden>Clara har intet <code data-syntax="text">product_id</code> at matche på. Det efterfølgende INNER JOIN fjerner derfor hendes række.</p>
+      <p class="cue" data-when="2" hidden>Brug også <code data-syntax="sql">LEFT JOIN</code> til varer. Så får Clara <code data-syntax="sql">NULL</code> i både ordre- og varefeltet.</p>
     </section>
 
     <section data-slide id="usolgt" data-title="Øvelse · find usolgte produkter" data-chapter="Tre tabeller" data-steps="2">
@@ -485,18 +486,18 @@
         <div class="split "><div>
         <div class="view" data-when="0"><div class="sheet" data-set="products"></div></div>
         <div class="view" data-when="1" hidden><div class="sheet" data-set="productOrders"></div></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span><b>SELECT</b> p.name</span>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> p.name</span>
 <span><b>FROM</b> products p</span>
 <span data-line="2"><b>LEFT</b> <b>JOIN</b> orders o</span>
 <span>  <b>ON</b> o.product_id = p.id</span>
 <span data-line="2"><b>WHERE</b> o.id <b>IS</b> <b>NULL</b>;</span></code></pre></div></div><div>
         <div class="view" data-when="0"><div class="sheet" data-set="orderProducts"></div></div>
-        <div class="view" data-when="1" hidden><div class="note"><h3>Din tur</h3><p>Hvilket felt kan du teste med <code>IS NULL</code>?</p></div></div>
+        <div class="view" data-when="1" hidden><div class="note"><h3>Din tur</h3><p>Hvilket felt kan du teste med <code data-syntax="sql">IS NULL</code>?</p></div></div>
         <div class="view" data-when="2" hidden><div class="sheet" data-set="unsold" data-mark="0"></div></div></div></div>
       </div>
       <img class="raymond" src="assets/coffee.webp" alt="Raymond">
       <p class="cue" data-when="0">Peg på tabellen, hvor alle varer findes. Hvilken kolonne skal matche dens primærnøgle?</p>
-      <p class="cue" data-when="1" hidden>Begynd i <code>products</code>. Et LEFT JOIN til ordrer giver en række for hver vare, også den uden salg.</p>
+      <p class="cue" data-when="1" hidden>Begynd i <code data-syntax="text">products</code>. Et LEFT JOIN til ordrer giver en række for hver vare, også den uden salg.</p>
       <p class="cue" data-when="2" hidden>Croissant er den eneste usolgte vare. Ordre 13 tæller med som et salg af espresso, selv om kunden er ukendt.</p>
     </section>
 
@@ -506,16 +507,16 @@
         <div class="diagram sources twins"><div class="customers"></div><div class="neighbors"></div><svg class="wires" aria-hidden="true"></svg></div>
       </div>
       <img class="raymond" src="assets/curious.webp" alt="Raymond">
-      <p class="cue" data-when="0">Brug <code>customers</code> to gange med aliaserne <code>a</code> og <code>b</code>. Hvilke par får vi med <code>a.city = b.city</code>?</p>
+      <p class="cue" data-when="0">Brug <code data-syntax="text">customers</code> to gange med aliaserne <code data-syntax="text">a</code> og <code data-syntax="text">b</code>. Hvilke par får vi med <code data-syntax="sql">a.city = b.city</code>?</p>
       <p class="cue" data-when="1" hidden>Fem par har samme by. Tre af dem er kunder parret med sig selv. Hvordan kan vi fjerne dem?</p>
-      <p class="cue" data-when="2" hidden><code>a.id &lt;&gt; b.id</code> fjerner par med samme kunde, men Anna og Clara står stadig i begge retninger.</p>
-      <p class="cue" data-when="3" hidden><code>a.id &lt; b.id</code> giver én retning pr. par. Kun Anna og Clara bliver tilbage.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">a.id &lt;&gt; b.id</code> fjerner par med samme kunde, men Anna og Clara står stadig i begge retninger.</p>
+      <p class="cue" data-when="3" hidden><code data-syntax="sql">a.id &lt; b.id</code> giver én retning pr. par. Kun Anna og Clara bliver tilbage.</p>
     </section>
 
     <section data-slide id="self-join" data-title="SQL til SELF JOIN · undgå spejlvendte par" data-chapter="Par og gentagelser" data-steps="1" data-preview="1">
       <h2>Hvordan undgår vi spejlvendte par?</h2>
       <div class="board">
-        <div class="split "><div><pre class="sql"><code><span><b>SELECT</b> a.name, b.name, a.city</span>
+        <div class="split "><div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> a.name, b.name, a.city</span>
 <span data-line="0"><b>FROM</b> customers a</span>
 <span data-line="0"><b>JOIN</b> customers b</span>
 <span data-line="0">  <b>ON</b> a.city = b.city</span>
@@ -526,19 +527,19 @@
       </div>
       <img class="raymond" src="assets/thinking.webp" alt="Raymond">
       <p class="cue" data-when="0">Et SELF JOIN bruger samme tabel på begge sider. Til højre ser du alle par før kravet om rækkefølge.</p>
-      <p class="cue" data-when="1" hidden>Med <code>a.id &lt; b.id</code> står det mindste id først. Anna har id 1, og Clara har id 3. Begge bor i Viborg.</p>
+      <p class="cue" data-when="1" hidden>Med <code data-syntax="sql">a.id &lt; b.id</code> står det mindste id først. Anna har id 1, og Clara har id 3. Begge bor i Viborg.</p>
     </section>
 
-    <section data-slide id="ordrepar" data-title="Mange match · to gange to ordrer giver fire par" data-chapter="Par og gentagelser" data-steps="2" data-preview="1" class="night">
+    <section data-slide id="ordrepar" data-title="Mange match · to gange to ordrer giver fire par" data-chapter="Par og gentagelser" data-steps="2" data-preview="1" class="night" data-syntax-theme="dark">
       <h2>Kan to ordrer give fire par?</h2>
       <div class="board">
         <div class="pair-board">
-          <div><pre class="sql"><code><span><b>FROM</b> orders a</span>
+          <div><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>FROM</b> orders a</span>
 <span><b>JOIN</b> orders b</span>
 <span data-line="0">  <b>ON</b> a.customer_id = b.customer_id</span></code></pre>
         <div class="view" data-when="0"><div class="note"><h3>Annas ordrer</h3><p>Vi sætter ordre 10 og 12 på begge akser.</p></div></div>
         <div class="view" data-when="1" hidden><div class="note"><h3>2 × 2 = 4</h3><p>Hver ordre møder også sig selv.</p></div></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span data-line="2"> <b>AND</b> a.id &lt; b.id</span></code></pre></div></div>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span data-line="2"> <b>AND</b> a.id &lt; b.id</span></code></pre></div></div>
           <div class="pair-grid"></div>
         </div>
       </div>
@@ -553,7 +554,7 @@
       <div class="board">
         <div class="split "><div>
         <div class="view" data-when="0 1"><div class="sheet" data-set="double"></div></div>
-        <div class="view" data-when="2" hidden><pre class="sql"><code><span><b>SELECT</b> o.customer_id,</span>
+        <div class="view" data-when="2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> o.customer_id,</span>
 <span data-line="2">       <b>SUM</b>(o.quantity) <b>AS</b> stk</span>
 <span><b>FROM</b> orders o</span>
 <span><b>WHERE</b> o.customer_id = 1</span>
@@ -565,23 +566,23 @@
       <img class="raymond" src="assets/warning.webp" alt="Raymond">
       <p class="cue" data-when="0">Nu vil vi tælle solgte varer. Hvor mange gange optræder ordre 10 i den første kolonne?</p>
       <p class="cue" data-when="1" hidden>En række repræsenterer nu <strong>et par ordrer</strong>. Derfor lægger vi hver ordres antal til to gange.</p>
-      <p class="cue" data-when="2" hidden>Tæl direkte i <code>orders</code>, hvor en række stadig er én ordre. Hvis du har brug for parrene senere, så beregn summen først.</p>
+      <p class="cue" data-when="2" hidden>Tæl direkte i <code data-syntax="text">orders</code>, hvor en række stadig er én ordre. Hvis du har brug for parrene senere, så beregn summen først.</p>
     </section>
 
     <section data-slide id="vaelg-join" data-title="Quiz · vælg den rigtige JOIN" data-chapter="Prøv selv" data-steps="3">
       <h2>Hvilke rækker skal vi bevare?</h2>
       <div class="board">
         <div class="quiz">
-          <div><b>1</b><p>Alle kunder, også dem uden ordrer</p><div data-when="1 2 3"><code>LEFT JOIN</code><span>Clara er med</span></div></div>
-          <div><b>2</b><p>Kun kunder og ordrer, der matcher</p><div data-when="2 3"><code>INNER JOIN</code><span>Tre par</span></div></div>
-          <div><b>3</b><p>Alle kunder og alle ordrer</p><div data-when="3"><code>FULL JOIN</code><span>Clara og ordre 13</span></div></div>
+          <div><b>1</b><p>Alle kunder, også dem uden ordrer</p><div data-when="1 2 3"><code data-syntax="sql">LEFT JOIN</code><span>Clara er med</span></div></div>
+          <div><b>2</b><p>Kun kunder og ordrer, der matcher</p><div data-when="2 3"><code data-syntax="sql">INNER JOIN</code><span>Tre par</span></div></div>
+          <div><b>3</b><p>Alle kunder og alle ordrer</p><div data-when="3"><code data-syntax="sql">FULL JOIN</code><span>Clara og ordre 13</span></div></div>
         </div>
       </div>
       <img class="raymond" src="assets/question.webp" alt="Raymond">
-      <p class="cue" data-when="0">Vi starter i <code>customers</code> og kobler til <code>orders</code> på kundenummer. Vælg en JOIN til hvert spørgsmål.</p>
+      <p class="cue" data-when="0">Vi starter i <code data-syntax="text">customers</code> og kobler til <code data-syntax="text">orders</code> på kundenummer. Vælg en JOIN til hvert spørgsmål.</p>
       <p class="cue" data-when="1" hidden>Bevar venstre side. Anna fylder to rækker, Bo én og Clara én. Hvilken type giver kun parrene?</p>
       <p class="cue" data-when="2" hidden>Behold hvert match. Kun Anna og Bo er med. Hvilken type bevarer også den anonyme ordre og Clara?</p>
-      <p class="cue" data-when="3" hidden>Bevar begge sider med <code>FULL JOIN</code>. Hvordan ville du i stedet vise alle ordrer uden at tage Clara med?</p>
+      <p class="cue" data-when="3" hidden>Bevar begge sider med <code data-syntax="sql">FULL JOIN</code>. Hvordan ville du i stedet vise alle ordrer uden at tage Clara med?</p>
     </section>
 
     <section data-slide id="ny-ordre" data-title="Når Clara køber kaffe" data-chapter="Prøv selv" data-steps="2">
@@ -593,16 +594,16 @@
       </div>
       <img class="raymond" src="assets/coffee.webp" alt="Raymond">
       <p class="cue" data-when="0">Clara har kundenummer 3 og får ordre 14. Alle andre data er uændrede. Prøv at tegne de to resultater.</p>
-      <p class="cue" data-when="1" hidden>Begge giver fire rækker. Claras nye match erstatter den tidligere række med <code>NULL</code> i LEFT JOIN.</p>
-      <p class="cue" data-when="2" hidden><code>FULL JOIN</code> giver stadig fem rækker. Én række skifter indhold, men antallet af rækker er uændret.</p>
+      <p class="cue" data-when="1" hidden>Begge giver fire rækker. Claras nye match erstatter den tidligere række med <code data-syntax="sql">NULL</code> i LEFT JOIN.</p>
+      <p class="cue" data-when="2" hidden><code data-syntax="sql">FULL JOIN</code> giver stadig fem rækker. Én række skifter indhold, men antallet af rækker er uændret.</p>
     </section>
 
-    <section data-slide id="afslutning" data-title="Slutopgave · skriv to JOINs og forklar resultatet" data-chapter="Prøv selv" data-steps="2" class="night">
+    <section data-slide id="afslutning" data-title="Slutopgave · skriv to JOINs og forklar resultatet" data-chapter="Prøv selv" data-steps="2" class="night" data-syntax-theme="dark">
       <h2>Kan du forklare hver række på bonlisten?</h2>
       <div class="board">
         <div class="split "><div>
         <div class="view" data-when="0"><div class="note"><h3>Skriv SQL i par</h3><p>Vis alle ordrer med kundens navn og varen. Bevar det anonyme køb, og sortér efter ordrenummer.</p></div></div>
-        <div class="view" data-when="1 2" hidden><pre class="sql"><code><span><b>SELECT</b> o.id, c.name, p.name</span>
+        <div class="view" data-when="1 2" hidden><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span><b>SELECT</b> o.id, c.name, p.name</span>
 <span data-line="1"><b>FROM</b> orders o</span>
 <span data-line="1"><b>LEFT</b> <b>JOIN</b> customers c</span>
 <span data-line="1">  <b>ON</b> c.id = o.customer_id</span>
@@ -615,12 +616,13 @@
       </div>
       <img class="raymond" src="assets/proud.webp" alt="Raymond">
       <p class="cue" data-when="0">Brug de fem ordrer, inklusive Claras. Aftal først, hvad én række i jeres resultat skal betyde.</p>
-      <p class="cue" data-when="1" hidden>Hver ordre skal være med. Begynd i <code>orders</code>, og forbind kunderne med LEFT JOIN. Hvilken nøgle fører til varen?</p>
+      <p class="cue" data-when="1" hidden>Hver ordre skal være med. Begynd i <code data-syntax="text">orders</code>, og forbind kunderne med LEFT JOIN. Hvilken nøgle fører til varen?</p>
       <p class="cue" data-when="2" hidden>Find ordre 13 og 14. Forklar, hvorfor begge har en vare, men kun den ene har et kundenavn.</p>
     </section>
   </main>
   <script src="../shared/components/table.js"></script>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

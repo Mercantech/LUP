@@ -1,0 +1,27 @@
+/* De samme roller på papir, mørk tavle og den fremhævede linje. */
+:root {
+    --syntax-keyword: light-dark(#0b4795, #92d2ff);
+    --syntax-flow: light-dark(#732172, #eab5ff);
+    --syntax-type: light-dark(#005d48, #75ebc4);
+    --syntax-method: light-dark(#823900, #ffd778);
+    --syntax-property: light-dark(#06495a, #c5e9ff);
+    --syntax-string: light-dark(#932e12, #ffae87);
+    --syntax-number: light-dark(#465909, #c1e68c);
+    --syntax-comment: light-dark(#495744, #b2d8be);
+    --syntax-operator: light-dark(#72245d, #f8bde6);
+    --syntax-name: light-dark(#163855, #fff4dc);
+    --syntax-variable: light-dark(#613483, #e0c3ff);
+}
+:where([data-syntax-theme="dark"]) { color-scheme: dark; }
+:where([data-syntax-theme="light"]) { color-scheme: light; }
+lup-token[data-token="keyword"] { color: var(--syntax-keyword); }
+lup-token[data-token="flow"] { color: var(--syntax-flow); }
+lup-token[data-token="type"] { color: var(--syntax-type); }
+lup-token[data-token="method"] { color: var(--syntax-method); }
+lup-token[data-token="property"] { color: var(--syntax-property); }
+lup-token[data-token="string"] { color: var(--syntax-string); }
+lup-token[data-token="number"] { color: var(--syntax-number); }
+lup-token[data-token="comment"] { color: var(--syntax-comment); }
+lup-token[data-token="operator"] { color: var(--syntax-operator); }
+lup-token[data-token="name"] { color: var(--syntax-name); }
+lup-token[data-token="variable"] { color: var(--syntax-variable); }

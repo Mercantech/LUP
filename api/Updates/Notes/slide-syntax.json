@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "title": "Læs kode med farver i LUP Slides",
+  "description": "Nu kan du skelne nøgleord, metoder og værdier på farven i ni slidesæt. Prøv Bilbos HTTP-eksempel. Find requestId i det, appen sender, og tryk på højre pil for at se, hvor Bilbo sender ordrenummeret tilbage.",
+  "link": { "path": "/slides/idempotency#http", "label": "Se Bilbos HTTP-eksempel" },
+  "after": {
+    "id": "slide-syntax",
+    "alt": "Appens POST og Bilbos svar står side om side. Farverne adskiller felter, tekst og tal. requestId og Location er fremhævet."
+  },
+  "authors": ["Mathias"]
+}

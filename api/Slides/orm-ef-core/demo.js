@@ -55,48 +55,6 @@
         }
     }
 
-    // Ordforrådet i Bilbos eksempler. Jam er en type, mens o.Jam er en egenskab.
-    const keywords = new Set('public sealed class static var new get set long int string bool'.split(' '));
-    const types = new Set(['Jam', 'Order', 'Guid', 'JamDbContext', 'DbContext', 'DbContextOptions',
-        'DbSet', 'IQueryable', 'DeleteBehavior', 'Console', 'InvalidOperationException', 'DbUpdateConcurrencyException']);
-    const methodNames = new Set(['Where', 'OrderBy', 'Select', 'Add', 'Include', 'AddDbContext', 'FindAsync', 'SingleAsync']);
-
-    function syntax(word, index, line) {
-        if (word.startsWith('"')) return 'string';
-        if (/^\d/.test(word)) return 'number';
-        if (keywords.has(word)) return 'keyword';
-        if (['await', 'foreach', 'in', 'throw', '=>', '??'].includes(word)) return 'flow';
-        if (types.has(word) && line[index - 1] !== '.') return 'type';
-        if (methodNames.has(word) || /^(?:<\w+>)?\(/.test(line.slice(index + word.length))) return 'method';
-        if (/^[A-Z]/.test(word)) return 'property';
-    }
-
-    // Bevar mark, data-lit og de skjulte svar. Farv kun tekstnoderne, én gang ved start.
-    for (const example of document.querySelectorAll('[data-cs]')) {
-        const walker = document.createTreeWalker(example, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
-        for (const node of nodes) {
-            if (node.parentElement.closest('.comment')) continue;
-            const text = node.data;
-            const fragment = document.createDocumentFragment();
-            let start = 0;
-            for (const match of text.matchAll(/"(?:\\.|[^"\\])*"|\w+|=>|\?\?/g)) {
-                const kind = syntax(match[0], match.index, text);
-                if (!kind) continue;
-                const span = document.createElement('span');
-                span.className = 'cs-' + kind;
-                span.textContent = match[0];
-                fragment.append(text.slice(start, match.index), span);
-                start = match.index + match[0].length;
-            }
-            if (start) {
-                fragment.append(text.slice(start));
-                node.replaceWith(fragment);
-            }
-        }
-    }
-
     document.querySelectorAll('[data-slide]').forEach((slide, i) => {
         const header = slide.querySelector('header');
         if (header) header.dataset.page = 'EF Core   /   ' + String(i+1).padStart(2, '0');

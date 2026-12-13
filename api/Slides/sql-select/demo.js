@@ -131,14 +131,14 @@
   }
   function code(text,phase) {
     const line = make('code','sql');
+    line.dataset.syntax = 'sql';
+    line.dataset.syntaxTheme = 'dark';
     line.style.setProperty('--size',Math.min(39,Math.floor(2480/text.length))+'px');
     let active = '';
     for (const token of text.split(/('[^']*'|\b[A-Za-z_]+\b|\b\d+\b)/)) {
       if (!token) continue;
       if (['SELECT','FROM','WHERE','ORDER','LIMIT','AND','OR'].includes(token)) active = token;
-      const cls = token.startsWith("'") || /^\d+$|^TRUE$/.test(token) ? 'literal' :
-        /^[A-Z]+$/.test(token) ? 'keyword' : '';
-      const word = make('span',cls,token);
+      const word = make('span','',token);
       if ((phase==='cols' && active==='SELECT') || (phase==='table' && active==='FROM') ||
           (phase==='where' && ['WHERE','ORDER'].includes(active)) || (phase==='mid' && active==='WHERE') ||
           (phase==='hits' && ['AND','OR','LIMIT'].includes(active))) word.classList.add('hot');
@@ -146,9 +146,12 @@
     }
     return line;
   }
-  function hint(label,help) {
+  function hint(label,help,{labelSyntax,hintSyntax}={}) {
     const aside = make('div','hint');
-    aside.append(make('strong','',label),make('span','',help));
+    const title = make('strong','',label), detail = make('span','',help);
+    if (labelSyntax) title.dataset.syntax=labelSyntax;
+    if (hintSyntax) detail.dataset.syntax=hintSyntax;
+    aside.append(title,detail);
     return aside;
   }
   function reveal(board,ex,params,motion=false) {
@@ -173,7 +176,7 @@
         else transfer(from,to);
       }
     } else {
-      const aside = hint(params.label,params.hint);
+      const aside = hint(params.label,params.hint,params);
       board.append(aside);
       if (motion) {
         rise(aside);
@@ -219,7 +222,7 @@
     if (phase==='cols') light(t,['city'],'pick');
     if (phase==='row' || phase==='cell') mark(t,[3],phase==='cell'?['city']:[]);
     if (phase==='hits') mark(t,[1,3,6],['city']);
-    scene.append(left,hint(params.label,params.hint));
+    scene.append(left,hint(params.label,params.hint,params));
   }
   function words(scene,phase) {
     scene.append(make('p','ask','“Jeg vil se alle kundernes navne.”'));
@@ -236,11 +239,13 @@
     const panel=make('div','fault');
     panel.append(code('SELECT name FROM customers',''),code("WHERE city =",''));
     const line = panel.lastElementChild;
-    line.append(make('span',phase==='fix'?'literal':phase==='bug'?'wrong':'',phase==='fix'?" 'Viborg'":' Viborg'),';');
+    const value = make('span',phase==='fix'?'literal':phase==='bug'?'wrong':'',phase==='fix'?" 'Viborg'":' Viborg');
+    if (phase==='bug') value.dataset.syntax='text';
+    line.append(value,';');
     scene.append(panel, hint(...({
       ask:['Hvor er fejlen?','Kig efter tekstværdien'],
       bug:['Ukendt kolonne','PostgreSQL leder efter viborg'],
-      fix:['Tekst i SQL',"'Viborg'"]
+      fix:['Tekst i SQL',"'Viborg'",{hintSyntax:'sql'}]
     })[phase]));
   }
   function recap(scene,cues,step) {
@@ -262,12 +267,15 @@
   }
   function lab(scene,step,cue,motion) {
     const toolbar=make('div','sql lab');
+    toolbar.dataset.syntax='sql';
+    toolbar.dataset.syntaxTheme='dark';
     const pick=menu('Vælg kolonner',['name','city','name, city','city, name','id, name'],step?'name, city':'name');
     const city=menu('Vælg by',['Viborg','Aarhus','Aalborg','Odense'],step?'Aarhus':'Viborg');
     const run=make('button','','Kør');
     run.type='button';
-    toolbar.append(make('b','','SELECT'),pick,make('b','','FROM'),'customers',make('b','','WHERE'),'city =',"'",
-      city,"';",run);
+    for (const control of [pick,city,run]) control.dataset.syntax='text';
+    toolbar.append(make('b','','SELECT'),pick,make('b','','FROM'),'customers',make('b','','WHERE'),
+      make('span','',"city ='"),city,make('span','',"';"),run);
     const board=make('div','board');
     board.setAttribute('aria-live','polite');
     scene.append(toolbar,board);

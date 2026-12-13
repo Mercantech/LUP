@@ -254,10 +254,10 @@ try {
     await deck('orm-ef-core').locator('.open-index').click();
     await page.locator('.overview a[href$="#linq"]').click();
     await at('linq',0);
-    const where = frame.locator('#linq pre .cs-method').filter({hasText:'Where'});
+    const where = frame.locator('#linq pre [data-token="method"]').filter({hasText:'Where'});
     const ink = node => node.evaluate(el => getComputedStyle(el).color);
     const initialInk = await ink(where);
-    assert.notEqual(initialInk, await ink(frame.locator('#linq pre .cs-keyword').first()));
+    assert.notEqual(initialInk, await ink(frame.locator('#linq pre [data-token="keyword"]').first()));
     await key('PageDown');await at('linq',1);
     assert.notEqual(await ink(where), initialInk);
     await key('PageUp');await at('linq',0);

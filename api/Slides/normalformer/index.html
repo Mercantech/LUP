@@ -7,6 +7,7 @@
   <title>Normalformer med Raymond</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
 </head>
 <body>
   <main id="stage">
@@ -314,7 +315,7 @@
         <p class="cue"><strong>Nej.</strong> Kombinationen af bon og vare er stadig en kandidatnøgle. Varenavn afhænger kun af vare.</p>
       </div>
       <div class="view" data-at="2" hidden>
-        <div class="board"><div class="pair "><div class="schema"><h3>Linje</h3><div class="fields"><span class="piece key" data-move="field-Id">Id</span><span class="piece " data-move="field-Bon">Bon</span><span class="piece " data-move="field-Vare">Vare</span><span class="piece " data-move="field-Antal">Antal</span></div></div><div class="note "><h3>Bevar begge garantier</h3><p>Brug også <code>UNIQUE (bon_id, vare_id)</code> og kræv en værdi i begge felter.</p></div></div></div>
+        <div class="board"><div class="pair "><div class="schema"><h3>Linje</h3><div class="fields"><span class="piece key" data-move="field-Id">Id</span><span class="piece " data-move="field-Bon">Bon</span><span class="piece " data-move="field-Vare">Vare</span><span class="piece " data-move="field-Antal">Antal</span></div></div><div class="note "><h3>Bevar begge garantier</h3><p>Brug også <code data-syntax="sql">UNIQUE (bon_id, vare_id)</code> og kræv en værdi i begge felter.</p></div></div></div>
         <p class="cue">Flyt varenavnet til varetabellen. Et løbenummer gør det lettere at pege på en række, men ændrer ikke afhængighederne.</p>
       </div>
     </section>
@@ -407,7 +408,7 @@
       <h2>Hvad kan databasen selv afvise?</h2>
       <img class="raymond" src="assets/typing.webp" alt="Raymond">
       <div class="view" data-at="0">
-        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>CREATE TABLE linje (</span>
 <span>  bon_id  INT REFERENCES bon(bon_id),</span>
 <span>  vare_id INT REFERENCES vare(vare_id),</span>
 <span>  antal INT NOT NULL CHECK (antal &gt; 0),</span>
@@ -417,7 +418,7 @@
         <p class="cue">Vi bruger PostgreSQL. Tabellerne bon og vare findes allerede. Må vi indsætte vare 1 på bon 10 igen?</p>
       </div>
       <div class="view" data-at="1" hidden>
-        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>CREATE TABLE linje (</span>
 <span>  bon_id  INT REFERENCES bon(bon_id),</span>
 <span>  vare_id INT REFERENCES vare(vare_id),</span>
 <span>  antal INT NOT NULL CHECK (antal &gt; 0),</span>
@@ -427,7 +428,7 @@
         <p class="cue">Nej. Den anden række bruger samme nøgle. Vi må opdatere antal, hvis den nye vare har samme stykpris.</p>
       </div>
       <div class="view" data-at="2" hidden>
-        <div class="board"><div class="pair "><pre class="sql"><code><span>CREATE TABLE linje (</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>CREATE TABLE linje (</span>
 <span class="lit">  bon_id  INT REFERENCES bon(bon_id),</span>
 <span class="lit">  vare_id INT REFERENCES vare(vare_id),</span>
 <span class="lit">  antal INT NOT NULL CHECK (antal &gt; 0),</span>
@@ -442,7 +443,7 @@
       <h2>Kan vi genskabe ordrearket?</h2>
       <img class="raymond" src="assets/join.webp" alt="Raymond">
       <div class="view" data-at="0">
-        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
 <span>       l.antal, l.stykpris</span>
 <span>FROM bon AS b</span>
 <span class="lit">JOIN kunde AS k USING (kunde_id)</span>
@@ -452,7 +453,7 @@
         <p class="cue">USING sammenligner kolonner med samme navn. Tre boner finder hver én kunde. Hvad sker der ved næste JOIN?</p>
       </div>
       <div class="view" data-at="1" hidden>
-        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
 <span>       l.antal, l.stykpris</span>
 <span>FROM bon AS b</span>
 <span>JOIN kunde AS k USING (kunde_id)</span>
@@ -462,7 +463,7 @@
         <p class="cue">Bon 10 matcher to linjer. Derfor får vi fire rækker fra de tre boner.</p>
       </div>
       <div class="view" data-at="2" hidden>
-        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>SELECT b.bon_id, k.navn, v.varenavn,</span>
 <span>       l.antal, l.stykpris</span>
 <span>FROM bon AS b</span>
 <span>JOIN kunde AS k USING (kunde_id)</span>
@@ -519,7 +520,7 @@
         <p class="cue">Her er fejlen. To espressoer til 30 kr. giver 60 kr. Vi har lagt fire kroner til et køb, der er afsluttet.</p>
       </div>
       <div class="view" data-at="2" hidden>
-        <div class="board"><div class="pair "><pre class="sql"><code><span class="lit">SELECT SUM(antal * stykpris)</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span class="lit">SELECT SUM(antal * stykpris)</span>
 <span>FROM linje</span>
 <span>WHERE bon_id = 10;</span></code></pre><div class="receipt "><div class="shop">Minicaféen</div><p>Bon 10 <b>Anna</b></p><div><p>2 × Espresso <b>56,00</b></p><p>1 × Croissant <b>22,50</b></p></div><p>I alt <b>78,50 kr.</b></p><small>Espresso pr. stk. 28,00 kr.</small></div></div></div>
         <p class="cue">Hent den aftalte stykpris fra linjen. Den rigtige bon er stadig <strong>78,50 kr.</strong></p>
@@ -530,7 +531,7 @@
       <h2>Skal totalen være en ekstra kolonne?</h2>
       <img class="raymond" src="assets/question.webp" alt="Raymond">
       <div class="view" data-at="0">
-        <div class="board"><div class="pair "><pre class="sql"><code><span>SELECT bon_id,</span>
+        <div class="board"><div class="pair "><pre data-syntax="sql" data-syntax-theme="dark" class="sql"><code><span>SELECT bon_id,</span>
 <span class="lit">       SUM(antal * stykpris) AS total</span>
 <span>FROM linje</span>
 <span>GROUP BY bon_id</span>
@@ -704,6 +705,7 @@
   </main>
   <script src="../shared/components/table.js"></script>
   <script src="demo.js"></script>
+  <script src="../shared/components/syntax.js"></script>
   <script src="../shared/navigation.js"></script>
 </body>
 </html>

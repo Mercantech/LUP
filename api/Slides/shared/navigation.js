@@ -30,6 +30,7 @@
         stage.dataset.step = String(step);
         slide.dataset.step = String(step);
         window.renderStep?.({ slide, index, step, animate: animate && !reduced.matches });
+        window.SlideSyntax?.highlight(slide);
         if (!animate || reduced.matches) finish();
         const state = {
             type: 'state', id: slide.id, title: slide.dataset.title,
