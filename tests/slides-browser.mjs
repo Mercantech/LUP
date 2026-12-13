@@ -311,6 +311,23 @@ try {
     await page.locator('.player-bar a').first().click();
     assert.equal(await search.inputValue(),'SELECT i SQL');
     await search.fill('');
+    await search.fill('scopes');
+    await deck('scopes-csharp').locator('.open-index').click();
+    await page.locator('.overview a[href$="#koe"]').click();
+    await at('koe',0);
+    const queue = frame.locator('#koe');
+    const time = () => queue.locator('.answer').innerText();
+    await queue.getByLabel('Fragt pr. kald').selectOption('180');
+    await key('PageDown');await at('koe',1);await finishStep();
+    assert.equal(await time(),'C venter 200 ms og er færdig efter 400 ms.');
+    await key('PageDown');await at('koe',2);await finishStep();
+    assert.equal(await time(),'C venter 20 ms og er færdig efter 220 ms.');
+    await key('PageUp');await at('koe',1);
+    assert.equal(await queue.locator('select').inputValue(),'180');
+    assert.equal(await time(),'C venter 200 ms og er færdig efter 400 ms.');
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'scopes');
+    await search.fill('');
     await search.fill('MoSCoW');
     await deck('moscow').locator('.open-index').click();
     await page.locator('.overview a[href$="#tidspres"]').click();
@@ -355,7 +372,7 @@ try {
     await snap('mobile');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
-    console.log('Slides OK: download i tre formater, galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core, SELECT, MoSCoW og mobil.');
+    console.log('Slides OK: download i tre formater, galleri, filter, oversigt, isolering, dobbelttryk, sammenligning, tilbage, fuldskærm, direkte start, ORDER BY, tredje normalform, idempotens, Blazor-binding, EF Core, SELECT, scopes, MoSCoW og mobil.');
 } catch (e) {
     await snap('failed');
     console.log(page.url(),(await page.locator('body').innerText()).slice(0,450),errors.slice(0,4));

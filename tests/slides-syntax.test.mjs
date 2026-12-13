@@ -22,7 +22,8 @@ async function fixture(t, html) {
 test('data-syntax preserves source text and assigns language-specific roles', async t => {
     const page = await fixture(t, '<pre></pre>');
     const examples = {
-        csharp: ['var jam = await db.Jams.FindAsync(1L);', { var: 'keyword', await: 'flow', Jams: 'property', FindAsync: 'method', '1L': 'number' }],
+        csharp: ['var jam = await db.Jams.FindAsync(1L);\nvoid Vis(scoped ReadOnlySpan<int> tal) { }',
+            { var: 'keyword', await: 'flow', Jams: 'property', FindAsync: 'method', '1L': 'number', scoped: 'keyword', ReadOnlySpan: 'type' }],
         sql: ['SELECT COUNT(*) FROM "Jams" WHERE id = @id', { SELECT: 'keyword', COUNT: 'method', '@id': 'variable' }],
         json: ['{"name":"Brombær","ok":true}', { '"name"': 'property', '"Brombær"': 'string', true: 'keyword' }],
         http: ['POST /api/jams HTTP/1.1\n\n{"qty":2}', { POST: 'keyword', '/api/jams': 'string', '"qty"': 'property' }],

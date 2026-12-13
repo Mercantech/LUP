@@ -17,7 +17,7 @@
     const csKeywords = words(
         'abstract as async base bool byte char class const decimal default delegate double dynamic enum event explicit ' +
         'extern false float get implicit init int interface internal is long namespace new not null object operator out ' +
-        'override params partial private protected public readonly record ref required sealed set short static string ' +
+        'override params partial private protected public readonly record ref required scoped sealed set short static string ' +
         'struct this true typeof uint ulong ushort using var virtual void where with');
     const flow = words('await break case catch continue do else finally for foreach if in lock return switch throw try when while yield');
     const methods = words('Add AddDbContext Where OrderBy OrderByDescending Select FindAsync SingleAsync Include');

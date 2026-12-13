@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-scopes-csharp": {
+    "source": ".tools/scopes/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 115714,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "87bb151d + Scopes i C# og .NET",
+    "sourceSha256": "74a2084214bba133c85d968f73dcf94b00bbbb2ddb0713edbf54339bdb21354a",
+    "note": "Forsiden med de tre undervisere i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
   "slide-syntax": {
     "source": ".tools/standard-syntax/player.png",
     "crop": null,

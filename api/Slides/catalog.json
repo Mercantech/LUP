@@ -1906,5 +1906,241 @@
       }
     ],
     "cover": "previews/moscow.webp"
+  },
+  {
+    "slug": "scopes-csharp",
+    "title": "Scopes i C# og .NET med Iben, Bilbo og Raymond",
+    "subject": "Programmering",
+    "level": "H1 og H2",
+    "description": "Følg en kurv gennem C#, Blazor, ASP.NET Core og EF Core. Se forskellen på transient, scoped og singleton, og prøv, hvad et langt lån af en databaseforbindelse koster.",
+    "keywords": [
+      "scope",
+      "scopes",
+      "levetid",
+      "gyldighedsområde",
+      "synlighed",
+      "C#",
+      ".NET 10",
+      "dotnet",
+      "dependency injection",
+      "DI",
+      "using",
+      "Blazor",
+      "ASP.NET Core",
+      "transient",
+      "scoped",
+      "singleton",
+      "DbContext",
+      "EF Core",
+      "PostgreSQL",
+      "Npgsql",
+      "connection pooling",
+      "Iben Ildflue",
+      "Bilbo Backend",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "iben",
+      "bilbo",
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "scopes",
+        "title": "Scopes i C# og .NET",
+        "thumbnail": "previews/scopes.webp"
+      },
+      {
+        "id": "varen",
+        "title": "To kunder åbner den samme vare",
+        "thumbnail": "previews/varen.webp"
+      },
+      {
+        "id": "tre-spoergsmaal",
+        "title": "Hvad mener vi med scope?",
+        "thumbnail": "previews/tre-spoergsmaal.webp"
+      },
+      {
+        "id": "blokken",
+        "title": "Hvor kan Iben bruge antal?",
+        "thumbnail": "previews/blokken.webp"
+      },
+      {
+        "id": "tildeling",
+        "title": "Er en synlig variabel altid klar til brug?",
+        "thumbnail": "previews/tildeling.webp"
+      },
+      {
+        "id": "moenster",
+        "title": "Hvornår har et mønster fundet en vare?",
+        "thumbnail": "previews/moenster.webp"
+      },
+      {
+        "id": "komponent",
+        "title": "Hvad husker Iben ved næste klik?",
+        "thumbnail": "previews/komponent.webp"
+      },
+      {
+        "id": "felt",
+        "title": "Hvad sker der, når navnene er ens?",
+        "thumbnail": "previews/felt.webp"
+      },
+      {
+        "id": "adgang",
+        "title": "Hvor går grænsen i en .NET-løsning?",
+        "thumbnail": "previews/adgang.webp"
+      },
+      {
+        "id": "closure",
+        "title": "Kan en lokal variabel overleve metoden?",
+        "thumbnail": "previews/closure.webp"
+      },
+      {
+        "id": "using",
+        "title": "Hvem lukker filen, hvis noget fejler?",
+        "thumbnail": "previews/using.webp"
+      },
+      {
+        "id": "di",
+        "title": "Hvem laver de objekter, Bilbo skal bruge?",
+        "thumbnail": "previews/di.webp"
+      },
+      {
+        "id": "levetider",
+        "title": "Hvilke objekter får A og B?",
+        "thumbnail": "previews/levetider.webp"
+      },
+      {
+        "id": "vaelg",
+        "title": "Hvad afgør dit valg af levetid?",
+        "thumbnail": "previews/vaelg.webp"
+      },
+      {
+        "id": "to-opslag",
+        "title": "Skaber et nyt sæt klammer et DI-scope?",
+        "thumbnail": "previews/to-opslag.webp"
+      },
+      {
+        "id": "oprydning",
+        "title": "Hvornår kalder DI Dispose?",
+        "thumbnail": "previews/oprydning.webp"
+      },
+      {
+        "id": "singleton",
+        "title": "Hvad går galt, hvis kataloget gemmer kurven?",
+        "thumbnail": "previews/singleton.webp"
+      },
+      {
+        "id": "baggrund",
+        "title": "Hvordan får et baggrundsjob sit eget scope?",
+        "thumbnail": "previews/baggrund.webp"
+      },
+      {
+        "id": "blazor",
+        "title": "Hvor længe varer scoped i Blazor?",
+        "thumbnail": "previews/blazor.webp"
+      },
+      {
+        "id": "ef-core",
+        "title": "Hvad deler Bilbo i ét API-kald?",
+        "thumbnail": "previews/ef-core.webp"
+      },
+      {
+        "id": "enhed",
+        "title": "Hvor længe bør en DbContext leve?",
+        "thumbnail": "previews/enhed.webp"
+      },
+      {
+        "id": "parallel",
+        "title": "Kan vi gøre to opslag hurtigere med WhenAll?",
+        "thumbnail": "previews/parallel.webp"
+      },
+      {
+        "id": "factory",
+        "title": "Hvorfor vælger Iben en fabrik?",
+        "thumbnail": "previews/factory.webp"
+      },
+      {
+        "id": "tre-levetider",
+        "title": "Hvornår er databasen i brug?",
+        "thumbnail": "previews/tre-levetider.webp"
+      },
+      {
+        "id": "pool",
+        "title": "Er en åben forbindelse altid optaget?",
+        "thumbnail": "previews/pool.webp"
+      },
+      {
+        "id": "to-puljer",
+        "title": "Hvad gemmer de to puljer?",
+        "thumbnail": "previews/to-puljer.webp"
+      },
+      {
+        "id": "datakilde",
+        "title": "Hvad må være singleton hos Npgsql?",
+        "thumbnail": "previews/datakilde.webp"
+      },
+      {
+        "id": "langt-laan",
+        "title": "Hvor længe er forbindelsen lånt?",
+        "thumbnail": "previews/langt-laan.webp"
+      },
+      {
+        "id": "kort-laan",
+        "title": "Aflever forbindelsen før ventetiden",
+        "thumbnail": "previews/kort-laan.webp"
+      },
+      {
+        "id": "koe",
+        "title": "Hvor længe må det tredje kald vente?",
+        "thumbnail": "previews/koe.webp"
+      },
+      {
+        "id": "transaktion",
+        "title": "Hvornår skal forbindelsen blive åben?",
+        "thumbnail": "previews/transaktion.webp"
+      },
+      {
+        "id": "stream",
+        "title": "Er data stadig på vej fra databasen?",
+        "thumbnail": "previews/stream.webp"
+      },
+      {
+        "id": "diagnose",
+        "title": "Hvorfor venter appen, når SQL er hurtig?",
+        "thumbnail": "previews/diagnose.webp"
+      },
+      {
+        "id": "scoped-ref",
+        "title": "Betyder scoped altid det samme?",
+        "thumbnail": "previews/scoped-ref.webp"
+      },
+      {
+        "id": "laboratorium",
+        "title": "Kan I få fire forskellige kurve?",
+        "thumbnail": "previews/laboratorium.webp"
+      },
+      {
+        "id": "vaerksted",
+        "title": "Hvem skal eje indkøbskurven?",
+        "thumbnail": "previews/vaerksted.webp"
+      },
+      {
+        "id": "fejlsoegning",
+        "title": "Find to fejl i lagerjobbet",
+        "thumbnail": "previews/fejlsoegning.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan I efterprøve reglerne?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "afslutning",
+        "title": "Hvad skal overleve den næste klamme?",
+        "thumbnail": "previews/afslutning.webp"
+      }
+    ],
+    "cover": "previews/scopes.webp"
   }
 ]
