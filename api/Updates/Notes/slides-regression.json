@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-12",
-  "title": "Giv et bud på en bolig med Kamæleonen",
-  "description": "Åbn Slides, vælg Machine Learning, og start Regression med Kamæleonen. På slide 9 kan I flytte linjen og se, hvordan fejlene ændrer sig. Brug piletasterne til at se de to Manim-animationer og afsløre salgsprisen på 90 m², når klassen har valgt sin model.",
+  "date": "2026-12-13",
+  "title": "Lær regression med Kamæleonen trin for trin",
+  "description": "Start i Kamæleonens værksted, og lad klassen gætte, hvor lang tid en reparation tager. På slide 8 kan I læse formlen med ord og regne i hele kroner. På slide 15 viser hvert klik ét trin i beregningen af prisen for 90 m².",
   "link": {
     "path": "/slides/regression",
     "label": "Åbn Regression med Kamæleonen"
   },
   "after": {
     "id": "slides-regression",
-    "alt": "Kamæleonen viser, hvordan linjen giver et bud på 2,11 mio. kr. for en bolig på 90 m²."
+    "alt": "Kamæleonen viser de tre trin fra 90 m² til et bud på 2.110.000 kr."
   },
   "authors": [
     "Mathias"

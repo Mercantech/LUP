@@ -62,14 +62,20 @@
         const host = slide.querySelector('.plot');
         if (!host || host.hidden) return;
         const id = slide.id;
-        if (id === 'tabsfunktion') {
+        if (id === 'tabsfunktion' || id === 'ned-ad-bakken') {
             const g = chart(host, {xmin:.009, xmax:.033, ymin:0, ymax:.15,
                 xt:[.01,.015,.02,.025,.03], yt:[0,.04,.08,.12], xd:3, yd:2, xlabel:'Hældning b', ylabel:'MSE'});
-            g.title('En linje for hver værdi af b');
+            g.title(id === 'tabsfunktion' ? 'En hældning, ét tab' : 'Find vej mod bunden af kurven');
             g.curve(loss);
+            if (id === 'ned-ad-bakken' && step) {
+                // Tangenten har hældningen L′(0,010) = −17,6.
+                const tangent = b => loss(.010) - 17.6 * (b - .010);
+                g.line(.009,tangent(.009),.0156,tangent(.0156),paper,4);
+                g.pointLabel(.0156,tangent(.0156),'L′(b) < 0',-14,35);
+            }
             g.dot(.010, loss(.010));
             g.pointLabel(.010, loss(.010),'0,1240', 18, -6);
-            if (step === 2) {
+            if (step >= 2) {
                 g.line(.021,0,.021,loss(.021),mint,3,'7 5');
                 g.dot(.021,loss(.021));
                 g.pointLabel(.021,loss(.021),'Minimum ved 0,021', 12, 27);
@@ -133,15 +139,15 @@
                 }
                 break;
             case 'baseline':
-                g.title(step ? 'Samme bud for alle fem boliger' : 'Vælg en fast pris');
-                if (step) {
+                g.title(step >= 2 ? 'Samme bud for alle fem boliger' : 'Vælg en fast pris');
+                if (step >= 2) {
                     g.curve(()=>1.9);
                     errors(()=>1.9);
                     g.pointLabel(40,1.9,'1,90',-8,-18,gold);
                 }
                 break;
             case 'linjen':
-                g.title('Forsøgslinje   ŷ = 0,70 + 0,015x');
+                g.title('Forsøgslinje   ŷ = 0,70 + 0,015 · x');
                 g.curve(first);
                 if (step) {
                     g.dot(0,.70,gold,11);
@@ -155,7 +161,7 @@
                 }
                 break;
             case 'residual':
-                g.title('Forsøgslinje   ŷ = 0,70 + 0,015x');
+                g.title('Forsøgslinje   ŷ = 0,70 + 0,015 · x');
                 g.curve(first);
                 if (step) g.line(60,1.6,60,1.3,coral,7);
                 g.dot(60,1.6,gold);
@@ -166,7 +172,7 @@
                 const a = +offset.value, b = +slope.value;
                 const f = x => a + b*x;
                 const mse = sales.reduce((s,[x,y])=>s+(y-f(x))**2,0)/sales.length;
-                g.title('ŷ = ' + fmt(a) + ' + ' + fmt(b,3) + 'x');
+                g.title('ŷ = ' + fmt(a) + ' + ' + fmt(b,3) + ' · x');
                 g.curve(f);
                 errors(f);
                 offset.previousElementSibling.value = fmt(a);
@@ -175,6 +181,8 @@
                 const hit = mse < .03 - 1e-10;
                 score.textContent = 'MSE = ' + fmt(mse,5) + (hit ? '  ✓' : '');
                 score.classList.toggle('hit',hit);
+                document.querySelector('#current-bid').textContent =
+                    'For 80 m² byder du ' + fmt(f(80)) + ' mio. kr.';
                 break;
             }
             case 'centrum':
@@ -220,8 +228,8 @@
                 break;
             case 'prisbud':
             case 'test': {
-                const reveal = step || id === 'test';
-                g.title('Den tilpassede linje   ŷ = 0,22 + 0,021x');
+                const reveal = step === 3 || id === 'test';
+                g.title('Den tilpassede linje   ŷ = 0,22 + 0,021 · x');
                 g.curve(best);
                 g.line(90,ymin,90,reveal ? best(90):1.9,paper,2.5,'9 8');
                 g.pointLabel(90,.65,'90 m²',13,0);

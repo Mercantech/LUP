@@ -1420,7 +1420,7 @@
     "title": "Regression med Kamæleonen",
     "subject": "Machine Learning",
     "level": "Valgfag",
-    "description": "Hvad koster en bolig på 90 m²? Flyt selv linjen, følg gradient descent i Manim, og vælg en model med krydsvalidering, før du ser salgsprisen.",
+    "description": "Hvordan kan en computer gætte, hvor længe en reparation tager? Læs en formel med ord, regn en boligpris ud trin for trin, og se i Manim, hvordan linjen bliver til.",
     "keywords": [
       "lineær regression",
       "maskinlæring",
@@ -1443,7 +1443,11 @@
       "Python",
       "scikit-learn",
       "Keras",
-      "Manim"
+      "Manim",
+      "gennemsnit",
+      "formler",
+      "kvadratrod",
+      "hældning"
     ],
     "characterSlugs": [
       "chameleon"
@@ -1453,6 +1457,16 @@
         "id": "regression",
         "title": "Regression med Kamæleonen",
         "thumbnail": "previews/regression.webp"
+      },
+      {
+        "id": "hvad-er-regression",
+        "title": "Hvad er regression?",
+        "thumbnail": "previews/hvad-er-regression.webp"
+      },
+      {
+        "id": "fra-erfaring",
+        "title": "Hvordan lærer en model af eksempler?",
+        "thumbnail": "previews/fra-erfaring.webp"
       },
       {
         "id": "tal-eller-klasse",
@@ -1471,8 +1485,13 @@
       },
       {
         "id": "baseline",
-        "title": "Baseline med gennemsnitsprisen",
+        "title": "Gennemsnittet som vores første bud",
         "thumbnail": "previews/baseline.webp"
+      },
+      {
+        "id": "laes-formlen",
+        "title": "Læs formlen som en sætning",
+        "thumbnail": "previews/laes-formlen.webp"
       },
       {
         "id": "linjen",
@@ -1481,8 +1500,13 @@
       },
       {
         "id": "residual",
-        "title": "Residualets fortegn",
+        "title": "Hvad betyder et negativt residual?",
         "thumbnail": "previews/residual.webp"
+      },
+      {
+        "id": "i-anden",
+        "title": "Hvad betyder det at sætte en fejl i anden?",
+        "thumbnail": "previews/i-anden.webp"
       },
       {
         "id": "kvadrater",
@@ -1510,14 +1534,24 @@
         "thumbnail": "previews/centrum.webp"
       },
       {
+        "id": "afvigelser",
+        "title": "Læs Δ og Σ i en beregning",
+        "thumbnail": "previews/afvigelser.webp"
+      },
+      {
         "id": "haeldning",
-        "title": "Udled hældningen med centrerede data",
+        "title": "Sådan finder vi hældning og startbeløb",
         "thumbnail": "previews/haeldning.webp"
       },
       {
         "id": "tabsfunktion",
-        "title": "Fra en linje til en parabel af fejl",
+        "title": "Én fejl for hver hældning",
         "thumbnail": "previews/tabsfunktion.webp"
+      },
+      {
+        "id": "ned-ad-bakken",
+        "title": "Gradienten viser, hvilken vej kurven hælder",
+        "thumbnail": "previews/ned-ad-bakken.webp"
       },
       {
         "id": "et-skridt",
@@ -1541,8 +1575,13 @@
       },
       {
         "id": "maal",
-        "title": "MAE, MSE og RMSE i kroner",
+        "title": "MAE · Afstanden fra bud til pris",
         "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "kvadratrod",
+        "title": "Fra MSE til RMSE med kvadratroden",
+        "thumbnail": "previews/kvadratrod.webp"
       },
       {
         "id": "r2",

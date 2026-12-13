@@ -156,3 +156,56 @@ h1 { margin-top: 106px; font: 700 127px/.98 var(--serif); letter-spacing: -.062e
 h1 i { display: block; color: var(--gold); font-size: 64px; margin-top: 20px; letter-spacing: -.04em; font-weight: 400; }
 .cover p { font-size: 48px; margin-top: 103px; line-height: 1.23; }
 .tally { position: absolute; bottom: 105px; left: 82px; width: 545px; height: 17px; border-top: 2px solid #7f9d8c; background: repeating-linear-gradient(90deg, #7f9d8c 0 2px, transparent 2px 34px); }
+
+/* Ord, regnetegn og mellemregninger på samme tavle som kurverne. */
+.story { grid-template-columns: 790px 1fr; gap: 68px; }
+.story img { width: 100%; border-radius: 18px; }
+.board {
+    background: var(--board);
+    color: var(--chalk);
+    border-radius: 18px;
+    padding: 46px 48px;
+    font: 45px/1.26 var(--serif);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+.board em, .board strong { color: var(--gold); font-style: normal; }
+.board .result { color: var(--gold); font-weight: bold; }
+.board small { display: block; color: var(--mint); }
+.sequence { padding: 18px 44px; min-height: 471px; }
+.sequence > div { display: flex; gap: 32px; align-items: baseline; padding: 25px 0; }
+.sequence > div + div { border-top: 1px solid #547469; }
+.sequence small { font: italic 52px/1 var(--serif); color: var(--gold); }
+.sequence span { display: block; font: 29px/1.36 var(--slide-font); margin-top: 9px; color: var(--mint); }
+.decode { min-height: 516px; }
+.terms {
+    display: grid;
+    grid-template-columns: 1fr .4fr 1.65fr .4fr 1.9fr .4fr 1.25fr;
+    font-size: 70px;
+    text-align: center;
+    border-bottom: 2px solid #547469;
+    margin-bottom: 24px;
+    padding-bottom: 32px;
+}
+.terms em { font-style: italic; }
+.terms span { display: block; margin-top: 6px; font: 600 26px/1.3 var(--slide-font); color: var(--mint); }
+.cash { font-size: 50px; text-align: center; margin-top: 10px; }
+.cash em { color: var(--mint); }
+.signs { min-height: 428px; }
+.opposites { display: flex; gap: 28px; justify-content: center; font-size: 64px; padding: 0 0 32px; border-bottom: 2px solid #547469; }
+.opposites em:first-child, .power span { color: #ff937c; }
+.opposites em:nth-child(3), .power:last-child span { color: var(--mint); }
+.power { font-size: 42px; margin-top: 28px; }
+.differences, .root-demo { min-height: 440px; }
+.differences p + p, .root-demo p + p, .root-demo .result { margin-top: 18px; }
+.differences div:not(.label), .root-demo div:not(.label) { border-top: 2px solid #547469; margin-top: 26px; padding-top: 26px; }
+.root-demo small { margin-bottom: 16px; }
+.notes.calculation { gap: 17px; }
+.calculation .formula { margin: 3px 0 0; font-size: 40px; }
+#proev-selv .lab { gap: 14px; }
+#proev-selv .hint { margin: 0; }
+#current-bid { color: var(--teal); }
+#haeldning .notes, #tabsfunktion .notes, #maal .notes, #r2 .notes { gap: 20px; font-size: 31px; }
+#haeldning .example { background: #fae7b5; }
+#ridge .notes { font-size: 32px; gap: 24px; }
+#et-skridt .large-formula { margin-bottom: 0; }
+#et-skridt .equation > div:first-child { gap: 21px; }
