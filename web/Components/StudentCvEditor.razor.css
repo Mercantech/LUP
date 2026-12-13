@@ -25,6 +25,7 @@
 .cv-sheet h4 { font-size:1rem; color:inherit; margin:0; }
 .cv-sheet p { color:inherit; white-space:pre-line; line-height:1.5; margin:.3rem 0; }
 .cv-sheet .cv-summary { margin:1.35rem 0; }
+.cv-samspil { break-inside:avoid; }
 .cv-entry { display:flex; gap:.8rem; margin:.8rem 0; }
 .cv-entry img { flex:none; object-fit:contain; }
 @media(max-width:780px) { .cv-layout { grid-template-columns:1fr; } }

@@ -97,6 +97,7 @@ public sealed class StudentCvController(AppDbContext db, TimeProvider clock, Lec
         var d = request.Draft;
         if (d is null || d.Name is not { Length: <= 200 } || d.Contact is not { Length: <= 300 } ||
             d.Summary is not { Length: <= 2000 } || d.Experience is not { Length: <= 4000 } ||
+            d.Samspil is { } section && (!SamspilResult.IsValidCode(section.Code) || section.Text is not { Length: <= CvSamspil.MaxLength }) ||
             d.AdditionalSubjects is { Length: > 1000 } || !CvEducationDates.Valid(d.EducationStart, d.EducationEnd, WordleRules.LocalDate(clock.GetUtcNow())) ||
             d.Excluded is null || d.Contributions is null || d.Excluded.Any(k => k is not { Length: > 0 and <= 100 }) ||
             d.Contributions.Any(p => p.Key.Length is 0 or > 100 || p.Value is not { Length: <= 1000 })) return BadRequest();

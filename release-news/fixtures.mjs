@@ -175,6 +175,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
   }
   if (p === 'me') return json({ sub: T, name: 'Underviser QA', email: 'underviser@example.test', roles: ['Teacher'] });
   if (p === 'me/profile') return json({ displayName: 'Underviser QA' });
+  if (p === 'me/samspil') return json({ subject: T, result: { code: 'ISTP', length: 60, createdAt: stamp } });
   if (p === 'me/favorite-shortcuts') return json({ revision: fixtureId(940), items: [] });
   if (p === 'games/progress/overview') return json({ date: '2026-11-09', games: [], nextRoundAt: '2026-11-10T00:00:00Z' });
   if (p === 'me/avatars') return json(avatarProfile);

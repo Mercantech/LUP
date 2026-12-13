@@ -137,6 +137,17 @@ public sealed class PlatformUpdatesControllerTests
 
     private static string ImageId => PlatformUpdatesCatalog.Entries[0].After!.Id;
 
+    [Fact]
+    public void Samspil_update_opens_the_profile_and_illustrates_it_without_student_data()
+    {
+        var update = Assert.Single(Feed.WithImages, entry => entry.Id == "samspil-cv");
+        Assert.Equal("/profile#samspil", update.Link?.Path);
+        Assert.Contains("Tilføj til CV", update.Description);
+        using var image = Feed.OpenImage(update.After!.Id);
+        Assert.NotNull(image);
+        Assert.True(image.Length > 0);
+    }
+
     private static PlatformUpdatesController As(string role = "Elev", bool authenticated = true, string? sub = null)
     {
         var claims = new[] { new Claim("sub", sub ?? Guid.NewGuid().ToString()), new Claim("role", role) };

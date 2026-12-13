@@ -190,7 +190,12 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 58);
+  assert.equal(scenarios.length, 59);
+  const samspil = scenarios.find(scenario => scenario.id === 'samspil-cv');
+  assert.equal(samspil.route, '/profile#samspil');
+  assert.equal(samspil.link.path, samspil.route);
+  assert.deepEqual(JSON.parse(fixtureResponse('/api/me/samspil').body),
+    { subject: ids.teacher, result: { code: 'ISTP', length: 60, createdAt: FIXED_TIME } });
   const characterSlides = scenarios.find(scenario => scenario.id === 'karakter-slides');
   assert.equal(characterSlides.route, '/characters/bilbo#slides');
   assert.equal(characterSlides.link.path, characterSlides.route);

@@ -38,8 +38,9 @@
                 <a href="/profile#mit-univers"><UiIcon Name="folder" />Mit univers</a>
                 <a href="/profile#indstillinger"><UiIcon Name="sliders" />Indstillinger</a>
                 <a href="/profile#profilfoto"><UiIcon Name="people" />Profilfoto</a>
-                @if (HasGitHubSubject)
+                @if (Subject.HasValue)
                 {
+                    <a href="/profile#samspil"><UiIcon Name="heart" />Personlighedstest</a>
                     <a href="/profile#github"><UiIcon Name="code" />GitHub</a>
                 }
             </nav>
@@ -69,8 +70,13 @@
 
         <ProfilePhotoEditor @key="Auth.Subject" />
 
-        @if (HasGitHubSubject)
+        @if (Subject is Guid subject)
         {
+            <section id="samspil" class="profile-section panel" tabindex="-1" aria-labelledby="profile-samspil-title">
+                <h2 id="profile-samspil-title">Personlighedstest fra Samspil</h2>
+                <SamspilPanel @key="subject" Subject="subject" LoadResult="@(Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#samspil")" />
+            </section>
+
             <section id="github" class="profile-section panel" tabindex="-1" aria-labelledby="profile-github-title">
                 <h2 id="profile-github-title">GitHub</h2>
                 <ProfileGitHub @key="Auth.Subject" LinkError="@GitHubLinkError" />
@@ -160,7 +166,7 @@
 
     private string? _scrollLocation;
 
-    private bool HasGitHubSubject => Guid.TryParse(Auth.Subject, out var sub) && sub != Guid.Empty;
+    private Guid? Subject => Guid.TryParse(Auth.Subject, out var sub) && sub != Guid.Empty ? sub : null;
     private string? LoginName => Auth.DisplayName is { Length: > 0 } name && name != Auth.Subject ? name : null;
     private string AvatarCollectionHref => World.AvatarProfileReady
         ? ArenaFighters.CollectionPath(World.SelectedAvatarId)
@@ -189,7 +195,7 @@
 
         _scrollLocation = location;
         var fragment = Nav.ToAbsoluteUri(location).Fragment;
-        if (fragment is "#mit-univers" or "#indstillinger" or "#profilfoto" or "#github")
+        if (fragment is "#mit-univers" or "#indstillinger" or "#profilfoto" or "#github" or "#samspil")
             await Js.InvokeVoidAsync("lupProfileUi.scrollToSection", fragment[1..]);
     }
 

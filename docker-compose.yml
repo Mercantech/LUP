@@ -117,6 +117,7 @@ services:
       ExtensionUpload__AllowedEmails: ${EXTENSION_UPLOAD_ALLOWED_EMAILS:-mags@mercantec.dk;kasc@mercantec.dk}
       ExtensionUpload__AllowedSubjects: ${EXTENSION_UPLOAD_ALLOWED_SUBJECTS:-d969fced-f7be-46d4-9bb9-5a2f03ca6974}
       Lectio__BaseUrl: ${LECTIO_BASE_URL:-https://lc.mags.dk/api/}
+      SAMSPIL_ORIGIN: ${SAMSPIL_ORIGIN:-}
       ObjectStorage__Endpoint: ${OBJECT_STORAGE_ENDPOINT:-http://mercantec-tech-minio:9000}
       ObjectStorage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
       ObjectStorage__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}

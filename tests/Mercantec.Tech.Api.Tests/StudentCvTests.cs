@@ -138,7 +138,8 @@ public sealed partial class ActionCenterTests
     public async Task Cv_draft_is_private_and_detects_conflicting_saves()
     {
         var draft = new CvDraft("Ada", "ada@example.test", "Udvikler", "Praktik", ["badge-1"], new() { ["quest-2"] = "Designede brugerfladen." });
-        var request = new SaveCv(_student, Guid.Empty, draft with { EducationStart = new DateOnly(2024, 8, 1), AdditionalSubjects = "Digital teknik" });
+        var request = new SaveCv(_student, Guid.Empty, draft with { EducationStart = new DateOnly(2024, 8, 1), AdditionalSubjects = "Digital teknik",
+            Samspil = new CvSamspil("INXP", "Jeg tænker gerne tingene igennem før et møde.", true, true) });
         Assert.IsType<ConflictResult>(await Cv(_peer).Save(request, default));
         Assert.IsType<OkObjectResult>(await Cv(_student).Save(request, default));
         Assert.IsType<ConflictResult>(await Cv(_student).Save(request, default));
@@ -146,11 +147,29 @@ public sealed partial class ActionCenterTests
         Assert.Equal("Ada", cv.Draft.Name);
         Assert.Equal(request.Draft.EducationStart, cv.Draft.EducationStart);
         Assert.Equal(request.Draft.AdditionalSubjects, cv.Draft.AdditionalSubjects);
+        Assert.Equal(request.Draft.Samspil, cv.Draft.Samspil);
         Assert.Equal(draft.Excluded, cv.Draft.Excluded);
         Assert.Equal(draft.Contributions, cv.Draft.Contributions);
         Assert.IsType<OkObjectResult>(await Cv(_student).Save(request with { Version = cv.Version }, default));
         var other = Assert.IsType<StudentCv>(Assert.IsType<OkObjectResult>(await Cv(_peer).Get(default)).Value);
         Assert.Equal("", other.Draft.Contact);
+        Assert.Null(other.Draft.Samspil);
         Assert.Equal(Guid.Empty, other.Version);
+    }
+
+    [Fact]
+    public async Task Cv_rejects_invalid_samspil_sections_and_removes_only_the_selected_text()
+    {
+        var api = Cv(_student);
+        var draft = new CvDraft("Ada", "", "Udvikler", "", [], []);
+        foreach (var section in new[] { new CvSamspil("TEST", "tekst"), new CvSamspil("INTJ", new string('a', 1001)), new CvSamspil("XXXX", null!) })
+            Assert.IsType<BadRequestResult>(await api.Save(new(_student, Guid.Empty, draft with { Samspil = section }), default));
+
+        var added = await api.Save(new(_student, Guid.Empty, draft with { Samspil = new("XXXX", "Tekst") }), default);
+        var version = Assert.IsType<Guid>(Assert.IsType<OkObjectResult>(added).Value);
+        Assert.IsType<OkObjectResult>(await api.Save(new(_student, version, draft), default));
+        var saved = Assert.IsType<StudentCv>(Assert.IsType<OkObjectResult>(await api.Get(default)).Value);
+        Assert.Null(saved.Draft.Samspil);
+        Assert.Equal("Udvikler", saved.Draft.Summary);
     }
 }

@@ -5,6 +5,7 @@ using Mercantec.Tech.Api.Integrations.Azure;
 using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Integrations.OpenAI;
+using Mercantec.Tech.Api.Integrations.Samspil;
 using Mercantec.Tech.Api.Ai.EditorRuns;
 using Mercantec.Tech.Api.KnowledgeChecks;
 using Mercantec.Tech.Api.SocialGames;
@@ -239,6 +240,11 @@ var authIssuer = builder.Configuration["AUTH_ISSUER"]
 var authAudience = builder.Configuration["AUTH_AUDIENCE"]
     ?? "mercantec-apps";
 
+var samspilOrigin = builder.Configuration["SAMSPIL_ORIGIN"] is { Length: > 0 } configuredOrigin
+    ? configuredOrigin : builder.Configuration["Samspil:Origin"];
+builder.Services.AddHttpClient<SamspilClient>(client => SamspilClient.Configure(client, samspilOrigin))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+    .RemoveAllLoggers();
 builder.Services.AddScoped<GitHubProfileSources>();
 builder.Services.AddGitHubClassroom();
 builder.Services.AddMemoryCache();

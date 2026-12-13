@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-13",
+  "title": "Brug din personlighedstest i Mit CV",
+  "description": "Åbn Min profil og vælg Personlighedstest. Tag testen, eller hent din gemte Samspil-profil. Vælg Brug i Mit CV og derefter Tilføj til CV. Ret teksten om samarbejde, og vælg, om figur, farve og profilkode skal med, før du vælger Gem kladde.",
+  "link": { "path": "/profile#samspil", "label": "Åbn personlighedstesten" },
+  "after": { "id": "samspil-cv", "alt": "Profilen Virtuos med gul figur, tre mulige styrker og et forslag til afsnittet Samarbejde i CV’et." },
+  "authors": ["Mathias"]
+}

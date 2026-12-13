@@ -1,0 +1,54 @@
+@* One image for all 16 portraits. No request path identifies the student's result. *@
+@{
+    var profile = Code is null ? null : SamspilCopy.For(Code);
+    var portraits = profile?.Portraits ?? Intro;
+}
+@if (Preview && !ShowArt)
+{
+    @ChildContent
+}
+else
+{
+    <div class="samspil-visual @(profile?.Family ?? "balanced") @(Compact ? "compact" : Preview ? "preview" : "full")">
+        <div class="copy">
+            @if (Preview)
+            {
+                @ChildContent
+            }
+            else if (profile is not null)
+            {
+                <span class="family">@profile.FamilyName</span>
+                <strong class="name">@profile.Name <span>(@Code)</span></strong>
+                <p>@profile.Tagline</p>
+                @if (profile.Strengths.Length > 0)
+                {
+                    <ul aria-label="Mulige styrker">
+                        @foreach (var strength in profile.Strengths) { <li>@strength</li> }
+                    </ul>
+                }
+            }
+            else
+            {
+                <strong class="name">Hvordan samarbejder du?</strong>
+                <p>Find din profil blandt 16 typer, og få et forslag til dit CV.</p>
+            }
+        </div>
+        <div class="portraits @(portraits.Length > 1 ? "group" : "")" aria-hidden="true">
+            @foreach (var index in portraits)
+            {
+                <span class="portrait" style="--column:@(index % 4);--row:@(index / 4)">
+                    <img src="/images/samspil-profiler.webp" alt="" width="1254" height="1254" />
+                </span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Code { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool Preview { get; set; }
+    [Parameter] public bool ShowArt { get; set; } = true;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private static readonly int[] Intro = [0, 7, 10, 12];
+}

@@ -1,0 +1,157 @@
+@using System.Globalization
+@inject HttpClient Http
+@inject IJSRuntime Js
+@implements IDisposable
+
+<div class="samspil @(InCv ? "in-cv" : "")">
+    @if (Section is { } current)
+    {
+        <SamspilVisual Code="@current.Code" Compact="true" />
+        <label class="editor">Samarbejde i dit CV
+            <textarea rows="5" maxlength="@CvSamspil.MaxLength" value="@current.Text"
+                      @oninput="e => SectionChanged.InvokeAsync(current with { Text = e.Value?.ToString() ?? string.Empty })"></textarea>
+        </label>
+        <label class="show-type">
+            <input type="checkbox" checked="@current.ShowType"
+                   @onchange="e => SectionChanged.InvokeAsync(current with { ShowType = e.Value is true })" />
+            Vis også @SamspilCopy.For(current.Code).Name (@current.Code)
+        </label>
+        <label class="show-type">
+            <input type="checkbox" checked="@current.ShowIllustration"
+                   @onchange="e => SectionChanged.InvokeAsync(current with { ShowIllustration = e.Value is true })" />
+            Vis figur og farve i CV’et
+        </label>
+        @if (string.IsNullOrWhiteSpace(current.Text) && !current.ShowType && !current.ShowIllustration)
+        {
+            <p role="status">Afsnittet er tomt og vises ikke i dit CV.</p>
+        }
+        <div class="actions">
+            <button type="button" class="secondary" @onclick="Remove">Fjern fra CV</button>
+        </div>
+    }
+
+    @if (_result is { } result && result.Code != Section?.Code)
+    {
+        var copy = SamspilCopy.For(result.Code);
+        <div class="samspil-result">
+            <SamspilVisual Code="@result.Code" Compact="InCv" />
+            <div class="result-copy">
+                <span>@result.Length svar den @result.CreatedAt.ToLocalTime().ToString("d. MMM yyyy", Danish)</span>
+                <p class="suggestion"><strong>Forslag til dit CV</strong> @copy.Suggestion</p>
+                @if (InCv)
+                {
+                    <button class="action" type="button" @onclick="() => Accept(result.Code, copy.Suggestion)">
+                        @(Section is null ? "Tilføj til CV" : "Erstat afsnittet med forslaget")
+                    </button>
+                }
+                else
+                {
+                    <a class="action" href="/student/cv?samspil=1">Brug i Mit CV</a>
+                }
+            </div>
+        </div>
+    }
+    else if (Section is null)
+    {
+        <SamspilVisual Compact="InCv" />
+    }
+    @if (_busy)
+    {
+        <p role="status">Henter din profil fra Samspil…</p>
+    }
+    else if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+    }
+    else if (_loaded && _result is null)
+    {
+        <p role="status">Der er ingen aktuel test på denne konto. Log ind i Samspil med samme Mercantec-konto som i LUP, og gem dit resultat.</p>
+    }
+    else if (_result is null && Section is null)
+    {
+        <p>Besvar mindst 30 udsagn i Samspil, eller hent det resultat, du allerede har gemt på din Mercantec-konto.</p>
+    }
+    <div class="actions">
+        @if (_result is not null)
+        {
+            <a href="https://16.mercantec.tech/?fra=lup#/resultat" target="_blank" rel="noopener noreferrer">Se hele resultatet <UiIcon Name="external" /></a>
+        }
+        <a class="@(_result is null && Section is null ? "action" : null)" href="https://16.mercantec.tech/?fra=lup#/test"
+           target="_blank" rel="noopener noreferrer">Tag testen <UiIcon Name="external" /></a>
+        <button type="button" class="secondary" disabled="@_busy" @onclick="Fetch">
+            @(_error is not null ? "Prøv igen" : _result is null ? "Hent mit resultat" : "Hent igen")
+        </button>
+    </div>
+    @if (Section is null)
+    {
+        <p class="privacy">LUP henter kun profilkode, dato og antal svar. Du vælger selv, hvad der kommer med i dit CV.</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid Subject { get; set; }
+    [Parameter] public bool LoadResult { get; set; }
+    [Parameter] public CvSamspil? Section { get; set; }
+    [Parameter] public EventCallback<CvSamspil?> SectionChanged { get; set; }
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private readonly CancellationTokenSource _life = new();
+    private bool InCv => SectionChanged.HasDelegate;
+    private SamspilResult? _result;
+    private bool _busy, _loaded, _wasRequested;
+    private string? _error;
+
+    protected override Task OnParametersSetAsync()
+    {
+        var start = LoadResult && !_wasRequested;
+        _wasRequested = LoadResult;
+        return start ? Fetch() : Task.CompletedTask;
+    }
+
+    private async Task Fetch()
+    {
+        if (_busy || _life.IsCancellationRequested) return;
+        _busy = true;
+        _error = null;
+        _result = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "me/samspil");
+            request.Headers.Add(ProfileNameRules.SubjectHeader, Subject.ToString());
+            using var response = await Http.SendAsync(request, _life.Token);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                _error = "Kontoen er skiftet. Åbn din profil igen.";
+                return;
+            }
+            response.EnsureSuccessStatusCode();
+            var profile = await response.Content.ReadFromJsonAsync<SamspilProfile>(_life.Token);
+            if (profile?.Subject != Subject || profile.Result is { } result && !SamspilResult.IsValidCode(result.Code))
+            {
+                _error = "Resultatet kunne ikke bekræftes for denne konto.";
+                return;
+            }
+            _result = profile.Result;
+            _loaded = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or NotSupportedException)
+        {
+            _error = "Samspil kunne ikke hente dit resultat lige nu. Prøv igen om lidt.";
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task Accept(string code, string text)
+    {
+        if (Section is not null && !await Js.InvokeAsync<bool>("confirm", "Erstat din nuværende tekst om samarbejde med det nye forslag?")) return;
+        await SectionChanged.InvokeAsync(new CvSamspil(code, text));
+    }
+
+    private async Task Remove()
+    {
+        if (await Js.InvokeAsync<bool>("confirm", "Fjern afsnittet om samarbejde fra dit CV? Resultatet bliver i Samspil."))
+            await SectionChanged.InvokeAsync(null);
+    }
+
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

@@ -9,10 +9,12 @@ else if (!Auth.IsAuthenticated) { <h1>Mit CV</h1><a class="action" href="@Auth.L
 else if (ViewAs.IsActive) { <p>Afslut elevvisning for at åbne dit eget CV.</p> }
 else if (Guid.TryParse(Auth.Subject, out var subject))
 {
-    <StudentCvEditor @key="subject" Subject="subject" />
+    <StudentCvEditor @key="subject" Subject="subject" OpenSamspil="@(Samspil == "1")" />
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "samspil")] public string? Samspil { get; set; }
+
     protected override void OnInitialized()
     {
         Auth.AuthStateChanged += Changed;

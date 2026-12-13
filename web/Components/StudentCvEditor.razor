@@ -26,6 +26,10 @@ else if (_cv is not null)
     <div class="cv-layout">
         <fieldset disabled="@_busy" class="cv-controls">
             <legend>Tilpas dit CV</legend>
+            <details open="@(OpenSamspil || _samspil is not null)">
+                <summary>Personlighedstest <span>@(_samspil is null ? "Samspil" : "Med i CV’et")</span></summary>
+                <SamspilPanel Subject="Subject" LoadResult="OpenSamspil" Section="_samspil" SectionChanged="SetSamspil" />
+            </details>
             <details open>
                 <summary>Profil og erfaring</summary>
                 @if (_photo is not null)
@@ -78,6 +82,16 @@ else if (_cv is not null)
                 }
             </header>
             @if (!string.IsNullOrWhiteSpace(_summary)) { <p class="cv-summary">@_summary</p> }
+            @if (_samspil is { } profile && (profile.ShowType || profile.ShowIllustration || !string.IsNullOrWhiteSpace(profile.Text)))
+            {
+                <section class="cv-samspil">
+                    <h3>Samarbejde</h3>
+                    <SamspilVisual Code="@profile.Code" Preview="true" ShowArt="profile.ShowIllustration">
+                        @if (profile.ShowType) { <h4>Samspil · @SamspilCopy.For(profile.Code).Name (@profile.Code)</h4> }
+                        @if (!string.IsNullOrWhiteSpace(profile.Text)) { <p>@profile.Text</p> }
+                    </SamspilVisual>
+                </section>
+            }
             @foreach (var section in Sections)
             {
                 @if (section.Items.Any(Included))

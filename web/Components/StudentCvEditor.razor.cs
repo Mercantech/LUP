@@ -11,6 +11,7 @@ namespace Mercantec.Tech.Web.Components;
 public partial class StudentCvEditor
 {
     [Parameter, EditorRequired] public Guid Subject { get; set; }
+    [Parameter] public bool OpenSamspil { get; set; }
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private readonly CancellationTokenSource _life = new();
     private StudentCv? _cv;
@@ -18,6 +19,7 @@ public partial class StudentCvEditor
     private Dictionary<string, string> _contributions = [];
     private string _name = "", _contact = "", _summary = "", _experience = "";
     private string _additionalSubjects = "";
+    private CvSamspil? _samspil;
     private DateOnly? _educationStart, _educationEnd;
     private bool ValidEducation => _cv is not null && CvEducationDates.Valid(_educationStart, _educationEnd, _cv.Education.AsOf);
     private CvItem[] EducationItems()
@@ -54,6 +56,7 @@ public partial class StudentCvEditor
             var draft = cv.Draft;
             (_name, _contact, _summary, _experience) = (draft.Name, draft.Contact, draft.Summary, draft.Experience);
             _additionalSubjects = draft.AdditionalSubjects ?? "";
+            _samspil = draft.Samspil;
             (_educationStart, _educationEnd) = (draft.EducationStart, draft.EducationEnd);
             _contributions = draft.Contributions;
             _excluded = draft.Excluded.ToHashSet();
@@ -82,6 +85,11 @@ public partial class StudentCvEditor
     }
 
     private void Changed() { _dirty = true; _saved = false; }
+    private void SetSamspil(CvSamspil? section)
+    {
+        _samspil = section;
+        Changed();
+    }
     private bool Included(CvItem item) => !_excluded.Contains(item.Id);
     private string? Contribution(string id) => _contributions.GetValueOrDefault(id);
     private void Toggle(string id, bool include)
@@ -102,7 +110,8 @@ public partial class StudentCvEditor
         _error = null;
         try
         {
-            var draft = new CvDraft(_name.Trim(), _contact.Trim(), _summary.Trim(), _experience.Trim(), [.. _excluded], _contributions, _educationStart, _educationEnd, _additionalSubjects.Trim());
+            var draft = new CvDraft(_name.Trim(), _contact.Trim(), _summary.Trim(), _experience.Trim(), [.. _excluded], _contributions,
+                _educationStart, _educationEnd, _additionalSubjects.Trim(), _samspil);
             using var response = await Http.PutAsJsonAsync("me/cv", new SaveCv(Subject, _cv.Version, draft), _life.Token);
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
