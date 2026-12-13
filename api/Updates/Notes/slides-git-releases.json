@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "title": "Vælg næste version med Gitmejsen",
+  "description": "Søg efter SemVer i Slides. Åbn Releases og Semantic Versioning, vælg Overblik og gå til Vælg patch, minor eller major. Prøv Erstat svarfeltet. Kan den gamle app stadig læse svaret, og hvilket versionsnummer skal Gitmejsen vælge?",
+  "link": { "path": "/slides/git-releases", "label": "Åbn Releases med Gitmejsen" },
+  "after": {
+    "id": "slides-git-releases",
+    "alt": "Gitmejsens versionsværksted viser, at klienten fra 1.4.2 mangler et felt, og at ændringen kræver 2.0.0."
+  },
+  "authors": ["Mathias"]
+}

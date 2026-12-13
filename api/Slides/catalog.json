@@ -3065,5 +3065,223 @@
       }
     ],
     "cover": "previews/git-dokploy.webp"
+  },
+  {
+    "slug": "git-releases",
+    "title": "Releases og Semantic Versioning med Gitmejsen",
+    "subject": "Versionsstyring",
+    "level": "H1 og H2",
+    "description": "Skolens app får ja til et fjerde lån. Vælg patch, minor eller major, prøv den gamle klient, og hjælp Gitmejsen med at pakke den rigtige revision til en GitHub Release.",
+    "characterSlugs": [
+      "gitmejsen"
+    ],
+    "keywords": [
+      "Gitmejsen",
+      "Git Mejsen",
+      "Git",
+      "GitHub",
+      "releases",
+      "release",
+      "SemVer",
+      "Semantic Versioning",
+      "semantisk versionering",
+      "versionsnummer",
+      "major",
+      "minor",
+      "patch",
+      "kompatibilitet",
+      "breaking change",
+      "udfasning",
+      "pre-release",
+      "release candidate",
+      "metadata",
+      "git tag",
+      "annoterede tags",
+      "git archive",
+      "changelog",
+      "release notes",
+      "udgivelse",
+      "NuGet",
+      "LoanDesk",
+      "C#"
+    ],
+    "slides": [
+      {
+        "id": "releases",
+        "title": "Releases og Semantic Versioning med Gitmejsen",
+        "thumbnail": "previews/releases.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Hvor vil du begynde?",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "kontrakt",
+        "title": "Hvem bruger din kode?",
+        "thumbnail": "previews/kontrakt.webp"
+      },
+      {
+        "id": "loefte",
+        "title": "Hvad har vi lovet skolens app?",
+        "thumbnail": "previews/loefte.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Kan en rettelse ændre svaret?",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "semver",
+        "title": "Tre tal fortæller, hvad du skal undersøge",
+        "thumbnail": "previews/semver.webp"
+      },
+      {
+        "id": "minor",
+        "title": "Skal en gammel app kende den nye rute?",
+        "thumbnail": "previews/minor.webp"
+      },
+      {
+        "id": "major",
+        "title": "Ét nyt navn kan kræve 2.0.0",
+        "thumbnail": "previews/major.webp"
+      },
+      {
+        "id": "klient",
+        "title": "Hvor opdager den gamle klient bruddet?",
+        "thumbnail": "previews/klient.webp"
+      },
+      {
+        "id": "udfasning",
+        "title": "Vi advarer om et felt, der skal væk",
+        "thumbnail": "previews/udfasning.webp"
+      },
+      {
+        "id": "vaerksted",
+        "title": "Hvad bliver næste version?",
+        "thumbnail": "previews/vaerksted.webp"
+      },
+      {
+        "id": "beslutning",
+        "title": "Tre ændringer i én release",
+        "thumbnail": "previews/beslutning.webp"
+      },
+      {
+        "id": "kandidat",
+        "title": "Er den klar til skolen?",
+        "thumbnail": "previews/kandidat.webp"
+      },
+      {
+        "id": "stabil",
+        "title": "Hvornår giver 1.0.0 mening?",
+        "thumbnail": "previews/stabil.webp"
+      },
+      {
+        "id": "raekkefoelge",
+        "title": "Hvilken version kommer først?",
+        "thumbnail": "previews/raekkefoelge.webp"
+      },
+      {
+        "id": "metadata",
+        "title": "Hvilket build står højest?",
+        "thumbnail": "previews/metadata.webp"
+      },
+      {
+        "id": "gyldig",
+        "title": "Hvilket navn er et gyldigt SemVer-nummer?",
+        "thumbnail": "previews/gyldig.webp"
+      },
+      {
+        "id": "nuget",
+        "title": "Hvilke udgaver må en .NET-app hente?",
+        "thumbnail": "previews/nuget.webp"
+      },
+      {
+        "id": "tag",
+        "title": "Hvilket commit fik mærket?",
+        "thumbnail": "previews/tag.webp"
+      },
+      {
+        "id": "historik",
+        "title": "Hvad flytter sig, når vi laver et nyt commit?",
+        "thumbnail": "previews/historik.webp"
+      },
+      {
+        "id": "objekter",
+        "title": "Hvornår skal vi vælge et annoteret tag?",
+        "thumbnail": "previews/objekter.webp"
+      },
+      {
+        "id": "test",
+        "title": "Er det virkelig den testede rettelse?",
+        "thumbnail": "previews/test.webp"
+      },
+      {
+        "id": "maerk",
+        "title": "Sæt mærket på rettelsen, og del det",
+        "thumbnail": "previews/maerk.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Hvorfor får du to id’er tilbage?",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "arkiv",
+        "title": "Hvilke filer havner i kundens ZIP?",
+        "thumbnail": "previews/arkiv.webp"
+      },
+      {
+        "id": "udgiv",
+        "title": "Hvad skal kunden have?",
+        "thumbnail": "previews/udgiv.webp"
+      },
+      {
+        "id": "kladde",
+        "title": "Sådan gør I en GitHub Release klar",
+        "thumbnail": "previews/kladde.webp"
+      },
+      {
+        "id": "noter",
+        "title": "Kan skolen opdatere uden at ændre appen?",
+        "thumbnail": "previews/noter.webp"
+      },
+      {
+        "id": "pakke",
+        "title": "Er det den rigtige fil i kladden?",
+        "thumbnail": "previews/pakke.webp"
+      },
+      {
+        "id": "flyt",
+        "title": "Kunden har allerede hentet 1.4.3",
+        "thumbnail": "previews/flyt.webp"
+      },
+      {
+        "id": "drift",
+        "title": "Er den nye udgave også i drift?",
+        "thumbnail": "previews/drift.webp"
+      },
+      {
+        "id": "oevelse",
+        "title": "Kan din makker genskabe udgaven?",
+        "thumbnail": "previews/oevelse.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan I læse videre?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "materialer",
+        "title": "Hent øvelsen, og følg udgaven videre",
+        "thumbnail": "previews/materialer.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "Hvad siger 1.4.3?",
+        "thumbnail": "previews/aflever.webp"
+      }
+    ],
+    "cover": "previews/releases.webp"
   }
 ]

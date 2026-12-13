@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Releases og Semantic Versioning med Gitmejsen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="../shared/components/workshop.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="releases" class="chapter-photo" data-title="Releases og Semantic Versioning med Gitmejsen" data-steps="1">
+      <div class="seal"></div><img class="bird" src="assets/tag.webp" alt="Gitmejsen"><b class="edition">1.4.2</b><div class="copy"><p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p><p class="tag">Git i praksis　 /　03</p><h1>Releases</h1><h2>Semantic Versioning</h2><p class="line" data-when="0">Gitmejsen skal sætte et nummer på næste udgave af LoanDesk. Hvilket tal skal hun ændre?</p>
+        <p class="line" data-when="1" hidden>Se udgivelsen fra den anden side af skranken. Kan skolens gamle app stadig læse svaret?</p><div class="lower">Fra versionsnummer til GitHub Release</div></div>
+    </section>
+
+    <section data-slide id="overblik" class="index" data-title="Hvor vil du begynde?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git i praksis　 /　03</span><b>Gitmejsen　/　02</b></header>
+      <h2 class="heading">Hvor vil du begynde?</h2>
+      <div class="directory"><div><button type="button" data-slide-jump="kontrakt"><b>01</b>Find det løfte, en klient bygger på<i>↗</i></button>
+        <button type="button" data-slide-jump="vaerksted"><b>02</b>Vælg patch, minor eller major<i>↗</i></button>
+        <button type="button" data-slide-jump="kandidat"><b>03</b>Læs og sammenlign testversioner<i>↗</i></button>
+        <button type="button" data-slide-jump="tag"><b>04</b>Sæt et Git-tag på den rigtige rettelse<i>↗</i></button>
+        <button type="button" data-slide-jump="udgiv"><b>05</b>Gør en GitHub Release klar<i>↗</i></button></div><img class="" src="assets/listening.webp" alt="Gitmejsen"></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Vælg et kapitel, eller gå frem med piletasterne. Forklar dit bud til en makker, før Gitmejsen viser sit.</p></div></footer>
+    </section>
+
+    <section data-slide id="kontrakt" class="chapter-photo" data-title="Hvem bruger din kode?" data-steps="1">
+      <img class="scene" src="assets/udgivelseshylden.webp" alt="Gitmejsen holder et messingmærke over en pakke papirer i et loftsarkiv med mærkede papirpakker."><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">01　 /　En udgivelse</p><h2>Hvem bruger<br><strong>din kode?</strong></h2>
+        <p class="line" data-when="0">Ida har allerede lånt tre ting. Alligevel siger skolens app ja til en fjerde. Gitmejsen har fundet fejlen i LoanDesk.</p>
+        <p class="line" data-when="1" hidden>En release er en bestemt udgave, som I gør tilgængelig for andre. Hvad skal skolens udviklere vide, før de tager den i brug?</p><div class="lower">LoanDesk　 /　Den udgivne version er 1.4.2</div></div>
+    </section>
+
+    <section data-slide id="loefte" class="board" data-title="Hvad har vi lovet skolens app?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Det offentlige API</span><b>Gitmejsen　/　04</b></header>
+      <h2 class="heading">Hvad har vi lovet skolens app?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>En rute med et tal</h3><p><code data-syntax="http">GET /loans/3</code> betyder tre aktive lån før det nye.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Et fast navn og en type</h3><p>Svaret skal indeholde en boolesk værdi i <code data-syntax="text">canBorrow</code>.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>En regel for svaret</h3><p>Med færre end tre aktive lån må Ida låne igen.</p></div></article></div></div>
+        <aside><img class="" src="assets/review.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Det offentlige API</h3><p>SemVer kræver, at I beskriver, hvad andre må bygge videre på. I øvelsen står aftalen i <code data-syntax="text">CONTRACT.md</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Det kan klienten læse</h3><p>Navnet og typen er en del af aftalen. Teksten &quot;false&quot; og den booleske værdi <code data-syntax="csharp">false</code> er forskellige i JSON.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Det kan klienten stole på</h3><p>Ved to aktive lån skal svaret være ja. Ved tre skal det være nej. 1.4.2 giver ved en fejl ja i begge tilfælde.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad ville der ske, hvis API’et pludselig talte det nye lån med?</p>
+        <p class="" data-when="1" hidden>Kan et API godt svare med HTTP 200 og samtidig bryde klientens aftale?</p>
+        <p class="" data-when="2" hidden>Når vi retter svaret ved tre lån, ændrer vi så aftalen eller opfylder vi den?</p></div></footer>
+    </section>
+
+    <section data-slide id="fejl" class="board" data-title="Kan en rettelse ændre svaret?" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Det offentlige API</span><b>Gitmejsen　/　05</b></header>
+      <h2 class="heading">Kan en rettelse ændre svaret?</h2>
+      <div class="spread">
+        <div><div class="evidence" data-syntax-theme="dark"><code data-syntax="http">GET /loans/3</code><div data-phase="0"><span>Aftalen</span><code data-syntax="json">{&quot;canBorrow&quot;:false}</code></div><div data-phase="1"><span>Udgivet 1.4.2</span><code data-syntax="json">{&quot;canBorrow&quot;:true}</code></div><div data-phase="2"><span>Rettelsen</span><code data-syntax="json">{&quot;canBorrow&quot;:false}</code></div></div></div>
+        <aside><img class="" src="assets/diff.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Læs aftalen først</h3><p>En klient, der følger dokumentationen, forventer et nej her. Vi kan teste forventningen.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Et fjerde lån</h3><p>Den udgivne version bryder sin egen regel. Vi vil rette fejlen uden at ændre felt, type eller rute.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>En kompatibel rettelse</h3><p>Vi genopretter den aftalte adfærd. Beskriv ændringen, så dem, der stolede på fejlen, også opdager den.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilken af de tre linjer er bevis på en fejl?</p>
+        <p class="" data-when="1" hidden>Hvorfor kan nogen alligevel blive overraskede, når de opdaterer?</p>
+        <p class="" data-when="2" hidden>Hvilket tal i 1.4.2 fortæller, at udgivelsen kun indeholder fejlrettelser?</p></div></footer>
+    </section>
+
+    <section data-slide id="semver" class="board" data-title="Tre tal fortæller, hvad du skal undersøge" data-steps="3" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Semantic Versioning 2.0.0</span><b>Gitmejsen　/　06</b></header>
+      <h2 class="heading">Tre tal fortæller, hvad du skal undersøge</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="counter"><p>Vi udgiver fra 1.4.2</p><div><div class=""><strong>1</strong><b>MAJOR</b></div><i>·</i><div class=""><strong>4</strong><b>MINOR</b></div><i>·</i><div class=""><strong>2</strong><b>PATCH</b></div></div></div></div>
+        <div class="sheet" data-when="1" hidden><div class="counter"><p>Kun en rettelse</p><div><div class=""><strong>1</strong><b>MAJOR</b></div><i>·</i><div class=""><strong>4</strong><b>MINOR</b></div><i>·</i><div class="hot"><strong>3</strong><b>PATCH</b></div></div></div></div>
+        <div class="sheet" data-when="2" hidden><div class="counter"><p>Ny funktion, gamle kald virker</p><div><div class=""><strong>1</strong><b>MAJOR</b></div><i>·</i><div class="hot"><strong>5</strong><b>MINOR</b></div><i>·</i><div class=""><strong>0</strong><b>PATCH</b></div></div></div></div>
+        <div class="sheet" data-when="3" hidden><div class="counter"><p>Et eksisterende kald går i stykker</p><div><div class="hot"><strong>2</strong><b>MAJOR</b></div><i>·</i><div class=""><strong>0</strong><b>MINOR</b></div><i>·</i><div class=""><strong>0</strong><b>PATCH</b></div></div></div></div></div>
+        <aside><img class="" src="assets/idea.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Tre mulige udgaver</h3><p>Læs fra venstre mod højre. Vi prøver tre alternative ændringer med samme udgangspunkt, 1.4.2.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Patch</h3><p>Når vi kun retter fejl på en bagudkompatibel måde, stiger det sidste tal. 1.4.2 bliver til 1.4.3.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Minor</h3><p>Vi tilføjer en mulighed, som gamle klienter kan lade være med at bruge. Det midterste tal stiger, og patch bliver nul.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Major</h3><p>En ændring, der bryder den offentlige aftale, kræver et nyt første tal. Begge tal til højre begynder forfra ved nul.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvis Gitmejsen kun retter fejlen ved tre lån, hvilket tal vil du så øge?</p>
+        <p class="" data-when="1" hidden>Hvilken version ville du vælge, hvis klienten også fik et helt nyt opslag?</p>
+        <p class="" data-when="2" hidden>Hvad sker der med tallene, hvis et felt, klienten kræver, forsvinder?</p>
+        <p class="" data-when="3" hidden>Hvor stort et versionsspring kan en ændring på én kodelinje kræve?</p></div></footer>
+    </section>
+
+    <section data-slide id="minor" class="board" data-title="Skal en gammel app kende den nye rute?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Semantic Versioning 2.0.0</span><b>Gitmejsen　/　07</b></header>
+      <h2 class="heading">Skal en gammel app kende den nye rute?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Nyt opslag　 /　Svaret er JSON</h3><pre><code class="row " data-syntax="http">GET /limits HTTP/1.1</code><code class="row " data-syntax="http">Host: loandesk.example.org</code><code class="row " data-syntax="http"></code><code class="row " data-syntax="http">HTTP/1.1 200 OK</code><code class="row " data-syntax="http">Content-Type: application/json</code><code class="row " data-syntax="http"></code><code class="row " data-syntax="http">{&quot;maxLoans&quot;:3}</code></pre></div></div>
+        <aside><img class="" src="assets/branch.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Vis grænsen</h3><p>Et nyt skærmbillede skal vise det maksimale antal lån. Derfor tilføjer vi ruten <code data-syntax="text">/limits</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Det gamle kald virker</h3><p>Klienter, der kun bruger <code data-syntax="text">/loans/2</code>, kan fortsætte. Nye klienter kan også bede om loftet på tre.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Samlet udgave 1.5.0</h3><p>En minor kan også indeholde fejlrettelser. Skriv begge ændringer i noterne til skolens udviklere.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilken af skolens eksisterende forespørgsler skal vi ændre?</p>
+        <p class="" data-when="1" hidden>Er rettelsen fra før stadig en patch alene, hvis vi udgiver den sammen med opslaget?</p>
+        <p class="" data-when="2" hidden>Hvorfor bliver nummeret 1.5.0 og ikke 1.5.3?</p></div></footer>
+    </section>
+
+    <section data-slide id="major" class="board" data-title="Ét nyt navn kan kræve 2.0.0" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Semantic Versioning 2.0.0</span><b>Gitmejsen　/　08</b></header>
+      <h2 class="heading">Ét nyt navn kan kræve 2.0.0</h2>
+      <div class="spread">
+        <div><div class="evidence" data-syntax-theme="dark"><code data-syntax="http">GET /loans/2</code><div data-phase="0"><span>Før</span><code data-syntax="json">{&quot;canBorrow&quot;:true}</code></div><div data-phase="1"><span>Efter</span><code data-syntax="json">{&quot;allowed&quot;:true}</code></div><div data-phase="2"><span>Mulig overgang</span><code data-syntax="json">{&quot;canBorrow&quot;:true,&quot;allowed&quot;:true}</code></div></div></div>
+        <aside><img class="" src="assets/warning.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Find feltet</h3><p>Skolens app leder efter <code data-syntax="text">canBorrow</code>. Læg mærke til, at svaret handler om to aktive lån.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Navnet mangler</h3><p>Hvis vi erstatter feltet, kan den eksisterende klient ikke længere læse svaret. Det bryder vores aftale.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>En mulig overgang</h3><p>Hvis aftalen tillader ekstra felter, kan vi sende begge og mærke det gamle som udfaset. Afprøv også strikse klienter.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Kan en computer gætte, at allowed betyder det samme?</p>
+        <p class="" data-when="1" hidden>Hvordan kan vi give skolen tid til at opdatere appen?</p>
+        <p class="" data-when="2" hidden>Hvornår kan feltet fjernes, hvis vi først udfaser det i en minor?</p></div></footer>
+    </section>
+
+    <section data-slide id="klient" class="board" data-title="Hvor opdager den gamle klient bruddet?" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Semantic Versioning 2.0.0</span><b>Gitmejsen　/　09</b></header>
+      <h2 class="heading">Hvor opdager den gamle klient bruddet?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>C#　 /　En forenklet klient</h3><pre><code class="row " data-syntax="csharp" data-phase="0">using var response = JsonDocument.Parse(body);</code><code class="row " data-syntax="csharp" data-phase="1">var root = response.RootElement;</code><code class="row " data-syntax="csharp" data-phase="2">var field = root.GetProperty(&quot;canBorrow&quot;);</code><code class="row " data-syntax="csharp" data-phase="3">var canBorrow = field.GetBoolean();</code></pre></div></div>
+        <aside><img class="" src="assets/thinking.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Læs et svar</h3><p>Vi giver klienten et af de gemte JSON-svar. Både det gamle og det nye svar er gyldig JSON.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Find objektet</h3><p>Her har klienten adgang til det yderste JSON-objekt. Den har endnu ikke læst navnet.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Slå navnet op</h3><p>Mangler navnet, kaster <code data-syntax="csharp">GetProperty</code> en <code data-syntax="csharp">KeyNotFoundException</code>. I øvelsen bruger vi <code data-syntax="csharp">TryGetProperty</code> til at rapportere fejlen.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Læs værdien</h3><p><code data-syntax="csharp">GetBoolean()</code> kræver en boolesk værdi. Et felt kan altså både have det rigtige navn og den forkerte type.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvor langt kan klienten komme med et svar, der kun har feltet allowed?</p>
+        <p class="" data-when="1" hidden>Hvilken linje i koden er afhængig af den præcise stavemåde?</p>
+        <p class="" data-when="2" hidden>Hvad vil der ske, hvis navnet er korrekt, men typen er ændret til tekst?</p>
+        <p class="" data-when="3" hidden>Hvilke to ting skal I teste, hvis I vil vide, om en gammel app stadig virker?</p></div></footer>
+    </section>
+
+    <section data-slide id="udfasning" class="challenge" data-title="Vi advarer om et felt, der skal væk" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Semantic Versioning 2.0.0</span><b>Gitmejsen　/　10</b></header>
+      <h2 class="heading">Vi advarer om et felt, der skal væk</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Feltet virker stadig, men nu varsler vi, at det skal væk. SemVer har en særlig regel for denne ændring."><b>A</b><span>1.4.3 · Patch</span></button>
+          <button type="button" data-reply="Ja. Officiel udfasning kræver en minor. Angiv, hvad brugerne skal skifte til, og hvornår det gamle felt tidligst forsvinder." data-correct><b>B</b><span>1.5.0 · Minor</span></button>
+          <button type="button" data-reply="Gem det store spring til et brud. Feltet er stadig tilgængeligt, og klienten kan fortsætte imens."><b>C</b><span>2.0.0 · Major</span></button></div><aside><img class="" src="assets/question.webp" alt="Gitmejsen"><div><h3>Udfasning</h3><p>Vi beholder <code data-syntax="text">canBorrow</code>, men markerer det officielt som udfaset i API’et. Hvilket mindste løft kræver SemVer efter 1.4.2?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="vaerksted" class="lab" data-title="Hvad bliver næste version?" data-steps="5" data-preview="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Værksted　 /　Mindste nødvendige løft</span><b>Gitmejsen　/　11</b></header>
+      <h2 class="heading">Hvad bliver næste version?</h2>
+      <div class="workbench" data-workshop="version"></div>
+    </section>
+
+    <section data-slide id="beslutning" class="board" data-title="Tre ændringer i én release" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Værksted　 /　Mindste nødvendige løft</span><b>Gitmejsen　/　12</b></header>
+      <h2 class="heading">Tre ændringer i én release</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Begynd med det største brud</h3><p>Find en klient, der mister noget, den har fået lovet.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Se efter nye muligheder og udfasning</h3><p>Et valgfrit opslag kan bruges uden at ændre gamle kald.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Er der kun kompatible fejlrettelser?</h3><p>Flere rettelser i samme release giver ét løft.</p></div></article></div></div>
+        <aside><img class="" src="assets/approval.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Hvis ja, så major</h3><p>Det nye navn <code data-syntax="text">allowed</code> erstatter <code data-syntax="text">canBorrow</code>. En eneste inkompatibel ændring gør hele udgivelsen til 2.0.0.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Hvis ja, så minor</h3><p>Med både rettelsen og <code data-syntax="text">/limits</code> ender vi på 1.5.0. Der er intet krav om at udgive en patch først.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Så vælg patch</h3><p>Udgiver I rettelsen alene fra 1.4.2, får den navnet 1.4.3. Flere rettelser kan dele nummer.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad står tilbage, hvis vi gemmer omdøbningen til en senere udgivelse?</p>
+        <p class="" data-when="1" hidden>Hvad hvis begge ændringer skulle i drift på to forskellige datoer?</p>
+        <p class="" data-when="2" hidden>Ville ti rettelser i samme pakke give 1.4.12? Begrund dit svar.</p></div></footer>
+    </section>
+
+    <section data-slide id="kandidat" class="chapter-photo" data-title="Er den klar til skolen?" data-steps="1">
+      <img class="scene" src="assets/tag-en-udgivelse.webp" alt="Ét messingmærke hænger fast på det midterste af tre syltetøjsglas. Gitmejsen står ved mærket, og Mumimors stribede forklæde og sorte taske er til venstre."><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">02　 /　Testversioner</p><h2>Er den klar<br><strong>til skolen?</strong></h2>
+        <p class="line" data-when="0">Skolen vil prøve det nye svar med allowed, før alle skifter. Hvordan giver vi dem en testudgave af 2.0.0?</p>
+        <p class="line" data-when="1" hidden>Vi kan kalde den 2.0.0-rc.1. En release candidate er et bud på den færdige udgave. Skolen skal vide, at den stadig kan ændre sig.</p><div class="lower">SemVer　 /　Før og efter bindestregen</div></div>
+    </section>
+
+    <section data-slide id="stabil" class="board" data-title="Hvornår giver 1.0.0 mening?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Før en stabil udgivelse</span><b>Gitmejsen　/　14</b></header>
+      <h2 class="heading">Hvornår giver 1.0.0 mening?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>0.4.0 · Vi undersøger formen</h3><p>Under den første udvikling kan grænsefladen ændre sig.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>1.0.0 · Vi står ved aftalen</h3><p>Skriv ruter, felter, typer og forventet adfærd ned.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>1.4.2 · Vi har brugere</h3><p>Det er her, vores LoanDesk-øvelse begynder.</p></div></article></div></div>
+        <aside><img class="" src="assets/first-commit.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Major er nul</h3><p>Ved 0.y.z bør andre regne med, at aftalen stadig kan flytte sig. Fortæl brugerne, hvordan I varsler ændringer.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>En tydelig grænse</h3><p>Fra nu af skal en kunde kunne vurdere kompatibilitet ud fra nummeret. Test netop de kald, I har lovet.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Hvem bliver berørt?</h3><p>En ændring inde i systemet kan være usynlig for alle kunder. En ny type i svaret kan derimod kræve en ny klient.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Kan et hold alligevel aftale, hvilke ændringer de vil markere med det midterste tal?</p>
+        <p class="" data-when="1" hidden>Betyder 1.0.0, at alle fejl er fundet?</p>
+        <p class="" data-when="2" hidden>Hvilken offentlig aftale ville I skrive ned for jeres eget projekt?</p></div></footer>
+    </section>
+
+    <section data-slide id="raekkefoelge" class="board" data-title="Hvilken version kommer først?" data-steps="3" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Før en stabil udgivelse</span><b>Gitmejsen　/　15</b></header>
+      <h2 class="heading">Hvilken version kommer først?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="ranking"><h3>Stigende versionsrækkefølge</h3><div class="hot"><b>01</b><strong>2.0.0-beta.3</strong></div><div class=""><b>02</b><strong>2.0.0-rc.2</strong></div><div class=""><b>03</b><strong>2.0.0-rc.10</strong></div><div class=""><b>04</b><strong>2.0.0</strong></div></div></div>
+        <div class="sheet" data-when="1" hidden><div class="ranking"><h3>Stigende versionsrækkefølge</h3><div class=""><b>01</b><strong>2.0.0-beta.3</strong></div><div class="hot"><b>02</b><strong>2.0.0-rc.2</strong></div><div class=""><b>03</b><strong>2.0.0-rc.10</strong></div><div class=""><b>04</b><strong>2.0.0</strong></div></div></div>
+        <div class="sheet" data-when="2" hidden><div class="ranking"><h3>Stigende versionsrækkefølge</h3><div class=""><b>01</b><strong>2.0.0-beta.3</strong></div><div class=""><b>02</b><strong>2.0.0-rc.2</strong></div><div class="hot"><b>03</b><strong>2.0.0-rc.10</strong></div><div class=""><b>04</b><strong>2.0.0</strong></div></div></div>
+        <div class="sheet" data-when="3" hidden><div class="ranking"><h3>Stigende versionsrækkefølge</h3><div class=""><b>01</b><strong>2.0.0-beta.3</strong></div><div class=""><b>02</b><strong>2.0.0-rc.2</strong></div><div class=""><b>03</b><strong>2.0.0-rc.10</strong></div><div class="hot"><b>04</b><strong>2.0.0</strong></div></div></div></div>
+        <aside><img class="" src="assets/history.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Fra venstre</h3><p>Sammenlign først major, minor og patch som tal. Derfor er 1.10.0 højere end 1.9.0. Her er de tre tal ens.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Tekst mod tekst</h3><p>Sammenlign ordene efter bindestregen fra venstre i ASCII-rækkefølge. Derfor kommer beta før rc.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Tal mod tal</h3><p>Punktummet adskiller delene. I rc.2 og rc.10 sammenligner vi 2 og 10 som tal. En ren taldel står før en tekstdel.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Den stabile udgave</h3><p>Ved samme tre tal står versionen uden testmærke højere end alle dens testudgaver. Et plus med byggedata ændrer ikke rækkefølgen.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad afgør så rækkefølgen af beta og rc?</p>
+        <p class="" data-when="1" hidden>Ville rc også komme før test, selv om I brugte test tidligere i projektet?</p>
+        <p class="" data-when="2" hidden>Hvad hvis man i stedet skrev rc2 og rc10 uden punktum?</p>
+        <p class="" data-when="3" hidden>Ville 2.0.0-rc.1 stå over eller under den stabile 1.9.9?</p></div></footer>
+    </section>
+
+    <section data-slide id="metadata" class="challenge" data-title="Hvilket build står højest?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Før en stabil udgivelse</span><b>Gitmejsen　/　16</b></header>
+      <h2 class="heading">Hvilket build står højest?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Ja. Metadata efter plusset tæller ikke ved sammenligning. Samme placering er ingen garanti for identiske filer." data-correct><b>A</b><span>De står lige.</span></button>
+          <button type="button" data-reply="82 kan være det seneste nummer i jeres CI. SemVer ser bort fra alt efter plusset, når versionerne sammenlignes."><b>B</b><span>Build 82 står højest.</span></button>
+          <button type="button" data-reply="SemVer bruger ingen udgivelsesdato i sammenligningen. Hvor i de to numre finder du den eneste forskel?"><b>C</b><span>Build 81 står højest, fordi det kom først.</span></button></div><aside><img class="" src="assets/idea.webp" alt="Gitmejsen"><div><h3>To filer</h3><p>I har 1.5.0+build.81 og 1.5.0+build.82. Hvad siger SemVer om de to versioners rækkefølge?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="gyldig" class="challenge" data-title="Hvilket navn er et gyldigt SemVer-nummer?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Før en stabil udgivelse</span><b>Gitmejsen　/　17</b></header>
+      <h2 class="heading">Hvilket navn er et gyldigt SemVer-nummer?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Et fint navn til et Git-tag. Selve versionsnummeret begynder med tallet 2 og har intet v foran."><b>A</b><span>v2.0.0-rc.1</span></button>
+          <button type="button" data-reply="En rent numerisk del i en testudgave må ikke have et ekstra nul foran sig. Det samme gælder kerneversionens tre tal."><b>B</b><span>2.0.0-rc.01</span></button>
+          <button type="button" data-reply="Ja. rc.1 angiver testudgaven, og build.08 er metadata. Her er nullet tilladt, og det ændrer ikke rangordenen." data-correct><b>C</b><span>2.0.0-rc.1+build.08</span></button></div><aside><img class="" src="assets/listening.webp" alt="Gitmejsen"><div><h3>Små detaljer</h3><p>Vælg et gyldigt versionsnummer til en testudgave. Vi skelner mellem nummeret og navnet i Git.</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="nuget" class="board" data-title="Hvilke udgaver må en .NET-app hente?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Før en stabil udgivelse</span><b>Gitmejsen　/　18</b></header>
+      <h2 class="heading">Hvilke udgaver må en .NET-app hente?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3><code data-syntax="text">[1.4.2]</code> · Kun denne version</h3><p>Begge klammer lukker intervallet om ét nummer.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3><code data-syntax="text">[1.4.2,2.0.0)</code> · Fra og med 1.4.2</h3><p>Slutparentesen holder 2.0.0 udenfor.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3><code data-syntax="text">1.4.2</code> · Mindst denne version</h3><p>Et enkelt nummer uden klammer angiver en nedre grænse.</p></div></article></div></div>
+        <aside><img class="" src="assets/help.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Et NuGet-eksempel</h3><p>Forestil jer, at vi også tilbyder klienten som NuGet-pakke. Med dette krav må pakken kun være 1.4.2.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>En øvre grænse</h3><p>Blandt stabile udgaver er 1.4.3 og 1.5.0 tilladt. Et tilladt nummer er ikke nødvendigvis det, NuGet vælger.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Pakkeregler</h3><p>NuGet har sine egne regler for valg af versioner. SemVer fortæller, hvad udgiveren vil signalere med tallet.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Får appen automatisk rettelsen i 1.4.3, når den gendanner pakker?</p>
+        <p class="" data-when="1" hidden>Hvad er risikoen, hvis bibliotekets forfatter bryder et løfte i 1.5.0?</p>
+        <p class="" data-when="2" hidden>Hvilket af de tre krav tillader stabile rettelser og udelukker næste major?</p></div></footer>
+    </section>
+
+    <section data-slide id="tag" class="chapter-photo" data-title="Hvilket commit fik mærket?" data-steps="1">
+      <img class="scene" src="assets/vaelg-naeste-commit.webp" alt="Gitmejsen har lagt en kopi af den valgte tagtegning i en kurv. To tegninger ligger på bordet, og Mumimors stribede forklæde hænger i baggrunden."><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">03　 /　Git-tags</p><h2>Hvilket commit<br><strong>fik mærket?</strong></h2>
+        <p class="line" data-when="0">Idas fejl er rettet. Nu skal din makker kunne hente præcis den udgave, du testede, selv når main er kommet videre.</p>
+        <p class="line" data-when="1" hidden>Vi vælger kun fejlrettelsen og sætter tagget v1.4.3 på det testede commit. Bogstavet v er vores navneskik i Git.</p><div class="lower">LoanDesk　 /　Fra 1.4.2 til 1.4.3</div></div>
+    </section>
+
+    <section data-slide id="historik" class="board" data-title="Hvad flytter sig, når vi laver et nyt commit?" data-steps="2" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　20</b></header>
+      <h2 class="heading">Hvad flytter sig, når vi laver et nyt commit?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>Skolens repo</h3><svg viewBox="0 0 920 360" role="img" aria-label="Skolens repo · v1.4.2, Fejlen, Rettelsen, main"><path class="recent" d="M140 174 C300 174 300 174 460 174"/><circle cx="140" cy="174" class="" r="38"/><text class="symbol" x="140" y="176">A</text><circle cx="460" cy="174" class="hot" r="38"/><text class="symbol" x="460" y="176">B</text><text class="label" x="140" y="68">v1.4.2</text><text class="" x="140" y="289">Fejlen</text><text class="" x="460" y="289">Rettelsen</text><text class="label" x="460" y="114">main</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>Skolens repo</h3><svg viewBox="0 0 920 360" role="img" aria-label="Skolens repo · v1.4.2, Fejlen, Rettelsen, v1.4.3, main"><path class="" d="M140 174 C300 174 300 174 460 174"/><circle cx="140" cy="174" class="" r="38"/><text class="symbol" x="140" y="176">A</text><circle cx="460" cy="174" class="hot" r="38"/><text class="symbol" x="460" y="176">B</text><text class="label" x="140" y="68">v1.4.2</text><text class="" x="140" y="289">Fejlen</text><text class="" x="460" y="289">Rettelsen</text><text class="stamp" x="460" y="68">v1.4.3</text><text class="label" x="460" y="101">main</text></svg></div></div>
+        <div class="sheet" data-when="2" hidden><div class="canvas"><h3>Skolens repo</h3><svg viewBox="0 0 920 360" role="img" aria-label="Skolens repo · v1.4.2, Fejlen, Rettelsen, v1.4.3, Nyt opslag, main"><path class="" d="M140 174 C300 174 300 174 460 174"/><path class="recent" d="M460 174 C620 174 620 174 780 174"/><circle cx="140" cy="174" class="" r="38"/><text class="symbol" x="140" y="176">A</text><circle cx="460" cy="174" class="hot" r="38"/><text class="symbol" x="460" y="176">B</text><circle cx="780" cy="174" class="topic" r="38"/><text class="symbol" x="780" y="176">C</text><text class="label" x="140" y="68">v1.4.2</text><text class="" x="140" y="289">Fejlen</text><text class="" x="460" y="289">Rettelsen</text><text class="stamp" x="460" y="68">v1.4.3</text><text class="" x="780" y="289">Nyt opslag</text><text class="label" x="780" y="114">main</text></svg></div></div></div>
+        <aside><img class="" src="assets/commit.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Før tagget</h3><p>A indeholder fejlen. Den er rettet i B, hvor main står nu. Bogstaverne er korte navne for commits i tegningen.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Mærk rettelsen</h3><p>Nu kan du bruge både <code data-syntax="text">main</code> og <code data-syntax="text">v1.4.3</code> til at finde B. De to navne har hver sit formål.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Efter næste commit</h3><p>Main peger nu på C. Tagget peger stadig på B. Git kan teknisk flytte et tag, så beskyt udgivne tags mod ændringer.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilket commit skal klassens release pege på?</p>
+        <p class="" data-when="1" hidden>Hvad sker der med de to navne, hvis nogen tilføjer et nyt opslag på main?</p>
+        <p class="" data-when="2" hidden>Hvad kommer der med i kundens ZIP, hvis byggejobbet bruger main nu?</p></div></footer>
+    </section>
+
+    <section data-slide id="objekter" class="board" data-title="Hvornår skal vi vælge et annoteret tag?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　21</b></header>
+      <h2 class="heading">Hvornår skal vi vælge et annoteret tag?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Et letvægtstag peger direkte</h3><p><code data-syntax="shell">git tag trial</code> navngiver her det aktuelle commit.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Et annoteret tag har sit eget objekt</h3><p>Brug <code data-syntax="shell">git tag -a</code> med et navn og en besked.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Et signeret tag kan efterprøves</h3><p>Med en opsat nøgle kan holdet bruge <code data-syntax="shell">git tag -s</code>.</p></div></article></div></div>
+        <aside><img class="" src="assets/tag.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Et lokalt mærke</h3><p>Det er nemt at finde igen. Der kommer hverken en særskilt tagbesked eller et selvstændigt tagobjekt.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Et udgivelsesmærke</h3><p>Git gemmer bl.a. navn, mail, tidspunkt og besked på tagget. Det refererer her til vores testede commit.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>En ekstra kontrol</h3><p>En betroet nøgle kan bruges til at kontrollere signaturen. Det er stadig jeres tests, der afgør, om reglen virker.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvor ville du gemme en forklaring af, hvem der godkendte en udgivelse?</p>
+        <p class="" data-when="1" hidden>Hvorfor kan du nu se to forskellige id’er, som begge handler om v1.4.3?</p>
+        <p class="" data-when="2" hidden>Hvad skal din makker vide om nøglen, før hun kan stole på signaturen?</p></div></footer>
+    </section>
+
+    <section data-slide id="test" class="board" data-title="Er det virkelig den testede rettelse?" data-steps="5">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　22</b></header>
+      <h2 class="heading">Er det virkelig den testede rettelse?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Git Bash　 /　I mappen LoanDesk</h3><pre><code class="row " data-syntax="shell" data-phase="0">dotnet run --file Check.cs</code><code class="row " data-syntax="shell" data-phase="1">git diff</code><code class="row " data-syntax="shell" data-phase="2">git add loans-3.json CHANGELOG.md</code><code class="row " data-syntax="shell" data-phase="3">git commit -m &quot;Reject a fourth loan&quot;</code><code class="row " data-syntax="shell" data-phase="4">git status --short</code><code class="row " data-syntax="shell" data-phase="5">git log -1 --oneline</code></pre></div></div>
+        <aside><img class="" src="assets/clean.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Test to grænser</h3><p>Øvelsen bruger .NET 10 og gemte svar. Efter din rettelse skal både to og tre aktive lån give det aftalte resultat.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs forskellen</h3><p>Se efter rettelsen i <code data-syntax="text">loans-3.json</code> og den nye note i <code data-syntax="text">CHANGELOG.md</code>.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Vælg de to filer</h3><p>Føj de aftalte ændringer til staging. Tjek eventuelt indholdet med <code data-syntax="shell">git diff --cached</code>.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Gem rettelsen</h3><p>Nu er der en ny revision af projektet. Din makker kan finde den igen med dens commit-id.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Tjek arbejdsmappen</h3><p>Her forventer vi intet output. Se ændringerne igennem, hvis der står noget. Kør testen fra en ren kopi ved udgivelse.</p></div>
+        <div class="sheet" data-when="5" hidden><h3>Notér id’et</h3><p>Sammenlign id’et med det commit, der bestod den fælles test. Vores næste kommando mærker den aktuelle revision.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad ville denne test overse ved skolens kørende server?</p>
+        <p class="" data-when="1" hidden>Hvad sker der, hvis klienten kun virker, fordi du også har rettet en lokal fil, som du aldrig deler?</p>
+        <p class="" data-when="2" hidden>Kommer alle andre filer i mappen så automatisk med i dit commit?</p>
+        <p class="" data-when="3" hidden>Hvad skulle du have gjort, hvis testen stadig fejlede?</p>
+        <p class="" data-when="4" hidden>Hvilke filer kan en lokal test komme til at bruge uden om Git?</p>
+        <p class="" data-when="5" hidden>Hvad skal du gøre, hvis main er flyttet, og du nu står på et andet commit?</p></div></footer>
+    </section>
+
+    <section data-slide id="maerk" class="board" data-title="Sæt mærket på rettelsen, og del det" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　23</b></header>
+      <h2 class="heading">Sæt mærket på rettelsen, og del det</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Git Bash　 /　Den lokale øvemodtager</h3><pre><code class="row " data-syntax="shell" data-phase="0">git push origin main</code><code class="row " data-syntax="shell" data-phase="1">git tag -a v1.4.3 -m &quot;LoanDesk 1.4.3&quot;</code><code class="row " data-syntax="shell" data-phase="2">git show --no-patch v1.4.3</code><code class="row " data-syntax="shell" data-phase="3">git push origin refs/tags/v1.4.3</code></pre></div></div>
+        <aside><img class="" src="assets/push.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Først vores gren</h3><p>I øvelsen er origin en lokal mappe. Et push af grenen er ingen garanti for, at alle dine tags er delt.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Sæt et lokalt tag</h3><p>Uden et id bruger Git det aktuelle commit. Står du et andet sted, kan du sætte det testede commit-id efter kommandoen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Se begge objekter</h3><p>Læs beskeden på tagget, og sammenlign id’et ved commit med det, du noterede lige før.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Del ét bestemt tag</h3><p>Den fulde sti udpeger netop tagget. Vi deler ingen andre lokale mærker med vores makker.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad ville din makker finde, hvis hun ledte efter v1.4.3 lige nu?</p>
+        <p class="" data-when="1" hidden>Hvor ligger det nye tag, inden vi deler det?</p>
+        <p class="" data-when="2" hidden>Hvorfor skal vi stoppe her, hvis de to commit-id’er er forskellige?</p>
+        <p class="" data-when="3" hidden>Hvordan kan vi bekræfte, at modtageren kan finde det samme commit?</p></div></footer>
+    </section>
+
+    <section data-slide id="bevis" class="board" data-title="Hvorfor får du to id’er tilbage?" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　24</b></header>
+      <h2 class="heading">Hvorfor får du to id’er tilbage?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Git Bash　 /　Sammenlign med modtageren</h3><pre><code class="row " data-syntax="shell" data-phase="0">git ls-remote --tags origin &quot;refs/tags/v1.4.3*&quot;</code><code class="row " data-syntax="shell" data-phase="1">git rev-parse &quot;v1.4.3^{commit}&quot;</code><code class="row " data-syntax="shell" data-phase="2">git show v1.4.2:loans-3.json</code><code class="row " data-syntax="shell" data-phase="3">git show v1.4.3:loans-3.json</code></pre></div></div>
+        <aside><img class="" src="assets/history.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Hos modtageren</h3><p>Den ene linje er tagobjektet. Den med <code data-syntax="text">^{}</code> viser i vores tilfælde det commit, som tagget peger på.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>På din computer</h3><p>Denne kommando finder det lokale commit bag navnet. Sammenlign det fulde id med modtagerens commit.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Før rettelsen</h3><p>Læs den gemte fil i den gamle revision uden at skifte gren. Ved tre lån fik appen <code data-syntax="csharp">true</code>.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Efter rettelsen</h3><p>Samme fil i det nye tag viser nu <code data-syntax="csharp">false</code>. Den gamle udgave er stadig til at undersøge.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilket id vil du sammenligne med resultatet af den lokale test?</p>
+        <p class="" data-when="1" hidden>Hvad ville du konkludere, hvis kun de to første tegn var ens?</p>
+        <p class="" data-when="2" hidden>Hvad skal det samme opslag vise i den nye udgave?</p>
+        <p class="" data-when="3" hidden>Hvorfor er det en fordel, at I kan sammenligne de to udgaver direkte?</p></div></footer>
+    </section>
+
+    <section data-slide id="arkiv" class="board" data-title="Hvilke filer havner i kundens ZIP?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Git　 /　Fra commit til tag</span><b>Gitmejsen　/　25</b></header>
+      <h2 class="heading">Hvilke filer havner i kundens ZIP?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Git Bash　 /　En kommando over tre linjer</h3><pre><code class="row " data-syntax="shell" data-phase="0">git archive --format=zip \</code><code class="row " data-syntax="shell" data-phase="1">  --prefix=LoanDesk-1.4.3/ \</code><code class="row " data-syntax="shell" data-phase="2">  -o ../LoanDesk-1.4.3.zip v1.4.3</code></pre></div></div>
+        <aside><img class="" src="assets/release.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Et kildearkiv</h3><p>Git pakker filer fra en gemt revision. Her får vi hverken Git-historik eller nye ændringer i arbejdsmappen.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Én samlet mappe</h3><p>Præfikset lægger filerne i en navngivet mappe, så de ikke bliver blandet med andre filer ved udpakning.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Det sidste argument</h3><p>Det er <code data-syntax="text">v1.4.3</code>, der vælger revisionen. Pak arkivet ud et andet sted, og prøv klienten igen.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad kommer der med, hvis I retter en fil lokalt efter det sidste commit?</p>
+        <p class="" data-when="1" hidden>Garanterer mappens navn, hvilken revision filerne kommer fra?</p>
+        <p class="" data-when="2" hidden>Har vi leveret kildekode, et kompileret program eller en kørende tjeneste?</p></div></footer>
+    </section>
+
+    <section data-slide id="udgiv" class="chapter-photo" data-title="Hvad skal kunden have?" data-steps="1">
+      <img class="scene" src="assets/fyret-paa-oen.webp" alt="Gitmejsen ser på fyrtegninger med messingmærker ved siden af Mumifars sorte høje hat på en vindblæst klippeø."><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">04　 /　GitHub Releases</p><h2>Hvad skal<br><strong>kunden have?</strong></h2>
+        <p class="line" data-when="0">Gitmejsen har et tag, en ZIP og to beståede kontroller. Hvad mangler skolens udviklere, før de tør opdatere?</p>
+        <p class="line" data-when="1" hidden>En GitHub Release samler et tag, en titel, udgivelsesnoter og eventuelle filer. Fortæl, hvad ændringen betyder for kunden.</p><div class="lower">GitHub　 /　Fra kladde til udgivelse</div></div>
+    </section>
+
+    <section data-slide id="kladde" class="board" data-title="Sådan gør I en GitHub Release klar" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Releases</span><b>Gitmejsen　/　27</b></header>
+      <h2 class="heading">Sådan gør I en GitHub Release klar</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Releases → Draft a new release</h3><p>Vælg det eksisterende tag <code data-syntax="text">v1.4.3</code> under Choose a tag.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Skriv til dem, der skal opdatere</h3><p>Giv udgaven en titel, og forklar konsekvensen.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Vedhæft, afprøv og gem kladden</h3><p>Brug Save draft, indtil en makker har tjekket filerne.</p></div></article></div></div>
+        <aside><img class="" src="assets/commit-message.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Vælg med omhu</h3><p>Sammenlign med <code data-syntax="text">v1.4.2</code> som forrige tag. Kontrollér listen over ændringer og det commit, I faktisk vil udgive.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs noterne højt</h3><p>Automatiske noter kan samle pull requests. Oversæt dem til det, skolens udviklere skal vide eller gøre.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Før Publish release</h3><p>GitHub tilbyder kildearkiver for tagget. Et færdigbygget program skal vedhæftes særskilt, hvis det er det, I lover.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor kan det være forkert at oprette et nyt tag direkte fra main her?</p>
+        <p class="" data-when="1" hidden>Hvad kan du fortælle om lånereglen, som et PR-nummer alene ikke forklarer?</p>
+        <p class="" data-when="2" hidden>Var det en testudgave, skulle I også markere den som pre-release. Hvem skal prøve den først?</p></div></footer>
+    </section>
+
+    <section data-slide id="noter" class="board" data-title="Kan skolen opdatere uden at ændre appen?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Releases</span><b>Gitmejsen　/　28</b></header>
+      <h2 class="heading">Kan skolen opdatere uden at ændre appen?</h2>
+      <div class="spread">
+        <div><div class="paper"><b>LoanDesk 1.4.3</b><div><h3>Rettet</h3><p>En elev med tre aktive lån får igen afslag på et fjerde.</p></div><div><h3>Ved opdatering</h3><p>Feltet <code data-syntax="text">canBorrow</code> er bevaret. Vis afslaget, hvis jeres app før tillod det fjerde lån.</p></div><div><h3>Filer</h3><p>LoanDesk-1.4.3.zip indeholder testklienten og to gemte svar.</p></div></div></div>
+        <aside><img class="" src="assets/review.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Hvad er rettet?</h3><p>Brugeren kender konsekvensen af fejlen. Det er vigtigere her end navnet på den interne metode.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Hvad skal vi gøre?</h3><p>Skolen kan stadig læse feltet. Har appen vænnet sig til det utilsigtede ja, bør holdet prøve afslaget igen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Hvad kan vi hente?</h3><p>Gør det tydeligt, om filen er kildekode, testdata eller et færdigbygget program. Her skal skolen bruge .NET 10.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad ville en besked som “diverse fejlrettelser” lade stå åbent?</p>
+        <p class="" data-when="1" hidden>Hvilket ekstra afsnit ville du skrive, hvis udgaven i stedet var 2.0.0?</p>
+        <p class="" data-when="2" hidden>Kan din makker afprøve filen ud fra beskrivelsen og vejledningen?</p></div></footer>
+    </section>
+
+    <section data-slide id="pakke" class="lab" data-title="Er det den rigtige fil i kladden?" data-steps="4" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Releases</span><b>Gitmejsen　/　29</b></header>
+      <h2 class="heading">Er det den rigtige fil i kladden?</h2>
+      <div class="workbench" data-workshop="package"></div>
+    </section>
+
+    <section data-slide id="flyt" class="challenge" data-title="Kunden har allerede hentet 1.4.3" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Releases</span><b>Gitmejsen　/　30</b></header>
+      <h2 class="heading">Kunden har allerede hentet 1.4.3</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Så kan to kunder have forskellig kode med samme versionsnummer. Hvordan ville du genskabe kundens fejl?"><b>A</b><span>Erstat ZIP-filen under det samme navn.</span></button>
+          <button type="button" data-reply="Så mister brugerne den fælles reference til den første udgave. Et allerede udgivet versionsnummer skal blive ved sin oprindelige udgave."><b>B</b><span>Flyt tagget frem til det nye commit.</span></button>
+          <button type="button" data-reply="Ja. Bevar 1.4.3, test den nye rettelse, og udgiv den under et nyt tag med en note til de berørte brugere." data-correct><b>C</b><span>Udgiv den nye rettelse som 1.4.4.</span></button></div><aside><img class="" src="assets/try-again.webp" alt="Gitmejsen"><div><h3>En ny fejl</h3><p>I finder endnu en kompatibel fejlrettelse. Nogle brugere har hentet 1.4.3. Hvad bør I gøre?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="drift" class="board" data-title="Er den nye udgave også i drift?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Releases</span><b>Gitmejsen　/　31</b></header>
+      <h2 class="heading">Er den nye udgave også i drift?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Git kender <code data-syntax="text">v1.4.3</code></h3><p>Et tag finder den revision, I har mærket.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>GitHub viser en release</h3><p>En kunde med adgang kan nu finde udgaven og filerne.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Skolens server svarer</h3><p>En udrulning sætter en valgt version i drift.</p></div></article></div></div>
+        <aside><img class="" src="assets/pull.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Bevis i Git</h3><p>Find commit-id’et bag tagget og sammenlign med den testede rettelse.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Bevis i pakken</h3><p>Pak den vedhæftede fil ud i en tom mappe. Kør de samme kontroller igen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Bevis hos brugeren</h3><p>En tjeneste i Dokploy kan følge main. At udgive et tag betyder ikke i sig selv, at tjenesten skifter.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilket bevis har du for, at nogen har hentet pakken?</p>
+        <p class="" data-when="1" hidden>Hvad skal der ske, før det nye svar når en elev ved skranken?</p>
+        <p class="" data-when="2" hidden>Hvordan vil I tjekke både version og lånegrænse i Dockerhvalens kontrolrum?</p></div></footer>
+    </section>
+
+    <section data-slide id="oevelse" class="board" data-title="Kan din makker genskabe udgaven?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Makkerøvelse　 /　30 minutter</span><b>Gitmejsen　/　32</b></header>
+      <h2 class="heading">Kan din makker genskabe udgaven?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>10 min. · Find bruddet på aftalen</h3><p>Opret et øverepo, og kør .NET-klienten mod de gemte svar.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>15 min. · Udgiv rettelsen lokalt</h3><p>Ret svaret, opdatér ændringsloggen, og sæt tag på.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>5 min. · Skriv kladden</h3><p>Omdøb feltet i en kopi. Prøv den gamle klient igen.</p></div></article></div></div>
+        <aside><img class="" src="assets/first-commit.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Begynd ved 1.4.2</h3><p>Den ene styrer terminalen. Den anden forudsiger udfaldet for to og tre lån. Brug kun jeres lokale Git-modtager.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Byt roller</h3><p>Notér id’et bag tagget. Lav en ZIP fra samme revision. Prøv den i en tom mappe.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Se frem mod 2.0.0</h3><p>Skriv en kladde til 1.4.3 på papir. Forklar til sidst, hvorfor omdøbningen skal holdes ude af den udgave.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilket kald fejler, og hvilken linje i aftalen viser, at det er en fejl?</p>
+        <p class="" data-when="1" hidden>Hvad kan din makker vise som bevis på, at pakken indeholder rettelsen?</p>
+        <p class="" data-when="2" hidden>Hvad skal skolen have at vide, når den en dag skal skifte til allowed?</p></div></footer>
+    </section>
+
+    <section data-slide id="kilder" class="resources" data-title="Hvor kan I læse videre?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Makkerøvelse　 /　30 minutter</span><b>Gitmejsen　/　33</b></header>
+      <h2 class="heading">Hvor kan I læse videre?</h2>
+      <div class="reading"><article><img src="assets/qr-0.png" alt="QR-kode til SemVer 2.0.0"><h3>SemVer 2.0.0</h3><p>Læs især regel 6–8 om rettelser, nye funktioner og ændringer, der bryder en aftale.</p></article><article><img src="assets/qr-1.png" alt="QR-kode til Pro Git · Tags"><h3>Pro Git · Tags</h3><p>Prøv et annoteret tag. Sammenlign det med et letvægtstag i et øverepo.</p></article><article><img src="assets/qr-2.png" alt="QR-kode til GitHub Releases"><h3>GitHub Releases</h3><p>Se hvad GitHub knytter til et tag, og hvad du selv skal vedhæfte.</p></article></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Find den regel eller det trin, I brugte til at afgøre, om jeres release var klar.</p></div></footer>
+    </section>
+
+    <section data-slide id="materialer" class="resources" data-title="Hent øvelsen, og følg udgaven videre" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Makkerøvelse　 /　30 minutter</span><b>Gitmejsen　/　34</b></header>
+      <h2 class="heading">Hent øvelsen, og følg udgaven videre</h2>
+      <div class="reading"><article><img src="assets/qr-3.png" alt="QR-kode til Gitmejsens kapitel"><h3>Gitmejsens kapitel</h3><p>Læs om tags og releases i kapitel 8 i LUP. Brug skolens login.</p></article><article><img src="assets/qr-4.png" alt="QR-kode til Fra Git til drift"><h3>Fra Git til drift</h3><p>Besøg Dockerhvalen og Gitmejsen i LUP, og se en udrulning i kontrolrummet.</p></article><article><img src="assets/qr-5.png" alt="QR-kode til LoanDesk · 30 min."><h3>LoanDesk · 30 min.</h3><p>Hent øvelsen på GitHub med gemte svar, C#-klient, kommandoer og facit.</p></article></div><footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Begynd med øvelsen til højre. Makkeren skal kunne finde rettelsen alene ud fra jeres tag.</p></div></footer>
+    </section>
+
+    <section data-slide id="aflever" class="chapter-photo" data-title="Hvad siger 1.4.3?" data-steps="1">
+      <img class="scene" src="assets/broen-efter-regnen.webp" alt="Gitmejsen sidder på en regnvåd træbro over et brusende vandløb mellem birk og gran."><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">Tilbage ved skranken</p><h2>Hvad siger<br><strong>1.4.3?</strong></h2>
+        <p class="line" data-when="0">Skolens udviklere har fået zipfilen. Hvad kan de udlede af nummeret, og hvad er de stadig nødt til at afprøve?</p>
+        <p class="line" data-when="1" hidden>Nummeret signalerer en kompatibel rettelse. Tagget finder koden. Først når skolen prøver grænsen i den kørende app, ved Ida, om rettelsen er nået frem.</p><div class="lower">Gitmejsen　 /　Hvad vil I kalde næste udgave?</div></div>
+    </section>
+
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="lab.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/components/workshop.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

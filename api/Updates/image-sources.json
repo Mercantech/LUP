@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-git-releases": {
+    "source": ".tools/sem-player/git-releases/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 54850,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "7d349333 + Gitmejsens releases",
+    "sourceSha256": "1542eeac671f074d6eeac588302ecab93da25ef54bd1b6b30065ca2a8adcc5d3",
+    "note": "Versionsværkstedet på slide 11, trin 3 i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
   "slides-git-dokploy": {
     "source": ".tools/jet-player/git-dokploy/player.png",
     "crop": null,
