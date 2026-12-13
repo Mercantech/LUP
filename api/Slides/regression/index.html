@@ -116,6 +116,22 @@
     </div>
   </section>
 
+  <section data-slide id="regn-gennemsnit" class="exercise" data-title="Regn selv · Hvad koster de to mindste boliger i snit?" data-unit="mio. kr.">
+    <header>Regn selv · 1 af 6</header>
+    <h2>Hvad koster de to mindste boliger i snit?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">To salg fra tabellen</div>
+          <div class="givens"><p><small>40 m²</small>1,20 mio. kr.</p><p><small>60 m²</small>1,30 mio. kr.</p></div>
+          <p class="work">(1,20 + 1,30) ÷ 2 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/thinking.webp" alt="">Brug kun de to salg. Hvor skal gennemsnittet ligge i forhold til de to priser?</div>
+      </div>
+      <div class="worksheet"></div>
+    </div>
+  </section>
+
   <section data-slide id="laes-formlen" data-title="Læs formlen som en sætning" data-steps="3" data-preview="1">
     <header>Fra ord til tal</header>
     <h2>Sådan læser du en formel</h2>
@@ -159,6 +175,22 @@
     </div>
   </section>
 
+  <section data-slide id="regn-bud" class="exercise" data-title="Regn selv · Hvad byder du på 80 m²?" data-unit="kr.">
+    <header>Regn selv · 2 af 6</header>
+    <h2>Hvad byder du på 80 m²?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">Forsøgslinjen · regn i hele kroner</div>
+          <div class="givens"><p><small>Startbeløb</small>700.000 kr.</p><p><small>Tillæg pr. m²</small>15.000 kr.</p></div>
+          <p class="work">700.000 + 15.000 · 80 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/predict.webp" alt="">Hvilket beløb skal du gange med 80, og hvilket skal du kun tælle med én gang?</div>
+      </div>
+      <div class="worksheet"></div>
+    </div>
+  </section>
+
   <section data-slide id="residual" data-title="Hvad betyder et negativt residual?" data-steps="3" data-preview="1">
     <header>Fejl</header>
     <h2>Hvor meget rammer vi ved siden af?</h2>
@@ -192,9 +224,32 @@
     </div>
   </section>
 
-  <section data-slide id="kvadrater" data-title="Fra residualer til middelkvadratfejl" data-steps="2" data-preview="1">
+  <section data-slide id="mse" data-title="MSE · Matematikken bag middelkvadratfejl" data-steps="3" data-preview="1">
+    <header>Fra to fejl til ét tal</header>
+    <h2>Hvordan regner vi middelkvadratfejlen?</h2>
+    <div class="split">
+      <div class="board mean-square">
+        <div class="label">To fejl fra forsøgslinjen · i mio. kr.</div>
+        <p>Fejl <em>−0,10</em> og <em>+0,10</em></p>
+        <p data-from="1">Kvadrater <em>0,01</em> og <em>0,01</em></p>
+        <p data-from="2">(0,01 + 0,01) ÷ 2 = <em>0,01</em></p>
+        <div data-from="3" class="fraction">
+          <span>MSE = </span>
+          <span><span>summen af de kvadrerede fejl</span><span>antal bud</span></span>
+        </div>
+      </div>
+      <div class="notes">
+        <p>Vi vil have ét tal, så vi kan sammenligne to linjer på de samme salg. Hvad gør vi med de to fejl?</p>
+        <p data-from="1"><b>1. Kvadrér hver fejl.</b><br>Gang hver fejl med sig selv. Så tæller begge med.</p>
+        <p data-from="2"><b>2. Find gennemsnittet.</b><br>Læg kvadraterne sammen, og del med to. Enheden er nu (mio. kr.)².</p>
+        <p data-from="3" class="answer"><b>MSE</b> står for <i>Mean Squared Error</i>. Brøkstregen betyder “del med”. Jo lavere MSE, jo bedre passer linjen efter dette mål.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="kvadrater" data-title="Kvadrer fejlene for fem salg" data-steps="2" data-preview="1">
     <header>Tabsmål</header>
-    <h2>Hvordan får vi ét tal for alle fem fejl?</h2>
+    <h2>Hvad bliver summen for alle fem salg?</h2>
     <div class="split">
       <div class="ledger">
         <table>
@@ -213,8 +268,24 @@
       <div class="notes">
         <p>I kolonnen <b>e</b> har vi trukket buddet fra prisen. Hvad skal der stå i sidste kolonne ved 60 m²?</p>
         <p data-from="1">Vi får (−0,30)² = <b>0,09</b>. Lægger vi alle fem kvadrater sammen, får vi 0,28.</p>
-        <div data-from="2" class="answer">Del med fem for at finde gennemsnittet. Det kalder vi <b>middelkvadratfejl (MSE)</b>.<div class="formula">0,28 ÷ 5 = 0,056</div>Jo lavere tallet er, jo bedre passer linjen til de fem salg.</div>
+        <div data-from="2" class="answer">I kolonnen med fortegn er summen <b>0</b>. Alligevel rammer alle fem bud ved siden af. Derfor tager vi tallene fra <b>den sidste kolonne</b>, når vi regner MSE.</div>
       </div>
+    </div>
+  </section>
+
+  <section data-slide id="regn-mse" class="exercise" data-title="Regn selv · Kan du beregne vores første MSE?" data-unit="(mio. kr.)²">
+    <header>Regn selv · 3 af 6</header>
+    <h2>Kan du beregne vores første MSE?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">Forsøgslinjen · fem salg</div>
+          <div class="givens"><p><small>Sum af kvadrater</small>0,28</p><p><small>Antal salg</small>5</p></div>
+          <p class="work">(0,01 + 0,09 + 0,01 + 0,01 + 0,16) ÷ 5 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/thinking.webp" alt="">Vi kender allerede summen. Hvad mangler du for at finde gennemsnittet?</div>
+      </div>
+      <div class="worksheet"></div>
     </div>
   </section>
 
@@ -224,7 +295,7 @@
     <div class="split">
       <div class="plot"></div>
       <div class="notes lab">
-        <p>Flyt linjen op og ned med <b>a</b>. Brug <b>b</b> til at gøre den stejlere eller fladere.</p>
+        <p>Vi starter med <b>0,28 ÷ 5 = 0,056</b>. Flyt linjen med <b>a</b>, og ændr hældningen med <b>b</b>.</p>
         <label>Startbeløb a i mio. kr. <output for="offset"></output><input id="offset" type="range" min="0" max="1" step=".01" value=".70"></label>
         <label>Tillæg b i mio. kr. pr. m² <output for="slope"></output><input id="slope" type="range" min=".010" max=".025" step=".001" value=".015"></label>
         <div id="score" aria-live="polite"></div>
@@ -264,6 +335,22 @@
         <div data-from="2"><b>Gang de to sidste tal.</b><div class="formula">0,021 · 90 = 1,89</div></div>
         <div data-from="3" class="answer"><b>Læg startbeløbet til.</b><div class="formula">0,22 + 1,89 = 2,11</div>Vores bud er <b>2.110.000 kr.</b></div>
       </div>
+    </div>
+  </section>
+
+  <section data-slide id="regn-fejl" class="exercise" data-title="Regn selv · Hvad er fejlen for boligen på 100 m²?" data-unit="mio. kr.">
+    <header>Regn selv · 4 af 6</header>
+    <h2>Hvad er fejlen for boligen på 100 m²?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">Den tilpassede linje · salg minus bud</div>
+          <div class="givens"><p><small>Salgspris</small>2,10 mio. kr.</p><p><small>Modellens bud</small>2,32 mio. kr.</p></div>
+          <p class="work">2,10 − 2,32 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/concerned.webp" alt="">Husk fortegnet. Hvordan kan jeg se på dit svar, om vi har budt for meget?</div>
+      </div>
+      <div class="worksheet"></div>
     </div>
   </section>
 
@@ -441,6 +528,22 @@
     </div>
   </section>
 
+  <section data-slide id="regn-mae" class="exercise" data-title="Regn selv · Hvor langt rammer vi ved siden af i snit?" data-unit="kr.">
+    <header>Regn selv · 5 af 6</header>
+    <h2>Hvor langt rammer vi ved siden af i snit?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">MAE · to salg fra den tilpassede linje</div>
+          <div class="givens"><p><small>Fejl ved 60 m²</small>−180.000 kr.</p><p><small>Fejl ved 80 m²</small>+100.000 kr.</p></div>
+          <p class="work">(|−180.000| + |100.000|) ÷ 2 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/curious.webp" alt="">De lodrette streger betyder afstand til nul. Hvad gør du med minustegnet?</div>
+      </div>
+      <div class="worksheet"></div>
+    </div>
+  </section>
+
   <section data-slide id="kvadratrod" data-title="Fra MSE til RMSE med kvadratroden" data-steps="3" data-preview="1">
     <header>Evaluering</header>
     <h2>Hvordan kommer vi tilbage til kroner?</h2>
@@ -464,6 +567,33 @@
     </div>
   </section>
 
+  <section data-slide id="store-fejl" data-title="Fordel to fejl · MAE, MSE og RMSE" data-steps="1">
+    <header>Forsøg</header>
+    <h2>Er én stor fejl værre end to små?</h2>
+    <div class="split">
+      <div class="board distribute">
+        <div class="label">Afstande fra salgspriserne · i alt 280.000 kr.</div>
+        <div class="amounts"><span>60 m²</span><span>80 m²</span></div>
+        <div class="amounts values"><span></span><span></span></div>
+        <div class="share" aria-hidden="true"><div></div></div>
+        <div class="measures" aria-live="polite">
+          <p>MAE <strong></strong></p>
+          <p>MSE <strong></strong></p>
+          <p>RMSE <strong></strong></p>
+        </div>
+      </div>
+      <div class="notes lab">
+        <p>Vi ændrer de to bud fra opgaven. Den samlede afstand er fast. Prøv at lægge hele fejlen på én bolig.</p>
+        <label for="share">Fejlens størrelse ved 60 m²
+          <input id="share" type="range" min="0" max="280000" step="10000" value="180000">
+        </label>
+        <div class="presets"><button type="button" data-share="140000">Del lige</button><button type="button" data-share="180000">Nulstil</button></div>
+        <p>Hvilket tal står stille, når du flytter skyderen?</p>
+        <p data-from="1" class="answer"><b>MAE er altid 140.000 kr.</b> Fordobler vi en fejl, bliver dens kvadrat fire gange så stort. Derfor stiger MSE og RMSE, når vi samler fejlene.</p>
+      </div>
+    </div>
+  </section>
+
   <section data-slide id="r2" data-title="Hvad betyder R² på 0,928?" data-steps="3" data-preview="1">
     <header>Evaluering</header>
     <h2>Hvor meget hjælper arealet?</h2>
@@ -483,6 +613,27 @@
     </div>
   </section>
 
+  <section data-slide id="fejlmaal" data-title="Sammenlign MAE, MSE, RMSE og R²" data-steps="3" data-preview="1">
+    <header>Evaluering</header>
+    <h2>Hvilket mål svarer på dit spørgsmål?</h2>
+    <div class="comparison">
+      <table>
+        <thead><tr><th>Mål</th><th>Hvad vil du vide?</th><th>Forsøgslinje</th><th>Tilpasset linje</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">MAE</th><td>Hvor langt er et bud i snit fra salgsprisen?</td><td>200.000 kr.</td><td>160.000 kr.</td></tr>
+          <tr><th scope="row">MSE</th><td>Hvad er snittet af de kvadrerede fejl?</td><td><span data-from="1">0,0560 (mio. kr.)²</span></td><td><span data-from="1">0,0272 (mio. kr.)²</span></td></tr>
+          <tr><th scope="row">RMSE</th><td>Hvad er kvadratroden af MSE i kroner?</td><td><span data-from="2">236.643 kr.</span></td><td><span data-from="2">164.924 kr.</span></td></tr>
+          <tr><th scope="row">R²</th><td>Hvor meget af prisvariationen forklarer vi?</td><td><span data-from="3">0,853</span></td><td><span data-from="3">0,928</span></td></tr>
+        </tbody>
+      </table>
+      <div class="ask"><img src="assets/idea.webp" alt="">
+        <p data-at="0">Samme fem salg i begge kolonner. Hvor meget falder den gennemsnitlige fejl i kroner?</p>
+        <p data-at="1">MAE falder med 40.000 kr. MSE har en anden enhed, fordi vi ganger hver fejl med sig selv.</p>
+        <p data-at="2">Brug MAE til at forklare den gennemsnitlige afstand. Vælg RMSE, hvis store fejl skal tælle ekstra, og du vil tale i kroner.</p>
+        <p data-at="3">Lavere er bedre for de tre fejlmål. R² har ingen enhed og går den anden vej. Jo tættere på 1, jo mere af variationen forklarer modellen.</p>
+      </div>
+    </div>
+  </section>
   <section data-slide id="diagnose" data-title="Læs et residualplot" data-steps="2" data-preview="1">
     <header>Fejlanalyse</header>
     <h2>Er der et mønster i fejlene?</h2>
@@ -561,6 +712,22 @@
         <p data-from="1">Andengradskurven passer bedst til træningssættet. Linjen har lavest RMSE på de udeladte salg.</p>
         <p data-from="2" class="answer">Vi vælger linjen. Forskellen er lille, og fem salg giver et usikkert resultat.</p>
       </div>
+    </div>
+  </section>
+
+  <section data-slide id="regn-validering" class="exercise" data-title="Regn selv · Hvor meget lavere er linjens RMSE?" data-unit="kr.">
+    <header>Regn selv · 6 af 6</header>
+    <h2>Hvor meget lavere er linjens RMSE?</h2>
+    <div class="split">
+      <div>
+        <div class="board problem">
+          <div class="label">Fem udeladte salg · validering</div>
+          <div class="givens"><p><small>Andengradskurve</small>312.911 kr.</p><p><small>Ret linje</small>304.310 kr.</p></div>
+          <p class="work">312.911 − 304.310 <em>= ?</em></p>
+        </div>
+        <div class="ask"><img src="assets/validation.webp" alt="">Regn med de afrundede tal. Ville du turde love, at linjen også vinder på de næste fem salg?</div>
+      </div>
+      <div class="worksheet"></div>
     </div>
   </section>
 
@@ -706,8 +873,8 @@ model.compile(optimizer=<i>"adam"</i>, loss=<i>"mse"</i>)</code></pre>
     <h2>Hvor kan du undersøge det selv?</h2>
     <div class="reading">
       <div><strong>Machine Learning i LUP</strong><p>Åbn <b>Regression</b> og <b>Opgaver til Regression</b>. Fortsæt med Auto MPG i kursusmappen <code>1.Regression</code>.</p></div>
-      <div><strong>scikit-learn</strong><p>Læs <i>Linear Models</i> om mindste kvadrater og regularisering. Find fejlmål og validering i <i>Model evaluation</i> og <i>Cross-validation</i>.</p></div>
-      <div><strong>Google og Keras</strong><p>Følg <i>Gradient descent</i> i Googles Machine Learning Crash Course. Sammenlign med Keras’ <i>Dense layer</i>.</p></div>
+      <div><strong>scikit-learn</strong><p>Læs om regression i <i>Linear Models</i>. Sammenlign MAE, MSE, RMSE og R² i <i>Model evaluation</i>.</p></div>
+      <div><strong>Google og Keras</strong><p>Se <i>Loss</i> og <i>Gradient descent</i> i Googles Machine Learning Crash Course. Find derefter Keras’ <i>Dense layer</i>.</p></div>
       <div><strong>Boligøvelsen</strong><p>Find elevfil, formler og direkte kildelinks i LUP-projektet under <code>docs/slides/regression</code>.</p></div>
     </div>
   </section>
@@ -726,6 +893,18 @@ model.compile(optimizer=<i>"adam"</i>, loss=<i>"mse"</i>)</code></pre>
     </div>
   </section>
 </main>
+<template id="answer-box">
+  <label class="entry">Dit svar
+    <span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="30"><span class="unit"></span></span>
+  </label>
+  <div class="actions">
+    <button type="button" class="check-answer">Tjek svar</button>
+    <button type="button" class="help-answer">Få et tip</button>
+    <button type="button" class="reset-answer">Nulstil</button>
+  </div>
+  <div class="feedback" role="status" aria-atomic="true"></div>
+</template>
+<script src="exercises.js"></script>
 <script src="demo.js"></script>
 <script src="../shared/navigation.js"></script>
 </body>

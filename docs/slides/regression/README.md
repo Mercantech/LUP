@@ -9,12 +9,43 @@
 | Tid | Slides | Aktivitet |
 | --- | --- | --- |
 | 5 min. | [1–4 · Hvad er regression?](https://lup.dk/slides/regression/) | Spørg, hvordan Kamæleonen kan anslå tiden til en violinreparation. Hvilke tidligere reparationer ville eleverne sammenligne med? Få dem til at skelne mellem “Hvor mange timer?” og “Er den klar i dag?”. |
-| 8 min. | [5–7 · Fra salg til punkter](https://lup.dk/slides/regression/#salg) | Find boligen på 60 m² i tabellen og på grafen. Skriv et bud på prisen for 90 m². Lad klassen regne gennemsnittet af de fem kendte priser med en lommeregner. |
-| 12 min. | [8–12 · Fra ord til regnestykke](https://lup.dk/slides/regression/#laes-formlen) | Læs formlen højt sammen. Lad makkerpar regne hver sin del i kroner inden næste klik. Vis, at et bud på 1.600.000 kr. ved et salg på 1.300.000 kr. giver en fejl på −300.000 kr. Spørg, hvad der sker, når to lige store fejl har modsat fortegn. |
-| 12 min. | [13–15 · Prøv selv](https://lup.dk/slides/regression/#proev-selv) | Én elev styrer startbeløbet, en anden tillægget pr. m². Hold øje med buddet på 80 m². Kan I få MSE under 0,030? Se Manim-klippet, og beregn derefter et nyt bud på 90 m². |
-| 8 min. | [33 · Test](https://lup.dk/slides/regression/#test) og [42 · Afrunding](https://lup.dk/slides/regression/#slut) | Brug Oversigt til at springe frem. Vi bruger nu linjen fra slide 14. Lad parrene sammenligne deres første bud med linjens, før I viser salgsprisen. Bed hver elev forklare, hvem der bød for højt eller for lavt, og hvordan de kan se det. |
+| 7 min. | [5–8 · Fra salg til punkter](https://lup.dk/slides/regression/#salg) | Find boligen på 60 m² i tabellen og på grafen. Skriv et første bud på prisen for 90 m². Lad hver elev prøve den korte opgave med gennemsnittet af to salg. |
+| 10 min. | [9–13 · Fra ord til regnestykke](https://lup.dk/slides/regression/#laes-formlen) | Læs formlen højt. Regn med 60 m² sammen, og lad parrene selv byde på 80 m². Hvad betyder et minus foran en fejl? Kan to forkerte bud give nul tilsammen? |
+| 8 min. | [14–16 · Matematikken bag MSE](https://lup.dk/slides/regression/#mse) | Start med de to lige store fejl med modsat fortegn. Gang hver fejl med sig selv. Find først summen og derefter gennemsnittet. Lad eleverne gøre det samme med fem salg. |
+| 10 min. | [17–20 · Flyt linjen](https://lup.dk/slides/regression/#proev-selv) | Én elev styrer startbeløbet, en anden tillægget pr. m². Kan I få MSE under 0,030? Se Manim-klippet, beregn buddet på 90 m², og tjek fortegnet på fejlen for 100 m². |
+| 5 min. | [42 · Test](https://lup.dk/slides/regression/#test) og [51 · Afrunding](https://lup.dk/slides/regression/#slut) | Brug Oversigt til at springe frem. Sammenlign det første bud med linjens, før I viser salgsprisen. Lad eleverne forklare, hvem der bød for højt eller for lavt. |
 
-### Læs formlen højt
+## Regn selv undervejs
+
+Lad eleverne åbne præsentationen på deres egen skærm. Man kan også svare i fællesskab på tavlen. Skriv et tal i **Dit svar**, og vælg **Tjek svar** eller tryk Enter. Brug **Få et tip** før **Vis løsning**. Et nyt forsøg fjerner den gamle feedback. **Nulstil** rydder kun den aktuelle opgave.
+
+Svarene bliver stående, når eleven bruger frem og tilbage i samme åbne præsentation. De bliver ikke sendt til underviseren eller gemt ved genindlæsning. Øvelserne er frivillige og virker også i HTML-downloaden. PDF og PowerPoint viser statiske billeder.
+
+| Opgave | Facit til læreren | Spørg videre |
+| --- | --- | --- |
+| [8 · Gennemsnit](https://lup.dk/slides/regression/#regn-gennemsnit) | 1,25 mio. kr. | Hvorfor kan svaret ikke være højere end den dyreste af de to boliger? |
+| [11 · Prisbud](https://lup.dk/slides/regression/#regn-bud) | 1.900.000 kr. | Hvad sker der med tillægget, hvis boligen er én m² større? |
+| [16 · MSE](https://lup.dk/slides/regression/#regn-mse) | 0,056 (mio. kr.)² | Prøv også 0,28. Hvilket trin mangler der? |
+| [20 · Fortegn](https://lup.dk/slides/regression/#regn-fejl) | −0,22 mio. kr. | Hvorfor er fortegnet negativt? Brug ±, hvis tastaturet mangler et minus. |
+| [31 · MAE](https://lup.dk/slides/regression/#regn-mae) | 140.000 kr. | Hvorfor må de to fejl ikke ophæve hinanden? |
+| [41 · Validering](https://lup.dk/slides/regression/#regn-validering) | 8.601 kr. med viste tal | Er det en sikker gevinst på et nyt salg? |
+
+## Hvilket mål skal vi vælge?
+
+På [slide 33](https://lup.dk/slides/regression/#store-fejl) kan eleverne fordele 280.000 kr. i samlet afstand mellem to bud. Vælg **Del lige**, og flyt så skyderen helt til højre. MAE bliver på 140.000 kr., mens MSE fordobles fra 0,0196 til 0,0392 (mio. kr.)². RMSE stiger fra 140.000 til cirka 197.990 kr. Hvilken fordeling ville en kunde foretrække?
+
+Brug [slide 35](https://lup.dk/slides/regression/#fejlmaal) til at sammenligne de to linjer på alle fem træningssalg.
+
+| Mål | Forsøgslinje | Tilpasset linje | Hvornår er det nyttigt? |
+| --- | ---: | ---: | --- |
+| MAE | 200.000 kr. | 160.000 kr. | Forklar den gennemsnitlige afstand mellem bud og salgspris. |
+| MSE | 0,0560 (mio. kr.)² | 0,0272 (mio. kr.)² | Sammenlign kvadrerede fejl under træning. En dobbelt så stor fejl bidrager fire gange så meget før gennemsnittet. |
+| RMSE | 236.643 kr. | 164.924 kr. | Læg ekstra vægt på store fejl, og fortæl resultatet i kroner. Tag kvadratroden af MSE, før du omregner fra millioner til kroner. |
+| R² | 0,853 | 0,928 | Sammenlign med altid at gætte på gennemsnittet. R² har ingen enhed. 0 svarer til det faste gennemsnitsbud, og en negativ værdi er dårligere. |
+
+Sammenlign to modeller på samme række og samme salg. En MSE på 0,0272 er fx ikke en pris på 27.200 kr. Kvadreringen har ændret enheden.
+
+## Læs formlen højt
 
 **ŷ = a + b · x** læses “Vores bud er et startbeløb plus et tillæg pr. kvadratmeter gange antallet af kvadratmeter”. Peg på ét tegn ad gangen. Hatten skelner vores bud ŷ fra den faktiske pris y.
 
@@ -29,15 +60,15 @@
 
 | Slides | Aktivitet |
 | --- | --- |
-| [16–18 · Hældningen](https://lup.dk/slides/regression/#centrum) | Δ betyder her forskellen fra gennemsnittet. Σ beder os lægge sammen. Genskab den markerede række for 60 m², før I summerer kolonnerne. |
-| [19–24 · Træning](https://lup.dk/slides/regression/#tabsfunktion) | Start med spørgsmålet om, hvilken vej bakken hælder. Regn det første skridt i hånden, og gæt på det næste før [animationen](https://lup.dk/slides/regression/#gradient). |
-| [25–32 · Fejl og modelvalg](https://lup.dk/slides/regression/#maal) | Sammenlign afstande og kvadrater. Vælg derefter en model ud fra træningsfejlen alene. Vis valideringskolonnen. Hvem skifter mening? Hold salget på 90 m² ude af valget, også hvis klassen allerede har set prisen. |
-| [34–39 · Anvendelse](https://lup.dk/slides/regression/#laekage) | Find datalækagen, og drøft ekstrapolation. Sammenlign startbeløb og tillæg med bias og vægt i et enkelt Keras-lag. |
-| [40–42 · Parøvelse](https://lup.dk/slides/regression/#lab) | Del elevfilen. Efter opgaven med 120 m² skal parrene bruge den samme model med fire salg til at forudsige prisen for 90 m². Lad dem begrunde ændringen mundtligt. |
+| [21–23 · Hældningen](https://lup.dk/slides/regression/#centrum) | Δ betyder her forskellen fra gennemsnittet. Σ beder os lægge sammen. Genskab den markerede række for 60 m², før I summerer kolonnerne. |
+| [24–29 · Træning](https://lup.dk/slides/regression/#tabsfunktion) | Start med spørgsmålet om, hvilken vej bakken hælder. Regn det første skridt i hånden, og gæt på det næste før [animationen](https://lup.dk/slides/regression/#gradient). |
+| [30–41 · Fejl og modelvalg](https://lup.dk/slides/regression/#maal) | Sammenlign afstande og kvadrater. Vælg derefter en model ud fra træningsfejlen alene. Vis valideringskolonnen. Hvem skifter mening? Hold salget på 90 m² ude af valget, også hvis klassen allerede har set prisen. |
+| [43–48 · Anvendelse](https://lup.dk/slides/regression/#laekage) | Find datalækagen, og drøft ekstrapolation. Sammenlign startbeløb og tillæg med bias og vægt i et enkelt Keras-lag. |
+| [49–51 · Parøvelse](https://lup.dk/slides/regression/#lab) | Del elevfilen. Efter opgaven med 120 m² skal parrene bruge den samme model med fire salg til at forudsige prisen for 90 m². Lad dem begrunde ændringen mundtligt. |
 
-Hvis I tager forløbet i rækkefølge, så vent med at vise salget på 90 m² til efter modelvalget på slide 32.
+Hvis I tager forløbet i rækkefølge, så vent med at vise salget på 90 m² til efter modelvalget på slide 41.
 
-Brug højre og venstre piletast eller PageDown og PageUp. På slide 13 justerer piletasterne den valgte skyder. Brug PageDown for at fortsætte. På slide 14 og 22 starter første tryk et lydløst Manim-klip. Tryk frem under klippet for at gå til slutbilledet. Gå tilbage og frem for at se det igen. Ved reduceret bevægelse vises slutbilledet med det samme.
+Brug højre og venstre piletast eller PageDown og PageUp. På slide 17 og 33 justerer piletasterne den valgte skyder. Brug PageDown og PageUp for at fortsætte fra et svarfelt eller en skyder. På slide 18 og 27 starter første tryk et lydløst Manim-klip. Tryk frem under klippet for at gå til slutbilledet. Gå tilbage og frem for at se det igen. Ved reduceret bevægelse vises slutbilledet med det samme.
 
 ## Regnetjek til underviseren
 
@@ -53,7 +84,7 @@ Brug højre og venstre piletast eller PageDown og PageUp. På slide 13 justerer 
 I LUP kan klassen gå videre til [Regression](https://lup.dk/notion/d519a9cc-93b7-411e-9165-522c8fdb334b) og [Opgaver til Regression](https://lup.dk/notion/3de144f7-7e7d-4d58-ba1c-d5ddb893e640). [Fagets GitHub-mappe](https://github.com/Mercantech/MachineLearning/tree/main/1.Regression) har flere opgaver, blandt andet med Auto MPG.
 
 * scikit-learn gennemgår [mindste kvadrater, Ridge og Lasso](https://scikit-learn.org/stable/modules/linear_model.html), [regressionsmål](https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics), [krydsvalidering](https://scikit-learn.org/stable/modules/cross_validation.html#leave-one-out-loo) og [datalækage](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage).
-* Google viser [gradient descent](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent). [Keras Dense](https://keras.io/api/layers/core_layers/dense/) beskriver laget fra slide 39, og [TensorFlow](https://www.tensorflow.org/tutorials/keras/regression) viser hele træningen på Auto MPG.
+* Google forklarer [hvordan man vælger et fejlmål](https://developers.google.com/machine-learning/crash-course/linear-regression/loss) og viser [gradient descent](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent). [Keras Dense](https://keras.io/api/layers/core_layers/dense/) beskriver laget fra slide 48, og [TensorFlow](https://www.tensorflow.org/tutorials/keras/regression) viser hele træningen på Auto MPG.
 
 ## Animationer
 

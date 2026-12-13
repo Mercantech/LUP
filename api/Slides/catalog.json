@@ -1420,7 +1420,7 @@
     "title": "Regression med Kamæleonen",
     "subject": "Machine Learning",
     "level": "Valgfag",
-    "description": "Hvordan kan en computer gætte, hvor længe en reparation tager? Læs en formel med ord, regn en boligpris ud trin for trin, og se i Manim, hvordan linjen bliver til.",
+    "description": "Giv et bud på en boligpris med Kamæleonen. Regn med i seks opgaver, få feedback på dine svar, og flyt en skyder for at se forskellen på MAE, MSE og RMSE.",
     "keywords": [
       "lineær regression",
       "maskinlæring",
@@ -1447,7 +1447,12 @@
       "gennemsnit",
       "formler",
       "kvadratrod",
-      "hældning"
+      "hældning",
+      "regneopgaver",
+      "feedback",
+      "fejlmål",
+      "middelkvadratfejl",
+      "gennemsnitlig absolut fejl"
     ],
     "characterSlugs": [
       "chameleon"
@@ -1489,6 +1494,11 @@
         "thumbnail": "previews/baseline.webp"
       },
       {
+        "id": "regn-gennemsnit",
+        "title": "Regn selv · Hvad koster de to mindste boliger i snit?",
+        "thumbnail": "previews/regn-gennemsnit.webp"
+      },
+      {
         "id": "laes-formlen",
         "title": "Læs formlen som en sætning",
         "thumbnail": "previews/laes-formlen.webp"
@@ -1497,6 +1507,11 @@
         "id": "linjen",
         "title": "Hældning, skæring og forudsigelse",
         "thumbnail": "previews/linjen.webp"
+      },
+      {
+        "id": "regn-bud",
+        "title": "Regn selv · Hvad byder du på 80 m²?",
+        "thumbnail": "previews/regn-bud.webp"
       },
       {
         "id": "residual",
@@ -1509,9 +1524,19 @@
         "thumbnail": "previews/i-anden.webp"
       },
       {
+        "id": "mse",
+        "title": "MSE · Matematikken bag middelkvadratfejl",
+        "thumbnail": "previews/mse.webp"
+      },
+      {
         "id": "kvadrater",
-        "title": "Fra residualer til middelkvadratfejl",
+        "title": "Kvadrer fejlene for fem salg",
         "thumbnail": "previews/kvadrater.webp"
+      },
+      {
+        "id": "regn-mse",
+        "title": "Regn selv · Kan du beregne vores første MSE?",
+        "thumbnail": "previews/regn-mse.webp"
       },
       {
         "id": "proev-selv",
@@ -1527,6 +1552,11 @@
         "id": "prisbud",
         "title": "Hvad koster 90 m²?",
         "thumbnail": "previews/prisbud.webp"
+      },
+      {
+        "id": "regn-fejl",
+        "title": "Regn selv · Hvad er fejlen for boligen på 100 m²?",
+        "thumbnail": "previews/regn-fejl.webp"
       },
       {
         "id": "centrum",
@@ -1579,14 +1609,29 @@
         "thumbnail": "previews/maal.webp"
       },
       {
+        "id": "regn-mae",
+        "title": "Regn selv · Hvor langt rammer vi ved siden af i snit?",
+        "thumbnail": "previews/regn-mae.webp"
+      },
+      {
         "id": "kvadratrod",
         "title": "Fra MSE til RMSE med kvadratroden",
         "thumbnail": "previews/kvadratrod.webp"
       },
       {
+        "id": "store-fejl",
+        "title": "Fordel to fejl · MAE, MSE og RMSE",
+        "thumbnail": "previews/store-fejl.webp"
+      },
+      {
         "id": "r2",
         "title": "Hvad betyder R² på 0,928?",
         "thumbnail": "previews/r2.webp"
+      },
+      {
+        "id": "fejlmaal",
+        "title": "Sammenlign MAE, MSE, RMSE og R²",
+        "thumbnail": "previews/fejlmaal.webp"
       },
       {
         "id": "diagnose",
@@ -1612,6 +1657,11 @@
         "id": "modelvalg",
         "title": "Vælg model på valideringsfejlen",
         "thumbnail": "previews/modelvalg.webp"
+      },
+      {
+        "id": "regn-validering",
+        "title": "Regn selv · Hvor meget lavere er linjens RMSE?",
+        "thumbnail": "previews/regn-validering.webp"
       },
       {
         "id": "test",

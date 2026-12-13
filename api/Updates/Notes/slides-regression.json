@@ -1,14 +1,14 @@
 {
   "date": "2026-12-13",
-  "title": "Lær regression med Kamæleonen trin for trin",
-  "description": "Start i Kamæleonens værksted, og lad klassen gætte, hvor lang tid en reparation tager. På slide 8 kan I læse formlen med ord og regne i hele kroner. På slide 15 viser hvert klik ét trin i beregningen af prisen for 90 m².",
+  "title": "Regn med Kamæleonen, og få feedback på dit svar",
+  "description": "Åbn Regression under Machine Learning i Slides. På slide 16 kan du beregne MSE og vælge Tjek svar eller Få et tip. Prøv også skyderen på slide 33, og se, hvordan én stor fejl påvirker MAE, MSE og RMSE.",
   "link": {
     "path": "/slides/regression",
     "label": "Åbn Regression med Kamæleonen"
   },
   "after": {
     "id": "slides-regression",
-    "alt": "Kamæleonen viser de tre trin fra 90 m² til et bud på 2.110.000 kr."
+    "alt": "På slide 16 får eleven et tip til næste regnetrin efter at have skrevet summen 0,28 som svar på MSE-opgaven."
   },
   "authors": [
     "Mathias"

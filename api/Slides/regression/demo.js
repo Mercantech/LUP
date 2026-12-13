@@ -262,7 +262,13 @@
         event.currentTarget.blur();
     });
     // Bevar piletaster til skyderen. En præsentationsklikker sender PageUp/PageDown.
-    practice.addEventListener('keydown', event => {
+    document.addEventListener('keydown', event => {
+        if (!event.target.closest?.('#proev-selv,.exercise,#store-fejl')) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'Escape' && event.target.matches('input,button')) {
+            event.target.blur();
+            return;
+        }
         if (event.key === 'PageDown' || event.key === 'PageUp') {
             event.preventDefault();
             event.stopPropagation();
