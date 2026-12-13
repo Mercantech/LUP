@@ -62,6 +62,13 @@ const mercantecSession = (() => {
     sessionStorage.removeItem(revisionKey);
   }
 
+  function clearSamspilDrafts() {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith('samspil:')) sessionStorage.removeItem(key);
+    }
+  }
+
   function sameSession(left, right) {
     return left?.id === right?.id && left?.signedOut === right?.signedOut;
   }
@@ -134,6 +141,8 @@ const mercantecSession = (() => {
 
   function onStorage(event) {
     if (event.key !== sharedKey && event.key !== null) return;
+    // A user logout also removes private answers. A failed token refresh is not a logout request.
+    if (readRevision(event.newValue)?.appLogout) clearSamspilDrafts();
     const previous = readRevision(event.oldValue);
     const current = currentRevision();
     if (event.key !== null && (sameSession(previous, current) || (!previous && current && !current.signedOut))) return;
@@ -143,6 +152,7 @@ const mercantecSession = (() => {
   async function initialize(receiveChanges) {
     observer = receiveChanges;
     if (!channel) return publicTokens(getTokens());
+    if (currentRevision()?.appLogout) clearSamspilDrafts();
     const stored = readTokens();
     if (stored.access && !stored.revision && !currentRevision()) {
       await navigator.locks.request(lockName, () => {
@@ -183,13 +193,14 @@ const mercantecSession = (() => {
   }
 
   function clearTokens(appLogout) {
+    if (appLogout) clearSamspilDrafts();
     if (!channel || !appLogout) {
       localGeneration++;
       if (appLogout) sessionStorage.setItem(fallbackEpochKey, String(Number(loginEpoch()) + 1));
       return clearTabTokens();
     }
     return navigator.locks.request(lockName, () => {
-      storage.setItem(sharedKey, JSON.stringify(newRevision(true)));
+      storage.setItem(sharedKey, JSON.stringify({ ...newRevision(true), appLogout: true }));
       clearTabTokens();
     });
   }

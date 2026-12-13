@@ -36,9 +36,7 @@ else
         <div class="portraits @(portraits.Length > 1 ? "group" : "")" aria-hidden="true">
             @foreach (var index in portraits)
             {
-                <span class="portrait" style="--column:@(index % 4);--row:@(index / 4)">
-                    <img src="/images/samspil-profiler.webp" alt="" width="1254" height="1254" />
-                </span>
+                <span class="portrait"><SamspilPortrait Index="index" /></span>
             }
         </div>
     </div>

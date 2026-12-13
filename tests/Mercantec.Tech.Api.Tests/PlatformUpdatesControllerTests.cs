@@ -138,6 +138,17 @@ public sealed class PlatformUpdatesControllerTests
     private static string ImageId => PlatformUpdatesCatalog.Entries[0].After!.Id;
 
     [Fact]
+    public void Samspil_test_update_opens_the_integrated_test()
+    {
+        var update = Assert.Single(Feed.WithImages, entry => entry.Id == "samspil-test");
+        Assert.Equal("/samspil", update.Link?.Path);
+        Assert.Contains("Gem og se profil", update.Description);
+        using var image = Feed.OpenImage(update.After!.Id);
+        Assert.NotNull(image);
+        Assert.True(image.Length > 0);
+    }
+
+    [Fact]
     public void Samspil_update_opens_the_profile_and_illustrates_it_without_student_data()
     {
         var update = Assert.Single(Feed.WithImages, entry => entry.Id == "samspil-cv");

@@ -67,6 +67,8 @@ public sealed record SamspilCopy(string Name, string Family, int[] Portraits, st
             "Jeg trives med at løse praktiske opgaver sammen med andre. Jeg viser gerne vores arbejde frem og spørger ind til, hvad vi kan gøre bedre."),
     };
 
+    public static IEnumerable<string> Codes => Profiles.Keys;
+
     public static SamspilCopy For(string code)
     {
         if (Profiles.TryGetValue(code, out var profile)) return profile;

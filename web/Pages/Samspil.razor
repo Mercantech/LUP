@@ -1,0 +1,39 @@
+@page "/samspil"
+@page "/samspil/{Section}"
+@page "/samspil/typer/{TypeCode}"
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>Samspil · Personlighedstest · LUP</PageTitle>
+@if (ViewAs.IsActive)
+{
+    <h1>Samspil</h1>
+    <p>Afslut elevvisning for at åbne din egen personlighedstest.</p>
+}
+else if (Auth.IsAuthenticated && Guid.TryParse(Auth.Subject, out var subject))
+{
+    <SamspilWorkspace @key="subject" Subject="subject" Section="@(TypeCode is not null ? "typer" : Section)" TypeCode="@TypeCode" />
+}
+else
+{
+    <h1>Samspil</h1>
+    <a class="action" href="@Auth.LoginPath()">Log ind for at tage testen</a>
+}
+
+@code {
+    [Parameter] public string? Section { get; set; }
+    [Parameter] public string? TypeCode { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Changed;
+        ViewAs.Changed += Changed;
+    }
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Changed;
+        ViewAs.Changed -= Changed;
+    }
+}

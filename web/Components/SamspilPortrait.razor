@@ -1,0 +1,8 @@
+@* All 16 portraits share one local file. No request path identifies a profile. *@
+<span class="samspil-portrait" style="--column:@(Index % 4);--row:@(Index / 4)" aria-hidden="true">
+    <img src="/images/samspil-profiler.webp" alt="" width="1254" height="1254" />
+</span>
+
+@code {
+    [Parameter, EditorRequired] public int Index { get; set; }
+}

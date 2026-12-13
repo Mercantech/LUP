@@ -1,0 +1,97 @@
+@if (Scores is { Length: 5 } && Scores.All(s => s is >= 0 and <= 100) && SamspilResult.IsValidCode(Code))
+{
+    var shares = FamilyShares(Scores);
+    var advice = AdviceFor(Code);
+    <section class="samspil-insights" aria-label="Uddybning af dit Samspil-resultat">
+        <h2>Dine fem dimensioner</h2>
+        <p>Procenterne viser, hvor dine svar ligger mellem to præferencer. Stregen i midten viser 50/50. Åbn en dimension for at få en øvelse.</p>
+
+        <div class="dimensions">
+            @for (var index = 0; index < Axes.Length; index++)
+            {
+                var axis = Axes[index];
+                var score = Scores[index];
+                var reading = score switch { >= 60 => axis.Left, <= 40 => axis.Right, _ => axis.Middle };
+                <details class="dimension" data-axis="@axis.Id" @key="axis.Id">
+                    <summary>
+                        <span class="topic">
+                            <strong>@axis.Title</strong>
+                            <span class="tendency">@Tendency(score, index)</span>
+                        </span>
+                        <span class="scale">
+                            <span class="pole">
+                                <b>@score%</b>
+                                @axis.LeftLabel
+                            </span>
+                            <span class="pole">
+                                <b>@(100 - score)%</b>
+                                @axis.RightLabel
+                            </span>
+                            <span class="bar" aria-hidden="true" style="--share:@(score)%"></span>
+                        </span>
+                        <span class="reading">@reading.Meaning</span>
+                        <UiIcon Name="chevron" />
+                    </summary>
+                    <div class="insight-detail">
+                        <div>
+                            <h3>@axis.Question</h3>
+                            <p>@axis.Context</p>
+                        </div>
+                        <div>
+                            <h3>Prøv det i praksis</h3>
+                            <p>@reading.Practice</p>
+                        </div>
+                    </div>
+                </details>
+            }
+        </div>
+
+        <h3>De fire farvefamilier</h3>
+        <p>Her kan du se, hvordan dine svar fordeler sig på tværs af familierne, også når din profil har et X.</p>
+        <ul class="family-shares">
+            @for (var index = 0; index < Families.Length; index++)
+            {
+                var family = Families[index];
+                <li class="@family.Key">
+                    <strong>@family.Name</strong>
+                    <b>@(shares[index])%</b>
+                    <span class="bar" aria-hidden="true" style="--share:@(shares[index])%"></span>
+                    <span>@family.Description</span>
+                </li>
+            }
+        </ul>
+
+        <details class="method">
+            <summary>Hvordan beregnes mit resultat? <UiIcon Name="chevron" /></summary>
+            <div class="insight-detail">
+                <div>
+                    <h3>Fra svar til profil</h3>
+                    <p>Hvert svar tæller lige meget på sin skala. Bogstavet følger den side, der får over 50 %. Ved præcis 50/50 bliver det til X. De første fire skalaer danner din kode. Reaktion på pres står for sig.</p>
+                    <p>41–59 % er tæt på midten. Fra 60 % hælder svarene mod én side og fra 75 % er tendensen tydelig. Grænserne hjælper dig med at læse dine svar. De siger intet om dine evner.</p>
+                </div>
+                <div>
+                    <h3>Fra profil til farver</h3>
+                    <p>Den intuitive andel deles mellem analytikere og diplomater efter din score for beslutninger. Den observerende andel deles mellem vogtere og udforskere efter din arbejdsform.</p>
+                    <p>Hvis du fx ligger 60 % mod intuitiv og 70 % mod analytisk, bliver analytikernes andel 60 % af 70 %, altså 42 %. Vi afrunder, så de fire tal tilsammen giver 100 %.</p>
+                </div>
+            </div>
+        </details>
+        <details class="profile-advice" @key="Code">
+            <summary>Råd til læring og samarbejde for @Code <UiIcon Name="chevron" /></summary>
+            <div class="insight-detail">
+                <div>
+                    <h3>Når du lærer noget nyt</h3>
+                    <p>@advice.Learning</p>
+                </div>
+                <div>
+                    <h3>Hvis du går i stå</h3>
+                    <p>@advice.Stuck</p>
+                </div>
+                <div class="conversation">
+                    <h3>Sådan kan du åbne samtalen</h3>
+                    <p>“@advice.Phrase”</p>
+                </div>
+            </div>
+        </details>
+    </section>
+}

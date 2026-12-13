@@ -20,6 +20,7 @@ public static class PublicGlobalSearch
     public static IEnumerable<GlobalSearchHit> MemberPages()
     {
         yield return new(Category.Pages, "Side", "Min profil", "/profile", "Konto og indstillinger", "Skift profilnavn og tema.");
+        yield return new(Category.Pages, "Side", "Samspil", "/samspil", "Personlighedstest", "Tag testen, mød de 16 personlighedstyper og brug resultatet i dit CV.");
         yield return new(Category.Pages, "Side", "Mit univers", "/profile#mit-univers", "Min profil");
         yield return new(Category.Pages, "Side", "Mine hold", "/courses", "Undervisning");
         yield return new(Category.Pages, "Side", "Mine projekter", "/projects/mine", "Mit univers");

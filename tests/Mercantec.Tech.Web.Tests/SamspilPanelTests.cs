@@ -19,7 +19,8 @@ public sealed class SamspilPanelTests
         using var context = await LearningUiTestContext.CreateAsync(api);
         var panel = context.Render<SamspilPanel>(p => p.Add(c => c.Subject, Subject));
         Assert.Equal(0, api.Requests);
-        Assert.Equal("https://16.mercantec.tech/?fra=lup#/test", panel.Find("a.action").GetAttribute("href"));
+        Assert.Equal("/samspil/test", panel.Find("a.action").GetAttribute("href"));
+        Assert.Empty(panel.FindAll("a[target='_blank']"));
         panel.Find("button").Click();
         Assert.Contains("ingen aktuel test", panel.Find("[role=status]").TextContent);
         Assert.Empty(panel.FindAll("a[href*='student/cv']"));
@@ -27,7 +28,7 @@ public sealed class SamspilPanelTests
         panel.Find("button").Click();
         Assert.Contains("Midterprofil (XXXX)", panel.Find(".samspil-result").TextContent);
         Assert.Equal("/student/cv?samspil=1", panel.Find(".samspil-result a").GetAttribute("href"));
-        Assert.Equal("https://16.mercantec.tech/?fra=lup#/resultat", panel.Find("a[href*='resultat']").GetAttribute("href"));
+        Assert.Equal("/samspil/resultat", panel.Find("a[href*='resultat']").GetAttribute("href"));
         api.OtherAccount = true;
         panel.Find("button").Click();
         Assert.NotEmpty(panel.FindAll("[role=alert]"));

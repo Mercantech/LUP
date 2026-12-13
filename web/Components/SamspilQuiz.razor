@@ -1,0 +1,222 @@
+@using System.Text.Json
+@inject IJSRuntime Js
+@implements IDisposable
+
+@{
+    var position = _position;
+    var question = SamspilTest.Questions[position];
+    var dimension = DimensionName(question.Dimension);
+    var guide = Guides[position % Guides.Length];
+    var portrait = guide.Portraits[0];
+    var remaining = SamspilTest.Minimum - _answers.Count;
+}
+
+<section class="samspil-quiz @guide.Family" aria-label="Personlighedstest" aria-busy="@(Saving ? "true" : "false")">
+    <div class="quiz-top">
+        <div class="quiz-progress">
+            <div class="progress-label">
+                <strong>@_answers.Count af @Total svar</strong>
+                @if (remaining > 0)
+                {
+                    <span>@remaining svar mere til din profil</span>
+                }
+                else
+                {
+                    <span class="ready"><UiIcon Name="check" /> Profil klar</span>
+                }
+            </div>
+            <progress value="@_answers.Count" max="@Total" aria-label="Besvarede udsagn"></progress>
+        </div>
+        <button type="button" class="quiz-pause" disabled="@Busy" @onclick="Pause">Sæt på pause</button>
+    </div>
+
+    <div class="quiz-stage">
+        <div class="question-copy">
+            <div class="question-info">
+                <span>Udsagn @(position + 1)</span>
+                <span>@dimension</span>
+            </div>
+            <h2 tabindex="-1" id="samspil-statement" @ref="_statement">@question.Text</h2>
+        </div>
+        <div class="quiz-character" aria-hidden="true">
+            <div class="companion" @key="portrait">
+                <SamspilPortrait Index="portrait" />
+            </div>
+        </div>
+        <div class="answer-area">
+            <div class="scale" @key="position" role="radiogroup" aria-labelledby="samspil-statement"
+                 @onkeydown="ScaleKey" @onpointerdown="() => _keyboard = false">
+                <div class="scale-ends" aria-hidden="true">
+                    <span>Meget enig</span><span>Neutral</span><span>Meget uenig</span>
+                </div>
+                <div class="scale-options">
+                    @foreach (var (value, label) in Scale)
+                    {
+                        <label class="choice @(value > 0 ? "agree" : value < 0 ? "disagree" : "neutral")"
+                               style="--magnitude:@Math.Abs(value)" title="@label">
+                            <input type="radio" name="samspil-@position" value="@value" aria-label="@label"
+                                   disabled="@Busy" checked="@(Current == value)" @onchange="() => Answer(position, value)" />
+                            <span class="choice-mark"><UiIcon Name="check" /></span>
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="quiz-actions">
+                <button type="button" class="quiz-back" disabled="@(Busy || position == 0)" @onclick="() => Move(position - 1)">
+                    <UiIcon Name="arrow" /> Tilbage
+                </button>
+                @if (position < Total - 1)
+                {
+                    <button type="button" class="quiz-next" disabled="@(Busy || Current is null)" @onclick="() => Move(position + 1)">
+                        Næste <UiIcon Name="arrow" />
+                    </button>
+                }
+                @if (remaining <= 0)
+                {
+                    <button type="button" class="quiz-finish" disabled="@Busy" @onclick="Finish">
+                        @(Saving ? "Gemmer…" : "Gem og se profil")
+                    </button>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Error))
+            {
+                <p class="quiz-error" role="alert">@Error</p>
+            }
+            @if (_storageFailed)
+            {
+                <p class="quiz-error" role="alert">Browseren kunne ikke gemme kladden. Bliv på siden for at beholde dine svar.</p>
+            }
+            else
+            {
+                <p class="quiz-hint" role="status">
+                    @if (remaining > 0)
+                    {
+                        <span>Dine svar gemmes i denne fane. Du kan se din profil efter @SamspilTest.Minimum svar.</span>
+                    }
+                    else if (_answers.Count < Total)
+                    {
+                        <span>Gem dine svar på din Samspil-konto, eller fortsæt op til @Total svar.</span>
+                    }
+                    else
+                    {
+                        <span>Du har besvaret alle @Total udsagn. Du kan rette dine svar, før du gemmer.</span>
+                    }
+                </p>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid Subject { get; set; }
+    [Parameter] public int[] InitialAnswers { get; set; } = [];
+    [Parameter] public EventCallback<int[]> OnFinish { get; set; }
+    [Parameter] public EventCallback<int[]> OnPause { get; set; }
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public string? Error { get; set; }
+
+    private static readonly (int Value, string Label)[] Scale =
+    [
+        (3, "Meget enig"), (2, "Enig"), (1, "Lidt enig"), (0, "Neutral"),
+        (-1, "Lidt uenig"), (-2, "Uenig"), (-3, "Meget uenig")
+    ];
+
+    // The guide changes with the statement, independently of the student's answers.
+    private static readonly SamspilCopy[] Guides = new[]
+    {
+        "ENFP", "INTJ", "ENFJ", "ISTJ", "ESTP", "INTP", "ISFJ", "ISTP",
+        "INFJ", "ENTJ", "ESTJ", "ISFP", "INFP", "ENTP", "ESFJ", "ESFP"
+    }.Select(SamspilCopy.For).ToArray();
+
+    private static string DimensionName(string dimension) => dimension switch
+    {
+        "EI" => "Energi",
+        "NS" => "Information",
+        "TF" => "Beslutninger",
+        "JP" => "Arbejdsform",
+        _ => "Reaktion på pres"
+    };
+
+    private static int Total => SamspilTest.Questions.Count;
+    private readonly List<int> _answers = [];
+    private Guid? _owner;
+    private int _position;
+    private bool _keyboard, _moving, _submitting, _storageFailed, _focus, _disposed;
+    private ElementReference _statement;
+    private bool Busy => Saving || _submitting || _moving || _disposed;
+    private int? Current => _position < _answers.Count ? _answers[_position] : null;
+
+    protected override void OnParametersSet()
+    {
+        if (_owner == Subject) return;
+        _owner = Subject;
+        _answers.Clear();
+        _answers.AddRange(InitialAnswers.Take(Total).TakeWhile(a => a is >= -3 and <= 3));
+        _position = Math.Min(_answers.Count, Total - 1);
+        _moving = _submitting = _storageFailed = false;
+        _focus = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focus || _disposed) return;
+        _focus = false;
+        await _statement.FocusAsync(preventScroll: true);
+    }
+
+    private async Task Answer(int position, int value)
+    {
+        if (Busy || position != _position) return;
+        var owner = Subject;
+        if (Current is null) _answers.Add(value);
+        else _answers[position] = value;
+
+        // Pointer users advance after a brief confirmation. Arrow keys stay
+        // on this statement so the native radio group can be explored.
+        _moving = !_keyboard && position < Total - 1;
+        try
+        {
+            await Js.InvokeVoidAsync("sessionStorage.setItem", $"samspil:{owner:D}:{SamspilTest.Instrument}",
+                JsonSerializer.Serialize(_answers.ToArray()));
+            _storageFailed = false;
+        }
+        catch (JSException) { _storageFailed = true; }
+
+        if (!_moving || owner != Subject || _disposed) return;
+        await Task.Delay(300);
+        if (owner != Subject || _disposed) return;
+        _moving = false;
+        Move(position + 1);
+    }
+
+    private void ScaleKey(KeyboardEventArgs key)
+    {
+        _keyboard = true;
+        if (key.Key == "Enter" && Current is not null) Move(_position + 1);
+    }
+
+    private void Move(int target)
+    {
+        if (Busy || target < 0 || target >= Total || target > _answers.Count) return;
+        _position = target;
+        _focus = true;
+    }
+
+    private async Task Pause()
+    {
+        if (Busy) return;
+        _submitting = true;
+        try { await OnPause.InvokeAsync(_answers.ToArray()); }
+        finally { _submitting = false; }
+    }
+
+    private async Task Finish()
+    {
+        if (Busy || _answers.Count < SamspilTest.Minimum) return;
+        _submitting = true;
+        try { await OnFinish.InvokeAsync(_answers.ToArray()); }
+        finally { _submitting = false; }
+    }
+
+    public void Dispose() => _disposed = true;
+}

@@ -1,0 +1,128 @@
+@using System.Globalization
+@inject IJSRuntime Js
+@inject HttpClient Http
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="samspil-workspace">
+    <header class="sp-header">
+        <h1><a href="/samspil">Samspil</a></h1>
+        <nav aria-label="Samspil">
+            <NavLink href="/samspil" Match="NavLinkMatch.All">Overblik</NavLink>
+            <NavLink href="/samspil/test">Test</NavLink>
+            <NavLink href="/samspil/resultat">Mit resultat</NavLink>
+            <NavLink href="/samspil/typer">De 16 typer</NavLink>
+        </nav>
+    </header>
+
+    @if (Section == "typer")
+    {
+        <SamspilGallery TypeCode="@TypeCode" />
+    }
+    else if (Section == "test")
+    {
+        @if (!_draftReady) { <p role="status">Henter din kladde…</p> }
+        else
+        {
+            <SamspilQuiz Subject="Subject" InitialAnswers="_draft" OnFinish="Finish" OnPause="Pause"
+                          Saving="_saving" Error="@_saveError" />
+        }
+    }
+    else if (Section == "resultat" && _loading)
+    {
+        <p role="status">Henter dit resultat…</p>
+    }
+    else if (Section == "resultat" && _attempt?.Result is { } result)
+    {
+        <div class="sp-result">
+            <div class="sp-result-head">
+                <h2>Mit resultat</h2>
+                <span><UiIcon Name="check" /> Gemt på din konto · @result.Length svar · @Date(result)</span>
+            </div>
+            <SamspilVisual Code="@result.Code" />
+            <div class="sp-actions">
+                <a class="sp-primary" href="/student/cv?samspil=1">Brug i Mit CV <UiIcon Name="arrow" /></a>
+                @if (_attempt.Answers.Length is >= SamspilTest.Minimum && _attempt.Answers.Length < SamspilTest.Questions.Count)
+                {
+                    <button class="sp-ghost" type="button" @onclick="Extend">Svar på flere udsagn</button>
+                }
+                <a class="sp-ghost" href="/samspil/test">@StartLabel</a>
+            </div>
+            <p class="sp-hint">Profilen beskriver dine svar lige nu. Du kan genkende dig selv i flere typer. Du vælger selv, hvad du tager med i dit CV.</p>
+            <SamspilInsights Code="@result.Code" Scores="_attempt.Scores" />
+            <SamspilStories Code="@result.Code" />
+        </div>
+    }
+    else if (Section == "resultat" && _loadError is not null)
+    {
+        @LoadProblem
+    }
+    else
+    {
+        <section class="sp-cover">
+            <div class="sp-intro">
+                <div class="sp-label"><UiIcon Name="people" /> Personlighedstest</div>
+                <h2>Hvordan arbejder du bedst sammen med andre?</h2>
+                <p>Tag stilling til udsagn fra din hverdag. Se, hvad der giver dig energi, og få ord til at beskrive dine styrker i dit CV.</p>
+                @if (Section == "resultat")
+                {
+                    <p role="status"><strong>Du har endnu ikke gemt et resultat.</strong></p>
+                }
+                @if (_draft.Length > 0)
+                {
+                    <p class="sp-draft" role="status">Du har svaret på @_draft.Length udsagn i denne fane.</p>
+                }
+                <div class="sp-actions">
+                    <a class="sp-primary" href="/samspil/test">@StartLabel <UiIcon Name="arrow" /></a>
+                    @if (_draft.Length > 0)
+                    {
+                        <button class="sp-ghost" type="button" @onclick="Restart">Start forfra</button>
+                    }
+                </div>
+                <span class="sp-duration">Ca. 5 minutter til de første 30 svar</span>
+            </div>
+            <img class="sp-hero" src="/images/samspil-vaerksted.webp" width="1200" height="800"
+                 alt="Fire figurer arbejder sammen om at få en lille robot til at køre." />
+        </section>
+
+        @if (_loading) { <p role="status">Henter din profil…</p> }
+        else if (_loadError is not null) { @LoadProblem }
+        else if (_summary is { } current)
+        {
+            var profile = SamspilCopy.For(current.Code);
+            <div class="sp-current">
+                <div class="sp-group">
+                    @foreach (var index in profile.Portraits)
+                    {
+                        <SamspilPortrait Index="index" />
+                    }
+                </div>
+                <div><h2>@profile.Name (@current.Code)</h2><p>@current.Length svar gemt den @Date(current)</p></div>
+                <div class="sp-actions">
+                    <a class="sp-primary" href="/samspil/resultat">Se mit resultat <UiIcon Name="arrow" /></a>
+                    <a class="sp-ghost" href="/student/cv?samspil=1">Brug i Mit CV</a>
+                </div>
+            </div>
+        }
+        <section class="sp-explore">
+            <div class="sp-section-heading">
+                <h2>Mød de 16 typer</h2>
+                <a href="/samspil/typer">Se alle typer <UiIcon Name="arrow" /></a>
+            </div>
+            <p>Vælg en figur og se, hvordan den lærer, samarbejder og reagerer under pres.</p>
+            <SamspilGallery Preview="true" />
+        </section>
+        <details class="sp-about">
+            <summary>Sådan bruger vi dine svar</summary>
+            <p>Du kan se din profil efter 30 svar og fortsætte op til 150. Svarene bliver i denne fane, indtil du vælger at gemme. Når du gemmer, bliver dine svar og dit resultat knyttet til din Mercantec-konto i Samspil. En ny test bliver din aktuelle profil.</p>
+            <p>Samspils administratorer kan se gemte resultater. Du bestemmer selv, om din profil skal med i dit CV. Testen er et udgangspunkt for en samtale om dine præferencer.</p>
+        </details>
+    }
+</div>
+
+@code {
+    private RenderFragment LoadProblem => @<div class="sp-current" role="alert">
+        <p>@_loadError</p>
+        <button type="button" class="sp-ghost" @onclick="LoadAsync">Prøv igen</button>
+    </div>;
+}

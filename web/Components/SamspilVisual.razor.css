@@ -60,15 +60,6 @@
 
 .portraits { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
 .portrait { position: relative; flex: 0 1 13rem; min-width: 0; aspect-ratio: 1; overflow: hidden; }
-.portrait img {
-    position: absolute;
-    width: 400%;
-    height: 400%;
-    max-width: none;
-    max-height: none;
-    left: calc(var(--column) * -100%);
-    top: calc(var(--row) * -100%);
-}
 .group .portrait { flex-basis: 10rem; }
 .group .portrait + .portrait { margin-left: -6%; }
 .group .portrait:nth-child(even) { transform: translateY(-7%); }

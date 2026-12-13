@@ -1,5 +1,10 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Integrations.Samspil;
 using Mercantec.Tech.Contracts;
@@ -11,6 +16,134 @@ namespace Mercantec.Tech.Api.Tests;
 public sealed class SamspilTests
 {
     private const string Origin = "https://samspil.example.org";
+
+    [Fact]
+    public void Question_bank_and_all_test_lengths_match_the_javascript_instrument()
+    {
+        Assert.Equal(150, SamspilTest.Questions.Count);
+        var questions = SamspilTest.Questions.Select((q, i) => new
+        {
+            id = $"{q.Dimension}-{i / 5 + 1}", dimension = q.Dimension, direction = q.Direction, text = q.Text
+        });
+        var json = JsonSerializer.Serialize(questions, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        var hash = json.Aggregate(2166136261u, (h, ch) => unchecked((h ^ ch) * 16777619u));
+        Assert.Equal(SamspilTest.Instrument, $"samarbejde-{hash:x}");
+
+        // Digest of code=s0,s1,s2,s3,s4 followed by LF from engine.js score() on these 121 inputs.
+        var output = new StringBuilder();
+        for (int n = 30; n <= 150; n++)
+        {
+            var answers = Enumerable.Range(0, n).Select(i => (i * i + 3 * i * n + 23) % 7 - 3).ToArray();
+            var scores = SamspilTest.Score(answers);
+            output.Append(SamspilTest.Code(scores)).Append('=').AppendJoin(',', scores).Append('\n');
+        }
+        Assert.Equal("30929aee896edf0d126c5317766622a6b5009998b553370b791c02e8f2557735",
+            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(output.ToString()))));
+        Assert.Equal("XXXX", SamspilTest.Code(SamspilTest.Score(new int[30])));
+        Assert.Equal("ENTJ", SamspilTest.Code(SamspilTest.Score(SamspilTest.Questions.Select(q => q.Direction * 3).ToArray())));
+    }
+
+    [Fact]
+    public async Task Attempts_use_the_authenticated_identity_recompute_scores_and_scope_retries_to_the_content()
+    {
+        var subject = Guid.NewGuid();
+        var upstream = new CurrentResult();
+        using var http = new HttpClient(upstream);
+        SamspilClient.Configure(http, Origin);
+        var controller = Controller(http, subject);
+        controller.Request.Headers[ProfileNameRules.SubjectHeader] = subject.ToString();
+        ((ClaimsIdentity)controller.User.Identity!).AddClaim(new("name", "Ada"));
+        var empty = ReadAttempt(await controller.GetTest(default));
+        Assert.Null(empty.Result);
+        Assert.Empty(empty.Answers);
+        Assert.Empty(empty.Scores);
+
+        var input = new SamspilSubmission(Guid.NewGuid(), SamspilTest.Instrument, new int[30]);
+        var saved = ReadAttempt(await controller.SaveTest(input, default));
+        Assert.Equal(subject, saved.Subject);
+        Assert.Equal("XXXX", saved.Result!.Code);
+        Assert.Equal(30, saved.Result.Length);
+        Assert.Equal(input.Answers, saved.Answers);
+        Assert.Equal(new[] { 50, 50, 50, 50, 50 }, saved.Scores);
+        Assert.Equal("Ada", upstream.Record.GetProperty("name").GetString());
+        Assert.True(upstream.Record.GetProperty("balanced").GetBoolean());
+        Assert.Equal(150, upstream.Record.GetProperty("answers").GetArrayLength());
+        Assert.Equal(JsonValueKind.Null, upstream.Record.GetProperty("answers")[30].ValueKind);
+        var id = upstream.Record.GetProperty("id").GetGuid();
+        Assert.NotEqual(input.Id, id);
+        var loaded = ReadAttempt(await controller.GetTest(default));
+        Assert.Equal(saved.Result, loaded.Result);
+        Assert.Equal(saved.Answers, loaded.Answers);
+        Assert.DoesNotContain("Ada", JsonSerializer.Serialize(loaded));
+        ReadAttempt(await controller.SaveTest(input, default));
+        Assert.Equal(id, upstream.Record.GetProperty("id").GetGuid());
+
+        var other = Guid.NewGuid();
+        var second = Controller(http, other, "Bearer bob");
+        second.Request.Headers[ProfileNameRules.SubjectHeader] = other.ToString();
+        ReadAttempt(await second.SaveTest(input, default));
+        Assert.NotEqual(id, upstream.Record.GetProperty("id").GetGuid());
+        var changed = input with { Answers = SamspilTest.Questions.Select(q => -3 * q.Direction).ToArray() };
+        var next = ReadAttempt(await controller.SaveTest(changed, default));
+        Assert.NotEqual(id, upstream.Record.GetProperty("id").GetGuid());
+        Assert.Equal("ISFP", next.Result!.Code);
+        Assert.False(upstream.Record.GetProperty("balanced").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Invalid_attempts_and_missing_or_wrong_subject_headers_are_never_forwarded()
+    {
+        using var http = Client(_ => throw new InvalidOperationException());
+        var sub = Guid.NewGuid();
+        var controller = Controller(http, sub);
+        var valid = new SamspilSubmission(Guid.NewGuid(), SamspilTest.Instrument, new int[30]);
+        Assert.IsType<ConflictResult>((await controller.GetTest(default)).Result);
+        Assert.IsType<ConflictResult>((await controller.SaveTest(valid, default)).Result);
+        controller.Request.Headers[ProfileNameRules.SubjectHeader] = Guid.NewGuid().ToString();
+        Assert.IsType<ConflictResult>((await controller.GetTest(default)).Result);
+        Assert.IsType<ConflictResult>((await controller.SaveTest(valid, default)).Result);
+        controller.Request.Headers[ProfileNameRules.SubjectHeader] = sub.ToString();
+        foreach (var invalid in new[]
+        {
+            valid with { Id = Guid.Empty }, valid with { Instrument = "old" }, valid with { Answers = null! },
+            valid with { Answers = new int[29] }, valid with { Answers = new int[151] },
+            valid with { Answers = [.. valid.Answers, -4] }, valid with { Answers = [4, .. valid.Answers] }
+        })
+            Assert.IsType<BadRequestResult>((await controller.SaveTest(invalid, default)).Result);
+    }
+
+    [Fact]
+    public async Task Incorrect_scores_or_unconfirmed_saves_are_not_returned_to_the_student()
+    {
+        using var http = Client(_ => Json(JsonSerializer.Serialize(new { result = new
+        {
+            id = Guid.NewGuid(), instrument = SamspilTest.Instrument, code = "INTJ", length = 30,
+            createdAt = DateTimeOffset.UtcNow, answers = new int[30], scores = new int[5]
+        } })));
+        var sub = Guid.NewGuid();
+        var controller = Controller(http, sub);
+        controller.Request.Headers[ProfileNameRules.SubjectHeader] = sub.ToString();
+        Assert.Equal(503, Assert.IsType<StatusCodeResult>((await controller.GetTest(default)).Result).StatusCode);
+        var save = await controller.SaveTest(new(Guid.NewGuid(), SamspilTest.Instrument, new int[30]), default);
+        Assert.Equal(503, Assert.IsType<StatusCodeResult>(save.Result).StatusCode);
+    }
+
+    private static SamspilAttempt ReadAttempt(ActionResult<SamspilAttempt> result) =>
+        Assert.IsType<SamspilAttempt>(Assert.IsType<OkObjectResult>(result.Result).Value);
+
+    private sealed class CurrentResult : HttpMessageHandler
+    {
+        public JsonElement Record { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal(Origin + "/api/me/result", request.RequestUri?.AbsoluteUri);
+            Assert.Contains(request.Headers.Authorization?.Parameter, new[] { "alice", "bob" });
+            if (request.Method == HttpMethod.Put) Record = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
+            else Assert.Equal(HttpMethod.Get, request.Method);
+            return Json(Record.ValueKind == JsonValueKind.Undefined ? """{"result":null}""" : JsonSerializer.Serialize(new { result = Record }));
+        }
+    }
 
     [Fact]
     public async Task Only_the_own_bearer_and_a_fixed_path_are_sent_and_only_a_summary_is_returned()

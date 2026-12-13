@@ -73,7 +73,7 @@
         @if (Subject is Guid subject)
         {
             <section id="samspil" class="profile-section panel" tabindex="-1" aria-labelledby="profile-samspil-title">
-                <h2 id="profile-samspil-title">Personlighedstest fra Samspil</h2>
+                <h2 id="profile-samspil-title"><a href="/samspil">Personlighedstest fra Samspil <UiIcon Name="arrow" /></a></h2>
                 <SamspilPanel @key="subject" Subject="subject" LoadResult="@(Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#samspil")" />
             </section>
 

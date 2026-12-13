@@ -1,0 +1,10 @@
+.samspil-portrait { display:block; position:relative; width:100%; min-width:0; aspect-ratio:1; overflow:hidden; }
+.samspil-portrait img {
+    position:absolute;
+    width:400%;
+    height:400%;
+    max-width:none;
+    max-height:none;
+    left:calc(var(--column) * -100%);
+    top:calc(var(--row) * -100%);
+}

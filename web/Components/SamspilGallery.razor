@@ -1,0 +1,56 @@
+@if (Selected is { } code)
+{
+    var next = Codes[(Array.IndexOf(Codes, code) + 1) % Codes.Length];
+    <section class="type-detail" aria-label="@SamspilCopy.For(code).Name">
+        <nav class="type-nav" aria-label="Skift type">
+            <a href="/samspil/typer">Alle 16 typer</a>
+            <a href="@($"/samspil/typer/{next}")">Næste type · @SamspilCopy.For(next).Name <UiIcon Name="arrow" /></a>
+        </nav>
+        <SamspilVisual Code="@(code)" />
+        <SamspilStories @key="code" Code="@(code)" />
+        <a class="type-test" href="/samspil/test">Gå til testen <UiIcon Name="arrow" /></a>
+    </section>
+}
+else
+{
+    <div class="type-gallery">
+        @if (!Preview)
+        {
+            <h2>Mød de 16 typer</h2>
+            <p>Hvem minder dig om dig selv? Vælg en figur og følg den gennem tre situationer.</p>
+            <div class="type-filters" role="group" aria-label="Vis typer efter familie">
+                <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _family = null">Alle</button>
+                @foreach (var family in Families)
+                {
+                    <button class="@family.Family" type="button" aria-pressed="@Pressed(family.Family)"
+                            @onclick="() => _family = family.Family">@family.FamilyName</button>
+                }
+            </div>
+        }
+        <div class="type-grid">
+            @foreach (var item in Preview ? Examples : Codes)
+            {
+                var profile = SamspilCopy.For(item);
+                if (!Preview && _family is not null && _family != profile.Family) continue;
+                <a class="type-tile @profile.Family" href="@($"/samspil/typer/{item}")">
+                    <div class="type-top">@item <UiIcon Name="arrow" /></div>
+                    <div class="type-art"><SamspilPortrait Index="profile.Portraits[0]" /></div>
+                    <strong>@profile.Name</strong>
+                    <span>@profile.Tagline</span>
+                </a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Preview { get; set; }
+    [Parameter] public string? TypeCode { get; set; }
+
+    private static readonly string[] Codes = SamspilCopy.Codes.ToArray();
+    private static readonly string[] Examples = ["INTJ", "INFP", "ISTJ", "ESTP"];
+    private static readonly SamspilCopy[] Families = Examples.Select(SamspilCopy.For).ToArray();
+    private string? Selected => Codes.FirstOrDefault(c => string.Equals(c, TypeCode, StringComparison.OrdinalIgnoreCase));
+    private string? _family;
+    private string Pressed(string? family) => _family == family ? "true" : "false";
+}

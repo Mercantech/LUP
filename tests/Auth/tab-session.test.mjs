@@ -29,7 +29,7 @@ function browser() {
                 const oldValue = shared.get(key) ?? null;
                 shared.set(key, value);
                 for (const other of tabs) {
-                    if (other !== tab) setImmediate(() => other.listeners.get('storage')?.({ key, oldValue }));
+                    if (other !== tab) setImmediate(() => other.listeners.get('storage')?.({ key, oldValue, newValue: value }));
                 }
             },
             removeItem(key) {
@@ -62,6 +62,8 @@ function browser() {
             },
             fetch: (...args) => fetch(...args),
             sessionStorage: {
+                get length() { return values.size; },
+                key: index => [...values.keys()][index] ?? null,
                 getItem: key => values.get(key) ?? null,
                 setItem: (key, value) => values.set(key, String(value)),
                 removeItem: key => values.delete(key),
@@ -172,6 +174,33 @@ test('a missed rotation with no live peer falls back to login once the old acces
     assert.equal(requests, 1);
 });
 
+test('only explicit logout removes all Samspil drafts across tabs, preserving unrelated storage', async () => {
+    const app = browser();
+    const first = app.open();
+    const second = app.open();
+    await first.auth.setTokens('first-access', 'first-refresh', expiresAt());
+    await second.auth.getTokens(() => {});
+    for (const tab of [first, second]) {
+        tab.values.set('samspil:alice:old-instrument', '[3,2]');
+        tab.values.set('samspil:alice:new-instrument', '[1,0]');
+        tab.values.set('samspil:bob:new-instrument', '[-1]');
+        tab.values.set('another:draft', 'keep');
+    }
+    app.setFetch(async () => reply('new-access', 'new-refresh'));
+    await first.auth.refreshTokens(tokenUrl, 'client', 'first-access', false);
+    await tick();
+    for (const tab of [first, second]) {
+        assert.equal(tab.values.get('samspil:alice:new-instrument'), '[1,0]');
+        assert.equal(tab.auth.getTokens().access, 'new-access');
+    }
+    assert.doesNotMatch(JSON.stringify([...app.shared]), /samspil|alice|bob/);
+
+    await first.auth.clearTokens(true);
+    await tick();
+    for (const tab of [first, second])
+        assert.deepEqual([...tab.values], [['another:draft', 'keep']]);
+});
+
 test('logout across tabs discards both a late refresh and a pending OAuth completion', async () => {
     const app = browser();
     const first = app.open();
@@ -204,6 +233,7 @@ test('a revoked refresh clears the shared session when the token server returns 
     await first.auth.setTokens('first-access', 'first-refresh', expiresAt());
     let changes = 0;
     await second.auth.getTokens(() => { changes++; });
+    second.values.set('samspil:alice:instrument', '[1,2]');
     app.setFetch(async () => ({ status: 400, async json() { return { error: 'invalid_grant' }; } }));
 
     const result = await first.auth.refreshTokens(tokenUrl, 'client', 'first-access', false);
@@ -211,5 +241,6 @@ test('a revoked refresh clears the shared session when the token server returns 
     assert.equal(result.sessionEnded, true);
     assert.equal(first.auth.getTokens().access, null);
     assert.equal(second.auth.getTokens().access, null);
+    assert.equal(second.values.get('samspil:alice:instrument'), '[1,2]');
     assert.equal(changes, 1);
 });
