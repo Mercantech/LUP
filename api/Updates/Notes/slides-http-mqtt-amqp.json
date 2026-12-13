@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "title": "Hvem ved, at plads 42 er ledig?",
+  "description": "Åbn HTTP, MQTT og AMQP med Næsebladet under Slides. Vælg P42 og derefter Finalen. Tryk på Afbryd skilt og Kør bilen ud. Hent status i appen, og se, hvorfor skiltet stadig viser optaget. Du kan også følge TLS-forbindelsen og prøve at stoppe en betaling før kvitteringen.",
+  "link": { "path": "/slides/http-mqtt-amqp", "label": "Besøg parkeringskælderen" },
+  "after": {
+    "id": "slides-http-mqtt-amqp",
+    "alt": "Plads 42 med en gul bil, en sensor, et skilt, en app og en betalingskø i Næsebladets interaktive parkeringskælder."
+  },
+  "authors": ["Mathias"]
+}

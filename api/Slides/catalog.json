@@ -2142,5 +2142,337 @@
       }
     ],
     "cover": "previews/scopes.webp"
+  },
+  {
+    "slug": "http-mqtt-amqp",
+    "title": "HTTP, MQTT og AMQP med Næsebladet",
+    "subject": "Netværk og IoT",
+    "level": "H1 · H2 · H3 · H5",
+    "description": "Bilen er kørt fra plads 42. Hvorfor viser skiltet stadig optaget? Følg Flagermusen gennem HTTP, TLS 1.3, MQTT og AMQP 1.0, og styr selv skilt, sensor og betalingskø i parkeringskælderen.",
+    "keywords": [
+      "Flagermusen",
+      "Næsebladet",
+      "HTTP",
+      "HTTPS",
+      "REST API",
+      "C#",
+      "ASP.NET Core",
+      "TLS",
+      "certifikater",
+      "kryptering",
+      "IoT",
+      "MQTT",
+      "QoS",
+      "AMQP 1.0",
+      "RabbitMQ",
+      "broker",
+      "parkering"
+    ],
+    "characterSlugs": [
+      "bat"
+    ],
+    "slides": [
+      {
+        "id": "plads-42",
+        "title": "HTTP, MQTT og AMQP",
+        "thumbnail": "previews/plads-42.webp"
+      },
+      {
+        "id": "kapitler",
+        "title": "Hvor vil du begynde?",
+        "thumbnail": "previews/kapitler.webp"
+      },
+      {
+        "id": "mysteriet",
+        "title": "Hvor mange svar kan være rigtige?",
+        "thumbnail": "previews/mysteriet.webp"
+      },
+      {
+        "id": "tre-job",
+        "title": "Tre opgaver i den samme kælder",
+        "thumbnail": "previews/tre-job.webp"
+      },
+      {
+        "id": "h1",
+        "title": "H1 · HTTP og HTTPS",
+        "thumbnail": "previews/h1.webp"
+      },
+      {
+        "id": "opslag",
+        "title": "Appen spørger én gang",
+        "thumbnail": "previews/opslag.webp"
+      },
+      {
+        "id": "adresse",
+        "title": "Hvilken del af adressen vælger pladsen?",
+        "thumbnail": "previews/adresse.webp"
+      },
+      {
+        "id": "svaret",
+        "title": "Hvad betyder det, når serveren siger OK?",
+        "thumbnail": "previews/svaret.webp"
+      },
+      {
+        "id": "app",
+        "title": "Kan appen være en måling bagud?",
+        "thumbnail": "previews/app.webp"
+      },
+      {
+        "id": "metoder",
+        "title": "Metoden fortæller, hvad klienten vil",
+        "thumbnail": "previews/metoder.webp"
+      },
+      {
+        "id": "fejlsvar",
+        "title": "Er pladsen væk eller bare optaget?",
+        "thumbnail": "previews/fejlsvar.webp"
+      },
+      {
+        "id": "status",
+        "title": "Hvor skal du begynde at lede?",
+        "thumbnail": "previews/status.webp"
+      },
+      {
+        "id": "https",
+        "title": "Hvad beskytter hængelåsen?",
+        "thumbnail": "previews/https.webp"
+      },
+      {
+        "id": "h2",
+        "title": "H2 · API og TLS 1.3",
+        "thumbnail": "previews/h2.webp"
+      },
+      {
+        "id": "rest",
+        "title": "Hvorfor har pladsen sin egen adresse?",
+        "thumbnail": "previews/rest.webp"
+      },
+      {
+        "id": "api",
+        "title": "Hvem vælger mellem 200 og 404?",
+        "thumbnail": "previews/api.webp"
+      },
+      {
+        "id": "klient",
+        "title": "Hvilken besked skal bilisten have?",
+        "thumbnail": "previews/klient.webp"
+      },
+      {
+        "id": "cache",
+        "title": "Kan vi spare turen til serveren?",
+        "thumbnail": "previews/cache.webp"
+      },
+      {
+        "id": "versioner",
+        "title": "Hvad ændrer HTTP-versionen?",
+        "thumbnail": "previews/versioner.webp"
+      },
+      {
+        "id": "handshake",
+        "title": "Hvordan får de en fælles hemmelighed?",
+        "thumbnail": "previews/handshake.webp"
+      },
+      {
+        "id": "noglepar",
+        "title": "Hvilken nøgle gør hvad?",
+        "thumbnail": "previews/noglepar.webp"
+      },
+      {
+        "id": "tillid",
+        "title": "Hvor ender kæden af tillid?",
+        "thumbnail": "previews/tillid.webp"
+      },
+      {
+        "id": "trafiknoegler",
+        "title": "Hvorfor afslørede vi ikke bare én nøgle?",
+        "thumbnail": "previews/trafiknoegler.webp"
+      },
+      {
+        "id": "tls-lab",
+        "title": "Hvem kan læse beskeden?",
+        "thumbnail": "previews/tls-lab.webp"
+      },
+      {
+        "id": "tls-fejl",
+        "title": "Hvem afviste opslaget?",
+        "thumbnail": "previews/tls-fejl.webp"
+      },
+      {
+        "id": "reservation",
+        "title": "Kan en reservation overleve et tabt svar?",
+        "thumbnail": "previews/reservation.webp"
+      },
+      {
+        "id": "genforsoeg",
+        "title": "Hvor mange gange blev der trukket penge?",
+        "thumbnail": "previews/genforsoeg.webp"
+      },
+      {
+        "id": "h3",
+        "title": "H3 · MQTT",
+        "thumbnail": "previews/h3.webp"
+      },
+      {
+        "id": "polling",
+        "title": "Hvor tit skal appen spørge?",
+        "thumbnail": "previews/polling.webp"
+      },
+      {
+        "id": "broker",
+        "title": "Hvem holder styr på modtagerne?",
+        "thumbnail": "previews/broker.webp"
+      },
+      {
+        "id": "mqtt-kald",
+        "title": "Hvad aftaler skiltet med brokeren?",
+        "thumbnail": "previews/mqtt-kald.webp"
+      },
+      {
+        "id": "payload",
+        "title": "Hvor står selve målingen?",
+        "thumbnail": "previews/payload.webp"
+      },
+      {
+        "id": "pakke",
+        "title": "Hvor meget fylder måling 18?",
+        "thumbnail": "previews/pakke.webp"
+      },
+      {
+        "id": "filtre",
+        "title": "Hvilke emner rammer filteret?",
+        "thumbnail": "previews/filtre.webp"
+      },
+      {
+        "id": "qos",
+        "title": "Hvor meget skal afsenderen vente på?",
+        "thumbnail": "previews/qos.webp"
+      },
+      {
+        "id": "qos-to",
+        "title": "Hvorfor fire beskeder ved QoS 2?",
+        "thumbnail": "previews/qos-to.webp"
+      },
+      {
+        "id": "puback",
+        "title": "Sensoren fik PUBACK. Er skiltet opdateret?",
+        "thumbnail": "previews/puback.webp"
+      },
+      {
+        "id": "session",
+        "title": "Hvad husker brokeren?",
+        "thumbnail": "previews/session.webp"
+      },
+      {
+        "id": "mqtt-lab",
+        "title": "Hvem ser den ledige plads?",
+        "thumbnail": "previews/mqtt-lab.webp"
+      },
+      {
+        "id": "last-will",
+        "title": "Hvordan opdager vi en tavs sensor?",
+        "thumbnail": "previews/last-will.webp"
+      },
+      {
+        "id": "to-tls",
+        "title": "Hvor slutter krypteringen?",
+        "thumbnail": "previews/to-tls.webp"
+      },
+      {
+        "id": "mqtt-oevelse",
+        "title": "Kan én alarm nå tre modtagere?",
+        "thumbnail": "previews/mqtt-oevelse.webp"
+      },
+      {
+        "id": "h5",
+        "title": "H5 · AMQP 1.0",
+        "thumbnail": "previews/h5.webp"
+      },
+      {
+        "id": "to-behov",
+        "title": "Skal begge have beskeden?",
+        "thumbnail": "previews/to-behov.webp"
+      },
+      {
+        "id": "amqp-formaal",
+        "title": "Hvorfor endnu en protokol?",
+        "thumbnail": "previews/amqp-formaal.webp"
+      },
+      {
+        "id": "amqp-model",
+        "title": "Hvad ligger inde i en forbindelse?",
+        "thumbnail": "previews/amqp-model.webp"
+      },
+      {
+        "id": "amqp-link",
+        "title": "Hvordan starter en levering?",
+        "thumbnail": "previews/amqp-link.webp"
+      },
+      {
+        "id": "amqp-lab",
+        "title": "Hvorfor venter to betalinger?",
+        "thumbnail": "previews/amqp-lab.webp"
+      },
+      {
+        "id": "besked",
+        "title": "Hvilken del af beskeden skal overleve et nedbrud?",
+        "thumbnail": "previews/besked.webp"
+      },
+      {
+        "id": "settlement",
+        "title": "Hvem siger, at opgaven er færdig?",
+        "thumbnail": "previews/settlement.webp"
+      },
+      {
+        "id": "udfald",
+        "title": "Skal den samme besked prøves igen?",
+        "thumbnail": "previews/udfald.webp"
+      },
+      {
+        "id": "nedbrud",
+        "title": "Hvor kan en betaling blive talt dobbelt?",
+        "thumbnail": "previews/nedbrud.webp"
+      },
+      {
+        "id": "koepris",
+        "title": "En kø køber tid. Hvor meget?",
+        "thumbnail": "previews/koepris.webp"
+      },
+      {
+        "id": "rabbitmq",
+        "title": "To protokoller i den samme broker",
+        "thumbnail": "previews/rabbitmq.webp"
+      },
+      {
+        "id": "kapacitet",
+        "title": "To programmer lytter. Hvor lander P42-1?",
+        "thumbnail": "previews/kapacitet.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Hvilken aftale har vi brug for?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "finale",
+        "title": "Kan vi stole på plads 42?",
+        "thumbnail": "previews/finale.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Blev betalingen bogført to gange?",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor står aftalerne skrevet?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "ekko",
+        "title": "Hvem svarede?",
+        "thumbnail": "previews/ekko.webp"
+      }
+    ],
+    "cover": "previews/plads-42.webp"
   }
 ]

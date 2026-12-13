@@ -64,6 +64,11 @@
         } else return;
         draw(action === 'next');
     }
+    // Let a deck offer chapter buttons in the player, standalone and offline.
+    stage.addEventListener('click', event => {
+        const button = event.target.closest('button[data-slide-jump]');
+        if (button && slides[index].contains(button)) navigate('jump', button.dataset.slideJump);
+    });
     const keys = { ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next',
         ArrowLeft: 'previous', ArrowUp: 'previous', PageUp: 'previous', Backspace: 'previous',
         Home: 'jump', End: 'end', Escape: 'exit', f: 'fullscreen', F: 'fullscreen' };

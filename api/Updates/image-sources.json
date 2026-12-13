@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-http-mqtt-amqp": {
+    "source": ".tools/bat/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 87934,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "e43969e9 + Næsebladets parkeringskælder",
+    "sourceSha256": "9701a7eaacc9cbbd9e39f0b99a48198b8c3800da51fe7705dbaaf895a3206235",
+    "note": "Finalen på slide 57, trin 1 i LUP-afspilleren i fuldskærm med en fiktiv bruger, lokale data og blokeret ekstern trafik."
+  },
   "slides-scopes-csharp": {
     "source": ".tools/scopes-en/player.png",
     "crop": null,

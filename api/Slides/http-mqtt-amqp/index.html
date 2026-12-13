@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>HTTP, MQTT og AMQP med Næsebladet</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tls.css">
+  <link rel="stylesheet" href="broker.css">
+  <link rel="stylesheet" href="garage.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="plads-42" class="poster cover" data-title="HTTP, MQTT og AMQP" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/dirigenten.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="overline">Næsebladet i parkeringskælderen</div><h1>HTTP, MQTT<br>og <em>AMQP</em></h1><p>Bilen er kørt. Hvorfor viser skiltet<br>stadig optaget?</p></div><div class="ribbon"><p data-show="0">H1 &nbsp; / &nbsp; H2 &nbsp; / &nbsp; H3 &nbsp; / &nbsp; H5</p><p data-show="1">“Jeg hørte et svar. Hvordan ved du, hvad der svarede?”</p></div>
+  </section>
+
+  <section data-slide id="kapitler" class="directory" data-title="Hvor vil du begynde?" data-steps="0">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Intro &nbsp;/&nbsp; Parkeringskælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">02</span></header>
+    <h2 class="question">Hvor vil du begynde?</h2>
+    <div class="bodypanel map"><div><button data-slide-jump="h1" type="button"><b>H1</b><strong>HTTP og HTTPS</strong><span>Slå en plads op</span><i>↗</i></button><button data-slide-jump="h2" type="button"><b>H2</b><strong>API og TLS 1.3</strong><span>Undersøg forbindelsen</span><i>↗</i></button><button data-slide-jump="h3" type="button"><b>H3</b><strong>MQTT</strong><span>Følg en sensor</span><i>↗</i></button><button data-slide-jump="h5" type="button"><b>H5</b><strong>AMQP 1.0</strong><span>Fordel en opgave</span><i>↗</i></button><button data-slide-jump="finale" type="button"><b>Alle</b><strong>Finalen</strong><span>Styr parkeringskælderen</span><i>↗</i></button></div><img class="host" src="assets/wave.webp" alt="Næsebladet"></div><footer class="take">Vælg en række, eller gå frem for at følge hele historien. P42 øverst åbner denne oversigt.</footer>
+  </section>
+
+  <section data-slide id="mysteriet" class="mystery" data-title="Hvor mange svar kan være rigtige?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Intro &nbsp;/&nbsp; Parkeringskælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">03</span></header>
+    <h2 class="question">Hvor mange svar kan være rigtige?</h2>
+    <div class="bodypanel evidence"><div class="space"><div class="bay">42</div><div class="linecar"></div><b data-show="0">Kl. 08.14 · Optaget</b><b data-after="1">Kl. 08.15 · Ledig</b></div><div class="readouts"><div>Appen <strong data-show="0">Optaget</strong><strong data-after="1">Ledig</strong><small>måling <span data-show="0">17</span><span data-after="1">18</span></small></div><div>Skiltet <strong>Optaget</strong><small>måling 17</small></div></div></div><footer class="take"><p data-show="0">En bil holder på plads 42. Begge viser den samme måling. Hvad sker der, når bilen kører?</p><p data-show="1">Appen viser ledigt. Hvilket tal afslører, at skiltet er bagud?</p><p data-show="2">Skiltet viser stadig måling 17. Vi har et spor, men mangler bevis for, hvor beskeden gik tabt.</p></footer>
+  </section>
+
+  <section data-slide id="tre-job" class="board" data-title="Tre opgaver i den samme kælder" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Intro &nbsp;/&nbsp; Parkeringskælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">04</span></header>
+    <h2 class="question">Tre opgaver i den samme kælder</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Et opslag</h3><p>En bilist vil kende pladsens status lige nu. Hvor længe kan appen vente på et svar?</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>En ændring</h3><p>Sensoren har set bilen køre. Hvem skal have besked, også når der kommer et nyt skilt?</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>En opgave</h3><p>Parkeringen skal afregnes én gang. Hvad sker der, hvis betalingstjenesten holder pause?</p></div></div></div><div class="actor"><img class="host" src="assets/listening.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvilken af de tre opgaver kan du udskyde i fem minutter?</p><p data-show="1">HTTP passer til appens spørgsmål. Det er nemt at se, hvilket svar der hører til hvilket kald.</p><p data-show="2">MQTT lader flere følge den samme ændring. Sensoren behøver kun kende sit emne og sin broker.</p><p data-show="3">En kø med AMQP kan holde på arbejdet. Vi skal også beslutte, hvornår en betaling er færdig.</p></footer>
+  </section>
+
+  <section data-slide id="h1" class="poster" data-title="H1 · HTTP og HTTPS" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/natoptagelse.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="number">H1</div><h2>HTTP og HTTPS</h2><p>Kan jeg nå at få plads 42?</p></div><div class="ribbon"><p data-show="0">Næsebladet &nbsp; / &nbsp; Den intelligente parkeringskælder</p><p data-show="1">HTTP · Hypertext Transfer Protocol</p></div>
+  </section>
+
+  <section data-slide id="opslag" class="route" data-title="Appen spørger én gang" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">06</span></header>
+    <h2 class="question">Appen spørger én gang</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Parkeringsapp</strong><span>Forløb &nbsp; ↓</span><strong>API</strong></div><div class="signals"><div class="signal out" data-turn="1"><b><code data-syntax="http" data-syntax-theme="dark">GET /spaces/42</code></b><span>Appen beder om status for én plads.</span><i></i></div>
+      <div class="signal back" data-turn="2"><b>200 OK</b><span>Serveren sender sin seneste måling.</span><i></i></div>
+      <div class="signal out" data-turn="3"><b><code data-syntax="http" data-syntax-theme="dark">GET /spaces/42</code></b><span>En ny forespørgsel kan give et nyt svar.</span><i></i></div></div></div><footer class="take"><p data-show="0">HTTP er en aftale om, hvordan en klient stiller et spørgsmål, og hvordan serveren svarer.</p><p data-show="1">API’et er programmets grænseflade. API’et definerer, hvad en plads er. HTTP transporterer spørgsmålet.</p><p data-show="2">Bilen kører nu. Opdaterer det første svar sig selv?</p><p data-show="3">Et almindeligt GET-svar er et øjebliksbillede. Appen må spørge igen eller lytte efter ændringer.</p></footer>
+  </section>
+
+  <section data-slide id="adresse" class="listing" data-title="Hvilken del af adressen vælger pladsen?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">07</span></header>
+    <h2 class="question">Hvilken del af adressen vælger pladsen?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>HTTP / 1.1</span><span>PLADS 42</span></div><pre data-syntax="http"><code><span class="snippet" data-turn="1">GET /spaces/42 HTTP/1.1</span>
+<span class="snippet" data-turn="2">Host: api.parking.test</span>
+<span class="snippet" data-turn="2">Accept: application/json</span></code></pre></div><div class="aside"><img class="host" src="assets/focused.webp" alt="Næsebladet"><div data-show="0"><h3>Adressen</h3><p>https://api.parking.test/spaces/42</p></div>
+        <div data-show="1"><h3>Metode og sti</h3><p>GET henter en repræsentation af ressourcen. I vores API peger stien på plads 42.</p></div>
+        <div data-show="2"><h3>Vært og format</h3><p>Host vælger tjenesten. Accept fortæller, at appen ønsker JSON.</p></div></div></div><footer class="take"><p data-show="0">Her ser vi HTTP/1.1 inden kryptering. Peg på den del, som ændres ved opslag af plads 43.</p><p data-show="1">Det er API’ets opgave at slå nummeret op. HTTP bestemmer ikke, hvordan data gemmes.</p><p data-show="2">HTTPS vælger HTTP over en beskyttet forbindelse. Derfor står der stadig HTTP i selve beskeden.</p></footer>
+  </section>
+
+  <section data-slide id="svaret" class="listing" data-title="Hvad betyder det, når serveren siger OK?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">08</span></header>
+    <h2 class="question">Hvad betyder det, når serveren siger OK?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>HTTP / 1.1</span><span>PLADS 42</span></div><pre data-syntax="http"><code><span class="snippet" data-turn="1">HTTP/1.1 200 OK</span>
+<span class="snippet" data-turn="1">Content-Type: application/json</span>
+<span class="snippet" data-turn="1">Content-Length: 35</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="2">{&quot;id&quot;:42,&quot;occupied&quot;:false,&quot;seq&quot;:18}</span></code></pre></div><div class="aside"><img class="host" src="assets/log-review.webp" alt="Næsebladet"><div data-show="0"><h3>Læs før du gætter</h3><p>Er pladsen fri, bare fordi der står 200 OK?</p></div>
+        <div data-show="1"><h3>Resultatet af kaldet</h3><p>Serveren kunne besvare opslaget. Den tomme linje adskiller metadata fra indholdet.</p></div>
+        <div data-show="2"><h3>Indholdet</h3><p>Feltet <code data-syntax="csharp">occupied</code> er falsk. <code data-syntax="csharp">seq</code> tæller målinger fra denne plads. Her er vi nået til 18.</p></div></div></div><footer class="take"><p data-show="0">HTTP beskriver resultatet af forespørgslen. JSON beskriver pladsen.</p><p data-show="1">Content-Type fortæller, hvordan svaret skal læses. Content-Length angiver antallet af bytes i kroppen.</p><p data-show="2">Også en optaget plads kan give 200 OK. Kig i kroppen for at se, om pladsen var ledig.</p></footer>
+  </section>
+
+  <section data-slide id="app" class="experiment" data-title="Kan appen være en måling bagud?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">09</span></header>
+    <h2 class="question">Kan appen være en måling bagud?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="metoder" class="board" data-title="Metoden fortæller, hvad klienten vil" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">10</span></header>
+    <h2 class="question">Metoden fortæller, hvad klienten vil</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>GET · Hent status</h3><p>Læs plads 42. En opdateringsknap må ikke samtidig reservere pladsen.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>POST · Opret en reservation</h3><p>Send et ønske til samlingen af reservationer. Serveren vælger et nyt id.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>PUT og DELETE · Kendt adresse</h3><p>Erstat en reservation på dens adresse med PUT. Fjern den med DELETE.</p></div></div></div><div class="actor"><img class="host" src="assets/idea.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">En elev trykker to gange. Hvilke handlinger må vi turde gentage?</p><p data-show="1">En sikker metode som GET beder kun om læsning. Serveren kan stadig føre en log.</p><p data-show="2">To ens POST-kald kan oprette to reservationer. På H2 giver vi dem en fælles nøgle.</p><p data-show="3">PUT og DELETE er idempotente. Gentagelse skal have samme tilsigtede effekt, men svarene kan variere.</p></footer>
+  </section>
+
+  <section data-slide id="fejlsvar" class="quiz" data-title="Er pladsen væk eller bare optaget?" data-steps="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">11</span></header>
+    <h2 class="question">Er pladsen væk eller bare optaget?</h2>
+    <div class="bodypanel choice"><div class="riddle"><img class="host" src="assets/question.webp" alt="Næsebladet"><p>Du prøver at reservere plads 42. Den findes, du har adgang, men en anden kom først.</p></div><div class="answers" data-right="1"><button type="button" data-feedback="Pladsen findes. En ny adresse løser ikke konflikten."><b>A</b><span>404 Not Found</span></button>
+        <button type="button" data-feedback="Ja. Serveren kender pladsen, men den er allerede reserveret."><b>B</b><span>409 Conflict</span></button>
+        <button type="button" data-feedback="Tjenesten virker. Det er pladsens tilstand, der er i vejen."><b>C</b><span>503 Service Unavailable</span></button></div></div><footer class="take" aria-live="polite"><p data-show="0">Vælg en forklaring, eller brug næste trin til at se svaret.</p><p data-show="1">409 passer til konflikten i vores API. Vis andre pladser i stedet for at prøve den samme igen og igen.</p></footer>
+  </section>
+
+  <section data-slide id="status" class="board" data-title="Hvor skal du begynde at lede?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">12</span></header>
+    <h2 class="question">Hvor skal du begynde at lede?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Intet HTTP-svar</h3><p>Kan appen finde serveren og oprette en forbindelse? Et timeout kan også skjule et svar, der gik tabt.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>4xx · Se på forespørgslen</h3><p>401 kræver gyldig logininformation. 403 afviser handlingen. 404 kan betyde, at pladsen mangler.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>5xx · Se på tjenesten</h3><p>Ved 503 er tjenesten midlertidigt utilgængelig. Serveren kan foreslå en ventetid med Retry-After.</p></div></div></div><div class="actor"><img class="host" src="assets/no-reply.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvorfor er det en dårlig idé at vise “Ledig”, når serveren er tavs?</p><p data-show="1">Tavshed betyder, at vi mangler viden. Gem tidspunktet, og vis fx “Status ukendt”.</p><p data-show="2">Et fejlsvar er nyttigt. Det hjælper os med at vælge mellem nyt login, ny adresse og en anden handling.</p><p data-show="3">Tjek metoden, inden du prøver igen. Undgå at belaste en travl server med flere forsøg.</p></footer>
+  </section>
+
+  <section data-slide id="https" class="board" data-title="Hvad beskytter hængelåsen?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H1 &nbsp;/&nbsp; HTTP og HTTPS</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">13</span></header>
+    <h2 class="question">Hvad beskytter hængelåsen?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Fortrolighed</h3><p>En person på netværket kan ikke uden videre læse, hvilken plads du spørger om.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Integritet</h3><p>Ændrer nogen data undervejs, vil kontrollen af den beskyttede besked fejle.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Identitet</h3><p>Appen kontrollerer blandt andet, at certifikatet passer til serverens navn.</p></div></div></div><div class="actor"><img class="host" src="assets/skeptical.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Appen viser “Ledig” over HTTPS, men der holder en bil. Er krypteringen gået i stykker?</p><p data-show="1">TLS beskytter trafikken. En observatør kan stadig se fx tidspunkter og datamængder.</p><p data-show="2">En fejl i sensoren sker før krypteringen. En forkert måling kan sagtens komme uskadt frem.</p><p data-show="3">En sikker forbindelse kan levere gamle data fra den rigtige server. Tjek også målingens alder.</p></footer>
+  </section>
+
+  <section data-slide id="h2" class="poster" data-title="H2 · API og TLS 1.3" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/kalibrering.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="number">H2</div><h2>API og TLS 1.3</h2><p>Kan vi stole på svaret og gentage kaldet?</p></div><div class="ribbon"><p data-show="0">Næsebladet &nbsp; / &nbsp; Den intelligente parkeringskælder</p><p data-show="1">TLS · Transport Layer Security</p></div>
+  </section>
+
+  <section data-slide id="rest" class="board" data-title="Hvorfor har pladsen sin egen adresse?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">15</span></header>
+    <h2 class="question">Hvorfor har pladsen sin egen adresse?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Ressource · Plads 42</h3><p>Et REST-API giver pladsen en stabil adresse. Både appen og en infoskærm kan hente data samme sted.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Repræsentation · En udgave af data</h3><p>Appen beder om JSON. Serveren kan ændre sin database uden at ændre det format, klienterne har aftalt.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Tilstand · Hvert kald skal kunne stå alene</h3><p>Klienten sender de oplysninger, der er nødvendige for at forstå kaldet. Serveren må gerne gemme parkeringer.</p></div></div></div><div class="actor"><img class="host" src="assets/idea.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">REST er en måde at designe en tjeneste på. HTTP er protokollen her. Bliver et API automatisk til REST, fordi det sender JSON?</p><p data-show="1">En adresse er nyttig, når flere klienter deler samme ressource. De kan bruge ens metoder og genkende de samme statuskoder.</p><p data-show="2">Et fast format giver frihed på serveren. Til gengæld kan en ændring af feltet occupied kræve opdatering af mange klienter.</p><p data-show="3">Nej. REST kræver blandt andet en ensartet grænseflade og selvstændige kald. Det kan koste gentagne oplysninger i hvert kald.</p></footer>
+  </section>
+
+  <section data-slide id="api" class="listing" data-title="Hvem vælger mellem 200 og 404?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">16</span></header>
+    <h2 class="question">Hvem vælger mellem 200 og 404?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>C# / .NET</span><span>PLADS 42</span></div><pre data-syntax="csharp"><code><span class="snippet" data-turn="">var builder = WebApplication.CreateBuilder(args);</span>
+<span class="snippet" data-turn="">var app = builder.Build();</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="1">app.MapGet(&quot;/spaces/{id:int}&quot;, (int id) =&gt;</span>
+<span class="snippet" data-turn="1">    id == 42</span>
+<span class="snippet" data-turn="2">        ? Results.Ok(new { id, occupied = false, seq = 18 })</span>
+<span class="snippet" data-turn="2">        : Results.NotFound());</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="">app.Run();</span></code></pre></div><div class="aside"><img class="host" src="assets/linux.webp" alt="Næsebladet"><div data-show="0"><h3>Fra klient til server</h3><p>Hvad får appen fra dette lille ASP.NET Core-API, hvis den spørger efter plads 43?</p></div>
+        <div data-show="1"><h3>Rutens kontrakt</h3><p>Ruten kræver et heltal. Værdien bliver til <code data-syntax="csharp">id</code>. Dette eksempel har kun data for plads 42.</p></div>
+        <div data-show="2"><h3>Et bevidst valg</h3><p>Når pladsen findes, sender vi JSON. Andre numre giver et fejlsvar. En ledig plads er også en plads.</p></div></div></div><footer class="take"><p data-show="0">I denne øvemodel er måling 18 fast. I kælderen læser API’et den seneste måling fra sit lager.</p><p data-show="1">Ressourcens adresse identificerer pladsen. HTTP-metoden fortæller, hvad vi vil med den.</p><p data-show="2">43 giver 404. Hvis vi returnerede 200 med en opdigtet ledig plads, kunne vi sende to biler samme sted hen.</p></footer>
+  </section>
+
+  <section data-slide id="klient" class="listing" data-title="Hvilken besked skal bilisten have?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">17</span></header>
+    <h2 class="question">Hvilken besked skal bilisten have?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>C# / .NET</span><span>PLADS 42</span></div><pre data-syntax="csharp"><code><span class="snippet" data-turn="1">using var response = await http.GetAsync(</span>
+<span class="snippet" data-turn="1">    &quot;/spaces/42&quot;, ct);</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="1">if (response.StatusCode == HttpStatusCode.NotFound)</span>
+<span class="snippet" data-turn="1">    return &quot;Unknown space&quot;;</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="2">response.EnsureSuccessStatusCode();</span>
+<span class="snippet" data-turn="2">var space = await response.Content</span>
+<span class="snippet" data-turn="2">    .ReadFromJsonAsync&lt;Space&gt;(ct);</span>
+<span class="snippet" data-turn="2">return space?.Occupied switch</span>
+<span class="snippet" data-turn="2">{ true =&gt; &quot;Busy&quot;, false =&gt; &quot;Free&quot;, null =&gt; &quot;Unknown&quot; };</span></code></pre></div><div class="aside"><img class="host" src="assets/serial.webp" alt="Næsebladet"><div data-show="0"><h3>HttpClient</h3><p>Klienten har en basisadresse. <code data-syntax="csharp">ct</code> er et signal om, at kaldet kan afbrydes. <code data-syntax="csharp">Space</code> er vores type for en måling.</p></div>
+        <div data-show="1"><h3>Særbehandl 404</h3><p>Et ukendt nummer får en anden tekst end en optaget plads.</p></div>
+        <div data-show="2"><h3>Læs JSON bagefter</h3><p>Andre fejlsvar udløser en undtagelse. Hvis JSON-værdien er null, forbliver status ukendt.</p></div></div></div><footer class="take"><p data-show="0">I en rigtig app skal visningen også håndtere afbrudte kald, netværksfejl og ugyldige data.</p><p data-show="1">En annullering kan stoppe klientens ventetid, selv om serveren allerede er i gang.</p><p data-show="2">Aftal de krævede felter i Space. Et manglende felt må ikke blive til et falsk “ledig”.</p></footer>
+  </section>
+
+  <section data-slide id="cache" class="route" data-title="Kan vi spare turen til serveren?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">18</span></header>
+    <h2 class="question">Kan vi spare turen til serveren?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>App med kopi</strong><span>Forløb &nbsp; ↓</span><strong>API</strong></div><div class="signals"><div class="signal back" data-turn="1"><b>ETag: "s42-17"</b><span>Første svar får et mærke for indholdet.</span><i></i></div>
+      <div class="signal out" data-turn="2"><b>If-None-Match: "s42-17"</b><span>Appen spørger, om kopien stadig gælder.</span><i></i></div>
+      <div class="signal back" data-turn="3"><b>304 Not Modified</b><span>Samme version. Appen bruger sin egen kopi.</span><i></i></div></div></div><footer class="take"><p data-show="0">Appen viser måling 17. Hvordan får den at vide, om noget har ændret sig?</p><p data-show="1">Serveren vælger et mærke for denne repræsentation. Appen gemmer både mærket og indholdet.</p><p data-show="2">Dette GET-kald koster stadig en tur. Vi kan spare selve svarindholdet, hvis det er uændret.</p><p data-show="3">Ved måling 18 ændrer vi mærket. Appen får i stedet 200 med den nye status og et nyt mærke.</p></footer>
+  </section>
+
+  <section data-slide id="versioner" class="board" data-title="Hvad ændrer HTTP-versionen?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">19</span></header>
+    <h2 class="question">Hvad ændrer HTTP-versionen?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>HTTP/1.1 · Forbindelser kan genbruges</h3><p>En forbindelse kan bruges til flere kald. En langsom besked kan stille de næste i kø.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>HTTP/2 · Flere strømme over TCP</h3><p>Flere kald kan dele forbindelsen samtidigt. Et hul i TCP’s bytestrøm kan stadig forsinke dem alle.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>HTTP/3 · Flere strømme over QUIC</h3><p>QUIC bruger UDP. Tab i én strøm behøver ikke bremse levering af andre strømme. De deler stadig kapacitet.</p></div></div></div><div class="actor"><img class="host" src="assets/signal.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Skal et billede af parkeringshuset blokere en hurtig status for plads 42?</p><p data-show="1">Et nyt HTTP-kald kræver ikke altid en ny forbindelse. Det betyder noget, når appen spørger tit.</p><p data-show="2">Strømme lader HTTP flette svar. TCP skal stadig aflevere de underliggende bytes i rækkefølge.</p><p data-show="3">Metoder og statuskoder består. Med HTTP/3 indgår TLS 1.3 i QUIC. I næste forsøg bruger vi TLS over TCP.</p></footer>
+  </section>
+
+  <section data-slide id="handshake" class="route" data-title="Hvordan får de en fælles hemmelighed?" data-steps="4" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">20</span></header>
+    <h2 class="question">Hvordan får de en fælles hemmelighed?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>App</strong><span>Forløb &nbsp; ↓</span><strong>API</strong></div><div class="signals"><div class="signal out" data-turn="1"><b>ClientHello</b><span>Tilbud om TLS 1.3 og en offentlig nøgleværdi.</span><i></i></div>
+      <div class="signal back" data-turn="2"><b>ServerHello</b><span>Serveren vælger og sender sin offentlige værdi.</span><i></i></div>
+      <div class="signal back" data-turn="3"><b>Krypteret håndtryk</b><span>Certifikat, CertificateVerify og Finished.</span><i></i></div>
+      <div class="signal out" data-turn="4"><b>Finished</b><span>Appen har kontrolleret forløbet.</span><i></i></div></div></div><footer class="take"><p data-show="0">Vi starter en ny TLS 1.3-forbindelse med et servercertifikat. Hvad kan en tilskuer se?</p><p data-show="1">I vores eksempel bruger appen en ny, midlertidig privat nøgle. Den bliver hos appen.</p><p data-show="2">Med ECDHE kan begge beregne samme hemmelighed ud fra egen privat og modpartens offentlige værdi.</p><p data-show="3">Efter ServerHello er resten af dette håndtryk krypteret. Vi skal også vide, hvem vi deler nøgler med.</p><p data-show="4">Begge har sendt Finished og kontrolleret håndtrykket. Appen kan nu sende sin forespørgsel.</p></footer>
+  </section>
+
+  <section data-slide id="noglepar" class="board" data-title="Hvilken nøgle gør hvad?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">21</span></header>
+    <h2 class="question">Hvilken nøgle gør hvad?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Nøgleudveksling · ECDHE</h3><p>To midlertidige nøglepar giver en delt hemmelighed. Offentlige værdier må gerne krydse netværket.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Signatur · CertificateVerify</h3><p>Serveren signerer et bevis, der binder den til håndtrykket. Appen bruger den offentlige nøgle fra certifikatet.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Symmetrisk kryptering · AES-GCM</h3><p>En trafiknøgle bruges til at kryptere og kontrollere data i én retning. Den anden retning har sin egen nøgle.</p></div></div></div><div class="actor"><img class="host" src="assets/thinking.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvad ville gå galt, hvis vi accepterede en hemmelighed fra hvem som helst?</p><p data-show="1">En fremmed kan også lave et nøglepar. Nøgleudvekslingen alene fortæller os ikke, hvem serveren er.</p><p data-show="2">Signaturen viser, at serveren råder over den private nøgle til certifikatet. Vi skal stadig kontrollere navnet.</p><p data-show="3">AES-GCM er et muligt valg. Det kan beskytte mange beskeder effektivt. Hver besked kræver en unik nonce under samme nøgle.</p></footer>
+  </section>
+
+  <section data-slide id="tillid" class="board" data-title="Hvor ender kæden af tillid?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">22</span></header>
+    <h2 class="question">Hvor ender kæden af tillid?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>1. Serverens certifikat</h3><p>Appen sammenligner api.parking.test med de tilladte navne i certifikatet og kontrollerer gyldigheden.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>2. Mellemleddet</h3><p>En udsteder har signeret serverens certifikat. Appen følger signaturerne og kontrollerer, at hvert led må udstede.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>3. Tillidsankeret</h3><p>Kæden skal ende ved en nøgle, som klienten allerede stoler på, typisk en rod i systemets certifikatlager.</p></div></div></div><div class="actor"><img class="host" src="assets/focused.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">En server tilbyder sit eget rodcertifikat. Skal appen automatisk stole på det?</p><p data-show="1">Et gyldigt certifikat for gate.parking.test hjælper ikke vores API, hvis API’ets navn mangler.</p><p data-show="2">En manglende mellemudsteder kan gøre det umuligt for appen at bygge en gyldig kæde.</p><p data-show="3">Nej. Serveren kan sende oplysninger om kæden, men klienten bestemmer, hvilke rødder den stoler på.</p></footer>
+  </section>
+
+  <section data-slide id="trafiknoegler" class="board" data-title="Hvorfor afslørede vi ikke bare én nøgle?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">23</span></header>
+    <h2 class="question">Hvorfor afslørede vi ikke bare én nøgle?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>HKDF · Udled flere nøgler</h3><p>TLS kombinerer bl.a. den fælles hemmelighed og et sammendrag af håndtrykket. Forskellige formål får hver sin nøgle.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Finished · Kontrollér det aftalte</h3><p>Begge sider kontrollerer et bevis beregnet over forløbet. Uenighed om håndtrykket får forbindelsen til at stoppe.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Efter forbindelsen · Gamle optagelser</h3><p>Når de midlertidige hemmeligheder er slettet, er serverens langsigtede signaturnøgle alene utilstrækkelig til at læse optaget trafik.</p></div></div></div><div class="actor"><img class="host" src="assets/calibration.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvorfor bruger vi andre nøgler til HTTP-data end til certifikaterne i håndtrykket?</p><p data-show="1">Opdelingen adskiller håndtryk og applikationsdata samt trafik til og fra serveren.</p><p data-show="2">Finished og CertificateVerify løser forskellige opgaver. Den ene kontrollerer forløbet, den anden beviser brug af signaturnøglen.</p><p data-show="3">Det kaldes forward secrecy. Her gælder det vores fulde håndtryk med flygtige ECDHE-nøgler.</p></footer>
+  </section>
+
+  <section data-slide id="tls-lab" class="experiment" data-title="Hvem kan læse beskeden?" data-steps="5" data-preview="4">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">24</span></header>
+    <h2 class="question">Hvem kan læse beskeden?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="tls-fejl" class="quiz" data-title="Hvem afviste opslaget?" data-steps="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">25</span></header>
+    <h2 class="question">Hvem afviste opslaget?</h2>
+    <div class="bodypanel choice"><div class="riddle"><img class="host" src="assets/no-reply.webp" alt="Næsebladet"><p>Appen vil hente plads 42. Certifikatet gælder kun for gate.parking.test. Appen kræver api.parking.test.</p></div><div class="answers" data-right="2"><button type="button" data-feedback="403 kræver et HTTP-svar. Appen har endnu ikke sendt sit opslag."><b>A</b><span>API’et sender 403</span></button>
+        <button type="button" data-feedback="503 betyder midlertidigt utilgængelig. Her standsede forbindelsen tidligere."><b>B</b><span>API’et sender 503</span></button>
+        <button type="button" data-feedback="Ja. Appen afviser serverens navn før HTTP-kaldet."><b>C</b><span>Appen stopper under TLS</span></button></div></div><footer class="take" aria-live="polite"><p data-show="0">Vælg en forklaring, eller brug næste trin til at se svaret.</p><p data-show="1">Et afvist certifikat giver ingen HTTP-status. Ret navnet eller certifikatet, og lad kontrollen være slået til.</p></footer>
+  </section>
+
+  <section data-slide id="reservation" class="listing" data-title="Kan en reservation overleve et tabt svar?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">26</span></header>
+    <h2 class="question">Kan en reservation overleve et tabt svar?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>HTTP / 1.1</span><span>PLADS 42</span></div><pre data-syntax="http"><code><span class="snippet" data-turn="1">POST /reservations HTTP/1.1</span>
+<span class="snippet" data-turn="">Host: api.parking.test</span>
+<span class="snippet" data-turn="2">Idempotency-Key: &quot;reserve-42-a&quot;</span>
+<span class="snippet" data-turn="">Content-Type: application/json</span>
+<span class="snippet" data-turn="">Content-Length: 14</span>
+<span class="snippet" data-turn=""></span>
+<span class="snippet" data-turn="1">{&quot;spaceId&quot;:42}</span></code></pre></div><div class="aside"><img class="host" src="assets/packet-loss.webp" alt="Næsebladet"><div data-show="0"><h3>Bilisten venter</h3><p>API’et gemmer reservationen, men svaret når ikke tilbage. Hvad ved appen med sikkerhed?</p></div>
+        <div data-show="1"><h3>En ny handling?</h3><p>POST kan oprette endnu en reservation. Serveren skal også sikre, at pladsen kun kan tildeles én gang.</p></div>
+        <div data-show="2"><h3>Den samme hensigt</h3><p>Vores API gemmer nøglen med bruger, forespørgsel og resultat. Ved et ens genforsøg kan det svare med samme id.</p></div></div></div><footer class="take"><p data-show="0">Vi har aftalt en nøgle i vores API. Serveren skal implementere den aftale.</p><p data-show="1">Et timeout er ikke et bevis på, at opslaget eller ændringen slog fejl.</p><p data-show="2">Gem ændring og nøgle atomisk. Afvis genbrug med ændret indhold. Samtidige forsøg kræver også en unik nøgle.</p></footer>
+  </section>
+
+  <section data-slide id="genforsoeg" class="experiment" data-title="Hvor mange gange blev der trukket penge?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H2 &nbsp;/&nbsp; API og TLS 1.3</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">27</span></header>
+    <h2 class="question">Hvor mange gange blev der trukket penge?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="h3" class="poster" data-title="H3 · MQTT" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/mqtt-publish.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="number">H3</div><h2>MQTT</h2><p>Hvordan får alle besked, når bilen kører?</p></div><div class="ribbon"><p data-show="0">Næsebladet &nbsp; / &nbsp; Den intelligente parkeringskælder</p><p data-show="1">Sensoren sender én måling. Brokeren fordeler den.</p></div>
+  </section>
+
+  <section data-slide id="polling" class="experiment" data-title="Hvor tit skal appen spørge?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">29</span></header>
+    <h2 class="question">Hvor tit skal appen spørge?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="broker" class="board" data-title="Hvem holder styr på modtagerne?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">30</span></header>
+    <h2 class="question">Hvem holder styr på modtagerne?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Publisher · Sensoren</h3><p>Sender en besked om plads 42 til en navngivet kanal, et topic. Den behøver ikke kende skiltets adresse.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Broker · Fordeleren</h3><p>Tager imod beskeder, kontrollerer rettigheder og finder abonnementer, der matcher emnet.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Subscriber · Skilt og backend</h3><p>Begge har deres eget almindelige abonnement. En ny statistikservice kan koble sig på senere.</p></div></div></div><div class="actor"><img class="host" src="assets/mqtt-broker.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Vi vil sætte endnu et skilt op. Hvad skal ændres i sensoren?</p><p data-show="1">Sensoren publicerer stadig én gang. Den kan selv abonnere på fx konfiguration via samme forbindelse.</p><p data-show="2">Intet i sensoren skal ændres. Til gengæld kræver løsningen en broker, der er til rådighed og kan følge med.</p><p data-show="3">Begge modtagere kan få samme besked. De kan behandle den på forskellige tidspunkter.</p></footer>
+  </section>
+
+  <section data-slide id="mqtt-kald" class="route" data-title="Hvad aftaler skiltet med brokeren?" data-steps="4" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">31</span></header>
+    <h2 class="question">Hvad aftaler skiltet med brokeren?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Skilt</strong><span>Forløb &nbsp; ↓</span><strong>Broker</strong></div><div class="signals"><div class="signal out" data-turn="1"><b>CONNECT</b><span>Skiltet angiver klient-id og sessionsvalg.</span><i></i></div>
+      <div class="signal back" data-turn="2"><b>CONNACK</b><span>Brokeren svarer på forbindelsesforsøget.</span><i></i></div>
+      <div class="signal out" data-turn="3"><b>SUBSCRIBE</b><span>Skiltet vælger et filter og en højeste QoS.</span><i></i></div>
+      <div class="signal back" data-turn="4"><b>SUBACK</b><span>Se resultatet for hvert ønsket filter.</span><i></i></div></div></div><footer class="take"><p data-show="0">Vi bruger MQTT 5. Skiltet starter en forbindelse, som kan bruges til mange beskeder.</p><p data-show="1">Vi vælger et særskilt klient-id. To aktive klienter med samme id kan skubbe hinanden af.</p><p data-show="2">En accepteret forbindelse fortæller os endnu ikke, hvilke emner skiltet må læse.</p><p data-show="3">Et filter beskriver de topics, skiltet er interesseret i. Flere filtre kan findes på samme forbindelse.</p><p data-show="4">Tjek svaret. Et abonnement kan afvises, selv om forbindelsen er godkendt. En måling kommer med PUBLISH.</p></footer>
+  </section>
+
+  <section data-slide id="payload" class="listing" data-title="Hvor står selve målingen?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">32</span></header>
+    <h2 class="question">Hvor står selve målingen?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>JSON</span><span>PLADS 42</span></div><pre data-syntax="json"><code><span class="snippet" data-turn="">{</span>
+<span class="snippet" data-turn="1">  &quot;occupied&quot;: false,</span>
+<span class="snippet" data-turn="2">  &quot;seq&quot;: 18</span>
+<span class="snippet" data-turn="">}</span></code></pre></div><div class="aside"><img class="host" src="assets/topic.webp" alt="Næsebladet"><div data-show="0"><h3>Topic</h3><p>garage/spaces/42/status</p></div>
+        <div data-show="1"><h3>Payload</h3><p>Her har vi valgt JSON. MQTT kan også transportere rå bytes. <code data-syntax="csharp">false</code> betyder, at bilen er kørt.</p></div>
+        <div data-show="2"><h3>Rækkefølge</h3><p>Vores sensor tæller op pr. plads. <code data-syntax="csharp">seq</code> gør det muligt at opdage en ældre måling eller en dublet.</p></div></div></div><footer class="take"><p data-show="0">Brokeren bruger emnet til at finde abonnenterne. Den behøver ikke forstå vores JSON.</p><p data-show="1">42 står i emnet. Et GET-svar i vores API indeholder også pladsens nummer, så appen kan vise det.</p><p data-show="2">Gem tælleren på tværs af genstart, eller tilføj et id for hver opstart. Ellers kan en ny måling ligne en gammel.</p></footer>
+  </section>
+
+  <section data-slide id="pakke" class="pieces" data-title="Hvor meget fylder måling 18?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">33</span></header>
+    <h2 class="question">Hvor meget fylder måling 18?</h2>
+    <div class="bodypanel parcel"><div class="bar"><span>MQTT 5 · PUBLISH · QoS 1</span><strong>57 bytes</strong></div><div class="strip"><span style="flex:2" data-turn="1">2</span><span style="flex:25" data-turn="1">25</span><span style="flex:2" data-turn="2">2</span><span style="flex:1" data-turn="2">1</span><span style="flex:27" data-turn="3">27</span></div><div class="keys"><div><b>2 + 25</b>Fast hoved og emne</div><div><b>2 + 1</b>Pakke-id og længdefelt</div><div><b>27</b>JSON-indhold</div></div><code data-syntax="json" data-syntax-theme="dark">{"occupied":false,"seq":18}</code></div><footer class="take"><p data-show="0">Vi tæller bytes i én MQTT-pakke. Hvor meget er selve målingen? Transport, TLS og kvittering ligger udenfor.</p><p data-show="1">Det faste hoved bruger her to bytes. Emnet garage/spaces/42/status bruger 23 plus to til længden.</p><p data-show="2">QoS 1 har et pakke-id på to bytes. I vores eksempel er der ingen ekstra egenskaber, men deres længde på nul fylder én byte.</p><p data-show="3">JSON fylder 27 af de 57 bytes. Et kortere emne eller et aftalt alias kan spare trafik, mens et sigende navn gør fejlsøgning lettere.</p></footer>
+  </section>
+
+  <section data-slide id="filtre" class="experiment" data-title="Hvilke emner rammer filteret?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">34</span></header>
+    <h2 class="question">Hvilke emner rammer filteret?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="qos" class="board" data-title="Hvor meget skal afsenderen vente på?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">35</span></header>
+    <h2 class="question">Hvor meget skal afsenderen vente på?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>QoS 0 · Højst én gang</h3><p>PUBLISH uden MQTT-kvittering. Få beskeder frem og tilbage. En manglende måling kan være acceptabel, hvis en ny er på vej.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>QoS 1 · Mindst én gang</h3><p>PUBLISH og PUBACK. En gammel levering kan komme igen efter genforbindelse. Modtageren bør tåle dubletter.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>QoS 2 · Præcis én gang på ét led</h3><p>Fire beskeder og mere tilstand pr. levering. Beskytter mod dobbelt levering i den pågældende udveksling.</p></div></div></div><div class="actor"><img class="host" src="assets/echo.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">En temperatur hvert sekund og en hændelse om udkørsel har forskellige omkostninger ved tab.</p><p data-show="1">Når vi kun sender ved ændring, kan en enkelt mistet besked betyde et forkert skilt hele natten.</p><p data-show="2">Ved QoS 1 kan måling 18 komme igen. Det er billigere at sammenligne nummeret end at tælle endnu en bil.</p><p data-show="3">QoS gælder mellem to MQTT-parter. Selv QoS 2 lover ikke, at et betalingssystem kun bogfører én gang.</p></footer>
+  </section>
+
+  <section data-slide id="qos-to" class="route" data-title="Hvorfor fire beskeder ved QoS 2?" data-steps="4" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">36</span></header>
+    <h2 class="question">Hvorfor fire beskeder ved QoS 2?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Sensor</strong><span>Forløb &nbsp; ↓</span><strong>Broker</strong></div><div class="signals"><div class="signal out" data-turn="1"><b>PUBLISH · 27</b><span>Sensoren sender måling 18 med pakke-id 27.</span><i></i></div>
+      <div class="signal back" data-turn="2"><b>PUBREC · 27</b><span>Brokeren bekræfter modtagelsen.</span><i></i></div>
+      <div class="signal out" data-turn="3"><b>PUBREL · 27</b><span>Sensoren går videre til frigivelsen.</span><i></i></div>
+      <div class="signal back" data-turn="4"><b>PUBCOMP · 27</b><span>Nu kan afsenderen genbruge pakke-id 27.</span><i></i></div></div></div><footer class="take"><p data-show="0">Følg et vellykket forløb. Pakke-id 27 er midlertidigt. Måling 18 er vores egen identitet i data.</p><p data-show="1">Ved en gentaget PUBLISH kan modtageren genkende den igangværende udveksling.</p><p data-show="2">Sensoren behøver ikke sende indholdet igen, når den har modtaget en positiv PUBREC.</p><p data-show="3">En gentaget PUBREL må ikke få målingen leveret en ekstra gang i dette forløb.</p><p data-show="4">Fra broker til skilt begynder en separat levering. Den kan bruge en lavere QoS og et andet pakke-id.</p></footer>
+  </section>
+
+  <section data-slide id="puback" class="quiz" data-title="Sensoren fik PUBACK. Er skiltet opdateret?" data-steps="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">37</span></header>
+    <h2 class="question">Sensoren fik PUBACK. Er skiltet opdateret?</h2>
+    <div class="bodypanel choice"><div class="riddle"><img class="host" src="assets/skeptical.webp" alt="Næsebladet"><p>Sensoren har fået en positiv PUBACK fra brokeren for måling 18. Skiltet har sin egen forbindelse.</p></div><div class="answers" data-right="1"><button type="button" data-feedback="Skiltet er ikke part i denne kvittering."><b>A</b><span>Ja, hele turen er bekræftet</span></button>
+        <button type="button" data-feedback="Ja. Selv uden et aktivt skilt kan brokeren svare."><b>B</b><span>Kun første led er bekræftet</span></button>
+        <button type="button" data-feedback="Et andet QoS-niveau ændrer stadig kun aftalen for det pågældende led."><b>C</b><span>Ja, hvis vi ændrer til QoS 2</span></button></div></div><footer class="take" aria-live="polite"><p data-show="0">Vælg en forklaring, eller brug næste trin til at se svaret.</p><p data-show="1">Et stærkere bevis er en særskilt status fra skiltet, når det har anvendt måling 18. Det er stadig ikke en fysisk kontrol af lysdioderne.</p></footer>
+  </section>
+
+  <section data-slide id="session" class="board" data-title="Hvad husker brokeren?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">38</span></header>
+    <h2 class="question">Hvad husker brokeren?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Retain · Seneste værdi for et emne</h3><p>En gemt status kan leveres ved et nyt abonnement. En ny retained værdi erstatter den tidligere.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Session · En bestemt klients aftaler</h3><p>Et stabilt klient-id og en aktiv, gemt session kan bevare abonnementer og ventende leveringer ved afbrydelse.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Udløb · Hvor længe gælder data?</h3><p>Session Expiry styrer sessionens levetid. Message Expiry kan begrænse den enkelte beskeds levetid hos brokeren.</p></div></div></div><div class="actor"><img class="host" src="assets/offline.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Det gamle skilt bliver udskiftet. Hvad får et helt nyt klient-id at vide om plads 42?</p><p data-show="1">Et nyt skilt kan få den senest gemte værdi. Det får ikke dermed en komplet historik.</p><p data-show="2">I MQTT 5 bruger vi Clean Start slået fra og en passende Session Expiry for at fortsætte en eksisterende session.</p><p data-show="3">En gammel gemt besked kan være misvisende. Vis alder eller “Ukendt”, når værdien ikke længere kan bruges.</p></footer>
+  </section>
+
+  <section data-slide id="mqtt-lab" class="experiment" data-title="Hvem ser den ledige plads?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">39</span></header>
+    <h2 class="question">Hvem ser den ledige plads?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="last-will" class="board" data-title="Hvordan opdager vi en tavs sensor?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">40</span></header>
+    <h2 class="question">Hvordan opdager vi en tavs sensor?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Keep Alive · Forbindelsen</h3><p>Med Keep Alive over nul skal en ellers tavs klient sende PINGREQ inden fristen. Brokeren svarer med PINGRESP.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Last Will · Uventet tab</h3><p>Sensoren aftaler en besked med brokeren ved opstart. Brokeren kan udsende den, når den opdager et uventet udfald.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Måling · Den fysiske verden</h3><p>Et program kan stadig sende ping, mens selve afstandsmåleren er defekt. Tjek også tid siden sidste gyldige måling.</p></div></div></div><div class="actor"><img class="host" src="assets/battery-low.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">En tavs sensor ligner en bil, der har holdt stille hele dagen. Hvordan skelner vi?</p><p data-show="1">Et ping kan bekræfte kontakt med en klient. Det siger meget lidt om føleren.</p><p data-show="2">Et normalt farvel udløser sædvanligvis ikke en Will. Brug et separat emne til enhedens tilgængelighed.</p><p data-show="3">Aftal fx en periodisk måling ud over ændringer. Et udfald skal aldrig få en plads til at se ledig ud.</p></footer>
+  </section>
+
+  <section data-slide id="to-tls" class="route" data-title="Hvor slutter krypteringen?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">41</span></header>
+    <h2 class="question">Hvor slutter krypteringen?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Sensor</strong><span>Forløb &nbsp; ↓</span><strong>Broker</strong></div><div class="signals"><div class="signal out" data-turn="1"><b>TLS · Forbindelse A</b><span>Sensoren kontrollerer brokerens certifikat.</span><i></i></div>
+      <div class="signal out" data-turn="2"><b>PUBLISH</b><span>Brokeren modtager måling 18.</span><i></i></div>
+      <div class="signal back" data-turn="3"><b>PUBACK</b><span>Her slutter sensorens QoS 1-udveksling.</span><i></i></div></div></div><footer class="take"><p data-show="0">Skiltet har sin egen TLS-forbindelse B til samme broker. Hvem kan læse målingen fra plads 42?</p><p data-show="1">En klient kan også have sit eget certifikat. Adgang til at skrive på et emne er en særskilt rettighed.</p><p data-show="2">Brokeren afslutter TLS. Den kan læse en måling, der kun er krypteret under transport.</p><p data-show="3">På forbindelse B beskytter andre nøgler turen til skiltet. Ende-til-ende-kryptering ville også kræve beskyttelse af indholdet.</p></footer>
+  </section>
+
+  <section data-slide id="mqtt-oevelse" class="resource" data-title="Kan én alarm nå tre modtagere?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H3 &nbsp;/&nbsp; MQTT</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">42</span></header>
+    <h2 class="question">Kan én alarm nå tre modtagere?</h2>
+    <div class="bodypanel resource-sheet"><div class="scan"><img src="assets/qr-mqtt.png" alt="QR-kode til mqtt.mercantec.tech/#demo"><strong>mqtt.mercantec.tech/#demo</strong></div><div class="task"><img class="host" src="assets/mqtt-subscribe.webp" alt="Næsebladet"><h3>Prøv selv på skolens side</h3><p data-turn="1">1. Åbn liveøvelsen, og vælg Forbind. Brug kun fiktive data på den delte broker.</p><p data-turn="2">2. Find alarmen. Gæt, hvilke filtre der passer, før I sender den.</p><p data-turn="3">3. Sammenlign dashboard, mobil og log. Afprøv derefter et andet filter.</p></div></div><footer class="take"><p data-show="0">Skolesiden sender til en rigtig broker. De tre lamper viser, hvilke filtre der passer til emnet.</p><p data-show="1">Se på emnet niveau for niveau. En joker kan passe til alarmen, selv om filteret ikke nævner den direkte.</p><p data-show="2">De tre lamper simulerer modtagerne. Tre abonnementer kan give tre kopier af én alarm.</p><p data-show="3">Hvad vil vi helst have ved én betaling?</p></footer>
+  </section>
+
+  <section data-slide id="h5" class="poster" data-title="H5 · AMQP 1.0" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/lyddesigner.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="number">H5</div><h2>AMQP 1.0</h2><p>Hvem tager betalingen, hvis tjenesten går ned?</p></div><div class="ribbon"><p data-show="0">Næsebladet &nbsp; / &nbsp; Den intelligente parkeringskælder</p><p data-show="1">En opgave kan leveres to gange og stadig kun blive bogført én gang.</p></div>
+  </section>
+
+  <section data-slide id="to-behov" class="board" data-title="Skal begge have beskeden?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">44</span></header>
+    <h2 class="question">Skal begge have beskeden?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Visning · Hver sin kopi</h3><p>Både skilt og statistik har brug for status. To uafhængige abonnementer kan få hver sin kopi af måling 18.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Betaling · Fælles opgaver</h3><p>To programmer henter arbejde fra den samme kø. Den næste ledige modtager kan tage den næste opgave.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Valget · Hvilken aftale har vi lavet?</h3><p>AMQP kan også levere kopier til flere køer. MQTT 5 har delte abonnementer. Fordelingen afhænger af opsætningen.</p></div></div></div><div class="actor"><img class="host" src="assets/teamwork.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvis vi tænder endnu en betalingstjeneste, skal kunden så betale to gange?</p><p data-show="1">Flere modtagere er en fordel, når de skal gøre forskellige ting med samme hændelse.</p><p data-show="2">En fælles kø fordeler arbejdet. Ved fejl kan én opgave stadig blive leveret til en anden modtager.</p><p data-show="3">Start med behovet. Vælg derefter protokol, broker og aftaler om levering ud fra det.</p></footer>
+  </section>
+
+  <section data-slide id="amqp-formaal" class="board" data-title="Hvorfor endnu en protokol?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">45</span></header>
+    <h2 class="question">Hvorfor endnu en protokol?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Advanced Message Queuing Protocol</h3><p>En kø skal kunne modtage opgaver fra én løsning og levere til en anden, selv om de er skrevet i forskellige sprog.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>En fælles aftale om beskeder</h3><p>AMQP 1.0 beskriver både beskedens opbygning og den måde, parterne aftaler en levering på. En kø er én mulig kilde.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>En lokal aftale om drift</h3><p>Vi skal stadig vælge, om køen gemmes på disk, hvad der sker ved nedbrud, og hvem der må sende betalinger.</p></div></div></div><div class="actor"><img class="host" src="assets/mqtt-broker.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Et API i C# sender til en betalingstjeneste i et andet sprog. Hvilke aftaler mangler vi, selv hvis begge taler AMQP?</p><p data-show="1">En åben protokol kan mindske afhængigheden af et bestemt klientbibliotek. Begge skal stadig forstå beløb og valuta ens.</p><p data-show="2">AMQP 1.0 kan også bruges mellem to programmer direkte. Her vælger vi en broker, så arbejdet kan vente i en kø.</p><p data-show="3">En protokol giver ingen ekstra diskplads. Tjek brokerens indstillinger for holdbarhed, udløb og fejl, før du lover noget om tab.</p></footer>
+  </section>
+
+  <section data-slide id="amqp-model" class="board" data-title="Hvad ligger inde i en forbindelse?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">46</span></header>
+    <h2 class="question">Hvad ligger inde i en forbindelse?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Connection · Forbindelse</h3><p>Klienten opretter en forbindelse til brokeren. Vi beskytter forbindelsen med TLS og kontrollerer klientens adgang.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Session · En samtale</h3><p>En forbindelse kan bære flere sessioner. Hver session holder styr på overførslerne i begge retninger.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Link · Én vej</h3><p>Et link går fra en sender til en modtager. Betalingstjenesten kan modtage opgaver på ét link og sende resultater på et andet.</p></div></div></div><div class="actor"><img class="host" src="assets/recording.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">En forbindelse, to opgaver. Skal vi åbne en ny netværksforbindelse for hver besked?</p><p data-show="1">Nej. I vores kælder bliver forbindelsen genbrugt. Det sparer opstart, men klienten skal håndtere brud.</p><p data-show="2">Sessionens vinduer begrænser, hvor mange overførselsrammer der kan være i gang.</p><p data-show="3">Linkets kredit handler om leveringer. Én stor besked kan kræve flere rammer.</p></footer>
+  </section>
+
+  <section data-slide id="amqp-link" class="route" data-title="Hvordan starter en levering?" data-steps="4" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">47</span></header>
+    <h2 class="question">Hvordan starter en levering?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Betalingstjeneste</strong><span>Forløb &nbsp; ↓</span><strong>Broker med kø</strong></div><div class="signals"><div class="signal out" data-turn="1"><b>ATTACH</b><span>Tjenesten foreslår et link fra betalingskøen.</span><i></i></div>
+      <div class="signal back" data-turn="2"><b>ATTACH</b><span>Brokeren bekræfter oplysninger om linket.</span><i></i></div>
+      <div class="signal out" data-turn="3"><b>FLOW · Kredit 1</b><span>Modtageren giver plads til én ny levering.</span><i></i></div>
+      <div class="signal back" data-turn="4"><b>TRANSFER</b><span>Brokeren sender opgaven P42-1.</span><i></i></div></div></div><footer class="take"><p data-show="0">Forbindelsen og sessionen er allerede oprettet. Hvilken af de to parter er modtager her?</p><p data-show="1">Betalingstjenesten vil læse. På dette link er køen kilden, og programmet er modtager.</p><p data-show="2">Begge ender har nu aftalt et link. Der er endnu ingen tilladelse til at sende opgaver.</p><p data-show="3">Kredit er en mængde plads på linket. Den fortæller intet om tidligere betalingers resultat.</p><p data-show="4">Når den ene kredit er brugt, må køen vente med at starte næste levering, til modtageren åbner for flere.</p></footer>
+  </section>
+
+  <section data-slide id="amqp-lab" class="experiment" data-title="Hvorfor venter to betalinger?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">48</span></header>
+    <h2 class="question">Hvorfor venter to betalinger?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="besked" class="listing" data-title="Hvilken del af beskeden skal overleve et nedbrud?" data-steps="2" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">49</span></header>
+    <h2 class="question">Hvilken del af beskeden skal overleve et nedbrud?</h2>
+    <div class="bodypanel reading"><div class="screen" data-syntax-theme="dark"><div class="screen-top"><span>JSON</span><span>PLADS 42</span></div><pre data-syntax="json"><code><span class="snippet" data-turn="">{</span>
+<span class="snippet" data-turn="1">  &quot;paymentId&quot;: &quot;P42-1&quot;,</span>
+<span class="snippet" data-turn="1">  &quot;spaceId&quot;: 42,</span>
+<span class="snippet" data-turn="2">  &quot;amountOre&quot;: 2500,</span>
+<span class="snippet" data-turn="2">  &quot;currency&quot;: &quot;DKK&quot;</span>
+<span class="snippet" data-turn="">}</span></code></pre></div><div class="aside"><img class="host" src="assets/log-review.webp" alt="Næsebladet"><div data-show="0"><h3>Indholdet</h3><p>Dette er en JSON-værdi i beskedens krop. AMQP 1.0 har også egenskaber og felter uden for kroppen.</p></div>
+        <div data-show="1"><h3>Stabil identitet</h3><p>P42-1 er den samme betalingsopgave ved genlevering. Et nyt leveringsnummer må ikke betyde et nyt køb.</p></div>
+        <div data-show="2"><h3>Aftalen om data</h3><p>Her betyder 2500 øre præcis 25 kroner. Modtageren skal validere beløb, valuta og identitet.</p></div></div></div><footer class="take"><p data-show="0">Et besked-id kan også stå i AMQP-egenskaben message-id. Det skal vælges konsekvent af afsenderen.</p><p data-show="1">Tallet 42 er ikke nok. Den samme plads kan jo bruges af flere biler samme dag.</p><p data-show="2">Ved samme betalings-id og forskelligt beløb skal vi undersøge konflikten. Vi må ikke blot acceptere det nye beløb.</p></footer>
+  </section>
+
+  <section data-slide id="settlement" class="route" data-title="Hvem siger, at opgaven er færdig?" data-steps="3" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">50</span></header>
+    <h2 class="question">Hvem siger, at opgaven er færdig?</h2>
+    <div class="bodypanel itinerary"><div class="stations"><strong>Betalingstjeneste</strong><span>Forløb &nbsp; ↓</span><strong>Broker med kø</strong></div><div class="signals"><div class="signal back" data-turn="1"><b>TRANSFER · P42-1</b><span>Køen sender. Resultatet er endnu ikke aftalt.</span><i></i></div>
+      <div class="signal out" data-turn="2"><b>DISPOSITION · Accepted</b><span>Tjenesten har gemt resultatet og accepterer.</span><i></i></div>
+      <div class="signal back" data-turn="3"><b>DISPOSITION · settled=true</b><span>Afsenderen afslutter sin del af leveringen.</span><i></i></div></div></div><footer class="take"><p data-show="0">Vi har valgt en levering, hvor begge parter skal afslutte. Første led fra API til broker har sin egen aftale.</p><p data-show="1">En levering kan stadig være uafsluttet. Det er nu programmet skal sikre det vedvarende resultat.</p><p data-show="2">Accepted er modtagerens udfald. Ved det valgte forløb sendes det først uden at afslutte leveringen.</p><p data-show="3">Settlement handler om at frigive leveringens tilstand. I en anden aftale kan modtageren afslutte allerede med sit svar.</p></footer>
+  </section>
+
+  <section data-slide id="udfald" class="board" data-title="Skal den samme besked prøves igen?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">51</span></header>
+    <h2 class="question">Skal den samme besked prøves igen?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Accepted · Modtaget med succes</h3><p>Betalingstjenesten har behandlet opgaven efter vores aftale. Andre led har deres egne resultater.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Released · Giv opgaven fri</h3><p>En midlertidigt travl modtager kan give den tilbage. En anden modtager kan måske klare arbejdet.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Rejected · Afvist</h3><p>En besked med ukendt valuta kan være permanent ugyldig. Aftal, hvor afviste beskeder havner.</p></div></div></div><div class="actor"><img class="host" src="assets/help.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Programmet forventer øre, men får tekst. Hvad ville hundrede nye forsøg ændre?</p><p data-show="1">En brokers accept af en indgående levering fortæller ikke, at kunden har betalt. Se på modtageren.</p><p data-show="2">Brug en grænse for gentagelser og vent mellem forsøg. Ellers kan en fejl spise al kapacitet.</p><p data-show="3">En særskilt fejlkø kræver opsætning. Undersøg, ret og genafspil kontrolleret. AMQP har også udfaldet Modified.</p></footer>
+  </section>
+
+  <section data-slide id="nedbrud" class="board" data-title="Hvor kan en betaling blive talt dobbelt?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">52</span></header>
+    <h2 class="question">Hvor kan en betaling blive talt dobbelt?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Før lagring</h3><p>Programmet går ned, inden databasen gemmer. En genlevering er nødvendig, hvis arbejdet skal fuldføres.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Efter lagring, før kvittering</h3><p>Databasen har P42-1. Brokeren mangler stadig et resultat og kan levere opgaven igen.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Ved næste levering</h3><p>En unik nøgle for betalings-id og en transaktion beskytter vores lokale postering mod en ekstra række.</p></div></div></div><div class="actor"><img class="host" src="assets/restart.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Hvorfor er det risikabelt at kvittere, så snart en opgave kommer ind?</p><p data-show="1">Ved tidlig accept kan et efterfølgende nedbrud koste opgaven. Aftal vedvarende kø og genlevering.</p><p data-show="2">Vent med at acceptere, til resultatet er gemt. Genkend samtidig den opgave, der kommer igen.</p><p data-show="3">Skal en ekstern udbyder trække penge, skal også den grænse beskyttes, fx med samme idempotensnøgle.</p></footer>
+  </section>
+
+  <section data-slide id="koepris" class="board" data-title="En kø køber tid. Hvor meget?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">53</span></header>
+    <h2 class="question">En kø køber tid. Hvor meget?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>Tilgang · 30 opgaver pr. sekund</h3><p>En koncert slutter. I ti sekunder kommer der 300 betalingsopgaver fra kælderen.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>Kapacitet · 20 pr. sekund</h3><p>To modtagere klarer tilsammen 200 i samme tidsrum. Vi antager en tom kø ved start og ens behandlingstid.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>Restarbejde · 100 opgaver</h3><p>Ingen nye kommer til. Ved samme hastighed tager resten fem sekunder at behandle.</p></div></div></div><div class="actor"><img class="host" src="assets/overload.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Er det nok at gøre køen større, hvis der altid kommer flere opgaver, end vi kan behandle?</p><p data-show="1">Køen tager imod et kort pres. Hold øje med både ventetid, antal beskeder og lagerplads.</p><p data-show="2">Køen vokser med ti pr. sekund. Mere kredit alene gør ikke betalingen hurtigere.</p><p data-show="3">Nej. Ved varig overbelastning må vi begrænse tilgangen eller øge kapaciteten i det langsomste led.</p></footer>
+  </section>
+
+  <section data-slide id="rabbitmq" class="resource" data-title="To protokoller i den samme broker" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">54</span></header>
+    <h2 class="question">To protokoller i den samme broker</h2>
+    <div class="bodypanel resource-sheet"><div class="scan"><img src="assets/qr-rabbit.png" alt="QR-kode til rabbitmq.mercantec.tech/#protokoller"><strong>rabbitmq.mercantec.tech/#protokoller</strong></div><div class="task"><img class="host" src="assets/mqtt-broker.webp" alt="Næsebladet"><h3>Prøv selv på skolens side</h3><p data-turn="1">1. Find overgangen fra et MQTT-topic til en routing key. Siden bruger AMQP 0-9-1.</p><p data-turn="2">2. Åbn “Seks målinger”. Lad to modtagere dele én kø.</p><p data-turn="3">3. Prøv igen med to køer. Hvilke målinger kan hver modtager nu se?</p></div></div><footer class="take"><p data-show="0">RabbitMQ er et program, som understøtter flere protokoller. Vores betalingsforsøg bruger AMQP 1.0.</p><p data-show="1">I 0-9-1-eksemplet vælger en exchange køer ud fra bindinger. Det er en anden model end vores link og kredit.</p><p data-show="2">Én kø deler opgaverne, ikke nødvendigvis ligeligt.</p><p data-show="3">To matchende køer kan begge få alle seks målinger.</p></footer>
+  </section>
+
+  <section data-slide id="kapacitet" class="quiz" data-title="To programmer lytter. Hvor lander P42-1?" data-steps="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>H5 &nbsp;/&nbsp; AMQP 1.0</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">55</span></header>
+    <h2 class="question">To programmer lytter. Hvor lander P42-1?</h2>
+    <div class="bodypanel choice"><div class="riddle"><img class="host" src="assets/question.webp" alt="Næsebladet"><p>Der er én opgave i en fælles kø. Modtager A har nul kredit. B har én. Begge må læse fra køen.</p></div><div class="answers" data-right="1"><button type="button" data-feedback="En fælles kø fordeler arbejdet mellem de to programmer."><b>A</b><span>Begge får en kopi</span></button>
+        <button type="button" data-feedback="Ja. A har ikke givet plads til en ny levering."><b>B</b><span>Kun B kan få en ny levering nu</span></button>
+        <button type="button" data-feedback="Et ældre link giver ingen ekstra kredit."><b>C</b><span>A får den, hvis A er ældst</span></button></div></div><footer class="take" aria-live="polite"><p data-show="0">Vælg en forklaring, eller brug næste trin til at se svaret.</p><p data-show="1">B kan modtage nu. Hvis B går ned før accept, kan P42-1 senere komme igen, når en modtager har plads.</p></footer>
+  </section>
+
+  <section data-slide id="valg" class="board" data-title="Hvilken aftale har vi brug for?" data-steps="3" data-preview="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Finale &nbsp;/&nbsp; Hele kælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">56</span></header>
+    <h2 class="question">Hvilken aftale har vi brug for?</h2>
+    <div class="bodypanel split"><div class="ledger"><div class="entry" data-turn="1"><span class="ix">01</span><div><h3>HTTP(S) · Spørg nu</h3><p>En app ønsker svar på ét opslag. Let at teste og cache. Gentagne opslag koster trafik og kan vise gamle værdier.</p></div></div>
+      <div class="entry" data-turn="2"><span class="ix">02</span><div><h3>MQTT · Følg ændringer</h3><p>Små enheder kan publicere til mange abonnenter. Vi skal drive en broker og styre sessioner, dubletter og udløb.</p></div></div>
+      <div class="entry" data-turn="3"><span class="ix">03</span><div><h3>AMQP 1.0 · Fordel arbejde</h3><p>Links, kredit og udfald gør det muligt at styre leveringer. Vi betaler med flere aftaler om drift og genopretning.</p></div></div></div><div class="actor"><img class="host" src="assets/dirigenten.webp" alt="Næsebladet"></div></div><footer class="take"><p data-show="0">Et parkeringshus med ét skilt og fem opslag i timen. Behøver vi overhovedet tre protokoller?</p><p data-show="1">Måske er et simpelt HTTP-API nok. En HTTP-tjeneste kan også streame data, hvis behovet ændrer sig.</p><p data-show="2">MQTT bliver attraktivt med mange lyttere og skiftende forbindelser. En broker er et ekstra led, der kan svigte.</p><p data-show="3">AMQP er relevant, hvis opgaver skal vente og fordeles kontrolleret. En kø er ikke i sig selv en garanti mod tab.</p></footer>
+  </section>
+
+  <section data-slide id="finale" class="experiment" data-title="Kan vi stole på plads 42?" data-steps="4" data-preview="2">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Finale &nbsp;/&nbsp; Hele kælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">57</span></header>
+    <h2 class="question">Kan vi stole på plads 42?</h2>
+    <div class="lab-view"></div>
+  </section>
+
+  <section data-slide id="bevis" class="quiz" data-title="Blev betalingen bogført to gange?" data-steps="1">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Finale &nbsp;/&nbsp; Hele kælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">58</span></header>
+    <h2 class="question">Blev betalingen bogført to gange?</h2>
+    <div class="bodypanel choice"><div class="riddle"><img class="host" src="assets/surprised.webp" alt="Næsebladet"><p>Efter genstart viser loggen to leveringer af P42-1. Hvilket bevis vil du bede Næsebladet finde?</p></div><div class="answers" data-right="2"><button type="button" data-feedback="Loglinjer fortæller om beskeder. De kan ikke alene bevise en betaling."><b>A</b><span>To linjer med samme leverings-id</span></button>
+        <button type="button" data-feedback="Pladsens status siger ikke, hvad betalingsudbyderen har bogført."><b>B</b><span>Et nyt opslag af plads 42</span></button>
+        <button type="button" data-feedback="Ja. Kontrollér både antal og beløb hos den part, der faktisk udførte betalingen."><b>C</b><span>Bogføringer for betalings-id P42-1</span></button></div></div><footer class="take" aria-live="polite"><p data-show="0">Vælg en forklaring, eller brug næste trin til at se svaret.</p><p data-show="1">To leveringer kan give én bogføring. I vores simulation er historikken beviset. I drift skal vi også afstemme med betalingsudbyderen.</p></footer>
+  </section>
+
+  <section data-slide id="kilder" class="references" data-title="Hvor står aftalerne skrevet?" data-steps="0">
+    <header class="rail"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><span>Finale &nbsp;/&nbsp; Hele kælderen</span><span class="meter"></span><span>Næsebladet</span><span class="page-no">59</span></header>
+    <h2 class="question">Hvor står aftalerne skrevet?</h2>
+    <div class="bodypanel books"><div><h3>HTTP</h3><img src="assets/qr-http.png" alt="QR-kode til RFC 9110"><b>RFC 9110</b><p>Metoder og svar</p></div><div><h3>TLS 1.3</h3><img src="assets/qr-tls.png" alt="QR-kode til RFC 8446"><b>RFC 8446</b><p>Håndtryk og nøgler</p></div><div><h3>MQTT 5.0</h3><img src="assets/qr-oasis.png" alt="QR-kode til OASIS · Del 3 og 4"><b>OASIS · Del 3 og 4</b><p>Beskeder og QoS</p></div><div><h3>AMQP 1.0</h3><img src="assets/qr-amqp.png" alt="QR-kode til OASIS · Del 2"><b>OASIS · Del 2</b><p>Links og kredit</p></div></div><footer class="take">Vælg en påstand fra kælderen. Find det led i standarden, der bakker påstanden op.</footer>
+  </section>
+
+  <section data-slide id="ekko" class="poster end" data-title="Hvem svarede?" data-steps="1">
+    <div class="walls"></div><div class="orbit"><img class="host" src="assets/portrait.webp" alt="Næsebladet"></div><div class="poster-copy"><button type="button" class="sign" data-slide-jump="kapitler" aria-label="Vis kapitler">P42</button><div class="overline">Næsebladets sidste spørgsmål</div><h2>“Jeg hørte<br>et svar.”</h2><p>Hvordan ved du, hvad der svarede?</p></div><div class="ribbon"><p data-show="0">Forklar forskellen på et svar, en levering og en bogføring.</p><p data-show="1">Følg én hændelse. Find afsenderen, modtageren og beviset.</p></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="tls.js"></script>
+<script src="broker.js"></script>
+<script src="garage.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>
