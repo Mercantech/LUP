@@ -83,6 +83,12 @@ window.renderStep = ({ slide, step, animate }) => {
 
 Nye fælles komponenter lægges i `api/Slides/shared/components/`. Tilføj et kort brugseksempel her. Bevar eksisterende standardadfærd, og lad sættet vælge nye visuelle varianter.
 
+## Gitmejsens tavler
+
+De to Git-sæt bruger `shared/components/workshop.css` og `workshop.js`. Indlæs dem kun i sæt med samme tavleopbygning. Se `git-branches/index.html` for eksempler. `data-when="2"` viser indhold på trin 2, og `data-phase="2"` fremhæver en række på det trin. En `.challenge` har svar med `data-reply` og ét med `data-correct`. Første trin er frit, og næste trin viser facit.
+
+Et lokalt øvelsesscript kan definere `window.renderWorkshop(context)` før `workshop.js`. Det kaldes kun på slides med `<div class="workbench" data-workshop></div>`. Hold frie forsøg adskilt pr. kliktrin, så den foregående tilstand kan genskabes.
+
 ## Katalog
 
 Redigér JSON-listen i `api/Slides/catalog.json`. Brug én entydig `slug` pr. sæt, en præcis `title`, `subject`, `level`, `description` og en liste `keywords` med relevante fagbegreber og karakterer.

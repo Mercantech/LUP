@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Branches i Git med Gitmejsen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="../shared/components/workshop.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="branches" class="chapter-photo" data-title="Branches i Git med Gitmejsen" data-steps="1">
+      <img class="scene" src="assets/branches-og-merge.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">Git i praksis　 /　01</p><h1><strong>Branches</strong><br>i Git</h1>
+        <p class="line" data-when="0">Hvorfor forsvandt min rettelse, da jeg skiftede tilbage til main?</p>
+        <p class="line" data-when="1" hidden>Følg navnet, der flytter sig, hver gang du gemmer et commit.</p><div class="lower">Udstyrslån　 /　Fra idé til fletning</div></div>
+    </section>
+
+    <section data-slide id="overblik" class="index" data-title="Hvor vil du begynde?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Branches</span><b>Gitmejsen　/　02</b></header>
+      <h2 class="heading">Hvor vil du begynde?</h2>
+      <div class="directory"><div><button type="button" data-slide-jump="peger"><b>01</b>Følg en branch og HEAD<i>↗</i></button>
+        <button type="button" data-slide-jump="arbejdsmappe"><b>02</b>Skift gren uden at miste arbejdet<i>↗</i></button>
+        <button type="button" data-slide-jump="vaerksted"><b>03</b>Prøv to slags fletning<i>↗</i></button>
+        <button type="button" data-slide-jump="samarbejde"><b>04</b>Del en branch med en makker<i>↗</i></button></div><img class="" src="assets/branch.webp" alt="Gitmejsen"></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Begynd med historien, eller gå direkte til et forsøg. Knappen Overblik fører dig tilbage.</p></div></footer>
+    </section>
+
+    <section data-slide id="opgave" class="board" data-title="Hvem tør ændre lånegrænsen?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Udstyrslån</span><b>Gitmejsen　/　03</b></header>
+      <h2 class="heading">Hvem tør ændre lånegrænsen?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>I dag</h3><p>Eleven må låne to ting på én gang.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>I dit forsøg</h3><p>Ret reglen i <code data-syntax="text">LoanPolicy.cs</code> og opdatér testen.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Imens</h3><p>En makker retter afleveringsstedet i <code data-syntax="text">README.md</code>.</p></div></article></div></div>
+        <aside><img class="" src="assets/idea.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Skranken er åben</h3><p>En elev har et kamera og en mikrofon. Må eleven også låne et stativ?</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Din opgave</h3><p>Du skal kunne afprøve en anden regel, mens resten af holdet arbejder videre.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>To spor</h3><p>En branch giver forsøget sit eget navn i den samme historik.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Det tredje lån bliver afvist. Skolen vil hæve grænsen til tre.</p>
+        <p class="" data-when="1" hidden>Hvordan kan vi gemme et forsøg uden at flytte main?</p>
+        <p class="" data-when="2" hidden>I kan senere samle de to bidrag. Vi begynder i et lokalt øverepo.</p></div></footer>
+    </section>
+
+    <section data-slide id="peger" class="board" data-title="En branch er et navn, der peger på et commit" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Historik</span><b>Gitmejsen　/　04</b></header>
+      <h2 class="heading">En branch er et navn, der peger på et commit</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>LoanDesk　 /　to commits</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　to commits · README, main, kode + test"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="hot" r="38"/><text class="symbol" x="385" y="153">B</text><text class="" x="120" y="225">README</text><text class="label" x="385" y="76">main</text><text class="" x="385" y="226">kode + test</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>LoanDesk　 /　to commits</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　to commits · README, main, kode + test, ← HEAD"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="hot" r="38"/><text class="symbol" x="385" y="153">B</text><text class="" x="120" y="225">README</text><text class="label" x="385" y="76">main</text><text class="" x="385" y="226">kode + test</text><text class="stamp" x="554" y="76">← HEAD</text></svg></div></div>
+        <div class="sheet" data-when="2" hidden><div class="canvas"><h3>LoanDesk　 /　to commits</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　to commits · README, main, kode + test, feature/loan-limit, ← HEAD"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="hot" r="38"/><text class="symbol" x="385" y="153">B</text><text class="" x="120" y="225">README</text><text class="label" x="385" y="76">main</text><text class="" x="385" y="226">kode + test</text><text class="label" x="666" y="150">← feature/loan-limit</text><text class="stamp" x="554" y="76">← HEAD</text></svg></div></div></div>
+        <aside><img class="" src="assets/history.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Læs fra venstre</h3><p>A gemmer projektets vejledning. B tilføjer koden og fire tests.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Hvor er du?</h3><p><code data-syntax="text">main</code> peger på B. <code data-syntax="text">HEAD</code> peger normalt på den branch, du arbejder på.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>To navne ved B</h3><p><code data-syntax="shell">git branch feature/loan-limit</code> opretter et navn ved dit nuværende commit.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">A og B er korte navne på tavlen. Git bruger et id for hvert commit. B kender sin forælder A.</p>
+        <p class="" data-when="1" hidden>Et commit gemmer et øjebliksbillede af de sporede filer. Branchens navn kan flyttes til et nyt billede.</p>
+        <p class="" data-when="2" hidden>Begge navne peger stadig på B. Der er hverken lavet et nyt commit eller skiftet branch.</p></div></footer>
+    </section>
+
+    <section data-slide id="opret" class="board" data-title="Skal jeg også skifte til den nye gren?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Historik</span><b>Gitmejsen　/　05</b></header>
+      <h2 class="heading">Skal jeg også skifte til den nye gren?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　vælg én fremgangsmåde</h3><pre><code class="row " data-syntax="shell">git branch feature/loan-limit</code><code class="row " data-syntax="shell">git switch feature/loan-limit</code><code class="row " data-syntax="shell"></code><code class="row " data-syntax="shell">git switch -c feature/loan-limit</code></pre></div></div>
+        <aside><img class="" src="assets/branch-switch.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Opret</h3><p>Første linje giver B endnu et navn. Du står stadig på <code data-syntax="text">main</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Skift</h3><p>Anden linje flytter <code data-syntax="text">HEAD</code> til den nye gren. Begge grene peger fortsat på B.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Gør begge dele</h3><p>Begynd forfra på <code data-syntax="text">main</code> uden den nye gren. Den nederste kommando gør begge dele.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Vi viser to alternative veje fra B. I den øverste bruger du to kommandoer.</p>
+        <p class="" data-when="1" hidden>Et skift ved samme commit kan være usynligt i filerne. Hvilken kommando kan vise forskellen?</p>
+        <p class="" data-when="2" hidden>Brug <code data-syntax="shell">git switch -c</code> til en ny gren og <code data-syntax="shell">git switch</code> til en eksisterende. Tjek med <code data-syntax="shell">git branch -v</code>.</p></div></footer>
+    </section>
+
+    <section data-slide id="foerste-commit" class="board" data-title="Hvilket navn flytter sig, når du committer?" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Historik</span><b>Gitmejsen　/　06</b></header>
+      <h2 class="heading">Hvilket navn flytter sig, når du committer?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>LoanDesk　 /　to commits</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　to commits · README, main, kode + test, feature/loan-limit, ↑ HEAD"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="hot" r="38"/><text class="symbol" x="385" y="153">B</text><text class="" x="120" y="225">README</text><text class="label" x="385" y="76">main</text><text class="" x="385" y="226">kode + test</text><text class="label" x="666" y="150">← feature/loan-limit</text><text class="stamp" x="672" y="222">↑ HEAD</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>LoanDesk　 /　efter første ændring</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　efter første ændring · main, 2 lån, feature/loan-limit, 3 lån, HEAD ↑"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C530 151 530 151 675 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="675" cy="151" class="topic" r="38"/><text class="symbol" x="675" y="153">C</text><text class="label" x="385" y="80">main</text><text class="" x="385" y="230">2 lån</text><text class="label" x="675" y="80">feature/loan-limit</text><text class="" x="675" y="230">3 lån</text><text class="stamp" x="675" y="294">HEAD ↑</text></svg></div></div>
+        <div class="sheet" data-when="2" hidden><div class="canvas"><h3>LoanDesk　 /　efter første ændring</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　efter første ændring · main · HEAD, 2 lån, feature/loan-limit, 3 lån"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C530 151 530 151 675 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="675" cy="151" class="topic" r="38"/><text class="symbol" x="675" y="153">C</text><text class="stamp" x="385" y="80">main · HEAD</text><text class="" x="385" y="230">2 lån</text><text class="label" x="675" y="80">feature/loan-limit</text><text class="" x="675" y="230">3 lån</text></svg></div></div></div>
+        <aside><img class="" src="assets/commit.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Begynd ved B</h3><p>Dit arbejdstræ viser grænsen to. Du har valgt <code data-syntax="text">feature/loan-limit</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>C gemmer forsøget</h3><p>C har B som forælder. Kun den aktive branch rykker frem til C.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Tilbage på main</h3><p><code data-syntax="shell">git switch main</code> henter filerne fra B frem igen i dit rene arbejdstræ.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Forudsig hvor main vil pege, når du har rettet og gemt grænsen i et nyt commit.</p>
+        <p class="" data-when="1" hidden>En gren kan være foran en anden uden at grafen deler sig. B ligger stadig på vejen til C.</p>
+        <p class="" data-when="2" hidden>Koden viser to lån igen. Hvad kan du gøre for at se C uden at gendanne en eneste fil?</p></div></footer>
+    </section>
+
+    <section data-slide id="hvor-er-c" class="challenge" data-title="Er min rettelse væk?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Historik</span><b>Gitmejsen　/　07</b></header>
+      <h2 class="heading">Er min rettelse væk?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Et skift flytter HEAD. Feature-grenen peger stadig på C. Prøv igen."><b>A</b><span>Ja, et skift sletter det seneste commit.</span></button>
+          <button type="button" data-reply="Korrekt. Kør git show feature/loan-limit:LoanPolicy.cs for at læse den gemte fil fra C." data-correct><b>B</b><span>Nej, C kan ses via feature-grenen.</span></button>
+          <button type="button" data-reply="Et lokalt commit findes allerede på din computer. Push deler det med et andet repo."><b>C</b><span>Først efter et push kan Git huske C.</span></button></div><aside><img class="" src="assets/question.webp" alt="Gitmejsen"><div><h3>Du står på main</h3><p>Du har gemt C på <code data-syntax="text">feature/loan-limit</code>. Efter dit skift viser editoren koden fra B.</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="arbejdsmappe" class="chapter-photo" data-title="Hvad bliver gemt?" data-steps="1">
+      <img class="scene" src="assets/vaelg-naeste-commit.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">H1　 /　I terminalen</p><h2>Hvad bliver<br><strong>gemt?</strong></h2>
+        <p class="line" data-when="0">Du har ændret tre filer. Kun to af dem skal med. Hvordan ser du forskel?</p>
+        <p class="line" data-when="1" hidden>I Git kan du vælge indholdet til dit næste commit, før du gemmer det.</p><div class="lower">LoanDesk　 /　Arbejdstræ og staging</div></div>
+    </section>
+
+    <section data-slide id="tre-steder" class="board" data-title="Hvad sammenligner Git?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Filer og commits</span><b>Gitmejsen　/　09</b></header>
+      <h2 class="heading">Hvad sammenligner Git?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Arbejdstræ</h3><p>De filer du kan åbne og rette i editoren.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Staging, også kaldet index</h3><p>Det indhold du har valgt med <code data-syntax="shell">git add</code>.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>HEAD</h3><p>Det commit du nu bygger videre på.</p></div></article></div></div>
+        <aside><img class="" src="assets/thinking.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Det du ser</h3><p>Du kan ændre en fil mange gange, før du beslutter hvad der skal gemmes.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Det du har valgt</h3><p>Retter du filen igen efter <code data-syntax="shell">git add</code>, er den nye rettelse stadig kun i arbejdstræet.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Det du har gemt</h3><p>Et almindeligt <code data-syntax="shell">git commit</code> gemmer det klargjorte indhold som næste øjebliksbillede.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0"><code data-syntax="shell">git diff</code> viser ændringer i sporede filer mellem staging og dit arbejdstræ.</p>
+        <p class="" data-when="1" hidden><code data-syntax="shell">git diff --staged</code> sammenligner det valgte indhold med dit nuværende commit.</p>
+        <p class="" data-when="2" hidden>Brug <code data-syntax="shell">git status</code> til at se ændrede, klargjorte og nye filer. Nye filer kræver også et valg.</p></div></footer>
+    </section>
+
+    <section data-slide id="gem" class="board" data-title="Gem reglen og testen sammen" data-steps="4">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Filer og commits</span><b>Gitmejsen　/　10</b></header>
+      <h2 class="heading">Gem reglen og testen sammen</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　på feature/loan-limit</h3><pre><code class="row " data-syntax="shell" data-phase="0">git status -sb</code><code class="row " data-syntax="shell" data-phase="1">dotnet test</code><code class="row " data-syntax="shell" data-phase="2">git add LoanPolicy.cs LoanPolicyTests.cs</code><code class="row " data-syntax="shell" data-phase="3">git diff --staged</code><code class="row " data-syntax="shell" data-phase="4">git commit -m &quot;feat: allow a third loan&quot;</code></pre></div></div>
+        <aside><img class="" src="assets/commit-message.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Start ved B</h3><p>På din nye gren ændrer du reglen til <code data-syntax="csharp">activeLoans &lt; 3</code>. Testen skal tillade to eksisterende lån.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Fire forsøg</h3><p>Tjek at 0, 1 og 2 aktive lån giver <code data-syntax="csharp">true</code>, mens 3 giver <code data-syntax="csharp">false</code>.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Vælg to filer</h3><p>Du kan lade en ufærdig rettelse i <code data-syntax="text">README.md</code> blive udenfor.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Læs din diff</h3><p>Tjek den valgte regel og test. Mangler du en rettelse, så vælg filen igen.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Nu findes C</h3><p>Beskeden fortæller hvorfor de to filer hører sammen. C er stadig lokalt.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Vi gentager nu vejen fra B til C i terminalen. Er du på den rigtige gren?</p>
+        <p class="" data-when="1" hidden>Testene læser filerne på disken. Det er dit ansvar at få de samme rettelser med i dit commit.</p>
+        <p class="" data-when="2" hidden>Hvad vil der ske, hvis du retter koden igen efter <code data-syntax="shell">git add</code>?</p>
+        <p class="" data-when="3" hidden>Skal ændringen deles med en makker, skal den kunne forstås ud fra det valgte indhold.</p>
+        <p class="" data-when="4" hidden>Vil du tjekke resultatet? Kør <code data-syntax="shell">git show HEAD</code>.</p></div></footer>
+    </section>
+
+    <section data-slide id="ufaerdig" class="challenge" data-title="Hvad sker der med min ufærdige kode?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Filer og commits</span><b>Gitmejsen　/　11</b></header>
+      <h2 class="heading">Hvad sker der med min ufærdige kode?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Du har endnu ikke lavet et commit. En ændring kan følge med til den anden gren."><b>A</b><span>Git gemmer den altid på din branch.</span></button>
+          <button type="button" data-reply="Et normalt skift stopper, hvis det ville overskrive din ændring."><b>B</b><span>Git sletter alle lokale rettelser.</span></button>
+          <button type="button" data-reply="Ja. Git kan tage ændringen med, når det er muligt. Tjek git status, før du skifter." data-correct><b>C</b><span>Den kan følge med, eller Git kan stoppe skiftet.</span></button></div><aside><img class="" src="assets/warning.webp" alt="Gitmejsen"><div><h3>Før et skift</h3><p>Du har rettet en sporet fil uden at committe. Du vil tilbage til <code data-syntax="text">main</code>.</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="stash" class="board" data-title="Et hurtigt skift midt i arbejdet" data-steps="4">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H1　 /　Filer og commits</span><b>Gitmejsen　/　12</b></header>
+      <h2 class="heading">Et hurtigt skift midt i arbejdet</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　læg en kladde til side</h3><pre><code class="row " data-syntax="shell" data-phase="0">git stash push -u -m &quot;Loan rule draft&quot;</code><code class="row " data-syntax="shell" data-phase="1">git switch main</code><code class="row " data-syntax="shell" data-phase="2">git switch feature/loan-limit</code><code class="row " data-syntax="shell" data-phase="3">git stash apply</code><code class="row " data-syntax="shell" data-phase="4">git status</code></pre></div></div>
+        <aside><img class="" src="assets/stash.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>En lokal kladde</h3><p>Stash gemmer dine lokale ændringer til senere. Flaget <code data-syntax="text">-u</code> tager også nye, usporede filer med.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Se på main</h3><p>Dit arbejdstræ er nu ryddet for de gemte ændringer.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Find tilbage</h3><p>Når du er klar til at arbejde videre, vælger du igen din feature-gren.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Læg kladden tilbage</h3><p><code data-syntax="shell">git stash apply</code> forsøger at lægge den seneste kladde oven på filerne.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Kontrollér resultatet</h3><p>Se efter manglende filer og eventuelle konflikter. Kør testene igen.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Ignorerede filer er ikke med her. Sørg for at vide, hvilke filer du har valgt.</p>
+        <p class="" data-when="1" hidden>Læs den gamle regel. Lad main være uændret i dette forsøg.</p>
+        <p class="" data-when="2" hidden>Hvad mangler der, før du kan fortsætte med din kladde?</p>
+        <p class="" data-when="3" hidden>Kladden ligger stadig i stash. En ændret fil kan give konflikt, når kladden lægges tilbage.</p>
+        <p class="" data-when="4" hidden>En stash er lokal. En makker får den ikke med ved et almindeligt push.</p></div></footer>
+    </section>
+
+    <section data-slide id="fast-forward" class="board" data-title="Kan main nå C uden at miste noget?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　13</b></header>
+      <h2 class="heading">Kan main nå C uden at miste noget?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>LoanDesk　 /　efter første ændring</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　efter første ændring · main · HEAD, 2 lån, feature/loan-limit, 3 lån"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C530 151 530 151 675 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="675" cy="151" class="topic" r="38"/><text class="symbol" x="675" y="153">C</text><text class="stamp" x="385" y="80">main · HEAD</text><text class="" x="385" y="230">2 lån</text><text class="label" x="675" y="80">feature/loan-limit</text><text class="" x="675" y="230">3 lån</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>Efter fast-forward</h3><svg viewBox="0 0 920 360" role="img" aria-label="Efter fast-forward · 2 lån, main · HEAD, feature/loan-limit, 3 lån"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C530 151 530 151 675 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="675" cy="151" class="topic" r="38"/><text class="symbol" x="675" y="153">C</text><text class="" x="385" y="226">2 lån</text><text class="stamp" x="675" y="82">main · HEAD</text><text class="label" x="675" y="226">feature/loan-limit</text><text class="" x="675" y="291">3 lån</text></svg></div></div></div>
+        <aside><img class="" src="assets/merge.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>B er forælder til C</h3><p>Al historik fra <code data-syntax="text">main</code> findes allerede på feature-grenen. Du står på <code data-syntax="text">main</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Det korte svar</h3><p>Git flytter <code data-syntax="text">main</code> frem til C og opdaterer filerne. Det kaldes en fast-forward.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0"><code data-syntax="shell">git merge --ff-only feature/loan-limit</code> kræver, at Git kan gå direkte frem eller allerede er ajour.</p>
+        <p class="" data-when="1" hidden>Hvor mange nye commits kom der ved selve fletningen? Ingen. Begge navne står nu ved C.</p></div></footer>
+    </section>
+
+    <section data-slide id="deling" class="board" data-title="Hvad hvis din makker også har gemt noget?" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　14</b></header>
+      <h2 class="heading">Hvad hvis din makker også har gemt noget?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>LoanDesk　 /　efter første ændring</h3><svg viewBox="0 0 920 360" role="img" aria-label="LoanDesk　 /　efter første ændring · main · HEAD, 2 lån, feature/loan-limit, 3 lån"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C530 151 530 151 675 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="675" cy="151" class="topic" r="38"/><text class="symbol" x="675" y="153">C</text><text class="stamp" x="385" y="80">main · HEAD</text><text class="" x="385" y="230">2 lån</text><text class="label" x="675" y="80">feature/loan-limit</text><text class="" x="675" y="230">3 lån</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>To grene　 /　samme udgangspunkt</h3><svg viewBox="0 0 920 360" role="img" aria-label="To grene　 /　samme udgangspunkt · base, main · HEAD, feature/loan-limit"><path class="" d="M115 183 C245 183 245 183 375 183"/><path class="" d="M375 183 C502 183 502 273 629 273"/><path class="recent" d="M375 183 C502 183 502 90 629 90"/><circle cx="115" cy="183" class="" r="38"/><text class="symbol" x="115" y="185">A</text><circle cx="375" cy="183" class="" r="38"/><text class="symbol" x="375" y="185">B</text><circle cx="629" cy="273" class="topic" r="38"/><text class="symbol" x="629" y="275">C</text><circle cx="629" cy="90" class="hot" r="38"/><text class="symbol" x="629" y="92">D</text><text class="" x="375" y="250">base</text><text class="stamp" x="629" y="24">main · HEAD</text><text class="label" x="629" y="338">feature/loan-limit</text></svg></div></div>
+        <div class="sheet" data-when="2" hidden><div class="canvas"><h3>Efter fletning　 /　to forældre</h3><svg viewBox="0 0 920 360" role="img" aria-label="Efter fletning　 /　to forældre · base, main · HEAD, feature/loan-limit"><path class="" d="M115 183 C245 183 245 183 375 183"/><path class="" d="M375 183 C502 183 502 273 629 273"/><path class="" d="M375 183 C492.5 183 492.5 90 610 90"/><path class="recent" d="M610 90 C715 90 715 90 820 90"/><path class="recent" d="M629 273 C724.5 273 724.5 90 820 90"/><circle cx="115" cy="183" class="" r="38"/><text class="symbol" x="115" y="185">A</text><circle cx="375" cy="183" class="" r="38"/><text class="symbol" x="375" y="185">B</text><circle cx="629" cy="273" class="topic" r="38"/><text class="symbol" x="629" y="275">C</text><circle cx="610" cy="90" class="" r="38"/><text class="symbol" x="610" y="92">D</text><circle cx="820" cy="90" class="hot" r="38"/><text class="symbol" x="820" y="92">E</text><text class="" x="375" y="248">base</text><text class="stamp" x="798" y="24">main · HEAD</text><text class="label" x="622" y="338">feature/loan-limit</text></svg></div></div></div>
+        <aside><img class="" src="assets/branch.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Et andet forsøg</h3><p>Begynd igen ved B på <code data-syntax="text">main</code>. C er på feature-grenen. Denne gang venter vi med at flette.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>To unikke commits</h3><p>D ændrer vejledningen. C ændrer kode og test. B er deres fælles forfader.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Flet begge bidrag</h3><p>En almindelig fletning kan kombinere ændringerne fra B til D og fra B til C.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Forestil dig, at en makker retter afleveringsstedet i README.md på main.</p>
+        <p class="" data-when="1" hidden>En fast-forward til C ville efterlade D uden for main. Derfor afviser --ff-only forsøget.</p>
+        <p class="" data-when="2" hidden>E har to forældre. Git kunne flette de to bidrag automatisk, fordi rettelserne var uafhængige.</p></div></footer>
+    </section>
+
+    <section data-slide id="vaerksted" class="lab" data-title="Hvornår laver Git et nyt merge-commit?" data-steps="5" data-preview="4">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　15</b></header>
+      <h2 class="heading">Hvornår laver Git et nyt merge-commit?</h2>
+      <div class="workbench" data-workshop></div>
+    </section>
+
+    <section data-slide id="bevis" class="board" data-title="Kan du bevise, at historikken har delt sig?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　16</b></header>
+      <h2 class="heading">Kan du bevise, at historikken har delt sig?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　lige før fletningen</h3><pre class="small"><code class="row " data-syntax="shell" data-phase="0">git log --oneline --graph --decorate --all</code><code class="row " data-syntax="shell" data-phase="1">git rev-list --left-right --count main...feature/loan-limit</code><code class="row " data-syntax="shell" data-phase="2">git merge --ff-only feature/loan-limit</code></pre></div></div>
+        <aside><img class="" src="assets/history.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Find B, C og D</h3><p>Se efter de to navne i grafen. Følg begge tilbage til B.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs fra venstre</h3><p>Resultatet er 1 og 1. D findes kun på main, C kun på feature-grenen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Den stopper</h3><p>Ingen af spidserne ligger i den andens historik. En direkte fremrykning er umulig.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Står du på main ved D? Tæl de commits, som kun findes på den ene side.</p>
+        <p class="" data-when="1" hidden>Tre punktummer med rev-list tæller her de commits, som ikke er fælles.</p>
+        <p class="" data-when="2" hidden>Det siger intet om konflikt i en fil. En almindelig merge kan stadig lykkes.</p></div></footer>
+    </section>
+
+    <section data-slide id="konflikt" class="board" data-title="Når begge grene retter samme linje" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　17</b></header>
+      <h2 class="heading">Når begge grene retter samme linje</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>LoanPolicy.cs　 /　udsnit under en konflikt</h3><pre><code class="row " data-syntax="text">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code><code class="row " data-syntax="csharp">    =&gt; activeLoans &lt;= 1;</code><code class="row " data-syntax="text">=======</code><code class="row " data-syntax="csharp">    =&gt; activeLoans &lt; 3;</code><code class="row " data-syntax="text">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/loan-limit</code></pre></div></div>
+        <aside><img class="" src="assets/merge-conflict.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>En tredje variant</h3><p>Start igen. På main har en makker omskrevet den gamle regel. Nu retter begge præcis samme linje.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs kravet højt</h3><p>En elev med to lån må låne én ting mere. Med tre skal eleven have afslag.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Redigér filen</h3><p>Behold <code data-syntax="csharp">activeLoans &lt; 3</code> i metoden, og fjern alle tre linjer med konfliktmarkører.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Den øverste blok kommer fra den aktuelle gren. Den nederste kommer fra den gren, vi fletter ind.</p>
+        <p class="" data-when="1" hidden>Hvilken af de to regler opfylder begge krav? Koden mellem markørerne kan ikke kompileres som den står.</p>
+        <p class="" data-when="2" hidden>Git har vist uenigheden. Mennesker vælger reglen. Test begge sider af grænsen.</p></div></footer>
+    </section>
+
+    <section data-slide id="loesning" class="board" data-title="Afslut en konflikt i dit lokale øverepo" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Fletning</span><b>Gitmejsen　/　18</b></header>
+      <h2 class="heading">Afslut en konflikt i dit lokale øverepo</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　efter redigering</h3><pre><code class="row " data-syntax="shell" data-phase="0">git status</code><code class="row " data-syntax="shell" data-phase="1">dotnet test</code><code class="row " data-syntax="shell" data-phase="2">git add LoanPolicy.cs</code><code class="row " data-syntax="shell" data-phase="3">git commit -m &quot;Resolve the loan limit conflict&quot;</code></pre></div></div>
+        <aside><img class="" src="assets/conflict-resolved.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Find alle konflikter</h3><p>Her er der kun én. Andre filer kan allerede være flettet og klargjort af Git.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Prøv reglen</h3><p>Den tredje genstand skal kunne lånes. Den fjerde skal afvises.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Markér løsningen</h3><p>Når filen er rigtig, klargør du netop den version. Tjek <code data-syntax="shell">git diff --staged</code>.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Gem fletningen</h3><p>Dit nye commit samler de to historikker.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvis du begyndte med et rent arbejdstræ, kan du i stedet afbryde den igangværende fletning med <code data-syntax="shell">git merge --abort</code>.</p>
+        <p class="" data-when="1" hidden>Git ved, om en fil kan flettes. Testene undersøger, om den samlede regel virker.</p>
+        <p class="" data-when="2" hidden><code data-syntax="shell">git add</code> fortæller Git, at filens konflikt er løst. Kontrollér også de øvrige filer.</p>
+        <p class="" data-when="3" hidden>Find det i <code data-syntax="shell">git log --graph --oneline</code>. Hvilke to commits har det som forældre?</p></div></footer>
+    </section>
+
+    <section data-slide id="samarbejde" class="chapter-photo" data-title="Hvem kan se C?" data-steps="1">
+      <img class="scene" src="assets/hent-fra-remote.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">H2　 /　Fra min computer til din</p><h2>Hvem kan<br><strong>se C?</strong></h2>
+        <p class="line" data-when="0">Du kan se din nye branch. Din makker kan ikke finde den. Hvad mangler der?</p>
+        <p class="line" data-when="1" hidden>I har hver jeres lokale repo. Nu bruger vi et fælles repo på GitHub.</p><div class="lower">LoanDesk　 /　Fælles øverepo</div></div>
+    </section>
+
+    <section data-slide id="push" class="board" data-title="Giv din makker adgang til forsøget" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Samarbejde</span><b>Gitmejsen　/　20</b></header>
+      <h2 class="heading">Giv din makker adgang til forsøget</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　før fletning på GitHub</h3><pre><code class="row " data-syntax="shell" data-phase="0">git switch feature/loan-limit</code><code class="row " data-syntax="shell" data-phase="1">git remote -v</code><code class="row " data-syntax="shell" data-phase="2">git push -u origin feature/loan-limit</code><code class="row " data-syntax="shell" data-phase="3">git branch -vv</code></pre></div></div>
+        <aside><img class="" src="assets/push.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Begynd før fletning</h3><p>Denne gang vil du have et review først. Du har lavet C på din egen gren i et klonet øverepo.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Tjek adressen</h3><p><code data-syntax="text">origin</code> er navnet på et andet repo. Se om det peger på det rigtige holdprojekt.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Del din gren</h3><p>Push sender de manglende objekter og opdaterer grenens navn på serveren.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Find din upstream</h3><p>Se hvad din gren følger. Det bliver nyttigt ved senere push og pull.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Et lokalt commit er nok til at gemme dit arbejde. Din makker skal også kunne hente det.</p>
+        <p class="" data-when="1" hidden>Du skal have adgang til at skrive til destinationen for at sende din gren dertil.</p>
+        <p class="" data-when="2" hidden>-u knytter din lokale gren til grenen på origin. Det kaldes en upstream. Hvad skete der med main?</p>
+        <p class="" data-when="3" hidden>Main er uændret. Først nu kan du foreslå fletningen på GitHub i en pull request.</p></div></footer>
+    </section>
+
+    <section data-slide id="fetch" class="board" data-title="Er origin/main det samme som main?" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Samarbejde</span><b>Gitmejsen　/　21</b></header>
+      <h2 class="heading">Er origin/main det samme som main?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="canvas"><h3>Din kopi　 /　før fetch</h3><svg viewBox="0 0 920 360" role="img" aria-label="Din kopi　 /　før fetch · main · HEAD, origin/main, GitHub har D"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="hot" r="38"/><text class="symbol" x="385" y="153">B</text><text class="stamp" x="385" y="80">main · HEAD</text><text class="label" x="385" y="228">origin/main</text><text class="" x="691" y="149">GitHub har D</text></svg></div></div>
+        <div class="sheet" data-when="1" hidden><div class="canvas"><h3>Din kopi　 /　efter git fetch origin</h3><svg viewBox="0 0 920 360" role="img" aria-label="Din kopi　 /　efter git fetch origin · main · HEAD, origin/main"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C527.5 151 527.5 151 670 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="670" cy="151" class="topic" r="38"/><text class="symbol" x="670" y="153">D</text><text class="stamp" x="385" y="80">main · HEAD</text><text class="label" x="670" y="228">origin/main</text></svg></div></div>
+        <div class="sheet" data-when="2" hidden><div class="canvas"><h3>Din kopi　 /　efter fast-forward</h3><svg viewBox="0 0 920 360" role="img" aria-label="Din kopi　 /　efter fast-forward · main · HEAD, origin/main"><path class="" d="M120 151 C252.5 151 252.5 151 385 151"/><path class="recent" d="M385 151 C527.5 151 527.5 151 670 151"/><circle cx="120" cy="151" class="" r="38"/><text class="symbol" x="120" y="153">A</text><circle cx="385" cy="151" class="" r="38"/><text class="symbol" x="385" y="153">B</text><circle cx="670" cy="151" class="hot" r="38"/><text class="symbol" x="670" y="153">D</text><text class="stamp" x="670" y="80">main · HEAD</text><text class="label" x="670" y="228">origin/main</text></svg></div></div></div>
+        <aside><img class="" src="assets/pull.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Tre steder</h3><p>Du står på <code data-syntax="text">main</code> ved B. På GitHub er holdets main rykket til D. Din kopi har endnu ikke hørt det.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Hent nyt</h3><p><code data-syntax="shell">git fetch origin</code> henter nyt og opdaterer <code data-syntax="text">origin/main</code>. Dine åbne filer viser stadig B.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Opdatér main</h3><p><code data-syntax="shell">git merge --ff-only origin/main</code> kan nu flytte din lokale main frem til D.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">origin/main er dit lokale billede af grenen på origin. Det kan være forældet.</p>
+        <p class="" data-when="1" hidden>Brug <code data-syntax="shell">git log main..origin/main</code> til at se det, den lokale main mangler.</p>
+        <p class="" data-when="2" hidden>Når main følger origin/main, kan <code data-syntax="shell">git pull --ff-only</code> hente og forsøge denne opdatering i ét kald.</p></div></footer>
+    </section>
+
+    <section data-slide id="afvist" class="challenge" data-title="Din makkers push kom først. Hvad gør du?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Samarbejde</span><b>Gitmejsen　/　22</b></header>
+      <h2 class="heading">Din makkers push kom først. Hvad gør du?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Du risikerer at fjerne din makkers ændring fra grenen. Undersøg først hvad der er sket."><b>A</b><span>Overskriv straks den fælles historik.</span></button>
+          <button type="button" data-reply="Dit ekstra commit indeholder stadig ikke det, din makker har sendt."><b>B</b><span>Opret endnu et lokalt commit og prøv igen.</span></button>
+          <button type="button" data-reply="Ja. Hent med git fetch origin. Aftal hvordan I samler arbejdet, og test før næste push." data-correct><b>C</b><span>Hent historikken og sammenlign begge sider.</span></button></div><aside><img class="" src="assets/warning.webp" alt="Gitmejsen"><div><h3>Samme gren</h3><p>Din lokale gren og den fælles gren har fået hver sit nye commit. Git afviser dit push.</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se Gitmejsens svar.</p></footer>
+    </section>
+
+    <section data-slide id="oprydning" class="board" data-title="Hvornår kan du fjerne en branch?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Samarbejde</span><b>Gitmejsen　/　23</b></header>
+      <h2 class="heading">Hvornår kan du fjerne en branch?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Find resultatet</h3><p>Opdatér <code data-syntax="text">main</code> og tjek historik, kode og test.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Fjern navnet lokalt</h3><p><code data-syntax="shell">git branch -d feature/loan-limit</code></p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Aftal oprydning på GitHub</h3><p>Brug Delete branch på en færdig pull request.</p></div></article></div></div>
+        <aside><img class="" src="assets/clean.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Efter fletning</h3><p>I en normal merge kan du følge stien tilbage til C. Efter squash har ændringen fået et andet id.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs kontrollen</h3><p>Skift væk fra grenen først. Git tjekker mod dens upstream, hvis den har en. Ellers bruger Git <code data-syntax="text">HEAD</code>.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>To steder</h3><p>Sletning lokalt fjerner ikke automatisk grenen på serveren. Aftal det med de andre først.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Et navn kan forsvinde, mens commits stadig kan nås via main. Tjek den rigtige historik først.</p>
+        <p class="" data-when="1" hidden>At -d lykkes beviser derfor ikke i sig selv, at dit arbejde er på main.</p>
+        <p class="" data-when="2" hidden>Kør <code data-syntax="shell">git fetch --prune origin</code> for at rydde forældede lokale henvisninger til fjernede grene i en normal klon.</p></div></footer>
+    </section>
+
+    <section data-slide id="oevelse" class="board" data-title="Kan I frembringe begge historier?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Makkerøvelse　 /　20 minutter</span><b>Gitmejsen　/　24</b></header>
+      <h2 class="heading">Kan I frembringe begge historier?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Begynd ved B</h3><p>Brug en frisk kopi af LoanDesk fra øvelsen.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Prøv den korte vej</h3><p>Opret <code data-syntax="text">demo/fast-forward</code> fra B og flet C ind dér.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Skab en forgrening</h3><p>Skift tilbage til <code data-syntax="text">main</code> og gem D i vejledningen.</p></div></article></div></div>
+        <aside><img class="" src="assets/tea.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Fem minutter</h3><p>Den ene styrer tasterne. Makkeren skal tegne, hvor <code data-syntax="text">HEAD</code> og begge grene ender.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Fem minutter</h3><p>Lad <code data-syntax="text">main</code> blive ved B. Prøvegrenen må gerne rykke frem til C.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Ti minutter</h3><p>Byt roller. Prøv først en fast-forward. Flet derefter almindeligt, og kør alle fire tests.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Lav C med den nye grænse og testen. Skift til main, og læs filen højt.</p>
+        <p class="" data-when="1" hidden>Kontrollér med <code data-syntax="shell">git branch -v</code>. Hvad er forskellen på at oprette en gren og et commit?</p>
+        <p class="" data-when="2" hidden>Aflevér et billede af <code data-syntax="shell">git log --graph --oneline --all</code> og peg på de to forældre til E.</p></div></footer>
+    </section>
+
+    <section data-slide id="kilder" class="resources" data-title="Hvor kan I læse videre?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Makkerøvelse　 /　20 minutter</span><b>Gitmejsen　/　25</b></header>
+      <h2 class="heading">Hvor kan I læse videre?</h2>
+      <div class="reading"><article><img src="assets/qr-0.png" alt="QR-kode til Pro Git · Branches"><h3>Pro Git · Branches</h3><p>Læs om commits, HEAD og navnene på grafen.</p></article><article><img src="assets/qr-1.png" alt="QR-kode til git switch"><h3>git switch</h3><p>Se hvad der sker med nye grene og lokale ændringer.</p></article><article><img src="assets/qr-2.png" alt="QR-kode til git merge"><h3>git merge</h3><p>Undersøg fast-forward, fletning og konflikter.</p></article></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Prøv selv at forklare, hvornår et skift ændrer filernes indhold. Find derefter reglen i Git-manualen.</p></div></footer>
+    </section>
+
+    <section data-slide id="videre" class="chapter-photo" data-title="Hvor peger main nu?" data-steps="1">
+      <img class="scene" src="assets/foerste-commit.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> GITMEJSEN　 /　H1 + H2</p>
+        <p class="tag">Gitmejsens sidste spørgsmål</p><h2>Hvor peger<br><strong>main nu?</strong></h2>
+        <p class="line" data-when="0">Du har sendt C til GitHub. Hvem har fået din kode ind i main?</p>
+        <p class="line" data-when="1" hidden>Ingen endnu. Nu skal din makker læse ændringen og afgøre, om den er klar.</p><div class="lower">Fortsæt med Pull requests</div></div>
+    </section>
+
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="lab.js"></script>
+  <script src="../shared/components/workshop.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

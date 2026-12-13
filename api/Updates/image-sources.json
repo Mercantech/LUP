@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-gitmejsen": {
+    "source": ".tools/wing-player/pull-requests/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 49906,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "5e1cd9f2 + Gitmejsens to Git-sæt",
+    "sourceSha256": "512606426e3a71afab2da01096896227b297864b801c389c4fd2ca68ddbffa11",
+    "note": "Pull requests på slide 15, trin 2 i LUP-afspilleren i fuldskærm med fiktiv bruger, lokale data og blokeret ekstern trafik."
+  },
   "slides-http-mqtt-amqp": {
     "source": ".tools/bat/player.png",
     "crop": null,

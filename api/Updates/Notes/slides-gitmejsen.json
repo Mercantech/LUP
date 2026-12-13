@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "title": "Afprøv branches og pull requests med Gitmejsen",
+  "description": "Søg efter Gitmejsen i Slides. I Branches i Git kan I vælge Overblik og Prøv to slags fletning for at flytte grenene på grafen. I Pull requests kan I vælge Prøv et review med din makker. Tryk på 3 aktive lån og Kør test. Kan I finde det tegn, der giver eleven lov til at låne en fjerde ting?",
+  "link": { "path": "/slides/pull-requests", "label": "Åbn Pull requests" },
+  "after": {
+    "id": "slides-gitmejsen",
+    "alt": "Det interaktive review af LoanPolicy.cs viser, at en elev med tre aktive lån fejlagtigt kan låne en fjerde ting."
+  },
+  "authors": ["Mathias"]
+}

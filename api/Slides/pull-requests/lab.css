@@ -1,0 +1,108 @@
+#kodegennemgang .workbench {
+    display: grid;
+    grid-template-rows: 412px 109px 120px;
+    color: #112f35;
+    font: 26px/1.23 Arial, sans-serif;
+}
+#kodegennemgang .pr-window {
+    display: grid;
+    grid-template-columns: 880px 1fr;
+    grid-template-rows: 72px 254px 82px;
+    background: #fffefa;
+    border: 2px solid #463378;
+    border-radius: 17px;
+}
+#kodegennemgang .workbench code {
+    padding: 0;
+    background: transparent;
+    font: 27px/1.2 Consolas, "Liberation Mono", monospace;
+    white-space: pre;
+    color: inherit;
+}
+#kodegennemgang .pr-bar, #kodegennemgang .pr-file, #kodegennemgang .pr-line,
+#kodegennemgang .pr-status, #kodegennemgang .pr-status > div, #kodegennemgang .pr-actions,
+#kodegennemgang .pr-inputs, #kodegennemgang .pr-feedback {
+    display: flex;
+    align-items: center;
+}
+#kodegennemgang .pr-bar {
+    grid-column: 1 / -1;
+    gap: 48px;
+    padding: 0 30px;
+    border-radius: 14px 14px 0 0;
+    background: #463378;
+    color: #fff;
+}
+#kodegennemgang .pr-bar b { font-size: 30px; color: #ffda7d }
+#kodegennemgang .pr-bar span { margin-left: auto }
+#kodegennemgang .workbench button {
+    border: 2px solid #463378;
+    border-radius: 10px;
+    background: #fffefa;
+    color: #463378;
+    font: 700 27px/1.1 Arial, sans-serif;
+    height: 62px;
+    cursor: pointer;
+}
+#kodegennemgang .pr-bar button {
+    color: #fff;
+    background: transparent;
+    border: 0;
+    height: 48px;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    font-size: 25px;
+}
+#kodegennemgang .pr-file {
+    padding: 0 32px;
+    height: 62px;
+    justify-content: space-between;
+    font-weight: 700;
+    color: #463378;
+    border-bottom: 1px solid #d5cfdf;
+}
+#kodegennemgang .pr-diff code { font-size: 28px }
+#kodegennemgang .pr-line { height: 64px; padding-left: 73px }
+#kodegennemgang .pr-line b { width: 73px; margin-left: -73px; text-align: center; font-size: 33px }
+#kodegennemgang .pr-removed { background: #ffe3d9; color: #8d3316 }
+#kodegennemgang .pr-added { background: #d3f5e5; color: #005b46 }
+#kodegennemgang .pr-line code { color: #112f35 }
+#kodegennemgang .pr-probe {
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    padding: 0 31px;
+    border-left: 2px solid #d5cfdf;
+}
+#kodegennemgang .pr-probe strong { font-size: 31px }
+#kodegennemgang .pr-probe b { font-size: 28px }
+#kodegennemgang .pr-inputs, #kodegennemgang .pr-actions { gap: 16px }
+#kodegennemgang .pr-actions button, #kodegennemgang .pr-inputs button { flex: auto; padding: 0 18px }
+#kodegennemgang .pr-inputs button[aria-pressed="true"] { border-color: #463378; background: #ffcf52; color: #112f35 }
+#kodegennemgang .pr-status {
+    grid-column: 1 / -1;
+    padding: 0 31px;
+    border-top: 2px solid #d5cfdf;
+    background: #f0ecfa;
+    border-radius: 0 0 15px 15px;
+    justify-content: space-between;
+}
+#kodegennemgang .pr-status > div { gap: 14px }
+#kodegennemgang .pr-status strong { margin-left: 10px; font-size: 28px }
+#kodegennemgang [data-tone="bad"] { color: #a42e0c }
+#kodegennemgang [data-tone="good"] { color: #00634f }
+#kodegennemgang .pr-actions [data-pr="merge"] { background: #463378; color: white }
+#kodegennemgang .pr-actions .pr-ready { border-color: #007660; background: #007660; color: white }
+#kodegennemgang .workbench button:disabled {
+    color: #596362;
+    border-color: #c1c5c1;
+    background: #e8e8e3;
+    cursor: default;
+}
+#kodegennemgang .workbench button:enabled:hover { background: #ffcf52; color: #112f35 }
+#kodegennemgang .workbench button:focus-visible { outline: 4px solid #f4774c; outline-offset: 3px }
+#kodegennemgang .pr-feedback {
+    padding: 0 30px;
+    border-left: 10px solid #f4774c;
+    font: 700 31px/1.23 Arial, sans-serif;
+}

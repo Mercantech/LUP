@@ -2474,5 +2474,343 @@
       }
     ],
     "cover": "previews/plads-42.webp"
+  },
+  {
+    "slug": "git-branches",
+    "title": "Branches i Git med Gitmejsen",
+    "subject": "Versionsstyring",
+    "level": "H1 og H2",
+    "description": "Hvad sker der med dine filer, når du skifter branch? Flyt selv HEAD, gem en ny lånegrænse, og afprøv to slags fletning i Gitmejsens værksted.",
+    "characterSlugs": [
+      "gitmejsen"
+    ],
+    "keywords": [
+      "Git",
+      "GitHub",
+      "Git Mejsen",
+      "Gitmejsen",
+      "branches",
+      "gren",
+      "branch",
+      "git switch",
+      "git checkout",
+      "HEAD",
+      "commit",
+      "merge",
+      "fast-forward",
+      "konflikt",
+      "stash",
+      "push",
+      "pull",
+      "fetch",
+      "origin",
+      "staging",
+      "LoanDesk",
+      "udstyrslån"
+    ],
+    "slides": [
+      {
+        "id": "branches",
+        "title": "Branches i Git med Gitmejsen",
+        "thumbnail": "previews/branches.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Hvor vil du begynde?",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Hvem tør ændre lånegrænsen?",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "peger",
+        "title": "En branch er et navn, der peger på et commit",
+        "thumbnail": "previews/peger.webp"
+      },
+      {
+        "id": "opret",
+        "title": "Skal jeg også skifte til den nye gren?",
+        "thumbnail": "previews/opret.webp"
+      },
+      {
+        "id": "foerste-commit",
+        "title": "Hvilket navn flytter sig, når du committer?",
+        "thumbnail": "previews/foerste-commit.webp"
+      },
+      {
+        "id": "hvor-er-c",
+        "title": "Er min rettelse væk?",
+        "thumbnail": "previews/hvor-er-c.webp"
+      },
+      {
+        "id": "arbejdsmappe",
+        "title": "Hvad bliver gemt?",
+        "thumbnail": "previews/arbejdsmappe.webp"
+      },
+      {
+        "id": "tre-steder",
+        "title": "Hvad sammenligner Git?",
+        "thumbnail": "previews/tre-steder.webp"
+      },
+      {
+        "id": "gem",
+        "title": "Gem reglen og testen sammen",
+        "thumbnail": "previews/gem.webp"
+      },
+      {
+        "id": "ufaerdig",
+        "title": "Hvad sker der med min ufærdige kode?",
+        "thumbnail": "previews/ufaerdig.webp"
+      },
+      {
+        "id": "stash",
+        "title": "Et hurtigt skift midt i arbejdet",
+        "thumbnail": "previews/stash.webp"
+      },
+      {
+        "id": "fast-forward",
+        "title": "Kan main nå C uden at miste noget?",
+        "thumbnail": "previews/fast-forward.webp"
+      },
+      {
+        "id": "deling",
+        "title": "Hvad hvis din makker også har gemt noget?",
+        "thumbnail": "previews/deling.webp"
+      },
+      {
+        "id": "vaerksted",
+        "title": "Hvornår laver Git et nyt merge-commit?",
+        "thumbnail": "previews/vaerksted.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Kan du bevise, at historikken har delt sig?",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "konflikt",
+        "title": "Når begge grene retter samme linje",
+        "thumbnail": "previews/konflikt.webp"
+      },
+      {
+        "id": "loesning",
+        "title": "Afslut en konflikt i dit lokale øverepo",
+        "thumbnail": "previews/loesning.webp"
+      },
+      {
+        "id": "samarbejde",
+        "title": "Hvem kan se C?",
+        "thumbnail": "previews/samarbejde.webp"
+      },
+      {
+        "id": "push",
+        "title": "Giv din makker adgang til forsøget",
+        "thumbnail": "previews/push.webp"
+      },
+      {
+        "id": "fetch",
+        "title": "Er origin/main det samme som main?",
+        "thumbnail": "previews/fetch.webp"
+      },
+      {
+        "id": "afvist",
+        "title": "Din makkers push kom først. Hvad gør du?",
+        "thumbnail": "previews/afvist.webp"
+      },
+      {
+        "id": "oprydning",
+        "title": "Hvornår kan du fjerne en branch?",
+        "thumbnail": "previews/oprydning.webp"
+      },
+      {
+        "id": "oevelse",
+        "title": "Kan I frembringe begge historier?",
+        "thumbnail": "previews/oevelse.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan I læse videre?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "videre",
+        "title": "Hvor peger main nu?",
+        "thumbnail": "previews/videre.webp"
+      }
+    ],
+    "cover": "previews/branches.webp"
+  },
+  {
+    "slug": "pull-requests",
+    "title": "Pull requests med Gitmejsen",
+    "subject": "Versionsstyring",
+    "level": "H1 og H2",
+    "description": "Skal en elev kunne låne et fjerde kamera? Læs en C#-diff, giv feedback, kør fire tests, og følg en pull request fra første forslag til fletning på GitHub.",
+    "characterSlugs": [
+      "gitmejsen"
+    ],
+    "keywords": [
+      "Git",
+      "GitHub",
+      "Git Mejsen",
+      "Gitmejsen",
+      "pull request",
+      "PR",
+      "kodegennemgang",
+      "review",
+      "base",
+      "head",
+      "compare",
+      "CI",
+      "merge",
+      "squash",
+      "rebase",
+      "diff",
+      "issue",
+      "C#",
+      "xUnit",
+      "LoanDesk",
+      "udstyrslån"
+    ],
+    "slides": [
+      {
+        "id": "pull-requests",
+        "title": "Pull requests med Gitmejsen",
+        "thumbnail": "previews/pull-requests.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Hvor vil du begynde?",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "forslag",
+        "title": "Hvad beder du egentlig om?",
+        "thumbnail": "previews/forslag.webp"
+      },
+      {
+        "id": "pull",
+        "title": "Kan jeg åbne en PR med git pull?",
+        "thumbnail": "previews/pull.webp"
+      },
+      {
+        "id": "klar",
+        "title": "Hvilken kode kan din makker se?",
+        "thumbnail": "previews/klar.webp"
+      },
+      {
+        "id": "retning",
+        "title": "Hvilken gren skal modtage ændringen?",
+        "thumbnail": "previews/retning.webp"
+      },
+      {
+        "id": "beskrivelse",
+        "title": "Gør det let at finde fejlen",
+        "thumbnail": "previews/beskrivelse.webp"
+      },
+      {
+        "id": "kladde",
+        "title": "Er du klar til at bede om review?",
+        "thumbnail": "previews/kladde.webp"
+      },
+      {
+        "id": "diff",
+        "title": "Hvad har ændret sig?",
+        "thumbnail": "previews/diff.webp"
+      },
+      {
+        "id": "reglen",
+        "title": "Hvornår tæller vi det nye lån med?",
+        "thumbnail": "previews/reglen.webp"
+      },
+      {
+        "id": "fjerde",
+        "title": "Hvilket input afslører fejlen?",
+        "thumbnail": "previews/fjerde.webp"
+      },
+      {
+        "id": "testdata",
+        "title": "Blev testen ændret af den rigtige grund?",
+        "thumbnail": "previews/testdata.webp"
+      },
+      {
+        "id": "staerk-feedback",
+        "title": "Hvilken kommentar kan man handle på?",
+        "thumbnail": "previews/staerk-feedback.webp"
+      },
+      {
+        "id": "review",
+        "title": "Hvad betyder din vurdering?",
+        "thumbnail": "previews/review.webp"
+      },
+      {
+        "id": "kodegennemgang",
+        "title": "Må det fjerde lån slippe igennem?",
+        "thumbnail": "previews/kodegennemgang.webp"
+      },
+      {
+        "id": "rettelse",
+        "title": "Skal en rettelse have en ny pull request?",
+        "thumbnail": "previews/rettelse.webp"
+      },
+      {
+        "id": "checks",
+        "title": "Hvilket bevis giver et grønt flueben?",
+        "thumbnail": "previews/checks.webp"
+      },
+      {
+        "id": "ny-version",
+        "title": "Fire tests er grønne. Hvorfor venter vi?",
+        "thumbnail": "previews/ny-version.webp"
+      },
+      {
+        "id": "tre-prikker",
+        "title": "Hvorfor er ændringen på main usynlig?",
+        "thumbnail": "previews/tre-prikker.webp"
+      },
+      {
+        "id": "konflikt",
+        "title": "Hvem løser konflikten, når main har flyttet sig?",
+        "thumbnail": "previews/konflikt.webp"
+      },
+      {
+        "id": "fletning",
+        "title": "Hvad skal vi gemme?",
+        "thumbnail": "previews/fletning.webp"
+      },
+      {
+        "id": "strategi",
+        "title": "Tre måder at få rettelsen ind på main",
+        "thumbnail": "previews/strategi.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Hvad vælger du til otte små rettelser?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "efter",
+        "title": "Er opgaven færdig, når der står Merged?",
+        "thumbnail": "previews/efter.webp"
+      },
+      {
+        "id": "oevelse",
+        "title": "Kan I få den fjerde genstand afvist?",
+        "thumbnail": "previews/oevelse.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan I læse videre?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Ville du godkende?",
+        "thumbnail": "previews/bevis.webp"
+      }
+    ],
+    "cover": "previews/pull-requests.webp"
   }
 ]

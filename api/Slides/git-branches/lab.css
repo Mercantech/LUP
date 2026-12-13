@@ -1,0 +1,88 @@
+#vaerksted .br-board {
+    display: grid;
+    grid-template-columns: 966px 1fr;
+    grid-template-rows: 370px 72px;
+    background: #112f35;
+    color: #faf7ed;
+    border-radius: 18px;
+}
+#vaerksted .br-graph { display: grid; place-items: center }
+#vaerksted .br-files {
+    display: grid;
+    align-content: space-between;
+    margin: 34px 0;
+    border-left: 2px solid #516a68;
+    padding: 4px 44px;
+    font: bold 28px/1.2 Arial, sans-serif;
+}
+#vaerksted .br-files > div:first-child {
+    color: #ffcf52;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 23px;
+}
+#vaerksted .br-files code {
+    color: #a7dbd1;
+    font: 26px/1.2 Consolas, monospace;
+}
+#vaerksted .br-files strong {
+    display: block;
+    margin-top: 6px;
+    font: bold 35px/1.2 Arial, sans-serif;
+    color: #faf7ed;
+}
+#vaerksted .br-command {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 35px;
+    background: #092226;
+    border-radius: 0 0 18px 18px;
+}
+#vaerksted .br-command span:first-child { color: #ffcf52; font: bold 30px Consolas, monospace }
+#vaerksted .br-command code { color: #faf7ed; font: 29px Consolas, monospace }
+#vaerksted .br-command span:last-child {
+    margin-left: auto;
+    font: 24px Arial, sans-serif;
+    color: #bfdbd4;
+}
+#vaerksted .br-actions {
+    display: grid;
+    grid-template-columns: 200px 338px 328px 204px 1fr 146px;
+    gap: 16px;
+    margin: 22px 0 24px;
+}
+#vaerksted .br-actions button {
+    border: 2px solid #007660;
+    border-radius: 10px;
+    background: #007660;
+    color: white;
+    padding: 0 6px;
+    height: 66px;
+    font: bold 26px/1.1 Arial, sans-serif;
+    cursor: pointer;
+}
+#vaerksted .br-actions button:is([data-branch-action="create"], [data-branch-action="merge"]):enabled {
+    background: #ffcf52;
+    color: #112f35;
+    border-color: #ffcf52;
+}
+#vaerksted .br-actions button:nth-last-child(-n+2) {
+    border-color: #112f35;
+    color: #112f35;
+    background: transparent;
+}
+#vaerksted .br-actions button:disabled {
+    color: #65726d;
+    border-color: #dcdfd7;
+    background: #e8e9df;
+    cursor: default;
+}
+#vaerksted .br-actions button:enabled:hover { background: #112f35; color: white; border-color: #112f35 }
+#vaerksted .br-note {
+    border-left: 8px solid #007660;
+    padding: 0 20px;
+    color: #112f35;
+    font: bold 32px/1.25 Arial, sans-serif;
+}
