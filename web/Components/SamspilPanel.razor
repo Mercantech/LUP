@@ -71,6 +71,10 @@
     {
         <p>Besvar mindst 30 udsagn i Samspil, eller hent det resultat, du allerede har gemt på din Mercantec-konto.</p>
     }
+    @if (InCv && (_result?.Code ?? Section?.Code) is { } storyCode)
+    {
+        <SamspilStories Code="@storyCode" Collapsible="true" />
+    }
     <div class="actions">
         @if (_result is not null)
         {
@@ -85,6 +89,10 @@
     @if (Section is null)
     {
         <p class="privacy">LUP henter kun profilkode, dato og antal svar. Du vælger selv, hvad der kommer med i dit CV.</p>
+    }
+    @if (!InCv && _result is { } profile)
+    {
+        <SamspilStories Code="@profile.Code" />
     }
 </div>
 

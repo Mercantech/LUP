@@ -1,0 +1,322 @@
+{
+  "INTJ": [
+    {
+      "title": "Hvor skal trappen være?",
+      "alt": "Arkitekten holder et lille tårn og tegner etagerne i sin skitsebog.",
+      "quote": "Udefra ser tårnet færdigt ud. Men hvordan kommer man helt op til klokken? Jeg tegner etagerne hver for sig, for så kan jeg se, hvor trappen skal gå igennem.",
+      "question": "Hvad ville du tegne for at forstå noget, du lige har lært?"
+    },
+    {
+      "title": "To hold, ét lokale",
+      "alt": "Arkitekten viser en makker, hvordan kalender, hold og lokaler hænger sammen i en app.",
+      "quote": "Jeg havde egentlig hele vores bookingapp inde i hovedet. Da jeg tegnede den på tavlen, spurgte min makker, hvad der sker, hvis to hold vælger samme lokale. Den havde jeg overset.",
+      "question": "Hvornår har en anden set et hul i din plan?"
+    },
+    {
+      "title": "Ét hus er nok i dag",
+      "alt": "Arkitekten sidder med en enkel husmodel blandt kasserede tegninger i aftensolen.",
+      "quote": "Jeg ville vise en hel by i morgen. Nu sidder jeg stadig og retter på husene. Hvis vi kan vise, hvordan ét hus bruger regnvand, har vi faktisk svaret på opgaven.",
+      "question": "Hvad er den mindste udgave af dit projekt, der viser pointen?"
+    }
+  ],
+  "INTP": [
+    {
+      "title": "Hvor blev regnbuen af?",
+      "alt": "Logikeren drejer et glasprisme i solen og ser farverne på væggen.",
+      "quote": "Der stod i bogen, at et prisme kan dele lyset op. Men lige før var væggen helt grå. Jeg drejer glasset langsomt tilbage, for jeg vil vide, hvornår farverne forsvinder.",
+      "question": "Hvilket lille forsøg ville du lave for at tjekke en forklaring?"
+    },
+    {
+      "title": "Har vi begge fået den sidste billet?",
+      "alt": "Logikeren holder to telefoner med ens gule billetter op foran en makker.",
+      "quote": "Min makker siger, at billetsalget virker. Jeg bliver nysgerrig. Hvad hvis vi begge trykker på køb samtidig? Vi prøver på hver vores telefon, og nu har vi begge plads syv.",
+      "question": "Hvordan kan du få en makker med på at afprøve en tvivl?"
+    },
+    {
+      "title": "Tyve minutter til én fejl",
+      "alt": "Logikeren stiller et rødt minutur ved sin computer, mens han ser på koden.",
+      "quote": "Én fejl i koden, og pludselig har jeg fem ting, jeg vil undersøge. Holdet venter på mig. Jeg stiller uret, så jeg husker at dele det, jeg faktisk ved, når det ringer.",
+      "question": "Hvad hjælper dig med at opdage, at du er på vej ud ad et sidespor?"
+    }
+  ],
+  "ENTJ": [
+    {
+      "title": "Først hen til keglen",
+      "alt": "Kommandøren sidder med sin computer på gulvet og ser en lille lilla robot køre mod en kegle.",
+      "quote": "Der er en hel kasse med sensorer, og jeg har aldrig programmeret en robot. Jeg sætter en kegle på gulvet. Når jeg ved, hvor den skal stoppe, ved jeg også, hvad jeg skal lære først.",
+      "question": "Hvilket lille mål ville gøre en ny opgave lettere at gå til?"
+    },
+    {
+      "title": "Jeg var lige ved at lukke mødet",
+      "alt": "Kommandøren lytter til en holdkammerat, som viser sin skitse af en app til pladsbestilling.",
+      "quote": "Jeg troede, vi var enige om at vise en liste over ledige pladser. Så fik jeg øje på min makkers skitse. Nu beder jeg alle vise deres forslag, før vi vælger.",
+      "question": "Hvordan opdager du, om nogen stadig har noget på hjerte?"
+    },
+    {
+      "title": "Batteriet er næsten fladt",
+      "alt": "Kommandøren viser klassen et diagram på papir, mens computeren advarer om lavt batteri.",
+      "quote": "Vi har fem minutter, og computeren går snart ud. Hvad skal klassen huske, når vi er færdige? Jeg tager tegningen frem, og min makker viser med hænderne, hvilken vej pakken skal.",
+      "question": "Hvad ville du beholde i en fremlæggelse, hvis alt det tekniske svigtede?"
+    }
+  ],
+  "ENTP": [
+    {
+      "title": "Hvad hvis vi folder vingerne om?",
+      "alt": "Debattøren løfter et spidst papirfly over et andet fly med brede vinger.",
+      "quote": "Vi fik en opskrift på et papirfly. Allerede ved anden fold ville jeg prøve noget andet. Hvis vi kaster begge fly fra samme sted, kan vi se, hvad brede vinger gør ved turen.",
+      "question": "Hvilken regel har du fået lyst til at undersøge ved at ændre den?"
+    },
+    {
+      "title": "Fire knapper eller én?",
+      "alt": "Debattøren viser en makker to papirskitser med henholdsvis fire knapper og én stor knap.",
+      "quote": "Vi har brugt et kvarter på at diskutere farven på den fjerde knap. Jeg tegner en ny skærm med én stor knap. Nu taler vi om, hvad brugeren egentlig skal kunne.",
+      "question": "Hvilket spørgsmål kunne åbne en samtale, der er gået i stå?"
+    },
+    {
+      "title": "Den lilla bil får chancen",
+      "alt": "Debattøren vælger en lilla racerbil blandt mange modeller på bordet under uret.",
+      "quote": "Lige før start får jeg altid lyst til at prøve én idé mere. Min makker spørger, hvilken bil vi tør stille op med nu. Jeg vælger den lilla og gemmer resten til næste løb.",
+      "question": "Hvad skal der til, før du kan lægge en god idé til side?"
+    }
+  ],
+  "INFJ": [
+    {
+      "title": "Hvem vander i ferien?",
+      "alt": "En elev med høretelefoner om halsen sætter en fugtsensor i jorden ved en plante i drivhuset.",
+      "quote": "Vores pedel går hele vejen ned i drivhuset for at tjekke jorden. Jeg måler fugten før og efter vanding, så jeg kan finde ud af, hvornår det giver mening at sende ham en besked.",
+      "question": "Hvem kunne få glæde af det, du er ved at lære?"
+    },
+    {
+      "title": "Et tryk mere",
+      "alt": "I kantinen viser en elev en grøn knap på sin mobil, mens hendes makker lytter med pennen klar.",
+      "quote": "Hun trykker på den grønne knap igen. Jeg får lyst til at forklare, at billedet allerede er sendt, men spørger i stedet, hvad hun ventede på. Hun savner et tegn på, at det lykkedes.",
+      "question": "Hvornår har du sidst opdaget noget ved at vente med at forklare?"
+    },
+    {
+      "title": "Den røde nål på kortet",
+      "alt": "En bekymret elev med en potteplante peger på en rød markering på skolens digitale oversigtskort.",
+      "quote": "Gæsterne er allerede på vej ind, og pludselig er jeg i tvivl. Jeg spørger en ny elev, om den røde nål viser, hvor han står, eller hvor han skal hen. Han er også i tvivl.",
+      "question": "Hvilken tvivl ville du dele med gruppen med det samme?"
+    }
+  ],
+  "INFP": [
+    {
+      "title": "Min kat som ikon",
+      "alt": "En elev tegner poter og et katteansigt i sin skitsebog ved siden af en sovende rød kat og en tablet.",
+      "quote": "Jeg skal lære at tegne ikoner, så jeg bruger min kat som model. Hver gang jeg fjerner en streg, gør jeg billedet mindre på skærmen. Kan jeg stadig kende ham?",
+      "question": "Hvad ville du selv bruge som model i en øvelse?"
+    },
+    {
+      "title": "En stjerne og en trekant",
+      "alt": "To elever sammenligner en papirstjerne og en trekant med to runde brikker i rødt og grønt.",
+      "quote": "Min makker har klippet røde og grønne brikker til vores spil. Jeg tænker på min bror, som har svært ved at skelne de farver. Vi prøver at give hvert hold sin egen form.",
+      "question": "Hvem får lettere ved at være med, hvis I ændrer én detalje?"
+    },
+    {
+      "title": "Den sidste linje tekst",
+      "alt": "En elev med grønne høretelefoner tjekker undertekster og lydspor på en video af en skateboarder.",
+      "quote": "Vi skal aflevere om lidt, og jeg mangler både farver og undertekster. Jeg slår lyden fra og ser filmen én gang til. Jeg vil være sikker på, at man kan følge med uden lyd.",
+      "question": "Hvad vil du helst bevare, når tiden er knap?"
+    }
+  ],
+  "ENFJ": [
+    {
+      "title": "Hvorfor drejer robotten?",
+      "alt": "En elev peger på et gult hjul på en lille robot, mens en klassekammerat med briller lytter.",
+      "quote": "Jeg viser min makker, hvordan jeg får robotten til at dreje. Så spørger hun, hvad der sker, hvis begge hjul kører baglæns. Vi bytter plads, for nu vil jeg se, hvordan hun ville gøre.",
+      "question": "Hvilket spørgsmål fra en makker har gjort dig nysgerrig?"
+    },
+    {
+      "title": "Mikrofonen skifter hænder",
+      "alt": "En elev drejer en stor mikrofon hen mod en smilende klassekammerat under en podcastoptagelse.",
+      "quote": "Jeg er lige ved at genfortælle min makkers historie i vores podcast. Så husker jeg, hvor sjovt han selv fortalte den i pausen. Jeg drejer mikrofonen hen til ham og spørger, hvordan det begyndte.",
+      "question": "Hvem kunne du give ordet næste gang?"
+    },
+    {
+      "title": "Tyve minutter til min egen kode",
+      "alt": "En elev stiller et rødt minutur ved sin bærbare computer, mens to andre arbejder sammen i baggrunden.",
+      "quote": "To fra gruppen vil gerne have hjælp, og min egen kode kan stadig ikke gemme en fil. Jeg beder dem prøve sammen, mens jeg sætter uret til tyve minutter. Så mødes vi igen.",
+      "question": "Hvornår har du selv brug for at arbejde i fred?"
+    }
+  ],
+  "ENFP": [
+    {
+      "title": "En løkke med bas på",
+      "alt": "En elev med røde krøller trykker på farvede, lysende taster i et musikstudie.",
+      "quote": "Jeg vil høre, hvad en løkke i kode kan gøre. Jeg optager fire trommeslag og får dem til at gentage sig. Da jeg flytter ét slag, lyder det pludselig som en helt anden sang.",
+      "question": "Hvilket begreb kunne du prøve at sætte lyd på?"
+    },
+    {
+      "title": "En aflevering på skærmen",
+      "alt": "Ved basketballbanen viser en elev en spiller en tablet med en tegnet bane, prikker og pile.",
+      "quote": "Min ven fortæller, at nye spillere har svært ved at huske vores aftaler på banen. Jeg tegner den første aflevering på min tablet og beder ham vise den næste. Måske kan vi animere det sammen.",
+      "question": "Hvilken idé har du fået ved at lytte til en andens hobby?"
+    },
+    {
+      "title": "Lyd på før koncerten",
+      "alt": "En elev sætter et lilla kabel i lydanlægget foran en scene og holder øje med de grønne lys.",
+      "quote": "Jeg får en idé til et vildt ekko på omkvædet, men om fem minutter åbner dørene. Jeg gemmer idéen til næste gang, vi øver, og tjekker kablerne ét ad gangen, så alle i bandet kan høres.",
+      "question": "Hvilken lille opgave skal du afslutte, før du følger en ny idé?"
+    }
+  ],
+  "ISTJ": [
+    {
+      "title": "En halv millimeter for bred",
+      "alt": "En rødhåret elev måler en orange terning med en skydelære ved siden af en 3D-printer.",
+      "quote": "Min første terning blev en halv millimeter for bred. Nu ændrer jeg kun farten på printeren og måler igen. Så ved jeg, om det var farten, der gjorde forskellen.",
+      "question": "Hvad ville du ændre først, hvis dit print blev for stort?"
+    },
+    {
+      "title": "Hvor skal det gule kabel sidde?",
+      "alt": "En elev holder et gult netværkskabel og en skriveplade, mens hans makker peger på en port i et netværksskab.",
+      "quote": "Jeg læser portene op fra min tegning, og min makker peger på dem i skabet. På den måde opdager vi, at jeg har byttet rundt på to kabler, inden vi kobler hele lokalet på.",
+      "question": "Hvilken detalje ville du bede en makker tjekke sammen med dig?"
+    },
+    {
+      "title": "Fem minutter til fremlæggelsen",
+      "alt": "En bekymret elev holder et USB-stik foran en bærbar computer med en rød advarselstrekant på skærmen.",
+      "quote": "Computeren vil ikke åbne vores præsentation. Jeg har mest lyst til at finde fejlen med det samme, men om fem minutter kommer publikum. Jeg prøver PDF-kopien på mit USB-stik først.",
+      "question": "Hvornår ville du skifte fra fejlsøgning til en reserveplan?"
+    }
+  ],
+  "ISFJ": [
+    {
+      "title": "Kan man høre begge stemmer?",
+      "alt": "En elev med blågrønt tørklæde holder hovedtelefonerne mod øret og justerer en skyder på en mixerpult ved en mikrofon.",
+      "quote": "På vores første optagelse kunne jeg næsten ikke høre gæsten. Min makker viste mig mixerpulten, og nu justerer jeg selv lyden, mens vi optager et kort svar og lytter til det sammen.",
+      "question": "Hvad vil du selv prøve, næste gang nogen viser dig noget nyt?"
+    },
+    {
+      "title": "Den første optagelse",
+      "alt": "En elev peger på kameraets lille vippeskærm, mens hendes makker betjener kameraet på et stativ i skolegården.",
+      "quote": "Min makker står på tæer for at se, om hele mit hoved er med i billedet. Jeg viser ham, hvordan han vipper skærmen ud, så han selv kan finde en god vinkel.",
+      "question": "Hvordan kan du hjælpe en makker uden at overtage kameraet?"
+    },
+    {
+      "title": "Vi går snart i luften",
+      "alt": "En elev rækker et sammenrullet blåt kabel til en makker og beholder den anden hånd på sin computer i studiet.",
+      "quote": "Jeg plejer at klare kablerne, men i dag skal jeg styre lyden for første gang. Jeg beder en makker om at tage det sidste kabel, så jeg kan nå min lydprøve.",
+      "question": "Hvad kunne du give videre for at få tid til at øve dig?"
+    }
+  ],
+  "ESTJ": [
+    {
+      "title": "Tre ture gennem svinget",
+      "alt": "En elev læner sig ned i bordhøjde og følger en lille robot på hjul langs en snoet sort streg.",
+      "quote": "Robotten klarede svinget én gang, og jeg var lige ved at kalde den færdig. Nu skal den klare tre ture i træk, for jeg vil vide, om min kode virker hver gang.",
+      "question": "Hvordan ville du teste, om robotten også klarer et skarpere sving?"
+    },
+    {
+      "title": "Hvem tester broen?",
+      "alt": "En elev flytter en gul seddel på en opgavetavle foran to klassekammerater og en lille bromodel af træ.",
+      "quote": "Vi har tre, der gerne vil bygge broen, og ingen, der har tænkt på at teste den. Jeg flytter prøven frem på tavlen, så vi kan nå at ændre konstruktionen, hvis den knækker.",
+      "question": "Hvilken opgave bliver let glemt, når I fordeler arbejdet?"
+    },
+    {
+      "title": "Et nyt løb mod kurven",
+      "alt": "En elev peger på en magnet på en taktiktavle mellem to svedige basketballspillere under en timeout.",
+      "quote": "Vi har kun én timeout tilbage. Jeg spørger, hvorfor afleveringen bliver stoppet, og min medspiller viser, hvor hun bliver dækket op. Sammen flytter vi brikkerne, så hun får plads til at løbe fri.",
+      "question": "Hvem har det bedste udsyn til det, der får jeres plan til at gå galt?"
+    }
+  ],
+  "ESFJ": [
+    {
+      "title": "Hvad gør den grønne knap?",
+      "alt": "En lyshåret elev viser en makker sin telefon med en rød cykel og en grøn knap på skærmen ved et cafébord.",
+      "quote": "Jeg viser min makker vores cykelapp og spørger, hvad han tror, der sker, når han trykker. Han vil se prisen, og jeg troede, det var tydeligt, at han booker cyklen.",
+      "question": "Hvad skulle der stå på knappen, så ingen booker ved en fejl?"
+    },
+    {
+      "title": "En plads ved spillebordet",
+      "alt": "En elev trækker en orange stol ud og byder en ny spiller med rygsæk hen til et bord med spillebrikker og terninger.",
+      "quote": "Jeg kan huske, hvor akavet det var at stå og kigge på. Så jeg trækker en stol ud og spørger, om den nye vil være på mit hold, mens vi spiller første runde.",
+      "question": "Hvad ville gøre det nemmere for dig at komme med i et spil?"
+    },
+    {
+      "title": "Sol eller måne på plakaten?",
+      "alt": "En elev sidder mellem to klassekammerater, der viser hver sin plakat med en orange sol eller en gul måne over blå bølger.",
+      "quote": "Vi skal sende plakaten til tryk om lidt, og jeg har lyst til bare at slå plat eller krone. I stedet spørger jeg, hvilken plakat der bedst fortæller, at koncerten foregår om aftenen.",
+      "question": "Hvilket spørgsmål kan hjælpe jer med at vælge, når I er uenige?"
+    }
+  ],
+  "ISTP": [
+    {
+      "title": "Tre lys og én drejeknap",
+      "alt": "En elev med beskyttelsesbriller i panden drejer på en knap ved tre lysende dioder på værkstedsbordet.",
+      "quote": "Jeg gætter på, at alle tre dioder lyser svagere, når jeg drejer knappen mod venstre. Først efter forsøget kigger jeg på diagrammet, for nu ved jeg, hvad jeg skal lede efter.",
+      "question": "Hvad ville du gætte på, før du drejede knappen?"
+    },
+    {
+      "title": "Et hop gennem muren",
+      "alt": "To elever ser på et computerspil. Den ene peger på en lille rød figur, der sidder fast i en mur.",
+      "quote": "Jeg har fundet det ene sted, hvor vores figur hopper ind i muren. Jeg beder min makker gentage hoppet, mens jeg følger koden, så vi begge kan se, hvornår det går galt.",
+      "question": "Hvordan ville du vise en makker, hvad der udløser fejlen?"
+    },
+    {
+      "title": "Lærredet er blåt",
+      "alt": "En elev undersøger et kabel ved en projektor. Lærredet bag ham viser kun en blå flade.",
+      "quote": "Vi skal fremlægge om to minutter, og lærredet er stadig blåt. Jeg tjekker først, om stikket sidder ordentligt. Hvis jeg skifter kabel og genstarter computeren på én gang, finder jeg aldrig ud af, hvad der hjalp.",
+      "question": "Hvad tjekker du først, når tiden er knap?"
+    }
+  ],
+  "ISFP": [
+    {
+      "title": "Den samme sol to gange",
+      "alt": "En elev tegner en gylden sol på lyst papir ved siden af en anden sol på mørkeblå baggrund.",
+      "quote": "Jeg tegner den samme sol på to forskellige baggrunde og holder skitsebogen ud i strakt arm. Nu kan jeg se, hvorfor de tynde stråler næsten forsvinder på den lyse side.",
+      "question": "Hvilken lille forskel vil du undersøge med to skitser?"
+    },
+    {
+      "title": "Kan du nå kurven?",
+      "alt": "En elev ser sin makker prøve en telefon. På bordet ligger to skitser med indkøbskurven øverst og nederst på skærmen.",
+      "quote": "Jeg synes, kurven sidder for højt i vores app. Jeg beder min makker åbne den med én hånd og holder øje med, om hun skal flytte grebet for at nå den.",
+      "question": "Hvad kan du lære ved at se på brugerens hænder?"
+    },
+    {
+      "title": "Pilen ved hjørnet",
+      "alt": "En elev med pensler i tasken taper en stor blå pil fast på et gult skilt, mens gæster går gennem skolegangen.",
+      "quote": "De første gæster er allerede kommet, og flere går forbi indgangen til salen. Jeg flytter pilen hen til hjørnet, så de kan se den, inden de skal vælge vej.",
+      "question": "Hvordan kan du se, om det nye skilt hjælper?"
+    }
+  ],
+  "ESTP": [
+    {
+      "title": "Hvor stejl må rampen være?",
+      "alt": "En elev med omvendt kasket følger en lille robot på hjul, der kører op ad en paprampe på skolegangen.",
+      "quote": "Robotten klarer den flade gang i første forsøg. Jeg bygger en rampe af pap og hæver den lidt for hver tur, for jeg vil se, hvornår hjulene begynder at glide.",
+      "question": "Hvordan ville du gøre det næste forsøg lidt sværere?"
+    },
+    {
+      "title": "To fly i skolegården",
+      "alt": "To elever gør klar til at kaste et gult og et hvidt papirfly i skolegården.",
+      "quote": "Vi har diskuteret vingernes form hele pausen. Jeg foreslår, at vi kaster begge fly fra samme streg og bytter efter tre kast, så min makkers stærke kastearm ikke afgør det hele.",
+      "question": "Hvad skal I holde ens for at kunne sammenligne jeres forsøg?"
+    },
+    {
+      "title": "Turnering uden net",
+      "alt": "En elev griber en stak orange kort i badmintonhallen. Computeren viser et overstreget trådløst netværk, og spillere venter i kø.",
+      "quote": "Nettet ryger midt i tilmeldingen, og køen vokser. Jeg deler nummererede kort ud og skriver hvert nummer ved spillerens navn på papir, så vi kan få alle med i systemet bagefter.",
+      "question": "Hvordan vil du tjekke, at alle er kommet med, når nettet virker igen?"
+    }
+  ],
+  "ESFP": [
+    {
+      "title": "Min stemme i høretelefonerne",
+      "alt": "En elev holder om den ene hovedtelefon og justerer en skydeknap på lydmixeren foran en studiemikrofon.",
+      "quote": "Jeg har lige set min makker indstille lyden til vores podcast. Nu siger jeg den samme velkomst et par gange, mens jeg flytter skydeknappen, så jeg selv kan høre forskellen.",
+      "question": "Hvad vil du prøve selv lige efter en demonstration?"
+    },
+    {
+      "title": "Hvad får vingerne til at dreje?",
+      "alt": "En elev holder en mikrofon hen til en smilende makker med briller, der står bag en lille vindmølle på skolens udstilling.",
+      "quote": "Jeg kan se, at gæsten har mistet tråden i vores forklaring. Jeg beder min makker puste på møllen. Nu drejer vingerne, og gæsten vil selv prøve.",
+      "question": "Hvordan opdager du, at en forklaring har brug for et eksempel?"
+    },
+    {
+      "title": "De sidste ti sekunder",
+      "alt": "En elev redigerer en film med solnedgang over bjerge. Et lille timeglas står på skrivebordet ved siden af skærmen.",
+      "quote": "Vi skal aflevere filmen i aften, og jeg har brug for friske øjne på slutningen. Jeg vender timeglasset og lover gruppen at sende de sidste ti sekunder, så snart sandet er løbet igennem.",
+      "question": "Hvilken lille del kan du nå at vise din gruppe i dag?"
+    }
+  ]
+}

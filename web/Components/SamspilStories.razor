@@ -1,0 +1,94 @@
+@using System.Text.Json
+
+<section class="samspil-stories" aria-label="Tre situationer fra Samspil">
+    @if (Collapsible)
+    {
+        <button type="button" class="secondary story-toggle" @onclick="() => _expanded = !_expanded"
+                aria-expanded="@(_expanded ? "true" : "false")">
+            @(_expanded ? "Skjul fortællinger" : "Se tre situationer fra Samspil")
+        </button>
+    }
+    @if (!Collapsible || _expanded)
+    {
+        <div class="story-heading">
+            <h3>Kan du genkende dig selv?</h3>
+            @if (Code.Contains('X'))
+            {
+                <p>Din profil ligger mellem flere typer. Vælg en fortæller og sammenlign deres oplevelser. Dit resultat ændrer sig ikke.</p>
+                <label>Fortæller
+                    <select @bind="_narrator">
+                        <option value="">Vælg en fortæller</option>
+                        @foreach (var neighbor in Stories.Keys.Where(Matches))
+                        {
+                            <option value="@neighbor">@SamspilCopy.For(neighbor).Name (@neighbor)</option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>
+        @if (Stories.TryGetValue(_narrator, out var scenes))
+        {
+            var profile = SamspilCopy.For(_narrator);
+            var index = profile.Portraits[0];
+            var scene = scenes[_selected];
+            <div class="story-reader @profile.Family" style="--column:@(index % 4);--row:@(index / 4)">
+                <div class="story-choices" role="group" aria-label="Vælg situation">
+                    @for (var i = 0; i < Topics.Length; i++)
+                    {
+                        var choice = i;
+                        <button type="button" aria-pressed="@(choice == _selected ? "true" : "false")" @onclick="() => _selected = choice">
+                            <span class="story-image"><img src="@Sheet(choice)" alt="" loading="lazy" /></span>
+                            @Topics[choice]
+                        </button>
+                    }
+                </div>
+                <article class="story-scene" aria-live="polite" aria-atomic="true">
+                    <div class="story-image"><img src="@Sheet(_selected)" alt="@scene.Alt" loading="lazy" /></div>
+                    <div class="story-text">
+                        <span>@profile.Name (@_narrator) fortæller</span>
+                        <h4>@scene.Title</h4>
+                        <blockquote>»@scene.Quote«</blockquote>
+                        <p>@scene.Question</p>
+                    </div>
+                </article>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter] public bool Collapsible { get; set; }
+
+    private static readonly string[] Topics = ["Læring", "Samarbejde", "Under pres"];
+    private static readonly Dictionary<string, Scene[]> Stories = LoadStories();
+    private bool _expanded;
+    private string? _previousCode;
+    private string _narrator = "";
+    private int _selected;
+
+    protected override void OnParametersSet()
+    {
+        if (_previousCode == Code) return;
+        _previousCode = Code;
+        _narrator = Code.Contains('X') ? "" : Code;
+    }
+
+    private bool Matches(string code) =>
+        code.Length == Code.Length && Code.Select((letter, i) => letter == 'X' || letter == code[i]).All(match => match);
+
+    // All profiles share each sheet. Changing the narrator never sends the profile code.
+    private static string Sheet(int choice) => $"/images/samspil-situationer-{choice + 1}.webp";
+
+    private static Dictionary<string, Scene[]> LoadStories()
+    {
+        using var stream = typeof(SamspilStories).Assembly.GetManifestResourceStream("SamspilStories.json")!;
+        using var data = JsonDocument.Parse(stream);
+        return data.RootElement.EnumerateObject().ToDictionary(item => item.Name,
+            item => item.Value.EnumerateArray().Select(s => new Scene(
+                s.GetProperty("title").GetString()!, s.GetProperty("alt").GetString()!,
+                s.GetProperty("quote").GetString()!, s.GetProperty("question").GetString()!)).ToArray());
+    }
+
+    private sealed record Scene(string Title, string Alt, string Quote, string Question);
+}
