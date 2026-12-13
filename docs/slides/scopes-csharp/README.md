@@ -1,6 +1,6 @@
 # Hvilken kurv får Bilbo?
 
-Følg [Iben, Bilbo og Raymond i LUP](https://lup.dk/slides/scopes-csharp/). I dette forsøg spiller en lille konsolapp rollen som webserver. Kald A og B beder begge om `GET /varer/42`. I hvert kald henter vi de samme tre typer fra .NETs DI-container to gange. Hvilke objekter tror du, Bilbo får igen?
+Følg [Iben, Bilbo og Raymond i LUP](https://lup.dk/slides/scopes-csharp/). I dette forsøg spiller en lille konsolapp rollen som webserver. Kald A og B beder begge om `GET /products/42`. I hvert kald henter vi de samme tre typer fra .NETs DI-container to gange. Hvilke objekter tror du, Bilbo får igen?
 
 ## Kør forsøget
 
@@ -21,16 +21,16 @@ Begge varianter bruger den rigtige DI-container. Der sendes ingen HTTP-kald, og 
 
 ## Læs sporene
 
-I [Program.cs](Program.cs) giver `Sporet<T>` hver ny instans et nummer og skriver en linje, når containeren kalder `Dispose()`. Tællerne starter ved 1 for hver type. Prøv at udfylde den sidste række, før du læser udskriften.
+I [Program.cs](Program.cs) giver `Tracked<T>` hver ny instans et nummer og skriver en linje, når containeren kalder `Dispose()`. Tællerne starter ved 1 for hver type. Prøv at udfylde den sidste række, før du læser udskriften.
 
-| Opslag | Prisskilt · transient | Kurv · scoped | Varekatalog · singleton |
+| Opslag | `PriceTag` · transient | `Cart` · scoped | `ProductCatalog` · singleton |
 | --- | ---: | ---: | ---: |
 | A1 | 1 | 1 | 1 |
 | A2 | 2 | 1 | 1 |
 | B1 | 3 | 2 | 1 |
 | B2 | ? | ? | ? |
 
-Iben kan pege på de to afsluttende klammer i `VisVare`. Ved løkkens slutning forsvinder det lokale navn `kurv`. Ved metodens slutning kalder `using var` automatisk `Dispose()` på scopet. Først dér rydder containeren op i kurven og begge prisskilte. Varekataloget deles frem til appens stop.
+Iben kan pege på de to afsluttende klammer i `ShowProduct`. Ved løkkens slutning forsvinder det lokale navn `cart`. Ved metodens slutning kalder `using var` automatisk `Dispose()` på scopet. Først dér rydder containeren op i kurven og begge prisskilte. Varekataloget deles frem til appens stop.
 
 Bilbo opretter her selv ét scope pr. kald for at gøre grænsen synlig. I en ASP.NET Core-webapp opretter frameworket normalt dette scope. Der kan du få dine services gennem en konstruktør eller som parametre til et endpoint. En scoped kurv kan kun huske data inden for samme kald. Skal kurven overleve næste HTTP-kald, må du gemme indholdet et andet sted, fx i databasen.
 
@@ -38,20 +38,20 @@ Bilbo opretter her selv ét scope pr. kald for at gøre grænsen synlig. I en AS
 
 Gendan filen mellem forsøgene.
 
-1. **H1 · Synlighed.** Skriv `Console.WriteLine(kurv);` lige efter løkkens slutklamme i `VisVare`. Kan programmet starte?
-2. **H1 · Levetid.** Skift `AddScoped<Kurv>()` til `AddTransient<Kurv>()`. Hvilket nummer får kurven i B2? Hvornår ryddes kurv 1 op?
+1. **H1 · Synlighed.** Skriv `Console.WriteLine(cart);` lige efter løkkens slutklamme i `ShowProduct`. Kan programmet starte?
+2. **H1 · Levetid.** Skift `AddScoped<Cart>()` til `AddTransient<Cart>()`. Hvilket nummer får kurven i B2? Hvornår ryddes kurv 1 op?
 3. **H2 · Forkert ejer.** Skift `var di = scope.ServiceProvider;` til `var di = app;`. Hvorfor hjælper det ikke, at der stadig står `CreateScope()` linjen før?
-4. **H2 · Closure.** Indsæt koden nedenfor lige før `var services`. Hvad skriver de to første linjer i terminalen? Prøv derefter at tilgå `antal` direkte uden for `BygTaeller`.
+4. **H2 · Closure.** Indsæt koden nedenfor lige før `var services`. Hvad skriver de to første linjer i terminalen? Prøv derefter at tilgå `quantity` direkte uden for `CreateCounter`.
 
 ```csharp
-var laes = BygTaeller();
-Console.WriteLine(laes());
-Console.WriteLine(laes());
+var next = CreateCounter();
+Console.WriteLine(next());
+Console.WriteLine(next());
 
-static Func<int> BygTaeller()
+static Func<int> CreateCounter()
 {
-    var antal = 0;
-    return () => ++antal;
+    var quantity = 0;
+    return () => ++quantity;
 }
 ```
 
@@ -63,7 +63,7 @@ B2 giver **4, 2, 1**. Du får et nyt prisskilt ved hvert opslag, en ny kurv ved 
 1. Kompileren stopper med `CS0103`. Navnet er kun synligt inde i løkkens blok.
 2. B2 får kurv 4. Kurv 1 bliver stadig ryddet op ved afslutningen af A. Transient afgør, hvornår en ny instans oprettes. Scopet holder her styr på oprydningen.
 3. `app` er rodcontaineren. Opslaget går uden om scopet, og `validateScopes: true` udløser en `InvalidOperationException`, når du beder roden om kurven.
-4. Du får 1 og 2. Lambdaen fastholder variablen, også efter at metoden er vendt tilbage. Det giver dig stadig kun adgang til navnet `antal` inde i metoden.
+4. Du får 1 og 2. Lambdaen fastholder variablen, også efter at metoden er vendt tilbage. Navnet `quantity` er kun synligt inde i `CreateCounter`.
 
 </details>
 

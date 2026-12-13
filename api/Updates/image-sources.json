@@ -1552,14 +1552,14 @@
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
   "slides-scopes-csharp": {
-    "source": ".tools/scopes/player.png",
+    "source": ".tools/scopes-en/player.png",
     "crop": null,
     "size": [1440, 810],
-    "bytes": 115714,
+    "bytes": 103316,
     "captureDate": "2026-12-13",
-    "sourceRevision": "87bb151d + Scopes i C# og .NET",
-    "sourceSha256": "74a2084214bba133c85d968f73dcf94b00bbbb2ddb0713edbf54339bdb21354a",
-    "note": "Forsiden med de tre undervisere i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+    "sourceRevision": "35baf1f3 + engelske kodeeksempler",
+    "sourceSha256": "8aab194bd75cbc7bc3ced34bb5ceabf30ba4a556fc5616eb9e6d0f3ef1e2825e",
+    "note": "Bilbos DI-eksempel på slide 12, trin 2 i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
   },
   "slide-syntax": {
     "source": ".tools/standard-syntax/player.png",

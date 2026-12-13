@@ -4,8 +4,8 @@
     const duration = queue.querySelector('select');
     const format = ms => ms.toLocaleString('da-DK') + ' ms';
 
-    // To ens pladser, tre samtidige kald. A og B får hver sin plads først.
-    // Samme målestok i de to forsøg, så ventetiden kan sammenlignes.
+    // Three concurrent requests share two connections. A and B borrow them first.
+    // Both scenarios use the same time scale so students can compare wait times.
     function timetable(step) {
         const sql = 20;
         const shipping = Number(duration.value);
@@ -48,7 +48,7 @@
         if (button) respond(button.dataset.choice);
     });
 
-    // Efter et valg virker klikkeren stadig. Behold almindelig tastaturbetjening af felterne.
+    // Keep presenter keys working after a choice without overriding native input controls.
     for (const slide of [queue, exercise]) {
         slide.addEventListener('keydown', event => {
             if (!['PageDown','PageUp','Escape'].includes(event.key) || !event.target.matches('button,select')) return;

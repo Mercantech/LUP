@@ -18,7 +18,7 @@
   <section data-slide id="varen" class="iben story" data-title="To kunder åbner den samme vare" data-steps="2">
     <header><span>H1  /  C#</span><span>Iben Ildflue</span><span class="no">02</span></header>
     <h2>To kunder åbner den samme vare</h2>
-    <div class="pair"><div class="visit"><small>Bilbos bod &nbsp; / &nbsp; Vare 42</small><h3>Brombærsyltetøj</h3><img src="assets/bilbo-http-get.webp" alt="Bilbo Backend"><div class="request"><code data-syntax="http">GET /varer/42</code></div></div><div class="visitors"><p><b>A</b> Alma vælger to glas.</p><p><b>B</b> Bo åbner varen lidt senere.</p><div class="explain ">
+    <div class="pair"><div class="visit"><small>Bilbos bod &nbsp; / &nbsp; Vare 42</small><h3>Brombærsyltetøj</h3><img src="assets/bilbo-http-get.webp" alt="Bilbo Backend"><div class="request"><code data-syntax="http">GET /products/42</code></div></div><div class="visitors"><p><b>A</b> Alma vælger to glas.</p><p><b>B</b> Bo åbner varen lidt senere.</p><div class="explain ">
         <div data-at="0"><h3>Hvad må de dele?</h3><p>Alma og Bo ser samme vare. Må de også se den samme kurv?</p></div>
         <div data-at="1"><h3>Varedata kan deles</h3><p>Et uforanderligt katalog kan bruges af begge kunder. Begge må gerne læse samme pris.</p></div>
         <div data-at="2"><h3>Hver sin kurv</h3><p>En kundes valg skal holdes adskilt. Ved næste kald skal appen vide, hvis kurv den skal hente.</p></div>
@@ -35,38 +35,38 @@
     <h2>Hvad mener vi med scope?</h2>
     <div class="triple"><div><img src="assets/iben-thinking.webp" alt="Iben Ildflue"><h3>Iben Ildflue</h3><p>Hvor i koden kan jeg bruge navnet?</p></div><div><img src="assets/bilbo-teamwork.webp" alt="Bilbo Backend"><h3>Bilbo Backend</h3><p>Hvem får det samme objekt?</p></div><div><img src="assets/raymond-curious.webp" alt="Raymond"><h3>Raymond</h3><p>Hvornår er forbindelsen ledig igen?</p></div></div>
     <footer>
-      <p data-at="0">Peg på den person, der kan hjælpe, hvis C# ikke kender navnet kurv.</p>
+      <p data-at="0">Peg på den person, der kan hjælpe, hvis C# ikke kender navnet <code data-syntax="csharp">cart</code>.</p>
       <p data-at="1">Et navns scope er det område i koden, hvor navnet gælder. Kompileren afgør, om det kan bruges på linjen.</p>
       <p data-at="2">Et DI-scope afgrænser, hvem der deler de samme scoped objekter, og hvornår DI rydder op i dem.</p>
       <p data-at="3">Raymond følger lånet af en forbindelse. Det kan slutte længe før HTTP-kaldet.</p>
     </footer>
   </section>
 
-  <section data-slide id="blokken" class="iben example" data-title="Hvor kan Iben bruge antal?" data-steps="2">
+  <section data-slide id="blokken" class="iben example" data-title="Hvor kan Iben bruge quantity?" data-steps="2">
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">04</span></header>
-    <h2>Hvor kan Iben bruge antal?</h2>
+    <h2>Hvor kan Iben bruge quantity?</h2>
     <div class="pair">
-      <figure><figcaption>Varekort.razor.cs   /   Vis pris</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="1">decimal pris = 35m;</span>
+      <figure><figcaption>ProductCard.razor.cs   /   Show price</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="1">decimal price = 35m;</span>
 <span class="line"></span>
-<span class="line">if (valgt)</span>
+<span class="line">if (selected)</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    int antal = 2;</span>
-<span class="line" data-lit="0 1">    Vis(pris * antal);</span>
+<span class="line" data-lit="0">    int quantity = 2;</span>
+<span class="line" data-lit="0 1">    Show(price * quantity);</span>
 <span class="line" data-lit="2">}</span>
 <span class="line"></span>
-<span class="line" data-lit="2">Vis(antal);</span></pre>
+<span class="line" data-lit="2">Show(quantity);</span></pre>
       </figure>
       <aside><img src="assets/iben-debug.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>Find to navne</h3><p>Følg <code data-syntax="csharp">pris</code> og <code data-syntax="csharp">antal</code>. Hvilke af dem kan Iben bruge på den sidste linje?</p></div>
-        <div data-at="1"><h3>70 kr. i blokken</h3><p>Den indre blok kan læse den ydre variabel <code data-syntax="csharp">pris</code>. Hvis varen er valgt, er 35 gange 2 lig med 70.</p></div>
-        <div data-at="2"><h3>CS0103</h3><p>Navnet <code data-syntax="csharp">antal</code> tilhører den indre blok. Efter klammen kan den sidste linje kun se <code data-syntax="csharp">pris</code> af de to.</p></div>
+        <div data-at="0"><h3>Find to navne</h3><p>Følg <code data-syntax="csharp">price</code> og <code data-syntax="csharp">quantity</code>. Hvilke af dem kan Iben bruge på den sidste linje?</p></div>
+        <div data-at="1"><h3>70 kr. i blokken</h3><p>Den indre blok kan læse den ydre variabel <code data-syntax="csharp">price</code>. Hvis varen er valgt, er 35 gange 2 lig med 70.</p></div>
+        <div data-at="2"><h3>CS0103</h3><p>Navnet <code data-syntax="csharp">quantity</code> tilhører den indre blok. Efter klammen kan den sidste linje kun se <code data-syntax="csharp">price</code> af de to.</p></div>
       </div></aside>
     </div>
     <footer>
-      <p data-at="0">Find den klamme, der afslutter blokken med antal. Hvilket navn kan du bruge bagefter?</p>
+      <p data-at="0">Find den klamme, der afslutter blokken med <code data-syntax="csharp">quantity</code>. Hvilket navn kan du bruge bagefter?</p>
       <p data-at="1">Det er regnestykket på linje 6. Hele uddraget kan endnu ikke kompileres.</p>
-      <p data-at="2">Fjern den sidste linje, hvis antal kun skal bruges, når varen er valgt.</p>
+      <p data-at="2">Fjern den sidste linje, hvis <code data-syntax="csharp">quantity</code> kun skal bruges, når varen er valgt.</p>
     </footer>
   </section>
 
@@ -74,24 +74,24 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">05</span></header>
     <h2>Er en synlig variabel altid klar til brug?</h2>
     <div class="pair">
-      <figure><figcaption>Varekort.razor.cs   /   Andet forsøg</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0">int antal;</span>
+      <figure><figcaption>ProductCard.razor.cs   /   Second attempt</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0">int quantity;</span>
 <span class="line"></span>
-<span class="line" data-lit="1">if (valgt)</span>
+<span class="line" data-lit="1">if (selected)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    antal = 2;</span>
+<span class="line" data-lit="1">    quantity = 2;</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line" data-lit="0 2">Vis(antal);</span></pre>
+<span class="line" data-lit="0 2">Show(quantity);</span></pre>
       </figure>
       <aside><img src="assets/iben-thinking.webp" alt="Iben Ildflue"><div class="explain ">
         <div data-at="0"><h3>Nu findes navnet</h3><p>Iben har flyttet erklæringen ud. Kan du finde en vej gennem koden, hvor der mangler en værdi?</p></div>
-        <div data-at="1"><h3>Når varen er valgt</h3><p>Her får <code data-syntax="csharp">antal</code> værdien 2. Den anden vej springer hele blokken over.</p></div>
-        <div data-at="2"><h3>CS0165</h3><p>C# afviser læsningen. Hvis ingen valgte glas betyder nul, kan vi skrive <code data-syntax="csharp">int antal = valgt ? 2 : 0;</code>.</p></div>
+        <div data-at="1"><h3>Når varen er valgt</h3><p>Her får <code data-syntax="csharp">quantity</code> værdien 2. Den anden vej springer hele blokken over.</p></div>
+        <div data-at="2"><h3>CS0165</h3><p>C# afviser læsningen. Hvis ingen valgte glas betyder nul, kan vi skrive <code data-syntax="csharp">int quantity = selected ? 2 : 0;</code>.</p></div>
       </div></aside>
     </div>
     <footer>
-      <p data-at="0">Prøv begge værdier af valgt, inden du går videre.</p>
+      <p data-at="0">Prøv begge værdier af <code data-syntax="csharp">selected</code>, inden du går videre.</p>
       <p data-at="1">Kompileren skal kunne se en tildeling på alle veje frem til læsningen.</p>
       <p data-at="2">Vælg en startværdi med mening. Hvis der ingen er, så behold brugen inde i grenen.</p>
     </footer>
@@ -101,18 +101,18 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">06</span></header>
     <h2>Hvornår har et mønster fundet en vare?</h2>
     <div class="pair">
-      <figure><figcaption>C#   /   Mønstergenkendelse</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 1">if (svar is Jam vare &amp;&amp; vare.Stock &gt;= 2)</span>
+      <figure><figcaption>C#   /   Pattern matching</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 1">if (response is Jam jam &amp;&amp; jam.Stock &gt;= 2)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    Vis(vare.Name);</span>
+<span class="line" data-lit="1">    Show(jam.Name);</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line" data-lit="2">Vis(vare.Name);</span></pre>
+<span class="line" data-lit="2">Show(jam.Name);</span></pre>
       </figure>
       <aside><img src="assets/iben-idea.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>Se på højre side</h3><p>Hvorfor er det sikkert at læse <code data-syntax="csharp">vare.Stock</code> efter <code data-syntax="csharp">&amp;&amp;</code>?</p></div>
-        <div data-at="1"><h3>Kun ved et match</h3><p>C# undersøger kun lageret, når <code data-syntax="csharp">svar</code> er en Jam. På den vej har <code data-syntax="csharp">vare</code> fået en værdi.</p></div>
-        <div data-at="2"><h3>I scope uden værdi</h3><p>Her er mønstervariablen synlig i den omgivende blok. Hvis typen ikke passer, er <code data-syntax="csharp">vare</code> aldrig tildelt.</p></div>
+        <div data-at="0"><h3>Se på højre side</h3><p>Hvorfor er det sikkert at læse <code data-syntax="csharp">jam.Stock</code> efter <code data-syntax="csharp">&amp;&amp;</code>?</p></div>
+        <div data-at="1"><h3>Kun ved et match</h3><p>C# undersøger kun lageret, når <code data-syntax="csharp">response</code> er en Jam. På den vej har <code data-syntax="csharp">jam</code> fået en værdi.</p></div>
+        <div data-at="2"><h3>I scope uden værdi</h3><p>Her er mønstervariablen synlig i den omgivende blok. Hvis typen ikke passer, er <code data-syntax="csharp">jam</code> aldrig tildelt.</p></div>
       </div></aside>
     </div>
     <footer>
@@ -126,23 +126,23 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">07</span></header>
     <h2>Hvad husker Iben ved næste klik?</h2>
     <div class="pair">
-      <figure><figcaption>Antal.razor   /   Blazor</figcaption>
-        <pre data-syntax="razor" data-syntax-theme="dark" style="--size:25px"><span class="line" data-lit="0">&lt;button @onclick="Tilføj"&gt;Et glas mere&lt;/button&gt;</span>
-<span class="line" data-lit="0">&lt;p&gt;Antal glas · @antal&lt;/p&gt;</span>
+      <figure><figcaption>Quantity.razor   /   Blazor</figcaption>
+        <pre data-syntax="razor" data-syntax-theme="dark" style="--size:25px"><span class="line" data-lit="0">&lt;button @onclick="Add"&gt;Add one jar&lt;/button&gt;</span>
+<span class="line" data-lit="0">&lt;p&gt;Jars: @quantity&lt;/p&gt;</span>
 <span class="line"></span>
 <span class="line">@code {</span>
-<span class="line" data-lit="2">    private int antal;</span>
+<span class="line" data-lit="2">    private int quantity;</span>
 <span class="line"></span>
-<span class="line">    private void Tilføj()</span>
+<span class="line">    private void Add()</span>
 <span class="line">    {</span>
-<span class="line" data-lit="1">        int ekstra = 1;</span>
-<span class="line" data-lit="1">        antal += ekstra;</span>
+<span class="line" data-lit="1">        int extra = 1;</span>
+<span class="line" data-lit="1">        quantity += extra;</span>
 <span class="line">    }</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/iben-click.webp" alt="Iben Ildflue"><div class="explain ">
         <div data-at="0"><h3>Klik to gange</h3><p>Første visning viser 0. Hvilket tal står på skærmen efter to klik på den samme komponent?</p></div>
-        <div data-at="1"><h3>1 og derefter 2</h3><p>Hvert kald starter med en ny lokal <code data-syntax="csharp">ekstra</code>. Begge kald lægger 1 til det samme felt <code data-syntax="csharp">antal</code>.</p></div>
+        <div data-at="1"><h3>1 og derefter 2</h3><p>Hvert kald starter med en ny lokal <code data-syntax="csharp">extra</code>. Begge kald lægger 1 til det samme felt <code data-syntax="csharp">quantity</code>.</p></div>
         <div data-at="2"><h3>Feltet følger objektet</h3><p>En ny komponentinstans starter her ved 0. Brug et felt til tilstand, som næste klik skal kende.</p></div>
       </div></aside>
     </div>
@@ -157,26 +157,26 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">08</span></header>
     <h2>Hvad sker der, når navnene er ens?</h2>
     <div class="pair">
-      <figure><figcaption>Kurv.cs   /   To navne med samme stavemåde</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">public sealed class Kurv</span>
+      <figure><figcaption>Cart.cs   /   Field and parameter with the same name</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">public sealed class Cart</span>
 <span class="line">{</span>
-<span class="line" data-lit="0 2">    private int antal;</span>
+<span class="line" data-lit="0 2">    private int quantity;</span>
 <span class="line"></span>
-<span class="line" data-lit="0 2">    public void SætAntal(int antal)</span>
+<span class="line" data-lit="0 2">    public void SetQuantity(int quantity)</span>
 <span class="line">    {</span>
-<span class="line" data-lit="1">        this.antal = antal;</span>
+<span class="line" data-lit="1">        this.quantity = quantity;</span>
 <span class="line">    }</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/iben-debug.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>To steder at kigge</h3><p>Et felt og en parameter hedder begge <code data-syntax="csharp">antal</code>. Hvor ender værdien 2 ved et kald til <code data-syntax="csharp">SætAntal(2)</code>?</p></div>
-        <div data-at="1"><h3>Fra parameter til felt</h3><p>Til højre vælger C# parameteren. Til venstre betyder <code data-syntax="csharp">this.antal</code> feltet på den aktuelle kurv.</p></div>
+        <div data-at="0"><h3>To steder at kigge</h3><p>Et felt og en parameter hedder begge <code data-syntax="csharp">quantity</code>. Hvor ender værdien 2 ved et kald til <code data-syntax="csharp">SetQuantity(2)</code>?</p></div>
+        <div data-at="1"><h3>Fra parameter til felt</h3><p>Til højre vælger C# parameteren. Til venstre betyder <code data-syntax="csharp">this.quantity</code> feltet på den aktuelle kurv.</p></div>
         <div data-at="2"><h3>Hvem kan ændre feltet?</h3><p><code data-syntax="csharp">private</code> holder feltet inde i typen. Metoden kan fx afvise negative værdier, før den gemmer antallet.</p></div>
       </div></aside>
     </div>
     <footer>
       <p data-at="0">Læs tildelingen fra højre mod venstre.</p>
-      <p data-at="1">Hvis begge sider bare hed antal, ville parameteren blive tildelt sin egen værdi.</p>
+      <p data-at="1">Hvis begge sider bare hed <code data-syntax="csharp">quantity</code>, ville parameteren blive tildelt sin egen værdi.</p>
       <p data-at="2">Navneopslag vælger et navn. Adgangsregler afgør, om andre må bruge medlemmet.</p>
     </footer>
   </section>
@@ -191,10 +191,10 @@
         <div class="row"  data-lit="3"><b><code data-syntax="csharp">public</code></b><span>API og UI kan begge bruge en fælles DTO.</span></div>
       </div>
       <aside><img src="assets/iben-service.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>Tre projekter</h3><p>Bod.Api, Bod.Web og Bod.Contracts bygger hver sin assembly. Hvor lægger du typen, som de to første deler?</p></div>
+        <div data-at="0"><h3>Tre projekter</h3><p>Shop.Api, Shop.Web og Shop.Contracts bygger hver sin assembly. Hvor lægger du typen, som de to første deler?</p></div>
         <div data-at="1"><h3>Inde i typen</h3><p>Brug <code data-syntax="csharp">private</code> til felter og hjælpemetoder, som andre typer ikke behøver at kalde.</p></div>
-        <div data-at="2"><h3>Inde i én DLL</h3><p>En <code data-syntax="csharp">internal</code> prisregel i Bod.Api bliver normalt i Bod.Api, selv når Bod.Web ligger i samme solution.</p></div>
-        <div data-at="3"><h3>Den fælles kontrakt</h3><p>Læg en offentlig <code data-syntax="csharp">VareDto</code> i Bod.Contracts. Begge projekter skal referere til den assembly for at bruge typen.</p></div>
+        <div data-at="2"><h3>Inde i én DLL</h3><p>En <code data-syntax="csharp">internal</code> prisregel i Shop.Api bliver normalt i Shop.Api, selv når Shop.Web ligger i samme solution.</p></div>
+        <div data-at="3"><h3>Den fælles kontrakt</h3><p>Læg en offentlig <code data-syntax="csharp">ProductDto</code> i Shop.Contracts. Begge projekter skal referere til den assembly for at bruge typen.</p></div>
       </div></aside>
     </div>
     <footer>
@@ -209,21 +209,21 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">10</span></header>
     <h2>Kan en lokal variabel overleve metoden?</h2>
     <div class="pair">
-      <figure><figcaption>C#   /   En closure</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">static Func&lt;int&gt; LavTæller()</span>
+      <figure><figcaption>C#   /   Closure</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">static Func&lt;int&gt; CreateCounter()</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    int antal = 0;</span>
-<span class="line" data-lit="0 2">    return () =&gt; ++antal;</span>
+<span class="line" data-lit="0">    int quantity = 0;</span>
+<span class="line" data-lit="0 2">    return () =&gt; ++quantity;</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line" data-lit="2">var næste = LavTæller();</span>
-<span class="line" data-lit="1">Vis(næste());</span>
-<span class="line" data-lit="1">Vis(næste());</span></pre>
+<span class="line" data-lit="2">var next = CreateCounter();</span>
+<span class="line" data-lit="1">Show(next());</span>
+<span class="line" data-lit="1">Show(next());</span></pre>
       </figure>
       <aside><img src="assets/iben-surprise.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>Metoden er afsluttet</h3><p>Lambdaen bruger <code data-syntax="csharp">antal</code> fra den omgivende metode. Hvad viser de sidste to linjer?</p></div>
+        <div data-at="0"><h3>Metoden er afsluttet</h3><p>Lambdaen bruger <code data-syntax="csharp">quantity</code> fra den omgivende metode. Hvad viser de sidste to linjer?</p></div>
         <div data-at="1"><h3>Først 1, så 2</h3><p>Lambdaen fastholder variablen. Samme tæller læser og ændrer den igen ved andet kald. Det kaldes en closure.</p></div>
-        <div data-at="2"><h3>En ny tæller starter forfra</h3><p>Et nyt kald til <code data-syntax="csharp">LavTæller()</code> opretter sin egen variabel. En langlivet callback kan på samme måde fastholde et stort objekt.</p></div>
+        <div data-at="2"><h3>En ny tæller starter forfra</h3><p>Et nyt kald til <code data-syntax="csharp">CreateCounter()</code> opretter sin egen variabel. En langlivet callback kan på samme måde fastholde et stort objekt.</p></div>
       </div></aside>
     </div>
     <footer>
@@ -237,19 +237,19 @@
     <header><span>H1  /  Navne i C#</span><span>Iben Ildflue</span><span class="no">11</span></header>
     <h2>Hvem lukker filen, hvis noget fejler?</h2>
     <div class="pair">
-      <figure><figcaption>C#   /   Læs en prisliste</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line">string linje;</span>
-<span class="line" data-lit="0 2">using (var fil = File.OpenText(sti))</span>
+      <figure><figcaption>C#   /   Read a price list</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line">string line;</span>
+<span class="line" data-lit="0 2">using (var file = File.OpenText(path))</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    linje = await fil.ReadLineAsync() ?? "";</span>
+<span class="line" data-lit="0">    line = await file.ReadLineAsync() ?? "";</span>
 <span class="line" data-lit="1 2">}</span>
 <span class="line"></span>
-<span class="line" data-lit="1">Vis(linje);</span></pre>
+<span class="line" data-lit="1">Show(line);</span></pre>
       </figure>
       <aside><img src="assets/iben-async.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>En åben fil</h3><p>Iben læser første linje. Er filen stadig åben, når <code data-syntax="csharp">Vis(linje)</code> begynder?</p></div>
+        <div data-at="0"><h3>En åben fil</h3><p>Iben læser første linje. Er filen stadig åben, når <code data-syntax="csharp">Show(line)</code> begynder?</p></div>
         <div data-at="1"><h3>Filen er lukket</h3><p><code data-syntax="csharp">using</code> kalder <code data-syntax="csharp">Dispose()</code> ved udgangen fra blokken, også ved en exception. Strengen kan stadig vises.</p></div>
-        <div data-at="2"><h3>Vælg den rigtige grænse</h3><p><code data-syntax="csharp">using var fil = File.OpenText(sti);</code> holder filen til slutningen af den omgivende blok. Brug en kort blok, hvis den skal lukkes før.</p></div>
+        <div data-at="2"><h3>Vælg den rigtige grænse</h3><p><code data-syntax="csharp">using var file = File.OpenText(path);</code> holder filen til slutningen af den omgivende blok. Brug en kort blok, hvis den skal lukkes før.</p></div>
       </div></aside>
     </div>
     <footer>
@@ -264,18 +264,18 @@
     <h2>Hvem laver de objekter, Bilbo skal bruge?</h2>
     <div class="pair">
       <figure><figcaption>Program.cs   /   ASP.NET Core</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:28px"><span class="line">var services = builder.Services;</span>
-<span class="line" data-lit="2">services.AddTransient&lt;Prisskilt&gt;();</span>
-<span class="line" data-lit="1 2">services.AddScoped&lt;Kurv&gt;();</span>
-<span class="line" data-lit="1 2">services.AddSingleton&lt;Varekatalog&gt;();</span>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:27px"><span class="line">var services = builder.Services;</span>
+<span class="line" data-lit="2">services.AddTransient&lt;PriceTag&gt;();</span>
+<span class="line" data-lit="1 2">services.AddScoped&lt;Cart&gt;();</span>
+<span class="line" data-lit="1 2">services.AddSingleton&lt;ProductCatalog&gt;();</span>
 <span class="line"></span>
 <span class="line">var app = builder.Build();</span>
-<span class="line" data-lit="0">app.MapGet("/varer/{id:int}",</span>
-<span class="line" data-lit="0 1">    (int id, Kurv kurv, Varekatalog katalog) =&gt;</span>
-<span class="line">        VisVare(id, kurv, katalog));</span></pre>
+<span class="line" data-lit="0">app.MapGet("/products/{id:int}",</span>
+<span class="line" data-lit="0 1">    (int id, Cart cart, ProductCatalog catalog) =&gt;</span>
+<span class="line">        ShowProduct(id, cart, catalog));</span></pre>
       </figure>
       <aside><img src="assets/bilbo-teamwork.webp" alt="Bilbo Backend"><div class="explain ">
-        <div data-at="0"><h3>Se på parametrene</h3><p>Klienten kalder <code data-syntax="http">GET /varer/42</code>. Hvor kommer <code data-syntax="csharp">id</code>, <code data-syntax="csharp">kurv</code> og <code data-syntax="csharp">katalog</code> fra?</p></div>
+        <div data-at="0"><h3>Se på parametrene</h3><p>Klienten kalder <code data-syntax="http">GET /products/42</code>. Hvor kommer <code data-syntax="csharp">id</code>, <code data-syntax="csharp">cart</code> og <code data-syntax="csharp">catalog</code> fra?</p></div>
         <div data-at="1"><h3>Én værdi fra ruten</h3><p>Ruten giver 42. ASP.NET Core beder DI-containeren om de to registrerede services og giver dem til funktionen.</p></div>
         <div data-at="2"><h3>Tre regler for genbrug</h3><p>En registrering fortæller containeren, hvordan den skal levere en type. Levetiden afgør, hvornår den bruger en tidligere instans.</p></div>
       </div></aside>
@@ -283,7 +283,7 @@
     <footer>
       <p data-at="0">DI står for dependency injection. Et stykke kode får sine afhængigheder udefra.</p>
       <p data-at="1">Koden kan bruge kurven uden selv at oprette den. Det gør også afhængighederne synlige.</p>
-      <p data-at="2">Registrering og oprettelse sker hver for sig. Prisskilt bliver først lavet, når nogen beder om det.</p>
+      <p data-at="2">Registrering og oprettelse sker hver for sig. DI opretter først et <code data-syntax="csharp">PriceTag</code>, når nogen beder om det.</p>
     </footer>
   </section>
 
@@ -291,14 +291,14 @@
     <header><span>H1  /  Dependency injection</span><span>Bilbo Backend</span><span class="no">13</span></header>
     <h2>Hvilke objekter får A og B?</h2>
     <div class="identity"><table><thead><tr><th>Samme container</th><th colspan="2">Kald A</th><th colspan="2">Kald B</th></tr><tr><th>To opslag pr. kald</th><th>A1</th><th>A2</th><th>B1</th><th>B2</th></tr></thead><tbody>
-        <tr data-lit="1"><th>Prisskilt<small>Transient</small></th><td><span data-from="1" class="inst n1">1</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n2">2</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n3">3</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n4">4</span><span data-until="1">?</span></td></tr>
-        <tr data-lit="2"><th>Kurv<small>Scoped</small></th><td><span data-from="2" class="inst n1">1</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n1">1</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n2">2</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n2">2</span><span data-until="2">?</span></td></tr>
-        <tr data-lit="3"><th>Varekatalog<small>Singleton</small></th><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td></tr>
+        <tr data-lit="1"><th>PriceTag<small>Transient</small></th><td><span data-from="1" class="inst n1">1</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n2">2</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n3">3</span><span data-until="1">?</span></td><td><span data-from="1" class="inst n4">4</span><span data-until="1">?</span></td></tr>
+        <tr data-lit="2"><th>Cart<small>Scoped</small></th><td><span data-from="2" class="inst n1">1</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n1">1</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n2">2</span><span data-until="2">?</span></td><td><span data-from="2" class="inst n2">2</span><span data-until="2">?</span></td></tr>
+        <tr data-lit="3"><th>ProductCatalog<small>Singleton</small></th><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td><td><span data-from="3" class="inst n1">1</span><span data-until="3">?</span></td></tr>
       </tbody></table><aside><img src="assets/bilbo-question.webp" alt="Bilbo Backend"><p>Ens nummer i samme række betyder samme objekt.</p></aside></div>
     <footer>
       <p data-at="0">A og B er to HTTP-kald. Hvert kald beder to gange om hver type. Gæt numrene, før I klikker.</p>
       <p data-at="1">Transient giver et nyt prisskilt ved hvert opslag. Fire opslag giver fire objekter.</p>
-      <p data-at="2">Scoped giver samme kurv til begge opslag i A. Første opslag i B opretter kurv 2.</p>
+      <p data-at="2">Scoped giver samme kurv til begge opslag i A. Første opslag i B opretter Cart 2.</p>
       <p data-at="3">Singleton giver alle fire opslag det samme katalog. I alt fik vi 4 + 2 + 1 = 7 objekter.</p>
     </footer>
   </section>
@@ -331,25 +331,25 @@
     <header><span>H1  /  Dependency injection</span><span>Bilbo Backend</span><span class="no">15</span></header>
     <h2>Skaber et nyt sæt klammer et DI-scope?</h2>
     <div class="pair">
-      <figure><figcaption>Program.cs   /   Uddrag af forsøget</figcaption>
+      <figure><figcaption>Program.cs   /   Lab excerpt</figcaption>
         <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line" data-lit="1 2">using var scope = app.CreateScope();</span>
 <span class="line" data-lit="1">var di = scope.ServiceProvider;</span>
 <span class="line"></span>
-<span class="line" data-lit="0">for (var opslag = 1; opslag &lt;= 2; opslag++)</span>
+<span class="line" data-lit="0">for (var lookup = 1; lookup &lt;= 2; lookup++)</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    var kurv = di.GetRequiredService&lt;Kurv&gt;();</span>
-<span class="line">    Console.WriteLine(kurv);</span>
+<span class="line" data-lit="0">    var cart = di.GetRequiredService&lt;Cart&gt;();</span>
+<span class="line">    Console.WriteLine(cart);</span>
 <span class="line" data-lit="0 2">}</span></pre>
       </figure>
       <aside><img src="assets/bilbo-question.webp" alt="Bilbo Backend"><div class="explain ">
-        <div data-at="0"><h3>To gange gennem løkken</h3><p>Kurv er registreret med <code data-syntax="csharp">AddScoped&lt;Kurv&gt;()</code>. Giver to gennemløb også to kurve?</p></div>
-        <div data-at="1"><h3>Ét fælles scope</h3><p>Begge opslag går gennem den samme provider. Den leverer Kurv 1 to gange, selv om variablen erklæres på ny.</p></div>
+        <div data-at="0"><h3>To gange gennem løkken</h3><p><code data-syntax="csharp">Cart</code> er registreret med <code data-syntax="csharp">AddScoped&lt;Cart&gt;()</code>. Giver to gennemløb også to kurve?</p></div>
+        <div data-at="1"><h3>Ét fælles scope</h3><p>Begge opslag går gennem den samme provider. Den leverer Cart 1 to gange, selv om variablen erklæres på ny.</p></div>
         <div data-at="2"><h3>Opret scopet i løkken</h3><p>Flyt både scope og di ind i løkkens blok. Nu får hver omgang et nyt scope og dermed en ny kurv.</p></div>
       </div></aside>
     </div>
     <footer>
       <p data-at="0">Her er app en IServiceProvider i et konsolforsøg. Vi efterligner ét HTTP-kald.</p>
-      <p data-at="1">Efter løkken kan vi stadig hente samme kurv via di, selv om navnet kurv ikke kan bruges dér.</p>
+      <p data-at="1">Efter løkken kan vi stadig hente samme kurv via di, selv om navnet <code data-syntax="csharp">cart</code> ikke kan bruges dér.</p>
       <p data-at="2">Uden flytningen sker oprydningen ved metodens slutning. Efter flytningen sker den efter hver omgang.</p>
     </footer>
   </section>
@@ -357,10 +357,10 @@
   <section data-slide id="oprydning" class="bilbo matrix" data-title="Hvornår kalder DI Dispose?" data-steps="3">
     <header><span>H1  /  Dependency injection</span><span>Bilbo Backend</span><span class="no">16</span></header>
     <h2>Hvornår kalder DI Dispose?</h2>
-    <div class="spans"><div class="scale"><span>Start</span><span>Kald A</span><span>Kald B</span><span>Stop</span></div><div class="bar singleton">Varekatalog 1</div><div class="duo"><div class="bar" data-lit="1">Kurv 1</div><div class="bar" data-lit="2">Kurv 2</div></div><div class="duo"><div class="bar transient" data-lit="1">Prisskilt 1 og 2</div><div class="bar transient" data-lit="2">Prisskilt 3 og 4</div></div><div class="explain ">
+    <div class="spans"><div class="scale"><span>Start</span><span>Kald A</span><span>Kald B</span><span>Stop</span></div><div class="bar singleton">ProductCatalog 1</div><div class="duo"><div class="bar" data-lit="1">Cart 1</div><div class="bar" data-lit="2">Cart 2</div></div><div class="duo"><div class="bar transient" data-lit="1">PriceTag 1 + 2</div><div class="bar transient" data-lit="2">PriceTag 3 + 4</div></div><div class="explain ">
         <div data-at="0"><h3>Tre typer med IDisposable</h3><p>Forsøget opretter alle objekter via DI. Hvad kan ryddes op, når A er færdig?</p></div>
-        <div data-at="1"><h3>A slutter</h3><p>Kurv 1 og begge prisskilte fra A får kaldt Dispose. Kataloget kan stadig bruges i B.</p></div>
-        <div data-at="2"><h3>B slutter</h3><p>Kurv 2 og de to sidste prisskilte får kaldt Dispose. Kataloget har stadig en ejer.</p></div>
+        <div data-at="1"><h3>A slutter</h3><p>Cart 1 og begge prisskilte fra A får kaldt Dispose. Kataloget kan stadig bruges i B.</p></div>
+        <div data-at="2"><h3>B slutter</h3><p>Cart 2 og de to sidste prisskilte får kaldt Dispose. Kataloget har stadig en ejer.</p></div>
         <div data-at="3"><h3>Rodcontaineren lukker</h3><p>Først nu får kataloget kaldt Dispose. Det er en anden hændelse end garbage collection.</p></div>
       </div></div>
     <footer>
@@ -375,13 +375,13 @@
     <header><span>H2  /  DI i praksis</span><span>Bilbo Backend</span><span class="no">17</span></header>
     <h2>Hvad går galt, hvis kataloget gemmer kurven?</h2>
     <div class="pair">
-      <figure><figcaption>Fejl i registreringen   /   C#</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0">services.AddScoped&lt;Kurv&gt;();</span>
-<span class="line" data-lit="0 2">services.AddSingleton&lt;Varekatalog&gt;();</span>
+      <figure><figcaption>C#   /   Incorrect registration</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line" data-lit="0">services.AddScoped&lt;Cart&gt;();</span>
+<span class="line" data-lit="0 2">services.AddSingleton&lt;ProductCatalog&gt;();</span>
 <span class="line"></span>
-<span class="line" data-lit="0 1 2">public sealed class Varekatalog(Kurv kurv)</span>
+<span class="line" data-lit="0 1 2">public sealed class ProductCatalog(Cart cart)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    public Kurv Aktuel =&gt; kurv;</span>
+<span class="line" data-lit="1">    public Cart CurrentCart =&gt; cart;</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/bilbo-debugging.webp" alt="Bilbo Backend"><div class="explain ">
@@ -401,27 +401,27 @@
     <header><span>H2  /  DI i praksis</span><span>Bilbo Backend</span><span class="no">18</span></header>
     <h2>Hvordan får et baggrundsjob sit eget scope?</h2>
     <div class="pair">
-      <figure><figcaption>LagerWorker.cs   /   Én besked ad gangen</figcaption>
+      <figure><figcaption>InventoryWorker.cs   /   One message at a time</figcaption>
         <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:22px"><span class="line">protected override async Task ExecuteAsync(</span>
 <span class="line">    CancellationToken stop)</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    await foreach (var id in kø.ReadAllAsync(stop))</span>
+<span class="line" data-lit="0">    await foreach (var id in queue.ReadAllAsync(stop))</span>
 <span class="line">    {</span>
 <span class="line" data-lit="0 1">        await using var scope = factory.CreateAsyncScope();</span>
 <span class="line" data-lit="1">        var job = scope.ServiceProvider</span>
-<span class="line" data-lit="1">            .GetRequiredService&lt;LagerJob&gt;();</span>
-<span class="line" data-lit="2">        await job.KørAsync(id, stop);</span>
+<span class="line" data-lit="1">            .GetRequiredService&lt;InventoryJob&gt;();</span>
+<span class="line" data-lit="2">        await job.RunAsync(id, stop);</span>
 <span class="line" data-lit="2">    }</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/bilbo-teamwork.webp" alt="Bilbo Backend"><div class="explain ">
         <div data-at="0"><h3>Der er intet HTTP-kald</h3><p>En BackgroundService får ikke et scope pr. besked. Hvordan undgår vi at dele job og DbContext hele dagen?</p></div>
-        <div data-at="1"><h3>Opret ét pr. besked</h3><p>Hent det scoped LagerJob gennem det nye scope. Det kan nu få sin egen kontekst gennem konstruktøren.</p></div>
+        <div data-at="1"><h3>Opret ét pr. besked</h3><p>Hent <code data-syntax="csharp">InventoryJob</code> gennem det nye scope. Det kan nu få sin egen kontekst gennem konstruktøren.</p></div>
         <div data-at="2"><h3>Vent på arbejdet</h3><p>Når jobbet er færdigt, forlader vi blokken. <code data-syntax="csharp">await using</code> venter på oprydning, før næste besked overtager.</p></div>
       </div></aside>
     </div>
     <footer>
-      <p data-at="0">Her er factory en injiceret IServiceScopeFactory, og kø er en <code data-syntax="csharp">ChannelReader&lt;int&gt;</code>.</p>
+      <p data-at="0">Her er factory en injiceret IServiceScopeFactory, og <code data-syntax="csharp">queue</code> er en <code data-syntax="csharp">ChannelReader&lt;int&gt;</code>.</p>
       <p data-at="1">Giv køen et id, som jobbet kan slå op. Lad kurven fra HTTP-kaldet blive dér.</p>
       <p data-at="2">Ved parallel behandling skal hvert uafhængigt job have sit eget scope.</p>
     </footer>
@@ -437,7 +437,7 @@
         <div class="row"  data-lit="3"><b>WebAssembly</b><span>Scoped deles i den kørende klientapp.</span></div>
       </div>
       <aside><img src="assets/iben-interactive-server.webp" alt="Iben Ildflue"><div class="explain ">
-        <div data-at="0"><h3>To klik på Tilføj</h3><p>Skifter en scoped kurv, bare fordi Iben klikker igen? Find først ud af, hvor koden kører.</p></div>
+        <div data-at="0"><h3>To klik på Add one jar</h3><p>Skifter en scoped kurv, bare fordi Iben klikker igen? Find først ud af, hvor koden kører.</p></div>
         <div data-at="1"><h3>To kald til API’et</h3><p>Hvis hvert klik sender en ny request, opretter serveren to request-scopes. De kan høre til samme person.</p></div>
         <div data-at="2"><h3>Flere klik i ét circuit</h3><p>Komponenter kan dele samme scoped objekt mellem klik og under navigation. Et nyt circuit får sit eget scope.</p></div>
         <div data-at="3"><h3>I browserens hukommelse</h3><p>Scoped virker som singleton i klientens normale DI-container. En genindlæsning starter typisk en ny app.</p></div>
@@ -455,20 +455,20 @@
     <header><span>H2  /  EF Core</span><span>Bilbo Backend</span><span class="no">20</span></header>
     <h2>Hvad deler Bilbo i ét API-kald?</h2>
     <div class="pair">
-      <figure><figcaption>Program.cs   /   EF Core og PostgreSQL</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:26px"><span class="line" data-lit="0">builder.Services.AddDbContext&lt;BodDb&gt;(o =&gt;</span>
+      <figure><figcaption>Program.cs   /   EF Core and PostgreSQL</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:26px"><span class="line" data-lit="0">builder.Services.AddDbContext&lt;ShopDb&gt;(o =&gt;</span>
 <span class="line" data-lit="0">    o.UseNpgsql(connectionString));</span>
 <span class="line"></span>
 <span class="line">var app = builder.Build();</span>
-<span class="line">app.MapGet("/varer/{id:int}", async (</span>
-<span class="line">    int id, BodDb db, CancellationToken ct) =&gt;</span>
+<span class="line">app.MapGet("/products/{id:int}", async (</span>
+<span class="line">    int id, ShopDb db, CancellationToken ct) =&gt;</span>
 <span class="line" data-lit="1">    await db.Jams.AsNoTracking()</span>
 <span class="line" data-lit="1">        .Where(j =&gt; j.Id == id)</span>
 <span class="line" data-lit="1">        .Select(j =&gt; new { j.Id, j.Name, j.Stock })</span>
 <span class="line" data-lit="2">        .SingleOrDefaultAsync(ct));</span></pre>
       </figure>
       <aside><img src="assets/bilbo-dbcontext.webp" alt="Bilbo Backend"><div class="explain ">
-        <div data-at="0"><h3>Vores normale valg</h3><p><code data-syntax="csharp">AddDbContext</code> registrerer som standard BodDb som scoped. Hvornår sender EF Core SQL til PostgreSQL?</p></div>
+        <div data-at="0"><h3>Vores normale valg</h3><p><code data-syntax="csharp">AddDbContext</code> registrerer som standard ShopDb som scoped. Hvornår sender EF Core SQL til PostgreSQL?</p></div>
         <div data-at="1"><h3>Først et udtryk</h3><p>Where og Select beskriver filter og felter. Vi læser data til et varekort. Resultatet indeholder ingen entitet, som skal spores.</p></div>
         <div data-at="2"><h3>Her udføres opslaget</h3><p>SingleOrDefaultAsync udfører forespørgslen. Vi får én vare eller null. Flere match ville give en fejl.</p></div>
       </div></aside>
@@ -484,11 +484,11 @@
     <header><span>H2  /  EF Core</span><span>Bilbo Backend</span><span class="no">21</span></header>
     <h2>Hvor længe bør en DbContext leve?</h2>
     <div class="pair">
-      <figure><figcaption>Lager.cs   /   En kort arbejdsenhed</figcaption>
+      <figure><figcaption>Inventory.cs   /   A short unit of work</figcaption>
         <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0">var jam = await db.Jams</span>
 <span class="line" data-lit="0">    .SingleAsync(j =&gt; j.Id == 42, ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="1">jam.Name = "Brombær";</span>
+<span class="line" data-lit="1">jam.Name = "Blackberry";</span>
 <span class="line"></span>
 <span class="line" data-lit="2">await db.SaveChangesAsync(ct);</span></pre>
       </figure>
@@ -509,12 +509,12 @@
     <header><span>H2  /  EF Core</span><span>Bilbo Backend</span><span class="no">22</span></header>
     <h2>Kan vi gøre to opslag hurtigere med WhenAll?</h2>
     <div class="pair">
-      <figure><figcaption>Lager.cs   /   Find fejlen</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 2">var vare = db.Jams.SingleAsync(</span>
+      <figure><figcaption>Inventory.cs   /   Spot the bug</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 2">var jamTask = db.Jams.SingleAsync(</span>
 <span class="line">    j =&gt; j.Id == 42, ct);</span>
-<span class="line" data-lit="0 1 2">var antal = db.Jams.CountAsync(ct);</span>
+<span class="line" data-lit="0 1 2">var countTask = db.Jams.CountAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="1">await Task.WhenAll(vare, antal);</span></pre>
+<span class="line" data-lit="1">await Task.WhenAll(jamTask, countTask);</span></pre>
       </figure>
       <aside><img src="assets/bilbo-question.webp" alt="Bilbo Backend"><div class="explain ">
         <div data-at="0"><h3>Samme db to gange</h3><p>Første forespørgsel kan være i gang, når den næste starter. Er det tilladt på den samme DbContext?</p></div>
@@ -533,21 +533,21 @@
     <header><span>H2  /  EF Core</span><span>Iben Ildflue</span><span class="no">23</span></header>
     <h2>Hvorfor vælger Iben en fabrik?</h2>
     <div class="pair">
-      <figure><figcaption>Interactive Server   /   Et klik på Hent</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line" data-lit="0">builder.Services.AddDbContextFactory&lt;BodDb&gt;(</span>
+      <figure><figcaption>Interactive Server   /   Load button handler</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:30px"><span class="line" data-lit="0">builder.Services.AddDbContextFactory&lt;ShopDb&gt;(</span>
 <span class="line" data-lit="0">    o =&gt; o.UseNpgsql(connectionString));</span>
 <span class="line"></span>
-<span class="line">// I komponenten med en injiceret factory</span>
+<span class="line">// The component receives the factory via DI.</span>
 <span class="line" data-lit="1">await using var db =</span>
 <span class="line" data-lit="1">    await factory.CreateDbContextAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="2">varer = await db.Jams.AsNoTracking()</span>
+<span class="line" data-lit="2">products = await db.Jams.AsNoTracking()</span>
 <span class="line" data-lit="2">    .OrderBy(j =&gt; j.Name)</span>
 <span class="line" data-lit="2">    .ToListAsync(ct);</span></pre>
       </figure>
       <aside><img src="assets/iben-async.webp" alt="Iben Ildflue"><div class="explain ">
         <div data-at="0"><h3>Scopet er langt</h3><p>Et circuit kan vare gennem mange klik. Skal alle komponenter dele én kontekst med alle de ændringer, den husker?</p></div>
-        <div data-at="1"><h3>En ny kontekst pr. opgave</h3><p>Iben injicerer <code data-syntax="csharp">IDbContextFactory&lt;BodDb&gt;</code>. Ved et klik beder hun fabrikken om en ny kontekst.</p></div>
+        <div data-at="1"><h3>En ny kontekst pr. opgave</h3><p>Iben injicerer <code data-syntax="csharp">IDbContextFactory&lt;ShopDb&gt;</code>. Ved et klik beder hun fabrikken om en ny kontekst.</p></div>
         <div data-at="2"><h3>Hent resultatet før lukning</h3><p>ToListAsync henter varerne, mens db lever. Når metoden slutter, kalder await using DisposeAsync.</p></div>
       </div></aside>
     </div>
@@ -618,15 +618,15 @@
     <header><span>H2  /  PostgreSQL og Npgsql</span><span>Raymond</span><span class="no">27</span></header>
     <h2>Hvad må være singleton hos Npgsql?</h2>
     <div class="pair">
-      <figure><figcaption>Program.cs   /   Når vi selv skriver SQL</figcaption>
+      <figure><figcaption>Program.cs   /   Direct SQL with Npgsql</figcaption>
         <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:24px"><span class="line" data-lit="0">builder.Services.AddSingleton&lt;NpgsqlDataSource&gt;(</span>
 <span class="line" data-lit="0">    _ =&gt; NpgsqlDataSource.Create(connectionString));</span>
 <span class="line"></span>
-<span class="line">// I en metode, der får source via DI</span>
+<span class="line">// This method receives source via DI.</span>
 <span class="line" data-lit="1">await using var cmd = source.CreateCommand(</span>
 <span class="line" data-lit="1">    "SELECT \"Stock\" FROM \"Jams\" WHERE \"Id\" = $1");</span>
 <span class="line" data-lit="1">cmd.Parameters.AddWithValue(42);</span>
-<span class="line" data-lit="2">var lager = await cmd.ExecuteScalarAsync(ct);</span></pre>
+<span class="line" data-lit="2">var stock = await cmd.ExecuteScalarAsync(ct);</span></pre>
       </figure>
       <aside><img src="assets/raymond-curious.webp" alt="Raymond"><div class="explain ">
         <div data-at="0"><h3>Del datakilden</h3><p>NpgsqlDataSource er trådsikker. Brug typisk én langlivet datakilde pr. databasekonfiguration. Hvad låner den ud?</p></div>
@@ -645,14 +645,14 @@
     <header><span>H2  /  PostgreSQL og Npgsql</span><span>Raymond</span><span class="no">28</span></header>
     <h2>Hvor længe er forbindelsen lånt?</h2>
     <div class="pair">
-      <figure><figcaption>Lager.cs   /   Et dyrt sted at vente</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 2">await using var conn =</span>
+      <figure><figcaption>Inventory.cs   /   Holding a connection while waiting</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:29px"><span class="line" data-lit="0 2">await using var conn =</span>
 <span class="line" data-lit="0">    await source.OpenConnectionAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="0">int lager = await HentLager(conn, 42, ct);</span>
-<span class="line" data-lit="1 2">await HentFragtprisAsync(ct);</span>
+<span class="line" data-lit="0">int stock = await GetStockAsync(conn, 42, ct);</span>
+<span class="line" data-lit="1 2">await GetShippingRateAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="1">return lager;</span></pre>
+<span class="line" data-lit="1">return stock;</span></pre>
       </figure>
       <aside><img src="assets/raymond-thinking.webp" alt="Raymond"><div class="explain ">
         <div data-at="0"><h3>20 ms i databasen</h3><p>Lageropslaget tager 20 ms. Et andet API bruger derefter 980 ms på fragtprisen. Hvor længe er conn lånt?</p></div>
@@ -671,16 +671,16 @@
     <header><span>H2  /  PostgreSQL og Npgsql</span><span>Raymond</span><span class="no">29</span></header>
     <h2>Aflever forbindelsen før ventetiden</h2>
     <div class="pair">
-      <figure><figcaption>Lager.cs   /   Samme arbejde, kortere lån</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line" data-lit="0 2">int lager;</span>
+      <figure><figcaption>Inventory.cs   /   Releasing the connection early</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:29px"><span class="line" data-lit="0 2">int stock;</span>
 <span class="line">await using (var conn =</span>
 <span class="line">    await source.OpenConnectionAsync(ct))</span>
 <span class="line">{</span>
-<span class="line" data-lit="0">    lager = await HentLager(conn, 42, ct);</span>
+<span class="line" data-lit="0">    stock = await GetStockAsync(conn, 42, ct);</span>
 <span class="line" data-lit="1">}</span>
 <span class="line"></span>
-<span class="line" data-lit="1">await HentFragtprisAsync(ct);</span>
-<span class="line" data-lit="2">return lager;</span></pre>
+<span class="line" data-lit="1">await GetShippingRateAsync(ct);</span>
+<span class="line" data-lit="2">return stock;</span></pre>
       </figure>
       <aside><img src="assets/raymond-eureka.webp" alt="Raymond"><div class="explain ">
         <div data-at="0"><h3>Hvad skal overleve?</h3><p>Lagerantallet er et heltal. Iben kan beholde værdien uden at beholde forbindelsen.</p></div>
@@ -689,7 +689,7 @@
       </div></aside>
     </div>
     <footer>
-      <p data-at="0">HentLager læser resultatet færdigt og frigiver sin kommando og eventuelle reader.</p>
+      <p data-at="0"><code data-syntax="csharp">GetStockAsync</code> læser resultatet færdigt og frigiver sin kommando og eventuelle reader.</p>
       <p data-at="1">Begge versioner bruger stadig cirka 1.000 ms på kundens opgave. Hvad bliver så hurtigere?</p>
       <p data-at="2">Metoden returnerer stadig det samme tal. Vi ændrede tidspunktet for oprydning.</p>
     </footer>
@@ -710,14 +710,14 @@
     <header><span>H2  /  PostgreSQL og Npgsql</span><span>Raymond</span><span class="no">31</span></header>
     <h2>Hvornår skal forbindelsen blive åben?</h2>
     <div class="pair">
-      <figure><figcaption>EF Core   /   To gemninger i samme transaktion</figcaption>
+      <figure><figcaption>EF Core   /   Two saves in one transaction</figcaption>
         <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:28px"><span class="line" data-lit="1">await using var tx =</span>
 <span class="line" data-lit="1">    await db.Database.BeginTransactionAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="0">db.Orders.Add(ordre);</span>
+<span class="line" data-lit="0">db.Orders.Add(order);</span>
 <span class="line" data-lit="0 2">await db.SaveChangesAsync(ct);</span>
 <span class="line"></span>
-<span class="line" data-lit="0">db.Log.Add(new Logpost(ordre.Id));</span>
+<span class="line" data-lit="0">db.Logs.Add(new LogEntry(order.Id));</span>
 <span class="line" data-lit="0 2">await db.SaveChangesAsync(ct);</span>
 <span class="line"></span>
 <span class="line" data-lit="1">await tx.CommitAsync(ct);</span></pre>
@@ -739,14 +739,14 @@
     <header><span>H2  /  PostgreSQL og Npgsql</span><span>Raymond</span><span class="no">32</span></header>
     <h2>Er data stadig på vej fra databasen?</h2>
     <div class="pair">
-      <figure><figcaption>Lager.cs   /   Læs løbende med EF Core</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">var rækker = db.Jams.AsNoTracking()</span>
+      <figure><figcaption>Inventory.cs   /   Streaming with EF Core</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:32px"><span class="line">var rows = db.Jams.AsNoTracking()</span>
 <span class="line" data-lit="2">    .OrderBy(j =&gt; j.Id)</span>
 <span class="line" data-lit="0 2">    .AsAsyncEnumerable();</span>
 <span class="line"></span>
-<span class="line" data-lit="0">await foreach (var vare in rækker)</span>
+<span class="line" data-lit="0">await foreach (var jam in rows)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    await SendTilAndetApi(vare, ct);</span>
+<span class="line" data-lit="1">    await SendToOtherApiAsync(jam, ct);</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/raymond-question.webp" alt="Raymond"><div class="explain ">
@@ -790,21 +790,21 @@
     <header><span>H2  /  C# og referencer</span><span>Iben Ildflue</span><span class="no">34</span></header>
     <h2>Betyder scoped altid det samme?</h2>
     <div class="pair">
-      <figure><figcaption>C# 11 og nyere   /   Et ekstra eksempel</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:28px"><span class="line" data-lit="0 2">static int Første(scoped ReadOnlySpan&lt;int&gt; tal)</span>
+      <figure><figcaption>C# 11 and later   /   Reference safety</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:27px"><span class="line" data-lit="0 2">static int First(scoped ReadOnlySpan&lt;int&gt; numbers)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    return tal[0];</span>
+<span class="line" data-lit="1">    return numbers[0];</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line">static ReadOnlySpan&lt;int&gt; SendVidere(</span>
-<span class="line" data-lit="0 2">    scoped ReadOnlySpan&lt;int&gt; tal)</span>
+<span class="line">static ReadOnlySpan&lt;int&gt; Forward(</span>
+<span class="line" data-lit="0 2">    scoped ReadOnlySpan&lt;int&gt; numbers)</span>
 <span class="line">{</span>
-<span class="line" data-lit="1">    return tal;</span>
+<span class="line" data-lit="1">    return numbers;</span>
 <span class="line">}</span></pre>
       </figure>
       <aside><img src="assets/iben-debug.webp" alt="Iben Ildflue"><div class="explain ">
         <div data-at="0"><h3>To slags returværdier</h3><p>En ReadOnlySpan giver et kig ind i eksisterende data. Vi sender et ikke-tomt udsnit ind. Hvilken metode kan C# godkende?</p></div>
-        <div data-at="1"><h3>Kun den første</h3><p><code data-syntax="csharp">tal[0]</code> giver en kopi af et heltal. Den anden metode forsøger at sende selve det begrænsede udsnit videre.</p></div>
+        <div data-at="1"><h3>Kun den første</h3><p><code data-syntax="csharp">numbers[0]</code> giver en kopi af et heltal. Den anden metode forsøger at sende selve det begrænsede udsnit videre.</p></div>
         <div data-at="2"><h3>To forskellige regler</h3><p>C# bruger <code data-syntax="csharp">scoped</code> til at begrænse, hvor referencer kan slippe hen. DI bruger <code data-syntax="csharp">AddScoped</code> til at vælge, hvem der deler et objekt.</p></div>
       </div></aside>
     </div>
@@ -818,22 +818,22 @@
   <section data-slide id="laboratorium" class="bilbo exercise" data-title="Kan I få fire forskellige kurve?" data-steps="2">
     <header><span>H1 og H2  /  Prøv selv</span><span>Bilbo Backend</span><span class="no">35</span></header>
     <h2>Kan I få fire forskellige kurve?</h2>
-    <div class="pair"><div class="lab"><small>Bilbos konsolforsøg &nbsp; / &nbsp; .NET 10</small><h3>Kør fra LUP-projektets rod</h3><pre data-syntax="shell" data-syntax-theme="dark">dotnet run --project docs/slides/scopes-csharp</pre><div class="print"><p>Opslag</p><p>Prisskilt</p><p>Kurv</p><p>Katalog</p><b>A1</b><span>1</span><span class="variable"><b data-until="2">1</b><b data-from="2">1</b></span><span>1</span><b>A2</b><span>2</span><span class="variable"><b data-until="2">1</b><b data-from="2">2</b></span><span>1</span><b>B1</b><span>3</span><span class="variable"><b data-until="2">2</b><b data-from="2">3</b></span><span>1</span><b>B2</b><span>4</span><span class="variable"><b data-until="2">2</b><b data-from="2">4</b></span><span>1</span></div></div><aside><img src="assets/bilbo-debugging.webp" alt="Bilbo Backend"><div class="explain ">
+    <div class="pair"><div class="lab"><small>Bilbos konsolforsøg &nbsp; / &nbsp; .NET 10</small><h3>Kør fra LUP-projektets rod</h3><pre data-syntax="shell" data-syntax-theme="dark">dotnet run --project docs/slides/scopes-csharp</pre><div class="print"><p>Lookup</p><p>PriceTag</p><p>Cart</p><p>ProductCatalog</p><b>A1</b><span>1</span><span class="variable"><b data-until="2">1</b><b data-from="2">1</b></span><span>1</span><b>A2</b><span>2</span><span class="variable"><b data-until="2">1</b><b data-from="2">2</b></span><span>1</span><b>B1</b><span>3</span><span class="variable"><b data-until="2">2</b><b data-from="2">3</b></span><span>1</span><b>B2</b><span>4</span><span class="variable"><b data-until="2">2</b><b data-from="2">4</b></span><span>1</span></div></div><aside><img src="assets/bilbo-debugging.webp" alt="Bilbo Backend"><div class="explain ">
         <div data-at="0"><h3>En enkelt ændring</h3><p>Se i Program.cs. Hvilken registrering skal I ændre, hvis hvert opslag skal have sin egen kurv?</p></div>
-        <div data-at="1"><h3>Forudsig B2</h3><p>Skift <code data-syntax="csharp">AddScoped&lt;Kurv&gt;()</code> til <code data-syntax="csharp">AddTransient&lt;Kurv&gt;()</code>. Skriv de tre tal ned, før I kører igen.</p></div>
+        <div data-at="1"><h3>Forudsig B2</h3><p>Skift <code data-syntax="csharp">AddScoped&lt;Cart&gt;()</code> til <code data-syntax="csharp">AddTransient&lt;Cart&gt;()</code>. Skriv de tre tal ned, før I kører igen.</p></div>
         <div data-at="2"><h3>B2 giver 4, 4 og 1</h3><p>De fire kurve har hver deres nummer. En ændring på den ene kurv kan ikke længere ses i det næste opslag.</p></div>
       </div></aside></div>
     <footer>
       <p data-at="0">Forsøget bruger den rigtige DI-container og simulerer HTTP-kaldene. Det kræver ingen database.</p>
-      <p data-at="1">Kør to gange, og sammenlign Kurv-kolonnen. Hvornår står der Dispose ved kurv 1?</p>
-      <p data-at="2">DI rydder stadig op i kurv 1 ved slutningen af A. Skift registreringen tilbage efter forsøget.</p>
+      <p data-at="1">Kør to gange, og sammenlign Cart-kolonnen. Hvornår står der Dispose ved Cart 1?</p>
+      <p data-at="2">DI rydder stadig op i Cart 1 ved slutningen af A. Skift registreringen tilbage efter forsøget.</p>
     </footer>
   </section>
 
   <section data-slide id="vaerksted" class="bilbo challenge" data-title="Hvem skal eje indkøbskurven?" data-steps="1">
     <header><span>H1 og H2  /  Prøv selv</span><span>Bilbo Backend</span><span class="no">36</span></header>
     <h2>Hvem skal eje indkøbskurven?</h2>
-    <div class="choiceboard"><div class="question"><img src="assets/bilbo-question.webp" alt="Bilbo Backend"><p>Alma sender to HTTP-kald fra sin telefon. Bo sender ét fra sin. Kurven skal følge kunden, også efter en genstart.</p></div><div class="answers"><button type="button" data-choice="0">En scoped kurv pr. HTTP-kald</button><button type="button" data-choice="1">Én singleton med feltet AktuelKurv</button><button type="button" data-choice="2">En gemt kurv pr. kunde i databasen</button></div><p class="feedback" aria-live="polite"></p></div>
+    <div class="choiceboard"><div class="question"><img src="assets/bilbo-question.webp" alt="Bilbo Backend"><p>Alma sender to HTTP-kald fra sin telefon. Bo sender ét fra sin. Kurven skal følge kunden, også efter en genstart.</p></div><div class="answers"><button type="button" data-choice="0">En scoped kurv pr. HTTP-kald</button><button type="button" data-choice="1">Én singleton med feltet CurrentCart</button><button type="button" data-choice="2">En gemt kurv pr. kunde i databasen</button></div><p class="feedback" aria-live="polite"></p></div>
     <footer>
       <p data-at="0">Vælg et forslag i fællesskab, eller klik på det for at teste jeres begrundelse.</p>
       <p data-at="1">Lad API’et identificere kunden og kontrollere ejerskab ved hvert kald. Brug en kortlivet kontekst til at hente og gemme kurven.</p>
@@ -843,8 +843,8 @@
   <section data-slide id="fejlsoegning" class="raymond exercise" data-title="Find to fejl i lagerjobbet" data-steps="3">
     <header><span>H1 og H2  /  Prøv selv</span><span>Raymond</span><span class="no">37</span></header>
     <h2>Find to fejl i lagerjobbet</h2>
-    <div class="pair"><figure><figcaption>Worker.cs   /   Registreret som hosted service</figcaption>
-        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:22px"><span class="line" data-lit="1 3">public sealed class Worker(BodDb db)</span>
+    <div class="pair"><figure><figcaption>Worker.cs   /   Registered as a hosted service</figcaption>
+        <pre data-syntax="csharp" data-syntax-theme="dark" style="--size:22px"><span class="line" data-lit="1 3">public sealed class Worker(ShopDb db)</span>
 <span class="line" data-lit="1">    : BackgroundService</span>
 <span class="line">{</span>
 <span class="line">    protected override async Task ExecuteAsync(</span>
@@ -855,7 +855,7 @@
 <span class="line">    }</span>
 <span class="line">}</span></pre>
       </figure><aside><img src="assets/raymond-thinking.webp" alt="Raymond"><div class="explain ">
-        <div data-at="0"><h3>To problemer</h3><p>BodDb er registreret med AddDbContext. Hvad kan gå galt ved opstart og senere under eksporten?</p></div>
+        <div data-at="0"><h3>To problemer</h3><p>ShopDb er registreret med AddDbContext. Hvad kan gå galt ved opstart og senere under eksporten?</p></div>
         <div data-at="1"><h3>Fejl i ejerskabet</h3><p>Den langlivede worker beder om en scoped kontekst i konstruktøren. Scope-valideringen kan stoppe den allerede her.</p></div>
         <div data-at="2"><h3>En langsom læser</h3><p>Selv med den første fejl rettet kan kald til SendAsync holde en reader og dens forbindelse optaget.</p></div>
         <div data-at="3"><h3>Et muligt design</h3><p>Hent én afgrænset side i sit eget scope. Kopiér data til DTO’er. Luk scopet, send siden og gentag fra sidste id.</p></div>

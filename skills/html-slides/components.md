@@ -2,22 +2,24 @@
 
 ## Struktur
 
+Angiv undervisningssproget i dokumentets `lang`-attribut. Brug normalt `lang="da"` i LUP. Skabelonen her viser et engelsksproget eksempel.
+
 Se `api/Slides/sql-joins/` og `api/Slides/order-by/` for to forskellige designs med samme tabelkomponent. Et sæt i `api/Slides/<slug>/` har `index.html`, `style.css`, evt. `demo.js` og `assets/`. Brug stabile id’er og slugs med små ASCII-bogstaver, tal og enkelte bindestreger. `shared` er reserveret. Hold filnavne enkle og uden mellemrum.
 
 ```html
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Sortering</title>
+  <title>Sorting</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="stage">
-    <section data-slide id="sortering" data-title="Hvem flytter sig?" data-steps="1">
-      <h1>Hvem flytter sig?</h1>
-      <div class="kunder"></div>
+    <section data-slide id="sorting" data-title="Which rows move?" data-steps="1">
+      <h1>Which rows move?</h1>
+      <div class="customers"></div>
     </section>
   </main>
   <script src="../shared/components/table.js"></script>
@@ -29,6 +31,12 @@ Se `api/Slides/sql-joins/` og `api/Slides/order-by/` for to forskellige designs 
 
 Scenen er 1600 × 900. Hold de nederste 50 pixels fri til navigation. Angiv lokale medier som `<img src="assets/..." alt="...">` i HTML. Brug relative `href` og `src` i eget sæt eller `../shared/`. LUP henter de beskyttede filer og samler dem i afspilleren. Undgå eksterne kald, dynamiske filstier, imports, CSS-`url()` og afhængigheder til fagprojektet ved visning.
 
+## Sprog i kode
+
+Skriv alle programmeringseksempler på engelsk, uanset undervisningssproget. Brug fx `Cart`, `quantity`, `GetStockAsync`, `GET /products/42` og `"Out of stock"`. Det gælder også filnavne, SQL-tabeller og kolonner, JSON-felter, HTML- og Razor-tekst i eksemplerne, kommandolinjer, fejlbeskeder og forventet output. Brug engelske navne og kommentarer i sættets egen kildekode.
+
+Behold dansk i selve præsentationens elevtekst, knapper og tilgængelighedstekst. Skriv fx “Hvordan ændrer feltet `quantity` sig?” Bevar eksisterende slide-id’er og links. Hvis et eksternt API eller en database bruger faste navne, så brug en engelsksproget øvemodel med en tydelig kobling til originalen. Kontrollér, at den viste kode passer til den model, eleverne kører.
+
 ## Syntaksfarver
 
 Brug de fælles lokale filer i alle sæt med kode. Tilføj CSS i `head` efter `base.css` og scripts før `demo.js` og `navigation.js`.
@@ -36,7 +44,7 @@ Brug de fælles lokale filer i alle sæt med kode. Tilføj CSS i `head` efter `b
 ```html
 <link rel="stylesheet" href="../shared/components/syntax.css">
 <script src="../shared/components/syntax.js"></script>
-<!-- Tilføj også dette script ved HTML eller Razor -->
+<!-- Also include this script for HTML or Razor examples. -->
 <script src="../shared/components/razor.js"></script>
 ```
 
@@ -44,7 +52,7 @@ Angiv sproget på kodeblokken eller det korte udtryk. Brug `csharp`, `sql`, `htt
 
 ```html
 <pre data-syntax="csharp" data-syntax-theme="dark"><code>var rows = await db.Orders.<mark>ToListAsync</mark>();</code></pre>
-<p>Hvilke rækker vælger <code data-syntax="sql">WHERE city = 'Viborg'</code>?</p>
+<p>Which rows match <code data-syntax="sql">WHERE city = 'Viborg'</code>?</p>
 ```
 
 Farverne passer som udgangspunkt til en lys baggrund. Brug `data-syntax-theme="dark"` på mørke flader og `data-syntax-theme="light"` på lyse markeringer i dem. Hvis en markering skifter baggrund ved klik, så skift også `color-scheme` i den aktive CSS-regel. Behold `mark` og kliktrin til at vise, hvad eleverne skal følge.
@@ -57,11 +65,11 @@ Afspilleren farver automatisk efter hvert `renderStep`. Ved ændringer mellem tr
 
 ```js
 window.renderStep = ({ slide, step, animate }) => {
-  if (slide.id !== "sortering") return;
+  if (slide.id !== "sorting") return;
   const rows = [[1, "Anna"], [2, "Bo"], [3, "Clara"]];
   if (step === 1) rows.reverse();
   const anna = rows.findIndex(([id]) => id === 1);
-  SlideTable.draw(slide.querySelector(".kunder"), {
+  SlideTable.draw(slide.querySelector(".customers"), {
     title: "customers", suffix: step ? "DESC" : "ASC",
     columns: ["id", "name"], rows, marks: [anna],
     emphasis: [1], animateRows: [anna], animate

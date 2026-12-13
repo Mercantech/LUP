@@ -1,44 +1,44 @@
 using Microsoft.Extensions.DependencyInjection;
 
 var services = new ServiceCollection();
-services.AddTransient<Prisskilt>();
-services.AddScoped<Kurv>();
-services.AddSingleton<Varekatalog>();
+services.AddTransient<PriceTag>();
+services.AddScoped<Cart>();
+services.AddSingleton<ProductCatalog>();
 
 using (var app = services.BuildServiceProvider(validateScopes: true))
 {
-    VisVare(app, "A");
-    VisVare(app, "B");
-    Console.WriteLine("Appen stopper");
+    ShowProduct(app, "A");
+    ShowProduct(app, "B");
+    Console.WriteLine("Application stopping");
 }
 
-static void VisVare(IServiceProvider app, string kald)
+static void ShowProduct(IServiceProvider app, string request)
 {
-    Console.WriteLine($"Kald {kald} · GET /varer/42");
-    // Her spiller vi selv rollen som ASP.NET Core og opretter et scope pr. kald.
+    Console.WriteLine($"Request {request} · GET /products/42");
+    // Simulate ASP.NET Core by creating a scope for each request.
     using var scope = app.CreateScope();
     var di = scope.ServiceProvider;
 
-    for (var opslag = 1; opslag <= 2; opslag++)
+    for (var lookup = 1; lookup <= 2; lookup++)
     {
-        var skilt = di.GetRequiredService<Prisskilt>();
-        var kurv = di.GetRequiredService<Kurv>();
-        var katalog = di.GetRequiredService<Varekatalog>();
-        Console.WriteLine($"  {kald}{opslag} · {skilt} · {kurv} · {katalog}");
+        var tag = di.GetRequiredService<PriceTag>();
+        var cart = di.GetRequiredService<Cart>();
+        var catalog = di.GetRequiredService<ProductCatalog>();
+        Console.WriteLine($"  {request}{lookup} · {tag} · {cart} · {catalog}");
     }
-    // Navnet 'kurv' er ude af scope. Først når metoden slutter, rydder DI op.
+    // The name 'cart' is out of scope. DI disposes the cart when this method ends.
 }
 
-sealed class Prisskilt : Sporet<Prisskilt> { }
-sealed class Kurv : Sporet<Kurv> { }
-sealed class Varekatalog : Sporet<Varekatalog> { }
+sealed class PriceTag : Tracked<PriceTag> { }
+sealed class Cart : Tracked<Cart> { }
+sealed class ProductCatalog : Tracked<ProductCatalog> { }
 
-// Måleudstyr til forsøget. Hver type har sin egen tæller.
-abstract class Sporet<T> : IDisposable
+// Track instances for this experiment. Each type has its own counter.
+abstract class Tracked<T> : IDisposable
 {
-    private static int sidsteNummer;
-    private readonly int nummer = Interlocked.Increment(ref sidsteNummer);
+    private static int lastId;
+    private readonly int id = Interlocked.Increment(ref lastId);
 
-    public override string ToString() => $"{typeof(T).Name} {nummer}";
+    public override string ToString() => $"{typeof(T).Name} {id}";
     public void Dispose() => Console.WriteLine($"  Dispose · {this}");
 }

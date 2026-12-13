@@ -5,7 +5,9 @@ description: Byg eller ret klikstyrede HTML-præsentationer til LUP Slides. Brug
 
 # LUP Slides
 
-Underviseren præsenterer på storskærm med klikker. Du skriver og tester filerne. Brug dansk, medmindre opgaven kræver andet.
+Underviseren præsenterer på storskærm med klikker. Du skriver og tester filerne. Skriv undervisning, spørgsmål og betjening på dansk, medmindre opgaven kræver andet.
+
+**Skriv altid al kode på engelsk.** Det gælder også korte kodeudtryk, dynamiske eksempler, kommentarer, strenge, programoutput, testdata, øvelser, facit og medfølgende projekter. Brug de samme engelske navne i kode, diagrammer og forklaringer. Følg [sprogreglerne for kode](components.md#sprog-i-kode) ved både nye sæt og rettelser.
 
 ## Vælg den rigtige destination
 
@@ -25,6 +27,7 @@ Underviseren præsenterer på storskærm med klikker. Du skriver og tester filer
 ## Kontrol og udgivelse
 
 - Opdatér én registrering pr. sæt. Kør `node scripts/slides.mjs thumbnails <slug>` og `node scripts/slides.mjs check` fra LUP. Hvis Playwright eller browseren mangler, brug `npm ci --prefix release-news` og `node release-news/node_modules/playwright/cli.js install chromium`. Gentag kontrollen efter rettelser.
+- Kør `node scripts/slides.mjs code <slug>` for en oversigt over kodeblokke og korte udtryk på tværs af trinene. Læs oversigten igennem for dansk kode, og afprøv også output, der kræver input fra eleverne. Sammenhold navne, ruter og output med øvelser og facit. Kør eksemplerne, og kontrollér også de tilsigtede fejl efter en omdøbning.
 - Afprøv det faktiske sæt i browseren, også i fuldskærm. Gennemgå trin, billeder og afsløringer i begge retninger. Tryk frem midt i en animation. Den skal straks nå slutbilledet og blive der. Tjek tilbage midt i en animation, genafspilning, første og sidste slide samt fravær af konsolfejl og afskåret indhold.
 - Når fælles kode ændres, sammenlign berørte sæt før og efter. Udbred tekniske fejlrettelser automatisk efter test. Hold nyt design, tempo og klikrækkefølge adskilt, så de kun ændres i eksplicit valgte sæt.
 - Kontrollér direkte link, login, galleri, slideoversigt og søgning. Tilføj eller opdatér det relevante opslag efter `api/Updates/README.md`. Ret fejl, og gentag kontrollerne. Udgiv ikke, hvis en nødvendig kontrol fejler eller de relevante filer ikke kan adskilles fra andres ændringer.

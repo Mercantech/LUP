@@ -1,11 +1,11 @@
 {
   "date": "2026-12-13",
   "title": "Hvem deler kurven i C# og .NET?",
-  "description": "Åbn Scopes i C# og .NET under Slides. Følg Iben og Bilbo fra en lokal variabel til to kunders HTTP-kald. På slide 30 kan du ændre fragttiden og se, hvor længe den tredje kunde venter på en databaseforbindelse hos Raymond.",
+  "description": "Åbn Scopes i C# og .NET under Slides. Koden er på engelsk, og Iben, Bilbo og Raymond forklarer den på dansk. Følg Cart gennem to HTTP-kald, og prøv på slide 30 at ændre fragttiden for at se, hvor længe den tredje kunde venter på en databaseforbindelse.",
   "link": { "path": "/slides/scopes-csharp", "label": "Se slides om scopes" },
   "after": {
     "id": "slides-scopes-csharp",
-    "alt": "Iben Ildflue, Bilbo Backend og Raymond på forsiden af Scopes i C# og .NET. Hvor længe må vi bruge den samme kurv?"
+    "alt": "Bilbo forklarer på dansk, hvordan en forespørgsel på vare 42 får Cart og ProductCatalog fra DI-containeren. Koden i Program.cs er på engelsk."
   },
   "authors": ["Mathias"]
 }

@@ -1,5 +1,6 @@
 // From the repo root: npm ci --prefix release-news, then install Playwright Chromium.
 // "thumbnails <slug>" refreshes one entry's previews and ordered slide list.
+// "code <slug>" lists rendered snippets for language review as they appear.
 // "check" exercises every forward/backward step using the same offline files as the player.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -14,8 +15,9 @@ const catalogPath = join(root, 'catalog.json');
 const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
 const valid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const generate = command === 'thumbnails';
-assert.ok(generate ? selected && catalog.some(d => d.slug === selected) : command === 'check' && !selected,
-    'Brug node scripts/slides.mjs check eller node scripts/slides.mjs thumbnails <slug> efter registrering i catalog.json');
+const review = command === 'code';
+assert.ok(generate || review ? selected && catalog.some(d => d.slug === selected) : command === 'check' && !selected,
+    'Usage: node scripts/slides.mjs check | thumbnails <slug> | code <slug>');
 assert.ok(catalog.length > 0);
 assert.equal(new Set(catalog.map(d => d.slug)).size, catalog.length, 'Dublet i kataloget');
 const { chromium } = require('playwright');
@@ -47,6 +49,22 @@ async function visit(page, item) {
     return text;
 }
 
+async function reportCode(page, item, seen) {
+    const snippets = await page.locator('#stage > [data-slide]:not([hidden])').evaluate(slide => {
+        const selector = 'pre,code,[data-syntax]';
+        return [...slide.querySelectorAll(selector)]
+            .filter(el => !el.parentElement.closest(selector) && el.getClientRects().length)
+            .map(el => (el.matches('textarea,input') ? el.value : el.innerText).trim())
+            .filter(Boolean);
+    });
+    for (const snippet of snippets) {
+        const key = item.id + '\0' + snippet;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        console.log(`[${item.id} · step ${item.step + 1}] ${snippet}`);
+    }
+}
+
 async function savePreview(page, path) {
     const png = await page.screenshot({ animations: 'disabled' });
     const image = await page.evaluate(async data => {
@@ -65,7 +83,7 @@ async function savePreview(page, path) {
 }
 
 try {
-    for (const deck of catalog.filter(d => !generate || d.slug === selected)) {
+    for (const deck of catalog.filter(d => command === 'check' || d.slug === selected)) {
         const { slug } = deck;
         assert.ok(valid.test(slug) && slug !== 'shared');
         for (const key of ['title','subject','level','description']) assert.ok(deck[key]?.trim(), slug + ' mangler ' + key);
@@ -112,10 +130,12 @@ try {
                 assert.equal((await readFile(join(folder, thumbnail))).toString('ascii',8,12),'WEBP');
         }
         const stops = sections.flatMap(s => Array.from({length:s.steps+1},(_,step)=>({...s,step})));
+        const seenCode = new Set();
         for (let i=0;i<stops.length;i++) {
             if (i) await page.keyboard.press('PageDown');
             const item = stops[i];
             item.text = await visit(page,item);
+            if (review) await reportCode(page, item, seenCode);
             if (generate && item.step === item.preview)
                 await savePreview(page,join(folder,'previews',item.id+'.webp'));
         }
