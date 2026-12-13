@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-12",
-  "title": "Følg en ordre fra C# til SQL med Bilbo Backend",
-  "description": "Åbn Slides og søg efter EF Core. Brug piletasterne til at se, hvornår et køb af to glas ændrer lageret i PostgreSQL. På H1 kobler Bilbo et C#-objekt til en række i databasen. Vælg Vis 36 slides og gå til slide 16 for at starte på H2, hvor I kan læse SQL og tælle kald sammen med Raymond.",
-  "link": { "path": "/slides/orm-ef-core", "label": "Åbn ORM med Bilbo Backend og EF Core" },
+  "date": "2026-12-13",
+  "title": "Læs C# med farver i Bilbos ORM-slides",
+  "description": "Åbn slide 9 i ORM med Bilbo Backend og EF Core. Tryk på højre pil for at følge Where, OrderBy og Select én linje ad gangen. Farverne hjælper dig med at skelne metoder, typer og værdier i C# på både H1 og H2.",
+  "link": { "path": "/slides/orm-ef-core#linq", "label": "Se Bilbos LINQ-eksempel" },
   "after": {
     "id": "slides-orm-ef-core",
-    "alt": "Efter SaveChangesAsync viser både C#-objektet og PostgreSQL tre glas. Bilbo har gemt ordre 42."
+    "alt": "C#-koden viser Where, OrderBy og Select i farver. Where er fremhævet sammen med de to varer, der har mindst to glas på lager."
   },
   "authors": ["Mathias"]
 }

@@ -1550,5 +1550,15 @@
     "sourceRevision": "81e06b01 + download af slides",
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
+  },
+  "slides-orm-ef-core": {
+    "source": ".tools/orm-colors/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 61894,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "2b95e4e5 + C#-farver i ORM",
+    "sourceSha256": "45028ba8d6675560137a1183cf45451e11c49f421a52200d158a64daaa544868",
+    "note": "Slide 9 efter det første klik i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
   }
 }

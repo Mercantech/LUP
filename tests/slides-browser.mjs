@@ -252,6 +252,17 @@ try {
     await page.getByLabel('Hovedforløb').selectOption('');
     await search.fill('Entity Framework Core');
     await deck('orm-ef-core').locator('.open-index').click();
+    await page.locator('.overview a[href$="#linq"]').click();
+    await at('linq',0);
+    const where = frame.locator('#linq pre .cs-method').filter({hasText:'Where'});
+    const ink = node => node.evaluate(el => getComputedStyle(el).color);
+    const initialInk = await ink(where);
+    assert.notEqual(initialInk, await ink(frame.locator('#linq pre .cs-keyword').first()));
+    await key('PageDown');await at('linq',1);
+    assert.notEqual(await ink(where), initialInk);
+    await key('PageUp');await at('linq',0);
+    assert.equal(await ink(where), initialInk);
+    await page.locator('.player-bar a[href*="/oversigt"]').click();
     await page.locator('.overview a[href$="#gem"]').click();
     await at('gem',0);
     const savedStock = frame.locator('#gem .two-books > div:last-child strong:visible');
