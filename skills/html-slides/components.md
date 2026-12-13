@@ -46,18 +46,24 @@ Brug de fælles lokale filer i alle sæt med kode. Tilføj CSS i `head` efter `b
 <script src="../shared/components/syntax.js"></script>
 <!-- Also include this script for HTML or Razor examples. -->
 <script src="../shared/components/razor.js"></script>
+<!-- Include this script for Dockerfiles or Compose YAML. -->
+<script src="../shared/components/containers.js"></script>
 ```
 
-Angiv sproget på kodeblokken eller det korte udtryk. Brug `csharp`, `sql`, `http`, `json`, `shell`, `python`, `html` eller `razor`. Brug kun `text` til ufarvet indhold som filstier, rå logtekst og betjeningsfelter inde i kode. Opdel blandede eksempler i elementer med hvert sit sprog. HTTP med en JSON-krop kan stå samlet.
+Angiv sproget på kodeblokken eller det korte udtryk. Brug `csharp`, `sql`, `http`, `json`, `shell`, `python`, `html`, `razor`, `dockerfile` eller `yaml`. Brug kun `text` til ufarvet indhold som filstier, rå logtekst og betjeningsfelter inde i kode. Opdel blandede eksempler i elementer med hvert sit sprog. HTTP med en JSON-krop kan stå samlet.
 
 ```html
 <pre data-syntax="csharp" data-syntax-theme="dark"><code>var rows = await db.Orders.<mark>ToListAsync</mark>();</code></pre>
 <p>Which rows match <code data-syntax="sql">WHERE city = 'Viborg'</code>?</p>
+<pre data-syntax="dockerfile"><code>FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build</code></pre>
+<pre data-syntax="yaml"><code>services:
+  web:
+    image: loandesk:${TAG:-v2}</code></pre>
 ```
 
 Farverne passer som udgangspunkt til en lys baggrund. Brug `data-syntax-theme="dark"` på mørke flader og `data-syntax-theme="light"` på lyse markeringer i dem. Hvis en markering skifter baggrund ved klik, så skift også `color-scheme` i den aktive CSS-regel. Behold `mark` og kliktrin til at vise, hvad eleverne skal følge.
 
-Afspilleren farver automatisk efter hvert `renderStep`. Ved ændringer mellem trin, fx i en øvelse, skal du sætte eksemplets `textContent` og kalde `SlideSyntax.highlight(element)` på det opdaterede område. Udvid det fælles bibliotek og dets test ved nye sprog. Kør `node --test tests/slides-syntax.test.mjs` ved ændringer i farvningen.
+Afspilleren farver automatisk efter hvert `renderStep`. Ved ændringer mellem trin, fx i en øvelse, skal du sætte eksemplets `textContent` og kalde `SlideSyntax.highlight(element)` på det opdaterede område. Udvid det fælles bibliotek og dets test ved nye sprog. Kør `node --test tests/slides-syntax.test.mjs tests/slides-containers.test.mjs` ved ændringer i farvningen.
 
 ## Trin og tabeller
 

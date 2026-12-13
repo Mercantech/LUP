@@ -387,6 +387,25 @@ try {
     assert.equal(await reviewField('gate'),'Flettet');
     await page.locator('.player-bar a').first().click();
     assert.equal(await search.inputValue(),'kodegennemgang');
+    await search.fill('Dokploy');
+    await deck('git-dokploy').locator('.open-index').click();
+    await page.locator('.overview a[href$="#kontrolrum"]').click();
+    await at('kontrolrum',0);
+    const pipeline = frame.locator('#kontrolrum');
+    const run = async (...actions) => {
+      for (const action of actions) await pipeline.locator('[data-pipe="'+action+'"]').click();
+    };
+    const value = field => pipeline.locator('[data-pipe-field="'+field+'"]').textContent();
+    await run('bug','feature','main','build','start','check');
+    assert.equal(await value('live'),'v2');
+    assert.equal(await value('loan'),'{"canBorrow":false}');
+    await run('rollback','check');
+    assert.equal(await value('live'),'v1');
+    await run('normal','feature','main','build','start','check');
+    assert.equal(await value('loan'),'{"canBorrow":true}');
+    assert.equal(await value('limit'),'{"canBorrow":false}');
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'Dokploy');
     await search.fill('');
     await search.fill('MoSCoW');
     await deck('moscow').locator('.open-index').click();

@@ -1,0 +1,53 @@
+:root {
+    --deep:#0c3049; --accent:#006856; --tint:#d9efe1; --glow:#8ae5bd;
+    --ink:#102f42; --slide-ink:var(--ink); --slide-backdrop:#071e2e;
+}
+.directory button { height:92px }
+.console .small { font-size:25px }
+#build .console .small { font-size:27px; line-height:1.43 }
+#build .row:last-child { white-space:pre-wrap; padding-left:64px; text-indent:-52px }
+#runtime .console pre { font-size:27px }
+#signatur aside code { overflow-wrap:anywhere; font-size:.8em }
+#hooks h2, #dokploy h2 { font-size:88px }
+#git-dokploy h1 { font-size:144px; line-height:.94 }
+.porthole {
+    position:absolute; width:805px; height:805px; left:770px; top:51px; border-radius:50%;
+    background:#ffca51; box-shadow:0 0 0 24px #ffffff12,0 0 0 27px #ffffff3b;
+}
+.captain,.pilot { position:absolute; object-fit:contain; filter:drop-shadow(2px 15px 6px #041f3528) }
+.captain { top:182px; left:710px; width:760px; height:673px }
+.pilot { top:56px; left:1182px; width:363px; height:358px; transform:scaleX(-1) }
+.journey,.fleet {
+    background:var(--deep); border-radius:20px; color:white; height:432px;
+    padding:48px 45px; font-size:33px; font-weight:700;
+}
+.journey p { color:var(--glow) }
+.journey ol { position:relative;display:flex;justify-content:space-between;margin:64px 8px 0;padding:0;list-style:none }
+.journey ol:before { content:""; position:absolute; inset:39px 74px auto; height:4px; background:#adbfbe }
+.journey li { position:relative; display:grid; justify-items:center; gap:13px; width:166px }
+.journey b { width:82px;height:82px;display:grid;place-items:center;border:4px solid var(--deep);
+    border-radius:50%;font:700 33px var(--mono);background:var(--slide-paper);color:var(--deep);margin-bottom:13px }
+.journey .now b,.fleet .hot { color:var(--deep); background:var(--sun) }
+.journey .now strong { color:var(--sun) }
+.journey span { font-size:28px; font-weight:400 }
+.fleet { text-align:center; padding:33px 52px }
+.fleet span { display:block; font-size:27px; color:var(--glow); margin-bottom:13px }
+.fleet p,.fleet b { padding:14px 28px; border-radius:9px; background:#ffffff18; display:inline-block }
+.fleet div { margin-top:42px; padding:17px 20px; border:3px dashed var(--glow); border-radius:12px }
+.fleet div p { font:700 36px var(--mono); background:transparent; padding:0 }
+.fleet b { min-width:160px; margin:0 24px }
+.hook-demo { display:grid; gap:22px; grid-template-columns:repeat(2,1fr) }
+.hook-demo article { background:var(--deep); color:white; padding:36px 40px; border-radius:16px }
+.hook-demo h3 { font-size:38px; margin-bottom:27px; color:var(--glow) }
+.hook-demo article code { display:block; font-size:31px; white-space:pre; margin:12px 0 32px }
+.hook-demo article p { font-size:30px; border-top:2px solid #ffffff44; padding-top:25px }
+.hook-demo article strong { color:var(--sun) }
+.hook-demo nav { display:flex; gap:15px; grid-column:1/-1 }
+.hook-demo button { font-size:28px; font-weight:700; padding:20px 24px; background:var(--tint);
+    color:var(--ink); border:2px solid transparent; border-radius:9px }
+.hook-demo button:hover { border-color:var(--accent) }
+.hook-demo button:nth-child(3) { background:var(--sun) }
+.hook-demo button:last-child { margin-left:auto; background:white; border-color:var(--line) }
+.hook-demo .hint { grid-column:1/-1; margin-top:4px; padding:26px 0; border-top:2px solid var(--line); font-size:33px; line-height:1.3; font-weight:700 }
+.hook-demo .label { font-size:24px; color:var(--accent); font-weight:700; text-transform:uppercase;
+    letter-spacing:1.5px; grid-column:1/-1; margin-bottom:2px }

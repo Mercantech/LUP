@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LoanDesk.csproj" />
+  <Project Path="tests/LoanDesk.Tests.csproj" />
+</Solution>

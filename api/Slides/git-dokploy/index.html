@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fra Git til drift med Docker og Dokploy</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="../shared/components/workshop.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pipeline.css">
+  <link rel="stylesheet" href="receiver.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="git-dokploy" class="chapter-photo" data-title="Fra Git til drift med Docker og Dokploy" data-steps="1">
+      <div class="porthole"></div><img class="captain" src="assets/w-deploy.webp" alt="Dockerhvalen"><img class="pilot" src="assets/g-push.webp" alt="Gitmejsen"><div class="copy"><p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p><p class="tag">Dockerhvalen og Gitmejsen</p><h1>Fra Git<br><strong>til drift</strong></h1><p class="line" data-when="0">GitHub viser, at koden er flettet. Hvorfor får eleven stadig et nej?</p>
+        <p class="line" data-when="1" hidden>Følg det tredje lån fra din computer til den container, der svarer eleven.</p><div class="lower">Git-hooks　 /　Docker　 /　Dokploy</div></div>
+    </section>
+
+    <section data-slide id="overblik" class="index" data-title="Hvor vil du begynde?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>H2　 /　Deploy or Die</span><b>Dockerhvalen + Gitmejsen　/　02</b></header>
+      <h2 class="heading">Hvor vil du begynde?</h2>
+      <div class="directory"><div><button type="button" data-slide-jump="hooks"><b>01</b>Hvornår kan Git stoppe et push?<i>↗</i></button>
+        <button type="button" data-slide-jump="webhook"><b>02</b>Hvad sender GitHub til Dokploy?<i>↗</i></button>
+        <button type="button" data-slide-jump="docker"><b>03</b>Hvordan bliver kode til et image?<i>↗</i></button>
+        <button type="button" data-slide-jump="dokploy"><b>04</b>Hvordan når trafikken den rigtige container?<i>↗</i></button>
+        <button type="button" data-slide-jump="kontrolrum"><b>05</b>Prøv selv at rulle en version ud<i>↗</i></button></div><img class="" src="assets/w-hello.webp" alt="Dockerhvalen"></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Find en makker. Den ene følger koden i Git. Den anden skal bevise, hvad der kører på serveren.</p></div></footer>
+    </section>
+
+    <section data-slide id="stativ" class="chapter-photo" data-title="Må jeg låne et stativ?" data-steps="1">
+      <img class="scene" src="assets/g-laes-en-diff.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">Skolens udlån</p><h2>Må jeg låne<br><strong>et stativ?</strong></h2>
+        <p class="line" data-when="0">Ida har et kamera og en mikrofon. Skolen hæver grænsen fra to til tre samtidige lån.</p>
+        <p class="line" data-when="1" hidden>Gitmejsen har flettet ændringen. Men Ida står ved skranken og får stadig et nej. Hvor ville du lede først?</p><div class="lower">LoanDesk　 /　Fra v1 til v2</div></div>
+    </section>
+
+    <section data-slide id="reglen" class="board" data-title="Skal vi tælle stativet med?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>LoanDesk　 /　Det tredje lån</span><b>Dockerhvalen + Gitmejsen　/　04</b></header>
+      <h2 class="heading">Skal vi tælle stativet med?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>LoanPolicy.cs　 /　v2</h3><pre><code class="row " data-syntax="csharp" data-phase="0">public static bool CanBorrow(int activeLoans)</code><code class="row " data-syntax="csharp" data-phase="1">    =&gt; activeLoans &lt; 3;</code></pre></div></div>
+        <aside><img class="" src="assets/g-diff.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Tæl før udlånet</h3><p>Metoden får antallet af aktive lån, inden Ida låner stativet. Hvilket tal sender du ind?</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Grænsen er tre</h3><p>Med to lån får Ida <code data-syntax="csharp">true</code>. Med tre får hun <code data-syntax="csharp">false</code>. De to svar er vores krav til v2.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad skal metoden returnere, når Ida allerede har to lån?</p>
+        <p class="" data-when="1" hidden>Hvis vi skrev <code data-syntax="csharp">activeLoans &lt;= 3</code>, hvilket ekstra lån ville slippe igennem?</p></div></footer>
+    </section>
+
+    <section data-slide id="spor" class="board" data-title="Hvor langt er ændringen nået?" data-steps="3" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>LoanDesk　 /　Det tredje lån</span><b>Dockerhvalen + Gitmejsen　/　05</b></header>
+      <h2 class="heading">Hvor langt er ændringen nået?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="journey"><p>Pull requesten er flettet</p><ol><li class="now"><b>01</b><strong>GitHub</strong><span>main · v2</span></li><li class=""><b>02</b><strong>Dokploy</strong><span>Venter</span></li><li class=""><b>03</b><strong>Docker</strong><span>v1 kører</span></li><li class=""><b>04</b><strong>Ida</strong><span>Afvist</span></li></ol></div></div>
+        <div class="sheet" data-when="1" hidden><div class="journey"><p>GitHub har sendt en besked</p><ol><li class=""><b>01</b><strong>GitHub</strong><span>main · v2</span></li><li class="now"><b>02</b><strong>Dokploy</strong><span>I kø</span></li><li class=""><b>03</b><strong>Docker</strong><span>v1 kører</span></li><li class=""><b>04</b><strong>Ida</strong><span>Afvist</span></li></ol></div></div>
+        <div class="sheet" data-when="2" hidden><div class="journey"><p>Buildet er færdigt</p><ol><li class=""><b>01</b><strong>GitHub</strong><span>main · v2</span></li><li class=""><b>02</b><strong>Dokploy</strong><span>Bygget</span></li><li class="now"><b>03</b><strong>Docker</strong><span>v2 klar</span></li><li class=""><b>04</b><strong>Ida</strong><span>Afvist</span></li></ol></div></div>
+        <div class="sheet" data-when="3" hidden><div class="journey"><p>Den nye container får trafik</p><ol><li class=""><b>01</b><strong>GitHub</strong><span>main · v2</span></li><li class=""><b>02</b><strong>Dokploy</strong><span>Udrullet</span></li><li class=""><b>03</b><strong>Docker</strong><span>v2 kører</span></li><li class="now"><b>04</b><strong>Ida</strong><span>Godkendt</span></li></ol></div></div></div>
+        <aside><img class="" src="assets/w-curious.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Gitmejsens bevis</h3><p>Et commit på main indeholder reglen. Den kørende container læser ingen af filerne på GitHub.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Et signal</h3><p>GitHub sender en webhook. Dokploy kan nu starte et job for den valgte gren.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>En pakke</h3><p>Docker har pakket programmet i et image. Mens v1 stadig får trafik, oplever Ida ingen ændring.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>En udrulning</h3><p>Serveren starter en container fra det nye image. Nu sender vi Idas forespørgsel gennem det rigtige domæne.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad skal der ske mellem main og serveren?</p>
+        <p class="" data-when="1" hidden>Har Ida fået en ny version, fordi et job er startet?</p>
+        <p class="" data-when="2" hidden>Hvad mangler der, før pakken kan svare på en HTTP-forespørgsel?</p>
+        <p class="" data-when="3" hidden>Gem både versionssvaret og resultatet af udlånet. Hvad beviser de hver især?</p></div></footer>
+    </section>
+
+    <section data-slide id="hooks" class="chapter-photo" data-title="Kan du nå at bremse Git?" data-steps="1">
+      <img class="scene" src="assets/g-hent-fra-remote.webp" alt="Gitmejsen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">01　 /　Git-hooks</p><h2>Kan du nå at<br><strong>bremse Git?</strong></h2>
+        <p class="line" data-when="0">Du ændrer reglen, men en test forventer stadig et nej ved to lån. Hvor tidligt kan du fange det?</p>
+        <p class="line" data-when="1" hidden>Git kan starte et lille program ved bestemte hændelser. Sådan et program kaldes et hook.</p><div class="lower">Din computer　 /　Før koden forlader dig</div></div>
+    </section>
+
+    <section data-slide id="tidspunkt" class="board" data-title="Hvor bliver et Git-hook kørt?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　07</b></header>
+      <h2 class="heading">Hvor bliver et Git-hook kørt?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3><code data-syntax="text">pre-commit</code> på din computer</h3><p>Git kalder det, før et commit bliver oprettet.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3><code data-syntax="text">pre-push</code> på din computer</h3><p>Git har talt med serveren og kan stadig afbryde.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3><code data-syntax="text">pre-receive</code> på egen Git-server</h3><p>Serveren kan afvise opdateringen af grenene.</p></div></article></div></div>
+        <aside><img class="" src="assets/g-commit.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Inden commit</h3><p>Et hurtigt tjek kan undersøge de ændringer, du har gjort klar med <code data-syntax="shell">git add</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Inden push</h3><p>Et program, der slutter med en fejlkode, stopper dette push. Dit lokale commit er stadig gemt.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Efter modtagelse</h3><p>På egen server kan <code data-syntax="text">post-receive</code> reagere, når grenene er opdateret. Det er for sent at afvise dem dér.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad sker der med din arbejdsmappe, hvis tjekket afviser dit commit?</p>
+        <p class="" data-when="1" hidden>Hvorfor kan det være rart at køre en langsommere test her?</p>
+        <p class="" data-when="2" hidden>Hvilken kontrol kunne du håndhæve på serveren, hvis folk kan springe de lokale hooks over?</p></div></footer>
+    </section>
+
+    <section data-slide id="pre-push" class="board" data-title="To linjer kan bremse et push" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　08</b></header>
+      <h2 class="heading">To linjer kan bremse et push</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>.githooks/pre-push</h3><pre><code class="row " data-syntax="shell" data-phase="0">#!/bin/sh</code><code class="row " data-syntax="shell" data-phase="1">exec dotnet test</code></pre></div></div>
+        <aside><img class="" src="assets/g-warning.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Hvor ligger filen?</h3><p>I øvelsens mappe ligger et eksekverbart script. Første linje vælger den shell, som skal læse det.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Testens resultat</h3><p>Shellen erstattes af testprocessen. Hvis en test fejler, får Git en fejlkode og afbryder dit push.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Kan din makker forvente, at Git automatisk kører alle scripts i et klonet projekt?</p>
+        <p class="" data-when="1" hidden>Idas test forventer stadig et nej ved to lån. Ret testen, når I har bekræftet kravet.</p></div></footer>
+    </section>
+
+    <section data-slide id="aktiver" class="board" data-title="Hvilket push bruger vores hook?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　09</b></header>
+      <h2 class="heading">Hvilket push bruger vores hook?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Øvelsens lokale Git-server　 /　Projektmappe</h3><pre class="small"><code class="row " data-syntax="shell" data-phase="0">git status --short</code><code class="row " data-syntax="shell" data-phase="1">git -c core.hooksPath=.githooks push origin main</code></pre></div></div>
+        <aside><img class="" src="assets/g-push.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Læs scriptet først</h3><p>Tjek om der ligger ændringer uden for dit commit. Øvelsen bruger et lokalt testrepo som origin.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Kun denne kommando</h3><p>Med <code data-syntax="shell">-c</code> vælger vi mappen med hooks til dette push. Uden den bruger Git sin normale opsætning.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Kan der ligge kode i din arbejdsmappe, som mangler i dit commit?</p>
+        <p class="" data-when="1" hidden>Hvorfor skal scriptet både være eksekverbart og ligge i den mappe, Git leder i?</p></div></footer>
+    </section>
+
+    <section data-slide id="proeve" class="lab" data-title="Hvilken kode fik den grønne test?" data-steps="3" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　10</b></header>
+      <h2 class="heading">Hvilken kode fik den grønne test?</h2>
+      <div class="workbench" data-workshop="hook"></div>
+    </section>
+
+    <section data-slide id="kontrol" class="challenge" data-title="Hvordan beskytter I den fælles gren?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　11</b></header>
+      <h2 class="heading">Hvordan beskytter I den fælles gren?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Det hjælper Kim, men en lokal fil kan mangle eller springes over. Hvor kan hele holdet dele en regel?"><b>A</b><span>Send Kim jeres script i en besked.</span></button>
+          <button type="button" data-reply="Ja. Lad GitHub kræve et bestemt CI-resultat på en beskyttet gren, og begræns direkte push og undtagelser." data-correct><b>B</b><span>Kræv en bestået kontrol før fletning.</span></button>
+          <button type="button" data-reply="Så kan jobbet i Dokploy allerede være startet. Flyt kontrollen til pull requesten og kræv den før fletning."><b>C</b><span>Kør først testen, når main er opdateret.</span></button></div><aside><img class="" src="assets/g-question.webp" alt="Gitmejsen"><div><h3>Et nyt teammedlem</h3><p>Kim har klonet projektet uden at aktivere lokale hooks. Hvad beskytter main, når Kim åbner en pull request?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se forklaringen.</p></footer>
+    </section>
+
+    <section data-slide id="ci" class="board" data-title="GitHub kan teste forslaget før fletning" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Gitmejsen　 /　Lokale hooks</span><b>Dockerhvalen + Gitmejsen　/　12</b></header>
+      <h2 class="heading">GitHub kan teste forslaget før fletning</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>GitHub Actions　 /　Uddrag af workflowet</h3><pre><code class="row " data-syntax="yaml" data-phase="0">on:</code><code class="row " data-syntax="yaml" data-phase="1">  pull_request:</code><code class="row " data-syntax="yaml" data-phase="2">    branches: [main]</code></pre></div></div>
+        <aside><img class="" src="assets/w-ci-pipeline.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>CI</h3><p>Ved kontinuerlig integration bygger og tester holdet ofte koden på en fælles maskine.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Pull request</h3><p>Her kører jobbet bl.a. ved åbning og nye commits. GitHub tester normalt en prøvefletning med målgrenen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Målgrenen</h3><p>Filteret gælder den gren, forslaget vil ind i. Jobbet kører <code data-syntax="shell">dotnet test</code> og bygger vores Docker-image.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor kan resultatet afvige fra testen på din bærbare?</p>
+        <p class="" data-when="1" hidden>Hvad kan en prøvefletning afsløre, som en test af din egen gren overser?</p>
+        <p class="" data-when="2" hidden>En grøn test er først et krav, når I har sat en regel på grenen. Hvem kan stadig gå udenom?</p></div></footer>
+    </section>
+
+    <section data-slide id="webhook" class="chapter-photo" data-title="Hvem ringer til Dokploy?" data-steps="1">
+      <img class="scene" src="assets/w-kommandobroen.webp" alt="Dockerhvalen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">02　 /　Webhooks</p><h2>Hvem ringer<br><strong>til Dokploy?</strong></h2>
+        <p class="line" data-when="0">Når et push opdaterer main, har GitHub en nyhed til Dokploy. Hvordan får serveren besked?</p>
+        <p class="line" data-when="1" hidden>GitHub sender en HTTP POST med data om hændelsen. Det kaldes en webhook. Ingen behøver at hente Git-historikken hvert minut.</p><div class="lower">GitHub　 /　Hændelse over HTTPS</div></div>
+    </section>
+
+    <section data-slide id="afsender" class="board" data-title="Tre programmer reagerer på et push" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Webhooks</span><b>Dockerhvalen + Gitmejsen　/　14</b></header>
+      <h2 class="heading">Tre programmer reagerer på et push</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Git starter dit lokale script</h3><p>Dit hook kan stadig stoppe forsøget.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>GitHub sender en HTTP-besked</h3><p>Et gennemført push har ændret en reference.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Dokploy vælger et job</h3><p>Repo, hændelse og gren afgør, hvad der skal ske.</p></div></article></div></div>
+        <aside><img class="" src="assets/g-listening.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>På din maskine</h3><p>Git venter på scriptets resultat. Hvis push bliver afvist her, får GitHub ingen ny version.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>På GitHub</h3><p>GitHub leverer hændelsen til en tilmeldt modtager. Et svar i 200-serien viser, at den har kvitteret.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>På serveren</h3><p>Dokploy henter kildekoden, hvis hændelsen passer til vores opsætning. Jobbet får sin egen log.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvor vil du lede efter en fejl, hvis GitHub slet ingen ændring viser?</p>
+        <p class="" data-when="1" hidden>Hvad ved GitHub på dette tidspunkt om det kommende Docker-build?</p>
+        <p class="" data-when="2" hidden>Hvad ville der ske, hvis både en integration og en ekstra webhook startede samme job?</p></div></footer>
+    </section>
+
+    <section data-slide id="besked" class="board" data-title="Hvilken gren ændrede sig?" data-steps="4">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Webhooks</span><b>Dockerhvalen + Gitmejsen　/　15</b></header>
+      <h2 class="heading">Hvilken gren ændrede sig?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>GitHub　 /　Uddrag af en push-besked</h3><pre class="small"><code class="row " data-syntax="json" data-phase="0">{</code><code class="row " data-syntax="json" data-phase="1">  &quot;ref&quot;: &quot;refs/heads/main&quot;,</code><code class="row " data-syntax="json" data-phase="2">  &quot;deleted&quot;: false,</code><code class="row " data-syntax="json" data-phase="3">  &quot;after&quot;: &quot;48e7a12bdcb379443e90c9a92d32bf81ea9073ab&quot;</code><code class="row " data-syntax="json" data-phase="4">}</code></pre></div></div>
+        <aside><img class="" src="assets/g-branch.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>En besked om push</h3><p>Headeren <code data-syntax="text">X-GitHub-Event</code> fortæller, at dette er et push. Her ser du et udsnit af beskedens JSON.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Læs hele navnet</h3><p><code data-syntax="text">refs/heads/main</code> er grenen main. Et tag med samme korte navn ville hedde <code data-syntax="text">refs/tags/main</code>.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Lever grenen?</h3><p>En sletning kan også udløse en hændelse. Vores eksempel kræver, at grenen fortsat findes.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Commit efter push</h3><p><code data-syntax="text">after</code> identificerer den nye spids. Brug det id til at sammenligne med commit-id’et i byggeloggen.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Byg det aftalte</h3><p>I en egen modtager kan I hente det præcise commit. Registrér, hvad jobbet faktisk byggede.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Kan en besked om push også handle om en anden gren eller et tag?</p>
+        <p class="" data-when="1" hidden>Hvad forventer du for en gren, der hedder feature/loan-limit?</p>
+        <p class="" data-when="2" hidden>Hvilket felt mangler vi for at kunne pege på en bestemt udgave af koden?</p>
+        <p class="" data-when="3" hidden>Hvad hvis en makker når at pushe igen, før jobbet henter koden?</p>
+        <p class="" data-when="4" hidden>Hvor kan to hændelser for main være forskellige, selv om grenens navn er ens?</p></div></footer>
+    </section>
+
+    <section data-slide id="signatur" class="board" data-title="Hvis I skriver jeres egen modtager" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Webhooks</span><b>Dockerhvalen + Gitmejsen　/　16</b></header>
+      <h2 class="heading">Hvis I skriver jeres egen modtager</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Godkend beskeden over HTTPS</h3><p>Kontrollér signaturen på de rå bytes.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Kontrollér hændelsen</h3><p>Tillad kun det aftalte repo, push og den rigtige gren.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Registrér leveringen én gang</h3><p>Gem leverings-id og job i samme transaktion.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-skeptical.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Hvem sendte den?</h3><p>Brug en fælles hemmelighed og HMAC-SHA256. Sammenlign i konstant tid med <code data-syntax="text">X-Hub-Signature-256</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Hvad må starte?</h3><p>Afvis sletninger. Et gyldigt afsenderbevis siger i sig selv intet om, hvilket miljø der må opdateres.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Hvad med gentagelser?</h3><p>Brug <code data-syntax="text">X-GitHub-Delivery</code> som unik nøgle ved genlevering. Kvittér hurtigt, og lad jobbet køre bagefter.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor kan en ny formatering af JSON ødelægge signaturen, selv om felterne er de samme?</p>
+        <p class="" data-when="1" hidden>Skal et push til en elevs egen gren kunne ramme produktion?</p>
+        <p class="" data-when="2" hidden>Hvad skal modtageren svare, hvis jobbet er gemt, men den første kvittering gik tabt?</p></div></footer>
+    </section>
+
+    <section data-slide id="levering" class="lab" data-title="Hvilke beskeder må starte et build?" data-steps="4" data-preview="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Webhooks</span><b>Dockerhvalen + Gitmejsen　/　17</b></header>
+      <h2 class="heading">Hvilke beskeder må starte et build?</h2>
+      <div class="workbench" data-workshop="receiver"></div>
+    </section>
+
+    <section data-slide id="kaploeb" class="challenge" data-title="Begge job starter ved push til main" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>GitHub　 /　Webhooks</span><b>Dockerhvalen + Gitmejsen　/　18</b></header>
+      <h2 class="heading">Begge job starter ved push til main</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Hvor er ventetiden aftalt? To uafhængige modtagere af samme hændelse kan arbejde samtidig."><b>A</b><span>Dokploy venter altid på GitHub Actions.</span></button>
+          <button type="button" data-reply="Et fejlet job ændrer status på testen. Det fjerner ikke det commit, der allerede er modtaget."><b>B</b><span>GitHub fortryder automatisk pushet.</span></button>
+          <button type="button" data-reply="Ja. Kræv CI på forslaget før fletning, eller lad kun et godkendt job starte udrulningen. Undgå to samtidige veje." data-correct><b>C</b><span>En fejl kan allerede være i drift.</span></button></div><aside><img class="" src="assets/w-thinking.webp" alt="Dockerhvalen"><div><h3>Et kapløb</h3><p>CI starter samtidig med Dokploy. Buildet tager 40 sekunder. Efter 55 sekunder fejler en test. Hvad kan ske?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se forklaringen.</p></footer>
+    </section>
+
+    <section data-slide id="docker" class="chapter-photo" data-title="Hvad ligger i pakken?" data-steps="1">
+      <img class="scene" src="assets/w-sardindaasens-slaebebaad.webp" alt="Dockerhvalen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">03　 /　Docker</p><h2>Hvad ligger<br><strong>i pakken?</strong></h2>
+        <p class="line" data-when="0">På din computer har du både kildekode, .NET SDK og testværktøjer. Hvad får serveren brug for bagefter?</p>
+        <p class="line" data-when="1" hidden>Vi bygger med et SDK og kopierer kun programmets udgivne filer til et image med den nødvendige runtime.</p><div class="lower">Dockerfile　 /　To byggetrin</div></div>
+    </section>
+
+    <section data-slide id="build" class="board" data-title="Første trin bygger LoanDesk" data-steps="5">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　20</b></header>
+      <h2 class="heading">Første trin bygger LoanDesk</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Dockerfile　 /　Byggemiljø</h3><pre class="small"><code class="row " data-syntax="dockerfile" data-phase="0">FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build</code><code class="row " data-syntax="dockerfile" data-phase="1">WORKDIR /work</code><code class="row " data-syntax="dockerfile" data-phase="2">COPY src/LoanDesk.csproj src/</code><code class="row " data-syntax="dockerfile" data-phase="3">RUN dotnet restore src/LoanDesk.csproj</code><code class="row " data-syntax="dockerfile" data-phase="4">COPY src/ src/</code><code class="row " data-syntax="dockerfile" data-phase="5">RUN dotnet publish src/LoanDesk.csproj -c Release --no-restore -o /out</code></pre></div></div>
+        <aside><img class="" src="assets/w-build-image.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Start med SDK’et</h3><p>Docker henter et grundimage med værktøjerne til at bygge .NET. Vi kalder dette trin <code data-syntax="text">build</code>.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Arbejdsmappe</h3><p>De næste relative stier tager udgangspunkt i <code data-syntax="text">/work</code> inde i byggemiljøet.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Projektet først</h3><p>Projektfilen beskriver pakkerne. Koden i LoanPolicy.cs er endnu ikke kopieret med.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Hent pakker</h3><p>Docker kan genbruge det gemte resultat, når kommandoen og dens input er uændrede.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Kopiér kildekoden</h3><p>En ændring af lånegrænsen gør dette lag og efterfølgende trin i samme kæde forældede.</p></div>
+        <div class="sheet" data-when="5" hidden><h3>Udgiv programmet</h3><p><code data-syntax="text">dotnet publish</code> lægger de kørbare filer i <code data-syntax="text">/out</code>. Det er dem, næste trin skal bruge.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad indeholder et SDK, som et kørende API typisk kan undvære?</p>
+        <p class="" data-when="1" hidden>Hvor ligger mappen, hvis du bygger på en anden maskine?</p>
+        <p class="" data-when="2" hidden>Hvilken af de to filer ændrer I oftest?</p>
+        <p class="" data-when="3" hidden>Hvad ville ske med cachen, hvis du kopierede hele projektet før restore?</p>
+        <p class="" data-when="4" hidden>Skal en rettelse af ét tal i LoanPolicy.cs hente alle pakker igen?</p>
+        <p class="" data-when="5" hidden>Hvad får vi med, hvis vi kopierer hele arbejdsområdet i stedet for resultatet?</p></div></footer>
+    </section>
+
+    <section data-slide id="runtime" class="board" data-title="Andet trin pakker den kørende app" data-steps="6">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　21</b></header>
+      <h2 class="heading">Andet trin pakker den kørende app</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Dockerfile　 /　Det færdige image</h3><pre><code class="row " data-syntax="dockerfile" data-phase="0">FROM mcr.microsoft.com/dotnet/aspnet:10.0</code><code class="row " data-syntax="dockerfile" data-phase="1">WORKDIR /app</code><code class="row " data-syntax="dockerfile" data-phase="2">COPY --from=build /out/ .</code><code class="row " data-syntax="dockerfile" data-phase="3">ENV ASPNETCORE_HTTP_PORTS=8080</code><code class="row " data-syntax="dockerfile" data-phase="4">EXPOSE 8080</code><code class="row " data-syntax="dockerfile" data-phase="5">USER $APP_UID</code><code class="row " data-syntax="dockerfile" data-phase="6">ENTRYPOINT [&quot;dotnet&quot;, &quot;LoanDesk.dll&quot;]</code></pre></div></div>
+        <aside><img class="" src="assets/w-container-run.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Start forfra</h3><p>ASP.NET-imaget indeholder det, der skal til for at køre API’et. SDK’et bliver i det første trin.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Ny mappe</h3><p>Programmet skal nu køre i <code data-syntax="text">/app</code>. Intet fra byggemappen følger automatisk med.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Hent resultatet</h3><p>Docker kopierer indholdet af <code data-syntax="text">/out/</code> fra det navngivne byggetrin til den aktuelle mappe.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Lyt i containeren</h3><p>ASP.NET Core skal modtage HTTP på port 8080. Denne indstilling kan overskrives ved start.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Dokumentér porten</h3><p><code data-syntax="text">EXPOSE</code> fortæller læseren, hvilken port appen forventer. Adgang udefra kræver separat opsætning.</p></div>
+        <div class="sheet" data-when="5" hidden><h3>Begræns rettigheder</h3><p>Grundimaget angiver en bruger med færre rettigheder end root. Vi vælger den, før vi starter appen.</p></div>
+        <div class="sheet" data-when="6" hidden><h3>Start processen</h3><p>Når Docker opretter og starter en container, kører den <code data-syntax="text">dotnet LoanDesk.dll</code>.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor betyder færre værktøjer også mindre at vedligeholde?</p>
+        <p class="" data-when="1" hidden>Hvilken mappe indeholder den færdige udgivelse?</p>
+        <p class="" data-when="2" hidden>Hvilken linje i første trin gav os navnet build?</p>
+        <p class="" data-when="3" hidden>Hvordan får en browser på din computer adgang til porten?</p>
+        <p class="" data-when="4" hidden>Skal alle interne services have en offentlig port?</p>
+        <p class="" data-when="5" hidden>Hvilke mapper skal programmet faktisk kunne skrive i?</p>
+        <p class="" data-when="6" hidden>Hvad sker der med containeren, hvis hovedprocessen afslutter?</p></div></footer>
+    </section>
+
+    <section data-slide id="image" class="board" data-title="Kan to containere bruge samme image?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　22</b></header>
+      <h2 class="heading">Kan to containere bruge samme image?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Et image indeholder pakkede filer</h3><p>Et build skaber lag og instruktioner til opstart.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Et digest identificerer indholdet</h3><p>Gem et bestemt digest sammen med commit-id’et.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>En container er en instans</h3><p>Hver instans får sit eget skrivbare lag.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-image-tag.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>En gemt udgave</h3><p>Et registry kan opbevare images. Et tag som <code data-syntax="text">v2</code> er et navn, som senere kan pege på en ny udgave.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>To forskellige id’er</h3><p>Git identificerer koden. Et image-digest identificerer det byggede indhold. Grundimaget kan have ændret sig.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Fælles grundlag</h3><p>Start to fra samme image med forskellige indstillinger. Når en container fjernes, forsvinder dens eget lag.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvordan sikrer du dig, at to servere fik præcis samme image?</p>
+        <p class="" data-when="1" hidden>Vil et nyt build af samme commit altid få samme digest?</p>
+        <p class="" data-when="2" hidden>Hvor bør databasen gemme udlån, der skal overleve næste udskiftning?</p></div></footer>
+    </section>
+
+    <section data-slide id="compose" class="board" data-title="Compose beskriver, hvad Docker skal starte" data-steps="5">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　23</b></header>
+      <h2 class="heading">Compose beskriver, hvad Docker skal starte</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>docker-compose.yml　 /　Uddrag</h3><pre><code class="row " data-syntax="yaml" data-phase="0">services:</code><code class="row " data-syntax="yaml" data-phase="1">  web:</code><code class="row " data-syntax="yaml" data-phase="2">    build: .</code><code class="row " data-syntax="yaml" data-phase="3">    restart: unless-stopped</code><code class="row " data-syntax="yaml" data-phase="4">    expose:</code><code class="row " data-syntax="yaml" data-phase="5">      - &quot;8080&quot;</code></pre></div></div>
+        <aside><img class="" src="assets/w-compose.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Samlet beskrivelse</h3><p>Compose læser en YAML-fil og opretter de definerede tjenester, netværk og eventuelle volumes.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Tjenesten web</h3><p>I det lille øvelsesprojekt er API’et hele den offentlige tjeneste. Vi kalder den web.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Byg fra mappen</h3><p>Punktummet er byggemappen. Her finder Docker vores Dockerfile. <code data-syntax="text">.dockerignore</code> holder fx Git-filer ude.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Ved nedbrud</h3><p>Docker kan starte en stoppet proces igen. En bevidst stoppet container får lov at være stoppet.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>Intern adgang</h3><p>Tjenester på samme Compose-net kan finde hinanden ved navn. En intern port kan bruges uden en værtsport.</p></div>
+        <div class="sheet" data-when="5" hidden><h3>Port 8080</h3><p>Her er der ingen publiceret port på værten. Vi tilføjer en separat port til den lokale øvelse.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad skal kunne køre, hvis vi om et øjeblik sender et kald til LoanDesk?</p>
+        <p class="" data-when="1" hidden>Hvilket navn skal den omvendte proxy sende trafikken til?</p>
+        <p class="" data-when="2" hidden>Hvilke lokale filer skal aldrig følge med ind i byggemiljøet?</p>
+        <p class="" data-when="3" hidden>Bliver en kørende proces med en forkert lånegrænse rask af denne indstilling?</p>
+        <p class="" data-when="4" hidden>Hvilken port forventer appen, at den næste tjeneste kalder?</p>
+        <p class="" data-when="5" hidden>Hvorfor kan du ikke regne med at kunne åbne localhost på port 8080 nu?</p></div></footer>
+    </section>
+
+    <section data-slide id="lokalt" class="board" data-title="Hvilken port skal du skrive i browseren?" data-steps="3">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　24</b></header>
+      <h2 class="heading">Hvilken port skal du skrive i browseren?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>docker-compose.local.yml　 /　Tillæg til øvelsen</h3><pre><code class="row " data-syntax="yaml" data-phase="0">services:</code><code class="row " data-syntax="yaml" data-phase="1">  web:</code><code class="row " data-syntax="yaml" data-phase="2">    ports:</code><code class="row " data-syntax="yaml" data-phase="3">      - &quot;127.0.0.1:5080:8080&quot;</code></pre></div></div>
+        <aside><img class="" src="assets/w-port-mapping.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>En ekstra fil</h3><p>Vi læser først fællesfilen. Derefter tilføjer vi noget, som kun skal bruges til lokal afprøvning.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Samme tjeneste</h3><p>Navnet web gør, at tillægget udvider den tjeneste, vi allerede har beskrevet.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Åbn en værtsport</h3><p>Forbind en port på computeren med en port i containeren. Det er en anden opgave end at starte appen.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Læs fra venstre</h3><p>På din egen computer sender port 5080 trafik til port 8080 i containeren. Kun loopback er bundet.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor giver vi aldrig Dokploy den lokale fil som eneste Compose-fil?</p>
+        <p class="" data-when="1" hidden>Hvad sker der, hvis vi i stedet skriver et helt nyt navn?</p>
+        <p class="" data-when="2" hidden>Hvilken side af forbindelsen bestemmer browserens adresse?</p>
+        <p class="" data-when="3" hidden>Prøv <code data-syntax="text">/version</code> på <code data-syntax="text">http://127.0.0.1:5080</code>. Hvad forventer I at se?</p></div></footer>
+    </section>
+
+    <section data-slide id="lokalkoersel" class="board" data-title="Start øvelsen fra projektmappen" data-steps="5">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dockerhvalen　 /　Image og container</span><b>Dockerhvalen + Gitmejsen　/　25</b></header>
+      <h2 class="heading">Start øvelsen fra projektmappen</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Terminal　 /　Bash eller Git Bash</h3><pre><code class="row " data-syntax="shell" data-phase="0">docker compose -f docker-compose.yml \</code><code class="row " data-syntax="shell" data-phase="1">  -f docker-compose.local.yml up -d --build</code><code class="row " data-syntax="shell" data-phase="2">curl -fsS http://127.0.0.1:5080/health</code><code class="row " data-syntax="shell" data-phase="3">curl -fsS http://127.0.0.1:5080/version</code><code class="row " data-syntax="shell" data-phase="4">curl -fsS http://127.0.0.1:5080/loans/2</code><code class="row " data-syntax="shell" data-phase="5">curl -fsS http://127.0.0.1:5080/loans/3</code></pre></div></div>
+        <aside><img class="" src="assets/w-health-check.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Én kommando</h3><p>Linjen fortsætter. Vi angiver fællesfilen først, så tillægget kan tilføje den lokale binding.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Byg og start</h3><p>Compose bygger og starter i baggrunden. Det kan tage lidt tid, før appen er klar.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Er den vågen?</h3><p>Vent på <code data-syntax="text">ok</code>. Den test viser, at appen kan besvare et simpelt HTTP-kald.</p></div>
+        <div class="sheet" data-when="3" hidden><h3>Hvilken udgave?</h3><p>I øvelsen står <code data-syntax="text">v2</code> i koden. I drift bør dit build også skrive et versions-id, der kan spores til et commit.</p></div>
+        <div class="sheet" data-when="4" hidden><h3>To aktive lån</h3><p>Forvent <code data-syntax="csharp">true</code> i v2. Nu har vi prøvet det kald, som repræsenterer Idas situation.</p></div>
+        <div class="sheet" data-when="5" hidden><h3>Tre aktive lån</h3><p>Forvent <code data-syntax="csharp">false</code>. LoanDesk svarer kun på, om et lån er tilladt. Disse kald opretter ingen lån.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilken indstilling kommer fra tillægsfilen?</p>
+        <p class="" data-when="1" hidden>Hvorfor kan første forsøg på at kontakte serveren fejle?</p>
+        <p class="" data-when="2" hidden>Ville samme kald også give et svar fra den gamle version?</p>
+        <p class="" data-when="3" hidden>Kan man glemme at ændre versionsnummeret i kildekoden?</p>
+        <p class="" data-when="4" hidden>Hvad mangler der for at vide, om grænsen også gælder den anden vej?</p>
+        <p class="" data-when="5" hidden>Hvorfor er det en fordel, når klassen vil gentage forsøget?</p></div></footer>
+    </section>
+
+    <section data-slide id="dokploy" class="chapter-photo" data-title="Hvem starter containeren?" data-steps="1">
+      <img class="scene" src="assets/w-tidevandsbogen.webp" alt="Dockerhvalen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">04　 /　Dokploy</p><h2>Hvem starter<br><strong>containeren?</strong></h2>
+        <p class="line" data-when="0">På din maskine skrev du kommandoen. På skolen skal en aftalt hændelse kunne starte jobbet, selv når din computer er slukket.</p>
+        <p class="line" data-when="1" hidden>Dokploy forbinder et repo med en server. Du vælger bl.a. gren, Compose-fil, miljø og domæne.</p><div class="lower">På serveren　 /　Vælg først et øvemiljø</div></div>
+    </section>
+
+    <section data-slide id="opsat" class="board" data-title="Sådan forbinder vi GitHub og Dokploy" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　27</b></header>
+      <h2 class="heading">Sådan forbinder vi GitHub og Dokploy</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Opret en Compose-tjeneste</h3><p>Vælg projekt, miljø, server og GitHub som kilde.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Vælg <code data-syntax="text">main</code> og <code data-syntax="text">./docker-compose.yml</code></h3><p>Lad et push til denne gren udløse Auto Deploy.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Knyt et domæne til <code data-syntax="text">web</code> på port <code data-syntax="text">8080</code></h3><p>Giv øvemiljøet sin egen adresse med HTTPS.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-deploy.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Brug et øverepo</h3><p>Læg indholdet af LoanDesk i roden. Giv GitHub-integrationen adgang til netop dette repo.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>En vej ind</h3><p>GitHub-integrationen kan levere hændelsen. Undgå en ekstra manuel webhook til samme job.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Prøv første deploy</h3><p>Start jobbet. Se under Deployments, og kontrollér adressen. Prøv så en ny ændring via en PR.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor er det vigtigt, at Compose-filen ligger i det valgte repo?</p>
+        <p class="" data-when="1" hidden>Hvilket push bør du kunne se på GitHub uden at starte en produktionsudrulning?</p>
+        <p class="" data-when="2" hidden>Hvad vil du sammenligne mellem den manuelle og den automatiske udrulning?</p></div></footer>
+    </section>
+
+    <section data-slide id="manuel" class="board" data-title="Hvis I har brug for en manuel webhook" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　28</b></header>
+      <h2 class="heading">Hvis I har brug for en manuel webhook</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Find adressen i Dokploy</h3><p>Åbn tjenestens Deployments, og find Webhook URL.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Opret webhook på GitHub</h3><p>Åbn Settings og Webhooks i jeres øverepo.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Følg en rigtig ændring</h3><p>Sammenlign Recent Deliveries med Deployments.</p></div></article></div></div>
+        <aside><img class="" src="assets/g-idea.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Vælg én metode</h3><p>Brug denne vej, hvis integrationen mangler. Beskyt adressen som en hemmelighed.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Vælg push</h3><p>Brug Dokploys HTTPS-adresse, JSON og kontrollen af TLS-certifikatet. Vælg kun de nødvendige hændelser.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>To kvitteringer</h3><p>En indledende ping afprøver forbindelsen. Brug bagefter et kendt push til at teste gren og job.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad ville du sløre i et skærmbillede, du viser resten af holdet?</p>
+        <p class="" data-when="1" hidden>Hvad giver det mening at sende, hvis kun et push skal kunne starte en udrulning?</p>
+        <p class="" data-when="2" hidden>GitHub fik 200, men der er intet job. Hvilken gren og hvilken hændelse fik modtageren?</p></div></footer>
+    </section>
+
+    <section data-slide id="miljoeer" class="board" data-title="Hvad må følge med fra test til drift?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　29</b></header>
+      <h2 class="heading">Hvad må følge med fra test til drift?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Adskil miljøerne</h3><p>Brug egne grene, domæner og konfigurationer.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Tilfør værdier ved start</h3><p>Hold adgangskoder ude af Git og Dockerfile.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Gem data uafhængigt af appen</h3><p>En database kan bruge et vedvarende volume.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-environment.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Fx dev og main</h3><p>Et øvemiljø får sin egen database og egne volumes. En test må aldrig ændre elevernes rigtige lån.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Miljø i Dokploy</h3><p>En Compose-tjeneste skal have værdien sendt videre, fx via <code data-syntax="text">environment</code>. Begræns adgang og undgå at logge den.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Planlæg gendannelse</h3><p>Et volume kan overleve en ny container. Tag også backup, og øv jer i at gendanne den.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Er forskellige domæner nok, hvis to miljøer bruger den samme database?</p>
+        <p class="" data-when="1" hidden>Hvorfor er et privat repo heller ikke et godt sted at gemme en adgangskode?</p>
+        <p class="" data-when="2" hidden>Hvad sker der med registrerede lån, hvis I skifter webcontaineren ud?</p></div></footer>
+    </section>
+
+    <section data-slide id="netvaerk" class="board" data-title="Hvordan kommer Idas kald ind til API’et?" data-steps="2" data-preview="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　30</b></header>
+      <h2 class="heading">Hvordan kommer Idas kald ind til API’et?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="fleet"><span>Internet</span><p class="hot">Cloudflare Tunnel　→　Traefik</p><div><span>Privat netværk</span><p><b class="">web</b> → <b class="">api</b> → <b class="">db</b></p></div></div></div>
+        <div class="sheet" data-when="1" hidden><div class="fleet"><span>Internet</span><p class="">Cloudflare Tunnel　→　Traefik</p><div><span>Privat netværk</span><p><b class="hot">web</b> → <b class="">api</b> → <b class="">db</b></p></div></div></div>
+        <div class="sheet" data-when="2" hidden><div class="fleet"><span>Internet</span><p class="">Cloudflare Tunnel　→　Traefik</p><div><span>Privat netværk</span><p><b class="">web</b> → <b class="hot">api</b> → <b class="hot">db</b></p></div></div></div></div>
+        <aside><img class="" src="assets/w-network.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>På skolen</h3><p>Her udvider vi det lille eksempel til tre tjenester. Cloudflare leder trafikken ind, og Traefik vælger web ud fra domænet.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>To netværk</h3><p>Kun web er på både det delte Dokploy-net og projektets private net. Browseren kan bruge samme domæne til <code data-syntax="text">/api/</code>.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Private navne</h3><p>Web finder api på det private net. Kun dér skal navnet api kunne pege på vores tjeneste. Databasen er også privat.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvad afgør, om en forespørgsel skal til øvemiljøet eller til produktion?</p>
+        <p class="" data-when="1" hidden>Hvilken tjeneste sender den omvendte proxy i web nu kaldet videre til?</p>
+        <p class="" data-when="2" hidden>Hvis flere apps hedder api på samme delte net, hvordan kan nogle kald ende hos et fremmed projekt?</p></div></footer>
+    </section>
+
+    <section data-slide id="udgivelse" class="board" data-title="Hvornår er en ændring klar til drift?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　31</b></header>
+      <h2 class="heading">Hvornår er en ændring klar til drift?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Kontinuerlig integration · CI</h3><p>Hver pull request testes og bygges.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Continuous delivery</h3><p>En afprøvet udgave venter på en beslutning.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Continuous deployment</h3><p>En godkendt ændring ruller automatisk ud.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-staging.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Klar til fletning?</h3><p>I vores workflow kan en prøvefletning fejle, selv om du har grønne tests på din egen gren.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Klar til drift?</h3><p>Et hold kan bruge en manuel godkendelse, fx mens det øver en ændring af databasen.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Hvem afgør det?</h3><p>I øvelsen udløser main et nyt build i Dokploy. En anden løsning er at udrulle præcis det image, CI testede.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor giver det mening at prøve at bygge et image allerede her?</p>
+        <p class="" data-when="1" hidden>Hvilket digest vil du godkende, hvis to builds ligger klar?</p>
+        <p class="" data-when="2" hidden>Hvilken risiko fjerner I ved at genbruge det samme image fra jeres registry?</p></div></footer>
+    </section>
+
+    <section data-slide id="sund" class="challenge" data-title="Appen er grøn. Er Ida hjulpet?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Dokploy　 /　Fra repo til drift</span><b>Dockerhvalen + Gitmejsen　/　32</b></header>
+      <h2 class="heading">Appen er grøn. Er Ida hjulpet?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Ja. Prøv nu version og begge grænsetilfælde gennem domænet. Så undersøger I også ruten udefra og selve funktionen." data-correct><b>A</b><span>Processen kunne svare på det interne kald.</span></button>
+          <button type="button" data-reply="Et kald inde i containeren passerer hverken det offentlige domæne eller den omvendte proxy."><b>B</b><span>Alle kald gennem domænet rammer v2.</span></button>
+          <button type="button" data-reply="Vores sundhedskald returnerer en fast tekst. Det læser hverken lånegrænsen eller en database."><b>C</b><span>Grænsen er tre, og databasen virker.</span></button></div><aside><img class="" src="assets/w-health-check.webp" alt="Dockerhvalen"><div><h3>En lille sundhedstest</h3><p>Vores <code data-syntax="text">healthcheck</code> kalder <code data-syntax="text">/health</code> i containeren. Det giver <code data-syntax="text">ok</code>. Hvad beviser det?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se forklaringen.</p></footer>
+    </section>
+
+    <section data-slide id="forsog" class="chapter-photo" data-title="Kan Ida få sit stativ?" data-steps="1">
+      <img class="scene" src="assets/w-kanariens-proevetur.webp" alt="Dockerhvalen"><div class="copy">
+        <p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> H2　 /　DEPLOY OR DIE</p>
+        <p class="tag">05　 /　I drift</p><h2>Kan Ida få<br><strong>sit stativ?</strong></h2>
+        <p class="line" data-when="0">Prøv først en normal udrulning. Vælg derefter en buildfejl og en fejl i API’et. Hvornår ændrer svaret sig?</p>
+        <p class="line" data-when="1" hidden>Brug knapperne til frie forsøg. Med pil frem følger hele klassen et forløb, hvor buildet lykkes, og Ida stadig får et nej.</p><div class="lower">Simulation　 /　Tre forsøg med samme commit</div></div>
+    </section>
+
+    <section data-slide id="kontrolrum" class="lab" data-title="Kan eleven låne en tredje ting nu?" data-steps="6" data-preview="5">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Kontrolrummet　 /　Prøv selv</span><b>Dockerhvalen + Gitmejsen　/　34</b></header>
+      <h2 class="heading">Kan eleven låne en tredje ting nu?</h2>
+      <div class="workbench" data-workshop="pipeline"></div>
+    </section>
+
+    <section data-slide id="fejl" class="board" data-title="Hvorfor viser v2 det forkerte svar?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Kontrolrummet　 /　Prøv selv</span><b>Dockerhvalen + Gitmejsen　/　35</b></header>
+      <h2 class="heading">Hvorfor viser v2 det forkerte svar?</h2>
+      <div class="spread">
+        <div><div class="console" data-syntax-theme="dark"><h3>Program.cs　 /　Den simulerede fejl</h3><pre><code class="row " data-syntax="csharp" data-phase="0">var activeLoans = 2;</code><code class="row " data-syntax="csharp" data-phase="1">var count = activeLoans + 1;</code><code class="row " data-syntax="csharp" data-phase="2">var canBorrow = LoanPolicy.CanBorrow(count);</code></pre></div></div>
+        <aside><img class="" src="assets/g-review.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Testen fik to</h3><p>Enhedstesten kaldte reglen direkte med tallet to. Den fik det korrekte svar.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>API’et regner med</h3><p>Her lægger API’et det ønskede lån oveni. Reglen forventer kun de lån, Ida allerede har.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Tre er for mange</h3><p>Med tre aktive lån er <code data-syntax="csharp">false</code> korrekt. Ret kaldet, og lav en test, der også går gennem HTTP-ruten.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvilken del af HTTP-kaldet undersøger testen slet ikke?</p>
+        <p class="" data-when="1" hidden>Hvilket tal får reglen nu, når vi kalder <code data-syntax="text">/loans/2</code>?</p>
+        <p class="" data-when="2" hidden>Hvilke to kald og forventede svar vil du skrive ind i den nye test?</p></div></footer>
+    </section>
+
+    <section data-slide id="log" class="board" data-title="Hvor gik det galt?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Kontrolrummet　 /　Prøv selv</span><b>Dockerhvalen + Gitmejsen　/　36</b></header>
+      <h2 class="heading">Hvor gik det galt?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Intet job under Deployments</h3><p>Find push, gren og levering på GitHub.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Jobbet stopper ved <code data-syntax="text">COPY</code></h3><p>Find den første fejl i byggeloggen.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Containeren starter, men I får 502</h3><p>Se appens log og porten hos den omvendte proxy.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-logs.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Før build</h3><p>Tjek det valgte repo, Auto Deploy og eventuelle filtre på filstier. Sammenlign tidspunkt og commit.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Under build</h3><p>Sammenlign stien i Git med Dockerfile, byggemappe og <code data-syntax="text">.dockerignore</code>. Tjek store og små bogstaver.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Under drift</h3><p>Kan appen nås inde fra netværket? Hvis ja, følg forbindelsen udefra og ind.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor hjælper det sjældent at ændre Dockerfile, hvis jobbet aldrig blev startet?</p>
+        <p class="" data-when="1" hidden>Hvordan kan en sti virke på en Windows-maskine og fejle på en Linux-server?</p>
+        <p class="" data-when="2" hidden>Hvad tyder det på, hvis kun domænet fejler, mens den interne test virker?</p></div></footer>
+    </section>
+
+    <section data-slide id="tilbage" class="board" data-title="Hvad sker der ved en rollback?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Kontrolrummet　 /　Prøv selv</span><b>Dockerhvalen + Gitmejsen　/　37</b></header>
+      <h2 class="heading">Hvad sker der ved en rollback?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>Vælg en kendt udgave</h3><p>Sæt nye udrulninger på pause, og gem fejlen.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Undersøg databasens format</h3><p>Passer den gamle kode stadig til data?</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Ret også main</h3><p>Lav en rettelse eller brug <code data-syntax="shell">git revert</code> via jeres PR.</p></div></article></div></div>
+        <aside><img class="" src="assets/w-rollback.webp" alt="Dockerhvalen"><div><div class="sheet" data-when="0"><h3>Gendan adgangen</h3><p>I forsøget har vi gemt det gamle image. Et Compose-skift kan afbryde trafikken. Mål svarene igen.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Data har en historie</h3><p>En ændring af tabeller forsvinder ikke, fordi du starter det gamle program. Planlæg kompatible ændringer.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Næste deploy</h3><p>En rollback af containeren lader Git-historikken stå. Tilføj en test for den fejl, I netop fandt.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvorfor bør I prøve både domæne og funktion efter en rollback?</p>
+        <p class="" data-when="1" hidden>Hvad hvis nogle elever allerede har tre lån, når grænsen går tilbage til to?</p>
+        <p class="" data-when="2" hidden>Hvilken version ville blive bygget ved næste push, hvis I kun havde skiftet container?</p></div></footer>
+    </section>
+
+    <section data-slide id="bevis" class="challenge" data-title="Hvilket bevis vil du give Ida?" data-steps="1">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Kontrolrummet　 /　Prøv selv</span><b>Dockerhvalen + Gitmejsen　/　38</b></header>
+      <h2 class="heading">Hvilket bevis vil du give Ida?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Et langsomt build kan slutte sidst. Sammenlign det kørende image med den planlagte revision."><b>A</b><span>Det job, der startede sidst, vandt.</span></button>
+          <button type="button" data-reply="Ja. Forbind commit, image og faktisk svar. Prøv både to og tre aktive lån, så I også ser, om et fjerde bliver afvist." data-correct><b>B</b><span>Spor versionen, og prøv grænsen via domænet.</span></button>
+          <button type="button" data-reply="Kvitteringer viser, at beskederne kom frem. Hvilket svar ville dokumentere, at grænsen virker?"><b>C</b><span>GitHub fik en kvittering på begge leveringer.</span></button></div><aside><img class="" src="assets/g-approval.webp" alt="Gitmejsen"><div><h3>Klar til at åbne?</h3><p>Der kom to pushes med et minuts mellemrum. Begge job blev grønne. Hvordan ved du, hvad brugerne fik?</p></div></aside></div>
+      <footer class="cue" aria-live="polite"><b aria-hidden="true">?</b><p>Vælg et svar og forklar dit valg. Brug højrepilen for at se forklaringen.</p></footer>
+    </section>
+
+    <section data-slide id="oevelse" class="board" data-title="Kan I genskabe det på jeres egne maskiner?" data-steps="2">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Værksted　 /　To og to</span><b>Dockerhvalen + Gitmejsen　/　39</b></header>
+      <h2 class="heading">Kan I genskabe det på jeres egne maskiner?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>5 min. · Start på v1</h3><p>Hent øveprojektet, og følg vejledningen fra start.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>25 min. · Få et push afvist</h3><p>Byg v1. Ret koden, men lad v1-testen stå. Prøv at pushe.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>10 min. · Afprøv og fortryd</h3><p>Start v2, afprøv grænserne, og vend tilbage til v1.</p></div></article></div></div>
+        <aside><img class="" src="assets/g-try-again.webp" alt="Gitmejsen"><div><div class="sheet" data-when="0"><h3>Lav en forudsigelse</h3><p>Brug en separat kopi og den lokale Git-server. Skriv svarene ned for to og tre aktive lån.</p></div>
+        <div class="sheet" data-when="1" hidden><h3>Skift roller</h3><p>Bevis, at modtageren stadig har v1. Ret testen, commit, og push igen. Se på containeren før næste build.</p></div>
+        <div class="sheet" data-when="2" hidden><h3>Aflever tre spor</h3><p>Vis Git-revisionen, versionssvaret og resultatet af udlån ved hver overgang. Forklar det første afviste push.</p></div></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Hvem følger Git, og hvem holder øje med containeren?</p>
+        <p class="" data-when="1" hidden>Hvorfor bliver containeren ikke opdateret, bare fordi den lokale Git-server har v2?</p>
+        <p class="" data-when="2" hidden>Hvilken del af jeres manuelle arbejde overtager Dokploy, når det forbindes til GitHub?</p></div></footer>
+    </section>
+
+    <section data-slide id="kilder" class="resources" data-title="Hvor kan I læse videre?" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Værksted　 /　To og to</span><b>Dockerhvalen + Gitmejsen　/　40</b></header>
+      <h2 class="heading">Hvor kan I læse videre?</h2>
+      <div class="reading"><article><img src="assets/qr-0.png" alt="QR-kode til Git-hooks"><h3>Git-hooks</h3><p>Find pre-push og se, hvornår en fejlkode kan afbryde et push.</p></article><article><img src="assets/qr-1.png" alt="QR-kode til GitHub Webhooks"><h3>GitHub Webhooks</h3><p>Følg beskeden fra en hændelse i et repo til modtagerens server.</p></article><article><img src="assets/qr-2.png" alt="QR-kode til Dokploy Auto Deploy"><h3>Dokploy Auto Deploy</h3><p>Se forskellen på en GitHub-integration og en manuel webhook.</p></article></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Scan en kode og find ud af, hvem der starter programmet, og hvem der modtager resultatet.</p></div></footer>
+    </section>
+
+    <section data-slide id="materialer" class="resources" data-title="Øveprojekt og læsning til næste gang" data-steps="0">
+      <header class="rail"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button><span>Værksted　 /　To og to</span><b>Dockerhvalen + Gitmejsen　/　41</b></header>
+      <h2 class="heading">Øveprojekt og læsning til næste gang</h2>
+      <div class="reading"><article><img src="assets/qr-3.png" alt="QR-kode til Dockerfile"><h3>Dockerfile</h3><p>Følg filerne fra ét byggetrin til det næste i Dockers vejledning.</p></article><article><img src="assets/qr-4.png" alt="QR-kode til Fra Git til drift"><h3>Fra Git til drift</h3><p>Læs kapitlet om Dokploy i LUP. Brug dit skolelogin.</p></article><article><img src="assets/qr-5.png" alt="QR-kode til Hent LoanDesk"><h3>Hent LoanDesk</h3><p>Find øvelsen, kildekoden, de fire tests og vejledningen på GitHub.</p></article></div><footer class="cue"><b aria-hidden="true">?</b><div><p class="" data-when="0">Begynd med øvelsen til højre. Sammenlign bagefter jeres lokale forsøg med opsætningen i LUP.</p></div></footer>
+    </section>
+
+    <section data-slide id="stativet" class="chapter-photo" data-title="Får Ida sit stativ?" data-steps="2">
+      <div class="porthole"></div><img class="captain" src="assets/w-celebration.webp" alt="Dockerhvalen"><img class="pilot" src="assets/g-celebration.webp" alt="Gitmejsen"><div class="copy"><p class="sub"><button class="home" type="button" data-slide-jump="overblik" aria-label="Vis overblik">Overblik</button> LOANDESK　 /　V2</p><p class="tag">Tilbage ved skranken</p><h2>Får Ida<br><strong>sit stativ?</strong></h2><p class="line" data-when="0">Gitmejsen viser et grønt flueben på GitHub. Hvilke to svar vil du bede Dockerhvalen vise dig?</p>
+        <p class="line" data-when="1" hidden>Med to aktive lån får Ida ja. Med tre får hun nej. De to svar fra v2 viser, at grænsen virker.</p>
+        <p class="line" data-when="2" hidden>Nu kan Ida låne stativet. Forklar sidemanden, hvad der skulle ske, fra Git accepterede pushet, til Ida fik sit ja.</p><div class="lower">Gitmejsen　 /　Dockerhvalen</div></div>
+    </section>
+
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="../shared/components/containers.js"></script>
+  <script src="pipeline.js"></script>
+  <script src="receiver.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/components/workshop.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

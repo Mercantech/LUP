@@ -1,0 +1,172 @@
+#kontrolrum .workbench {
+    display: grid;
+    grid-template-rows: 66px 342px 72px 102px;
+    gap: 18px;
+    color: #102f42;
+    font: 28px/1.2 Arial, sans-serif;
+}
+#kontrolrum .pipe-options,
+#kontrolrum .pipe-options [role="group"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+#kontrolrum .pipe-options b {
+    color: #007366;
+    font-size: 30px;
+    letter-spacing: -.5px;
+}
+#kontrolrum button[data-pipe] {
+    padding: 14px 25px;
+    border-radius: 10px;
+    border: 2px solid #79919a;
+    background: transparent;
+    font-weight: 700;
+    font-size: 27px;
+    white-space: nowrap;
+}
+#kontrolrum button[data-pipe]:enabled:hover {
+    box-shadow: inset 0 0 0 3px #102f42;
+}
+#kontrolrum .pipe-options button[aria-pressed="true"] {
+    border-color: #ffcf52;
+    background: #ffcf52;
+}
+#kontrolrum button[data-pipe="reset"] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    border-color: transparent;
+}
+#kontrolrum .pipe-screen {
+    border-radius: 18px;
+    color: #faf7ed;
+    background: #0c3049;
+    display: grid;
+    grid-template-rows: 217px 125px;
+}
+#kontrolrum .pipe-path,
+#kontrolrum .pipe-probes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#kontrolrum .pipe-stop {
+    --signal: #9ab6c1;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    position: relative;
+    padding-top: 16px;
+}
+#kontrolrum .pipe-stop[data-tone="done"] { --signal: #78e1be }
+#kontrolrum .pipe-stop[data-tone="live"],
+#kontrolrum .pipe-stop[data-tone="skip"] { --signal: #ffcf52 }
+#kontrolrum .pipe-stop[data-tone="bad"] { --signal: #ffa385 }
+#kontrolrum .pipe-marker {
+    font: 700 27px var(--mono);
+    color: #0c3049;
+    display: grid;
+    place-items: center;
+    width: 57px;
+    height: 57px;
+    border-radius: 50%;
+    background: var(--signal);
+}
+#kontrolrum .pipe-stop:not(:first-child)::before,
+#kontrolrum .pipe-stop:not(:first-child)::after {
+    content: "";
+    position: absolute;
+    top: 42px;
+    left: -138px;
+    width: 274px;
+    border-top: 5px solid var(--signal);
+}
+#kontrolrum .pipe-stop:not(:first-child)::after {
+    top: 35px;
+    left: 117px;
+    width: 19px;
+    height: 19px;
+    border-right: 5px solid var(--signal);
+    transform: rotate(45deg);
+}
+#kontrolrum .pipe-stop:is([data-tone="wait"], [data-tone="skip"], [data-active="false"]):not(:first-child)::before {
+    border-top-style: dashed;
+}
+#kontrolrum .pipe-stop[data-active="false"]::before,
+#kontrolrum .pipe-stop[data-active="false"]::after { --signal: #9ab6c1 }
+#kontrolrum .pipe-label {
+    font-size: 25px;
+    color: #d3e2e8;
+    margin-top: 10px;
+}
+#kontrolrum .pipe-stop strong {
+    color: var(--signal);
+    font-size: 36px;
+    letter-spacing: -.65px;
+    margin: 3px 0;
+}
+#kontrolrum .pipe-stop small { font-size: 26px }
+#kontrolrum [data-pipe-field="branch"] { font-family: var(--mono) }
+#kontrolrum .pipe-probes {
+    background: #071f30;
+    border-radius: 0 0 18px 18px;
+}
+#kontrolrum .pipe-probe {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    text-align: center;
+    position: relative;
+}
+#kontrolrum .pipe-probe + .pipe-probe { border-left: 2px solid #466477 }
+#kontrolrum .pipe-probe code {
+    font: 700 27px/1.25 var(--mono);
+}
+#kontrolrum .pipe-probe span {
+    color: #b6cfd9;
+    font-size: 26px;
+}
+#kontrolrum .pipe-probe[data-failed="true"] {
+    background: #653229;
+    box-shadow: inset 0 -7px #ff9269;
+}
+#kontrolrum .pipe-tools {
+    display: grid;
+    grid-template-columns: 1.02fr .98fr .96fr 1.28fr .96fr 1fr;
+    gap: 14px;
+}
+#kontrolrum .pipe-tools button {
+    background: #007366;
+    color: white;
+    padding-inline: 8px;
+    border-color: #007366;
+    font-size: 29px;
+}
+#kontrolrum .pipe-tools button[data-pipe="check"] {
+    background: #0c3049;
+    border-color: #0c3049;
+}
+#kontrolrum .pipe-tools button[data-pipe="rollback"]:enabled {
+    background: #ffcf52;
+    border-color: #ffcf52;
+    color: #102f42;
+}
+#kontrolrum .pipe-tools button:enabled:hover {
+    box-shadow: inset 0 0 0 3px #faf7ed;
+}
+#kontrolrum .pipe-tools button:disabled {
+    color: #52666d;
+    border-color: #e6e7e1;
+    background: #e6e7e1;
+    cursor: default;
+}
+#kontrolrum .pipe-feedback {
+    display: flex;
+    align-items: center;
+    border-left: 10px solid #f4774c;
+    padding: 0 24px;
+    font-size: 32px;
+    line-height: 1.23;
+    letter-spacing: -.36px;
+    font-weight: 700;
+}

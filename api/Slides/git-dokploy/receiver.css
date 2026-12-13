@@ -1,0 +1,115 @@
+#levering .workbench {
+    display: grid;
+    grid-template-columns: 790px 1fr;
+    grid-template-rows: 67px 550px;
+    gap: 25px 42px;
+    color: #102f42;
+    font: 28px/1.2 Arial, sans-serif;
+}
+#levering .delivery-options {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 14px;
+}
+#levering button[data-receive] {
+    border: 2px solid #79919a;
+    background: transparent;
+    border-radius: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex: auto;
+}
+#levering button[data-receive]:enabled:hover { box-shadow: inset 0 0 0 3px #102f42 }
+#levering button[data-receive]:disabled {
+    cursor: default;
+    color: #52666d;
+    border-color: #e6e7e1;
+    background: #e6e7e1;
+}
+#levering button[data-receive][aria-pressed="true"] {
+    background: #006856;
+    border-color: #006856;
+    color: white;
+}
+#levering button[data-receive][aria-pressed="true"]:hover { box-shadow: inset 0 0 0 3px #faf7ed }
+#levering button[data-receive="reset"] {
+    border-color: transparent;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+#levering .delivery-request {
+    display: grid;
+    grid-template-rows: 46px 1fr 69px;
+    align-items: center;
+    padding: 21px 34px 26px;
+    background: #0c3049;
+    border-radius: 18px;
+    color: #faf7ed;
+}
+#levering .delivery-request h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 32px;
+    color: #80e6c6;
+}
+#levering .delivery-request h3 span {
+    font-size: 26px;
+    font-weight: 400;
+    color: #ccdde5;
+}
+#levering .delivery-request pre { font: 29px/1.22 var(--mono) }
+#levering button[data-receive="send"] {
+    color: #102f42;
+    background: #ffcf52;
+    border-color: #ffcf52;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    height: 100%;
+    font-size: 31px;
+}
+#levering button[data-receive="send"] span { font-size: 44px }
+#levering .delivery-receipt {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 36px;
+    background: #fffef9;
+    border: 2px solid #bbcfc6;
+    border-top: 12px solid #006856;
+}
+#levering .delivery-receipt h3 {
+    letter-spacing: -.8px;
+    font-size: 38px;
+}
+#levering .delivery-receipt small {
+    font-size: 26px;
+    color: #445e67;
+    margin-top: 5px;
+}
+#levering .delivery-receipt strong {
+    align-self: flex-start;
+    padding: 6px 16px;
+    font: 700 36px var(--mono);
+    color: #0c3049;
+    background: #e5eef0;
+    margin: 24px 0 17px;
+}
+#levering .delivery-receipt[data-status="202"] strong { color: #005b46; background: #b7f4da }
+#levering .delivery-receipt[data-status="403"] strong { color: #83351b; background: #ffe0ca }
+#levering .delivery-receipt p { font-size: 30px; line-height: 1.21; letter-spacing: -.2px }
+#levering .delivery-tally {
+    margin-top: auto;
+    border-top: 3px dashed #9bb6af;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 16px;
+    text-align: center;
+}
+#levering .delivery-tally div + div { border-left: 2px solid #b7c3bb }
+#levering .delivery-tally b {
+    display: block;
+    font: 700 64px/1.2 var(--mono);
+}
+#levering [data-receipt="queued"] { color: #006856 }

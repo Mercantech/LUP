@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "title": "Rul en ny version ud med Dockerhvalen og Gitmejsen",
+  "description": "GitHub viser en grøn test, men Ida får stadig nej til sit tredje lån. Åbn Fra Git til drift, vælg Overblik og gå til kontrolrummet. Prøv Fejl i API, følg ændringen gennem Dokploy og se, hvilket svar der afslører fejlen.",
+  "link": { "path": "/slides/git-dokploy", "label": "Åbn Fra Git til drift" },
+  "after": {
+    "id": "slides-git-dokploy",
+    "alt": "Kontrolrummet viser en kørende v2, der svarer på sundhedstjekket, men fejlagtigt afviser det tredje lån."
+  },
+  "authors": ["Mathias"]
+}

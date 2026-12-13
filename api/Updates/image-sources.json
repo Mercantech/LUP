@@ -1551,6 +1551,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-git-dokploy": {
+    "source": ".tools/jet-player/git-dokploy/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 55846,
+    "captureDate": "2026-12-13",
+    "sourceRevision": "bcbb5a7c + Dockerhvalen og Gitmejsen",
+    "sourceSha256": "e108b1e34828f5989f0adc4539a4cd75826f78a753535a9139a74c513d2a66b2",
+    "note": "Kontrolrummet på slide 34, trin 5 i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
   "slides-gitmejsen": {
     "source": ".tools/wing-player/pull-requests/player.png",
     "crop": null,

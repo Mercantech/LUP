@@ -2812,5 +2812,258 @@
       }
     ],
     "cover": "previews/pull-requests.webp"
+  },
+  {
+    "slug": "git-dokploy",
+    "title": "Fra Git til drift med Docker og Dokploy",
+    "subject": "DevOps",
+    "level": "H2 og valgfag",
+    "description": "Gitmejsen har flettet ændringen, men Ida får stadig nej til det tredje lån. Prøv et Git-hook, følg en webhook, og rul selv LoanDesk ud med Docker og Dokploy i kontrolrummet.",
+    "characterSlugs": [
+      "whale",
+      "gitmejsen"
+    ],
+    "keywords": [
+      "Dockerhvalen",
+      "Docker",
+      "Gitmejsen",
+      "Git Mejsen",
+      "Dokploy",
+      "Deploy or Die",
+      "Git",
+      "GitHub Actions",
+      "GitHub",
+      "deployment",
+      "udrulning",
+      "Git hooks",
+      "Git-hooks",
+      "pre-push",
+      "webhooks",
+      "CI/CD",
+      "Dockerfile",
+      "Docker Compose",
+      "image",
+      "container",
+      "Traefik",
+      "healthcheck",
+      "rollback",
+      "drift",
+      "C#",
+      "LoanDesk",
+      "udstyrslån"
+    ],
+    "slides": [
+      {
+        "id": "git-dokploy",
+        "title": "Fra Git til drift med Docker og Dokploy",
+        "thumbnail": "previews/git-dokploy.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Hvor vil du begynde?",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "stativ",
+        "title": "Må jeg låne et stativ?",
+        "thumbnail": "previews/stativ.webp"
+      },
+      {
+        "id": "reglen",
+        "title": "Skal vi tælle stativet med?",
+        "thumbnail": "previews/reglen.webp"
+      },
+      {
+        "id": "spor",
+        "title": "Hvor langt er ændringen nået?",
+        "thumbnail": "previews/spor.webp"
+      },
+      {
+        "id": "hooks",
+        "title": "Kan du nå at bremse Git?",
+        "thumbnail": "previews/hooks.webp"
+      },
+      {
+        "id": "tidspunkt",
+        "title": "Hvor bliver et Git-hook kørt?",
+        "thumbnail": "previews/tidspunkt.webp"
+      },
+      {
+        "id": "pre-push",
+        "title": "To linjer kan bremse et push",
+        "thumbnail": "previews/pre-push.webp"
+      },
+      {
+        "id": "aktiver",
+        "title": "Hvilket push bruger vores hook?",
+        "thumbnail": "previews/aktiver.webp"
+      },
+      {
+        "id": "proeve",
+        "title": "Hvilken kode fik den grønne test?",
+        "thumbnail": "previews/proeve.webp"
+      },
+      {
+        "id": "kontrol",
+        "title": "Hvordan beskytter I den fælles gren?",
+        "thumbnail": "previews/kontrol.webp"
+      },
+      {
+        "id": "ci",
+        "title": "GitHub kan teste forslaget før fletning",
+        "thumbnail": "previews/ci.webp"
+      },
+      {
+        "id": "webhook",
+        "title": "Hvem ringer til Dokploy?",
+        "thumbnail": "previews/webhook.webp"
+      },
+      {
+        "id": "afsender",
+        "title": "Tre programmer reagerer på et push",
+        "thumbnail": "previews/afsender.webp"
+      },
+      {
+        "id": "besked",
+        "title": "Hvilken gren ændrede sig?",
+        "thumbnail": "previews/besked.webp"
+      },
+      {
+        "id": "signatur",
+        "title": "Hvis I skriver jeres egen modtager",
+        "thumbnail": "previews/signatur.webp"
+      },
+      {
+        "id": "levering",
+        "title": "Hvilke beskeder må starte et build?",
+        "thumbnail": "previews/levering.webp"
+      },
+      {
+        "id": "kaploeb",
+        "title": "Begge job starter ved push til main",
+        "thumbnail": "previews/kaploeb.webp"
+      },
+      {
+        "id": "docker",
+        "title": "Hvad ligger i pakken?",
+        "thumbnail": "previews/docker.webp"
+      },
+      {
+        "id": "build",
+        "title": "Første trin bygger LoanDesk",
+        "thumbnail": "previews/build.webp"
+      },
+      {
+        "id": "runtime",
+        "title": "Andet trin pakker den kørende app",
+        "thumbnail": "previews/runtime.webp"
+      },
+      {
+        "id": "image",
+        "title": "Kan to containere bruge samme image?",
+        "thumbnail": "previews/image.webp"
+      },
+      {
+        "id": "compose",
+        "title": "Compose beskriver, hvad Docker skal starte",
+        "thumbnail": "previews/compose.webp"
+      },
+      {
+        "id": "lokalt",
+        "title": "Hvilken port skal du skrive i browseren?",
+        "thumbnail": "previews/lokalt.webp"
+      },
+      {
+        "id": "lokalkoersel",
+        "title": "Start øvelsen fra projektmappen",
+        "thumbnail": "previews/lokalkoersel.webp"
+      },
+      {
+        "id": "dokploy",
+        "title": "Hvem starter containeren?",
+        "thumbnail": "previews/dokploy.webp"
+      },
+      {
+        "id": "opsat",
+        "title": "Sådan forbinder vi GitHub og Dokploy",
+        "thumbnail": "previews/opsat.webp"
+      },
+      {
+        "id": "manuel",
+        "title": "Hvis I har brug for en manuel webhook",
+        "thumbnail": "previews/manuel.webp"
+      },
+      {
+        "id": "miljoeer",
+        "title": "Hvad må følge med fra test til drift?",
+        "thumbnail": "previews/miljoeer.webp"
+      },
+      {
+        "id": "netvaerk",
+        "title": "Hvordan kommer Idas kald ind til API’et?",
+        "thumbnail": "previews/netvaerk.webp"
+      },
+      {
+        "id": "udgivelse",
+        "title": "Hvornår er en ændring klar til drift?",
+        "thumbnail": "previews/udgivelse.webp"
+      },
+      {
+        "id": "sund",
+        "title": "Appen er grøn. Er Ida hjulpet?",
+        "thumbnail": "previews/sund.webp"
+      },
+      {
+        "id": "forsog",
+        "title": "Kan Ida få sit stativ?",
+        "thumbnail": "previews/forsog.webp"
+      },
+      {
+        "id": "kontrolrum",
+        "title": "Kan eleven låne en tredje ting nu?",
+        "thumbnail": "previews/kontrolrum.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Hvorfor viser v2 det forkerte svar?",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "log",
+        "title": "Hvor gik det galt?",
+        "thumbnail": "previews/log.webp"
+      },
+      {
+        "id": "tilbage",
+        "title": "Hvad sker der ved en rollback?",
+        "thumbnail": "previews/tilbage.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Hvilket bevis vil du give Ida?",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "oevelse",
+        "title": "Kan I genskabe det på jeres egne maskiner?",
+        "thumbnail": "previews/oevelse.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan I læse videre?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "materialer",
+        "title": "Øveprojekt og læsning til næste gang",
+        "thumbnail": "previews/materialer.webp"
+      },
+      {
+        "id": "stativet",
+        "title": "Får Ida sit stativ?",
+        "thumbnail": "previews/stativet.webp"
+      }
+    ],
+    "cover": "previews/git-dokploy.webp"
   }
 ]
