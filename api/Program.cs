@@ -364,8 +364,8 @@ app.Logger.LogInformation("Outlook calendar configuration: configured={Configure
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
-    await Mercantec.Tech.Api.Notebooks.NotebookDefaults.EnsureAsync(db);
+    await DatabaseStartup.InitializeAsync(db, builder.Configuration.GetValue<bool>("PreviewWorker:Only"),
+        app.Logger, app.Lifetime.ApplicationStopping);
 }
 
 app.UseForwardedHeaders();
