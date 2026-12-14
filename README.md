@@ -147,3 +147,5 @@ Domain: service `web`, port `3000`, hosts `mercantec.tech` + `lup.dk` (+ `www.lu
 - [x] Privat netværk pr. Compose-projekt og fælles ingress til Traefik
 - [x] `docker-compose.local.yml`
 - [x] README med compose-kommandoer
+
+<!-- LUP integrationstest · fiktivt projekt · 01a273-1214 -->
