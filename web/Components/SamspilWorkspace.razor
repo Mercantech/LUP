@@ -6,7 +6,7 @@
 
 <div class="samspil-workspace">
     <header class="sp-header">
-        <h1><a href="/samspil">Samspil</a></h1>
+        <h1><a href="/samspil" aria-label="Samspil"><span class="sp-symbol"><UiIcon Name="people" /></span>samspil<span class="sp-stop">.</span></a></h1>
         <nav aria-label="Samspil">
             <NavLink href="/samspil" Match="NavLinkMatch.All">Overblik</NavLink>
             <NavLink href="/samspil/test">Test</NavLink>
@@ -17,7 +17,7 @@
 
     @if (Section == "typer")
     {
-        <SamspilGallery TypeCode="@TypeCode" />
+        <SamspilGallery TypeCode="@TypeCode" Topic="Topic" />
     }
     else if (Section == "test")
     {
@@ -49,8 +49,8 @@
                 <a class="sp-ghost" href="/samspil/test">@StartLabel</a>
             </div>
             <p class="sp-hint">Profilen beskriver dine svar lige nu. Du kan genkende dig selv i flere typer. Du vælger selv, hvad du tager med i dit CV.</p>
-            <SamspilInsights Code="@result.Code" Scores="_attempt.Scores" />
             <SamspilStories Code="@result.Code" />
+            <SamspilInsights Code="@result.Code" Scores="_attempt.Scores" />
         </div>
     }
     else if (Section == "resultat" && _loadError is not null)
@@ -60,29 +60,37 @@
     else
     {
         <section class="sp-cover">
+            <div class="sp-illustration">
+                <img class="sp-hero" src="/images/samspil-holdet.webp" width="1536" height="1024" fetchpriority="high"
+                     alt="Fire venner ser en gul papirflyver lette fra Aktivistens hånd." />
+            </div>
             <div class="sp-intro">
-                <div class="sp-label"><UiIcon Name="people" /> Personlighedstest</div>
-                <h2>Hvordan arbejder du bedst sammen med andre?</h2>
-                <p>Tag stilling til udsagn fra din hverdag. Se, hvad der giver dig energi, og få ord til at beskrive dine styrker i dit CV.</p>
+                <h2>Hvem er du <span>på holdet?</span></h2>
+                <p>Opdag, hvad der giver dig energi, og hvordan du arbejder sammen med andre.</p>
                 @if (Section == "resultat")
                 {
                     <p role="status"><strong>Du har endnu ikke gemt et resultat.</strong></p>
                 }
-                @if (_draft.Length > 0)
-                {
-                    <p class="sp-draft" role="status">Du har svaret på @_draft.Length udsagn i denne fane.</p>
-                }
-                <div class="sp-actions">
+                <div class="sp-cta">
                     <a class="sp-primary" href="/samspil/test">@StartLabel <UiIcon Name="arrow" /></a>
                     @if (_draft.Length > 0)
                     {
-                        <button class="sp-ghost" type="button" @onclick="Restart">Start forfra</button>
+                        <button class="sp-more" type="button" @onclick="Restart">Start forfra</button>
+                    }
+                    else
+                    {
+                        <a class="sp-more" href="/samspil/typer">Mød de 16 typer</a>
                     }
                 </div>
-                <span class="sp-duration">Ca. 5 minutter til de første 30 svar</span>
+                @if (_draft.Length > 0)
+                {
+                    <p class="sp-progress sp-draft" role="status">Du har svaret på @_draft.Length udsagn i denne fane.</p>
+                }
+                else
+                {
+                    <p class="sp-progress">Ca. 5 minutter til de første 30 svar</p>
+                }
             </div>
-            <img class="sp-hero" src="/images/samspil-vaerksted.webp" width="1200" height="800"
-                 alt="Fire figurer arbejder sammen om at få en lille robot til at køre." />
         </section>
 
         @if (_loading) { <p role="status">Henter din profil…</p> }
@@ -104,13 +112,42 @@
                 </div>
             </div>
         }
-        <section class="sp-explore">
-            <div class="sp-section-heading">
-                <h2>Mød de 16 typer</h2>
-                <a href="/samspil/typer">Se alle typer <UiIcon Name="arrow" /></a>
+        <section class="sp-explore" aria-labelledby="sp-explore-title">
+            <div class="sp-stage-head">
+                <h2 id="sp-explore-title">Typerne i aktion</h2>
+                <div class="sp-topics" role="group" aria-label="Vælg situation">
+                    @for (int i = 0; i < SamspilStories.Topics.Length; i++)
+                    {
+                        var choice = i;
+                        <button type="button" aria-pressed="@(_topic == choice ? "true" : "false")" @onclick="() => _topic = choice">
+                            <UiIcon Name="@Symbols[choice]" />@SamspilStories.Topics[choice]
+                        </button>
+                    }
+                </div>
+                <div class="sp-paging">
+                    <button type="button" aria-label="Forrige fire typer" @onclick="() => MoveGroup(-1)"><UiIcon Name="arrow" /></button>
+                    <button type="button" aria-label="Næste fire typer" @onclick="() => MoveGroup(1)"><UiIcon Name="arrow" /></button>
+                </div>
             </div>
-            <p>Vælg en figur og se, hvordan den lærer, samarbejder og reagerer under pres.</p>
-            <SamspilGallery Preview="true" />
+            <div class="sp-episodes" aria-live="polite" aria-atomic="true">
+                @foreach (var item in Groups[_group])
+                {
+                    var profile = SamspilCopy.For(item);
+                    var index = profile.Portraits[0];
+                    <a @key="item" href="@($"/samspil/typer/{item}?tema={_topic + 1}")" class="sp-episode @profile.Family">
+                        <div class="sp-still" style="--column:@(index % 4);--row:@(index / 4)">
+                            <img src="@SamspilStories.Sheet(_topic)" alt="@SamspilStories.Alt(item, _topic)" />
+                            <span>@item</span>
+                        </div>
+                        <div class="sp-caption">
+                            <strong>@profile.Name</strong>
+                            <span>@SamspilStories.Title(item, _topic)</span>
+                            <UiIcon Name="arrow" />
+                        </div>
+                    </a>
+                }
+            </div>
+            <a class="sp-all" href="/samspil/typer">Se alle 16 typer <UiIcon Name="arrow" /></a>
         </section>
         <details class="sp-about">
             <summary>Sådan bruger vi dine svar</summary>

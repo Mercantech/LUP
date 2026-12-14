@@ -13,6 +13,17 @@ public partial class SamspilWorkspace
     [Parameter, EditorRequired] public Guid Subject { get; set; }
     [Parameter] public string? Section { get; set; }
     [Parameter] public string? TypeCode { get; set; }
+    [Parameter] public int Topic { get; set; }
+    private static readonly string[][] Groups =
+    [
+        ["INTP", "ENFP", "ISFJ", "ISTP"],
+        ["ENTJ", "INFJ", "ISTJ", "ESFP"],
+        ["INTJ", "ENFJ", "ESFJ", "ESTP"],
+        ["ENTP", "INFP", "ESTJ", "ISFP"]
+    ];
+    private static readonly string[] Symbols = ["book", "people", "rocket"];
+    private int _topic = 1, _group;
+    private void MoveGroup(int delta) => _group = (_group + delta + Groups.Length) % Groups.Length;
 
     private readonly CancellationTokenSource _life = new();
     private SamspilAttempt? _attempt;

@@ -1,56 +1,126 @@
 @if (Selected is { } code)
 {
     var next = Codes[(Array.IndexOf(Codes, code) + 1) % Codes.Length];
-    <section class="type-detail" aria-label="@SamspilCopy.For(code).Name">
+    <section class="type-detail spg" aria-label="@SamspilCopy.For(code).Name">
         <nav class="type-nav" aria-label="Skift type">
-            <a href="/samspil/typer">Alle 16 typer</a>
-            <a href="@($"/samspil/typer/{next}")">Næste type · @SamspilCopy.For(next).Name <UiIcon Name="arrow" /></a>
+            <a href="/samspil/typer"><UiIcon Name="arrow" /> Alle 16 typer</a>
+            <a href="@ProfileLink(next, _activeTopic + 1)">Næste type · @SamspilCopy.For(next).Name <UiIcon Name="arrow" /></a>
         </nav>
         <SamspilVisual Code="@(code)" />
-        <SamspilStories @key="code" Code="@(code)" />
-        <a class="type-test" href="/samspil/test">Gå til testen <UiIcon Name="arrow" /></a>
+        <SamspilStories @key="code" Code="@(code)" InitialTopic="_activeTopic" TopicChanged="topic => _activeTopic = topic" />
+        <a class="spg-action type-test" href="/samspil/test">Gå til testen <UiIcon Name="arrow" /></a>
     </section>
 }
 else
 {
-    <div class="type-gallery">
-        @if (!Preview)
-        {
-            <h2>Mød de 16 typer</h2>
-            <p>Hvem minder dig om dig selv? Vælg en figur og følg den gennem tre situationer.</p>
-            <div class="type-filters" role="group" aria-label="Vis typer efter familie">
-                <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _family = null">Alle</button>
-                @foreach (var family in Families)
+    <div class="type-gallery spg">
+        <div class="spg-intro">
+            <div class="spg-lead">
+                <h2 class="spg-title">Mød de <span>16</span> typer</h2>
+                <p>Hvem minder dig om dig selv? Se figurerne eller vælg en situation fra deres hverdag.</p>
+                <a class="spg-action" href="/samspil/test">Find din personlighedstype <UiIcon Name="arrow" /></a>
+            </div>
+            <div class="spg-views" role="group" aria-label="Vis figurer eller situationer">
+                @for (int i = 0; i < Views.Length; i++)
                 {
-                    <button class="@family.Family" type="button" aria-pressed="@Pressed(family.Family)"
-                            @onclick="() => _family = family.Family">@family.FamilyName</button>
+                    var view = i;
+                    <button type="button" class="spg-view" aria-pressed="@(_view == view ? "true" : "false")"
+                            @onclick="() => _view = view">
+                        @if (view == 0)
+                        {
+                            <span class="spg-cast">
+                                <SamspilPortrait Index="0" />
+                                <SamspilPortrait Index="7" />
+                                <SamspilPortrait Index="12" />
+                            </span>
+                        }
+                        else
+                        {
+                            @Scene(Scenes[view - 1], view)
+                        }
+                        <span class="spg-caption">@Views[view]</span>
+                    </button>
                 }
             </div>
-        }
-        <div class="type-grid">
-            @foreach (var item in Preview ? Examples : Codes)
+        </div>
+        <div class="type-filters spg-filter" role="group" aria-label="Vis typer efter familie">
+            <button type="button" aria-pressed="@Pressed(null)" @onclick="() => _family = null">Alle 16 typer</button>
+            @foreach (var family in Families)
             {
-                var profile = SamspilCopy.For(item);
-                if (!Preview && _family is not null && _family != profile.Family) continue;
-                <a class="type-tile @profile.Family" href="@($"/samspil/typer/{item}")">
-                    <div class="type-top">@item <UiIcon Name="arrow" /></div>
-                    <div class="type-art"><SamspilPortrait Index="profile.Portraits[0]" /></div>
-                    <strong>@profile.Name</strong>
-                    <span>@profile.Tagline</span>
-                </a>
+                <button data-family="@family.Family" type="button" aria-pressed="@Pressed(family.Family)"
+                        @onclick="() => _family = family.Family"><span class="spg-symbol"></span>@family.FamilyName</button>
             }
         </div>
+        @foreach (var family in Families)
+        {
+            if (_family is not null && _family != family.Family) continue;
+            <section @key="family.Family" class="spg-family" data-family="@family.Family">
+                <div class="spg-heading">
+                    <h3>@family.FamilyName</h3>
+                    <p>@Introductions[family.Family]</p>
+                </div>
+                <div class="type-grid spg-grid">
+                    @foreach (var item in Codes)
+                    {
+                        var profile = SamspilCopy.For(item);
+                        if (profile.Family != family.Family) continue;
+                        <a @key="item" class="type-tile spg-tile" href="@ProfileLink(item, _view)">
+                            @if (_view == 0)
+                            {
+                                <div class="spg-stage">
+                                    <div class="spg-figure"><SamspilPortrait Index="profile.Portraits[0]" /></div>
+                                </div>
+                            }
+                            else
+                            {
+                                @Scene(profile.Portraits[0], _view)
+                            }
+                            <span class="spg-code">@item</span>
+                            <div class="spg-copy">
+                                <div class="spg-name"><strong>@profile.Name</strong><UiIcon Name="arrow" /></div>
+                                <p>@profile.Tagline</p>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
     </div>
 }
 
 @code {
-    [Parameter] public bool Preview { get; set; }
     [Parameter] public string? TypeCode { get; set; }
+    [Parameter] public int Topic { get; set; }
+    private int _activeTopic;
+    private (string? Code, int Topic)? _lastRoute;
+
+    protected override void OnParametersSet()
+    {
+        if (_lastRoute == (TypeCode, Topic)) return;
+        _lastRoute = (TypeCode, Topic);
+        _activeTopic = Topic;
+    }
 
     private static readonly string[] Codes = SamspilCopy.Codes.ToArray();
-    private static readonly string[] Examples = ["INTJ", "INFP", "ISTJ", "ESTP"];
-    private static readonly SamspilCopy[] Families = Examples.Select(SamspilCopy.For).ToArray();
+    private static readonly SamspilCopy[] Families = Codes.Select(SamspilCopy.For).DistinctBy(p => p.Family).ToArray();
+    private static readonly string[] Views = ["Figurer", "Læring", "Samarbejde", "Under pres"];
+    private static readonly int[] Scenes = [5, 15, 10];
+    private static readonly Dictionary<string, string> Introductions = new()
+    {
+        ["analysts"] = "Idéer, logik og nye perspektiver.",
+        ["diplomats"] = "Mennesker, mening og fælles retning.",
+        ["sentinels"] = "Overblik, grundighed og pålidelighed.",
+        ["explorers"] = "Handling, nysgerrighed og praktiske løsninger."
+    };
     private string? Selected => Codes.FirstOrDefault(c => string.Equals(c, TypeCode, StringComparison.OrdinalIgnoreCase));
     private string? _family;
+    private int _view;
     private string Pressed(string? family) => _family == family ? "true" : "false";
+    private static string ProfileLink(string code, int view) =>
+        view is >= 1 and <= 3 ? $"/samspil/typer/{code}?tema={view}" : $"/samspil/typer/{code}";
+
+    private RenderFragment Scene(int index, int view) =>
+        @<span class="spg-scene" style="--column:@(index % 4);--row:@(index / 4)">
+            <img src="@($"/images/samspil-situationer-{view}.webp")" alt="" />
+        </span>;
 }

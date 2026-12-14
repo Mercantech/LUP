@@ -36,7 +36,7 @@
                     @for (var i = 0; i < Topics.Length; i++)
                     {
                         var choice = i;
-                        <button type="button" aria-pressed="@(choice == _selected ? "true" : "false")" @onclick="() => _selected = choice">
+                        <button type="button" aria-pressed="@(choice == _selected ? "true" : "false")" @onclick="() => Choose(choice)">
                             <span class="story-image"><img src="@Sheet(choice)" alt="" loading="lazy" /></span>
                             @Topics[choice]
                         </button>
@@ -59,16 +59,32 @@
 @code {
     [Parameter, EditorRequired] public string Code { get; set; } = "";
     [Parameter] public bool Collapsible { get; set; }
+    [Parameter] public int InitialTopic { get; set; }
+    [Parameter] public EventCallback<int> TopicChanged { get; set; }
 
-    private static readonly string[] Topics = ["Læring", "Samarbejde", "Under pres"];
+    internal static readonly string[] Topics = ["Læring", "Samarbejde", "Under pres"];
+    internal static string Title(string code, int topic) => Stories[code][topic].Title;
+    internal static string Alt(string code, int topic) => Stories[code][topic].Alt;
     private static readonly Dictionary<string, Scene[]> Stories = LoadStories();
     private bool _expanded;
     private string? _previousCode;
+    private int _previousTopic = -1;
     private string _narrator = "";
     private int _selected;
 
+    private Task Choose(int topic)
+    {
+        _selected = topic;
+        return TopicChanged.InvokeAsync(topic);
+    }
+
     protected override void OnParametersSet()
     {
+        if (_previousTopic != InitialTopic)
+        {
+            _previousTopic = InitialTopic;
+            _selected = Math.Clamp(InitialTopic, 0, Topics.Length - 1);
+        }
         if (_previousCode == Code) return;
         _previousCode = Code;
         _narrator = Code.Contains('X') ? "" : Code;
@@ -78,7 +94,7 @@
         code.Length == Code.Length && Code.Select((letter, i) => letter == 'X' || letter == code[i]).All(match => match);
 
     // All profiles share each sheet. Changing the narrator never sends the profile code.
-    private static string Sheet(int choice) => $"/images/samspil-situationer-{choice + 1}.webp";
+    internal static string Sheet(int choice) => $"/images/samspil-situationer-{choice + 1}.webp";
 
     private static Dictionary<string, Scene[]> LoadStories()
     {
