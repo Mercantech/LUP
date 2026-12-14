@@ -173,6 +173,10 @@ builder.Services.AddScoped<EditorAiContextIndexer>();
 builder.Services.AddScoped<IEditorAiContextService, EditorAiContextService>();
 if (!builder.Configuration.GetValue<bool>("PreviewWorker:Only"))
 {
+    builder.Services.AddScoped<Mercantec.Tech.Api.Integrations.GitHub.ProjectGitService>();
+    builder.Services.AddScoped<Mercantec.Tech.Api.Learning.ProjectAccess>();
+    builder.Services.AddHostedService<Mercantec.Tech.Api.Integrations.GitHub.ProjectGitWorker>();
+    builder.Services.AddHostedService<Mercantec.Tech.Api.Learning.ProjectVideoRewardWorker>();
     builder.Services.AddHostedService<EditorAiRunWorker>();
     builder.Services.AddHostedService<EditorAiContextIndexWorker>();
 }

@@ -7,6 +7,7 @@
     @if (!string.IsNullOrWhiteSpace(enrolled.Error)) { <p role="alert">@enrolled.Error</p> }
     <div class="actions">
         @if (RepoUrl(enrolled.RepositoryUrl) is { } repo) { <a class="action" href="@repo" target="_blank" rel="noopener noreferrer">Åbn @enrolled.RepositoryFullName</a> }
+        @if (enrolled.GroupId is Guid project) { <a class="secondary" href="@($"/projects/group/{project}/git")">Åbn gruppens Git og README</a> }
         @if (enrolled.SubmissionId is Guid submission) { <a class="secondary" href="@SubmissionHref(submission)">Åbn afleveringen i LUP</a> }
     </div>
     @if (enrolled.Status == "active" && Assignment.IsPrivate)
@@ -57,6 +58,10 @@
                             { <a href="@($"https://github.com/{Uri.EscapeDataString(login)}")" target="_blank" rel="noopener noreferrer">@@@login</a> }</li>
                         }</ul>
                     }
+                }
+                @if (Assignment.Enrollment == null && _choice.StartsWith("own:") && Guid.TryParse(_choice[4..], out var selectedProject))
+                {
+                    <p class="gh-detail">Gruppens quests deler ét repository. <a href="@($"/projects/group/{selectedProject}/git")">Se eller vælg repo på projektet</a>.</p>
                 }
                 @if (Assignment.SubmissionMode == "group" && Groups.Length == 0 && !Assignment.AllowStudentGroups && Assignment.Enrollment is null)
                 {

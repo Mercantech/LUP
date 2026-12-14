@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
+public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
 {
     private readonly Guid hold = Guid.NewGuid(), quest = Guid.NewGuid(), teacher = Guid.NewGuid(), alice = Guid.NewGuid(), bob = Guid.NewGuid();
     private readonly SqliteConnection connection = new("Data Source=:memory:");
@@ -28,7 +28,8 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
     private Guid binding;
     private int createCalls;
     private Action? afterRepo;
-    private string? teamName;
+    private readonly Dictionary<long, string> teams = [];
+    private readonly List<(long Team, string Login, string Action)> teamChanges = [];
 
     public async Task InitializeAsync()
     {
@@ -104,7 +105,7 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
         var second = Read<GitHubClassroomAssignment>(await As(bob).JoinGroup(quest, gid, new(8), default));
         Assert.Equal(first.Enrollment.SubmissionId, second.Enrollment!.SubmissionId);
         Assert.Equal(first.Enrollment.RepositoryUrl, second.Enrollment.RepositoryUrl);
-        Assert.Contains("maintainer", grants); Assert.Contains("member", grants);
+        Assert.Equal(["member", "member"], grants);
         Assert.Equal(1, createCalls);
         var w = await db.ClassroomWorkspaces.AsNoTracking().SingleAsync();
         var draft = await db.QuestSubmissions.AsNoTracking().SingleAsync();
@@ -189,29 +190,54 @@ public sealed class GitHubClassroomWorkflowTests : IAsyncLifetime
         {
             createCalls++;
             var name = body.GetProperty("name").GetString()!;
-            createdRepos[25] = name;
+            var repositoryId = 24L + createCalls;
+            createdRepos[repositoryId] = name;
             afterRepo?.Invoke(); afterRepo = null;
-            return Json(Repo(name, body.GetProperty("description").GetString()));
+            return Json(Repo(repositoryId, name, body.GetProperty("description").GetString()));
         }
-        if (path == "/repositories/25") return Json(Repo(createdRepos[25], null));
-        if (path.StartsWith("/user/")) return Json(new { id = long.Parse(path.Split('/').Last()), login = "student" });
+        if (path.StartsWith("/repositories/"))
+        {
+            var id = long.Parse(path.Split('/').Last());
+            return Json(Repo(id, createdRepos[id], null));
+        }
+        if (path == "/repos/school/starter")
+            return Json(new { id = 100, is_template = true, full_name = "school/starter", owner = new { id = 14 }, @private = true });
+        if (path == "/repos/school/starter/contents") return Json(new[] { new { name = "README.md", type = "file" } });
+        if (path.StartsWith("/user/"))
+        {
+            var id = long.Parse(path.Split('/').Last());
+            return Json(new { id, login = $"student-{id}" });
+        }
         if (path.Contains("/collaborators/")) { grants.Add("push"); return Status(204); }
         if (path.EndsWith("/commits")) return Json(Array.Empty<object>());
         if (path.StartsWith("/repos/school/") && request.Method == HttpMethod.Get) return Status(404);
         if (path.StartsWith("/orgs/school/teams/")) return Status(404);
         if (path == "/orgs/school/teams")
         {
-            teamName = body.GetProperty("name").GetString();
-            return Json(new { id = 51, slug = teamName, description = body.GetProperty("description").GetString() });
+            var id = 51L + teams.Count;
+            teams[id] = body.GetProperty("name").GetString()!;
+            return Json(new { id, slug = teams[id], description = body.GetProperty("description").GetString() });
         }
-        if (path == "/organizations/14/team/51") return Json(new { id = 51, slug = teamName });
-        if (path.Contains("/team/51/repos/")) return Status(204);
-        if (path.Contains("/team/51/memberships/")) { grants.Add(body.GetProperty("role").GetString()!); return Status(200); }
+        if (path.StartsWith("/organizations/14/team/"))
+        {
+            var parts = path.Split('/');
+            var id = long.Parse(parts[4]);
+            if (parts.Length == 5) return Json(new { id, slug = teams[id] });
+            if (parts[5] == "repos") return Status(204);
+            if (parts[5] == "memberships")
+            {
+                if (request.Method == HttpMethod.Get) return Json(new { state = "active" });
+                var action = request.Method == HttpMethod.Delete ? "revoke" : body.GetProperty("role").GetString()!;
+                teamChanges.Add((id, parts[6], action));
+                grants.Add(action);
+                return Status(200);
+            }
+        }
         throw new InvalidOperationException(path);
     }
 
-    private static object Repo(string name, string? description) => new
-        { id = 25, name, full_name = $"school/{name}", owner = new { id = 14, login = "school" }, description, @private = true, created_at = DateTimeOffset.UtcNow };
+    private static object Repo(long id, string name, string? description) => new
+        { id, name, full_name = $"school/{name}", owner = new { id = 14, login = "school" }, description, @private = true, created_at = DateTimeOffset.UtcNow };
     private static T Read<T>(IActionResult action) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(action).Value);
     private static HttpResponseMessage Json(object data) => new(HttpStatusCode.OK) { Content = JsonContent.Create(data) };
     private static HttpResponseMessage Status(int status) => new((HttpStatusCode)status);

@@ -1,0 +1,218 @@
+@implements IDisposable
+@inject HttpClient Http
+
+<section class="import" aria-label="Eksisterende grupper">
+    <div class="intro">
+        <div>
+            <h3>Eksisterende grupper</h3>
+            <p>Se, hvilke grupper der mangler et projekt. Gennemgå GitHub-forbindelserne, før du overfører grupperne.</p>
+        </div>
+        <button type="button" class="secondary" disabled="@_busy" @onclick="Preview">
+            @(_preview == null ? "Forhåndsvis overførsel" : "Opdatér prøvevisning")
+        </button>
+    </div>
+    @if (_notice != null) { <p role="status">@_notice</p> }
+    @if (_error != null) { <p role="alert">@_error</p> }
+    @if (_busy) { <p role="status">@_progress</p> }
+    @if (_preview is { } preview && preview.Groups.Length == 0)
+    {
+        <p>Der er ingen grupper på holdet endnu.</p>
+    }
+    else if (_preview != null)
+    {
+        <fieldset disabled="@_busy">
+            <legend>Prøvevisning</legend>
+            <p>@Count(NewProjects, "projekt oprettes", "projekter oprettes") og @Count(_preview.Groups.Length - NewProjects, "projekt bevares", "projekter bevares"). Manglende sider til gruppemedlemmerne oprettes i projektets notesbog.</p>
+            <p>@Count(_preview.Files, "fil bevares", "filer bevares"). Ældre videoer udløser ingen godkendelser. Holdet har gennemført @Count(_preview.PreviousRuns, "overførsel", "overførsler").</p>
+            @if (_preview.GameQuests.Length > 0)
+            {
+                <p>Disse Game Design-quests bevares med deres afleveringer og bliver ikke automatisk knyttet til projekterne.</p>
+                <ul>@foreach (var title in _preview.GameQuests) { <li>@title</li> }</ul>
+            }
+            <h4>Primære repositories</h4>
+            <p>Vælg højst ét eksisterende repo pr. projekt. Du kan vælge senere. Andre repos, afleveringer og gemte commits bevares.</p>
+            @if (Unambiguous.Any())
+            {
+                <button type="button" class="secondary" @onclick="SelectUnique">Vælg alle entydige forbindelser (@Unambiguous.Count())</button>
+            }
+            @foreach (var group in _preview.Groups)
+            {
+                <div class="group" @key="group.Id">
+                    <div class="description">
+                        <strong>@group.Name</strong>
+                        <small>@Count(group.MemberCount, "medlem", "medlemmer"), @Count(group.Submissions, "aflevering", "afleveringer")</small>
+                        <span>@(group.Created ? "Projektet bevares" : "Nyt projekt")@(group.Archived ? " i arkivet" : "")</span>
+                    </div>
+                    <div class="repository">
+                        @if (group.CurrentRepo is long current)
+                        {
+                            <strong>@(group.Repos.FirstOrDefault(r => r.RepoId == current)?.Name ?? $"GitHub-repo {current}")</strong>
+                            <small>Allerede tilknyttet</small>
+                        }
+                        else if (group.Archived) { <span>Arkiveret gruppe. Git forbliver uændret.</span> }
+                        else if (group.Repos.Length == 0)
+                        {
+                            <span>@(group.Paused || !group.Created ? "Intet repo fundet. Git forbliver på pause." : "Intet eksisterende Classroom-repo.")</span>
+                        }
+                        else if (Available(group).Any())
+                        {
+                            <label class="field">Primært repo for @group.Name
+                                <select value="@Selected(group.Id)" @onchange="e => Choose(group.Id, e.Value?.ToString())">
+                                    <option value="">Vælg senere</option>
+                                    @foreach (var repo in Available(group))
+                                    {
+                                        <option value="@repo.Id">@repo.Name (#@repo.RepoId)</option>
+                                    }
+                                </select>
+                            </label>
+                            @if (!_repositories.ContainsKey(group.Id) && group.Repos.Length > 1)
+                            {
+                                <small>Flere forbindelser kræver din vurdering.</small>
+                            }
+                        }
+                        @if (group.Repos.Length > 0)
+                        {
+                            <details>
+                                <summary>Vis @Count(group.Repos.Length, "forbindelse", "forbindelser")</summary>
+                                <ul>
+                                    @foreach (var repo in group.Repos)
+                                    {
+                                        <li>@repo.Name @(repo.RepoId is > 0 ? $"(#{repo.RepoId})" : "– mangler repo-id og skal undersøges i Classroom")</li>
+                                    }
+                                </ul>
+                            </details>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="consequence">
+                <p>@Count(NewProjects, "nyt projekt", "nye projekter") og @Count(_repositories.Count, "valgt forbindelse", "valgte forbindelser"). Der oprettes ingen nye repos under overførslen.</p>
+                @if (DuplicateRepo) { <p role="alert">Det samme repo er valgt til flere projekter. Vælg et særskilt repo til hver gruppe.</p> }
+                <button type="button" class="action" disabled="@(DuplicateRepo || _enable.Count > 0)" @onclick="() => Apply(false)">
+                    @(NewProjects > 0 ? "Overfør grupper og valgte forbindelser" : _repositories.Count > 0 ? "Tilknyt valgte repos" : "Kontrollér og opret manglende medlemssider")
+                </button>
+            </div>
+            @if (NewProjects == 0 && Eligible.Any())
+            {
+                <div class="activation">
+                    <h4>Aktivér Git for grupper uden repo</h4>
+                    <p>Kun valgte grupper får adgang til holdets Git-opsætning. Hvis holdet har én valgmulighed, kan GitHub oprette et nyt privat repo automatisk. Ved flere muligheder vælger gruppen selv.</p>
+                    @foreach (var group in Eligible)
+                    {
+                        <label class="check">
+                            <input type="checkbox" checked="@_enable.Contains(group.Id)" disabled="@(_repositories.Count != 0)"
+                                @onchange="e => Enable(group.Id, e.Value is true)" />
+                            @group.Name
+                        </label>
+                    }
+                    @if (_repositories.Count != 0) { <p>Gem først dine valg af eksisterende repos ovenfor.</p> }
+                    <button type="button" class="action" disabled="@(_enable.Count == 0 || _repositories.Count > 0)"
+                        @onclick="() => Apply(true)">Aktivér Git for @Count(_enable.Count, "gruppe", "grupper")</button>
+                </div>
+            }
+        </fieldset>
+    }
+</section>
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Dictionary<Guid, Guid> _repositories = [];
+    private readonly HashSet<Guid> _enable = [];
+    private ProjectImportPreview? _preview;
+    private Guid _loaded;
+    private string? _error, _notice, _progress;
+    private bool _busy;
+    private int NewProjects => _preview?.Groups.Count(g => !g.Created) ?? 0;
+    private IEnumerable<ProjectImportRow> Eligible => (_preview?.Groups ?? []).Where(g =>
+        g.Created && !g.Archived && g.CurrentRepo == null && g.Paused && g.Repos.Length == 0);
+    private IEnumerable<ProjectImportRow> Unambiguous => (_preview?.Groups ?? []).Where(g =>
+        !g.Archived && g.CurrentRepo == null && g.Repos.Length == 1 && g.Repos[0].RepoId is > 0 &&
+        !_preview!.Groups.Any(other => other.Id != g.Id && (other.CurrentRepo == g.Repos[0].RepoId ||
+            other.Repos.Any(r => r.RepoId == g.Repos[0].RepoId))));
+    private static IEnumerable<ExistingProjectRepo> Available(ProjectImportRow row) =>
+        row.Repos.Where(r => r.RepoId is > 0).DistinctBy(r => r.RepoId);
+    private bool DuplicateRepo => (_preview?.Groups ?? []).Select(g => g.CurrentRepo ??
+            g.Repos.FirstOrDefault(r => r.Id == _repositories.GetValueOrDefault(g.Id))?.RepoId)
+        .OfType<long>().GroupBy(id => id).Any(group => group.Count() > 1);
+    private static string Count(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
+    private static string PathFor(Guid hold) => $"group-projects/hold/{hold}/import";
+    private string Selected(Guid id) => _repositories.TryGetValue(id, out var item) ? item.ToString() : "";
+
+    protected override void OnParametersSet()
+    {
+        if (_loaded == HoldId) return;
+        _loaded = HoldId;
+        _preview = null;
+        _notice = _error = null;
+        _busy = false;
+        _repositories.Clear();
+        _enable.Clear();
+    }
+
+    private void Choose(Guid group, string? value)
+    {
+        if (Guid.TryParse(value, out var repo)) { _repositories[group] = repo; _enable.Clear(); }
+        else _repositories.Remove(group);
+    }
+
+    private void SelectUnique()
+    {
+        _enable.Clear();
+        foreach (var group in Unambiguous) _repositories[group.Id] = group.Repos.Single().Id;
+    }
+
+    private void Enable(Guid id, bool enabled)
+    {
+        if (enabled) _enable.Add(id);
+        else _enable.Remove(id);
+    }
+
+    private Task Preview() => Run(null);
+    private Task Apply(bool activate) => Run(activate);
+    private async Task Run(bool? activate)
+    {
+        if (_busy || activate == false && (DuplicateRepo || _enable.Count > 0) ||
+            activate == true && (NewProjects != 0 || _repositories.Count != 0 || _enable.Count == 0)) return;
+        var hold = HoldId;
+        _busy = true;
+        _notice = _error = null;
+        _progress = activate switch { null => "Henter grupper og forbindelser…", true => "Aktiverer Git…", false => "Overfører grupper…" };
+        try
+        {
+            var ct = _stop.Token;
+            var url = PathFor(hold);
+            if (activate is bool start)
+            {
+                var body = start ? new ProjectImportSelection([], _enable.ToArray()) : new ProjectImportSelection(new(_repositories), []);
+                using var response = await Http.PostAsJsonAsync(url, body, ct);
+                if (hold != HoldId) return;
+                if (!response.IsSuccessStatusCode)
+                {
+                    _error = response.StatusCode == System.Net.HttpStatusCode.Conflict
+                        ? "En forbindelse eller gruppe har ændret sig. Opdatér prøvevisningen og kontrollér valgene."
+                        : "Ændringerne kunne ikke gemmes. Kontrollér forbindelsen og din adgang til holdet.";
+                    return;
+                }
+                _notice = start ? $"Git er aktiveret for {Count(body.EnableGit.Length, "gruppe", "grupper")}."
+                    : $"Overførslen er gennemført med {Count(body.Repositories.Count, "valgt forbindelse", "valgte forbindelser")}.";
+                _preview = null;
+                await OnChanged.InvokeAsync();
+                if (ct.IsCancellationRequested || hold != HoldId) return;
+            }
+            var preview = await Http.GetFromJsonAsync<ProjectImportPreview>(url, ct);
+            if (hold != HoldId) return;
+            _preview = preview ?? throw new System.Text.Json.JsonException();
+            _repositories.Clear();
+            _enable.Clear();
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (hold == HoldId) _error = "Prøvevisningen kunne ikke opdateres. Hent den igen for at se, hvad der er gemt.";
+        }
+        finally { if (hold == HoldId) _busy = false; }
+    }
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

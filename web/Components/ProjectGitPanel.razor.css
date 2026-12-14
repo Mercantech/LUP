@@ -1,0 +1,13 @@
+.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .9rem .5rem;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+}
+.choice:has(input:checked) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.choice:focus-within { outline: 2px solid currentColor; }
+.choice input { margin-top: .35rem; }
+.choice small, .choice code { display: block; color: var(--muted); line-height: 1.6; }
+.choice code { font-size: .85rem; }

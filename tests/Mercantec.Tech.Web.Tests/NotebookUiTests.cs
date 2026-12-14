@@ -15,6 +15,37 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class NotebookUiTests
 {
     [Fact]
+    public async Task ProjectNotebook_LinksToEachPageAndClosesEditorAndHistoryWhenRevoked()
+    {
+        using var api = new NotebookApi { ProjectId = Guid.NewGuid() };
+        await using var context = await CreateContext(api);
+        var panel = context.Render<Mercantec.Tech.Web.Components.ProjectNotebookPanel>(p => p
+            .Add(x => x.ProjectId, api.ProjectId.Value).Add(x => x.HoldId, api.HoldId));
+        panel.WaitForAssertion(() => Assert.Equal(2, panel.FindAll("a[href^='/notebook/']").Count));
+        Assert.Contains("Din side", panel.Markup);
+        panel.Find("input[type=search]").Input("Relationer");
+        panel.WaitForAssertion(() => Assert.Contains("Relationer", panel.Find("a.result").TextContent));
+        panel.Find("input[type=search]").Input("");
+        panel.WaitForAssertion(() => Assert.Single(panel.FindAll("a.front")));
+        var page = context.Render<NotebookPage>(p => p.Add(x => x.PageId, api.Page.Id));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".nb-editor-root")));
+        Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() is "Del" or "Ny underside" or "Ny note");
+        Assert.DoesNotContain("/api/notebooks/mine", api.Requests);
+        Assert.DoesNotContain("/api/notebooks/shared", api.Requests);
+        Assert.Contains("Alle gruppemedlemmer", page.Markup);
+        Assert.Single(page.FindAll(".nb-document-bar a[href='/projects/group/" + api.ProjectId + "/notes']"));
+        Button(page, "Historik").Click();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".history li button")));
+        page.Find(".history li button").Click();
+        page.WaitForAssertion(() => Assert.Equal("Vi laver en prototype", page.Find(".history pre").TextContent));
+        api.Revoked = true;
+        await page.InvokeAsync(page.Instance.OnNotebookFocus);
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".nb-editor-root, .history")));
+        Assert.DoesNotContain("Vi laver en prototype", page.Markup);
+        Assert.Empty(api.Unexpected);
+    }
+
+    [Fact]
     public async Task Typing_enables_create_and_find_buttons_without_blurring_the_input()
     {
         using var api = new NotebookApi();
@@ -232,6 +263,8 @@ public sealed class NotebookUiTests
     {
         private readonly Guid _notebook = Guid.NewGuid(), _sharedNotebook = Guid.NewGuid();
         public bool Reader, Revoked;
+        public Guid? ProjectId;
+        public Guid HoldId = Guid.NewGuid();
         public NotebookPageSummary Page { get; }
         public NotebookPageSummary Child { get; }
         public NotebookTemplateView Template { get; } = new(Guid.NewGuid(), Guid.NewGuid(), "Ugens refleksion", "weekly", true, 1, DateTimeOffset.UtcNow);
@@ -258,6 +291,14 @@ public sealed class NotebookUiTests
             object? body = path switch
             {
                 "/api/notebooks/profile" => null,
+                var p when ProjectId is Guid project && p == $"/api/notebooks/projects/{project}" =>
+                    new ProjectNotebookInfo(notebook, project, HoldId, "Projektgruppen", true, true, false,
+                    [new(page.Id, page.Title, null, false, false, DateTimeOffset.UtcNow, 1, "Maja"),
+                     new(Child.Id, Child.Title, Guid.NewGuid(), false, true, DateTimeOffset.UtcNow, 0, null)]),
+                var p when p == $"/api/notebooks/pages/{page.Id}/project-history" =>
+                    new ProjectNotebookChange[] { new(1, DateTimeOffset.UtcNow, ["Maja"]) },
+                var p when p == $"/api/notebooks/pages/{page.Id}/project-history/1" =>
+                    new ProjectNotebookText(1, "Vi laver en prototype"),
                 "/api/notebooks/mine" => new NotebookInfo(_notebook, LearningUiTestContext.AccountId, "Testelev", true, true),
                 "/api/notebooks/shared" => Reader ? new[] { page } : Array.Empty<NotebookPageSummary>(),
                 "/api/notebooks/templates" => new[] { Template },
@@ -266,7 +307,7 @@ public sealed class NotebookUiTests
                 "/api/notion/holds" => Array.Empty<NotionHold>(),
                 var p when p == $"/api/notebooks/{notebook}/pages" => new NotebookPageList(matching, matching.Length),
                 var p when p == $"/api/notebooks/{notebook}/shares" => Array.Empty<NotebookShareView>(),
-                _ when document is not null => new NotebookDocumentContext(document.Id, notebook, document.Title, document.Kind, true, !Reader, !Reader, !Reader, query["knownRevision"] is null ? "AA==" : null, DateTimeOffset.UtcNow, 1, null, tree, document.Tags),
+                _ when document is not null => new NotebookDocumentContext(document.Id, notebook, document.Title, document.Kind, true, !Reader, !Reader, !Reader, query["knownRevision"] is null ? "AA==" : null, DateTimeOffset.UtcNow, 1, null, tree, document.Tags, ProjectId: ProjectId),
                 _ => null
             };
             if (path.EndsWith("/context", StringComparison.Ordinal) && Revoked) return new(HttpStatusCode.NotFound);

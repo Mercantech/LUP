@@ -29,7 +29,7 @@ async function fixture(t, { reauthorizeMs = 15000 } = {}) {
   const state = { binary: null, fingerprint: null, loads: 0, saves: 0, storeAttempts: 0, authorizations: 0, failLoad: false, failStore: false, saveGate: null, revision: 0, lifecycle: 0, staleSaves: 0 };
   const grants = new Map();
   const readOnlyTokens = new Set();
-  const editorNames = new Map();
+  const editorNames = new Map(), projectEditors = new Map();
   const http = createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
@@ -41,7 +41,7 @@ async function fixture(t, { reauthorizeMs = 15000 } = {}) {
       if (!grants.get(accessToken)?.has(requested)) { response.writeHead(403).end(); return; }
       response.setHeader('Content-Type', 'application/json');
       response.end(JSON.stringify({ documentId: requested.slice(requested.indexOf(':') + 1), canRead: true, canEdit: !readOnlyTokens.has(accessToken), accessVersion: 1,
-        editorName: editorNames.get(accessToken), lifecycleVersion: state.lifecycle }));
+        editorName: editorNames.get(accessToken), projectEditorSub: projectEditors.get(accessToken), lifecycleVersion: state.lifecycle }));
       return;
     }
     if (request.headers['x-notion-service-key'] !== secret) { response.writeHead(401).end(); return; }
@@ -132,7 +132,7 @@ async function fixture(t, { reauthorizeMs = 15000 } = {}) {
     websocket.connect().catch(() => {});
     return result;
   };
-  return { state, grants, readOnlyTokens, editorNames, connect, start, get server() { return server; } };
+  return { state, grants, readOnlyTokens, editorNames, projectEditors, connect, start, get server() { return server; } };
 }
 
 test('an edit from before deletion cannot overwrite the restored room, even before reauthorization', async t => {
@@ -268,6 +268,31 @@ test('a real notebook provider persists live search/link projections and denies 
   await waitFor(() => reader.denied, 'ungranted notebook reader denied before load');
   assert.equal(f.state.saves, saves);
   assert.equal(owner.doc.getText('injected').toString(), '');
+});
+
+test('project notebook collaborators share changes, attribute saves and immediately lose write access after a move', async t => {
+  const f = await fixture(t);
+  const name = `notebook:${id}`;
+  const maja = token('maja'), ali = token('ali');
+  for (const [access, sub, display] of [[maja, id, 'Maja'], [ali, 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'Ali']]) {
+    f.grants.set(access, new Set([name]));
+    f.projectEditors.set(access, sub);
+    f.editorNames.set(access, display);
+  }
+  const a = f.connect(maja, name), b = f.connect(ali, name);
+  await waitFor(() => a.provider.isSynced && b.provider.isSynced, 'both project members synchronized');
+  a.doc.getText('test').insert(0, 'Majas aftale');
+  await waitFor(() => b.doc.getText('test').toString() === 'Majas aftale', 'first shared change');
+  await waitFor(() => f.state.projection?.contributors?.[0]?.name === 'Maja', 'first author');
+  b.doc.getText('test').insert(0, 'Ali og ');
+  await waitFor(() => a.doc.getText('test').toString() === 'Ali og Majas aftale', 'second shared change');
+  await waitFor(() => f.state.projection?.contributors?.[0]?.sub === f.projectEditors.get(ali), 'second author');
+  const before = f.state.authorizations;
+  f.grants.delete(ali);
+  b.doc.getText('test').insert(0, 'Efter udmeldelse ');
+  await waitFor(() => f.state.authorizations > before, 'recheck without waiting for the timer');
+  await waitFor(() => !b.provider.isSynced || b.denied || b.websocket.status === 'disconnected', 'revoked socket closed');
+  assert.equal(a.doc.getText('test').toString(), 'Ali og Majas aftale');
 });
 
 test('notebook rooms require canonical lowercase namespace and UUID before authorization or load', async t => {

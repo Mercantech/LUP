@@ -91,9 +91,11 @@ public class HoldsController(AppDbContext db, MaalpindeClient? goals = null) : C
         if (UserClaims.GetSub(User) is not Guid subject || subject == Guid.Empty)
             return Unauthorized();
 
-        var updated = await access.AccessibleHolds(User, manageOnly: true).Where(h => h.Id == id)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(h => h.Archived, input.Archived), ct);
-        return updated == 0 ? NotFound() : NoContent();
+        var hold = await access.AccessibleHolds(User, manageOnly: true).SingleOrDefaultAsync(h => h.Id == id, ct);
+        if (hold == null) return NotFound();
+        hold.Archived = input.Archived;
+        await db.SaveChangesAsync(ct);
+        return NoContent();
     }
 
     [HttpDelete("{id:guid}")]

@@ -33,9 +33,9 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
         var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = request.HoldId, Name = request.Name.Trim(), GroupSetId = request.GroupSetId };
         foreach (var member in members)
             group.Members.Add(new() { MembershipId = member.Id, Membership = member });
-        db.LearningGroups.Add(group);
-        await db.SaveChangesAsync(ct);
-        return Ok(View(group));
+        if (request.RequestId == Guid.Empty) return BadRequest(new { error = "invalid_request_id" });
+        var result = await GroupCreation.SaveAsync(db, group, request.RequestId, ct);
+        return result is null ? Conflict(new { error = "batch_request_changed" }) : Ok(View(result));
     }
 
     [HttpPut("{id:guid}")]

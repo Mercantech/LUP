@@ -144,6 +144,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
             && (await db.QuestSubmissions.AnyAsync(s => s.QuestId == id, ct) || await db.ClassroomWorkspaces.AnyAsync(w => w.QuestId == id, ct)))
             return Conflict(new { error = "submission_mode_in_use" });
         quest.Title = request.Title.Trim(); quest.Description = request.Description; quest.Published = request.Published;
+        quest.ProjectVideo = request.ProjectVideo;
         quest.SubmissionMode = request.SubmissionMode; quest.DeadlineUtc = request.DeadlineUtc?.ToUniversalTime();
         quest.Kind = request.Kind; quest.GroupSetId = request.GroupSetId; quest.Required = request.Required;
         quest.RewardXp = request.RewardXp ?? quest.RewardXp;
@@ -156,6 +157,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
 
     private static bool Valid(SaveQuest request) =>
         QuestDefinition.IsValid(request.Title, request.Description, request.SubmissionMode, request.Kind)
+        && (!request.ProjectVideo || request.SubmissionMode == "group")
         && QuestDefinition.ValidRewards(request.RewardXp, request.RewardGold);
     private async Task<bool> ValidGroupSet(SaveQuest request, Guid? existingSet, CancellationToken ct) =>
         request.GroupSetId is not Guid id || request.SubmissionMode != "individual"
@@ -171,7 +173,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         {
             var q = ordered[i];
             if (q.HoldId != body.HoldId || q.Title != body.Title.Trim() || q.Description != body.Description || q.SubmissionMode != body.SubmissionMode
-                || q.Kind != body.Kind || q.Required != body.Required
+                || q.Kind != body.Kind || q.Required != body.Required || q.ProjectVideo != body.ProjectVideo
                 || (body.RewardXp is int xp && q.RewardXp != xp)
                 || (body.RewardGold is int gold && q.RewardGold != gold)
                 || q.GroupSetId != body.GroupSetId || q.Published != body.Published
@@ -221,6 +223,20 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         var ownGroups = !manage && sub is Guid subject ? await db.LearningGroups.AsNoTracking().Include(g => g.Members)
             .Where(g => holdIds.Contains(g.HoldId) && g.Members.Any(m => m.Membership.UserSub == subject)
                 && (g.GroupSetId == null || db.LearningGroupSets.Any(s => s.Id == g.GroupSetId && !s.Archived))).ToArrayAsync(ct) : [];
+        var videoQuests = new Dictionary<Guid, HashSet<Guid>>();
+        if (!manage && quests.Any(q => q.ProjectVideo))
+        {
+            var rules = new ProjectVideoRules(db);
+            foreach (var group in ownGroups)
+            {
+                var links = await rules.ForGroup(group.HoldId, group.Id).Select(q => q.Id).ToArrayAsync(ct);
+                foreach (var id in links)
+                {
+                    if (!videoQuests.TryGetValue(id, out var projects)) videoQuests[id] = projects = [];
+                    projects.Add(group.Id);
+                }
+            }
+        }
         return quests.Select(q => new QuestView(q.Id, q.HoldId, q.Title, q.Description, q.SubmissionMode, q.Published, q.DeadlineUtc, manage,
             q.Kind, q.GroupSetId, q.Required, new(q.AudienceMode, manage ? members.Where(a => a.QuestId == q.Id).Select(a => a.MembershipId).ToArray() : [],
                 manage ? groups.Where(a => a.QuestId == q.Id).Select(a => a.GroupId).ToArray() : []), q.SeriesId, q.OccurrenceDate,
@@ -228,6 +244,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
                     && (q.GroupSetId == null || g.GroupSetId == q.GroupSetId)
                     && (q.AudienceMode == "hold" || q.AudienceMode == "groups" && groups.Any(a => a.QuestId == q.Id && a.GroupId == g.Id)
                         || q.AudienceMode == "students" && g.Members.All(m => members.Any(a => a.QuestId == q.Id && a.MembershipId == m.MembershipId))))
-                    .Select(g => g.Id).ToArray(), RewardXp: q.RewardXp, RewardGold: q.RewardGold)).ToArray();
+                    .Select(g => g.Id).ToArray(), RewardXp: q.RewardXp, RewardGold: q.RewardGold, ProjectVideo: q.ProjectVideo,
+                VideoGroupIds: videoQuests.GetValueOrDefault(q.Id)?.ToArray() ?? [])).ToArray();
     }
 }

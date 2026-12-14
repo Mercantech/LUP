@@ -86,6 +86,36 @@ const plan = { className: student.className, schoolPeriods: [{ name: 'H2', start
   ...student.schoolPeriods, { name: 'H4', startDate: '2027-03-01', endDate: '2027-04-09' }] };
 const templates = [['Dagens refleksion', 'daily'], ['Min uge i værkstedet', 'weekly'], ['En god idé at gemme', 'free']]
   .map(([title, cadence], index) => ({ id: fixtureId(300 + index), documentId: fixtureId(300 + index), title, cadence, isActive: true, version: 1, updatedAtUtc: stamp }));
+// The same fictional group and stable roster drive both the project and its notebook.
+const projectPages = ['Fælles forside', ...groups[0].members.map(m => m.displayName)].map((title, i) => ({
+  id: fixtureId(510 + i), title, membershipId: groups[0].members[i - 1]?.id ?? null,
+  formerMember: false, isMyPage: false, updatedAtUtc: new Date(Date.parse(stamp) - i * 3600000).toISOString(),
+  revision: [8, 2, 4][i], lastEditedByName: groups[0].members[i === 1 ? 0 : 1].displayName
+}));
+const projectNotes = projectPages.map((entry, i) => ({ ...entry, notebookId: fixtureId(509),
+  parentPageId: i ? projectPages[0].id : null, kind: i ? 'project-member' : 'project', tags: [] }));
+const project = {
+  id: G, holdId: H, workspaceId: W, holdName: workspace.name, className: 'H3', plan: 'Hovedforløb 3',
+  groupName: groups[0].name, setName: sets[0].name, title: 'Klima i klasselokalet',
+  description: 'Vi bygger en sensor, der måler temperatur og luftfugtighed i klasselokalet.',
+  teacher: 'Sofie Dahl', startsOn: course.startsOn, endsOn: course.endsOn, version: 3,
+  canManage: true, canEdit: false, members: groups[0].members.map(m => m.displayName),
+  subjects: ['Programmering', 'Databaser'], courses: [{ id: C, title: course.title,
+    goals: course.learningObjectives, selected: true, published: true }],
+  coverId: fixtureId(513), videoCount: 0, pageCount: projectPages.length, gitStatus: 'ready',
+  readmeStatus: 'synced', missingAccess: false, imported: false, gitPaused: false, processing: false,
+  quests: [{ id: Q, title: 'Vis jeres sensordata i en video', deadlineUtc: '2026-11-20T13:00:00Z',
+    video: true, published: true, submissionId: null, revision: 0,
+    approvedMembers: [], feedbackCount: 0 }]
+};
+const projectBoard = [project, ...groups.slice(1).map((group, i) => ({
+  ...project, id: group.id, title: ['Lysstyring i værkstedet', 'Støjmåler til læsesalen'][i],
+  groupName: group.name, members: group.members.map(member => member.displayName),
+  gitStatus: i ? 'choice' : 'ready', readmeStatus: i ? '' : 'synced',
+  coverId: i ? null : fixtureId(514), videoCount: i ? 0 : 1,
+  quests: i ? project.quests : [{ ...project.quests[0], submissionId: S, revision: 1,
+    approvedMembers: group.members.map(m => m.id), feedbackCount: 1 }]
+}))];
 const notebookPages = [{ id: fixtureId(310), notebookId: N, title: 'Fra sensor til dashboard', parentPageId: null,
   kind: 'note', tags: ['iot'], periodStart: null, updatedAtUtc: stamp, revision: 1 },
   { id: fixtureId(311), notebookId: N, title: 'Datamodel og MQTT', parentPageId: fixtureId(310), kind: 'note', tags: ['iot'], periodStart: null, updatedAtUtc: stamp, revision: 1 }];
@@ -191,6 +221,12 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'gifts/recipients') return json([]);
   if (p === 'gifts/profile' || p === 'notebooks/profile') return json({});
   if (p === 'me/memberships') return json([{ forloebId: W, forloebName: workspace.name, holdId: H, holdName: workspace.name, role: 'Elev' }]);
+  if (p === 'holds/mine') return json([{ holdId: H, forloebId: W, holdName: workspace.name,
+    forloebName: workspace.name, description: workspace.description, createdAtUtc: stamp,
+    memberCount: members.length, unlinkedMemberCount: 0, lectioSources: [], canManage: true,
+    isFavorite: false, templateSlug: 'h3', archived: false }]);
+  if (p === 'forloeb/guide') return json({ teachers: [], organizations: [], draft: null });
+  if (p.startsWith('forloeb/guide/plan/')) return json({ subjects: project.subjects, goals: [course.learningObjectives], quests: [] });
   if (p === 'forloeb') return json([{ id: W, name: workspace.name, description: course.description }]);
   if (p === `hold-workspace/${W}` || p === `hold-workspace/holds/${H}`) return json(workspace);
   if (p === `knowledge-checks/live/holds/${H}`) return json([{ code: '435812', title: 'Hvilket programmeringssprog er dette?', isHost: true }]);
@@ -220,6 +256,37 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === `notion/holds/${H}/graph` || p === `notion/graph/${P}`) return json({ holdId: H, collectionId: P,
     title: workspace.name, canRename: true, wholeHold: true, nodes: [{ id: P, title: course.title }, { id: fixtureId(79), title: 'MQTT og sensordata' },
       { id: fixtureId(80), title: 'Datamodellen' }], edges: [{ fromId: P, toId: fixtureId(79) }, { fromId: P, toId: fixtureId(80) }] });
+  if (p === 'group-projects') return json({ projects: projectBoard, canManage: true, ungrouped: [],
+    automationPaused: false, settingsVersion: 1, missingProjects: 0 });
+  const selectedProject = projectBoard.find(item => p === `group-projects/${item.id}`);
+  if (selectedProject) return json(selectedProject);
+  if (p === `files/${fixtureId(514)}/preview`) return json({ id: fixtureId(514), kind: 'image',
+    originalName: 'værksted.webp', contentType: 'image/webp', sizeBytes: 120000,
+    contentUrl: characterArtwork[1].staticPath, downloadUrl: characterArtwork[1].staticPath, expiresAtUtc: '2026-11-09T10:00:00Z' });
+  if (p === `files/${project.coverId}/preview`) return json({ id: project.coverId, kind: 'image',
+    originalName: 'klasselokale.webp', contentType: 'image/webp', sizeBytes: 120000,
+    contentUrl: characterArtwork[0].staticPath, downloadUrl: characterArtwork[0].staticPath, expiresAtUtc: '2026-11-09T10:00:00Z' });
+  if (p === `projects/group/${G}/media`) return json({ canUpload: false, rules: [], uploads: [],
+    versions: [{ fileAssetId: project.coverId, kind: 'image', title: 'Klima i klasselokalet', version: 1,
+      uploader: project.members[0], receivedAtUtc: stamp, participants: [], comments: [] }] });
+  if (p === `github-classroom/projects/${G}`) return json({ status: 'ready', fullName: 'eksempel-h3/projekt-atlas',
+    url: 'https://github.com/eksempel-h3/projekt-atlas', defaultBranch: 'main', template: 'eksempel-h3/iot',
+    allowEmpty: true, templates: [], version: 3, canEdit: false,
+    members: project.members.map(name => ({ name, status: 'active', isMe: false })) });
+  if (p === `github-classroom/projects/${G}/readme`) return json({ status: 'synced', branch: 'main',
+    sha: 'a'.repeat(40), author: project.members[0], changedUtc: stamp, checkedUtc: stamp,
+    text: '## Klima i klasselokalet\n\nSensoren sender temperatur og luftfugtighed til vores dashboard via MQTT.\n\n### Opsætning\n\n- Tilslut sensoren til ESP32.\n- Vælg MQTT-server i `config.json`.' });
+  if (p === `notebooks/projects/${G}`) return json({ notebookId: fixtureId(509), projectId: G, holdId: H,
+    projectTitle: project.title, canEdit: false, canComment: true, archived: false, pages: projectPages });
+  if (p === `notebooks/${fixtureId(509)}/pages`) return json({ items: projectNotes, total: projectNotes.length });
+  const projectNote = projectNotes.find(note => p.startsWith(`notebooks/pages/${note.id}/`));
+  if (projectNote && p.endsWith('/context')) return json({ ...projectNote, documentId: projectNote.id,
+    projectId: G, canRead: true, canEdit: false, canComment: true, canShare: false, pages: projectNotes,
+    stateBase64: url.searchParams.has('knownRevision') ? null : documentSnapshot });
+  if (projectNote && p.endsWith('/project-history')) return json([{ revision: projectNote.revision,
+    savedAtUtc: projectNote.updatedAtUtc, contributors: [projectNote.lastEditedByName] }]);
+  if (projectNote && p.endsWith(`/project-history/${projectNote.revision}`))
+    return json({ revision: projectNote.revision, text: 'Forbind sensoren, send målingen med MQTT, og forklar hvordan data ender i dit dashboard.' });
   if (p === 'notebooks/today') return json('2026-11-09');
   if (p === 'notebooks/templates') return json(templates);
   if (p === 'notebooks/mine') return json({ id: N, ownerSub: T, ownerName: 'Underviser QA', canEdit: true, canShare: true });

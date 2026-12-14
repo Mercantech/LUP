@@ -18,17 +18,21 @@ public sealed class ActionCenterNews(AppDbContext db)
         {
             var memberIds = db.Memberships.Where(m => m.UserSub == target && holdIds.Contains(m.HoldId)).Select(m => m.Id);
             var readable = new QuestAudienceAccess(db).Readable(db.LearningQuests.Where(q => holdIds.Contains(q.HoldId)), target).Select(q => q.Id);
+            var projects = ProjectAccess.Active(db).Where(p => p.Group.Members.Any(m => m.Membership.HoldId == p.HoldId && m.Membership.UserSub == target));
             var feedback = await db.SubmissionFeedback.AsNoTracking().Where(f => f.TeacherSub != target
                 && f.Decision != "changes-requested" && readable.Contains(f.Revision.Submission.QuestId)
                 && f.Revision.Participants.Any(p => p.UserSub == target || p.UserSub == null && memberIds.Contains(p.MembershipId))
                 && !db.ActionReadReceipts.Any(r => r.UserSub == target && r.Kind == "feedback" && r.ResourceId == f.Id))
                 .Select(f => new { f.Id, f.Revision.SubmissionId, f.Revision.Submission.QuestId,
-                    f.Revision.Submission.Quest.HoldId, f.Revision.Submission.Quest.Title }).ToArrayAsync(ct);
+                    f.Revision.Submission.Quest.HoldId, f.Revision.Submission.Quest.Title, f.FileAssetId, f.AutomaticProjectVideo,
+                    ProjectId = f.AutomaticProjectVideo && projects.Any(p => p.Id == f.Revision.Submission.GroupId)
+                        ? f.Revision.Submission.GroupId : null }).ToArrayAsync(ct);
             foreach (var row in feedback)
             {
                 var hold = holds[row.HoldId];
                 items.Add(new("feedback", "optional", hold.Id, hold.WorkspaceId, null, row.Id, row.SubmissionId,
-                    row.Title, hold.Name, null, State: "unread", TargetId: row.QuestId));
+                    row.Title, hold.Name, null, State: row.AutomaticProjectVideo ? "video-approved" : "unread", TargetId: row.QuestId,
+                    ProjectId: row.ProjectId, VideoFileId: row.AutomaticProjectVideo ? row.FileAssetId : null));
             }
             if (!teacher)
             {

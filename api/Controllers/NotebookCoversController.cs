@@ -175,7 +175,7 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
     private IQueryable<Notebook> OwnedNotebooks(Guid id)
     {
         var subject = UserClaims.GetSub(User);
-        return db.Notebooks.Where(n => n.Id == id && n.OwnerSub == subject);
+        return db.Notebooks.Where(n => n.Id == id && n.ProjectId == null && n.OwnerSub == subject);
     }
 
     private Task<CoverTarget?> FindEditable(string kind, Guid id, CancellationToken ct)

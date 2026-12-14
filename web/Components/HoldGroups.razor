@@ -37,7 +37,7 @@
             <section class="hold-saved-groups" aria-labelledby="my-groups-title">
                 <h3 id="my-groups-title">@(ViewAs.IsActive ? "Holdets grupper" : "Dine grupper") <span class="hold-group-count">@FilteredGroups.Count()</span></h3>
                 @if (!FilteredGroups.Any()) { <p>@(_setSelection == "all" ? "Der er ingen aktive grupper at vise. Når underviseren tilføjer dig til en gruppe, finder du den her." : "Der er ingen grupper at vise i dette sæt.")</p> }
-                <div class="hold-group-grid">@foreach (var group in FilteredGroups) { <article class="hold-group-card @(group.Id == RequestedGroupId ? "is-selected" : null)" aria-current="@(group.Id == RequestedGroupId ? "true" : null)"><p class="hold-group-set-label">@GroupSetLabel(group)</p><h4>@group.Name</h4><ul>@foreach (var member in group.Members) { <li>@member.DisplayName</li> }</ul><span class="hold-group-help">@group.Members.Length elever</span></article> }</div>
+                <div class="hold-group-grid">@foreach (var group in FilteredGroups) { <article class="hold-group-card @(group.Id == RequestedGroupId ? "is-selected" : null)" aria-current="@(group.Id == RequestedGroupId ? "true" : null)"><p class="hold-group-set-label">@GroupSetLabel(group)</p><h4>@group.Name</h4>@if (group.HasProject && !ViewAs.IsActive && !_sets.Any(s => s.Id == group.GroupSetId && s.Archived)) { <a href="@($"/projects/group/{group.Id}")">Åbn projekt</a> }<ul>@foreach (var member in group.Members) { <li>@member.DisplayName</li> }</ul><span class="hold-group-help">@group.Members.Length elever</span></article> }</div>
                 <p class="hold-group-help">Åbn en quest for at se, hvilke grupper du kan aflevere med. <a href="@QuestsHref">Find holdets quests</a></p>
             </section>
         }
@@ -104,6 +104,11 @@
                     <article @key="group.Id" class="hold-group-card @(group.Id == RequestedGroupId ? "is-selected" : null)" aria-current="@(group.Id == RequestedGroupId ? "true" : null)">
                         <div class="hold-groups-heading">
                             <strong>@group.Name</strong>
+                        @if (CurrentSet?.Archived != true)
+                        {
+                            @if (group.HasProject) { <a href="@($"/projects/group/{group.Id}")">Åbn projekt</a> }
+                            else { <a href="@WorkspaceNavigation.Hold(HoldId, "projects")">Gennemgå eksisterende gruppe</a> }
+                        }
                             @if (CanEditGroups)
                             {
                                 <div class="actions">
@@ -133,6 +138,7 @@
     private NotionHoldMember[] _members = [];
     private NotionGroupView[] _groups = [];
     private GroupSetView[] _sets = [];
+    private Guid _request = Guid.NewGuid();
     private GroupDraft[] _preview = [];
     private readonly HashSet<Guid> _selected = [];
     private Guid? _editing, _appliedGroupId;
@@ -249,7 +255,7 @@
     private void SelectAll() { foreach (var member in _members) _selected.Add(member.Id); ClearPreview(); }
     private void ClearSelection() { _selected.Clear(); ClearPreview(); }
     private void StartWith(Guid id) { Reset(); _roulette = false; _selected.Add(id); }
-    private void Reset() { _editing = null; _version = 0; _name = ""; _targetSetValue = _setSelection; _selected.Clear(); ClearPreview(); }
+    private void Reset() { _request = Guid.NewGuid(); _editing = null; _version = 0; _name = ""; _targetSetValue = _setSelection; _selected.Clear(); ClearPreview(); }
     private void Edit(NotionGroupView group) { _roulette = false; _editing = group.Id; _version = group.Version; _name = group.Name; _targetSetValue = group.GroupSetId?.ToString() ?? "legacy"; _selected.Clear(); foreach (var m in group.Members) _selected.Add(m.Id); ClearPreview(); }
     private void Draw()
     {
@@ -261,6 +267,7 @@
             var groups = GroupRoulette.Draw(participants.Select(m => m.Id).ToArray(), _amount, _distribution == "size",
                 _avoidPairs ? HistoryGroups().Select(g => g.Members.Select(m => m.Id).ToArray()).ToArray() : null);
             var prefix = string.IsNullOrWhiteSpace(_prefix) ? "Gruppe" : _prefix.Trim();
+            _request = Guid.NewGuid();
             _preview = groups.Select((ids, i) => new GroupDraft { Name = $"{prefix} {i + 1}", Members = ids.Select(id => participants.Single(m => m.Id == id)).ToArray() }).ToArray();
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { _preview = []; _error = ex.Message; }
@@ -281,7 +288,7 @@
         var account = Auth.Subject; var hold = HoldId; var count = _preview.Length; var selection = _setSelection;
         try
         {
-            await Client.CreateGroupBatch(hold, _preview.Select(g => new SaveNotionGroup(g.Name.Trim(), g.Members.Select(m => m.Id).ToArray())).ToArray(), _life.Token, SelectedSetId);
+            await Client.CreateGroupBatch(hold, _preview.Select(g => new SaveNotionGroup(g.Name.Trim(), g.Members.Select(m => m.Id).ToArray())).ToArray(), _life.Token, SelectedSetId, _request);
             if (account != Auth.Subject || hold != HoldId || selection != _setSelection || _disposed) return;
             ClearPreview(); await Load(); _notice = $"{count} grupper er gemt på holdet.";
             await OnSaved.InvokeAsync();
@@ -327,7 +334,7 @@
             var ids = _selected.Order().ToArray();
             var targetSet = Guid.TryParse(_targetSetValue, out var targetId) ? targetId : (Guid?)null;
             if (_editing is Guid id) await Client.UpdateGroup(hold, id, _name.Trim(), ids, _version, _life.Token, targetSet);
-            else await Client.CreateGroup(hold, _name.Trim(), ids, _life.Token, targetSet);
+            else await Client.CreateGroup(hold, _name.Trim(), ids, _life.Token, targetSet, _request);
             if (account != Auth.Subject || hold != HoldId || selection != _setSelection || _disposed) return;
             _setSelection = targetSet?.ToString() ?? "legacy";
             Reset(); await Load(); _notice = "Gruppen er gemt på holdet.";

@@ -20,7 +20,7 @@ internal static class QuestDefinition
             HoldId = request.HoldId,
             Title = request.Title.Trim(),
             Description = request.Description,
-            SubmissionMode = request.SubmissionMode,
+            SubmissionMode = request.SubmissionMode, ProjectVideo = request.ProjectVideo,
             Published = request.Published,
             DeadlineUtc = request.DeadlineUtc?.ToUniversalTime(),
             Kind = request.Kind,

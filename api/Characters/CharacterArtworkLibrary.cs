@@ -178,12 +178,12 @@ public sealed class CharacterArtworkLibrary(AppDbContext db)
         var owners = await db.Notebooks.Where(book => allBookIds.Contains(book.Id))
             .Select(book => new
             {
-                book.Id, book.OwnerSub,
+                book.Id, book.OwnerSub, book.ProjectId,
                 Name = db.NotebookProfiles.Where(profile => profile.Sub == book.OwnerSub).Select(profile => profile.DisplayName).FirstOrDefault()
             }).ToDictionaryAsync(book => book.Id, ct);
         var subject = UserClaims.GetSub(user);
 
-        string Title(Guid id) => owners.TryGetValue(id, out var owner) ? owner.OwnerSub == subject ? "Min notesbog"
+        string Title(Guid id) => owners.TryGetValue(id, out var owner) ? owner.ProjectId != null ? "Projektnotesbog" : owner.OwnerSub == subject ? "Min notesbog"
             : string.IsNullOrWhiteSpace(owner.Name) ? "Personlig notesbog" : $"{owner.Name} · Notesbog" : "Personlig notesbog";
 
         foreach (var id in personalBooks.Where(owners.ContainsKey))

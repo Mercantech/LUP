@@ -3,6 +3,7 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Notebooks;
+using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -56,6 +57,32 @@ public sealed class NotebookStorageController(AppDbContext db, NotebookServiceKe
         await references.BaselineNotebookAsync(id, ct);
         var updated = request.PreserveEditMetadata ? doc.UpdatedAtUtc : DateTimeOffset.UtcNow;
         var editorName = request.PreserveEditMetadata ? doc.LastEditedByName : UserClaims.CleanEditorName(request.EditorName);
+        if (doc.Kind is "project" or "project-member" && !request.PreserveEditMetadata)
+        {
+            // Validate every actor again under the page lock. Names come from the trusted
+            // collaboration grant or the hold roster, never the editor's presence payload.
+            if (request.Contributors is not { Length: > 0 } actors || actors.Any(c => c?.Sub == null))
+                return Conflict(new { error = "stale_document_session" });
+            var active = ProjectAccess.Active(db);
+            var roster = await (from n in db.Notebooks
+                join p in active on n.ProjectId equals (Guid?)p.Id
+                join m in db.LearningGroupMembers on p.GroupId equals m.GroupId
+                where n.Id == doc.NotebookId && m.Membership.HoldId == p.HoldId && m.Membership.UserSub != null
+                select new { Sub = m.Membership.UserSub!.Value, m.Membership.DisplayName }).ToArrayAsync(ct);
+            var members = roster.DistinctBy(m => m.Sub).ToDictionary(m => m.Sub, m => m.DisplayName);
+            if (actors.Any(a => !members.ContainsKey(a.Sub!.Value)))
+                return Conflict(new { error = "stale_document_session" });
+            var contributors = actors.DistinctBy(a => a.Sub).Select(a => a with
+            {
+                Name = UserClaims.CleanEditorName(a.Name) ?? UserClaims.CleanEditorName(members[a.Sub!.Value]) ?? "Gruppemedlem"
+            }).ToArray();
+            editorName ??= contributors[^1].Name;
+            db.ProjectNotebookRevisions.Add(new()
+            {
+                PageId = id, Revision = doc.Revision + 1, SavedAtUtc = updated,
+                ContributorsJson = JsonSerializer.Serialize(contributors), Text = request.PlainText
+            });
+        }
         var manifest = JsonSerializer.Serialize(assets);
         var drawingManifest = JsonSerializer.Serialize(drawingIds);
         // Atomic increments preserve metadata revisions arriving between our read and this write.

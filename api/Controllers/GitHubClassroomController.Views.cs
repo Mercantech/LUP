@@ -171,6 +171,12 @@ public sealed partial class GitHubClassroomController
         var students = members.Select(m => new GitHubClassroomStudent(m.Id, m.DisplayName ?? "Elev", m.UserSub,
             m.UserSub is Guid sub && enrollments.TryGetValue(sub, out var e) ? Enrollment(e, gitHubLogin: logins.GetValueOrDefault(sub)) : null)).ToArray();
         var spaces = await db.ClassroomWorkspaces.AsNoTracking().Include(w => w.Group).Where(w => w.QuestId == id).ToListAsync(ct);
+        var projectIds = spaces.Where(s => s.GroupId.HasValue).Select(s => s.GroupId!.Value).ToArray();
+        var projectBindings = await (from r in db.ProjectRepositories.AsNoTracking()
+                                     join b in db.ClassroomBindings.AsNoTracking() on r.BindingId equals b.Id
+                                     where projectIds.Contains(r.ProjectId) && b.HoldId == a.Quest.HoldId
+                                     select new { r.ProjectId, r.RepositoryId, Binding = b })
+            .ToDictionaryAsync(r => r.ProjectId, ct);
         var rows = new GitHubClassroomRepository[spaces.Count];
         await Parallel.ForEachAsync(Enumerable.Range(0, spaces.Count), new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = ct }, async (i, cancel) =>
         {
@@ -179,13 +185,15 @@ public sealed partial class GitHubClassroomController
             string? error = null;
             if (w.RepositoryId is long repo)
             {
-                var key = ("classroom-activity", a.BindingId, w.Id, repo);
+                var binding = w.GroupId is Guid group && projectBindings.TryGetValue(group, out var linked) && linked.RepositoryId == repo
+                    ? linked.Binding : a.Binding;
+                var key = ("classroom-activity", binding.Id, w.Id, repo);
                 try
                 {
                     if (activityCache?.TryGetValue(key, out activity) != true)
                     {
                         activityToken.ThrowIfCancellationRequested();
-                        activity = await github.GetActivityAsync(Credential(a.Binding), repo, w.CreatedAtUtc, activityToken);
+                        activity = await github.GetActivityAsync(Credential(binding), repo, w.CreatedAtUtc, activityToken);
                         activityCache?.Set(key, activity, TimeSpan.FromMinutes(2));
                     }
                 }

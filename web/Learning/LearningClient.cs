@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace Mercantec.Tech.Web.Learning;
 
-public sealed class LearningClient(HttpClient http, ActionCenterChanges? actionChanges = null)
+public sealed partial class LearningClient(HttpClient http, ActionCenterChanges? actionChanges = null)
 {
     public const long MaxFileBytes = 100 * 1024 * 1024;
 
@@ -106,6 +106,10 @@ public sealed class LearningClient(HttpClient http, ActionCenterChanges? actionC
                 "invalid_submission_mode" => "Vælg den afleveringsform, som opgaven tillader.",
                 "invalid_group_set" => "Gruppen kan ikke bruges til denne opgave. Se dine grupper, eller bed underviseren om hjælp.",
                 "group_changed" => "Gruppens deltagere er ændret. Gem din tekst et sikkert sted, og opdatér opgaven, før du afleverer igen.",
+                "invalid_project_media" => "Kontrollér filtypen. Billeder skal være JPG, PNG eller WebP op til 12 MiB og 20 megapixel. Brug MP4 eller WebM op til 100 MiB til video.",
+                "project_rule_changed" => "Questens regler er ændret. Opdatér projektet, og vælg questen igen.",
+                "project_upload_changed" => "Uploaden er allerede afsluttet eller ændret. Hent projektet igen for at se resultatet.",
+                "incomplete_upload" => "Hele filen blev ikke modtaget. Prøv igen.",
                 "invalid_attachment" => "En fil kan ikke knyttes til afleveringen. Kontrollér, at den er uploadet til dette hold.",
                 "invalid_quest_audience" => "Vælg elever eller aktive grupper fra det samme hold. Kontrollér også gruppesættet.",
                 "invalid_quest_series" => "Vælg mindst én forekomst i en periode på højst 90 dage.",

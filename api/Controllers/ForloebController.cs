@@ -4,6 +4,8 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.Lectio;
+using Mercantec.Tech.Api.Integrations.GitHub;
+using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Api.Learning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +17,7 @@ namespace Mercantec.Tech.Api.Controllers;
 [ApiController]
 [Route("api/forloeb")]
 [Authorize]
-public class ForloebController(AppDbContext db, LectioCollectorClient lectio, MaalpindeClient? goals = null) : ControllerBase
+public partial class ForloebController(AppDbContext db, LectioCollectorClient lectio, MaalpindeClient? goals = null, GitHubClassroomClient? github = null) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<object>>> List(CancellationToken ct)
@@ -67,12 +69,18 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
     }
 
     public sealed record CreateForloebRequest(string? Name, string? Description, string? TemplateSlug = null,
-        bool IncludeStandardQuests = false);
+        bool IncludeStandardQuests = false, ProjectHoldGuide? Setup = null);
 
     /// <summary>Opret forløb + automatisk 1:1 hold. Underviser/Admin.</summary>
     [HttpPost]
     public async Task<ActionResult<object>> Create([FromBody] CreateForloebRequest body, CancellationToken ct)
     {
+        if (body.Setup != null && UserClaims.IsTeacher(User) && UserClaims.GetSub(User) is Guid owner)
+        {
+            if (await ReplayAsync(body.Setup, owner, ct) is { } previous) return previous;
+            if (body.Setup.Lectio || body.Name != body.Setup.Name || body.TemplateSlug != body.Setup.TemplateSlug ||
+                body.Description != body.Setup.Description || body.IncludeStandardQuests) return BadRequest();
+        }
         if (!UserClaims.IsTeacher(User))
             return Forbid();
 
@@ -114,7 +122,14 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
 
         db.Forloeb.Add(forloeb);
         db.Hold.Add(hold);
-        await db.SaveChangesAsync(ct);
+        if (body.Setup != null && await StageGuideAsync(body.Setup, hold, sub.Value, null, ct) is { } error) return error;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException) when (body.Setup != null)
+        {
+            db.ChangeTracker.Clear();
+            if (await ReplayAsync(body.Setup, sub.Value, ct) is { } saved) return saved;
+            return Conflict(new { error = "setup_changed" });
+        }
 
         var created = await db.Forloeb
             .AsNoTracking()
@@ -172,7 +187,7 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         string? Description,
         string? HoldName = null,
         string? TemplateSlug = null,
-        bool IncludeStandardQuests = false);
+        bool IncludeStandardQuests = false, ProjectHoldGuide? Setup = null);
 
     /// <summary>
     /// Opret forløb + hold fra ét eller flere Lectio-Collector-hold (samles til én elevliste).
@@ -181,6 +196,12 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
     [HttpPost("from-lectio")]
     public async Task<ActionResult<object>> CreateFromLectio([FromBody] FromLectioRequest body, CancellationToken ct)
     {
+        if (body.Setup != null && UserClaims.IsTeacher(User) && UserClaims.GetSub(User) is Guid owner)
+        {
+            if (await ReplayAsync(body.Setup, owner, ct) is { } previous) return previous;
+            if (!body.Setup.Lectio || body.Name != body.Setup.Name || body.TemplateSlug != body.Setup.TemplateSlug ||
+                body.Description != body.Setup.Description || body.IncludeStandardQuests || body.Setup.LectioKey != body.LectioHoldKey || body.LectioHoldKeys is { Count: > 0 } || body.HoldName != body.Name) return BadRequest();
+        }
         if (!UserClaims.IsTeacher(User))
             return Forbid();
 
@@ -344,9 +365,16 @@ public class ForloebController(AppDbContext db, LectioCollectorClient lectio, Ma
         db.Hold.Add(hold);
         db.HoldLectioSources.AddRange(sources);
         db.Memberships.AddRange(memberships);
+        if (body.Setup != null && await StageGuideAsync(body.Setup, hold, sub.Value, memberships, ct) is { } error) return error;
         try
         {
             await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException) when (body.Setup != null)
+        {
+            db.ChangeTracker.Clear();
+            if (await ReplayAsync(body.Setup, sub.Value, ct) is { } saved) return saved;
+            return Conflict(new { error = "setup_changed" });
         }
         catch (DbUpdateException exception) when (IsDuplicateLectioSource(exception))
         {

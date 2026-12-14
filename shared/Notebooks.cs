@@ -15,7 +15,7 @@ public sealed record NotebookDocumentContext(Guid DocumentId, Guid? NotebookId, 
     bool CanRead, bool CanEdit, bool CanComment, bool CanShare, string? StateBase64,
     DateTimeOffset UpdatedAtUtc, long Revision, string? Fingerprint, NotionPageLink[] Pages,
     string[] Tags, DateOnly? PeriodStart = null, Guid? HoldId = null, long LifecycleVersion = 0, Guid? IconEmojiId = null,
-    Guid? CoverId = null, Guid? NotebookCoverId = null);
+    Guid? CoverId = null, Guid? NotebookCoverId = null, Guid? ProjectId = null);
 public sealed record NotebookGraph(NotebookGraphNode[] Nodes, NotionGraphEdge[] Edges, int Total);
 public sealed record NotebookGraphNode(Guid Id, string Title);
 public sealed record NotebookUser(Guid Sub, string DisplayName, bool IsTeacher);
@@ -41,6 +41,7 @@ public sealed record EnsureJournalEntry(Guid TemplateId, Guid RequestId, DateOnl
 public sealed record StoreNotebookDocument(string StateBase64, string Fingerprint, string PlainText,
     Guid[] LinkIds, Guid[] AssetIds, Guid[]? DrawingIds = null,
     Dictionary<string, string>? DrawingBlocks = null, EntityReference[]? References = null,
-    string? EditorName = null, bool PreserveEditMetadata = false, long LifecycleVersion = 0);
+    string? EditorName = null, bool PreserveEditMetadata = false, long LifecycleVersion = 0,
+    ProjectNotebookContributor[]? Contributors = null);
 public sealed record CloneNotebookDocument(string? StateBase64, Guid PageId,
     Dictionary<string, string> AssetMap, bool DefaultTemplate = false, Dictionary<string, string>? DrawingMap = null);

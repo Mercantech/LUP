@@ -21,6 +21,8 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
 {
     public const long MaxUploadBytes = 100 * 1024 * 1024;
     private readonly IDataProtector tickets = protection.CreateProtector("LUP.NotebookMedia.v1");
+    private readonly IDataProtector browsers = protection.CreateProtector("LUP.ProjectNotebookBrowser.v1");
+    private const string BrowserCookie = "Lup.ProjectNotes";
 
     [HttpPost("pages/{pageId:guid}/assets")]
     [RequestSizeLimit(MaxUploadBytes + 1024 * 1024)]
@@ -63,8 +65,17 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
             ContentType = type.Value.ContentType, Kind = type.Value.Kind, SizeBytes = temp.Length,
             UploadedBySub = sub, CreatedAtUtc = DateTimeOffset.UtcNow
         };
-        db.NotebookAssets.Add(asset);
-        try { await db.SaveChangesAsync(ct); }
+        try
+        {
+            // A large upload may outlive group membership.
+            if (!await access.CanEditAsync(pageId, User, ct))
+            {
+                await storage.DeleteAsync(objectKey, CancellationToken.None);
+                return NotFound();
+            }
+            db.NotebookAssets.Add(asset);
+            await db.SaveChangesAsync(ct);
+        }
         catch { await storage.DeleteAsync(objectKey, CancellationToken.None); throw; }
         return Ok(new NotionAssetView(id, name, asset.ContentType, asset.Kind, asset.SizeBytes));
     }
@@ -76,7 +87,18 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
         var asset = await AuthorizedAsset(id, User, ct);
         if (asset is null) return NotFound();
         var expires = DateTimeOffset.UtcNow.AddMinutes(5);
-        var ticket = tickets.Protect(JsonSerializer.Serialize(new MediaTicket(id, sub, UserClaims.IsTeacher(User), expires)));
+        var project = await db.NotebookDocuments.AnyAsync(d => d.Id == asset.DocumentId && d.Notebook!.ProjectId != null, ct);
+        if (project)
+        {
+            // Browsers cannot set bearer headers on <img> or <video>. A copied URL must
+            // still be useless outside the signed-in member's browser.
+            Response.Cookies.Append(BrowserCookie, browsers.Protect(sub.ToString("N")), new CookieOptions
+            {
+                HttpOnly = true, Secure = Request.IsHttps, SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
+                Path = "/api/notebooks/assets", Expires = expires, IsEssential = true
+            });
+        }
+        var ticket = tickets.Protect(JsonSerializer.Serialize(new MediaTicket(id, sub, UserClaims.IsTeacher(User), expires, project)));
         var url = $"/api/notebooks/assets/{id}/content?ticket={Uri.EscapeDataString(ticket)}";
         Response.Headers.CacheControl = "private, no-store";
         return Ok(new NotionAssetAccess(url, url + "&download=true", expires, asset.OriginalName,
@@ -149,6 +171,10 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
             var data = JsonSerializer.Deserialize<MediaTicket>(tickets.Unprotect(ticket));
             if (data is null || data.AssetId != id || data.UserSub == Guid.Empty || data.ExpiresAtUtc <= DateTimeOffset.UtcNow
                 || data.ExpiresAtUtc > DateTimeOffset.UtcNow.AddMinutes(6)) return null;
+            if (User.Identity?.IsAuthenticated == true)
+                return UserClaims.GetSub(User) == data.UserSub ? User : null;
+            if (data.Project && (!Request.Cookies.TryGetValue(BrowserCookie, out var proof)
+                || browsers.Unprotect(proof) != data.UserSub.ToString("N"))) return null;
             var claims = new List<Claim> { new("sub", data.UserSub.ToString()) };
             if (data.Teacher) claims.Add(new(ClaimTypes.Role, "Underviser"));
             return new(new ClaimsIdentity(claims, "notebook-media-ticket"));
@@ -156,5 +182,5 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
         catch (Exception ex) when (ex is System.Security.Cryptography.CryptographicException or JsonException or FormatException) { return null; }
     }
 
-    private sealed record MediaTicket(Guid AssetId, Guid UserSub, bool Teacher, DateTimeOffset ExpiresAtUtc);
+    private sealed record MediaTicket(Guid AssetId, Guid UserSub, bool Teacher, DateTimeOffset ExpiresAtUtc, bool Project = false);
 }

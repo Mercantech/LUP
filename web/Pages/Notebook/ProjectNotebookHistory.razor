@@ -1,0 +1,74 @@
+@using Mercantec.Tech.Web.Notebooks
+@inject NotebookClient Client
+@implements IDisposable
+
+<section class="history" aria-label="Sidens ændringshistorik">
+    <div class="history-head">
+        <h3>Ændringshistorik</h3>
+        <button type="button" class="secondary" disabled="@_busy" @onclick="() => Load()">Opdatér</button>
+    </div>
+    @if (_error is not null) { <p role="alert">@_error</p> }
+    @if (_changes.Count > 0)
+    {
+        <p>Vælg en gemt version for at læse teksten på det tidspunkt.</p>
+        <ol>
+            @foreach (var change in _changes)
+            {
+                var expanded = _text?.Revision == change.Revision;
+                <li @key="change.Revision">
+                    <button type="button" disabled="@_busy" aria-expanded="@(expanded ? "true" : "false")" @onclick="() => Read(change.Revision)">
+                        <UiIcon Name="chevron" />
+                        <span><strong>@string.Join(", ", change.Contributors)</strong>
+                            <time datetime="@change.SavedAtUtc.ToString("O")">@change.SavedAtUtc.ToLocalTime().ToString("d. MMM yyyy HH:mm:ss")</time>
+                        </span>
+                        <span>Version @change.Revision</span>
+                    </button>
+                    @if (expanded) { <pre>@(string.IsNullOrWhiteSpace(_text!.Text) ? "Versionen indeholder ingen tekst." : _text.Text)</pre> }
+                </li>
+            }
+        </ol>
+    }
+    else if (!_busy && _error is null) { <p>Den første version vises her, når gruppen gemmer en ændring.</p> }
+    @if (_busy) { <p role="status">Henter historik…</p> }
+    else if (_more) { <button type="button" class="secondary" @onclick="() => Load(true)">Vis ældre versioner</button> }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid PageId { get; set; }
+    private readonly CancellationTokenSource _life = new();
+    private readonly List<ProjectNotebookChange> _changes = [];
+    private ProjectNotebookText? _text;
+    private bool _busy, _more;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load(bool more = false) => Run(async ct =>
+    {
+        var revisions = await Client.ProjectHistory(PageId, more ? _changes[^1].Revision : null, ct);
+        if (!more) { _changes.Clear(); _text = null; }
+        _changes.AddRange(revisions);
+        _more = revisions.Length == 20;
+    });
+
+    private Task Read(long revision) => Run(async ct =>
+    {
+        _text = _text?.Revision == revision ? null : await Client.ProjectText(PageId, revision, ct);
+    });
+
+    private async Task Run(Func<CancellationToken, Task> action)
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try { await action(_life.Token); }
+        catch (Exception ex) when (ex is NotebookException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            _changes.Clear(); _text = null; _more = false;
+            _error = "Historikken kunne ikke åbnes. Vælg Opdatér for at prøve igen.";
+        }
+        finally { _busy = false; }
+    }
+
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

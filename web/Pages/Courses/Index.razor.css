@@ -128,3 +128,5 @@
 @media (max-width: 560px) {
     .hold-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
+
+.quick-hold{margin:0 0 24px}.quick-hold summary{cursor:pointer;color:var(--muted);font-size:.875rem;margin-bottom:12px}

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ namespace Mercantec.Tech.Api.Storage;
 public sealed class PreviewWorker(IServiceScopeFactory scopes, ILogger<PreviewWorker> logger, IConfiguration configuration) : BackgroundService
 {
     private static readonly string[] Documents = [".doc", ".docx", ".odt", ".rtf", ".ppt", ".pptx", ".odp", ".xls", ".xlsx", ".ods"];
-    private static readonly string[] Videos = [".mp4", ".mov", ".mkv", ".avi", ".wmv", ".mpeg", ".mpg", ".m4v"];
+    private static readonly string[] Videos = [".mp4", ".webm", ".mov", ".mkv", ".avi", ".wmv", ".mpeg", ".mpg", ".m4v"];
 
     public static bool CanConvert(string name) =>
         Documents.Contains(Path.GetExtension(name).ToLowerInvariant()) || IsVideo(name);
@@ -83,6 +84,15 @@ public sealed class PreviewWorker(IServiceScopeFactory scopes, ILogger<PreviewWo
             }
 
             var video = IsVideo(asset.OriginalName);
+            var receipt = video ? await db.ProjectMediaReceipts.AsNoTracking().SingleOrDefaultAsync(m => m.FileAssetId == asset.Id, ct) : null;
+            if (receipt != null)
+            {
+                if (receipt.State is not ("received" or "ready")) throw new IOException("Upload cancelled");
+                await using var verify = File.OpenRead(input);
+                if (verify.Length != asset.SizeBytes || Convert.ToHexString(await SHA256.HashDataAsync(verify, ct)) != receipt.Hash)
+                    throw new IOException("Project video does not match the upload receipt");
+                await File.WriteAllTextAsync(Path.Combine(directory, "verify-video"), "", ct);
+            }
             var output = Path.Combine(directory, video ? "preview.mp4" : "input.pdf");
             await File.WriteAllTextAsync(Path.Combine(directory, "ready"), "", ct);
             using var wait = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -94,10 +104,14 @@ public sealed class PreviewWorker(IServiceScopeFactory scopes, ILogger<PreviewWo
             }
             var info = new FileInfo(output);
             if (!info.Exists || info.Length == 0) throw new IOException("Converter produced no preview");
-            var key = $"previews/{asset.Id:N}/" + (video ? "preview.mp4" : "preview.pdf");
+            if (receipt != null && !File.Exists(Path.Combine(directory, "video-verified")))
+                throw new IOException("Converter did not verify the video stream");
+            var key = receipt != null ? ProjectMediaValidation.VerifiedVideoKey(asset.Id)
+                : $"previews/{asset.Id:N}/" + (video ? "preview.mp4" : "preview.pdf");
             await using var converted = File.OpenRead(output);
             var contentType = video ? "video/mp4" : "application/pdf";
-            await storage.PutAsync(key, converted, contentType, ct);
+            var stored = await storage.PutAsync(key, converted, contentType, ct);
+            if (receipt != null && stored.SizeBytes != info.Length) throw new IOException("Truncated video preview");
             preview.State = "ready";
             preview.StorageKey = key;
             preview.ContentType = contentType;

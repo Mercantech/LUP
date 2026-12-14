@@ -65,10 +65,16 @@ public sealed class PreviewConverter(IConfiguration configuration, ILogger<Previ
             var output = Path.Combine(directory, video ? "preview.mp4" : "input.pdf");
             if (video)
             {
-                await RunAsync("ffmpeg", ["-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
-                    "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "fast",
+                // Project approvals require a real, decodable video stream. Constrain
+                // the demuxer and exclude attached pictures (album art).
+                var verify = File.Exists(Path.Combine(directory, "verify-video"));
+                string[] strict = verify ? ["-xerror", "-abort_on", "empty_output_stream", "-f",
+                    Path.GetExtension(input) == ".webm" ? "matroska" : "mov"] : [];
+                await RunAsync("ffmpeg", ["-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", .. strict,
+                    "-i", input, "-map", verify ? "0:V:0" : "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "fast",
                     "-crf", "24", "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
                     "-c:a", "aac", "-movflags", "+faststart", "-y", output], directory, TimeSpan.FromMinutes(10), ct);
+                if (verify) await File.WriteAllTextAsync(Path.Combine(directory, "video-verified"), "", ct);
             }
             else
             {

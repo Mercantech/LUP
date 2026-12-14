@@ -1,0 +1,235 @@
+@using Mercantec.Tech.Web.Learning
+@implements IDisposable
+<section id="hold-guide" aria-label="Opret hold">
+    <div class="top">
+        <div><small>NYT HOLD · TRIN @D.Step AF 6</small><h2 tabindex="-1" @ref="_heading">@Steps[D.Step - 1]</h2></div>
+        <button class="secondary" disabled="@_busy" @onclick="OnClose">Luk</button>
+    </div>
+    <ol aria-label="Oprettelsens trin">
+        @for (var index = 1; index <= Steps.Length; index++)
+        {
+            var step = index;
+            <li aria-current="@(step == D.Step ? "step" : null)" class="@(step < D.Step ? "done" : null)">
+                <button disabled="@(step >= D.Step || _busy)" @onclick="() => Go(step)"><b>@step</b> @Steps[step - 1]</button>
+            </li>
+        }
+    </ol>
+    @if (_saved != null)
+    {
+        <div class="message"><p>Kladde · @(_saved.Name.Length > 0 ? _saved.Name : "Unavngivet hold") · trin @_saved.Step</p>
+            <div class="actions"><button class="action" disabled="@_busy" @onclick="Resume">Fortsæt kladde</button>
+            <button class="secondary" disabled="@_busy" @onclick="StartNew">Start nyt hold</button></div>
+        </div>
+    }
+    else if (_options != null)
+    {
+        <fieldset disabled="@_busy" class="step">
+        @switch (D.Step)
+        {
+            case 1:
+                <div class="buttons">
+                    <button class="secondary" aria-pressed="@(!D.Lectio ? "true" : "false")" @onclick="() => Source(false)">Manuelt</button>
+                    <button class="secondary" aria-pressed="@(D.Lectio ? "true" : "false")" @onclick="() => Source(true)">Fra Lectio</button>
+                </div>
+                @if (D.Lectio)
+                {
+                    <div class="actions">
+                        <label class="field grow">Lectio-hold
+                            <select value="@D.LectioKey" @onchange="ChooseLectio">
+                                <option value="">Vælg hold</option>
+                                @foreach (var h in _holds)
+                                {
+                                    <option value="@h.Key" disabled="@Existing.ContainsKey(h.Key)">@h.Name @(Existing.ContainsKey(h.Key) ? "· allerede i LUP" : "")</option>
+                                }
+                            </select>
+                        </label>
+                        <button class="secondary" @onclick="() => LoadHolds(!_all)">@(_all ? "Mine hold" : "Alle gemte hold")</button>
+                    </div>
+                    @if (D.LectioKey != "") { <p>@D.Pupils.Count elever fra Lectio · @Unlinked uden tilknyttet konto</p> }
+                }
+                <div class="pair">
+                    <label class="field">Holdnavn<input @bind="D.Name" @bind:event="oninput" maxlength="200" placeholder="Fx Programmering H2" required /></label>
+                    <label class="field">Klasse<input @bind="D.ClassName" maxlength="200" placeholder="Fx 26A" /></label>
+                    <label class="field">Startdato<input type="date" @bind="D.StartsOn" /></label>
+                    <label class="field">Slutdato<input type="date" @bind="D.EndsOn" /></label>
+                </div>
+                <label class="field">Beskrivelse<textarea @bind="D.Description" rows="2" maxlength="2000"></textarea></label>
+                <details><summary>Undervisere · dig og @D.Teachers.Count medundervisere</summary>
+                    <p>Du er ansvarlig for holdet. Vælg eventuelt andre undervisere med en LUP-profil og et eksisterende hold.</p>
+                    @foreach (var t in _options.Teachers)
+                    {
+                        <label><input type="checkbox" checked="@D.Teachers.Contains(t.Id)" @onchange="e => Teacher(t.Id, e.Value is true)" /> @t.Name</label>
+                    }
+                </details>
+                break;
+            case 2:
+                <label class="field">Undervisningsplan
+                    <select value="@D.TemplateSlug" @onchange="ChangePlan">
+                        <option value="">Egen plan</option>
+                        <optgroup label="Hovedforløb">@foreach (var c in CourseTemplateCatalog.Hovedforlob) { <option value="@c.Slug">@c.Short · @c.Title</option> }</optgroup>
+                        <optgroup label="Valgfag">@foreach (var c in CourseTemplateCatalog.Valgfag) { <option value="@c.Slug">@c.Title</option> }</optgroup>
+                    </select>
+                </label>
+                @if (_plan != null)
+                {
+                    <details><summary>@_plan.Subjects.Length fag og @_plan.Goals.Length målpinde</summary>
+                        <p>@string.Join(" · ", _plan.Subjects)</p><ul>@foreach (var goal in _plan.Goals) { <li>@goal</li> }</ul>
+                    </details>
+                }
+                else if (D.TemplateSlug != null) { <button class="secondary" @onclick="() => LoadPlan(false)">Hent planen igen</button> }
+                <label class="field">Undervisningsforløb<input @bind="D.CourseTitle" maxlength="200" placeholder="Fx Fra idé til prototype" /></label>
+                <label class="field">Læringsmål<textarea rows="4" @bind="D.Goals" maxlength="8000"></textarea></label>
+                <label><input type="checkbox" @bind="D.PublishCourse" /> Udgiv forløbet ved oprettelse</label>
+                @if (D.Standards.Count > 0)
+                {
+                    <h3>Standardquests</h3>
+                    @foreach (var q in D.Standards)
+                    {
+                        <div class="choice" @key="q.Id">
+                            <label><input type="checkbox" @bind="q.Selected" /> @q.Title @(q.Video ? "· Demovideo" : "")</label>
+                            @if (q.Selected)
+                            {
+                                <label class="field">Titel<input @bind="q.Title" maxlength="200" /></label>
+                                <label class="field">Opgave<textarea @bind="q.Description" maxlength="20000"></textarea></label>
+                            }
+                        </div>
+                    }
+                }
+                break;
+            case 3:
+                @if (!D.Lectio)
+                {
+                    <div class="actions">
+                        <label class="field grow">Find elev i Lectio<input type="search" @bind="_search" @bind:event="oninput" placeholder="Søg på navn" /></label>
+                        <button class="secondary" disabled="@(_search.Trim().Length < 2)" @onclick="Search">Søg</button>
+                    </div>
+                    @foreach (var pupil in _matches)
+                    {
+                        <button class="secondary" @onclick="() => Add(pupil.DisplayName, pupil.LectioId)">@pupil.DisplayName · @pupil.LectioId · Tilføj</button>
+                    }
+                    <div class="actions">
+                        <label class="field grow">Elevens navn<input @bind="_name" maxlength="200" /></label>
+                        <label class="field grow">Lectio-id eller Auth-id<input @bind="_account" maxlength="64" /></label>
+                        <button class="secondary" @onclick="() => Add(_name, _account)">Tilføj elev</button>
+                    </div>
+                }
+                <h3>@D.Pupils.Count elever · @Unlinked uden konto</h3>
+                <div class="actions">
+                    <label class="field grow">Gruppeinddeling
+                        <select @bind="D.GroupMode" @bind:after="Distribute">
+                            <option value="later">Inddel senere</option><option value="solo">Enmandsgrupper</option>
+                            <option value="manual">Manuel inddeling</option><option value="random">Lodtrækning</option>
+                        </select>
+                    </label>
+                    @if (D.GroupMode == "random")
+                    {
+                        <label class="field">Elever pr. gruppe<input type="number" min="1" max="100" @bind="_size" @bind:after="Distribute" /></label>
+                        <button class="secondary" @onclick="Distribute">Bland igen</button>
+                    }
+                </div>
+                @if (D.GroupMode != "later")
+                {
+                    <label class="field">Gruppesæt<input maxlength="120" @bind="D.GroupSet" /></label>
+                    <p>Brug samme gruppenavn for elever, der skal arbejde sammen. Et tomt felt betyder, at eleven venter på en gruppe.</p>
+                }
+                @foreach (var pupil in D.Pupils)
+                {
+                    <div class="student" @key="pupil">
+                        <div><strong>@pupil.Name</strong><small>@(pupil.LectioId ?? pupil.UserSub?.ToString()[..8]) · @(pupil.UserSub == null ? "Afventer konto" : "Konto tilknyttet")</small></div>
+                        @if (D.GroupMode != "later") { <input aria-label="@($"Gruppe for {pupil.Name}")" placeholder="Uden gruppe" maxlength="120" @bind="pupil.Group" @bind:event="oninput" /> }
+                        @if (!D.Lectio) { <button class="secondary" @onclick="() => D.Pupils.Remove(pupil)">Fjern</button> }
+                    </div>
+                }
+                <p role="status">@GroupCount grupper · @Unassigned elever uden gruppe</p>
+                break;
+            case 4:
+                <label class="field">Projektnavne<input @bind="D.TitlePattern" @bind:event="oninput" maxlength="68" /></label>
+                <p>Brug <code>{gruppe}</code> én gang i navnet. Samme regel gælder nye grupper senere.</p>
+                @if (!string.IsNullOrWhiteSpace(D.CourseTitle))
+                {
+                    <label><input type="checkbox" @bind="D.LinkCourse" /> Knyt projekter og quests til @D.CourseTitle</label>
+                }
+                <div class="message">
+                    <strong>@GroupCount projekter med fælles notesbog</strong>
+                    @foreach (var grouping in D.Groups())
+                    {
+                        <p>@D.TitlePattern.Replace("{gruppe}", grouping.Key) · @string.Join(", ", grouping.Select(s => s.Name))</p>
+                    }
+                    <p>Hver elev får sin egen underside. Gruppen kan redigere alle sider, og underviserne kan læse og give feedback.</p>
+                </div>
+                <label class="field">GitHub-organisation
+                    <select @bind="D.BindingId">
+                        <option value="">Forbind organisationen efter oprettelse</option>
+                        @foreach (var org in _options.Organizations) { <option value="@org.Id">@org.Name</option> }
+                    </select>
+                </label>
+                <label><input type="checkbox" @bind="D.AllowEmpty" /> Tillad et privat standardrepo uden startkode</label>
+                <label class="field">Skabelonrepos · ét pr. linje<textarea rows="3" placeholder="organisation/skabelon" @bind="D.Templates" @bind:event="oninput" maxlength="4000"></textarea></label>
+                <p>@GitInfo Opret nye skabeloner under Projektindstillinger, når holdet er gemt.</p>
+                break;
+            case 5:
+                @foreach (var q in D.Standards.Where(q => q.Selected))
+                {
+                    <label><input type="checkbox" @bind="q.Published" /> Udgiv @q.Title @(q.Video ? "· Demovideo" : "")</label>
+                }
+                <label class="choice"><input type="checkbox" @bind="D.Video" /> Tilføj en automatisk gruppequest for demovideo</label>
+                @if (D.Video)
+                {
+                    <p>En gyldig demovideo i projektet løser questen for alle deltagere ved upload. Hver elev får kun belønningen én gang.</p>
+                    <label class="field">Questens navn<input @bind="D.VideoTitle" maxlength="200" /></label>
+                    <label class="field">Opgave<textarea @bind="D.VideoDescription" rows="3" maxlength="20000"></textarea></label>
+                    <div class="pair">
+                        <label class="field">XP pr. elev<input type="number" min="1" @bind="D.Xp" /></label>
+                        <label class="field">Guld pr. elev<input type="number" min="1" @bind="D.Gold" /></label>
+                    </div>
+                    <label class="field">Frist i dansk tid · valgfrit<input type="datetime-local" value="@_deadline" @onchange="SetDeadline" /></label>
+                    <label><input type="checkbox" @bind="D.LimitToSet" /> Begræns til gruppesættet @D.GroupSet</label>
+                    <label><input type="checkbox" @bind="D.PublishVideo" /> Udgiv videoquesten ved oprettelse</label>
+                }
+                <p>Quests uden flueben ved Udgiv gemmes som kladder.</p>
+                @if (HasPublished && Linked && !D.PublishCourse)
+                {
+                    <label class="message"><input type="checkbox" @bind="D.PublishCourse" /> Udgiv også det tilknyttede forløb, så eleverne kan åbne opgaverne</label>
+                }
+                break;
+            case 6:
+                <h3>@D.Name · @(CourseTemplateCatalog.Find(D.TemplateSlug)?.Title ?? "Egen plan")</h3>
+                <p>@if (!string.IsNullOrWhiteSpace(D.ClassName)) { <span>@D.ClassName · </span> }
+                @if (D.StartsOn != null || D.EndsOn != null) { <span>@(D.StartsOn?.ToString("dd.MM.yyyy") ?? "…") – @(D.EndsOn?.ToString("dd.MM.yyyy") ?? "…") · </span> }
+                @(D.Teachers.Count == 0 ? "1 underviser" : $"{D.Teachers.Count + 1} undervisere")</p>
+                <div class="numbers">
+                    @foreach (var item in Counts)
+                    {
+                        <div><b>@item.Value</b>@(item.Value == 1 ? Singular(item.Text) : item.Text)</div>
+                    }
+                </div>
+                <div class="message">
+                    <strong>@(Linked ? D.CourseTitle : "Vælg forløb på projekterne senere")</strong>
+                    @if (Linked) { <span> · @(D.PublishCourse ? "Udgivet" : "Kladde")</span> }
+                    <p>@GitInfo</p>
+                    @if (D.Video) { <p>@D.VideoTitle · @(D.PublishVideo ? "Udgivet" : "Kladde") · @D.Xp XP og @D.Gold guld · @(D.LimitToSet ? D.GroupSet : "Alle grupper") @(D.DeadlineUtc != null ? "· " + HoldTime.Display(D.DeadlineUtc.Value) : "")</p> }
+                    @foreach (var q in D.Standards.Where(q => q.Selected)) { <p>@q.Title · @(q.Published ? "Udgivet" : "Kladde")</p> }
+                    @foreach (var group in D.Groups()) { <p>@D.TitlePattern.Replace("{gruppe}", group.Key) · @string.Join(", ", group.Select(x => x.Name))</p> }
+                </div>
+                @if (Unlinked > 0 || Unassigned > 0 || D.BindingId == null)
+                {
+                    <div class="notice">
+                        @if (Unlinked > 0) { <p>@Unlinked elever afventer kontotilknytning.</p> }
+                        @if (Unassigned > 0) { <p>@Unassigned elever får et projekt, når de kommer i en gruppe.</p> }
+                        @if (D.BindingId == null) { <p>Git venter på en organisation. Tilslut den under Projektindstillinger.</p> }
+                    </div>
+                }
+                break;
+        }
+        </fieldset>
+        <div class="footer">
+            <button type="button" class="secondary" disabled="@(_busy || D.Step == 1)" @onclick="() => Go(D.Step - 1)">Tilbage</button>
+            <button type="button" class="secondary" disabled="@_busy" @onclick="SaveDraft">Gem kladde</button>
+            <button type="button" class="action" disabled="@_busy" @onclick="Next">@(D.Step < 6 ? "Næste" : "Opret hold")</button>
+        </div>
+    }
+    @if (_busy) { <p role="status">Arbejder…</p> }
+    else if (_error != null) { <p class="notice" role="alert">@_error</p> }
+    else if (_notice != null) { <p role="status">@_notice</p> }
+    @if (_options == null && !_busy) { <button class="secondary" @onclick="Init">Prøv igen</button> }
+</section>

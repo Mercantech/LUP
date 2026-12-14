@@ -16,7 +16,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class NotebookStorageMediaTests : IAsyncLifetime
+public sealed partial class NotebookStorageMediaTests : IAsyncLifetime
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
     private AppDbContext db = null!;

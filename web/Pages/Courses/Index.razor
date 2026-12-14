@@ -24,14 +24,23 @@ else
         {
             <div class="actions">
                 <a class="secondary" href="/courses/template">Undervisningsplaner</a>
-                <button type="button" class="secondary" aria-expanded="@_showCreate.ToString().ToLowerInvariant()" aria-controls="manual-hold-create" @onclick="ToggleCreate">Nyt hold</button>
+                <button type="button" class="action" aria-expanded="@_guide" aria-controls="hold-guide" @onclick="OpenGuide">Nyt hold</button>
             </div>
         }
     </header>
 
     @if (CanTeach)
     {
-        <CourseLectioImport @key="Auth.Subject" OpenInitially="OpenLectio" ExistingHolds="ImportedLectioHolds" OnImported="ReloadAfterLectioImport" />
+        @if (_guide)
+        {
+            <HoldCreationGuide @key="Auth.Subject" Existing="ImportedLectioHolds" StartLectio="OpenLectio" OnClose="() => _guide = false" />
+        }
+        else
+        {
+        <details class="quick-hold">
+            <summary>Hurtig oprettelse uden grupper</summary>
+            <button type="button" class="secondary" aria-expanded="@_showCreate.ToString().ToLowerInvariant()" aria-controls="manual-hold-create" @onclick="ToggleCreate">Opret tomt hold</button>
+            <CourseLectioImport @key="Auth.Subject" ExistingHolds="ImportedLectioHolds" OnImported="ReloadAfterLectioImport" />
         @if (_showCreate)
         {
             <form id="manual-hold-create" class="panel hold-create" @onsubmit="CreateAsync" @onsubmit:preventDefault>
@@ -46,6 +55,8 @@ else
                 </div>
                 @if (_createError is not null) { <p role="alert">@_createError</p> }
             </form>
+        }
+        </details>
         }
     }
 

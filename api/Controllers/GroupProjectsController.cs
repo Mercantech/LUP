@@ -1,0 +1,193 @@
+using Mercantec.Tech.Api.Auth;
+using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Integrations.GitHub;
+using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mercantec.Tech.Api.Controllers;
+
+[ApiController, Authorize, Route("api/group-projects")]
+public sealed partial class GroupProjectsController(AppDbContext db) : ControllerBase
+{
+    private readonly ProjectAccess access = new(db);
+
+    [HttpGet]
+    public async Task<IActionResult> List(Guid? holdId, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        var teacher = false;
+        string[] ungrouped = [];
+        ProjectHoldSettings? settings = null;
+        ArchivedGroupProject[] archived = [];
+        var missing = 0;
+        var query = access.EditableProjects(User);
+        if (holdId is Guid id)
+        {
+            var holds = new CourseAccess(db);
+            if (!await holds.AccessibleHolds(User).AnyAsync(h => h.Id == id && !h.Archived, ct)) return NotFound();
+            teacher = await holds.CanManageAsync(id, User, ct);
+            if (teacher)
+            {
+                var active = ProjectAccess.Active(db).Where(p => p.HoldId == id);
+                archived = await db.GroupProjects.Where(p => p.HoldId == id && p.Archived &&
+                        !db.LearningGroupSets.Any(s => s.Id == p.Group.GroupSetId && s.Archived))
+                    .OrderBy(p => p.Title).Select(p => new ArchivedGroupProject(p.Id, p.Title, p.Group.Name, p.Version)).ToArrayAsync(ct);
+                ungrouped = await db.Memberships.Where(m => m.HoldId == id && m.Source != "teacher" &&
+                    !active.Any(p => p.Group.Members.Any(g => g.MembershipId == m.Id)))
+                    .OrderBy(m => m.DisplayName).Select(m => m.DisplayName ?? "Elev").ToArrayAsync(ct);
+                missing = await db.LearningGroups.CountAsync(g => g.HoldId == id &&
+                    !db.GroupProjects.Any(p => p.GroupId == g.Id), ct);
+                settings = await db.ProjectHoldSettings.SingleOrDefaultAsync(x => x.HoldId == id, ct);
+            }
+            query = access.ReadableProjects(User).Where(p => p.HoldId == id);
+        }
+        return Ok(new GroupProjectBoard(await Cards(query, sub, teacher, ct), teacher, ungrouped,
+            settings?.AutomationPaused == true, settings?.Version ?? 0, missing, archived));
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        var result = await Cards(access.ReadableProjects(User).Where(p => p.Id == id), sub,
+            await access.CanManageAsync(id, User, ct), ct);
+        return result.Length == 0 ? NotFound() : Ok(result[0]);
+    }
+
+    [HttpPut("{id:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid id, ProjectSwitch input, CancellationToken ct)
+    {
+        var holds = new CourseAccess(db).AccessibleHolds(User, manageOnly: true);
+        var project = await db.GroupProjects.Where(p => p.Id == id && p.HoldId == p.Group.HoldId &&
+                holds.Any(h => h.Id == p.HoldId && !h.Archived) &&
+                !db.LearningGroupSets.Any(s => s.Id == p.Group.GroupSetId && s.Archived))
+            .SingleOrDefaultAsync(ct);
+        if (project == null) return NotFound();
+        if (project.Version != input.Version) return Conflict(new { error = "project_changed" });
+        if (input.Paused && await db.ProjectMediaReceipts.AnyAsync(m => m.ProjectId == id && m.State == "received", ct))
+            return Conflict(new { error = "processing" });
+        project.Archived = input.Paused;
+        project.Version++;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return Conflict(new { error = "project_changed" }); }
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Edit(Guid id, EditGroupProject input, CancellationToken ct)
+    {
+        var p = await access.ReadableProjects(User).SingleOrDefaultAsync(p => p.Id == id, ct);
+        if (p == null) return NotFound();
+        if (p.Version != input.Version) return Conflict(new { error = "project_changed" });
+        if (string.IsNullOrWhiteSpace(input.Title) || input.Title.Length > 180 || input.Description is null ||
+            input.Description.Length > 4000 || input.EndsOn < input.StartsOn) return BadRequest();
+        if (input.CourseIds != null)
+        {
+            if (!await access.CanManageAsync(id, User, ct)) return Forbid();
+            var ids = input.CourseIds.Distinct().ToArray();
+            if (await db.TeachingCourses.CountAsync(c => c.HoldId == p.HoldId && !c.Archived && ids.Contains(c.Id), ct) != ids.Length)
+                return BadRequest(new { error = "invalid_course" });
+            var current = await db.GroupProjectCourses.Where(x => x.ProjectId == id).ToListAsync(ct);
+            db.GroupProjectCourses.RemoveRange(current.Where(c => !ids.Contains(c.CourseId)));
+            foreach (var courseId in ids.Except(current.Select(x => x.CourseId)))
+                db.GroupProjectCourses.Add(new() { ProjectId = id, CourseId = courseId });
+            p.StartsOn = input.StartsOn;
+            p.EndsOn = input.EndsOn;
+        }
+        p.Title = input.Title.Trim();
+        p.Description = input.Description.Trim();
+        p.Version++;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return Conflict(new { error = "project_changed" }); }
+        return NoContent();
+    }
+
+    private async Task<ProjectCard[]> Cards(IQueryable<GroupProject> query, Guid sub, bool teacher, CancellationToken ct)
+    {
+        var rows = await query.AsNoTracking().OrderBy(p => p.Title).ThenBy(p => p.Id).Select(p => new
+        {
+            Project = p, p.Hold.Name, p.Hold.ForloebId, p.Hold.TemplateSlug,
+            GroupName = p.Group.Name, p.Group.GroupSetId,
+            SetName = db.LearningGroupSets.Where(s => s.Id == p.Group.GroupSetId).Select(s => s.Name).FirstOrDefault(),
+            ClassName = db.ProjectHoldSettings.Where(x => x.HoldId == p.HoldId).Select(x => x.ClassName).FirstOrDefault(),
+            Teacher = db.ProfileNames.Where(n => n.UserSub == p.Hold.Forloeb.CreatedBySub).Select(n => n.DisplayName).FirstOrDefault(),
+            Cover = db.ProjectMedia.Where(m => m.ProjectId == p.Id && m.Kind == "image").OrderByDescending(m => m.Version)
+                .Select(m => (Guid?)m.FileAssetId).FirstOrDefault(),
+            CoverAlt = db.ProjectMedia.Where(m => m.ProjectId == p.Id && m.Kind == "image").OrderByDescending(m => m.Version)
+                .Select(m => m.Title).FirstOrDefault(),
+            Videos = db.ProjectMedia.Count(m => m.ProjectId == p.Id && m.Kind == "video"),
+            Processing = db.ProjectMediaReceipts.Any(m => m.ProjectId == p.Id && m.State == "received"),
+            Pages = db.NotebookDocuments.Count(n => n.Notebook!.ProjectId == p.Id && !n.ProjectMemberLeft),
+            Repo = db.ProjectRepositories.Where(r => r.ProjectId == p.Id).Select(r => r.Status).FirstOrDefault(),
+            Readme = db.ProjectRepositories.Where(r => r.ProjectId == p.Id).Select(r => r.ReadmeStatus).FirstOrDefault(),
+            Auto = db.ProjectGitPolicies.Where(r => r.HoldId == p.HoldId).Select(r => (bool?)r.AutoProvision).FirstOrDefault(),
+            Paused = db.ProjectGitPolicies.Any(r => r.HoldId == p.HoldId && r.Paused) ||
+                db.ProjectHoldSettings.Any(s => s.HoldId == p.HoldId && s.AutomationPaused),
+            Members = p.Group.Members.OrderBy(m => m.Membership.DisplayName).Select(m => new
+            {
+                m.MembershipId, m.Membership.DisplayName, IsMe = m.Membership.UserSub == sub,
+                Missing = !db.ProjectGitGrants.Any(g => g.ProjectId == m.GroupId && g.UserSub == m.Membership.UserSub && g.Status == "active")
+            }).ToArray()
+        }).ToArrayAsync(ct);
+        if (rows.Length == 0) return [];
+        var ids = rows.Select(r => r.Project.Id).ToArray();
+        var holds = rows.Select(r => r.Project.HoldId).Distinct().ToArray();
+        var courses = await db.TeachingCourses.AsNoTracking().Where(c => holds.Contains(c.HoldId) && !c.Archived && (teacher || c.Published))
+            .OrderBy(c => c.Title).Select(c => new { c.Id, c.HoldId, c.Title, c.LearningObjectives, c.Published }).ToArrayAsync(ct);
+        var links = await db.GroupProjectCourses.AsNoTracking().Where(x => ids.Contains(x.ProjectId)).ToArrayAsync(ct);
+        var subjects = await db.HoldLearningGoals.Where(g => holds.Contains(g.HoldId))
+            .Select(g => new { g.HoldId, g.SubjectName }).Distinct().ToArrayAsync(ct);
+        var quests = await db.LearningQuests.Where(q => holds.Contains(q.HoldId) && q.SubmissionMode != "individual"
+            && (teacher || q.Published)).Select(q => new
+            {
+                q.Id, q.HoldId, q.GroupSetId, q.Title, q.ProjectVideo, q.Published, q.DeadlineUtc, q.AudienceMode,
+                Groups = db.QuestAudienceGroups.Where(a => a.QuestId == q.Id).Select(a => a.GroupId).ToArray(),
+                Members = db.QuestAudienceMemberships.Where(a => a.QuestId == q.Id).Select(a => a.MembershipId).ToArray(),
+                Courses = db.TeachingCourseResources.Where(r => r.Kind == "quest" && r.ResourceId == q.Id).Select(r => r.CourseId).ToArray()
+            }).AsSplitQuery().ToArrayAsync(ct);
+        var submissions = await db.SubmissionRevisions.Where(r => r.Submission.GroupId.HasValue && ids.Contains(r.Submission.GroupId.Value) &&
+                (teacher || r.Participants.Any(a => a.UserSub == sub || a.UserSub == null &&
+                    db.Memberships.Any(m => m.Id == a.MembershipId && m.UserSub == sub))))
+            .Select(r => new
+            {
+                r.SubmissionId, r.Submission.GroupId, r.Submission.QuestId, r.Number,
+                Decisions = r.Feedback.Where(f => f.Decision != null).Select(f => new { f.Decision, f.CreatedAtUtc }).ToArray(),
+                r.Submission.State,
+                Members = r.Participants.Select(a => a.MembershipId).ToArray(),
+                Feedback = r.Feedback.Count(f => !f.AutomaticProjectVideo)
+            }).AsSplitQuery().ToArrayAsync(ct);
+        return rows.Select(row =>
+        {
+            var p = row.Project;
+            var options = courses.Where(c => c.HoldId == p.HoldId).Select(c =>
+                new ProjectCourseOption(c.Id, c.Title, c.LearningObjectives,
+                    links.Any(l => l.ProjectId == p.Id && l.CourseId == c.Id), c.Published)).ToArray();
+            var summary = quests.Where(q => q.HoldId == p.HoldId && (q.GroupSetId == null || q.GroupSetId == row.GroupSetId)
+                && q.Courses.All(id => options.Any(c => c.Selected && c.Id == id))
+                && (q.AudienceMode == "hold" || q.AudienceMode == "groups" && q.Groups.Contains(p.Id)
+                    || q.AudienceMode == "students" && row.Members.Length > 0 && row.Members.All(m => q.Members.Contains(m.MembershipId))))
+                .OrderByDescending(q => q.ProjectVideo).ThenBy(q => q.DeadlineUtc).Select(q =>
+                {
+                    var history = submissions.Where(r => r.GroupId == p.Id && r.QuestId == q.Id).ToArray();
+                    var last = history.MaxBy(r => r.Number);
+                    return new ProjectQuestSummary(q.Id, q.Title, q.DeadlineUtc, q.ProjectVideo, q.Published,
+                        last?.SubmissionId, last?.Number ?? 0, history.Where(r =>
+                            (r.Decisions.MaxBy(d => d.CreatedAtUtc)?.Decision ?? (r == last ? r.State : null)) == "approved")
+                            .SelectMany(r => r.Members).Distinct().ToArray(),
+                        history.Sum(r => r.Feedback));
+                }).ToArray();
+            return new ProjectCard(p.Id, p.HoldId, row.ForloebId, row.Name, row.ClassName ?? "",
+                HoldTemplateSetup.Find(row.TemplateSlug)?.Title ?? "Egen plan", row.GroupName, row.SetName ?? "Uden gruppesæt",
+                p.Title, p.Description, row.Teacher ?? "", p.StartsOn, p.EndsOn, p.Version, teacher,
+                row.Members.Any(m => m.IsMe), row.Members.Select(m => m.DisplayName ?? "Elev").ToArray(),
+                subjects.Where(s => s.HoldId == p.HoldId).Select(s => s.SubjectName).Order().ToArray(), options,
+                row.Cover, row.Videos, row.Pages, row.Repo ?? (p.GitPaused || row.Paused ? "paused" :
+                    row.Auto == true ? "pending" : row.Auto == false ? "choice" : "setup"), row.Readme ?? "",
+                row.Members.Any(m => (m.IsMe || teacher) && m.Missing), summary, p.Imported, p.GitPaused, row.Processing, row.CoverAlt);
+        }).ToArray();
+    }
+}

@@ -45,15 +45,15 @@ public sealed partial class ReferenceService
                 && s.Fingerprint.StartsWith(IndexFingerprintPrefix), ct)) return;
         var document = await db.NotebookDocuments.AsNoTracking().Where(p => p.Id == id)
             .Select(p => new { p.YjsState, OwnerSub = p.Notebook == null ? Guid.Empty : p.Notebook.OwnerSub }).SingleOrDefaultAsync(ct);
-        if (document is not null) await ReplaceIndexAsync(Ref("notebook-page", id), "live", document.YjsState, document.OwnerSub, false, ct);
+        if (document is not null) await ReplaceIndexAsync(Ref("notebook-page", id), "live", document.YjsState, document.OwnerSub ?? Guid.Empty, false, ct);
     }
 
     public async Task RefreshNotebookAsync(Guid id, CancellationToken ct)
     {
         var document = await db.NotebookDocuments.AsNoTracking().Where(p => p.Id == id)
             .Select(p => new { p.YjsState, p.Kind, p.NotebookId, OwnerSub = p.Notebook == null ? Guid.Empty : p.Notebook.OwnerSub }).SingleOrDefaultAsync(ct);
-        if (document is not null) await ReplaceIndexAsync(Ref("notebook-page", id), "live", document.YjsState, document.OwnerSub,
-            document.NotebookId is not null && document.Kind != "template", ct);
+        if (document is not null) await ReplaceIndexAsync(Ref("notebook-page", id), "live", document.YjsState, document.OwnerSub ?? Guid.Empty,
+            document.OwnerSub is not null && document.NotebookId is not null && document.Kind != "template", ct);
     }
 
     private async Task ReplaceIndexAsync(EntityReference source, string visibility, byte[]? state, Guid author,

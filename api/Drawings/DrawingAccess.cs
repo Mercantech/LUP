@@ -31,6 +31,9 @@ public sealed class DrawingAccess(AppDbContext db, CourseAccess courses, Noteboo
     {
         if (!await CanReadParentAsync(drawing, user, ct)) return false;
         if (await CanManageAsync(drawing, user, ct)) return true;
+        // Project read/feedback roles cannot be elevated through a separate drawing grant.
+        if (drawing.NotebookDocumentId is Guid note && await db.NotebookDocuments
+            .AnyAsync(d => d.Id == note && d.Notebook!.ProjectId != null, ct)) return false;
         // A page reader's grant must never expose a new draft drawing or the head behind a frozen publication.
         if (drawing.NotionPageId is not null && (await PublishedBindingAsync(drawing, ct))?.Mode != "live") return false;
         if (UserClaims.GetSub(user) is not Guid sub || !await IsReferencedAsync(drawing, ct)) return false;

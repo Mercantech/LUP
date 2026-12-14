@@ -54,9 +54,9 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         if (members is null) return BadRequest(new { error = "invalid_group" });
         var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = holdId, Name = request.Name.Trim(), GroupSetId = request.GroupSetId };
         foreach (var member in members) group.Members.Add(new() { Membership = member, MembershipId = member.Id });
-        db.LearningGroups.Add(group);
-        await db.SaveChangesAsync(ct);
-        return Ok(View(group));
+        if (request.RequestId == Guid.Empty) return BadRequest(new { error = "invalid_request_id" });
+        var result = await GroupCreation.SaveAsync(db, group, request.RequestId, ct);
+        return result is null ? Conflict(new { error = "batch_request_changed" }) : Ok(View(result));
     }
 
     [HttpPut("groups/{groupId:guid}")]
@@ -96,6 +96,14 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
             return Conflict(new { error = "group_is_quest_audience" });
         if (await db.ClassroomWorkspaces.AnyAsync(w => w.GroupId == groupId, ct))
             return Conflict(new { error = "group_has_workspace" });
+
+        var pages = db.NotebookDocuments.Where(p => p.Notebook!.ProjectId == groupId);
+        if (await db.ProjectMediaReceipts.AnyAsync(x => x.ProjectId == groupId, ct) ||
+            await db.ProjectRepositories.AnyAsync(x => x.ProjectId == groupId, ct) ||
+            await db.GroupProjects.AnyAsync(x => x.Id == groupId && (x.Version > 0 || x.Description != ""), ct) ||
+            await pages.AnyAsync(p => p.Revision > 0 || p.Kind != "project" && p.Kind != "project-member" ||
+                db.NotebookComments.Any(c => c.PageId == p.Id) || db.NotebookAssets.Any(a => a.DocumentId == p.Id), ct))
+            return Conflict(new { error = "group_has_project_content" });
 
         db.LearningGroups.Remove(group);
         try { await db.SaveChangesAsync(ct); }
@@ -168,7 +176,8 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         var manage = await access.CanManageAsync(holdId, User, ct);
         var groups = await Query(holdId).AsNoTracking()
             .Where(g => manage || g.Members.Any(m => m.Membership.UserSub == sub)).ToListAsync(ct);
-        return groups.OrderBy(g => g.Name).Select(View).ToArray();
+        var active = await ProjectAccess.Active(db).Where(p => p.HoldId == holdId).Select(p => p.Id).ToHashSetAsync(ct);
+        return groups.OrderBy(g => g.Name).Select(g => View(g) with { HasProject = active.Contains(g.Id) }).ToArray();
     }
 
     private IQueryable<LearningGroup> Query(Guid holdId) => db.LearningGroups.Where(g => g.HoldId == holdId)

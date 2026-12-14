@@ -107,6 +107,7 @@ export function createApiClient({ apiBaseUrl, serviceSecret, fetchImpl = fetch, 
         throw new Error('Document access denied');
       }
       return { documentId, expiresAt, canRead: true, canEdit: permission.canEdit, accessVersion: permission.accessVersion,
+        ...(domain === 'notebook' && permission.projectEditorSub ? { projectEditorSub: permission.projectEditorSub } : {}),
         editorName: typeof permission.editorName === 'string' ? permission.editorName : undefined,
         ...(permission.lifecycleVersion ? { lifecycleVersion: permission.lifecycleVersion } : {}) };
     },
@@ -176,6 +177,7 @@ export function createApiClient({ apiBaseUrl, serviceSecret, fetchImpl = fetch, 
       const projected = drawing ? drawingStateProjection(state) : notebookStateProjection(state, domain);
       const projection = domain === 'notion' ? { stateBase64: projected.stateBase64, fingerprint: projected.fingerprint, drawingIds: projected.drawingIds, drawingBlocks: projected.drawingBlocks, references: projected.references, knowledgeCheckBlocks: projected.knowledgeCheckBlocks } : projected;
       if (typeof metadata.editorName === 'string') projection.editorName = metadata.editorName;
+      if (domain === 'notebook' && metadata.contributors?.length) projection.contributors = metadata.contributors;
       if (metadata.preserveEditMetadata) projection.preserveEditMetadata = true;
       const lifecycle = documentLifecycleFromName(documentName);
       if (lifecycle) projection.lifecycleVersion = lifecycle;

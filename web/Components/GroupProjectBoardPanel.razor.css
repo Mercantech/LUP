@@ -1,0 +1,22 @@
+.projects{margin:0 0 32px;overflow-wrap:anywhere}
+.top,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.tools{justify-content:flex-start}.tools label{flex:1;min-width:min(230px,100%)}.tools select,.tools input{width:100%;min-height:44px}
+.totals,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.totals{grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.totals div{display:grid;gap:5px;padding:18px;background:var(--paper);font-size:.8rem;color:var(--muted)}
+.totals b{font:600 1.8rem 'Space Grotesk',sans-serif;color:var(--ink)}
+.config{border-left:3px solid var(--blue);padding:4px 0 4px 18px;margin:24px 0;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.cards{margin:16px 0}.cards article{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:16px}
+header{display:flex;gap:14px;align-items:center}.thumb{display:grid;place-items:center;flex:none;width:68px;height:68px;overflow:hidden;background:var(--tint);color:var(--blue);border-radius:12px}
+.thumb ::deep img{height:68px;width:68px;object-fit:cover}.thumb ::deep svg{width:30px;height:30px}
+h3{font-size:1.18rem;line-height:1.25;margin:3px 0}h3 a{color:var(--ink);text-decoration:none}
+small,.members,.links span,.empty{color:var(--muted);font-size:.85rem}.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{background:var(--tint);text-decoration:none;padding:10px;border-radius:10px;display:grid;gap:2px;font-size:.86rem}
+.links strong::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--muted)}
+.links .complete strong::before{background:#128158}.links .waiting strong::before{background:#c77700}
+.links .attention-link{background:var(--peach)}.links .attention-link strong::before{background:#c44228}
+.config summary{cursor:pointer;font-weight:600}.config details p{margin:12px 0;line-height:1.55}
+a:hover{text-decoration:underline}.quest{font-size:.85rem;padding:10px 0;border-top:1px solid var(--rule);text-decoration:none}
+.attention,[role=alert]{padding:14px;background:var(--peach);border-radius:10px;margin-bottom:12px}
+.open{display:flex;align-items:center;gap:12px;font-weight:600;margin-top:auto}.empty{padding:20px 0}
+@media(max-width:720px){.totals{grid-template-columns:repeat(2,1fr)}.config{padding-left:8px}.cards article{padding:15px}}

@@ -1,0 +1,15 @@
+.history { padding:1rem clamp(1rem, 3vw, 2.4rem); border-bottom:1px solid var(--rule); font-size:.85rem; }
+.history-head { display:flex; gap:1rem; align-items:center; justify-content:space-between; }
+.history-head h3 { font-size:1rem; margin:0; }
+.history p, .history time { color:var(--muted); font-size:.8rem; }
+.history p { margin:.6rem 0; }
+.history ol { list-style:none; margin:0; padding:0; max-height:50vh; overflow:auto; }
+.history li { border-top:1px solid var(--rule); }
+.history li button { display:grid; grid-template-columns:1rem minmax(0,1fr) auto; gap:.55rem; width:100%; align-items:center;
+    padding:.75rem .4rem; background:transparent; color:inherit; border:0; font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+.history li button:hover { background:var(--bg); }
+.history li button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+.history li button[aria-expanded=true] ::deep svg { transform:rotate(90deg); }
+.history time { display:block; font-variant-numeric:tabular-nums; }
+.history pre { font:inherit; line-height:1.55; color:var(--ink); background:var(--bg); padding:1rem;
+    overflow-wrap:anywhere; white-space:pre-wrap; margin:0 0 .4rem; }

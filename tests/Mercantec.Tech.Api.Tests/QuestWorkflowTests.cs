@@ -54,7 +54,7 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         var video = new StandardQuest
         {
             Id = Guid.NewGuid(), Title = "Video af dit projekt", Description = "Vis, hvad du har lavet.",
-            Kind = "side", SubmissionMode = "group", Required = false, RewardXp = 150, RewardGold = 40,
+            Kind = "side", SubmissionMode = "group", ProjectVideo = true, Required = false, RewardXp = 150, RewardGold = 40,
             Plans = [new() { TemplateSlug = "h3" }]
         };
         var elective = new StandardQuest
@@ -83,6 +83,9 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         var copy = await db.LearningQuests.SingleAsync();
         Assert.Equal(holdId, copy.HoldId);
         Assert.Equal(video.Id, copy.StandardQuestId);
+        Assert.True(catalog.Quests.Single(q => q.Id == video.Id).ProjectVideo);
+        Assert.True(copy.ProjectVideo);
+        Assert.NotEqual(video.Id, copy.Id);
         Assert.Equal(video.Title, copy.Title);
         Assert.Equal(video.Description, copy.Description);
         Assert.Equal("group", copy.SubmissionMode);

@@ -28,6 +28,7 @@ export function createCollaborationServer({
   const cloneSecret = resolveServiceSecret(serviceSecret, serviceSecretFile);
   const drawingQueues = new WeakMap();
   const lastEditors = new WeakMap();
+  const projectContributors = new WeakMap();
   const mcpQueues = new Map();
   async function lockMcp(documentName) {
     const previous = mcpQueues.get(documentName) ?? Promise.resolve();
@@ -80,8 +81,12 @@ export function createCollaborationServer({
     const state = Y.encodeStateAsUpdate(document), vector = Y.encodeStateVector(document);
     const fingerprint = fingerprintHash(state, vector);
     const editorName = lastEditors.get(document);
+    const pending = projectContributors.get(document);
+    const contributors = pending ? [...pending.values()] : [];
     try {
-      const result = await api.store(documentName, state, fingerprint, mcpChange, { editorName });
+      const result = await api.store(documentName, state, fingerprint, mcpChange, { editorName, contributors });
+      // Keep any edits made while this save was in flight, including edits by the same person.
+      for (const actor of contributors) if (pending.get(actor.sub) === actor) pending.delete(actor.sub);
       const metadata = typeof result === 'string' ? { savedAtUtc: result } : result;
       if (fingerprint === fingerprintHash(Y.encodeStateAsUpdate(document), Y.encodeStateVector(document))) {
         document.broadcastStateless(JSON.stringify({
@@ -290,7 +295,7 @@ export function createCollaborationServer({
       context.expiryTimer.unref();
       context.reauthorizationTimer = setInterval(() => {
         checkAccess(context, documentName, true).catch(close);
-      }, reauthorizeMs);
+      }, context.projectEditorSub ? Math.min(reauthorizeMs, 5000) : reauthorizeMs);
       context.reauthorizationTimer.unref();
     },
 
@@ -312,6 +317,8 @@ export function createCollaborationServer({
     },
 
     async beforeSync({ context, documentName, document, connection, type, payload }) {
+      // A revoked member must never write to peers in a previous project room.
+      if (context.projectEditorSub && type !== 0) await checkAccess(context, documentName, true);
       if (documentDomainFromName(documentName) !== 'drawing' || type === 0) return;
       if (payload.byteLength > MAX_DRAWING_BYTES) throw { code: 4409, reason: 'drawing_state_limit' };
       if (connection.readOnly) return;
@@ -345,6 +352,11 @@ export function createCollaborationServer({
       const editorName = transactionOrigin?.source === 'mcp' ? transactionOrigin.editorName
         : context?.canEdit === true ? context.editorName : undefined;
       lastEditors.set(document, editorName);
+      if (context?.canEdit && context.projectEditorSub) {
+        const contributors = projectContributors.get(document) ?? new Map();
+        contributors.set(context.projectEditorSub, { sub: context.projectEditorSub, name: editorName ?? '' });
+        projectContributors.set(document, contributors);
+      }
     },
 
     async onStoreDocument({ documentName, document }) {

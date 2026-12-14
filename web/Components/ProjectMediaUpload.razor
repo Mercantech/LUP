@@ -1,0 +1,147 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+
+@implements IDisposable
+
+<div class="upload">
+    @if (IsVideo)
+    {
+        @if (Rules.Length > 1 || NeedsSelection)
+        {
+            <label class="field">Quest, der skal løses
+                <select @bind="_quest" @bind:after="NewRequest" disabled="@_busy">
+                    <option value="">Vælg en videoquest</option>
+                    @foreach (var rule in Rules)
+                    {
+                        <option value="@rule.QuestId">@rule.Title (@rule.QuestId.ToString("N")[..8]) @(rule.CourseTitle) @(rule.DeadlineUtc is DateTimeOffset date ? HoldTime.Display(date) : "")</option>
+                    }
+                </select>
+            </label>
+        }
+        @if (Chosen is { } target)
+        {
+            <div class="reward">
+                <a href="@($"/quests/{target.QuestId}")">@target.Title</a>
+                <p>En godkendt videofil løser denne quest for hele gruppen</p>
+                <small>@target.RewardXp XP og @target.RewardGold guld til hver ved første godkendelse</small>
+                @if (target.DeadlineUtc is DateTimeOffset deadline)
+                {
+                    <small>@(deadline < DateTimeOffset.UtcNow ? "Fristen er passeret. Sen aflevering registreres." : "Frist") @HoldTime.Display(deadline)</small>
+                }
+                else { <small>Ingen frist</small> }
+            </div>
+        }
+        else if (AutomationPaused) { <p>Automatisk godkendelse er sat på pause. Videoen gemmes kun på projektet.</p> }
+        else if (NeedsSelection) { <p>Questen fra linket er ikke tilgængelig. Kontrollér, hvilken quest du vil løse.</p> }
+        else if (Rules.Length == 0) { <p>Videoen gemmes på projektet. Ingen udgivet videoquest gælder for gruppen lige nu.</p> }
+    }
+    <label class="picker">
+        <span>@(IsVideo ? "Vælg demovideo" : "Vælg projektbillede")</span>
+        <InputFile @key="_picker" OnChange="Pick" disabled="@_busy"
+            accept="@(IsVideo ? ".mp4,.webm" : ".jpg,.jpeg,.png,.webp")" />
+        <small>@(IsVideo ? "MP4 eller WebM op til 100 MiB" : "JPG, PNG eller WebP op til 12 MiB og 20 megapixel")</small>
+    </label>
+    @if (_file != null)
+    {
+        <label class="field">@(IsVideo ? "Videotitel" : "Alternativ tekst")
+            <input maxlength="160" placeholder="@(IsVideo ? "Hvad viser videoen?" : "Beskriv billedet for en, der ikke ser det")"
+                @bind="_title" @bind:event="oninput" @bind:after="NewRequest" disabled="@_busy" />
+        </label>
+        @if (_busy)
+        {
+            <div role="status">
+                <progress value="@_percent" max="100" aria-label="Filen klargøres"></progress>
+                <small>@(_percent == 100 ? "Sender filen og kontrollerer formatet…" : $"Klargør filen · {_percent} %")</small>
+            </div>
+        }
+        <div class="buttons">
+            <button type="button" class="action" disabled="@(_busy || string.IsNullOrWhiteSpace(_title) || IsVideo && Rules.Length > 0 && Chosen == null)" @onclick="Send">
+                @(_error != null ? "Prøv igen" : IsVideo ? "Upload demovideo" : "Gem projektbillede")
+            </button>
+            <button type="button" class="secondary" @onclick="Cancel">Annuller</button>
+        </div>
+    }
+    @if (_error != null) { <p role="alert">@_error</p> }
+</div>
+
+@code {
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public bool IsVideo { get; set; }
+    [Parameter] public bool AutomationPaused { get; set; }
+    [Parameter] public ProjectVideoRule[] Rules { get; set; } = [];
+    [Parameter] public EventCallback OnReceived { get; set; }
+    private IBrowserFile? _file;
+    private Guid _id, _picker;
+    private string? _quest, _error;
+    private string _title = "";
+    private bool _busy, _disposed;
+    private int _percent;
+    private CancellationTokenSource? _active;
+    private bool NeedsSelection => Rules.Length > 0 && !string.IsNullOrEmpty(_quest)
+        && !Rules.Any(q => q.QuestId.ToString() == _quest);
+    private ProjectVideoRule? Chosen => Rules.Length == 1 && !NeedsSelection ? Rules[0] : Rules.FirstOrDefault(q => q.QuestId.ToString() == _quest);
+
+    [SupplyParameterFromQuery(Name = "quest")] public Guid? RequestedQuest { get; set; }
+    private Guid? _requested;
+    protected override void OnParametersSet()
+    {
+        if (_requested == RequestedQuest) return;
+        _requested = RequestedQuest;
+        _quest = RequestedQuest?.ToString();
+        NewRequest();
+    }
+
+    private void Pick(InputFileChangeEventArgs args)
+    {
+        _file = args.File;
+        _title = IsVideo ? Path.GetFileNameWithoutExtension(_file.Name) : "";
+        if (_title.Length > 160) _title = _title[..160];
+        NewRequest();
+    }
+
+    private void NewRequest() { _id = Guid.NewGuid(); _error = null; }
+    private void Reset() { _file = null; _title = ""; _picker = Guid.NewGuid(); _error = null; }
+    private void Cancel() { _active?.Cancel(); Reset(); }
+
+    private async Task Send()
+    {
+        if (_file == null || _busy) return;
+        _busy = true;
+        _percent = 0;
+        _error = null;
+        var requestId = _id;
+        using var active = _active = new CancellationTokenSource();
+        try
+        {
+            var result = await Client.UploadMedia(ProjectId, requestId, IsVideo ? "video" : "image", _title.Trim(),
+                IsVideo ? Chosen?.QuestId : null, _file, progress =>
+                {
+                    _percent = progress;
+                    if (!_disposed) _ = InvokeAsync(StateHasChanged);
+                }, active.Token);
+            Reset();
+            if (result.State == "cancelled") _error = "Uploaden blev annulleret. Vælg filen igen.";
+            if (!_disposed) await OnReceived.InvokeAsync();
+        }
+        catch (OperationCanceledException) when (active.IsCancellationRequested)
+        {
+            if (!_disposed)
+            {
+                // The server might already have staged the complete upload while the browser was cancelling.
+                try { await Client.CancelUpload(ProjectId, requestId, CancellationToken.None); }
+                catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+                {
+                    _error = "Overførslen blev stoppet. Hvis filen allerede var modtaget, kan du se dens status på projektet.";
+                }
+                await OnReceived.InvokeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or IOException or OperationCanceledException)
+        {
+            _error = ex is LearningException ? ex.Message : "Upload blev afbrudt. Kontrollér forbindelsen, og prøv igen.";
+            if (!_disposed && ex is LearningException { Code: "project_rule_changed" }) await OnReceived.InvokeAsync();
+        }
+        finally { _busy = false; _active = null; }
+    }
+    public void Dispose() { _disposed = true; _active?.Cancel(); }
+}

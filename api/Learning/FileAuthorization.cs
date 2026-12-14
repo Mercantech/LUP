@@ -11,6 +11,24 @@ public sealed class FileAuthorization(AppDbContext db)
     public async Task<bool> CanReadAsync(FileAsset file, ClaimsPrincipal user, CancellationToken ct)
     {
         if (UserClaims.GetSub(user) is not Guid sub) return false;
+        var media = await db.ProjectMediaReceipts.AsNoTracking().Where(m => m.FileAssetId == file.Id)
+            .Select(m => new { m.ProjectId, m.State }).SingleOrDefaultAsync(ct);
+        if (media != null)
+        {
+            if (media.State != "ready") return false;
+            var published = await db.ProjectMedia.Where(m => m.FileAssetId == file.Id && m.ProjectId == media.ProjectId)
+                .Select(m => new { m.RevisionId }).SingleOrDefaultAsync(ct);
+            if (published == null) return false;
+            if (await new ProjectAccess(db).CanReadAsync(media.ProjectId, user, ct)) return true;
+            // Archive and roster changes do not erase the teacher's and original participants' submission evidence.
+            if (published.RevisionId is not Guid revision || file.HoldId is not Guid sourceHold) return false;
+            if (await new CourseAccess(db).CanManageAsync(sourceHold, user, ct))
+                return await db.SubmissionRevisions.AnyAsync(r => r.Id == revision && r.Submission.Quest.HoldId == sourceHold
+                    && r.Files.Any(f => f.FileAssetId == file.Id), ct);
+            return await db.SubmissionParticipants.AnyAsync(p => p.RevisionId == revision && p.Revision.Files.Any(f => f.FileAssetId == file.Id)
+                && db.Memberships.Any(m => m.HoldId == p.Revision.Submission.Quest.HoldId && m.UserSub == sub
+                    && (p.UserSub == sub || p.UserSub == null && p.MembershipId == m.Id)), ct);
+        }
         var access = new CourseAccess(db);
         if (file.HoldId is Guid holdId)
         {

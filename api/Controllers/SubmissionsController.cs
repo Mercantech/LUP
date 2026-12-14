@@ -114,7 +114,8 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
             || request.FileIds.Length > 100 || request.FileIds.Distinct().Count() != request.FileIds.Length)
             return BadRequest(new { error = "invalid_draft" });
         if (submission.Version != request.Version) return Conflict(new { error = "submission_changed" });
-        var assets = await db.FileAssets.Where(f => request.FileIds.Contains(f.Id)).ToListAsync(ct);
+        var assets = await db.FileAssets.Where(f => request.FileIds.Contains(f.Id)
+            && !db.ProjectMediaReceipts.Any(m => m.FileAssetId == f.Id)).ToListAsync(ct);
         var currentFiles = submission.DraftFiles.Select(f => f.FileAssetId).ToHashSet();
         if (assets.Count != request.FileIds.Length || assets.Any(f => f.HoldId != submission.Quest.HoldId
             || f.OwnerSub != sub && !currentFiles.Contains(f.Id)))
@@ -186,6 +187,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
 
     private async Task CaptureGitHubCommit(QuestSubmission submission, SubmissionRevision revision, CancellationToken ct)
     {
+        if (submission.GroupId is Guid projectId && await ProjectGitService.CaptureCommitAsync(db, github, projectId, revision, ct)) return;
         if (github is null) return;
         var context = await (from workspace in db.ClassroomWorkspaces.AsNoTracking()
             join assignment in db.ClassroomAssignments on workspace.QuestId equals assignment.QuestId
@@ -231,7 +233,8 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         if (request.Decision is not null && (revision.Number != submission.Revisions.Max(r => r.Number)
             || submission.State is not ("submitted" or "approved" or "changes-requested")))
             return Conflict(new { error = "revision_not_current" });
-        var assets = await db.FileAssets.Where(f => request.AttachmentIds.Contains(f.Id)).ToListAsync(ct);
+        var assets = await db.FileAssets.Where(f => request.AttachmentIds.Contains(f.Id)
+            && !db.ProjectMediaReceipts.Any(m => m.FileAssetId == f.Id)).ToListAsync(ct);
         if (assets.Count != request.AttachmentIds.Length || assets.Any(f => f.OwnerSub != sub
             || f.HoldId != submission.Quest.HoldId)) return BadRequest(new { error = "invalid_attachment" });
         var feedback = new SubmissionFeedback
@@ -296,15 +299,24 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
 
     private static SubmissionFileView FileView(FileAsset f) => new(f.Id, f.OriginalName, f.ContentType, f.SizeBytes);
 
+    private static string VisibleState(QuestSubmission submission, Guid sub, List<Guid> memberIds, bool manage)
+    {
+        if (manage || submission.Revisions.Count == 0) return submission.State;
+        var own = submission.Revisions.Where(r => r.Participants.Any(p =>
+            p.UserSub == sub || p.UserSub == null && memberIds.Contains(p.MembershipId))).MaxBy(r => r.Number);
+        if (own == null || own.Number == submission.Revisions.Max(r => r.Number)) return submission.State;
+        return own.Feedback.Where(f => f.Decision != null).MaxBy(f => f.CreatedAtUtc)?.Decision ?? "submitted";
+    }
+
     private static SubmissionView View(QuestSubmission s, Guid sub, List<Guid> memberIds, bool edit, bool manage) =>
-        new(s.Id, s.QuestId, s.GroupId, s.State, s.Version, edit || manage ? s.DraftText : "",
+        new(s.Id, s.QuestId, s.GroupId, VisibleState(s, sub, memberIds, manage), s.Version, edit || manage ? s.DraftText : "",
             edit || manage ? s.DraftFiles.Select(f => FileView(f.FileAsset)).ToArray() : [],
             s.Revisions.Where(r => manage || r.Participants.Any(p => p.UserSub == sub || p.UserSub == null && memberIds.Contains(p.MembershipId)))
                 .OrderBy(r => r.Number).Select(r => new SubmissionRevisionView(r.Id, r.Number, r.Text, r.SubmittedBySub,
                     r.SubmittedAtUtc, r.Files.Select(f => FileView(f.FileAsset)).ToArray(),
                     r.Participants.Select(p => new SubmissionParticipantView(p.MembershipId, p.UserSub, p.DisplayName)).ToArray(),
                     r.Feedback.OrderBy(f => f.CreatedAtUtc).Select(f => new SubmissionFeedbackView(f.Id, f.TeacherSub,
-                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray())).ToArray(),
+                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray(), f.AutomaticProjectVideo)).ToArray(),
                     r.GitHubCommitUrl, r.GitHubCaptureStatus)).ToArray(),
             edit, manage && s.Revisions.Count != 0);
 }

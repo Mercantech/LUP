@@ -35,6 +35,7 @@ public sealed class LearningQuest
     public Guid HoldId { get; set; }
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
+    public bool ProjectVideo { get; set; }
     public string SubmissionMode { get; set; } = "individual";
     public string Kind { get; set; } = "main";
     public string AudienceMode { get; set; } = "hold";
@@ -132,6 +133,7 @@ public sealed class SubmissionFeedback
     public Guid Id { get; set; }
     public Guid RevisionId { get; set; }
     public SubmissionRevision Revision { get; set; } = null!;
+    public bool AutomaticProjectVideo { get; set; }
     public Guid TeacherSub { get; set; }
     public Guid? FileAssetId { get; set; }
     public string Text { get; set; } = "";

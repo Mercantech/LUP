@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class GitHubClassroomClientTests
+public sealed partial class GitHubClassroomClientTests
 {
     private const string Token = "github_pat_TESTONLY";
     private readonly Guid teacher = Guid.NewGuid();

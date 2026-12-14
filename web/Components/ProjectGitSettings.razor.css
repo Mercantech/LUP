@@ -1,0 +1,10 @@
+textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    font: .9rem/1.6 ui-monospace, Consolas, monospace;
+    resize: vertical;
+    min-height: 5rem;
+}
+fieldset > label, details > label { display: block; margin-block: .8rem; }
+fieldset > div > label { line-height: 1.8; }

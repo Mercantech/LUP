@@ -43,6 +43,8 @@ public partial class Index
     private DotNetObjectReference<Index>? _callbacks;
     private ElementReference _editorElement;
     private NotebookInfo? _mine;
+    private ProjectNotebookInfo? _project;
+    private bool _showHistory;
     private NotebookDocumentContext? _current;
     private NotebookPageSummary[] _pages = [], _shared = [];
     private NotebookTemplateView[] _templates = [];
@@ -77,9 +79,9 @@ public partial class Index
     private Guid? NotebookCoverId => Own ? _mine?.CoverId : _current is { } page ? page.NotebookCoverId : _teacherNotebookCoverId;
     private string RouteKey => $"{PageId}:{TemplateId}:{NotebookId}:{RequestedComments}:{NoticeKind}:{NoticeQuery}:{TemplateMode}:{Nav.ToAbsoluteUri(Nav.Uri).AbsolutePath == "/journal"}";
     private NotebookTemplateView? CurrentTemplate => _templates.FirstOrDefault(t => t.Id == TemplateId);
-    private string Heading => TemplateMode ? "Logbogsskabeloner" : Own ? "Min notesbog" : _ownerName.Length > 0 ? $"{_ownerName}s notesbog" : "Notesbog";
+    private string Heading => _project?.ProjectTitle ?? (TemplateMode ? "Logbogsskabeloner" : Own ? "Min notesbog" : _ownerName.Length > 0 ? $"{_ownerName}s notesbog" : "Notesbog");
     private string StatusLabel => _status switch { "saved" => "Gemt i skyen", "saving" => "Gemmer…", "synced" => "Forbundet", "offline" => "Forbindelsen er afbrudt", "error" => "Kunne ikke gemme", _ => "Forbinder…" };
-    private bool MetadataDirty => Editing && _current is not null && (_title.Trim() != _current.Title ||
+    private bool MetadataDirty => Editing && _current is { ProjectId: null } && (_title.Trim() != _current.Title ||
         (!TemplateMode && !ParsedTags().SequenceEqual(_current.Tags.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase)) ||
         TemplateMode && CurrentTemplate is { } t && _cadence != t.Cadence);
 
@@ -152,7 +154,7 @@ public partial class Index
         _generation++;
         _requests?.Cancel();
         await Unmount();
-        _current = null; _mine = null; _notebookId = null; _pages = []; _shared = []; _comments = []; _shares = []; _users = []; _graph = null;
+        _current = null; _mine = null; _project = null; _showHistory = false; _notebookId = null; _pages = []; _shared = []; _comments = []; _shares = []; _users = []; _graph = null;
         _commentDrafts.Clear(); _comment = ""; _period = default;
         _expandedPages.Clear(); _search = _templateSearch = _kind = _tag = "";
         _readNotifications.Clear(); _loadedNotebookAccess = null;
@@ -167,14 +169,19 @@ public partial class Index
         var generation = ++_generation;
         _route = RouteKey; var route = _route; _loading = true; _error = null; _notice = null; _current = null;
         _treePages = []; _pages = []; _total = 0; _draggingPage = null;
+        _project = null; _showHistory = false;
         _shared = []; _templates = []; _notebookId = null; _mine = null; _ownerName = ""; _teacherNotebookCoverId = null;
         _loadedNotebookAccess = null; _readNotifications.Clear();
         _showComments = _showShares = _showGraph = false; _comments = []; _shares = []; _graph = null;
         try
         {
             await Client.Register(ct);
-            if (_period == default) _period = await Client.Today(ct);
-            _templates = await Client.Templates(ct);
+            var requested = !TemplateMode && PageId is Guid page ? await Client.Context(page, ct) : null;
+            if (requested?.ProjectId == null)
+            {
+                if (_period == default) _period = await Client.Today(ct);
+                _templates = await Client.Templates(ct);
+            }
             if (TemplateMode)
             {
                 if (!IsTeacher) throw new NotebookException("Siden er for undervisere.", HttpStatusCode.Forbidden);
@@ -183,18 +190,21 @@ public partial class Index
             }
             else
             {
-                _mine = NotebookId is null ? await Client.Mine(ct) : null;
-                _shared = await Client.Shared(ct);
-                _holds = await HoldsClient.Holds(ct);
-                _notebookId = NotebookId ?? _mine!.Id;
-                _ownerName = "";
-                if (PageId is Guid page)
+                if (requested?.ProjectId is not null)
                 {
-                    var context = await Client.Context(page, ct);
-                    _notebookId = context.NotebookId;
-                    Select(context);
+                    _tag = _kind = "";
+                    _showJournal = false;
+                    _holds = [];
                 }
-                if (!Own && IsTeacher)
+                else
+                {
+                    _mine = NotebookId is null ? await Client.Mine(ct) : null;
+                    _shared = await Client.Shared(ct);
+                    _holds = await HoldsClient.Holds(ct);
+                }
+                _notebookId = requested?.NotebookId ?? NotebookId ?? _mine?.Id;
+                if (requested is not null) Select(requested);
+                if (requested?.ProjectId == null && !Own && IsTeacher)
                 {
                     var info = (await Client.Teacher("", null, ct)).FirstOrDefault(n => n.Id == _notebookId);
                     _ownerName = info?.OwnerName ?? "Elev";
@@ -209,6 +219,14 @@ public partial class Index
                 }
                 if (_current is null && _pages.FirstOrDefault() is { } first) Select(await Client.Context(first.Id, ct));
 
+                if (_current?.ProjectId is Guid projectId)
+                {
+                    var project = await Client.Project(projectId, ct);
+                    ct.ThrowIfCancellationRequested();
+                    _project = project;
+                    var home = project.Pages.FirstOrDefault(p => p.MembershipId is null);
+                    if (home is not null) _expandedPages.Add(home.Id);
+                }
                 if (RequestedComments && _current?.CanComment == true)
                 {
                     var commentPage = _current.DocumentId;
@@ -375,7 +393,7 @@ public partial class Index
     private string[] ParsedTags() => _tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
     private async Task SaveMetadata() => await Work(async ct =>
     {
-        if (_current is null || !Editing) return;
+        if (_current is null || !Editing || _current.ProjectId is not null) return;
         if (TemplateMode && TemplateId is Guid id)
         {
             var updated = await Client.UpdateTemplate(id, new(_title.Trim(), _cadence), ct);
@@ -519,7 +537,7 @@ public partial class Index
     [JSInvokable] public Task OnNotebookFocus() => InvokeAsync(RefreshReadOnly);
     private async Task RefreshReadOnly()
     {
-        if (_disposed || _refreshing || _busy || !CanUse || _current is null || Editing) return;
+        if (_disposed || _refreshing || _busy || !CanUse || _current is null || Editing && _current.ProjectId is null) return;
         _refreshing = true;
         var generation = _generation;
         var page = _current.DocumentId;
@@ -527,10 +545,20 @@ public partial class Index
         try
         {
             var previous = _current;
-            var context = await Client.Context(page, ct, previous.Revision);
+            // A live editor already receives Yjs changes. Poll its grant without transferring a second body.
+            var context = await Client.Context(page, ct, previous.Revision, metadataOnly: Editing);
             if (generation != _generation || _current?.DocumentId != page || _disposed) return;
             if (!context.CanRead) { await ClearRevoked(page); return; }
-            var changed = context.Revision != previous.Revision;
+            if (context.ProjectId != null && (previous.LifecycleVersion != context.LifecycleVersion
+                || previous.CanEdit != context.CanEdit))
+            {
+                await Unmount();
+                await Load();
+                _notice = "Gruppen er ændret. Notesbogen er genåbnet med de nye rettigheder.";
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+            var changed = !Editing && context.Revision != previous.Revision;
             if (!changed && context.StateBase64 is null) context = context with { StateBase64 = previous.StateBase64 };
             _current = context;
             _treePages = context.Pages;
@@ -562,7 +590,7 @@ public partial class Index
     private async Task ClearRevoked(Guid page)
     {
         _filterRequest?.Cancel(); _treePages = [];
-        await Unmount(); _current = null; _pages = []; _total = 0; _comments = []; _graph = null; _loadedNotebookAccess = null;
+        await Unmount(); _current = null; _project = null; _showHistory = false; _notebookId = null; _pages = []; _total = 0; _comments = []; _graph = null; _loadedNotebookAccess = null;
         _shared = _shared.Where(p => p.Id != page).ToArray();
         _showComments = _showShares = _showGraph = false;
         _commentDrafts.Remove(page); _comment = "";
@@ -577,6 +605,7 @@ public partial class Index
     {
         if (_disposed) return;
         _status = status; _statusDetail = detail; StateHasChanged();
+        if (_current?.ProjectId != null && status is "offline" or "error") _ = RefreshReadOnly();
     });
     private async Task Reload() { if (await CanLeave()) { await Unmount(); await Load(); } }
     private static string CadenceLabel(string cadence) => cadence switch { "daily" => "Daglig", "weekly" => "Ugentlig", _ => "Fri" };

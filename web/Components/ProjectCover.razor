@@ -1,0 +1,35 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+@implements IDisposable
+
+@if (_url != null)
+{
+    <img class="project-cover" src="@_url" alt="@Alt" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+}
+else if (FileAssetId.HasValue)
+{
+    <span class="project-cover" role="img" aria-label="@Alt"><UiIcon Name="image" /></span>
+}
+
+@code {
+    [Parameter] public Guid? FileAssetId { get; set; }
+    [Parameter] public string? Alt { get; set; }
+    private Guid? _last;
+    private string? _url;
+    private readonly CancellationTokenSource _stop = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_last == FileAssetId) return;
+        _last = FileAssetId;
+        _url = null;
+        if (FileAssetId is not Guid id) return;
+        try
+        {
+            var preview = await Client.Preview(id, _stop.Token);
+            if (id == FileAssetId && preview.Kind == "image") _url = Client.FileUrl(preview.ContentUrl);
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException) { }
+    }
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

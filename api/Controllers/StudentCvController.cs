@@ -45,10 +45,13 @@ public sealed class StudentCvController(AppDbContext db, TimeProvider clock, Lec
             .Where(e => e.Status == "active" && e.Workspace.RepositoryId != null && e.Workspace.SubmissionId != null)
             .Select(e => new { SubmissionId = e.Workspace.SubmissionId!.Value, e.WorkspaceId })
             .ToDictionaryAsync(e => e.SubmissionId, e => (Guid?)e.WorkspaceId, ct);
+        var projects = await Learning.ProjectAccess.Active(db).Where(p => p.Group.Members.Any(m => m.Membership.UserSub == sub))
+            .Select(p => p.Id).ToArrayAsync(ct);
         var work = revisions.GroupBy(r => r.SubmissionId).Select(g => g.MaxBy(r => r.Number)!)
             .Select(r => new CvItem($"quest-{r.SubmissionId}", r.Title,
                 (r.GameDesignSlot.HasValue ? "Game Design · " : "") + (r.GroupId.HasValue ? "Gruppeaflevering" : "Individuel aflevering"),
-                Date: LocalDate(r.SubmittedAtUtc), GitHubWorkspaceId: workspaces.GetValueOrDefault(r.SubmissionId))).ToList();
+                Date: LocalDate(r.SubmittedAtUtc), GitHubWorkspaceId: workspaces.GetValueOrDefault(r.SubmissionId),
+                GroupProjectId: r.GroupId is Guid id && projects.Contains(id) ? id : null)).ToList();
         var games = await db.UploadedGames.Where(g => g.OwnerSub == sub)
             .Select(g => new { g.Id, g.Title, g.CreatedAtUtc }).ToArrayAsync(ct);
         work.AddRange(games.Select(g => new CvItem($"project-{g.Id}", g.Title, "Uploadet spilprojekt", Date: LocalDate(g.CreatedAtUtc))));

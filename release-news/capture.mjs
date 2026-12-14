@@ -166,6 +166,22 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'hold-setup') {
+    await page.getByRole('button', { name: 'Nyt hold', exact: true }).click();
+    const guide = page.locator('#hold-guide');
+    await guide.getByRole('button', { name: 'Næste', exact: true }).waitFor({ state: 'visible' });
+    await guide.getByLabel('Holdnavn', { exact: true }).fill('H3 · Fra sensor til dashboard');
+    await guide.getByLabel('Klasse', { exact: true }).fill('26A');
+    await guide.getByLabel('Startdato', { exact: true }).fill('2026-11-09');
+    await guide.getByLabel('Slutdato', { exact: true }).fill('2026-11-20');
+    await guide.getByLabel('Slutdato', { exact: true }).blur();
+  }
+  if (id === 'project-notes-editor') {
+    await page.getByRole('button', { name: 'Historik', exact: true }).click();
+    await page.locator('.history li button').first().click();
+    await page.locator('.history pre').waitFor({ state: 'visible' });
+    await page.locator('.nb-editor-root .bn-editor').first().waitFor({ state: 'visible' });
+  }
   if (id === 'teacher-updates-more') {
     const footer = page.locator('.updates-more');
     await footer.scrollIntoViewIfNeeded();

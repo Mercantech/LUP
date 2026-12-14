@@ -53,6 +53,11 @@ public sealed class SubmissionOverviewBuilder(AppDbContext db)
                 && (quest.AudienceMode != "groups" || targetGroupIds.Contains(g.Id)))
                 .Select(g => g.Id).ToHashSet();
             var questSubmissions = submissions.Where(s => s.QuestId == quest.Id).ToArray();
+            // A targeted group may change during conversion. Keep its original contributors in the
+            // teacher's totals without treating them as current recipients of a different group's work.
+            expectedIds.UnionWith(questSubmissions.SelectMany(s => s.Revisions)
+                .Where(r => r.Feedback.Any(f => f.AutomaticProjectVideo))
+                .SelectMany(r => r.Participants.Select(p => p.MembershipId)));
             var rows = quest.Published ? members.Where(m => expectedIds.Contains(m.Id)).OrderBy(m => m.DisplayName).ThenBy(m => m.Id)
                 .Select(member => Row(quest, member, groups, eligibleGroupIds, questSubmissions, now)).ToArray() : [];
             var delivered = rows.Count(r => r.SubmittedAtUtc != null);

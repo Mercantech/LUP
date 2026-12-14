@@ -22,6 +22,7 @@ else
         <a class="secondary" href="@GamesCatalog.ProjectsPath" aria-current="@(!ShowGames ? "page" : null)">Alle</a>
         <a class="secondary" href="@GamesCatalog.GameProjectsPath" aria-current="@(ShowGames ? "page" : null)">Spil</a>
     </nav>
+    @if (!ShowGames && !ViewAs.IsActive) { <GroupProjectBoardPanel @key="Auth.Subject" /> }
     <UploadedGames ShowUpload="@ShowGames" @key="ShowGames" />
     @if (!ShowGames)
     {

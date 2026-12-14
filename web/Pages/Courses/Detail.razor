@@ -97,6 +97,10 @@ else
         {
             <ClassroomHold @key="(_workspace.HoldId, Auth.Subject)" HoldId="_workspace.HoldId" WorkspaceId="Id" CanManage="CanManage" />
         }
+        else if (ActiveView == "projects" && !ViewAs.IsActive)
+        {
+            <GroupProjectBoardPanel @key="(_workspace.HoldId, Auth.Subject)" HoldId="_workspace.HoldId" WorkspaceId="Id" />
+        }
         else if (ActiveView == "overview")
         {
             @if (CanManage && _workspace.Progress is SubmissionProgress progress)
@@ -110,6 +114,10 @@ else
                         <div class="hold-section-heading"><div><h2 id="hold-start-heading">@(CanManage ? "Hvad skal holdet arbejde med?" : "Klar til næste skridt?")</h2><p>@(CanManage ? "Planlæg indholdet, sæt opgaver i gang, og saml eleverne." : "Find undervisningen, se dine opgaver, og mød din gruppe.")</p></div></div>
                         <a class="hold-editor-entry" href="@ViewHref("content")"><span class="hold-tool-icon"><UiIcon Name="book" /></span><div><h3>Undervisningssider</h3><span class="hold-entry-link">Åbn undervisningen <UiIcon Name="arrow" /></span></div></a>
                         <div class="hold-tool-list">
+                            @if (!ViewAs.IsActive)
+                            {
+                                <a href="@ViewHref("projects")"><span class="hold-tool-icon groups"><UiIcon Name="screen" /></span><div><h3>Gruppeprojekter</h3><p>@(CanManage ? "Se gruppernes arbejde, manglende adgang og løste videoquests." : "Åbn din video, dit repo og gruppens fælles notesbog.")</p></div><UiIcon Name="arrow" /></a>
+                            }
                             <a href="@ViewHref("quests", CanManage)"><span class="hold-tool-icon quest"><UiIcon Name="target" /></span><div><h3>@(CanManage ? "Opret en quest" : "Quests og afleveringer")</h3><p>@(CanManage ? "Main, daily og side quests med afleveringer og feedback." : "Læs opgaverne, aflever dit arbejde, og se din feedback.")</p></div><UiIcon Name="arrow" /></a>
                             <a href="@ViewHref("calendar", CanManage)"><span class="hold-tool-icon calendar"><UiIcon Name="calendar" /></span><div><h3>@(CanManage ? "Planlæg en begivenhed" : "Se holdets kalender")</h3><p>Undervisning, milepæle og afleveringsfrister samlet.</p></div><UiIcon Name="arrow" /></a>
                             <a href="@ViewHref("groups")"><span class="hold-tool-icon groups"><UiIcon Name="people" /></span><div><h3>@(CanManage ? "Saml eleverne i grupper" : "Mød dine grupper")</h3><p>@(CanManage ? "Vælg selv, eller lad grupperouletten fordele eleverne." : "Se, hvem du arbejder sammen med i dine grupper.")</p></div><UiIcon Name="arrow" /></a>

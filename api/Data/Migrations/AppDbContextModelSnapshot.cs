@@ -22,49 +22,6 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
-                {
-                    b.Property<Guid>("Id").HasColumnType("uuid");
-                    b.Property<DateTimeOffset?>("CompletedAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<long?>("DurationMs").HasColumnType("bigint");
-                    b.Property<DateTimeOffset>("ExpiresAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<Guid?>("PublishedProfileSub").HasColumnType("uuid");
-                    b.Property<string>("ReplayHash").HasMaxLength(64).HasColumnType("character varying(64)");
-                    b.Property<string>("RulesVersion").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
-                    b.Property<string>("Game").IsRequired().HasMaxLength(16).HasColumnType("character varying(16)");
-                    b.Property<int?>("Level").HasColumnType("integer");
-                    b.Property<int?>("Score").HasColumnType("integer");
-                    b.Property<long>("Seed").HasColumnType("bigint");
-                    b.Property<Guid>("UserSub").HasColumnType("uuid");
-                    b.HasKey("Id");
-                    b.HasIndex("PublishedProfileSub");
-                    b.HasIndex("UserSub", "Game", "CreatedAtUtc");
-                    b.HasIndex("Game", "RulesVersion", "Score", "DurationMs");
-                    b.ToTable("arcade_game_runs", (string)null);
-                });
-
-            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
-                {
-                    b.Property<Guid>("Id").HasColumnType("uuid");
-                    b.Property<DateTimeOffset?>("CompletedAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<long?>("DurationMs").HasColumnType("bigint");
-                    b.Property<DateTimeOffset>("ExpiresAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<Guid?>("PublishedProfileSub").HasColumnType("uuid");
-                    b.Property<string>("ReplayHash").HasMaxLength(64).HasColumnType("character varying(64)");
-                    b.Property<string>("RulesVersion").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
-                    b.Property<int?>("Score").HasColumnType("integer");
-                    b.Property<long>("Seed").HasColumnType("bigint");
-                    b.Property<Guid>("UserSub").HasColumnType("uuid");
-                    b.Property<bool?>("Won").HasColumnType("boolean");
-                    b.HasKey("Id");
-                    b.HasIndex("PublishedProfileSub");
-                    b.HasIndex("UserSub", "CreatedAtUtc");
-                    b.HasIndex("RulesVersion", "Score", "Won", "DurationMs");
-                    b.ToTable("arcade_snake_runs", (string)null);
-                });
-
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.AccountBadge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -142,6 +99,115 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasKey("UserSub", "Kind", "ResourceId");
 
                     b.ToTable("action_read_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int?>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PublishedProfileSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReplayHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RulesVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Seed")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedProfileSub");
+
+                    b.HasIndex("UserSub", "Game", "CreatedAtUtc");
+
+                    b.HasIndex("Game", "RulesVersion", "Score", "DurationMs");
+
+                    b.ToTable("arcade_game_runs", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PublishedProfileSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReplayHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RulesVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Seed")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("Won")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedProfileSub");
+
+                    b.HasIndex("UserSub", "CreatedAtUtc");
+
+                    b.HasIndex("RulesVersion", "Score", "Won", "DurationMs");
+
+                    b.ToTable("arcade_snake_runs", (string)null);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.AvatarItemOwnership", b =>
@@ -1721,6 +1787,77 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("github_account_profiles", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.GroupProject", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Archived")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("GitPaused")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Imported")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId")
+                        .IsUnique();
+
+                    b.HasIndex("HoldId");
+
+                    b.ToTable("group_projects", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_project_group", "\"Id\" = \"GroupId\"");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.GroupProjectCourse", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProjectId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("group_project_courses", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Hold", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2287,6 +2424,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<DateOnly?>("OccurrenceDate")
                         .HasColumnType("date");
 
+                    b.Property<bool>("ProjectVideo")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("Published")
                         .HasColumnType("boolean");
 
@@ -2677,7 +2817,15 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid?>("IconEmojiId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("OwnerSub")
+                    b.Property<Guid?>("OwnerSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProjectAccessHash")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("ProjectId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -2685,7 +2833,13 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasIndex("OwnerSub")
                         .IsUnique();
 
-                    b.ToTable("notebooks", (string)null);
+                    b.HasIndex("ProjectId")
+                        .IsUnique();
+
+                    b.ToTable("notebooks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_notebooks_scope", "(\"OwnerSub\" IS NULL) <> (\"ProjectId\" IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.NotebookAsset", b =>
@@ -2864,6 +3018,12 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<DateOnly?>("PeriodStart")
                         .HasColumnType("date");
 
+                    b.Property<bool>("ProjectMemberLeft")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ProjectMembershipId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uuid");
 
@@ -2911,6 +3071,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.HasIndex("NotebookId", "ParentPageId");
 
+                    b.HasIndex("NotebookId", "ProjectMembershipId")
+                        .IsUnique()
+                        .HasFilter("\"ProjectMembershipId\" IS NOT NULL");
+
                     b.HasIndex("NotebookId", "RequestId")
                         .IsUnique()
                         .HasFilter("\"RequestId\" IS NOT NULL");
@@ -2918,6 +3082,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasIndex("NotebookId", "TemplateId", "PeriodKey")
                         .IsUnique()
                         .HasFilter("\"PeriodKey\" IS NOT NULL");
+
+                    b.HasIndex(new[] { "NotebookId" }, "UX_notebook_project_home")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'project'");
 
                     b.ToTable("notebook_documents", (string)null);
                 });
@@ -3693,6 +3861,391 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("profile_photos", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitGrant", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("GitHubId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ProjectId", "UserSub");
+
+                    b.ToTable("project_git_grants", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitPolicy", b =>
+                {
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowEmpty")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AutoProvision")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("BindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Paused")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TemplatesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("HoldId");
+
+                    b.HasIndex("BindingId");
+
+                    b.ToTable("project_git_policies", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectHoldDraft", b =>
+                {
+                    b.Property<Guid>("TeacherSub")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("TeacherSub");
+
+                    b.ToTable("project_hold_drafts", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectHoldSettings", b =>
+                {
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowEmpty")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AutomationPaused")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ClassName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("DefaultCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TeacherSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Templates")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TitlePattern")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("HoldId");
+
+                    b.HasIndex("TeacherSub", "RequestId")
+                        .IsUnique();
+
+                    b.ToTable("project_hold_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectHoldTeacher", b =>
+                {
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeacherSub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("HoldId", "TeacherSub");
+
+                    b.ToTable("project_hold_teachers", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectImportLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Created")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ImportedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Reused")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TeacherSub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HoldId");
+
+                    b.ToTable("project_import_log", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaReceipt", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FileAssetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("ParticipantsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ReceivedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RuleJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<Guid>("UploadedBySub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProjectId", "UploadId");
+
+                    b.HasIndex("FileAssetId")
+                        .IsUnique();
+
+                    b.HasIndex("State");
+
+                    b.ToTable("project_media_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FileAssetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RevisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RewardGold")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RewardXp")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileAssetId")
+                        .IsUnique();
+
+                    b.HasIndex("QuestId");
+
+                    b.HasIndex("RevisionId")
+                        .IsUnique();
+
+                    b.HasIndex("ProjectId", "UploadId")
+                        .IsUnique();
+
+                    b.HasIndex("ProjectId", "Kind", "Version")
+                        .IsUnique();
+
+                    b.ToTable("project_media_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectNotebookRevision", b =>
+                {
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContributorsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("SavedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("PageId", "Revision");
+
+                    b.ToTable("project_notebook_revisions", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectRepository", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CheckedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DefaultBranch")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("PullRequestNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PullRequestUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReadmeAuthor")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("ReadmeChangedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ReadmeCheckedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReadmeSha")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReadmeStatus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReadmeText")
+                        .HasColumnType("text");
+
+                    b.Property<long?>("RepositoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long?>("TeamId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Template")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId");
+
+                    b.HasIndex("BindingId");
+
+                    b.HasIndex("RepositoryId")
+                        .IsUnique();
+
+                    b.ToTable("project_repositories", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.QuestAudienceGroup", b =>
                 {
                     b.Property<Guid>("QuestId")
@@ -3951,6 +4504,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasMaxLength(12)
                         .HasColumnType("character varying(12)");
 
+                    b.Property<bool>("ProjectVideo")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("Required")
                         .HasColumnType("boolean");
 
@@ -4085,6 +4641,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("AutomaticProjectVideo")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -4559,6 +5118,22 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("home_game_runs", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedProfileSub")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedProfileSub")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.AvatarItemOwnership", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.AvatarProfile", "Profile")
@@ -4862,6 +5437,40 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("File");
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.GroupProject", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.LearningGroup", "Group")
+                        .WithOne()
+                        .HasForeignKey("Mercantec.Tech.Api.Data.Entities.GroupProject", "GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", "Hold")
+                        .WithMany()
+                        .HasForeignKey("HoldId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Hold");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.GroupProjectCourse", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.TeachingCourse", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Hold", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.Forloeb", "Forloeb")
@@ -5111,6 +5720,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Navigation("Hold");
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Notebook", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.NotebookAsset", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.NotebookDocument", null)
@@ -5162,12 +5779,12 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.Notebook", "Notebook")
                         .WithMany()
                         .HasForeignKey("NotebookId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.NotebookDocument", null)
                         .WithMany()
                         .HasForeignKey("ParentPageId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Notebook");
                 });
@@ -5303,6 +5920,108 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Hold");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitGrant", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProjectRepository", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitPolicy", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ClassroomOrganizationBinding", null)
+                        .WithMany()
+                        .HasForeignKey("BindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
+                        .WithOne()
+                        .HasForeignKey("Mercantec.Tech.Api.Data.Entities.ProjectGitPolicy", "HoldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectHoldSettings", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
+                        .WithOne()
+                        .HasForeignKey("Mercantec.Tech.Api.Data.Entities.ProjectHoldSettings", "HoldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectHoldTeacher", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.Hold", null)
+                        .WithMany()
+                        .HasForeignKey("HoldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaReceipt", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaVersion", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.FileAsset", "FileAsset")
+                        .WithMany()
+                        .HasForeignKey("FileAssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.LearningQuest", null)
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.SubmissionRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProjectMediaReceipt", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId", "UploadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FileAsset");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectNotebookRevision", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.NotebookDocument", null)
+                        .WithMany()
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectRepository", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ClassroomOrganizationBinding", null)
+                        .WithMany()
+                        .HasForeignKey("BindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithOne()
+                        .HasForeignKey("Mercantec.Tech.Api.Data.Entities.ProjectRepository", "ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.QuestAudienceGroup", b =>
@@ -5628,22 +6347,6 @@ namespace Mercantec.Tech.Api.Data.Migrations
                 {
                     b.Navigation("Resources");
                 });
-            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeGameRun", b =>
-                {
-                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)
-                        .WithMany()
-                        .HasForeignKey("PublishedProfileSub")
-                        .OnDelete(DeleteBehavior.Cascade);
-                });
-
-            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ArcadeSnakeRun", b =>
-                {
-                    b.HasOne("Mercantec.Tech.Api.Data.Entities.ProfileName", null)
-                        .WithMany()
-                        .HasForeignKey("PublishedProfileSub")
-                        .OnDelete(DeleteBehavior.Cascade);
-                });
-
 #pragma warning restore 612, 618
         }
     }
