@@ -15,6 +15,43 @@ public sealed class SamspilWorkspaceTests
     private static readonly string DraftKey = $"samspil:{Subject:D}:{SamspilTest.Instrument}";
 
     [Fact]
+    public void Home_previews_all_sixteen_stories_in_the_selected_situation_without_changing_answers()
+    {
+        using var api = new TestApi();
+        using var context = CreateContext(api, [1, 2]);
+        var page = context.Render<SamspilWorkspace>(p => p.Add(c => c.Subject, Subject));
+        Assert.Contains("Fortsæt testen", page.Find(".sp-cover .sp-primary").TextContent);
+        page.FindAll(".sp-topics button")[2].Click();
+        var links = new HashSet<string>();
+        for (int i = 0; i < 4; i++)
+        {
+            var cards = page.FindAll(".sp-episode");
+            Assert.Equal(4, cards.Count);
+            foreach (var card in cards)
+            {
+                var href = card.GetAttribute("href")!;
+                Assert.EndsWith("?tema=3", href);
+                Assert.True(links.Add(href));
+                Assert.EndsWith("-3.webp", card.QuerySelector("img")!.GetAttribute("src"));
+            }
+            page.Find(".sp-paging button:last-child").Click();
+        }
+        Assert.Equal(16, links.Count);
+        Assert.Empty(api.Submissions);
+        Assert.DoesNotContain("sessionStorage.setItem", context.JSInterop.Invocations.Identifiers);
+    }
+
+    [Fact]
+    public void Gallery_opens_the_requested_scene_and_keeps_the_chosen_one_in_the_next_link()
+    {
+        using var context = new BunitContext();
+        var gallery = context.Render<SamspilGallery>(p => p.Add(c => c.TypeCode, "INTJ").Add(c => c.Topic, 2));
+        Assert.Equal("Under pres", gallery.Find(".story-choices [aria-pressed=true]").TextContent.Trim());
+        gallery.FindAll(".story-choices button")[1].Click();
+        Assert.Equal("/samspil/typer/INTP?tema=2", gallery.Find(".type-nav a:last-child").GetAttribute("href"));
+    }
+
+    [Fact]
     public async Task Quiz_restores_the_next_question_and_lets_the_student_revise_answers_before_pausing()
     {
         using var context = new BunitContext();
@@ -164,6 +201,8 @@ public sealed class SamspilWorkspaceTests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            if (request.RequestUri!.AbsolutePath == "/api/me/samspil")
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(new SamspilProfile(Subject, null)) };
             Assert.Equal("/api/me/samspil/test", request.RequestUri!.AbsolutePath);
             Assert.Equal(Subject.ToString(), Assert.Single(request.Headers.GetValues(ProfileNameRules.SubjectHeader)));
             int[] answers;

@@ -18,7 +18,7 @@
                 <strong>@_answers.Count af @Total svar</strong>
                 @if (remaining > 0)
                 {
-                    <span>@remaining svar mere til din profil</span>
+                    <span>@remaining svar til din profil</span>
                 }
                 else
                 {
@@ -27,7 +27,9 @@
             </div>
             <progress value="@_answers.Count" max="@Total" aria-label="Besvarede udsagn"></progress>
         </div>
-        <button type="button" class="quiz-pause" disabled="@Busy" @onclick="Pause">Sæt på pause</button>
+        <button type="button" class="quiz-pause" disabled="@Busy" @onclick="Pause">
+            <span class="pause-sign" aria-hidden="true"></span>Sæt på pause
+        </button>
     </div>
 
     <div class="quiz-stage">
@@ -39,26 +41,32 @@
             <h2 tabindex="-1" id="samspil-statement" @ref="_statement">@question.Text</h2>
         </div>
         <div class="quiz-character" aria-hidden="true">
+            <span class="quiz-orbit"></span>
+            <span class="quiz-glint"></span>
             <div class="companion" @key="portrait">
                 <SamspilPortrait Index="portrait" />
             </div>
         </div>
         <div class="answer-area">
-            <div class="scale" @key="position" role="radiogroup" aria-labelledby="samspil-statement"
+            <div class="scale quiz-scale" @key="position" role="radiogroup" aria-labelledby="samspil-statement"
                  @onkeydown="ScaleKey" @onpointerdown="() => _keyboard = false">
-                <div class="scale-ends" aria-hidden="true">
-                    <span>Meget enig</span><span>Neutral</span><span>Meget uenig</span>
-                </div>
                 <div class="scale-options">
                     @foreach (var (value, label) in Scale)
                     {
-                        <label class="choice @(value > 0 ? "agree" : value < 0 ? "disagree" : "neutral")"
-                               style="--magnitude:@Math.Abs(value)" title="@label">
+                        <label class="choice quiz-choice @(value > 0 ? "agree" : value < 0 ? "disagree" : "neutral")"
+                               style="--magnitude:@Math.Abs(value)">
                             <input type="radio" name="samspil-@position" value="@value" aria-label="@label"
                                    disabled="@Busy" checked="@(Current == value)" @onchange="() => Answer(position, value)" />
                             <span class="choice-mark"><UiIcon Name="check" /></span>
+                            @if (Math.Abs(value) is 1 or 2)
+                            {
+                                <span class="choice-tip" aria-hidden="true">@label</span>
+                            }
                         </label>
                     }
+                </div>
+                <div class="scale-ends" aria-hidden="true">
+                    <span>Meget enig</span><span>Neutral</span><span>Meget uenig</span>
                 </div>
             </div>
             <div class="quiz-actions">
@@ -74,7 +82,7 @@
                 @if (remaining <= 0)
                 {
                     <button type="button" class="quiz-finish" disabled="@Busy" @onclick="Finish">
-                        @(Saving ? "Gemmer…" : "Gem og se profil")
+                        @(Saving ? "Gemmer…" : "Gem og se profil") <UiIcon Name="arrow" />
                     </button>
                 }
             </div>
@@ -91,7 +99,7 @@
                 <p class="quiz-hint" role="status">
                     @if (remaining > 0)
                     {
-                        <span>Dine svar gemmes i denne fane. Du kan se din profil efter @SamspilTest.Minimum svar.</span>
+                        <span>Dine svar gemmes i denne fane. Du kan holde pause undervejs.</span>
                     }
                     else if (_answers.Count < Total)
                     {
@@ -153,7 +161,7 @@
         _answers.Clear();
         _answers.AddRange(InitialAnswers.Take(Total).TakeWhile(a => a is >= -3 and <= 3));
         _position = Math.Min(_answers.Count, Total - 1);
-        _moving = _submitting = _storageFailed = false;
+        _moving = _submitting = _storageFailed = _keyboard = false;
         _focus = true;
     }
 

@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-13",
-  "title": "Tag Samspil direkte i LUP",
-  "description": "Vælg Samspil i din profilmenu. Start testen, eller gå på opdagelse i de 16 typers fortællinger. Efter 30 svar kan du vælge Gem og se profil, se dine fem dimensioner og bruge dine styrker i Mit CV. Har du allerede taget testen i Samspil, finder du den under Mit resultat.",
+  "date": "2026-12-14",
+  "title": "Mød de 16 typer i aktion i Samspil",
+  "description": "Åbn Samspil i profilmenuen. Vælg Læring, Samarbejde eller Under pres under Typerne i aktion, og vælg en figur for at høre dens historie. Brug pilene til at møde fire nye figurer. Vælg Start testen for at finde din egen profil. Efter 30 svar kan du vælge Gem og se profil og bruge dine styrker i Mit CV.",
   "link": { "path": "/samspil", "label": "Åbn Samspil" },
-  "after": { "id": "samspil-test", "alt": "Samspils startside med fire figurer, der bygger en robot sammen, og en knap til personlighedstesten." },
+  "after": { "id": "samspil-test", "alt": "Samspils nye forside med fire venner, en gul papirflyver og en genvej til personlighedstesten." },
   "authors": ["Mathias"]
 }

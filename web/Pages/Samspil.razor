@@ -13,7 +13,8 @@
 }
 else if (Auth.IsAuthenticated && Guid.TryParse(Auth.Subject, out var subject))
 {
-    <SamspilWorkspace @key="subject" Subject="subject" Section="@(TypeCode is not null ? "typer" : Section)" TypeCode="@TypeCode" />
+    <SamspilWorkspace @key="subject" Subject="subject" Section="@(TypeCode is not null ? "typer" : Section)" TypeCode="@TypeCode"
+                      Topic="@(Theme switch { "2" => 1, "3" => 2, _ => 0 })" />
 }
 else
 {
@@ -24,6 +25,7 @@ else
 @code {
     [Parameter] public string? Section { get; set; }
     [Parameter] public string? TypeCode { get; set; }
+    [SupplyParameterFromQuery(Name = "tema")] public string? Theme { get; set; }
 
     protected override void OnInitialized()
     {
