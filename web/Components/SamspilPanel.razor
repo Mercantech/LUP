@@ -7,45 +7,51 @@
     @if (Section is { } current)
     {
         <SamspilVisual Code="@current.Code" Compact="true" />
-        <label class="editor">Samarbejde i dit CV
+        <label class="editor">
+            <span>Din tekst til CV’et <small>@current.Text.Length / @CvSamspil.MaxLength</small></span>
             <textarea rows="5" maxlength="@CvSamspil.MaxLength" value="@current.Text"
                       @oninput="e => SectionChanged.InvokeAsync(current with { Text = e.Value?.ToString() ?? string.Empty })"></textarea>
         </label>
-        <label class="show-type">
-            <input type="checkbox" checked="@current.ShowType"
-                   @onchange="e => SectionChanged.InvokeAsync(current with { ShowType = e.Value is true })" />
-            Vis også @SamspilCopy.For(current.Code).Name (@current.Code)
-        </label>
-        <label class="show-type">
-            <input type="checkbox" checked="@current.ShowIllustration"
-                   @onchange="e => SectionChanged.InvokeAsync(current with { ShowIllustration = e.Value is true })" />
-            Vis figur og farve i CV’et
-        </label>
+        <p class="writing-tip">Gør teksten personlig. Nævn et projekt, hvad du gjorde, og hvilken forskel det gjorde for holdet.</p>
+        <details class="other-copy">
+            <summary>Se andre formuleringer</summary>
+            @Suggestions(current.Code, true)
+        </details>
+        <div class="visibility">
+            <label class="show-type">
+                <input type="checkbox" checked="@current.ShowType"
+                       @onchange="e => SectionChanged.InvokeAsync(current with { ShowType = e.Value is true })" />
+                Vis @SamspilCopy.For(current.Code).Name (@current.Code)
+            </label>
+            <label class="show-type">
+                <input type="checkbox" checked="@current.ShowIllustration"
+                       @onchange="e => SectionChanged.InvokeAsync(current with { ShowIllustration = e.Value is true })" />
+                Vis figur og farve
+            </label>
+        </div>
         @if (string.IsNullOrWhiteSpace(current.Text) && !current.ShowType && !current.ShowIllustration)
         {
             <p role="status">Afsnittet er tomt og vises ikke i dit CV.</p>
         }
         <div class="actions">
-            <button type="button" class="secondary" @onclick="Remove">Fjern fra CV</button>
+            <button type="button" class="secondary cv-remove" @onclick="Remove">Fjern fra CV</button>
         </div>
     }
 
     @if (_result is { } result && result.Code != Section?.Code)
     {
-        var copy = SamspilCopy.For(result.Code);
         <div class="samspil-result">
             <SamspilVisual Code="@result.Code" Compact="InCv" />
             <div class="result-copy">
                 <span>@result.Length svar den @result.CreatedAt.ToLocalTime().ToString("d. MMM yyyy", Danish)</span>
-                <p class="suggestion"><strong>Forslag til dit CV</strong> @copy.Suggestion</p>
                 @if (InCv)
                 {
-                    <button class="action" type="button" @onclick="() => Accept(result.Code, copy.Suggestion)">
-                        @(Section is null ? "Tilføj til CV" : "Erstat afsnittet med forslaget")
-                    </button>
+                    @Suggestions(result.Code, false)
                 }
                 else
                 {
+                    <p class="suggestion"><strong>Forslag til dit CV</strong> @SamspilCopy.For(result.Code).Suggestion</p>
+                    <p class="writing-tip">I Mit CV kan du også vælge en tekst om, hvordan du arbejder med software.</p>
                     <a class="action" href="/student/cv?samspil=1">Brug i Mit CV</a>
                 }
             </div>
@@ -82,6 +88,7 @@
         }
         <a class="@(_result is null && Section is null ? "action" : null)" href="/samspil/test">Tag testen <UiIcon Name="arrow" /></a>
         <a href="/samspil/typer">De 16 typer</a>
+        <a href="/samspil/software">Softwareprojekter</a>
         <button type="button" class="secondary" disabled="@_busy" @onclick="Fetch">
             @(_error is not null ? "Prøv igen" : _result is null ? "Hent mit resultat" : "Hent igen")
         </button>
@@ -108,6 +115,35 @@
     private SamspilResult? _result;
     private bool _busy, _loaded, _wasRequested;
     private string? _error;
+    // A previous CV section and a newer test result can be shown at the same time.
+    private readonly HashSet<string> _softwareChoices = [];
+
+    private RenderFragment Suggestions(string code, bool replace)
+    {
+        var software = _softwareChoices.Contains(code);
+        var text = software ? SamspilSoftwareCase.CvFor(code) : SamspilCopy.For(code).Suggestion;
+        return @<div class="proposal">
+            <fieldset>
+                <legend>Vælg en tekst til dit CV</legend>
+                <div class="source">
+                    <label>
+                        <input type="radio" name="@($"cv-source-{code}")" value="general" checked="@(!software)" @onchange="() => _softwareChoices.Remove(code)" />
+                        <UiIcon Name="people" /> Samarbejde
+                    </label>
+                    <label>
+                        <input type="radio" name="@($"cv-source-{code}")" value="software" checked="@software" @onchange="() => _softwareChoices.Add(code)" />
+                        <UiIcon Name="code" /> Software
+                    </label>
+                </div>
+            </fieldset>
+            <p class="suggestion" aria-live="polite">@text</p>
+            <p class="writing-tip">Vælg det, du genkender. Du kan bagefter skrive videre med dine egne ord.</p>
+            <button class="action" type="button" disabled="@(replace && Section?.Text == text)" @onclick="() => Accept(code, text)">
+                <UiIcon Name="check" />
+                @(replace ? "Brug denne tekst" : Section is null ? "Tilføj til CV" : "Erstat afsnittet med forslaget")
+            </button>
+        </div>;
+    }
 
     protected override Task OnParametersSetAsync()
     {
@@ -152,7 +188,7 @@
     private async Task Accept(string code, string text)
     {
         if (Section is not null && !await Js.InvokeAsync<bool>("confirm", "Erstat din nuværende tekst om samarbejde med det nye forslag?")) return;
-        await SectionChanged.InvokeAsync(new CvSamspil(code, text));
+        await SectionChanged.InvokeAsync(Section?.Code == code ? Section with { Text = text } : new CvSamspil(code, text));
     }
 
     private async Task Remove()

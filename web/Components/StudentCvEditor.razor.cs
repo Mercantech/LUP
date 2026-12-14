@@ -32,15 +32,15 @@ public partial class StudentCvEditor
         return [new("education-own-dates", "Tid på uddannelsen",
             $"{elapsed} · {CvEducationDates.Range(start, _educationEnd)} · Oplyst af eleven"), .. registered];
     }
-    private bool _dirty, _busy, _saved;
+    private bool _dirty, _busy, _saved, _preview;
     private const string PhotoKey = "profile-photo";
     private bool ShowPhoto => !_excluded.Contains(PhotoKey);
     private string? _photo, _error;
     private bool _photoUnavailable;
-    private (string Title, CvItem[] Items, bool Work, string Empty)[] Sections => [
-        ("Uddannelse og fag", EducationItems(), false, "Der er ingen registrerede uddannelsesoplysninger at vise. Du kan selv angive din uddannelsesperiode."),
-        ("Projekter og fagligt arbejde", _cv!.Work, true, "Dine afleverede quests, spilprojekter og gennemførte videnstjek vises her."),
-        ("Opnåede badges", _cv.Badges, false, "Her vises dine badges, når du har opnået dem.")];
+    private (string Title, string Icon, CvItem[] Items, bool Work, string Empty)[] Sections => [
+        ("Uddannelse og fag", "book", EducationItems(), false, "Der er ingen registrerede uddannelsesoplysninger at vise. Du kan selv angive din uddannelsesperiode."),
+        ("Projekter og fagligt arbejde", "folder", _cv!.Work, true, "Dine afleverede quests, spilprojekter og gennemførte videnstjek vises her."),
+        ("Opnåede badges", "star", _cv.Badges, false, "Her vises dine badges, når du har opnået dem.")];
 
     protected override Task OnInitializedAsync() => Load();
 

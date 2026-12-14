@@ -206,6 +206,14 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'me') return json({ sub: T, name: 'Underviser QA', email: 'underviser@example.test', roles: ['Teacher'] });
   if (p === 'me/profile') return json({ displayName: 'Underviser QA' });
   if (p === 'me/samspil') return json({ subject: T, result: { code: 'ISTP', length: 60, createdAt: stamp } });
+  if (p === 'me/cv') return json({
+    subject: T, version: fixtureId(941),
+    draft: { name: 'Anna Nielsen', contact: 'Viborg · anna@example.test',
+      summary: 'Jeg søger en læreplads som datatekniker med speciale i programmering. Jeg arbejder med C#, SQL og webudvikling.',
+      experience: 'Frivillig i den lokale kodeklub', excluded: [], contributions: {}, samspil: null },
+    work: [{ id: 'klima', title: 'Indeklima i klasselokalet', detail: 'Gruppeprojekt med MQTT og C#' }], badges: [],
+    education: { asOf: '2026-12-14', items: [{ id: 'fag', title: 'Programmering og databaser', detail: 'Mercantec, Viborg' }] }
+  });
   if (p === 'me/favorite-shortcuts') return json({ revision: fixtureId(940), items: [] });
   if (p === 'games/progress/overview') return json({ date: '2026-11-09', games: [], nextRoundAt: '2026-11-10T00:00:00Z' });
   if (p === 'me/avatars') return json(avatarProfile);

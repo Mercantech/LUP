@@ -13,6 +13,8 @@
   <ItemGroup>
     <Content Remove="Components/SamspilStories.json" />
     <EmbeddedResource Include="Components/SamspilStories.json" LogicalName="SamspilStories.json" />
+    <Content Remove="Components/SamspilSoftware.json" />
+    <EmbeddedResource Include="Components/SamspilSoftware.json" LogicalName="SamspilSoftware.json" />
     <Compile Include="../api/Arena/ArenaSimulation.cs" Link="Arena/ArenaSimulation.cs" />
     <ProjectReference Include="../shared/Mercantec.Tech.Contracts.csproj" />
     <PackageReference Include="ColorCode.HTML" Version="2.0.15" />

@@ -288,12 +288,14 @@
 }
 .samspil-workspace ::deep .story-text h4 { font-family:var(--sp-display); font-weight:900; }
 .sp-header ::deep a:focus-visible, .sp-actions :focus-visible { outline:3px solid var(--sp-focus); outline-offset:3px; }
-@container (max-width:740px) {
+.sp-links { display:flex; flex-wrap:wrap; justify-content:center; gap:0 1rem; margin-top:1rem; }
+.sp-links .sp-all { margin:0; }
+@container (max-width:855px) {
     .sp-header { gap:.7rem; margin-bottom:1rem; }
     .sp-header h1 { font-size:1.65rem; }
     .sp-symbol { width:2rem; height:2rem; }
     .sp-header nav { width:100%; justify-content:space-between; }
-    .sp-header nav ::deep a { white-space:nowrap; padding:.72rem .28rem; text-align:center; font-size:clamp(.76rem,3.8cqi,.93rem); flex:auto; }
+    .sp-header nav ::deep a { white-space:nowrap; padding:.72rem .22rem; text-align:center; font-size:clamp(.75rem,3.45cqi,.93rem); flex:auto; }
     .sp-current { padding:.85rem; gap:.6rem; }
     .sp-current h2 { font-size:1.12rem; }
     .sp-current p { font-size:.81rem; }
@@ -303,4 +305,8 @@
     .sp-group { width:3.35rem; }
     .samspil-workspace ::deep .samspil-visual.full { background:var(--pale); }
     .samspil-workspace ::deep .samspil-visual.full .portrait:only-child { flex-basis:9.5rem; }
+}
+@container (max-width:315px) {
+    .sp-header nav { flex-wrap:wrap; border-radius:1.2rem; }
+    .sp-header nav ::deep a { min-width:30%; font-size:.84rem; }
 }

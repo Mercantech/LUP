@@ -219,7 +219,10 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 66);
+  assert.equal(scenarios.length, 68);
+  assert.equal(scenarios.find(s => s.id === 'samspil-software').route, '/samspil/software');
+  assert.equal(scenarios.find(s => s.id === 'student-cv').route, '/student/cv?samspil=1');
+  assert.equal(JSON.parse(fixtureResponse('/api/me/cv').body).subject, ids.teacher);
   const nativeTest = scenarios.find(scenario => scenario.id === 'samspil-test');
   assert.equal(nativeTest.route, '/samspil');
   assert.equal(nativeTest.link.path, nativeTest.route);

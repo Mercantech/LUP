@@ -28,7 +28,37 @@
 
 .result-copy { justify-items: start; gap: .6rem; }
 .samspil :is(.action, .secondary) { border-radius: 2rem; }
-.samspil .action { --plum: #765088; --white: #fff; background: var(--plum); color: var(--white); }
+.samspil .action { display:inline-flex; gap:.45rem; align-items:center; background:#08685f; color:white; }
+.samspil .action ::deep .ui-icon, .source ::deep .ui-icon { width:1.15em; height:1.15em; flex:none; }
+.in-cv ::deep .samspil-visual.compact:not(:has(.group)) {
+    grid-template-columns: minmax(0, .35fr) minmax(0, 1fr);
+    padding:.75rem;
+    text-align:left;
+}
+.in-cv ::deep .samspil-visual.compact .name { font:900 1.32rem/1.1 SamspilNunito,system-ui,sans-serif; }
+.in-cv ::deep .samspil-visual.compact .name span { font-size:.62em; }
+.in-cv ::deep .samspil-visual.compact ul { display:none; }
+.in-cv ::deep .samspil-visual.compact .copy p { margin-top:.3rem; font-size:.82rem; }
+.proposal, .proposal fieldset { display:grid; min-width:0; gap:.7rem; width:100%; }
+.proposal { justify-items:start; }
+.proposal fieldset { border:0; margin:0; padding:0; }
+.proposal legend { font-weight:750; font-size:.92rem; margin-bottom:.55rem; padding:0; }
+.source { display:flex; flex-wrap:wrap; gap:.22rem; background:var(--cv-tint); padding:.25rem; border-radius:.9rem; }
+.source label { flex:1; display:flex; align-items:center; justify-content:center; gap:.4rem; cursor:pointer; padding:.68rem .4rem; border-radius:.7rem; color:var(--cv-accent); font-weight:680; font-size:.85rem; position:relative; }
+.source label:has(:checked) { background:#103e3e; color:white; }
+.source input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; }
+.source label:has(:focus-visible) { outline:2px solid var(--blue); outline-offset:2px; }
+.proposal .suggestion { line-height:1.55; padding-left:.9rem; border-left:.22rem solid #ffcf52; }
+.other-copy summary { color:var(--cv-accent); font-weight:650; cursor:pointer; padding:.35rem 0; }
+.other-copy[open] summary { margin-bottom:.6rem; }
+.proposal .action:disabled { opacity:.62; cursor:default; }
+.writing-tip, .editor small { color:var(--muted); font-size:.81rem; font-weight:450; }
+.editor > span { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; flex-wrap:wrap; font-weight:700; }
+.visibility { display:grid; padding:.6rem .9rem; background:var(--cv-tint); border-radius:.85rem; }
+.visibility .show-type { cursor:pointer; padding:.48rem 0; }
+.show-type input { accent-color:#08685f; width:1.12rem; height:1.12rem; margin:0; cursor:pointer; }
+.samspil .cv-remove { color:var(--muted); font-size:.83rem; }
+.in-cv .actions { font-size:.83rem; }
 .samspil .action:hover { filter: brightness(.9); }
 .samspil p.suggestion { max-width: 62ch; color: var(--ink); }
 .suggestion strong { display: block; margin-bottom: .15rem; }
@@ -44,7 +74,7 @@
     background: var(--paper);
     color: var(--ink);
     border: 1px solid var(--rule);
-    border-radius: 5px;
+    border-radius: .75rem;
     resize: vertical;
 }
 

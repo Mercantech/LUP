@@ -69,6 +69,9 @@ public sealed class SamspilPanelTests
         reopened.Find(".samspil > .actions:last-child button").Click();
         Assert.Contains("ENFP", reopened.Find(".samspil-result").TextContent);
         Assert.Contains("ISTP", reopened.Find(".cv-samspil").TextContent);
+        reopened.Find(".other-copy input[value=software]").Change("software");
+        Assert.Contains(SamspilCopy.For("ENFP").Suggestion, reopened.Find(".samspil-result").TextContent);
+        Assert.Contains(SamspilSoftwareCase.CvFor("ISTP"), reopened.Find(".other-copy").TextContent);
         context.Javascript.ConfirmResult = false;
         reopened.Find(".samspil-result button").Click();
         Assert.Contains("hver fredag", reopened.Find(".cv-samspil").TextContent);
@@ -76,11 +79,68 @@ public sealed class SamspilPanelTests
         reopened.Find(".samspil-result button").Click();
         Assert.DoesNotContain("hver fredag", reopened.Find(".cv-samspil").TextContent);
         Assert.DoesNotContain("ENFP", reopened.Find(".cv-samspil").TextContent);
-        reopened.Find(".samspil button").Click();
+        reopened.Find(".samspil .cv-remove").Click();
         Assert.Empty(reopened.FindAll(".cv-samspil"));
         reopened.Find(".cv-toolbar button").Click();
         reopened.WaitForAssertion(() => Assert.Null(api.Draft.Samspil));
         Assert.Equal("Min profiltekst", api.Draft.Summary);
+    }
+
+    [Fact]
+    public async Task Software_preview_is_optional_and_replacing_custom_text_preserves_display_choices()
+    {
+        using var api = new SamspilApi();
+        using var context = await LearningUiTestContext.CreateAsync(api, configure: services => services.AddSingleton<ProfilePhotoClient>());
+        var editor = context.Render<StudentCvEditor>(p => p.Add(c => c.Subject, Subject).Add(c => c.OpenSamspil, true));
+        editor.WaitForAssertion(() => Assert.Single(editor.FindAll(".proposal")));
+        var text = SamspilSoftwareCase.CvFor("ISTP");
+        editor.Find(".proposal input[value=software]").Change("software");
+        Assert.Equal(text, editor.Find(".proposal .suggestion").TextContent.Trim());
+        Assert.Empty(editor.FindAll(".cv-samspil"));
+        editor.Find(".proposal button").Click();
+        Assert.Contains(text, editor.Find(".cv-samspil").TextContent);
+        Assert.DoesNotContain("ISTP", editor.Find(".cv-samspil").TextContent);
+        editor.Find(".samspil textarea").Input("Vi testede appen sammen.");
+        editor.FindAll(".show-type input")[1].Change(true);
+        editor.Find(".proposal input[value=general]").Change("general");
+        context.Javascript.ConfirmResult = false;
+        editor.Find(".proposal button").Click();
+        Assert.Contains("Vi testede appen sammen.", editor.Find(".cv-samspil").TextContent);
+        context.Javascript.ConfirmResult = true;
+        editor.Find(".proposal button").Click();
+        Assert.Contains(SamspilCopy.For("ISTP").Suggestion, editor.Find(".cv-samspil").TextContent);
+        Assert.Single(editor.FindAll(".cv-samspil img"));
+        Assert.DoesNotContain("ISTP", editor.Find(".cv-samspil").TextContent);
+        Assert.Equal(0, api.Saves);
+    }
+
+    [Fact]
+    public async Task Software_shows_every_type_without_reading_a_student_profile()
+    {
+        using var api = new SamspilApi();
+        using var context = await LearningUiTestContext.CreateAsync(api);
+        var page = context.Render<SamspilWorkspace>(p => p.Add(c => c.Subject, Subject).Add(c => c.Section, "software"));
+        Assert.Equal(16, page.FindAll(".cast button").Count);
+        var proposals = new HashSet<string>();
+        foreach (var code in SamspilCopy.Codes)
+        {
+            page.Find($".cast button[aria-label*='{code}']").Click();
+            var item = SamspilSoftwareCase.For(code);
+            var article = page.Find(".reader").TextContent;
+            foreach (var part in new[] { item.Focus, item.Reason, item.Example, item.Pitfall, item.Practice, item.Cv })
+            {
+                Assert.False(string.IsNullOrWhiteSpace(part));
+                Assert.Contains(part, article);
+            }
+            Assert.True(proposals.Add(item.Cv));
+        }
+        var mixed = context.Render<SamspilSoftware>(p => p.Add(c => c.Code, "INXP"));
+        Assert.Empty(mixed.FindAll(".reader"));
+        Assert.Equal(3, mixed.FindAll("option").Count);
+        mixed.Find("select").Change("INFP");
+        Assert.Contains("INFP", mixed.Find(".reader").TextContent);
+        Assert.DoesNotContain(SamspilSoftwareCase.CvFor("INXP"), proposals);
+        Assert.Equal(0, api.Requests);
     }
 
     [Fact]
@@ -95,6 +155,7 @@ public sealed class SamspilPanelTests
             string code = $"{energy}{information}{decision}{approach}";
             var copy = SamspilCopy.For(code);
             Assert.InRange(copy.Suggestion.Length, 1, CvSamspil.MaxLength);
+            Assert.InRange(SamspilSoftwareCase.CvFor(code).Length, 1, CvSamspil.MaxLength);
             Assert.Equal(code.Contains('X'), copy.Name == "Midterprofil");
             if (!code.Contains('X')) Assert.True(names.Add(copy.Name));
         }

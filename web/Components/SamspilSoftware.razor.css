@@ -1,0 +1,59 @@
+.software { color:var(--sp-ink); container-type:inline-size; }
+.software ::deep .ui-icon { width:1.15em; height:1.15em; flex:none; }
+.software :is(h2,h3,h4,p) { margin:0; color:inherit; }
+.software p { line-height:1.55; }
+.software h2 { font:950 clamp(1.75rem,4.2cqi,3.55rem)/1.07 var(--sp-display); letter-spacing:-.04em; }
+.brief h2 span { color:var(--sp-link); }
+.brief p, .inline-case > p { margin:.72rem 0 1.4rem; max-width:76ch; color:var(--sp-dim); font-size:clamp(.97rem,1.65cqi,1.12rem); }
+.explorer .workspace { display:grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap:clamp(1.15rem, 3cqi, 2.8rem); align-items:start; }
+.software .analysts { --tint:#eee6ff; --accent:#633587; }
+.software .diplomats { --tint:#d9f6e8; --accent:#095940; }
+.software .sentinels { --tint:#e1f1ff; --accent:#225c84; }
+.software .explorers { --tint:#ffedc1; --accent:#7a4911; }
+.cast { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:clamp(.45rem,1cqi,.95rem); }
+.software button, .software select, .software summary { cursor:pointer; font:850 1rem/1.2 var(--sp-display); }
+.cast button { background:var(--tint); color:var(--accent); display:grid; justify-items:center; padding:.25rem .1rem .68rem; border-radius:1.1rem; border:2px solid transparent; font-size:clamp(.72rem,1.12cqi,.87rem); }
+.cast strong { font-size:clamp(.75rem,1.31cqi,1.04rem); letter-spacing:-.025em; font-weight:900; margin-bottom:.16rem; }
+.cast .portrait { width:88%; max-width:7rem; }
+.cast button:hover { border-color:var(--accent); }
+.cast button[aria-pressed=true] { border-color:var(--sp-sea); box-shadow:0 0 0 3px var(--sp-sun); background:var(--sp-sea); color:white; }
+.switcher { display:none; }
+.software select, .switcher button { background:var(--sp-surface); border:1px solid var(--sp-line); border-radius:1rem; color:var(--sp-ink); padding:.75rem; min-width:0; max-width:100%; }
+.switcher button { display:grid; place-items:center; }
+.switcher button:first-child ::deep .ui-icon { transform:rotate(180deg); }
+.reader { border:1px solid var(--sp-line); border-radius:1.55rem; background:var(--sp-surface); overflow:hidden; }
+.reader header { display:flex; background:var(--tint); color:var(--accent); align-items:center; gap:1rem; padding:.65rem 1rem; }
+.reader .portrait { width:clamp(5rem,9cqi,7.75rem); flex:none; }
+.reader h3 { font:950 clamp(1.48rem,2.4cqi,2rem)/1.06 var(--sp-display); letter-spacing:-.035em; text-wrap:balance; margin:.34rem 0; }
+.reader header strong, .reader h4, .reader a { display:flex; align-items:center; gap:.45rem; font:900 1.1rem/1.24 var(--sp-display); }
+.reader header strong { font-size:.91rem; }
+.story { padding:clamp(1rem,2.1cqi,1.65rem); font-size:clamp(.95rem,1.42cqi,1.06rem); }
+.story h4 { margin:1.1rem 0 .28rem; }
+.story h4 ::deep .ui-icon, .story a { color:var(--sp-link); }
+.practice { background:light-dark(#edf9f4,#183e40); padding:1rem 1.15rem; margin-top:1.1rem; border-radius:1rem; }
+.practice h4 { margin-top:0; }
+.story a { width:fit-content; font-size:1rem; text-decoration:none; margin-top:1rem; }
+.story a:hover, summary:hover { text-decoration:underline; text-underline-offset:.2em; }
+.story details { border-block:1px solid var(--sp-line); margin-top:1rem; }
+.story summary { padding:.9rem 0; color:var(--sp-link); }
+.story small { color:var(--sp-dim); display:block; margin:.6rem 0 1rem; }
+.story details .example { margin-bottom:1rem; }
+.story details .example > h4:first-child { margin-top:0; }
+.inline-case { margin-top:1.6rem; }
+.inline-case h2 { font-size:1.6rem; }
+.inline-case select { margin-bottom:1rem; }
+.inline-case .story { max-width:80ch; }
+.software :is(button,summary,a,select):focus-visible { outline:3px solid var(--sp-focus); outline-offset:4px; }
+@container (max-width:870px) {
+    .explorer .workspace { grid-template-columns:minmax(0,1fr); gap:.95rem; }
+    .cast { display:none; }
+    .switcher { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.5rem; }
+    .switcher select { text-align:center; }
+}
+@container (max-width:420px) {
+    .reader header { gap:.6rem; padding:.85rem .65rem; }
+    .reader header strong { font-size:.8rem; }
+    .reader h3 { font-size:1.28rem; }
+    .reader .portrait { width:4.4rem; }
+    .switcher select { padding:.6rem .25rem; font-size:.89rem; }
+}

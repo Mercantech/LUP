@@ -1,0 +1,130 @@
+{
+  "INTJ": {
+    "focus": "Hvor skal reglen bo?",
+    "reason": "Hvis du gerne vil se, hvordan delene hænger sammen, falder det dig måske naturligt at tænke et par ændringer frem. Det kan hjælpe holdet med at placere reglerne ét sted i koden.",
+    "example": "Både hjemmesiden og mobilappen skal afvise et udlån, når et kamera allerede er booket. Du tegner begge veje ind til det samme API og foreslår, at serveren håndhæver reglen for begge.",
+    "pitfall": "Du kan bruge en hel formiddag på at tegne et system til funktioner, ingen har bedt om endnu.",
+    "practice": "Tegn vejen fra knappen til databasen. Peg på det sted, hvor en booking bliver afvist, og forklar valget til din makker.",
+    "cv": "Jeg skitserer, hvordan brugerflade, API og database hænger sammen. Det hjælper mig med at forklare mine tekniske valg og undgå at skrive den samme logik flere steder."
+  },
+  "INTP": {
+    "focus": "Hvorfor er listen langsom?",
+    "reason": "Når du helst vil forstå årsagen, kan din nysgerrighed være nyttig i fejlsøgning. Du kan hjælpe holdet med at skelne mellem en god forklaring og et godt gæt.",
+    "example": "Listen over 40 kameraer åbner langsomt. Du tæller databasekald og opdager, at appen henter status for hvert kamera for sig. Du sammenligner med én samlet forespørgsel på de samme data.",
+    "pitfall": "Du kan blive så optaget af at optimere, at de andre mangler en anbefaling.",
+    "practice": "Aftal 20 minutter med en makker. Mål svartiden før og efter én ændring, og skriv, om forskellen er værd at beholde.",
+    "cv": "Jeg undersøger tekniske problemer ved at opstille en forklaring og afprøve den. Jeg deler mine målinger med holdet, så vi kan vælge en løsning på et konkret grundlag."
+  },
+  "ENTJ": {
+    "focus": "Hvad skal virke på fredag?",
+    "reason": "Hvis du får energi af at sætte retning, kan du hjælpe med at gøre et stort ønske til et mål, som både udviklere og brugere kan se er nået.",
+    "example": "Holdet vil bygge et kort, en venteliste og en reservationsside. Du foreslår, at fredagens demo først skal vise, at en elev kan finde og reservere ét ledigt kamera. Sammen vælger I, hvad der kan vente.",
+    "pitfall": "Et hurtigt valg kan skjule en teknisk afhængighed, hvis den, der kender koden, endnu ikke er blevet hørt.",
+    "practice": "Skriv ét mål for næste demo. Bed hver udvikler pege på en forudsætning, før I fordeler opgaverne.",
+    "cv": "Jeg hjælper med at prioritere opgaver ud fra, hvad brugeren skal kunne. Jeg samler holdet om et konkret mål og spørger ind til tekniske afhængigheder, før vi lægger planen."
+  },
+  "ENTP": {
+    "focus": "Skal vi overhovedet søge?",
+    "reason": "Hvis du kan lide at udfordre den første idé, kan du få holdet til at undersøge, om problemet kan løses mere enkelt. En lille prototype gør diskussionen konkret.",
+    "example": "En elev står ved et kamera og vil vide, om det er ledigt. Holdet foreslår et søgefelt. Du prøver også en QR-kode på kameraet, som åbner udstyrets side direkte. I ser, hvilken vej der kræver færrest trin.",
+    "pitfall": "Når der hele tiden kommer en ny mulighed på bordet, kan det blive svært at afslutte en beslutning.",
+    "practice": "Lav to små skitser af den samme opgave. Aftal på forhånd, hvad der afgør, hvilken løsning I går videre med.",
+    "cv": "Jeg afprøver alternative løsninger med små prototyper. Sammen med holdet vælger jeg konkrete kriterier, så vi kan beslutte, hvilken idé vi vil bygge videre på."
+  },
+  "INFJ": {
+    "focus": "Hvem kan ikke gennemføre et lån?",
+    "reason": "Når du lægger mærke til, hvem en løsning hjælper eller overser, kan du omsætte brugernes forskellige behov til krav, som udviklerne kan teste.",
+    "example": "Et ledigt kamera har en grøn prik, og et optaget kamera har en rød. Du foreslår også ordene “Ledigt” og “Udlånt” og undersøger, om man kan vælge et kamera med tastaturet alene.",
+    "pitfall": "Det er let at komme til at tale på en brugers vegne uden at have set personen bruge appen.",
+    "practice": "Gennemfør et lån med tastaturet. Skriv én konkret forhindring som et krav, og bed en anden om at afprøve din rettelse.",
+    "cv": "Jeg undersøger, hvor brugere kan gå i stå, og omsætter observationer til konkrete krav. Jeg har især blik for, om en funktion kan bruges på flere måder."
+  },
+  "INFP": {
+    "focus": "Hvad behøver vi at vise?",
+    "reason": "Når du tænker over, hvordan en løsning føles for den enkelte, kan du få øje på valg i både design og kode, der har betydning for brugerens tillid.",
+    "example": "En elev vil vide, hvornår et kamera bliver ledigt. Den første skitse viser også lånerens navn og klasse. Du foreslår, at oversigten kun viser næste ledige tidspunkt, og at API’et kun sender de oplysninger, der skal bruges.",
+    "pitfall": "En vigtig bekymring kan blive for abstrakt til, at holdet ved, hvad det skal ændre.",
+    "practice": "Tegn én række i udstyrslisten. Sæt streg under de felter, brugeren behøver for at vælge, og tal med din makker om resten.",
+    "cv": "Jeg tager udgangspunkt i brugerens behov, når jeg vælger, hvilke oplysninger en funktion skal vise. Jeg bruger konkrete skitser til at forklare mine forslag til holdet."
+  },
+  "ENFJ": {
+    "focus": "Hvordan lærer vi af kodegennemgang?",
+    "reason": "Hvis du ofte får andre med i samtalen, kan du gøre en kodegennemgang til en mulighed for fælles læring. Det hjælper nye udviklere med at forstå begrundelsen for en ændring.",
+    "example": "En makker er usikker på en rettelse i koden for aflevering. Du beder forfatteren vise, hvad der sker ved for sen aflevering. Makkeren formulerer et testtilfælde, og sammen finder I en uklar regel.",
+    "pitfall": "Hvis alle skal være enige om alt, kan en lille ændring trække ud.",
+    "practice": "Vælg én ændring i en pull request. Lad en anden forklare den med egne ord, og aftal én konkret forbedring, inden I godkender den.",
+    "cv": "Jeg inddrager mine kolleger i kodegennemgang ved at stille spørgsmål og gennemgå konkrete eksempler. Det hjælper os med at dele viden og få uklare krav frem."
+  },
+  "ENFP": {
+    "focus": "En idé fra en samtale",
+    "reason": "Hvis du kobler idéer fra forskellige mennesker, kan du få øje på et behov, som mangler i opgavebeskrivelsen. En hurtig afprøvning viser, om andre deler det.",
+    "example": "En elev fortæller, at hun altid glemmer stativet, når hun låner et kamera. Du får idéen til en pakkeliste ved reservationen og laver en klikbar skitse, som et andet hold prøver før næste optagelse.",
+    "pitfall": "En lovende idé kan hurtigt vokse til forslag om både udstyrspakker, påmindelser og anbefalinger.",
+    "practice": "Spørg en elev om det sidste lån. Vælg ét problem fra samtalen, og vis en skitse med kun én ændring.",
+    "cv": "Jeg får ofte idéer ved at tale med brugerne. Jeg omsætter et konkret behov til en lille prototype og bruger tilbagemeldingerne til at vælge næste forbedring."
+  },
+  "ISTJ": {
+    "focus": "Hvornår overlapper to reservationer?",
+    "reason": "Hvis du arbejder systematisk, kan du finde de små forskelle mellem en regel og den kode, der skal følge den. Det er værdifuldt, når en fejl kun opstår lige på en grænse.",
+    "example": "Et kamera er booket fra kl. 10 til 11. Må den næste elev booke det præcis kl. 11? Du får reglen afklaret med værkstedet og laver en test for både kl. 10.59, 11.00 og 11.01.",
+    "pitfall": "Selv en grundig test kan fastholde en forkert antagelse, hvis reglen aldrig er blevet afklaret.",
+    "practice": "Lav en tabel med starttid, sluttid og forventet resultat. Vælg et grænsetilfælde, og skriv det som en automatiseret test.",
+    "cv": "Jeg omsætter aftalte krav til konkrete testtilfælde. Jeg undersøger især grænserne for, hvornår en funktion skal acceptere eller afvise et input."
+  },
+  "ISFJ": {
+    "focus": "Hvad gør eleven efter en fejl?",
+    "reason": "Hvis du lægger mærke til, hvornår andre har brug for hjælp, kan du gøre en fejl lettere at komme videre fra. Det kræver ofte både god tekst og en ændring i programmet.",
+    "example": "En anden har lige reserveret det sidste kamera. Appen viser kun “Fejl 409” og nulstiller formularen. Du foreslår at beholde datoerne, forklare hvad der skete og vise andre ledige kameraer.",
+    "pitfall": "Du kan ende med at hjælpe hver bruger enkeltvis, mens den samme fejl bliver ved med at koste tid.",
+    "practice": "Fremkald fejlen med to testbookinger. Lad en makker prøve igen uden hjælp, og se, om de valgte datoer er bevaret.",
+    "cv": "Jeg har blik for, hvordan brugere kommer videre, når noget går galt. Jeg arbejder gerne med tydelige fejlbeskeder og med at bevare de oplysninger, brugeren allerede har tastet."
+  },
+  "ESTJ": {
+    "focus": "Hvad blokerer udgivelsen?",
+    "reason": "Hvis du trives med rækkefølge og klare aftaler, kan du hjælpe holdet med at få ændringer i flere dele af systemet til at virke sammen.",
+    "example": "En ny lånefrist skal gemmes i databasen, sendes af API’et og vises i appen. Du opdager, at brugerfladen forventer en dato på gamle lån, hvor feltet er tomt. I aftaler, hvad der skal vises, og i hvilken rækkefølge I udgiver ændringerne.",
+    "pitfall": "En fast plan mister værdi, hvis ingen får sagt til, når en forudsætning ændrer sig.",
+    "practice": "Skriv de tre opgaver på tavlen. Forbind dem med pile, og aftal, hvem der kontrollerer et gammelt lån efter udgivelsen.",
+    "cv": "Jeg skaber overblik over afhængigheder mellem database, API og brugerflade. Jeg aftaler med holdet, hvem der løser og kontrollerer de enkelte dele før en udgivelse."
+  },
+  "ESFJ": {
+    "focus": "Betyder “afleveret” det samme for alle?",
+    "reason": "Hvis du ofte samler op på aftaler, kan du opdage, at brugere og udviklere bruger det samme ord om forskellige ting. Det giver holdet et bedre grundlag for både kode og test.",
+    "example": "Eleven trykker “Afleveret”, når kameraet er lagt i kassen. Værkstedet vil først låne det ud igen efter et tjek. Du får parterne til at aftale to forskellige statusser og skriver et eksempel til hver.",
+    "pitfall": "Et hurtigt ja på et møde kan dække over, at folk stadig forestiller sig forskellige skærmbilleder.",
+    "practice": "Vis et lån fra start til slut. Bed eleven og værkstedet fortælle, hvad de hver især forventer at se efter hvert klik.",
+    "cv": "Jeg afklarer begreber og forventninger med både brugere og udviklere. Jeg samler aftalerne i konkrete eksempler, som holdet kan bruge under udvikling og test."
+  },
+  "ISTP": {
+    "focus": "Kan du få fejlen til at ske igen?",
+    "reason": "Når du helst vil prøve dig frem på et konkret problem, kan du hjælpe holdet med at gøre en sporadisk fejl til noget, alle kan genskabe og rette.",
+    "example": "En elev har fået to kvitteringer for ét lån. Du sætter testforbindelsen ned i fart og trykker to gange på “Reservér”. I browserens netværksfane ser du to kald. Nu kan I teste, om serveren opretter mere end ét lån.",
+    "pitfall": "At deaktivere knappen kan skjule symptomet, selv om serveren stadig opretter to lån ved en gentagelse.",
+    "practice": "Skriv de korteste trin, der udløser fejlen. Gentag dem efter rettelsen, og kontrollér antallet af lån i testdatabasen.",
+    "cv": "Jeg genskaber fejl i små, kontrollerede forsøg og ændrer én ting ad gangen. Jeg beskriver trinene, så en kollega kan efterprøve både fejlen og rettelsen."
+  },
+  "ISFP": {
+    "focus": "Hvor tøver brugeren?",
+    "reason": "Hvis du har blik for detaljer i det, folk ser og gør, kan du forbedre samspillet mellem skærmbilledet og den handling, brugeren vil udføre.",
+    "example": "På mobilen vælger en elev en afleveringsdato, men trykker flere gange, fordi markeringen er svag. Du prøver en tydelig ramme om datoen og en tekst, der gentager valget lige over knappen.",
+    "pitfall": "Du kan bruge lang tid på farver og afstande, før du ved, om brugeren faktisk forstår valget bedre.",
+    "practice": "Lad to personer vælge en dato på hver sin version. Hold øje med gentagne tryk, og spørg, hvilken dato de tror, de har valgt.",
+    "cv": "Jeg observerer, hvordan brugerne bevæger sig gennem en mobil brugerflade. Jeg justerer detaljer som markeringer og knaptekster og afprøver, om ændringen gør opgaven lettere."
+  },
+  "ESTP": {
+    "focus": "Kan vi låne ét kamera i dag?",
+    "reason": "Hvis du får energi af at se noget virke hurtigt, kan du samle den mindste funktion, der går hele vejen gennem systemet. Så opdager holdet tidligt, hvor delene ikke passer sammen.",
+    "example": "Før holdet bygger hele kataloget, kobler du én knap til API’et og gemmer ét testlån i databasen. Da du genindlæser siden, står kameraet stadig som ledigt. Nu ved I, hvor I skal undersøge forbindelsen mellem læsning og gemning.",
+    "pitfall": "Den første vellykkede gennemgang kan få jer til at overse afbrudte kald og ugyldige valg.",
+    "practice": "Vis ét lån fra klik til lagring og tilbage til skærmen. Sluk derefter for testserveren, og vis, hvad brugeren ser, når lånet ikke kan gemmes.",
+    "cv": "Jeg bygger gerne en lille fungerende version fra brugerflade til database. Det giver holdet noget konkret at afprøve og hjælper os med at finde integrationsfejl tidligt."
+  },
+  "ESFP": {
+    "focus": "Hvad afslører en demonstration?",
+    "reason": "Hvis du trives med at vise arbejdet frem og læse andres reaktioner, kan du bruge en kort demonstration til at finde spørgsmål, holdet har overset.",
+    "example": "Du viser en reservation for klassen. Tre elever spørger, hvor kameraet skal hentes. Du lader en elev finde svaret i appen og ser, at lokale og åbningstid mangler på kvitteringen.",
+    "pitfall": "Den mest talende deltager kan komme til at bestemme, hvad I retter først.",
+    "practice": "Lad en elev gennemføre næste demonstration. Saml ét spørgsmål fra hver deltager, og vælg den ændring, der hjælper flest med at gennemføre lånet.",
+    "cv": "Jeg viser tidlige versioner til brugerne og lytter efter spørgsmål, vi har overset. Jeg omsætter tilbagemeldingerne til konkrete forbedringer, som holdet kan prioritere."
+  }
+}

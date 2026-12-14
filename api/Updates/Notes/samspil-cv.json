@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-13",
-  "title": "Se din Samspil-profil i tre situationer og brug den i Mit CV",
-  "description": "Åbn Personlighedstest under Min profil. Tag testen, eller hent dit resultat. Vælg Læring, Samarbejde eller Under pres for at se, hvad figuren gør og hvorfor. Har du et X i din profil, kan du skifte fortæller. Vælg Brug i Mit CV og derefter Tilføj til CV. Du kan læse fortællingerne igen, mens du skriver din egen tekst og vælger, om figur og type skal med.",
+  "date": "2026-12-14",
+  "title": "Se de 16 typer i et softwareprojekt og brug din profil i Mit CV",
+  "description": "Vælg Software i Samspil, og se, hvordan hver figur kan bidrage til en app til udlån af skolens udstyr. Hver opgave har en faldgrube og en øvelse. Vælg Brug i Mit CV fra dit resultat. Vælg Samarbejde eller Software og derefter Tilføj til CV. Tilpas teksten, og se dit CV, før du gemmer det som PDF. Du vælger selv, om figur og type skal med.",
   "link": { "path": "/profile#samspil", "label": "Åbn personlighedstesten" },
-  "after": { "id": "samspil-cv", "alt": "Profilen Virtuos med tre illustrerede situationer. I Samarbejde fortæller figuren, hvordan to elever sammen finder en fejl i et spil." },
+  "after": { "id": "samspil-cv", "alt": "Mit CV med Aktivistens tekst om software, valg af figur og en forhåndsvisning af et fiktivt CV." },
   "authors": ["Mathias"]
 }

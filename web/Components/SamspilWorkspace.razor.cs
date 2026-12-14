@@ -51,7 +51,7 @@ public partial class SamspilWorkspace
         var visit = ++_visit;
         _saveError = _loadError = null;
         _loading = false;
-        if (Section == "typer") return;
+        if (Section is "typer" or "software") return;
         if (_justSaved && Section == "resultat")
         {
             _justSaved = false;

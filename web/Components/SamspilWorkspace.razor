@@ -12,12 +12,17 @@
             <NavLink href="/samspil/test">Test</NavLink>
             <NavLink href="/samspil/resultat">Mit resultat</NavLink>
             <NavLink href="/samspil/typer">De 16 typer</NavLink>
+            <NavLink href="/samspil/software">Software</NavLink>
         </nav>
     </header>
 
     @if (Section == "typer")
     {
         <SamspilGallery TypeCode="@TypeCode" Topic="Topic" />
+    }
+    else if (Section == "software")
+    {
+        <SamspilSoftware />
     }
     else if (Section == "test")
     {
@@ -50,6 +55,7 @@
             </div>
             <p class="sp-hint">Profilen beskriver dine svar lige nu. Du kan genkende dig selv i flere typer. Du vælger selv, hvad du tager med i dit CV.</p>
             <SamspilStories Code="@result.Code" />
+            <SamspilSoftware Code="@result.Code" />
             <SamspilInsights Code="@result.Code" Scores="_attempt.Scores" />
         </div>
     }
@@ -147,7 +153,10 @@
                     </a>
                 }
             </div>
-            <a class="sp-all" href="/samspil/typer">Se alle 16 typer <UiIcon Name="arrow" /></a>
+            <div class="sp-links">
+                <a class="sp-all" href="/samspil/typer">Se alle 16 typer <UiIcon Name="arrow" /></a>
+                <a class="sp-all" href="/samspil/software">Typerne i softwareprojekter <UiIcon Name="arrow" /></a>
+            </div>
         </section>
         <details class="sp-about">
             <summary>Sådan bruger vi dine svar</summary>

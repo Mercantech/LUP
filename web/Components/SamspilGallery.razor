@@ -8,6 +8,7 @@
         </nav>
         <SamspilVisual Code="@(code)" />
         <SamspilStories @key="code" Code="@(code)" InitialTopic="_activeTopic" TopicChanged="topic => _activeTopic = topic" />
+        <SamspilSoftware Code="@(code)" />
         <a class="spg-action type-test" href="/samspil/test">Gå til testen <UiIcon Name="arrow" /></a>
     </section>
 }
