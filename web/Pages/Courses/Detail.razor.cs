@@ -154,6 +154,7 @@ public partial class Detail
             yield return ("overview", "Overblik", "screen", null);
             yield return ("content", "Undervisning", "book", _workspace?.Pages.Length ?? 0);
             yield return ("quests", "Opgaver", "target", _workspace?.QuestCount);
+            if (!ViewAs.IsActive) yield return ("projects", "Projekter", "screen", null);
             yield return ("calendar", "Kalender", "calendar", null);
             yield return ("quiz", "Klassequiz", "rocket", null);
             yield return ("groups", "Klassen", "people", _workspace?.GroupCount);

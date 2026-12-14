@@ -7,6 +7,35 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } 
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
+test('project notebook shows the same group members and an independent shared home', () => {
+  const scenario = scenarios.find(s => s.id === 'project-notebook');
+  const project = JSON.parse(fixtureResponse(`/api/group-projects/${ids.group}`).body);
+  const book = JSON.parse(fixtureResponse(`/api/notebooks/projects/${ids.group}`).body);
+  assert.equal(scenario.route, `/projects/group/${project.id}/notes`);
+  assert.equal(scenario.link.path, '/projects/mine');
+  assert.equal(book.projectId, project.id);
+  assert.equal(book.holdId, project.holdId);
+  assert.notEqual(book.notebookId, ids.notebook);
+  assert.equal(book.pages.filter(p => !p.membershipId).length, 1);
+  const home = JSON.parse(fixtureResponse(`/api/notebooks/pages/${book.pages[0].id}/context`).body);
+  assert.equal(home.projectId, project.id);
+  assert.equal(home.canEdit, false);
+  assert.equal(home.canComment, true);
+  assert.deepEqual(book.pages.filter(p => p.membershipId).map(p => p.title), project.members);
+});
+
+test('hold setup and group overview use synthetic, consistent data', () => {
+  const [hold] = JSON.parse(fixtureResponse('/api/holds/mine?includeArchived=true').body);
+  const guide = JSON.parse(fixtureResponse('/api/forloeb/guide').body);
+  const board = JSON.parse(fixtureResponse(`/api/group-projects?holdId=${hold.holdId}`).body);
+  assert.equal(guide.draft, null);
+  assert.equal(board.projects.flatMap(p => p.members).length, hold.memberCount);
+  assert.ok(board.projects.every(p => p.holdId === hold.holdId && p.pageCount === p.members.length + 1));
+  assert.ok(board.projects.some(p => p.quests.some(q => q.approvedMembers.length === p.members.length)));
+  assert.ok(board.projects.some(p => p.gitStatus === 'choice' && !p.readmeStatus));
+  assert.equal(scenarios.find(s => s.id === 'hold-projects').route, `/courses/${hold.forloebId}?view=projects`);
+});
+
 const base = 'http://web:3000/';
 function requestRoute(url, method = 'GET', navigation = false, body = null) {
   const seen = {};
@@ -190,7 +219,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 60);
+  assert.equal(scenarios.length, 66);
   const nativeTest = scenarios.find(scenario => scenario.id === 'samspil-test');
   assert.equal(nativeTest.route, '/samspil');
   assert.equal(nativeTest.link.path, nativeTest.route);

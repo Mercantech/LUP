@@ -1,0 +1,193 @@
+@inherits ClassroomComponent
+
+<ClassroomSurface Label="GitHub på gruppens projekt">
+    <div class="gh-head">
+        <h3>GitHub på projekterne</h3>
+        <button type="button" class="secondary" disabled="@Busy" @onclick="Load">Hent indstillinger</button>
+    </div>
+    @if (HoldId == Guid.Empty)
+    {
+        <p>Gem holdet, før du forbinder en organisation.</p>
+    }
+    else
+    {
+        <fieldset disabled="@Busy">
+            <p>Hver gruppe får sit eget private repository. Allerede valgte repos og deres filer bevares, når du ændrer indstillinger.</p>
+            @if (_version > 0)
+            {
+                <p>@(_paused ? "Nye repos er sat på pause. Eksisterende repos kan fortsat bruges." : "Git-oprettelse følger holdets automatik.")</p>
+                <button type="button" class="secondary" @onclick="Pause">@(_paused ? "Genoptag Git-oprettelse" : "Sæt Git-oprettelse på pause")</button>
+            }
+            @if (_organizations.Length > 0)
+            {
+                <label class="field">Organisation
+                    <select @bind="_binding" @bind:after="ChangeOrganization">
+                        @if (_organizations.All(o => o.Id != _binding)) { <option value="@_binding">Vælg en af dine forbindelser</option> }
+                        @foreach (var org in _organizations)
+                        {
+                            <option value="@org.Id">@(org.DisplayName ?? org.Login) · @org.Login</option>
+                        }
+                    </select>
+                </label>
+            }
+            @if (!_bind)
+            {
+                <button type="button" class="secondary" @onclick="Connect">Forbind organisation</button>
+            }
+            else
+            {
+                @if (_accounts.Length == 0) { <p><a href="/profile#github">Tilknyt din GitHub-konto</a> og prøv igen.</p> }
+                else
+                {
+                    <div class="gh-fields">
+                        <label class="field">Din GitHub-konto<select @bind="_account">
+                            @foreach (var account in _accounts) { <option value="@account.Id">@AccountLabel(account)</option> }
+                        </select></label>
+                        <label class="field">Organisationens GitHub-navn<input @bind="_login" maxlength="39" /></label>
+                        <label class="field">Personligt token<input type="password" @bind="_token" autocomplete="off" spellcheck="false" /></label>
+                    </div>
+                    <p class="gh-detail">Brug en aktiv konto i organisationen. Giv skriveadgang til administration, indhold, pull requests og medlemmer for at oprette repos, redigere README og styre teams.</p>
+                    <div class="actions">
+                        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Opret token på GitHub</a>
+                        <button type="button" class="action" @onclick="Bind">Bekræft og gem</button>
+                    </div>
+                }
+                <button type="button" class="secondary" @onclick="CancelBinding">Annuller</button>
+            }
+            @if (_organizations.Any(o => o.Id == _binding))
+            {
+                <h4>Gruppens valgmuligheder</h4>
+                <div><label><input type="checkbox" @bind="_empty" /> Standardrepo uden startkode</label></div>
+                @foreach (var fullName in _options.Concat(_selected).Distinct(StringComparer.OrdinalIgnoreCase).Order())
+                {
+                    <div><label><input type="checkbox" checked="@_selected.Contains(fullName)" @onchange="e => Toggle(fullName, e.Value is true)" /> @fullName</label></div>
+                }
+                <div class="gh-fields">
+                    <label class="field">Anden skabelon<input @bind="_custom" placeholder="ejer/navn" maxlength="200" /></label>
+                    <button type="button" class="secondary" @onclick="AddTemplate">Føj til listen</button>
+                </div>
+                <details>
+                    <summary>Opret skabelon</summary>
+                    <p>Opret et nyt privat skabelonrepo i den valgte organisation. Brug kun startkode uden elevdata eller hemmeligheder.</p>
+                    <div class="gh-fields">
+                        <label class="field">Navn<input @bind="_name" maxlength="100" /></label>
+                        <label class="field">Beskrivelse<input @bind="_description" maxlength="300" /></label>
+                    </div>
+                    <label class="field">README.md<textarea @bind="_readme" rows="6" placeholder="# Velkommen til projektet"></textarea></label>
+                    @foreach (var file in _files)
+                    {
+                        <div @key="file">
+                            <label class="field">Filsti<input @bind="file.Path" placeholder="src/index.html" maxlength="240" /></label>
+                            <label class="field">Indhold<textarea @bind="file.Content" spellcheck="false" rows="5"></textarea></label>
+                            <button type="button" class="secondary" @onclick="() => _files.Remove(file)">Fjern startfil</button>
+                        </div>
+                    }
+                    <div class="actions">
+                        <button type="button" class="secondary" disabled="@(_files.Count >= 20)" @onclick="() => _files.Add(new())">Tilføj startfil</button>
+                        <button type="button" class="action" @onclick="CreateTemplate">Opret skabelon på GitHub</button>
+                    </div>
+                </details>
+                <p class="gh-detail" role="status">@Summary</p>
+                <button type="button" class="action" disabled="@(Count == 0)" @onclick="Save">Gem Git-indstillinger</button>
+            }
+        </fieldset>
+        @if (Busy) { <p role="status">Arbejder med GitHub…</p> }
+        @if (Notice != null) { <p role="status">@Notice</p> }
+        @if (Error != null) { <p role="alert">@Error</p> }
+    }
+</ClassroomSurface>
+
+@code {
+    [Parameter, EditorRequired] public Guid HoldId { get; set; }
+    private sealed class FileDraft { public string Path = ""; public string Content = ""; }
+    private readonly List<FileDraft> _files = [];
+    private readonly HashSet<string> _selected = new(StringComparer.OrdinalIgnoreCase);
+    private GitHubClassroomOrganization[] _organizations = [];
+    private GitHubAccountSummary[] _accounts = [];
+    private string[] _options = [];
+    private Guid _binding, _loaded;
+    private long _account;
+    private string _name = "", _description = "", _readme = "", _custom = "", _login = "", _token = "";
+    private bool _empty = true, _bind, _paused;
+    private int _version;
+    private int Count => (_empty ? 1 : 0) + _selected.Count;
+    private string Summary => _paused ? "Nye repos oprettes først, når du genoptager Git-oprettelse." : Count switch
+    {
+        0 => "Vælg mindst én mulighed.",
+        1 => "Én mulighed. Når holdets automatik er slået til, får hver aktiv gruppe uden et repository sit eget.",
+        _ => $"{Count} muligheder. Hver gruppe vælger én gang på projektsiden."
+    };
+    private string PolicyPath => $"holds/{HoldId}/project-git";
+    protected override Task OnParametersSetAsync() => HoldId == _loaded ? Task.CompletedTask : Load();
+    private Task Load() => Run(async ct =>
+    {
+        if (HoldId == Guid.Empty) return;
+        _loaded = HoldId;
+        _organizations = await Request<GitHubClassroomOrganization[]>(HttpMethod.Get, $"organizations?holdId={HoldId}", ct) ?? [];
+        var policy = await Request<SaveProjectGitPolicy>(HttpMethod.Get, PolicyPath, ct);
+        _version = policy?.Version ?? 0;
+        _paused = policy?.Paused == true;
+        _empty = policy?.AllowEmpty ?? true;
+        _binding = policy != null && policy.BindingId != Guid.Empty ? policy.BindingId : _organizations.FirstOrDefault()?.Id ?? Guid.Empty;
+        _selected.Clear();
+        _selected.UnionWith(policy?.Templates ?? []);
+        if (_organizations.Any(o => o.Id == _binding)) await LoadOptions(ct);
+    });
+    private async Task LoadOptions(CancellationToken ct)
+    {
+        _options = [];
+        _options = await Request<string[]>(HttpMethod.Get, $"templates?holdId={HoldId}&organizationId={_binding}", ct) ?? [];
+    }
+    private Task ChangeOrganization() => Run(LoadOptions);
+    private Task Connect() => Run(async ct =>
+    {
+        _accounts = await Accounts(ct);
+        _account = _accounts.FirstOrDefault()?.Id ?? 0;
+        _bind = true;
+    });
+    private void CancelBinding() { _bind = false; _login = _token = ""; }
+    private Task Bind() => Run(async ct =>
+    {
+        var credentials = new BindClassroomOrganization(_login.Trim(), _account, _token.Trim());
+        _token = "";
+        var org = await Request<GitHubClassroomOrganization>(HttpMethod.Post, $"organizations?holdId={HoldId}", ct, credentials);
+        if (org == null) return;
+        CancelBinding();
+        _organizations = [.. _organizations.Where(o => o.Id != org.Id), org];
+        _binding = org.Id;
+        await LoadOptions(ct);
+    });
+    private void Toggle(string name, bool enabled) { if (enabled) _selected.Add(name); else _selected.Remove(name); }
+    private void AddTemplate()
+    {
+        if (string.IsNullOrWhiteSpace(_custom)) return;
+        _selected.Add(_custom.Trim());
+        _custom = "";
+    }
+    private Task CreateTemplate() => Run(async ct =>
+    {
+        var body = new CreateProjectTemplate(_name.Trim(), _description.Trim(), _readme,
+            _files.Select(f => new ProjectStartFile(f.Path.Trim(), f.Content)).ToArray());
+        var template = await Request<ProjectGitTemplate>(HttpMethod.Post, $"holds/{HoldId}/project-templates/{_binding}", ct, body);
+        if (template == null) return;
+        _selected.Add(template.FullName);
+        _files.Clear();
+        _name = _description = _readme = "";
+        Notice = $"{template.FullName} er oprettet. Vælg Gem Git-indstillinger for at tilbyde den på holdet.";
+    });
+    private Task Pause() => Run(async ct =>
+    {
+        var result = await Request<SaveProjectGitPolicy>(HttpMethod.Post, $"{PolicyPath}/pause?paused={!_paused}&version={_version}", ct);
+        if (result == null) return;
+        _version = result.Version;
+        _paused = result.Paused;
+    });
+    private Task Save() => Run(async ct =>
+    {
+        var result = await Request<SaveProjectGitPolicy>(HttpMethod.Put, PolicyPath, ct,
+            new SaveProjectGitPolicy(_binding, _empty, _selected.ToArray(), _version, _paused));
+        if (result == null) return;
+        _version = result.Version;
+        Notice = "Git-indstillingerne er gemt.";
+    });
+}

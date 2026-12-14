@@ -15,6 +15,7 @@ public abstract class ClassroomComponent : ComponentBase, IDisposable
     [Inject] protected ViewAsStudentContext ViewAs { get; set; } = null!;
     [Inject] protected NavigationManager Nav { get; set; } = null!;
     private readonly CancellationTokenSource _life = new();
+    protected CancellationToken Lifetime => _life.Token;
     private string? _subject;
     protected bool Busy { get; private set; }
     protected string? Error { get; set; }

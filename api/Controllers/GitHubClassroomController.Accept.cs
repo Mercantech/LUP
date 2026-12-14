@@ -38,20 +38,36 @@ public sealed partial class GitHubClassroomController
             await VerifyRoster(a, githubId, ct);
             var enrollment = await db.ClassroomEnrollments.Include(e => e.Workspace)
                 .SingleOrDefaultAsync(e => e.QuestId == id && e.UserSub == sub, ct);
-            if (enrollment is not null)
+            // An enrollment is the current destination, not the history. Moving it never moves
+            // the old workspace, submissions, participant snapshots or project-specific grants.
+            var transfer = enrollment?.Workspace.GroupId is Guid previous && groupId is Guid target &&
+                previous != target && newGroup == null &&
+                await CanTransferAsync(a.Quest.HoldId, sub, previous, target, ct);
+            if (enrollment is not null && !transfer)
             {
                 // Replaying group creation must resolve to the original group, even after a lost HTTP response.
                 if (newGroup is not null && enrollment.Workspace.StudentCreated && enrollment.Workspace.CreatedBySub == sub)
                     groupId = enrollment.Workspace.GroupId;
-                if (enrollment.GitHubId != githubId || enrollment.Workspace.GroupId != groupId)
+                if (enrollment.Workspace.GroupId != groupId)
                     throw Failure(409, "Du har allerede valgt en anden konto eller gruppe til opgaven.");
             }
-            else if (newGroup is not null || join)
+            else if (enrollment is null && (newGroup is not null || join))
             {
                 groupId = await SelectStudentGroup(a, sub, groupId, newGroup, ct);
             }
             await CheckParticipation(a, sub, groupId, ct);
-            if (enrollment is null)
+            // Check the verified project account before reserving an enrollment. Old failed
+            // reservations may be repaired only to that account, never after acceptance.
+            var projectAccount = groupId is Guid projectId
+                ? await db.ProjectGitGrants.Where(g => g.ProjectId == projectId && g.UserSub == sub)
+                    .Select(g => (long?)g.GitHubId).SingleOrDefaultAsync(ct)
+                : null;
+            if (projectAccount.HasValue && projectAccount != githubId)
+                throw Failure(409, "Brug samme GitHub-konto som på projektet.");
+            var changeAccount = enrollment != null && !transfer && enrollment.GitHubId != githubId;
+            if (changeAccount && (enrollment is not { Status: "failed", AcceptedAtUtc: null } || projectAccount != githubId))
+                throw Failure(409, "Du har allerede valgt en anden konto eller gruppe til opgaven.");
+            if (enrollment is null || transfer || changeAccount)
             {
                 var owner = groupId is Guid g ? $"g:{g:N}" : $"u:{sub:N}";
                 var w = await db.ClassroomWorkspaces.SingleOrDefaultAsync(x => x.QuestId == id && x.OwnerKey == owner, ct);
@@ -65,9 +81,18 @@ public sealed partial class GitHubClassroomController
                         Template = a.Template, IsPrivate = a.IsPrivate, CreatedAtUtc = DateTimeOffset.UtcNow };
                     db.ClassroomWorkspaces.Add(w);
                 }
-                enrollment = new() { Id = Guid.NewGuid(), UserSub = sub, QuestId = id, Workspace = w, GitHubId = githubId,
-                    StartedAtUtc = DateTimeOffset.UtcNow };
-                db.ClassroomEnrollments.Add(enrollment);
+                if (enrollment == null)
+                {
+                    enrollment = new() { Id = Guid.NewGuid(), UserSub = sub, QuestId = id };
+                    db.ClassroomEnrollments.Add(enrollment);
+                }
+                enrollment.Workspace = w;
+                enrollment.WorkspaceId = w.Id;
+                enrollment.GitHubId = githubId;
+                enrollment.StartedAtUtc = DateTimeOffset.UtcNow;
+                enrollment.AcceptedAtUtc = null;
+                enrollment.Error = null;
+                enrollment.Status = "pending";
                 await db.SaveChangesAsync(ct);
             }
             enrollmentId = enrollment.Id;
@@ -75,6 +100,22 @@ public sealed partial class GitHubClassroomController
         }
         db.ChangeTracker.Clear();
         return await Provision(id, enrollmentId, reopen: false, ct);
+    }
+
+    private async Task<bool> CanTransferAsync(Guid holdId, Guid sub, Guid previous, Guid target, CancellationToken ct)
+    {
+        // Serialize with teacher group edits. Never use a retry, an individual assignment,
+        // or a request to join an unrelated group as permission to leave an active team.
+        foreach (var id in new[] { previous, target }.Order())
+        {
+            var locked = await db.LearningGroups.Where(g => g.Id == id && g.HoldId == holdId)
+                .ExecuteUpdateAsync(set => set.SetProperty(g => g.Name, g => g.Name), ct);
+            if (locked != 1) return false;
+        }
+        var memberships = db.LearningGroupMembers.Where(m => m.Membership.HoldId == holdId && m.Membership.UserSub == sub);
+        return !await memberships.AnyAsync(m => m.GroupId == previous, ct) &&
+            await memberships.AnyAsync(m => m.GroupId == target, ct) &&
+            await ProjectAccess.Active(db).AnyAsync(p => p.Id == target && p.HoldId == holdId && !p.GitPaused, ct);
     }
 
     private async Task VerifyRoster(ClassroomAssignment a, long githubId, CancellationToken ct)

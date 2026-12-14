@@ -15,6 +15,7 @@ public sealed class CourseAccess(AppDbContext db)
         var admin = user.Claims.Any(c => (c.Type is "role" or "roles" || c.Type == ClaimTypes.Role)
             && c.Value.Equals("Admin", StringComparison.OrdinalIgnoreCase));
         return db.Hold.Where(h => teacher && (admin || h.Forloeb.CreatedBySub == sub
+            || db.ProjectHoldTeachers.Any(t => t.HoldId == h.Id && t.TeacherSub == sub)
             || h.Memberships.Any(m => m.UserSub == sub))
             || !manageOnly && h.Memberships.Any(m => m.UserSub == sub));
     }

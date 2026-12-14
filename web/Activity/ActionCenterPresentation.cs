@@ -14,6 +14,8 @@ public static class ActionCenterPresentation
         .ThenBy(i => i.HoldName).ThenBy(i => i.Title);
     public static string Href(ActionCenterItem item)
     {
+        if (item.Kind == "feedback" && item.ProjectId is Guid project && item.VideoFileId is Guid video)
+            return $"/projects/group/{project:D}/video?video={video:D}&notice={item.ResourceId:D}";
         if (item.Kind == "mention" && SafeMentionHref(item.Href))
             return item.Href + (item.Href!.Contains('?') ? "&" : "?") + $"noticeKind=mention&notice={item.ResourceId:D}";
         if (item.Kind == "social-game-invite" && IsLobbyCode(item.State)) return $"/games/social/{item.State}";
@@ -41,6 +43,7 @@ public static class ActionCenterPresentation
         "social-game-invite" => "Invitation til Werewolf",
         "badge-award" => "Du har opnået et badge",
         "gift" => "Uåbnet gave",
+        "feedback" when item.State == "video-approved" => "Demovideo godkendt for gruppen",
         "feedback" => "Feedback på din aflevering",
         "notebook-comment" => "Kommentar i notesbogen",
         "notebook-share" => "Delt med dig",

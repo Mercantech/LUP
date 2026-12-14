@@ -41,6 +41,11 @@
                     <label class="field">Opgave og afleveringskrav<textarea @bind="_description" maxlength="20000" rows="5" placeholder="Beskriv opgaven, og hvad eleverne skal aflevere."></textarea></label>
                     <div class="hq-fields"><label class="field">Afleveringsform<select @bind="_mode" @bind:after="ModeChanged"><option value="individual">Individuel</option><option value="group">Gruppe</option><option value="either">Individuel eller gruppe</option></select></label>@if (!_repeating) { <label class="field">Afleveringsfrist (valgfri)<input type="datetime-local" value="@_deadline" @onchange="e => { _deadline = e.Value?.ToString() ?? string.Empty; MarkDirty(); }" /><small>Fristen angives i dansk tid.</small></label> }</div>
                     @if (_mode != "individual") { <label class="field">Gruppesæt til afleveringen<select @bind="_groupSetValue" @bind:after="GroupSetChanged"><option value="">Alle aktive grupper (uden fast sæt)</option>@foreach (var set in _sets.Where(s => !s.Archived || s.Id.ToString() == _groupSetValue)) { <option value="@set.Id">@set.Name @(set.Archived ? "(arkiveret)" : "")</option> }</select><small>Et valgt gruppesæt bestemmer, hvilke grupper eleverne kan aflevere som. Opret sættet under Elever og grupper.</small></label> }
+                    @if (_mode == "group")
+                    {
+                        <label class="hq-check"><input type="checkbox" @bind="_projectVideo" @bind:after="MarkDirty" /> Løs questen med projektets demovideo</label>
+                        @if (_projectVideo) { <p class="hq-help">Når questen er udgivet, får alle deltagere i gruppen automatisk godkendelse for en ny, afspilbar demovideo. Gamle videoer tæller ikke.</p> }
+                    }
                     <fieldset class="hq-audience"><legend>Hvem skal have questen?</legend><label class="field">Modtagere<select @bind="_audienceMode" @bind:after="MarkDirty"><option value="hold">Hele holdet</option><option value="students">Udvalgte elever</option><option value="groups">Udvalgte grupper</option></select></label>
                         @if (_audienceMode == "students") { <p class="hq-help">@_audienceMembers.Count elever valgt</p><div class="hq-target-list">@foreach (var member in _members) { <label><input type="checkbox" checked="@_audienceMembers.Contains(member.Id)" @onchange="e => SelectAudienceMember(member.Id, e)" /> @member.DisplayName</label> }</div> }
                         @if (_audienceMode == "groups") { <p class="hq-help">@_audienceGroups.Count grupper valgt</p><div class="hq-target-list">@foreach (var group in AudienceGroups) { <label><input type="checkbox" checked="@_audienceGroups.Contains(group.Id)" @onchange="e => SelectAudienceGroup(group.Id, e)" /><span>@group.Name <small>@SetName(group.GroupSetId)</small></span></label> }@if (!AudienceGroups.Any()) { <p>Opret aktive grupper i det valgte gruppesæt først.</p> }</div> }
@@ -77,8 +82,8 @@
             {
                 <article class="hq-quest @quest.Kind">
                     <span class="hq-mark"><UiIcon Name="@(quest.Kind == "main" ? "target" : quest.Kind == "daily" ? "loop" : "star")" /></span>
-                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@quest.RewardXp XP · @quest.RewardGold guld · @ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
-                    <div class="hq-actions"><a class="secondary" href="@QuestHref(quest.Id)" aria-label="@($"Åbn {quest.Title}")">@(_canManage ? "Se afleveringer" : ViewAs.IsActive ? "Åbn quest" : "Opgave og aflevering")</a>@if (_canManage) { <button type="button" class="secondary" @onclick="() => Edit(quest)" disabled="@(_busy || _standardOpen)">Redigér</button><button type="button" class="secondary" @onclick="() => Copy(quest)" disabled="@(_busy || _standardOpen)">Kopiér som ny</button> }</div>
+                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.ProjectVideo) { <span>Demovideo</span> }@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@quest.RewardXp XP · @quest.RewardGold guld · @ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
+                    <div class="hq-actions">@if (!ViewAs.IsActive && quest.VideoGroupIds is [var projectId]) { <a class="secondary" href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a> }<a class="secondary" href="@QuestHref(quest.Id)" aria-label="@($"Åbn {quest.Title}")">@(_canManage ? "Se afleveringer" : ViewAs.IsActive ? "Åbn quest" : "Opgave og aflevering")</a>@if (_canManage) { <button type="button" class="secondary" @onclick="() => Edit(quest)" disabled="@(_busy || _standardOpen)">Redigér</button><button type="button" class="secondary" @onclick="() => Copy(quest)" disabled="@(_busy || _standardOpen)">Kopiér som ny</button> }</div>
                 </article>
             }
         </div>
@@ -109,7 +114,7 @@
     private DateOnly? _editingOccurrence;
     private Guid _seriesRequestId = Guid.NewGuid();
     private string _filter = "all", _title = "", _description = "", _kind = "main", _mode = "individual", _deadline = "";
-    private bool _published = true, _required = true;
+    private bool _published = true, _required = true, _projectVideo;
     private int _rewardXp, _rewardGold;
     private string _groupSetValue = "";
     private string _audienceMode = "hold", _frequency = "weekdays", _repeatStart = "", _repeatEnd = "", _repeatTime = "15:00";
@@ -190,7 +195,7 @@
     {
         if (_standardOpen || !await Discard()) return;
         _editing = null; _editingOccurrence = null; _editingOpen = true; _title = _description = _deadline = _groupSetValue = "";
-        _kind = "main"; _mode = "individual"; _published = _required = true; _notice = null; _audienceMode = "hold";
+        _kind = "main"; _mode = "individual"; _published = _required = true; _projectVideo = false; _notice = null; _audienceMode = "hold";
         (_rewardXp, _rewardGold) = QuestRewards.DefaultsFor(_kind);
         _rewardXpCustomized = _rewardGoldCustomized = false;
         _audienceMembers.Clear(); _audienceGroups.Clear(); _repeating = _dirty = false; _seriesRequestId = Guid.NewGuid();
@@ -216,7 +221,7 @@
     private void Fill(QuestView quest)
     {
         _editingOpen = true; _title = quest.Title; _description = quest.Description; _kind = quest.Kind; _mode = quest.SubmissionMode;
-        _published = quest.Published; _required = quest.Required; _groupSetValue = quest.GroupSetId?.ToString() ?? "";
+        _published = quest.Published; _required = quest.Required; _projectVideo = quest.ProjectVideo; _groupSetValue = quest.GroupSetId?.ToString() ?? "";
         _rewardXp = quest.RewardXp; _rewardGold = quest.RewardGold;
         _rewardXpCustomized = _rewardGoldCustomized = true;
         _deadline = quest.DeadlineUtc is DateTimeOffset d ? HoldTime.Input(d) : ""; _notice = null;
@@ -257,7 +262,7 @@
             var groupSet = Guid.TryParse(_groupSetValue, out var setId) ? setId : (Guid?)null;
             var audience = new QuestAudienceSettings(_audienceMode, _audienceMode == "students" ? _audienceMembers.ToArray() : [], _audienceMode == "groups" ? _audienceGroups.ToArray() : []);
             var request = new SaveQuest(holdId, _title.Trim(), _description, _mode, _published, deadline, _kind, groupSet, _required, audience,
-                RewardXp: _rewardXp, RewardGold: _rewardGold);
+                RewardXp: _rewardXp, RewardGold: _rewardGold, ProjectVideo: _mode == "group" && _projectVideo);
             QuestView[] saved;
             if (_repeating && RepeatPlan() is QuestRepeatPlan plan)
                 saved = (await Client.CreateQuestSeries(new(request, plan, _seriesRequestId), _life.Token)).Quests;

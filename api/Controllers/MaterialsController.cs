@@ -34,6 +34,7 @@ public sealed class MaterialsController(AppDbContext db, CourseAccess access) : 
         if (!ValidText(request.Title, request.Description)) return BadRequest(new { error = "invalid_material" });
         // Publishing a file is an explicit owner action, never a way to share somebody else's upload.
         if (!await db.FileAssets.AnyAsync(f => f.Id == request.FileAssetId && f.OwnerSub == sub
+            && !db.ProjectMediaReceipts.Any(m => m.FileAssetId == f.Id)
             && (f.HoldId == request.HoldId || f.HoldId == null), ct))
             return BadRequest(new { error = "invalid_file" });
         var material = new CourseMaterial

@@ -1,0 +1,148 @@
+using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mercantec.Tech.Api.Integrations.GitHub;
+
+public sealed partial class ProjectGitService
+{
+    internal async Task<ProjectRepository?> SyncAsync(Guid id, Guid? sub, long? verifiedAccount, CancellationToken ct)
+    {
+        var repo = await db.ProjectRepositories.SingleOrDefaultAsync(r => r.ProjectId == id, ct);
+        if (repo == null) return null;
+        await db.Entry(repo).ReloadAsync(ct);
+        var now = DateTimeOffset.UtcNow;
+        if (repo.Status == "provisioning" && repo.CheckedUtc > now.AddMinutes(-5)) return repo;
+        repo.Status = "provisioning";
+        repo.CheckedUtc = now;
+        repo.Error = null;
+        repo.Version++;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { throw new ClassroomGitHubException(409, "GitHub opdateres allerede. Prøv igen om lidt."); }
+
+        var org = Credential(await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct));
+        var holdId = await ProjectAccess.Active(db).Where(p => p.Id == id && !p.GitPaused).Select(p => (Guid?)p.HoldId).SingleOrDefaultAsync(ct);
+        var active = holdId.HasValue;
+        try
+        {
+            // Remove stale memberships first, even when the repo itself has been moved or archived.
+            var grants = await db.ProjectGitGrants.Where(g => g.ProjectId == id).ToListAsync(ct);
+            var activeSubs = await db.LearningGroupMembers.Where(m => m.GroupId == id && m.Group.HoldId == m.Membership.HoldId)
+                .Select(m => m.Membership.UserSub).ToArrayAsync(ct);
+            foreach (var grant in grants)
+            {
+                if (active && activeSubs.Contains(grant.UserSub) &&
+                    await db.GitHubAccountProfiles.AnyAsync(p => p.UserSub == grant.UserSub && p.GitHubId == grant.GitHubId, ct)) continue;
+                if (repo.TeamId is long team) await github.RevokeProjectGrantAsync(org, team, grant.GitHubId, ct);
+                await db.ClassroomEnrollments.Where(e => e.Workspace.GroupId == id &&
+                        e.Workspace.RepositoryId == repo.RepositoryId && e.UserSub == grant.UserSub &&
+                        e.GitHubId == grant.GitHubId && e.Status == "active")
+                    .ExecuteUpdateAsync(set => set.SetProperty(e => e.Status, "pending"), ct);
+                db.ProjectGitGrants.Remove(grant);
+                await db.SaveChangesAsync(ct);
+            }
+            if (!active) repo.Status = "archived";
+            else if (repo.RepositoryId == null && (await db.ProjectHoldSettings.AnyAsync(h => h.HoldId == holdId && h.AutomationPaused, ct) ||
+                     await db.ProjectGitPolicies.AnyAsync(p => p.HoldId == holdId && p.Paused, ct)))
+                repo.Status = "pending";
+            else
+            {
+                var name = $"lup-projekt-{id:N}";
+                var remote = await github.ProvisionRepositoryAsync(org, name, repo.Template, true, id, repo.RepositoryId, ct);
+                repo.RepositoryId = remote.Id;
+                repo.FullName = remote.FullName;
+                repo.Url = remote.HtmlUrl;
+                await db.SaveChangesAsync(ct);
+                // Match both stable keys. Unrelated or historical workspaces keep their original destination.
+                await db.ClassroomWorkspaces.Where(w => w.GroupId == id && w.RepositoryId == remote.Id &&
+                        (w.FullName != remote.FullName || w.Url != remote.HtmlUrl))
+                    .ExecuteUpdateAsync(set => set.SetProperty(w => w.FullName, remote.FullName)
+                        .SetProperty(w => w.Url, remote.HtmlUrl), ct);
+                repo.TeamId ??= await github.EnsureTeamAsync(org, name, id, ct);
+                await db.SaveChangesAsync(ct);
+                if (sub is Guid user && verifiedAccount is long account && activeSubs.Contains(user))
+                {
+                    if (!await db.LearningGroupMembers.AnyAsync(m => m.GroupId == id && m.Membership.UserSub == user, ct) ||
+                        !await ProjectAccess.Active(db).AnyAsync(p => p.Id == id, ct))
+                        throw new ClassroomGitHubException(403, "Du er ikke længere medlem af projektet.");
+                    var grant = await db.ProjectGitGrants.SingleOrDefaultAsync(g => g.ProjectId == id && g.UserSub == user, ct);
+                    if (grant != null && grant.GitHubId != account)
+                        await github.RevokeProjectGrantAsync(org, repo.TeamId.Value, grant.GitHubId, ct);
+                    if (grant == null)
+                    {
+                        grant = new() { ProjectId = id, UserSub = user };
+                        db.ProjectGitGrants.Add(grant);
+                    }
+                    // Record the verified target before the remote write, also on an interrupted request.
+                    grant.GitHubId = account;
+                    grant.Status = "pending";
+                    await db.SaveChangesAsync(ct);
+                    await github.GrantTeamAccessAsync(org, repo.TeamId.Value, remote.Id, account, false, ct);
+                    grant.Status = await github.TeamAccessActiveAsync(org, repo.TeamId.Value, account, ct) ? "active" : "invited";
+                }
+                repo.Status = "ready";
+            }
+        }
+        catch (ClassroomGitHubException ex)
+        {
+            repo.Status = ex.StatusCode == 403 ? "access" : "error";
+            repo.Error = ex.Message;
+        }
+        repo.CheckedUtc = DateTimeOffset.UtcNow;
+        repo.Version++;
+        await db.SaveChangesAsync(ct);
+        if (repo.Status == "ready" && repo.ReadmeStatus == "pending")
+            await SyncReadmeAsync(id, null, null, ct);
+        return repo;
+    }
+
+    internal async Task<ProjectReadme> SyncReadmeAsync(Guid id, SaveProjectReadme? edit, Guid? editor, CancellationToken ct)
+    {
+        var repo = await db.ProjectRepositories.SingleOrDefaultAsync(r => r.ProjectId == id, ct);
+        if (repo?.RepositoryId is not long repositoryId) throw new ClassroomGitHubException(409, "Projektets repository er endnu ikke klar.");
+        if (repo.Status == "provisioning") throw new ClassroomGitHubException(409, "GitHub opdateres. Prøv igen om lidt.");
+        var org = Credential(await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct));
+        var author = editor.HasValue
+            ? await db.ProfileNames.Where(p => p.UserSub == editor).Select(p => p.DisplayName).SingleOrDefaultAsync(ct)
+                ?? await db.LearningGroupMembers.Where(m => m.GroupId == id && m.Membership.UserSub == editor)
+                    .Select(m => m.Membership.DisplayName).FirstOrDefaultAsync(ct) ?? "Underviser"
+            : "";
+        ProjectReadme result;
+        try
+        {
+            result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct);
+            if (result.Status == "missing" && (repo.ReadmeSha != null || repo.ReadmeStatus == "removed"))
+                result = result with { Status = "removed" };
+            // Keep the last common copy if the file disappears. Re-creation requires explicit confirmation.
+            if (result.Sha != null)
+            {
+                repo.ReadmeText = result.Text;
+                repo.ReadmeAuthor = result.Author;
+                repo.ReadmeChangedUtc = result.ChangedUtc;
+            }
+            else if (repo.ReadmeText != null)
+                result = result with { Message = "README.md er slettet eller omdøbt på GitHub.", Text = repo.ReadmeText };
+            repo.ReadmeSha = result.Sha;
+            repo.DefaultBranch = result.Branch;
+            repo.ReadmeCheckedUtc = result.CheckedUtc;
+            repo.PullRequestUrl = result.PullRequestUrl;
+            repo.PullRequestNumber = int.TryParse(result.PullRequestUrl?.Split('/').Last(), out var number) ? number : null;
+            repo.ReadmeStatus = result.Status;
+        }
+        catch (ClassroomGitHubException ex) when (ex.StatusCode != 400)
+        {
+            repo.ReadmeStatus = ex.StatusCode is 403 or 404 ? "access" : "error";
+            result = new(repo.ReadmeStatus, repo.DefaultBranch, repo.ReadmeSha, repo.ReadmeText, repo.ReadmeAuthor,
+                repo.ReadmeChangedUtc, repo.ReadmeCheckedUtc, repo.PullRequestUrl, ex.Message);
+        }
+        repo.Version++;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException)
+        {
+            // An older poll must never replace a newer acknowledged state.
+            throw new ClassroomGitHubException(409, "Der kom en ny version imens. Hent README igen.");
+        }
+        return result;
+    }
+}

@@ -19,7 +19,7 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
     private sealed record Membership(string State, string Role, Account Organization, Account User);
     private sealed record RepoPermissions(bool Admin);
     private sealed record Repository(long Id, string Name, string FullName, Account Owner, string? Description,
-        bool? Private, bool IsTemplate, DateTimeOffset CreatedAt, string? Visibility, RepoPermissions? Permissions);
+        bool? Private, bool IsTemplate, DateTimeOffset CreatedAt, string? Visibility, RepoPermissions? Permissions, string? DefaultBranch = null);
     private sealed record Team(long Id, string Slug, string? Description);
 
     public async Task<ClassroomGitHubOrganization> BindOrganizationAsync(string organization, string token,

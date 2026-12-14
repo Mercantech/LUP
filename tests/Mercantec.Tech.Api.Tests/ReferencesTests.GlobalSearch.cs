@@ -99,7 +99,10 @@ public sealed partial class ReferencesTests
         Assert.All(badges.Items, hit => Assert.True(
             hit.Href.StartsWith("/badges/", StringComparison.Ordinal) || familyLinks.Contains(hit.Href), hit.Href));
         var family = await GlobalSearchAs(User(student), "Wordle", Badges);
-        Assert.Equal("/badges#spil-wordle", Assert.Single(family.Items).Href);
+        // The daily streak family and the separate single-win badge both mention Wordle.
+        Assert.Equal(2, family.Total);
+        Assert.Equal(new[] { "/badges#spil-wordle", "/badges/wordle-win" },
+            family.Items.Select(hit => hit.Href).Order(StringComparer.Ordinal).ToArray());
         var milestone = await GlobalSearchAs(User(student), "Wordle 365", Badges);
         Assert.Equal("/badges/wordle-365-dage", Assert.Single(milestone.Items).Href);
     }

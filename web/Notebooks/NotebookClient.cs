@@ -11,6 +11,12 @@ public sealed class NotebookClient(HttpClient http)
         using var response = await http.PostAsJsonAsync("notebooks/profile", new { }, ct);
         await Ensure(response, ct);
     }
+    public Task<ProjectNotebookInfo> Project(Guid id, CancellationToken ct) =>
+        Get<ProjectNotebookInfo>($"notebooks/projects/{id}", ct);
+    public Task<ProjectNotebookChange[]> ProjectHistory(Guid page, long? before, CancellationToken ct) =>
+        Get<ProjectNotebookChange[]>($"notebooks/pages/{page}/project-history?before={before}", ct);
+    public Task<ProjectNotebookText> ProjectText(Guid page, long revision, CancellationToken ct) =>
+        Get<ProjectNotebookText>($"notebooks/pages/{page}/project-history/{revision}", ct);
     public Task<NotebookInfo> Mine(CancellationToken ct) => Post<NotebookInfo>("notebooks/mine", new { }, ct);
     public async Task SetIcon(Guid notebook, Guid? iconEmojiId, CancellationToken ct)
     {
@@ -20,7 +26,8 @@ public sealed class NotebookClient(HttpClient http)
     public Task<DateOnly> Today(CancellationToken ct) => Get<DateOnly>("notebooks/today", ct);
     public Task<NotebookPageList> Pages(Guid notebook, string search, string tag, string kind, int offset, CancellationToken ct) => Get<NotebookPageList>($"notebooks/{notebook}/pages?search={E(search)}&tag={E(tag)}&kind={E(kind)}&offset={offset}&limit=100", ct);
     public Task<NotebookPageSummary[]> Shared(CancellationToken ct) => Get<NotebookPageSummary[]>("notebooks/shared", ct);
-    public Task<NotebookDocumentContext> Context(Guid page, CancellationToken ct, long? knownRevision = null) => Get<NotebookDocumentContext>($"notebooks/pages/{page}/context" + (knownRevision is long revision ? $"?knownRevision={revision}" : ""), ct);
+    public Task<NotebookDocumentContext> Context(Guid page, CancellationToken ct, long? knownRevision = null, bool metadataOnly = false) =>
+        Get<NotebookDocumentContext>($"notebooks/pages/{page}/context" + (metadataOnly ? "?metadataOnly=true" : knownRevision is long revision ? $"?knownRevision={revision}" : ""), ct);
     public Task<NotebookPageSummary> Create(Guid notebook, CreateNotebookPage body, CancellationToken ct) => Post<NotebookPageSummary>($"notebooks/{notebook}/pages", body, ct);
     public Task<NotebookPageSummary> Update(Guid page, UpdateNotebookPage body, CancellationToken ct) => Patch<NotebookPageSummary>($"notebooks/pages/{page}", body, ct);
     public async Task<NotebookPageSummary> SetPageIcon(Guid page, Guid? iconEmojiId, CancellationToken ct)

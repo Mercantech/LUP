@@ -5,7 +5,9 @@ public sealed class Notebook
     public Guid Id { get; set; }
     public Guid? IconEmojiId { get; set; }
     public Guid? CoverId { get; set; }
-    public Guid OwnerSub { get; set; }
+    public Guid? OwnerSub { get; set; }
+    public Guid? ProjectId { get; set; }
+    public string? ProjectAccessHash { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
 }
 
@@ -17,12 +19,15 @@ public sealed class NotebookProfile
     public DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
-/// <summary>Canonical Yjs state, shared by personal pages and teacher-owned template drafts.</summary>
+/// <summary>Canonical Yjs state, shared by personal pages, project pages and teacher-owned template drafts.</summary>
 public sealed class NotebookDocument
 {
     public Guid Id { get; set; }
     public Guid? NotebookId { get; set; }
     public Notebook? Notebook { get; set; }
+    // Historical identity, deliberately retained even if the hold membership is deleted.
+    public Guid? ProjectMembershipId { get; set; }
+    public bool ProjectMemberLeft { get; set; }
     public string Kind { get; set; } = "note";
     public string Title { get; set; } = "";
     public Guid? IconEmojiId { get; set; }

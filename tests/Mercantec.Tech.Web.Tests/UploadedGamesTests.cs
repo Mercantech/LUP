@@ -46,6 +46,7 @@ public sealed class UploadedGamesTests
         await page.InvokeAsync(() => navigation.NavigateTo(GamesCatalog.ProjectsPath));
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".uploaded-game")));
         Assert.Equal("Alle", page.Find("nav [aria-current=page]").TextContent);
+        Assert.Contains("Gruppeprojekter", page.Find(".projects h2").TextContent);
         Assert.Empty(page.FindAll("input[type=file]"));
         collection.WaitForAssertion(() => Assert.False(collection.Find("[data-testid=unlock-lupp]").HasAttribute("disabled")));
         Assert.Contains("Lås op gratis", collection.Find("[data-testid=unlock-lupp]").TextContent);
@@ -125,6 +126,11 @@ public sealed class UploadedGamesTests
         public Task<AvatarProfileDto> BuyItemAsync(string itemId, CancellationToken ct = default, string? expectedSubject = null) => throw new NotImplementedException();
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            if (request.RequestUri!.AbsolutePath == "/api/group-projects")
+            {
+                Assert.Equal(HttpMethod.Get, request.Method);
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(new GroupProjectBoard([], false, [], false, 0, 0)) };
+            }
             Assert.EndsWith("/me/games", request.RequestUri!.AbsolutePath);
             if (request.Method == HttpMethod.Get) return new(HttpStatusCode.OK) { Content = JsonContent.Create(uploaded ? new[] { Game } : []) };
             UploadCalls++; UploadSubject = request.Headers.GetValues("X-LUP-Game-Subject").Single();

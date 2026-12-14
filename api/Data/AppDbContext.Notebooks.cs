@@ -40,8 +40,9 @@ public partial class AppDbContext
             e.Property(x => x.TagsJson).IsRequired();
             e.Property(x => x.SearchText).IsRequired();
             e.Property(x => x.AssetIdsJson).IsRequired();
-            e.HasOne(x => x.Notebook).WithMany().HasForeignKey(x => x.NotebookId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<NotebookDocument>().WithMany().HasForeignKey(x => x.ParentPageId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Notebook).WithMany().HasForeignKey(x => x.NotebookId).OnDelete(DeleteBehavior.Cascade);
+            // Allow simultaneous removal of empty project pages. Deleting a parent alone is still blocked.
+            e.HasOne<NotebookDocument>().WithMany().HasForeignKey(x => x.ParentPageId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Hold>().WithMany().HasForeignKey(x => x.HoldId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.NotebookId, x.ParentPageId });
             e.HasIndex(x => new { x.NotebookId, x.TemplateId, x.PeriodKey }).IsUnique()

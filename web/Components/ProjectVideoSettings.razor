@@ -1,0 +1,84 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+@implements IDisposable
+
+<section class="video-settings" aria-label="Videoquests">
+    <h3>Quests til demovideo</h3>
+    <p>Vælg de gruppequests, som en ny demovideo kan løse. Hvis flere passer til samme projekt, vælger gruppen én før upload.</p>
+    @if (_settings?.Any(s => s.Paused) == true)
+    {
+        <p role="status">Automatisk godkendelse er sat på pause for holdet. Tidligere videoer bliver ikke godkendt, når den startes igen.</p>
+    }
+    @if (_error != null)
+    {
+        <p role="alert">@_error</p>
+        <button type="button" class="secondary" @onclick="Refresh">Hent igen</button>
+    }
+    else if (_settings == null) { <p role="status">Henter gruppequests…</p> }
+    else if (_settings.Length == 0) { <p>Opret en quest med afleveringsformen Gruppe under holdets quests.</p> }
+    @foreach (var setting in _settings ?? [])
+    {
+        var rule = setting.Rule;
+        <div class="rule">
+            <label>
+                <input type="checkbox" checked="@rule.Enabled" disabled="@_saving"
+                    @onchange="args => Set(rule.QuestId, args.Value is true)" />
+                <span>@rule.Title <small>@rule.QuestId.ToString("N")[..8]</small></span>
+            </label>
+            <div class="scope">
+                <a href="@($"/quests/{rule.QuestId}?hold={HoldId}")">Åbn quest</a>
+                <span>@(rule.Published ? "Udgivet" : "Kladde")</span>
+                <span>@(rule.CourseTitle ?? "Hele holdets forløb")</span>
+                <span>@(rule.DeadlineUtc is DateTimeOffset deadline ? $"Frist {HoldTime.Display(deadline)}" : "Ingen frist")</span>
+                <span>@rule.RewardXp XP og @rule.RewardGold guld</span>
+            </div>
+            @if (rule.Enabled && !setting.Paused)
+            {
+                <p>@(!rule.Published ? "Udgiv questen for at aktivere reglen." :
+                    setting.Groups.Length > 0 ? $"Gælder for {string.Join(", ", setting.Groups)}" :
+                    "Ingen grupper passer til reglen endnu. Kontrollér forløb, gruppesæt og målgruppe.")</p>
+            }
+        </div>
+    }
+    @if (_notice != null) { <p role="status">@_notice</p> }
+</section>
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    private Guid _loaded;
+    private readonly CancellationTokenSource _stop = new();
+    private ProjectVideoSetting[]? _settings;
+    private bool _saving;
+    private string? _error, _notice;
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loaded == HoldId) return Task.CompletedTask;
+        _loaded = HoldId;
+        _settings = null;
+        return Refresh();
+    }
+
+    private Task Refresh() => Set(null, false);
+
+    private async Task Set(Guid? quest, bool enabled)
+    {
+        var hold = HoldId;
+        _error = _notice = null;
+        _saving = true;
+        try
+        {
+            if (quest is Guid id) await Client.SetVideoRule(hold, id, enabled, _stop.Token);
+            var settings = await Client.VideoSettings(hold, _stop.Token);
+            if (hold != HoldId) return;
+            _settings = settings;
+            if (quest.HasValue) _notice = "Reglen er gemt. Ændringen gælder nye videoer.";
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            if (hold == HoldId) _error = "Reglerne kunne ikke opdateres. Hent dem igen for at se, hvad der er gemt.";
+        }
+        finally { if (hold == HoldId) _saving = false; }
+    }
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

@@ -1,7 +1,7 @@
 namespace Mercantec.Tech.Contracts;
 
 public sealed record CvItem(string Id, string Title, string Detail, string? Evidence = null,
-    DateOnly? Date = null, string? Image = null, Guid? ProofToken = null, Guid? GitHubWorkspaceId = null);
+    DateOnly? Date = null, string? Image = null, Guid? ProofToken = null, Guid? GitHubWorkspaceId = null, Guid? GroupProjectId = null);
 
 public sealed record CvContributionSuggestion(string? Text);
 

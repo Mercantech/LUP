@@ -1,0 +1,204 @@
+@page "/projects/group/{Id:guid}"
+@page "/projects/group/{Id:guid}/{Section}"
+@using Mercantec.Tech.Web.Navigation
+@inject HttpClient Http
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>@(_project?.Title ?? "Gruppeprojekt") · LUP</PageTitle>
+@if (Auth.IsInitialized && !Auth.IsAuthenticated)
+{
+    <a class="action" href="@Auth.LoginPath()">Log ind for at åbne projektet</a>
+}
+else if (ViewAs.IsActive)
+{
+    <p>Afslut elevvisningen for at åbne gruppens private projekt.</p>
+}
+else if (_project is { } p)
+{
+    <main class="project" @key="p.Id">
+        <nav class="crumbs" aria-label="Tilbage til hold og projekter">
+            <a href="/projects/mine">Mine projekter</a><span>/</span>
+            <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">@p.HoldName</a><span>/</span>
+            <a href="@WorkspaceNavigation.View(p.WorkspaceId, "groups", groupId: p.Id)">@p.GroupName</a>
+        </nav>
+        <header class="intro">
+            <a class="cover" href="@Link("video")" aria-label="Projektbillede og medier">
+                @if (p.CoverId.HasValue) { <ProjectCover FileAssetId="p.CoverId" Alt="@(p.CoverAlt ?? p.Title)" /> }
+                else { <UiIcon Name="image" /><small>Projektbillede</small> }
+            </a>
+            <div class="identity">
+                <small>@p.Plan · @p.SetName</small>
+                <h1>@p.Title</h1>
+                <p>@string.Join(" · ", p.Members)</p>
+            </div>
+            @if (!_editing)
+            {
+                <button class="secondary" @onclick="Edit">Redigér projekt</button>
+            }
+        </header>
+        @if (_error != null) { <p role="alert">@_error <button class="secondary" @onclick="Reload">Hent igen</button></p> }
+        @if (_editing)
+        {
+            <form class="panel edit" @onsubmit="Save" @onsubmit:preventDefault>
+                <label class="field">Projektnavn<input @bind="_title" maxlength="180" required /></label>
+                <label class="field">Beskrivelse<textarea @bind="_description" maxlength="4000" rows="4"></textarea></label>
+                @if (p.CanManage)
+                {
+                    <div class="actions">
+                        <label class="field">Fra<input type="date" @bind="_start" /></label>
+                        <label class="field">Til<input type="date" @bind="_end" /></label>
+                    </div>
+                    <strong>Undervisningsforløb på holdet</strong>
+                    @foreach (var c in p.Courses)
+                    {
+                        <label><input type="checkbox" checked="@_courses.Contains(c.Id)" @onchange="e => Toggle(c.Id, e.Value is true)" /> @c.Title @(!c.Published ? "· Kladde" : "")</label>
+                    }
+                    @if (p.Courses.Length == 0) { <a href="@WorkspaceNavigation.View(p.WorkspaceId, "content")">Opret et forløb på holdet</a> }
+                }
+                <div class="actions">
+                    <button class="action" disabled="@_saving">Gem projekt</button>
+                    <button type="button" class="secondary" @onclick="() => _editing = false">Annullér</button>
+                </div>
+            </form>
+        }
+        <nav class="tabs" aria-label="Projekt">
+            @foreach (var tab in Tabs)
+            {
+                <a href="@Link(tab.Key)" aria-current="@(Tab == tab.Key ? "page" : null)">@tab.Text</a>
+            }
+        </nav>
+        @if (Tab == "git")
+        {
+            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" />
+            @if (p.CanManage) { <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">Åbn holdets Git-indstillinger</a> }
+        }
+        else if (Tab == "notes")
+        {
+            <ProjectNotebookPanel @key="p.Id" ProjectId="p.Id" HoldId="p.HoldId" CanManage="p.CanManage" />
+        }
+        else
+        {
+            <div class="layout">
+                <div class="body">
+                    @if (Tab == "" && p.Description.Length > 0) { <p class="description">@p.Description</p> }
+                    <ProjectMediaPanel @key="p.Id" ProjectId="p.Id" HoldId="p.HoldId" CanManage="p.CanManage" OnChanged="Refresh" />
+                </div>
+                <aside>
+                    <section>
+                        <h2>Gruppens quests</h2>
+                        @if (p.Quests.Length == 0) { <p>Der er ingen tilknyttede gruppequests endnu.</p> }
+                        @foreach (var q in p.Quests)
+                        {
+                            <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
+                                <strong>@q.Title</strong>
+                                <span>@(q.Published ? q.Revision > 0 ? $"Version {q.Revision} · {q.ApprovedMembers.Length} godkendt" : q.Video ? "Aflever en demovideo" : "Åbn opgaven" : "Kladde")</span>
+                                @if (q.DeadlineUtc.HasValue) { <span>Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
+                                @if (q.FeedbackCount > 0) { <span>Læs feedback (@q.FeedbackCount)</span> }
+                            </a>
+                        }
+                    </section>
+                    <section>
+                        <h2>Arbejdsrum</h2>
+                        <a class="quest" href="@Link("git")"><strong>Git og README</strong><span>@ProjectLabels.Git(p.GitStatus)</span></a>
+                        <a class="quest" href="@Link("notes")"><strong>Fælles notesbog</strong><span>@p.PageCount sider</span></a>
+                    </section>
+                    <section>
+                        <h2>Undervisning</h2>
+                        @if (p.ClassName != "") { <p>Klasse · @p.ClassName</p> }
+                        @if (p.Teacher != "") { <p>Underviser · @p.Teacher</p> }
+                        @if (p.StartsOn != null || p.EndsOn != null) { <p>@(p.StartsOn?.ToString("dd.MM.yy") ?? "…") – @(p.EndsOn?.ToString("dd.MM.yy") ?? "…")</p> }
+                        @if (!p.Courses.Any(c => c.Selected))
+                        {
+                            @if (p.CanManage) { <button class="secondary" @onclick="Edit">Vælg forløb</button> }
+                            else { <p>Afventer et udgivet forløb.</p> }
+                        }
+                        @foreach (var c in p.Courses.Where(c => c.Selected))
+                        {
+                            <details><summary>@c.Title @(!c.Published ? "· Kladde" : "")</summary>
+                                <p class="description">@c.Goals</p>
+                                <a href="@WorkspaceNavigation.View(p.WorkspaceId,"content",c.Id)">Se undervisningsforløb</a>
+                            </details>
+                        }
+                        @if (p.Subjects.Length > 0) { <details><summary>Holdets fag</summary><p>@string.Join(" · ", p.Subjects)</p></details> }
+                    </section>
+                </aside>
+            </div>
+        }
+    </main>
+}
+else if (_error != null)
+{
+    <p role="alert">@_error</p><a href="/projects/mine">Til Mine projekter</a>
+}
+else { <p role="status">Henter projektet…</p> }
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Parameter] public string? Section { get; set; }
+    private static readonly (string Key, string Text)[] Tabs = [("", "Overblik"), ("video", "Video og billede"), ("git", "Git og README"), ("notes", "Notesbog")];
+    private string Tab => Tabs.Any(t => t.Key == Section) ? Section! : "";
+    private string Link(string key) => $"/projects/group/{Id}" + (key == "" ? "" : "/" + key);
+    private ProjectCard? _project;
+    private string? _error;
+    private string _title = "", _description = "";
+    private DateOnly? _start, _end;
+    private HashSet<Guid> _courses = [];
+    private bool _editing, _saving;
+    private CancellationTokenSource _life = new();
+    private int _load;
+    protected override void OnInitialized() { Auth.AuthStateChanged += Changed; ViewAs.Changed += Changed; }
+    private void Changed() => _ = InvokeAsync(async () => { await Reload(); StateHasChanged(); });
+    protected override Task OnParametersSetAsync() => Reload();
+    private Task Reload()
+    {
+        _project = null;
+        _editing = false;
+        return Refresh();
+    }
+    private async Task Refresh()
+    {
+        var index = ++_load;
+        _error = null;
+        if (!Auth.IsAuthenticated || ViewAs.IsActive) return;
+        try
+        {
+            var data = await Http.GetFromJsonAsync<ProjectCard>($"group-projects/{Id}", _life.Token);
+            if (index == _load) _project = data;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (index == _load) { _project = null; _error = "Projektet kunne ikke åbnes. Tjek, at gruppen er aktiv, og at du har adgang."; }
+        }
+    }
+    private void Edit()
+    {
+        var p = _project!;
+        _title = p.Title; _description = p.Description;
+        _start = p.StartsOn; _end = p.EndsOn;
+        _courses = p.Courses.Where(c => c.Selected).Select(c => c.Id).ToHashSet();
+        _editVersion = p.Version;
+        _editing = true;
+    }
+    private int _editVersion;
+    private void Toggle(Guid id, bool value) { if (value) _courses.Add(id); else _courses.Remove(id); }
+    private async Task Save()
+    {
+        if (_saving || _project is not { } p) return;
+        if (_start > _end || string.IsNullOrWhiteSpace(_title)) { _error = "Kontrollér navn og datoer."; return; }
+        _saving = true;
+        try
+        {
+            using var response = await Http.PutAsJsonAsync($"group-projects/{p.Id}",
+                new EditGroupProject(_title, _description, _editVersion, p.CanManage ? _courses.ToArray() : null, _start, _end), _life.Token);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            { _error = "Projektet er ændret. Kopiér dine rettelser, og hent den nyeste version."; return; }
+            response.EnsureSuccessStatusCode();
+            await Reload();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = "Ændringerne kunne ikke gemmes."; }
+        finally { _saving = false; }
+    }
+    public void Dispose() { Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; _life.Cancel(); _life.Dispose(); }
+}

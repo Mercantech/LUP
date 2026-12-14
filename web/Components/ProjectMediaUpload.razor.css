@@ -1,0 +1,12 @@
+.upload { display:grid; gap:.9rem; min-width:0; }
+.upload p, .upload label { margin:0; }
+.picker, .reward { display:grid; gap:.45rem; }
+.picker { font-weight:600; }
+.picker ::deep input { max-width:100%; min-width:0; color:inherit; }
+.picker ::deep input::file-selector-button { font-family:inherit; color:var(--blue); background:var(--tint); border:1px solid var(--rule); border-radius:.45rem; padding:.55rem .8rem; cursor:pointer; }
+.reward { border-inline-start:.22rem solid var(--blue); padding:.3rem 0 .3rem .9rem; }
+.reward a { font-weight:700; color:var(--blue); }
+.upload small { color:var(--muted); font-weight:400; }
+.buttons { display:flex; flex-wrap:wrap; gap:.6rem; }
+progress { display:block; accent-color:var(--blue); width:100%; }
+[role="alert"] { color:var(--danger,#a32430); }

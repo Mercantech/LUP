@@ -8,6 +8,7 @@ public sealed class StandardQuest
     public ICollection<StandardQuestPlan> Plans { get; set; } = new List<StandardQuestPlan>();
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
+    public bool ProjectVideo { get; set; }
     public string SubmissionMode { get; set; } = "individual";
     public string Kind { get; set; } = "main";
     public bool Required { get; set; } = true;

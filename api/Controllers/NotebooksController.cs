@@ -103,7 +103,7 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         var query = access.ReadableDocuments(User).AsNoTracking().Where(d => d.NotebookId != null
-            && d.Notebook!.OwnerSub != sub && db.NotebookShares.Any(s => s.RecipientSub == sub
+            && d.Notebook!.ProjectId == null && d.Notebook.OwnerSub != sub && db.NotebookShares.Any(s => s.RecipientSub == sub
                 && s.NotebookId == d.NotebookId && (s.PageId == null || s.PageId == d.Id)));
         var rows = await Project(query).ToListAsync(ct);
         var visible = rows.Select(d => d.Id).ToHashSet();
@@ -127,7 +127,7 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
     }
 
     [HttpGet("pages/{id:guid}/context")]
-    public async Task<IActionResult> Context(Guid id, CancellationToken ct, long? knownRevision = null)
+    public async Task<IActionResult> Context(Guid id, CancellationToken ct, long? knownRevision = null, bool metadataOnly = false)
     {
         // SQL CASE avoids fetching/toasting the large binary for an unchanged reader, while
         // access, page labels and link targets are still refreshed on every poll.
@@ -136,9 +136,10 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
             .Select(d => new
             {
                 d.Id, d.NotebookId, d.Title, d.Kind, d.UpdatedAtUtc, d.Revision, d.Fingerprint,
+                ProjectId = d.Notebook == null ? null : d.Notebook.ProjectId,
                 d.TagsJson, d.PeriodStart, d.HoldId, d.LifecycleVersion, d.IconEmojiId, d.CoverId,
                 NotebookCoverId = coveredNotebooks.Where(n => n.Id == d.NotebookId).Select(n => n.CoverId).FirstOrDefault(),
-                YjsState = knownRevision != null && knownRevision == d.Revision ? null : d.YjsState
+                YjsState = metadataOnly || knownRevision != null && knownRevision == d.Revision ? null : d.YjsState
             }).SingleOrDefaultAsync(ct);
         if (document is null) return NotFound();
         var pages = document.NotebookId is Guid notebookId ? await ReadTreeLinks(notebookId, ct) : [];
@@ -149,7 +150,7 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
             document.YjsState is { Length: > 0 } bytes ? Convert.ToBase64String(bytes) : null,
             document.UpdatedAtUtc, document.Revision, document.Fingerprint, pages,
             ReadTags(document.TagsJson), document.PeriodStart, document.HoldId, document.LifecycleVersion, document.IconEmojiId,
-            document.CoverId, document.NotebookCoverId));
+            document.CoverId, document.NotebookCoverId, document.ProjectId));
     }
 
     [HttpPost("{notebookId:guid}/pages")]
@@ -365,10 +366,10 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
     {
         if (UserClaims.GetSub(User) is not Guid) return Unauthorized();
         if (!UserClaims.IsTeacher(User)) return Forbid();
-        var query = db.Notebooks.AsNoTracking();
+        var query = db.Notebooks.AsNoTracking().Where(n => n.ProjectId == null);
         if (holdId is Guid hold) query = query.Where(n => db.Memberships.Any(m => m.HoldId == hold && m.UserSub == n.OwnerSub));
         var notebooks = await query.ToListAsync(ct);
-        var owners = notebooks.Select(n => n.OwnerSub).ToArray();
+        var owners = notebooks.Select(n => n.OwnerSub!.Value).ToArray();
         var profiles = await db.NotebookProfiles.AsNoTracking().Where(p => owners.Contains(p.Sub)).ToDictionaryAsync(p => p.Sub, ct);
         var memberships = await (from m in db.Memberships.AsNoTracking() join h in db.Hold on m.HoldId equals h.Id
             where m.UserSub != null && owners.Contains(m.UserSub.Value)
@@ -381,7 +382,7 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
         {
             var pages = byNotebook[n.Id];
             var latest = pages.OrderByDescending(d => d.UpdatedAtUtc).ThenBy(d => d.Id).FirstOrDefault();
-            return new TeacherNotebookView(n.Id, n.OwnerSub, profiles.GetValueOrDefault(n.OwnerSub)?.DisplayName ?? "LUP-bruger",
+            return new TeacherNotebookView(n.Id, n.OwnerSub!.Value, profiles.GetValueOrDefault(n.OwnerSub.Value)?.DisplayName ?? "LUP-bruger",
                 memberships.Where(m => m.Sub == n.OwnerSub).Select(m => m.Name).Distinct().Order().ToArray(),
                 pages.Where(d => d.Kind == "journal").Select(d => d.PeriodStart).Max(),
                 latest?.UpdatedAtUtc ?? n.CreatedAtUtc, n.IconEmojiId, latest?.LastEditedByName, latest is not null, n.CoverId);
@@ -395,9 +396,11 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
     public async Task<IActionResult> AuthorizeDocument(AuthorizeNotionCollaboration input, CancellationToken ct)
     {
         if (!TryDocumentId(input.DocumentName, out var id)) return BadRequest(new { error = "invalid_document" });
-        if (!await access.CanEditAsync(id, User, ct)) return NotFound();
-        var version = await db.NotebookDocuments.Where(d => d.Id == id).Select(d => (long?)d.LifecycleVersion).SingleOrDefaultAsync(ct);
-        return version is long lifecycle ? Ok(new NotionCollaborationAccess(id, true, UserClaims.EditorName(User), lifecycle)) : NotFound();
+        var grant = await access.EditableDocuments(User).Where(d => d.Id == id)
+            .Select(d => new { d.LifecycleVersion, IsProject = d.Notebook != null && d.Notebook.ProjectId != null })
+            .SingleOrDefaultAsync(ct);
+        return grant is null ? NotFound() : Ok(new NotionCollaborationAccess(id, true,
+            UserClaims.EditorName(User), grant.LifecycleVersion, grant.IsProject ? UserClaims.GetSub(User) : null));
     }
 
     public static bool TryDocumentId(string? name, out Guid id)
@@ -420,8 +423,9 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
     private async Task<bool> CanOpenNotebook(Guid id, CancellationToken ct)
     {
         if (UserClaims.GetSub(User) is not Guid sub) return false;
-        return await db.Notebooks.AnyAsync(n => n.Id == id && (n.OwnerSub == sub || UserClaims.IsTeacher(User)
-            || db.NotebookShares.Any(s => s.NotebookId == id && s.RecipientSub == sub)), ct);
+        return await access.ReadableWholeNotebooks(User).AnyAsync(n => n.Id == id, ct)
+            || await db.Notebooks.AnyAsync(n => n.Id == id && n.ProjectId == null
+                && db.NotebookShares.Any(s => s.NotebookId == id && s.RecipientSub == sub), ct);
     }
 
     private async Task<NotebookProfile> RegisterProfile(Guid sub, CancellationToken ct)

@@ -53,7 +53,7 @@ else
                 @foreach (var quest in _quests.OrderBy(q => q.DeadlineUtc ?? DateTimeOffset.MaxValue))
                 {
                     <article class="assignment-quest">
-                        <div><div class="assignment-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (!quest.Published) { <span>Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="assignment-description-preview">@quest.Description</p><p class="assignment-help">@ModeLabel(quest.SubmissionMode) @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span>· Frist @HoldTime.Display(deadline)</span> }</p></div>
+                        <div><div class="assignment-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (!quest.Published) { <span>Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="assignment-description-preview">@quest.Description</p><p class="assignment-help">@ModeLabel(quest.SubmissionMode) @if (quest.VideoGroupIds is [var projectId] && !ViewAs.IsActive) { <a href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span>· Frist @HoldTime.Display(deadline)</span> }</p></div>
                         <a class="secondary" href="@QuestHref(quest.Id)">@(CanManage ? "Se afleveringer" : "Åbn quest og aflevering")</a>
                     </article>
                 }
@@ -90,6 +90,17 @@ else
                     <h2 id="submission-title">@(CanManage ? "Afleveringer" : "Din aflevering")</h2>
                     @if (!CanManage && _quest.Published)
                     {
+                        @if (_quest.ProjectVideo && _quest.VideoGroupIds is { Length: > 0 })
+                        {
+                            <div class="assignment-guidance">
+                                <strong>En godkendt videofil løser denne quest for hele gruppen</strong>
+                                <p>Vælg demovideo på projektet. Ved flere videoquests skal du vælge »@_quest.Title« (@_quest.Id.ToString("N")[..8]).</p>
+                                @foreach (var group in SubmissionGroups.Where(g => _quest.VideoGroupIds.Contains(g.Id)))
+                                {
+                                    <p><a href="@($"/projects/group/{group.Id}/video?quest={_quest.Id}")">Åbn demovideo for @group.Name</a></p>
+                                }
+                            </div>
+                        }
                         @if (_quest.SubmissionMode == "group" && !SubmissionGroups.Any()
                             && (_submission is null || !_submission.CanEdit && _submission.State is "draft" or "changes-requested"))
                         {
@@ -153,7 +164,7 @@ else
                                       <p class="assignment-help">@(revision.GitHubCaptureStatus == "empty" ? "Der var ingen commits i repositoryet ved aflevering." : "GitHub kunne ikke bekræfte et commit ved aflevering.")</p>
                                   }
                                   @foreach (var file in revision.Files) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }
-                                @if (revision.Feedback.Length > 0) { <h4>Feedback fra din underviser</h4> }
+                                @if (revision.Feedback.Length > 0) { <h4>@(revision.Feedback.Any(f => f.AutomaticProjectVideo) ? "Godkendelse og feedback" : "Feedback fra din underviser")</h4> }
                                 @foreach (var feedback in revision.Feedback.OrderBy(f => f.CreatedAtUtc))
                                 {
                                     var targeted = FeedbackNoticeId == feedback.Id;

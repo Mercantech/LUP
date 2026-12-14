@@ -1,0 +1,193 @@
+@using Mercantec.Tech.Web.Navigation
+@inject HttpClient Http
+@implements IDisposable
+
+<section class="projects" aria-label="Gruppeprojekter">
+    <div class="top">
+        <h2>Gruppeprojekter</h2>
+        <div class="actions">
+            @if (_board?.CanManage == true)
+            {
+                <a class="secondary" href="@WorkspaceNavigation.View(WorkspaceId,"groups")">Redigér grupper</a>
+                <button class="secondary" aria-expanded="@_settings" @onclick="() => _settings = !_settings">@(_settings ? "Luk indstillinger" : "Projektindstillinger")</button>
+            }
+            <button type="button" class="secondary" @onclick="Load" disabled="@_busy">Opdatér</button>
+        </div>
+    </div>
+    @if (_error != null) { <p role="alert">@_error</p> }
+    @if (_board is { } board)
+    {
+        @if (board.CanManage)
+        {
+            @if (board.MissingProjects > 0)
+            {
+                <div class="attention">@board.MissingProjects grupper mangler et projekt. <button class="secondary" @onclick="() => _settings = true">Gennemgå eksisterende grupper</button></div>
+            }
+            @if (board.AutomationPaused) { <p class="attention">Automatisk Git-oprettelse og videobelønninger er sat på pause.</p> }
+            @if (_settings)
+            {
+                <section class="config">
+                    <ProjectImportPanel @key="HoldId" HoldId="HoldId" OnChanged="Load" />
+                    <div class="top">
+                        <div><h3>Automatik for holdet</h3><p>En pause bevarer projekter, filer og tidligere belønninger.</p></div>
+                        <button type="button" class="secondary" @onclick="Switch" disabled="@_busy">@(board.AutomationPaused ? "Genoptag automatik" : "Sæt automatik på pause")</button>
+                    </div>
+                    <details>
+                        <summary>Arkivér eller gendan enkelte projekter · @(board.Archived?.Length ?? 0) i arkivet</summary>
+                        <p>Arkivering lukker projektet og gruppens LUP-styrede Git-adgang. Gruppen, notesbogen, filer og tidligere afleveringer bevares. Arkiverede gruppesæt gendannes under Klassen.</p>
+                        @foreach (var entry in board.Archived ?? [])
+                        {
+                            <div class="top"><strong>@entry.Title · @entry.Group</strong>
+                                <button class="secondary" disabled="@_busy" @onclick="() => Archive(entry.Id, entry.Version, false)">Gendan projekt</button>
+                            </div>
+                        }
+                        @foreach (var item in board.Projects)
+                        {
+                            <div class="top">
+                                <strong>@item.Title · @item.GroupName</strong>
+                                @if (_confirm == item.Id)
+                                {
+                                    <div class="actions">
+                                        <button class="secondary" @onclick="() => _confirm = null">Annullér</button>
+                                        <button class="action" disabled="@_busy" @onclick="() => Archive(item.Id, item.Version, true)">Bekræft arkivering</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button class="secondary" disabled="@(_busy || item.Processing)" @onclick="() => _confirm = item.Id">@(item.Processing ? "Afventer fil" : "Arkivér projekt")</button>
+                                }
+                            </div>
+                        }
+                    </details>
+                    <ProjectGitSettings @key="(HoldId, board.AutomationPaused)" HoldId="HoldId" />
+                    <ProjectVideoSettings @key="(HoldId, board.SettingsVersion, true)" HoldId="HoldId" />
+                </section>
+            }
+            var videos = board.Projects.SelectMany(p => p.Quests).Where(q => q.Video && q.Published).ToArray();
+            var submissions = videos.Where(v => v.SubmissionId.HasValue).DistinctBy(v => v.SubmissionId).Count();
+            var completed = videos.SelectMany(v => v.ApprovedMembers).Distinct().Count();
+            <div class="totals">
+                <div><b>@board.Projects.Length</b>@(board.Projects.Length == 1 ? "aktivt projekt" : "aktive projekter")</div>
+                <div><b>@submissions</b>@(submissions == 1 ? "gruppeaflevering med video" : "gruppeafleveringer med video")</div>
+                <div><b>@completed</b>@(completed == 1 ? "elev med løst videoquest" : "elever med løst videoquest")</div>
+                <div><b>@board.Ungrouped.Length</b>@(board.Ungrouped.Length == 1 ? "elev uden projekt" : "elever uden projekt")</div>
+            </div>
+            <div class="tools">
+                <label class="field">Søg<input type="search" placeholder="Projekt, gruppe eller elev" @bind="_query" @bind:event="oninput" /></label>
+                <label class="field">Vis<select @bind="_filter">
+                    <option value="">Alle projekter</option><option value="missing">Elever uden gruppeprojekt</option>
+                    <option value="git">Mangler repo</option><option value="access">Mangler Git-adgang</option>
+                    <option value="video">Mangler video</option><option value="sync">Git- eller README-fejl</option>
+                    <option value="done">Løst videoquest</option><option value="course">Mangler forløb</option>
+                </select></label>
+            </div>
+            @if (board.Ungrouped.Length > 0 && _filter is "" or "missing")
+            {
+                <p class="attention">Uden gruppeprojekt · @string.Join(", ", board.Ungrouped.Where(Matches))</p>
+            }
+        }
+        @if (board.Projects.Length == 0 || !board.Projects.Any(Show) && _filter != "missing")
+        {
+            <p class="empty">@(board.Projects.Length > 0 ? "Ingen projekter matcher filtrene." : board.CanManage ? "Gem en gruppe for at oprette dens projekt og notesbog." : "Når du får en gruppe, kan du åbne dens projekt her.")</p>
+        }
+        @if (_filter == "missing" && board.Ungrouped.Length == 0) { <p>Alle elever har et gruppeprojekt.</p> }
+        <div class="cards">
+            @foreach (var p in board.Projects.Where(Show))
+            {
+                var path = $"/projects/group/{p.Id}";
+                <article @key="p.Id">
+                    <header>
+                        <div class="thumb">
+                            @if (p.CoverId != null) { <ProjectCover FileAssetId="p.CoverId" Alt="@(p.CoverAlt ?? p.Title)" /> }
+                            else { <UiIcon Name="screen" /> }
+                        </div>
+                        <div><small>@p.HoldName · @p.Plan</small><h3><a href="@path">@p.Title</a></h3><small>@p.SetName · @p.GroupName</small></div>
+                    </header>
+                    <p class="members">@string.Join(" · ", p.Members)</p>
+                    @if (p.CanManage && !p.Courses.Any(c => c.Selected)) { <a href="@path">Vælg forløb</a> }
+                    <div class="links">
+                        <a href="@(path + "/git")" class="@Status(p.GitStatus)"><strong>Git</strong><span>@ProjectLabels.Git(p.GitStatus)</span></a>
+                        <a href="@(path + "/git")" class="@Status(p.ReadmeStatus)"><strong>README</strong><span>@ProjectLabels.Readme(p.ReadmeStatus)</span></a>
+                        <a href="@(path + "/notes")"><strong>Notesbog</strong><span>@p.PageCount sider</span></a>
+                        <a href="@(path + "/video")" class="@(p.VideoCount > 0 ? "complete" : p.Processing ? "waiting" : "")"><strong>Video</strong><span>@(p.Processing ? "Behandler fil" : p.VideoCount == 0 ? "Ingen video" : $"Version {p.VideoCount}")</span></a>
+                    </div>
+                    @if (p.MissingAccess && p.GitStatus is "ready" or "access") { <a href="@(path + "/git")">Tjek manglende Git-adgang</a> }
+                    @foreach (var q in p.Quests.Where(q => q.Video))
+                    {
+                        <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
+                            <strong>@q.Title</strong> · @(!q.Published ? "Kladde" : q.Revision > 0 ? $"v{q.Revision} · {q.ApprovedMembers.Length} godkendt" : "Afventer video")
+                            @if (q.DeadlineUtc != null) { <span> · Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
+                            @if (q.FeedbackCount > 0) { <span> · Feedback (@q.FeedbackCount)</span> }
+                        </a>
+                    }
+                    <a class="open" href="@path">Åbn projekt <UiIcon Name="arrow" /></a>
+                </article>
+            }
+        </div>
+    }
+    else if (_busy) { <p role="status">Henter projekter…</p> }
+</section>
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public Guid WorkspaceId { get; set; }
+    private GroupProjectBoard? _board;
+    private bool _busy, _settings;
+    private string? _error;
+    private string _filter = "", _query = "";
+    private readonly CancellationTokenSource _life = new();
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load()
+    {
+        _busy = true;
+        _error = null;
+        try { _board = await Http.GetFromJsonAsync<GroupProjectBoard>("group-projects" + (HoldId == Guid.Empty ? "" : $"?holdId={HoldId}"), _life.Token); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        { _board = null; _error = "Projekterne kunne ikke hentes. Prøv at opdatere."; }
+        finally { _busy = false; }
+    }
+    private Guid? _confirm;
+    private async Task Archive(Guid id, int version, bool archive)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            using var response = await Http.PutAsJsonAsync($"group-projects/{id}/archive", new ProjectSwitch(archive, version), _life.Token);
+            response.EnsureSuccessStatusCode();
+            _confirm = null;
+            await Load();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _error = "Projektet kunne ikke flyttes. Opdatér holdet og vent på eventuelle filoverførsler."; }
+        finally { _busy = false; }
+    }
+    private async Task Switch()
+    {
+        if (_board == null || _busy) return;
+        _busy = true;
+        try
+        {
+            using var res = await Http.PutAsJsonAsync($"group-projects/hold/{HoldId}/automation",
+                new ProjectSwitch(!_board.AutomationPaused, _board.SettingsVersion), _life.Token);
+            res.EnsureSuccessStatusCode();
+            await Load();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        { _error = "Automatikken blev ikke ændret. Opdatér holdet og prøv igen."; }
+        finally { _busy = false; }
+    }
+    private static string Status(string status) => status switch
+    {
+        "ready" or "synced" => "complete", "error" or "conflict" or "blocked" or "access" or "declined" or "removed" => "attention-link",
+        "setup" or "choice" or "approval" or "pending" or "provisioning" => "waiting", _ => ""
+    };
+    private bool Matches(string text) => text.Contains(_query.Trim(), StringComparison.CurrentCultureIgnoreCase);
+    private bool Show(ProjectCard p) => (Matches(p.Title) || Matches(p.GroupName) || p.Members.Any(Matches)) && _filter switch
+    {
+        "missing" => false, "git" => p.GitStatus != "ready", "access" => p.MissingAccess,
+        "video" => p.VideoCount == 0, "sync" => p.GitStatus == "error" || p.ReadmeStatus is "error" or "access" or "removed" or "blocked" or "conflict" or "declined",
+        "done" => p.Quests.Any(q => q.Video && q.ApprovedMembers.Length > 0), "course" => !p.Courses.Any(c => c.Selected), _ => true
+    };
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

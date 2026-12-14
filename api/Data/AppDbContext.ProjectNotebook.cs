@@ -1,0 +1,35 @@
+using Mercantec.Tech.Api.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mercantec.Tech.Api.Data;
+
+public partial class AppDbContext
+{
+    public DbSet<ProjectNotebookRevision> ProjectNotebookRevisions => Set<ProjectNotebookRevision>();
+
+    private static void ConfigureProjectNotebook(ModelBuilder model)
+    {
+        model.Entity<Notebook>(e =>
+        {
+            // A project is never owned by an individual. Personal shares cannot grant project access.
+            e.ToTable("notebooks", t => t.HasCheckConstraint("CK_notebooks_scope",
+                "(\"OwnerSub\" IS NULL) <> (\"ProjectId\" IS NULL)"));
+            e.HasOne<GroupProject>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ProjectId).IsUnique();
+            e.Property(x => x.ProjectAccessHash).HasMaxLength(64).IsConcurrencyToken();
+        });
+        model.Entity<NotebookDocument>(e =>
+        {
+            e.HasIndex(x => new { x.NotebookId, x.ProjectMembershipId }).IsUnique()
+                .HasFilter("\"ProjectMembershipId\" IS NOT NULL");
+            e.HasIndex(x => x.NotebookId, "UX_notebook_project_home").IsUnique()
+                .HasFilter("\"Kind\" = 'project'");
+        });
+        model.Entity<ProjectNotebookRevision>(e =>
+        {
+            e.ToTable("project_notebook_revisions");
+            e.HasKey(x => new { x.PageId, x.Revision });
+            e.HasOne<NotebookDocument>().WithMany().HasForeignKey(x => x.PageId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}

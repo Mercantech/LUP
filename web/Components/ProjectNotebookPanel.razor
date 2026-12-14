@@ -1,0 +1,153 @@
+@using Mercantec.Tech.Web.Notebooks
+@inject NotebookClient Client
+@implements IDisposable
+
+<section class="project-book" aria-label="Projektnotesbog">
+    <div class="book-heading">
+        <h2>Fælles notesbog</h2>
+        @if (_book != null)
+        {
+            <label>
+                <UiIcon Name="search" />
+                <input type="search" aria-label="Søg på gruppens sider" placeholder="Søg på gruppens sider"
+                       @bind="_query" @bind:event="oninput" @bind:after="Search" maxlength="200" />
+            </label>
+        }
+    </div>
+    @if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+        <button type="button" class="secondary" @onclick="Load">Prøv igen</button>
+    }
+    else if (_book is not { } book)
+    {
+        <p role="status">Henter projektsider…</p>
+    }
+    else
+    {
+        <p>Alle i gruppen kan læse og redigere alle sider. Holdets undervisere kan læse og kommentere.
+            Din personlige notesbog og logbog er adskilt fra projektet.</p>
+        <nav aria-label="Sider i gruppens notesbog" aria-busy="@(_searching ? "true" : "false")">
+            @if (_searching) { <p role="status">Søger i gruppens noter…</p> }
+            else if (_results != null)
+            {
+                @if (_results.Count == 0) { <p role="status">Ingen sider matcher søgningen. Prøv et andet ord.</p> }
+                @foreach (var match in _results)
+                {
+                    <a class="result" href="/notebook/@match.Id">
+                        <UiIcon Name="file" />
+                        <span><strong>@match.Title</strong><small>@match.Snippet</small></span>
+                        <UiIcon Name="chevron" />
+                    </a>
+                }
+                @if (_results.Count < _total)
+                {
+                    <button class="secondary" type="button" @onclick="() => SearchPages(true)">Vis flere sider</button>
+                }
+            }
+            else
+            {
+                @foreach (var page in book.Pages.Where(p => !p.FormerMember)) { @PageLink(page) }
+                @if (book.Pages.Any(p => p.FormerMember))
+                {
+                    <details>
+                        <summary>Tidligere medlemmers sider</summary>
+                        @foreach (var page in book.Pages.Where(p => p.FormerMember)) { @PageLink(page) }
+                    </details>
+                }
+            }
+        </nav>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter, EditorRequired] public Guid HoldId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+
+    private CancellationTokenSource? _request;
+    private ProjectNotebookInfo? _book;
+    private string? _error;
+    private (Guid, Guid) _loaded;
+    private string _query = "";
+    private List<NotebookPageSummary>? _results;
+    private bool _searching;
+    private int _total;
+
+    private RenderFragment PageLink(ProjectNotebookPage page) => @<a @key="page.Id"
+        class="@(page.MembershipId is null ? "front" : "member")" href="/notebook/@(page.Id)">
+        <UiIcon Name="@(page.MembershipId is null ? "book" : "file")" />
+        <span>
+            <strong>@(page.Title)</strong>
+            @if (page.IsMyPage) { <span class="mine">Din side</span> }
+            @if (page.MembershipId is null) { <small>Aftaler, beslutninger, opgaver og links</small> }
+        </span>
+        <span class="last-change">
+            @if (page.Revision > 0)
+            {
+                @if (page.LastEditedByName is { } author) { <small>Redigeret af @author</small> }
+                <time datetime="@(page.UpdatedAtUtc.ToString("O"))">@(page.UpdatedAtUtc.ToLocalTime().ToString("d. MMM yyyy HH:mm"))</time>
+            }
+        </span>
+        <UiIcon Name="chevron" />
+    </a>;
+
+    protected override Task OnParametersSetAsync() =>
+        _loaded == (ProjectId, HoldId) ? Task.CompletedTask : Load();
+
+    private Task Load()
+    {
+        _loaded = (ProjectId, HoldId);
+        _error = null;
+        _book = null;
+        _query = "";
+        _results = null;
+        return Fetch(async ct =>
+        {
+            var book = await Client.Project(ProjectId, ct);
+            ct.ThrowIfCancellationRequested();
+            if (book.ProjectId == ProjectId && book.HoldId == HoldId) _book = book;
+            else _error = "Notesbogen hører til et andet projekt. Åbn gruppens projekt igen.";
+        });
+    }
+
+    private Task Search() => SearchPages(false);
+
+    private Task SearchPages(bool more) => Fetch(async ct =>
+    {
+        if (!more) _results = null;
+        if (_book is not { } book || string.IsNullOrWhiteSpace(_query)) return;
+        _searching = true;
+        if (!more) await Task.Delay(250, ct);
+        var matches = await Client.Pages(book.NotebookId, _query.Trim(), "", "", _results?.Count ?? 0, ct);
+        ct.ThrowIfCancellationRequested();
+        (_results ??= []).AddRange(matches.Items);
+        _total = matches.Total;
+    });
+
+    private async Task Fetch(Func<CancellationToken, Task> action)
+    {
+        CancelRequest();
+        _request = new();
+        var ct = _request.Token;
+        try { await action(ct); }
+        catch (Exception ex) when (ex is NotebookException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (ct.IsCancellationRequested) return;
+            _book = null;
+            _results = null;
+            _error = CanManage ? "Notesbogen kunne ikke åbnes. Kontrollér gruppen i holdoverblikket."
+                : "Notesbogen kunne ikke åbnes. Kontrollér, at du stadig er i gruppen.";
+        }
+        finally { if (!ct.IsCancellationRequested) _searching = false; }
+    }
+
+    private void CancelRequest()
+    {
+        _request?.Cancel();
+        _request?.Dispose();
+        _request = null;
+    }
+
+    public void Dispose() => CancelRequest();
+}

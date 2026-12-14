@@ -1,0 +1,212 @@
+@inherits ClassroomComponent
+@inject IJSRuntime Js
+
+<ClassroomSurface Label="Projektets README">
+    <div class="gh-head">
+        <h3>README.md</h3>
+        <div class="actions">
+            <a href="@ReadmeUrl" target="_blank" rel="noopener noreferrer">Se på GitHub ↗</a>
+            <button type="button" class="secondary" disabled="@Busy" @onclick="Refresh">Hent seneste</button>
+        </div>
+    </div>
+    @if (_remote is { } remote)
+    {
+        <div class="gh-head">
+            <strong role="status">@StatusText</strong>
+            <span class="gh-detail">
+                @if (remote.ChangedUtc != null) { <span>@remote.Author · @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
+                @if (remote.Branch != null) { <code> · @remote.Branch</code> }
+            </span>
+        </div>
+        @if (remote.Message != null) { <p role="alert">@remote.Message</p> }
+        @if (RepoUrl(remote.PullRequestUrl) is { } pr)
+        {
+            <p><a href="@pr" target="_blank" rel="noopener noreferrer">Se ændringsforslag på GitHub ↗</a> · Herunder vises teksten på standardsgrenen.</p>
+        }
+        @if (_editing)
+        {
+            <NavigationLock ConfirmExternalNavigation="@Dirty" OnBeforeInternalNavigation="ConfirmNavigation" />
+            @if (_conflict)
+            {
+                <p role="alert">GitHub er ændret siden du begyndte. Sammenlign teksten og vælg, hvad der skal ske. Ingen af versionerne overskrives ved dit valg.</p>
+                <div class="compare">
+                    <div><h4>Ændret på GitHub</h4>
+                        @if (remote.Sha == null) { <p>README.md findes ikke længere.</p> }
+                        else { <pre>@ProjectReadmeMerge.ChangedLines(_source, remote.Text ?? "")</pre> }
+                    </div>
+                    <div><h4>Ændret i din kladde</h4><pre>@ProjectReadmeMerge.ChangedLines(_source, _draft)</pre></div>
+                </div>
+                <div class="actions">
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="Merge">Flet tekster</button>
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="UseDraft">Genanvend min kladde</button>
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="Discard">Brug GitHub-version</button>
+                </div>
+            }
+            else
+            {
+                @if (Unresolved) { <p role="alert">Begge har ændret samme afsnit. Redigér teksten, og fjern konfliktmarkørerne før du gemmer.</p> }
+                <div class="editor">
+                    <label class="field">Din kladde
+                        <textarea rows="16" maxlength="262144" @bind="_draft" @bind:event="oninput" @bind:after="KeepDraft" disabled="@Busy"></textarea>
+                    </label>
+                    <div>
+                        <h4>Forhåndsvisning</h4>
+                        <article class="markdown">@ProjectReadmeMarkdown.Render(_draft)</article>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="action" type="button" disabled="@(Busy || !CanEdit || !Dirty || Unresolved)" @onclick="() => Save(false)">
+                        @(_baseSha == null ? "Opret README.md" : "Gem på GitHub")
+                    </button>
+                    @if (remote.Sha != null || remote.Status == "blocked")
+                    {
+                        <button class="secondary" type="button" disabled="@(Busy || !CanEdit || !Dirty || Unresolved)" @onclick="() => Save(true)">Opret ændringsforslag</button>
+                    }
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="Discard">Annuller</button>
+                </div>
+            }
+        }
+        else
+        {
+            @if (remote.Text != null)
+            {
+                @if (remote.Sha == null) { <p>Sidst gemte kopi i LUP</p> }
+                <article class="markdown">@ProjectReadmeMarkdown.Render(remote.Text)</article>
+            }
+            @if (CanEdit && remote.Branch != null && (remote.PullRequestUrl == null || remote.Status == "declined"))
+            {
+                <div class="actions">
+                    <button type="button" class="action" disabled="@Busy" @onclick="Start">
+                        @(remote.Sha != null ? "Redigér README" : remote.Text == null ? "Skriv README" : "Gendan fra LUP")
+                    </button>
+                    @if (remote.Sha == null && remote.Text != null)
+                    {
+                        <button type="button" class="secondary" disabled="@Busy" @onclick="StartEmpty">Skriv en ny README</button>
+                    }
+                </div>
+            }
+        }
+    }
+    @if (Busy) { <p role="status">Kontrollerer README på GitHub…</p> }
+    @if (Error != null) { <p role="alert">Ikke synkroniseret. @Error</p> }
+    @if (_storageWarning) { <p role="alert">Browseren kan kun bevare kladden, mens siden er åben. Kopiér den før du forlader siden.</p> }
+</ClassroomSurface>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter, EditorRequired] public string RepositoryUrl { get; set; } = "";
+    [Parameter] public bool CanEdit { get; set; }
+    private sealed record Draft(string? Sha, string Branch, string Text, string Source);
+    private string _source = "";
+    private bool Unresolved => _draft.Contains("<<<<<<< GitHub") || _draft.Contains(">>>>>>> Min kladde");
+    private string? _baseSha;
+    private string _baseBranch = "", _draft = "", _storageKey = "";
+    private bool _editing, _conflict, _storageWarning, _restored;
+    private ProjectReadme? _remote;
+    private string Path => $"projects/{ProjectId}/readme";
+    private string ReadmeUrl => _remote?.Sha == null || _remote.Branch == null ? RepositoryUrl :
+        $"{RepositoryUrl}/blob/{string.Join('/', _remote.Branch.Split('/').Select(Uri.EscapeDataString))}/README.md";
+    private bool Dirty => _editing && (_conflict || _baseSha == null || _draft != _remote?.Text);
+    private string StatusText => _conflict ? "Konflikt" : Dirty && _remote?.Status != "access" ? "Ikke synkroniseret" : _remote?.Status switch
+    {
+        "synced" => "Synkroniseret", "missing" => "Ingen README endnu", "removed" => "Slettet eller omdøbt",
+        "approval" => "Afventer godkendelse", "declined" => "Lukket uden godkendelse", "access" => "Adgang mangler", _ => "Ikke synkroniseret"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _storageKey = $"lup.readme.{Auth.Subject}.{ProjectId:N}";
+        var life = Lifetime;
+        await Refresh();
+        _ = Poll(life);
+    }
+    private async Task Poll(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                if (Busy || _conflict || Error != null) continue;
+                await InvokeAsync(async () => { await Refresh(); StateHasChanged(); });
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+    private Task Refresh() => Run(async ct =>
+    {
+        _remote = await Request<ProjectReadme>(HttpMethod.Get, Path, ct);
+        if (_remote == null) return;
+        if (!_restored && CanEdit)
+        {
+            _restored = true;
+            try
+            {
+                var json = await Js.InvokeAsync<string?>("sessionStorage.getItem", _storageKey);
+                if (json != null && System.Text.Json.JsonSerializer.Deserialize<Draft>(json) is { } saved)
+                {
+                    _editing = true;
+                    _draft = saved.Text;
+                    _source = saved.Source ?? "";
+                    _baseBranch = saved.Branch;
+                    _baseSha = saved.Sha;
+                }
+            }
+            catch (Exception ex) when (ex is JSException or System.Text.Json.JsonException) { _storageWarning = true; }
+        }
+        if (!_editing || _remote.Status is "error" or "access") return;
+        if (_remote.Sha != null && _remote.Text == _draft) await Reset();
+        else _conflict = _baseSha != _remote.Sha || _baseBranch != _remote.Branch;
+    });
+    private void Start() { _draft = _remote!.Text ?? ""; SetBase(); }
+    private void StartEmpty() { _draft = ""; SetBase(); }
+    private void SetBase()
+    {
+        _baseSha = _remote!.Sha;
+        _source = _remote.Text ?? "";
+        _baseBranch = _remote.Branch!;
+        _editing = true;
+        _conflict = false;
+    }
+    private async Task Merge()
+    {
+        if (_remote!.Sha != null) _draft = ProjectReadmeMerge.Merge(_source, _remote.Text ?? "", _draft);
+        await UseDraft();
+    }
+    private Task UseDraft() { SetBase(); return KeepDraft(); }
+    private async Task KeepDraft()
+    {
+        try
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(new Draft(_baseSha, _baseBranch, _draft, _source));
+            await Js.InvokeVoidAsync("sessionStorage.setItem", _storageKey, json);
+        }
+        catch (JSException) { _storageWarning = true; }
+    }
+    private async Task Reset()
+    {
+        _editing = _conflict = false;
+        _draft = "";
+        try { await Js.InvokeVoidAsync("sessionStorage.removeItem", _storageKey); }
+        catch (JSException) { _storageWarning = true; }
+    }
+    private async Task ConfirmNavigation(LocationChangingContext context)
+    {
+        if (Dirty && !await Js.InvokeAsync<bool>("confirm", "Forlad siden med en ugemt README-kladde?")) context.PreventNavigation();
+    }
+    private async Task Discard()
+    {
+        if (!Dirty || await Js.InvokeAsync<bool>("confirm", "Kassér din lokale README-kladde?")) await Reset();
+    }
+    private Task Save(bool propose) => Run(async ct =>
+    {
+        if (!CanEdit || _conflict || !Dirty || Unresolved) return;
+        await KeepDraft();
+        var result = await Request<ProjectReadme>(HttpMethod.Put, Path, ct, new SaveProjectReadme(_baseSha, _baseBranch, _draft, propose));
+        if (result == null) return;
+        _remote = result;
+        _conflict = result.Status == "conflict";
+        if (result.Status == "synced" && result.Text == _draft || result.Status == "approval" && propose && result.Message == null)
+            await Reset();
+    });
+}

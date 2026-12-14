@@ -11,6 +11,7 @@
 .nb-save{font-size:11px;color:var(--muted)}
 .nb-save.saved{color:var(--green)}
 .nb-save.offline,.nb-save.error{color:var(--orange)}
+.nb-project-guide{font-size:.875rem;line-height:1.55;color:var(--muted);padding:0 clamp(1rem, 3vw, 2.4rem) 1rem}
 .nb-visibility{background:var(--bg);font-size:11px;color:var(--muted);padding:10px 22px;border-bottom:1px solid var(--rule);line-height:1.5}
 .nb-document-bar:not(:has(button)){display:none}
 .nb-document-bar{padding:8px 20px;border-bottom:1px solid var(--rule)}

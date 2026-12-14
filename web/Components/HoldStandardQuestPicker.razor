@@ -48,7 +48,7 @@
                                     @onchange="change => SelectQuest(quest.Id, change.Value is true)" />
                                 <span>
                                     <strong>@quest.Title</strong>
-                                    <small>@HoldTime.QuestKind(quest.Kind) · @quest.RewardXp XP · @quest.RewardGold guld</small>
+                                    <small>@HoldTime.QuestKind(quest.Kind) · @quest.RewardXp XP · @quest.RewardGold guld @(quest.ProjectVideo ? "· Demovideo" : "")</small>
                                 </span>
                                 @if (alreadyAdded) { <span class="quest-picker-added">På holdet</span> }
                             </label>

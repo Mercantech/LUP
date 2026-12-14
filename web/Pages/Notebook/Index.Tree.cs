@@ -89,6 +89,13 @@ public partial class Index
                     var detail = string.IsNullOrWhiteSpace(_search) ? null : summary?.Snippet;
                     if (string.IsNullOrWhiteSpace(detail) && summary?.Kind == "journal")
                         detail = summary.PeriodStart?.ToString("d. MMM yyyy") ?? "Logbog";
+                    if (_project != null && string.IsNullOrWhiteSpace(detail))
+                        detail = _project.Pages.FirstOrDefault(p => p.Id == item.Page.Id) switch
+                        {
+                            { FormerMember: true } => "Tidligere medlem",
+                            { IsMyPage: true } => "Din side",
+                            _ => detail
+                        };
                     _visibleRows.Add(new(item.Page, Math.Min(item.Depth, 5), children.Contains(item.Page.Id), detail));
                 }
                 var showChildren = item.Visible && (HasFilters || _expandedPages.Contains(item.Page.Id));

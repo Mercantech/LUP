@@ -1,0 +1,169 @@
+@inherits ClassroomComponent
+
+<ClassroomSurface Label="Projektets Git-repository">
+    <div class="gh-head">
+        <h3>GitHub</h3>
+        <div class="actions">
+            @if (_git != null) { <strong role="status">@Label(_git.Status)</strong> }
+            <button type="button" class="secondary" disabled="@Busy" @onclick="Load">Opdatér status</button>
+        </div>
+    </div>
+    @if (_git is { } git)
+    {
+        @if (git.Status == "setup")
+        {
+            <p>@(CanManage ? "Forbind GitHub og gem holdets Git-indstillinger for at oprette gruppens repo." : "Underviseren mangler at forbinde holdet med GitHub. I kan allerede arbejde videre i projektet.")</p>
+        }
+        else if (git.Status == "paused")
+        {
+            <p>Underviseren skal først afklare det eksisterende repository eller genoptage Git-oprettelse.</p>
+        }
+        else if (git.Status == "choice" && !git.CanEdit)
+        {
+            <p>Gruppen vælger sit udgangspunkt på projektsiden.</p>
+            <ul>
+                @if (git.AllowEmpty) { <li>Standardrepo uden startkode</li> }
+                @foreach (var template in git.Templates) { <li>@template.FullName</li> }
+            </ul>
+        }
+        else if (git.Status == "choice" && git.CanEdit)
+        {
+            <fieldset disabled="@Busy">
+                <legend>Vælg startpunkt for hele gruppen</legend>
+                @if (git.AllowEmpty)
+                {
+                    <label class="choice">
+                        <input type="radio" name="@ChoiceName" checked="@(_choice == "")" @onchange="EmptyChoice" />
+                        <span><strong>Standardrepo</strong><small>Et tomt repository. I skriver selv den første README.</small></span>
+                    </label>
+                }
+                @foreach (var template in git.Templates)
+                {
+                    <label class="choice">
+                        <input type="radio" name="@ChoiceName" checked="@(_choice == template.FullName)" @onchange="() => _choice = template.FullName" />
+                        <span><strong>@template.FullName</strong><small>@template.Description</small><code>@string.Join(" · ", template.Files)</code></span>
+                    </label>
+                }
+                <p>Første bekræftelse gælder alle gruppens quests. I får jeres egen kopi, og valget kan ikke ændres her bagefter.</p>
+                <button type="button" class="action" disabled="@(_choice == null)" @onclick="Choose">Bekræft gruppens valg</button>
+            </fieldset>
+        }
+        else
+        {
+            @if (RepoUrl(git.Url) is { } url)
+            {
+                <p><a href="@url" target="_blank" rel="noopener noreferrer">@git.FullName ↗</a>
+                    @if (git.DefaultBranch != null) { <code> · @git.DefaultBranch</code> }</p>
+            }
+            <p class="gh-detail">@(git.Template == null ? "Standardrepo" : $"Fra skabelonen {git.Template}")</p>
+            @if (git.Error != null) { <p role="alert">@git.Error</p> }
+            @if ((git.CanEdit || CanManage) && (git.Status == "pending" || git.Error != null))
+            {
+                <button type="button" class="secondary" disabled="@Busy" @onclick="Retry">@(git.Error != null ? "Prøv GitHub igen" : "Opret repository nu")</button>
+            }
+            @if (git.Url != null)
+            {
+                <ul class="gh-list">
+                    @foreach (var member in git.Members)
+                    {
+                        <li><span>@member.Name @(member.IsMe ? "(dig)" : "")</span><span class="gh-detail">@Label(member.Status)</span></li>
+                    }
+                </ul>
+                @if (git.CanEdit && git.Members.Any(m => m.IsMe))
+                {
+                    @if (git.Members.Any(m => m.IsMe && m.Status == "invited"))
+                    {
+                        <p>Acceptér invitationen på GitHub, og bekræft derefter din adgang igen.</p>
+                    }
+                    <div class="actions">
+                        @if (_accounts == null)
+                        {
+                            <button type="button" class="secondary" disabled="@Busy" @onclick="FetchAccounts">Vælg min GitHub-konto</button>
+                        }
+                        else if (_accounts.Length == 0)
+                        {
+                            <a href="/profile#github">Tilknyt GitHub på din profil</a>
+                            <button type="button" class="secondary" disabled="@Busy" @onclick="FetchAccounts">Hent konti igen</button>
+                        }
+                        else
+                        {
+                            <label class="field">Min GitHub-konto<select @bind="_account" disabled="@Busy">
+                                @foreach (var account in _accounts) { <option value="@account.Id">@AccountLabel(account)</option> }
+                            </select></label>
+                            <button type="button" class="action" disabled="@Busy" @onclick="ConfirmAccount">Bekræft min adgang</button>
+                        }
+                    </div>
+                }
+            }
+        }
+    }
+    @if (Busy) { <p role="status">Opdaterer GitHub…</p> }
+    @if (Error != null) { <p role="alert">@Error</p> }
+</ClassroomSurface>
+
+@if (_git is { Url: not null } state && RepoUrl(state.Url) is { } link)
+{
+    <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="state.CanEdit" RepositoryUrl="@link" />
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+    private ProjectGitState? _git;
+    private GitHubAccountSummary[]? _accounts;
+    private long _account;
+    private string? _choice;
+    private string Path => $"projects/{ProjectId}";
+    private string ChoiceName => $"project-template-{ProjectId:N}";
+    protected override async Task OnInitializedAsync()
+    {
+        var life = Lifetime;
+        await Load();
+        _ = WatchProvisioning(life);
+    }
+    private async Task WatchProvisioning(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                if (Busy || Error != null || _git?.Status is not ("pending" or "provisioning")) continue;
+                await InvokeAsync(async () => { await Load(); StateHasChanged(); });
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+    private Task Load() => Run(async ct =>
+    {
+        _choice = null;
+        _git = await Request<ProjectGitState>(HttpMethod.Get, Path, ct);
+    });
+    private void EmptyChoice() => _choice = "";
+    private Task Choose() => Run(async ct =>
+    {
+        if (_git == null || _choice == null) return;
+        _git = await Request<ProjectGitState>(HttpMethod.Post, Path + "/choose", ct,
+            new ChooseProjectRepository(_choice == "" ? null : _choice, _git.Version));
+        _choice = null;
+    });
+    private Task Retry() => Run(async ct => _git = await Request<ProjectGitState>(HttpMethod.Post, Path + "/sync", ct));
+    private Task FetchAccounts() => Run(async ct =>
+    {
+        _accounts = await Accounts(ct);
+        _account = _accounts.FirstOrDefault()?.Id ?? 0;
+    });
+    private Task ConfirmAccount() => Run(async ct =>
+    {
+        _git = await Request<ProjectGitState>(HttpMethod.Post, $"{Path}/sync?githubId={_account}", ct);
+        _accounts = null;
+    });
+    private static string Label(string state) => state switch
+    {
+        "ready" or "active" => "Klar",
+        "setup" => "Afventer opsætning", "choice" => "Afventer valg", "pending" => "Afventer oprettelse",
+        "provisioning" => "Opretter", "paused" => "Sat på pause", "archived" => "Arkiveret",
+        "error" => "Fejl", "invited" => "Invitation sendt", "shadow" => "Mangler LUP-konto",
+        _ => "Afventer adgang"
+    };
+}

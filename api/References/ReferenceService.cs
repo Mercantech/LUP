@@ -241,7 +241,7 @@ public sealed partial class ReferenceService(AppDbContext db)
         var managedStudents = db.Memberships.Where(m => manageable.Contains(m.HoldId) && m.UserSub != null)
             .Select(m => m.UserSub!.Value);
         if (globalKinds is not null)
-            noteQuery = noteQuery.Where(d => d.DeletedAtUtc == null && (d.Notebook!.OwnerSub == sub || managedStudents.Contains(d.Notebook.OwnerSub)
+            noteQuery = noteQuery.Where(d => d.DeletedAtUtc == null && (d.Notebook!.ProjectId != null || d.Notebook.OwnerSub == sub || managedStudents.Contains(d.Notebook.OwnerSub!.Value)
                 || db.NotebookShares.Any(s => s.NotebookId == d.NotebookId && s.RecipientSub == sub
                     && (s.PageId == null || s.PageId == d.Id))));
         if (wanted is not null)
@@ -250,31 +250,31 @@ public sealed partial class ReferenceService(AppDbContext db)
             noteQuery = noteQuery.Where(d => noteIds.Contains(d.Id) || notebookIds.Contains(d.NotebookId!.Value));
         }
         var notes = Includes("notebook-page") || Includes("notebook-asset") || Includes("drawing")
-            ? await noteQuery.Select(d => new { d.Id, d.Title, d.NotebookId, d.HoldId, d.Notebook!.OwnerSub, d.AssetIdsJson })
+            ? await noteQuery.Select(d => new { d.Id, d.Title, d.NotebookId, d.HoldId, d.Notebook!.OwnerSub, d.Notebook.ProjectId, d.AssetIdsJson })
                 .ToArrayAsync(ct) : [];
         foreach (var d in notes) Add("notebook-page", d.Id, d.Title, $"/notebook/{d.Id:D}", d.HoldId,
-            d.NotebookId, d.OwnerSub == sub, "Personlige noter");
+            d.NotebookId, d.OwnerSub == sub, d.ProjectId != null ? "Projektnoter" : "Personlige noter");
         if (pagesOnly) return result;
 
         var pageAccess = pages.ToDictionary(p => p.Id);
         var readablePageIds = pages.Select(p => p.Id).ToArray();
         var noteAccess = notes.ToDictionary(d => d.Id);
         var readableNoteIds = notes.Select(d => d.Id).ToArray();
-        var ownerIds = notes.Select(d => d.OwnerSub).Distinct().ToArray();
+        var ownerIds = notes.Select(d => d.OwnerSub).OfType<Guid>().Distinct().ToArray();
         var profileQuery = Only(db.NotebookProfiles.AsNoTracking(), "person", p => p.Sub, ownerIds);
         if (globalKinds is not null) profileQuery = db.NotebookProfiles.AsNoTracking().Where(p => ownerIds.Contains(p.Sub));
         else if (contentOnly) profileQuery = profileQuery.Where(p => ownerIds.Contains(p.Sub));
         var profiles = Includes("person") || Includes("notebook") ? await profileQuery.ToArrayAsync(ct) : [];
         var profileNames = profiles.ToDictionary(p => p.Sub, p => p.DisplayName);
-        var readableNotebooks = Only(db.Notebooks.AsNoTracking().Where(n => n.OwnerSub == sub || UserClaims.IsTeacher(user)
-            || db.NotebookShares.Any(s => s.NotebookId == n.Id && s.RecipientSub == sub && s.PageId == null)), "notebook", n => n.Id);
+        var readableNotebooks = Only(notebooks.ReadableWholeNotebooks(user).AsNoTracking()
+            .Where(n => n.ProjectId == null), "notebook", n => n.Id);
         if (globalKinds is not null)
-            readableNotebooks = readableNotebooks.Where(n => n.OwnerSub == sub || managedStudents.Contains(n.OwnerSub)
+            readableNotebooks = readableNotebooks.Where(n => n.OwnerSub == sub || managedStudents.Contains(n.OwnerSub!.Value)
                 || db.NotebookShares.Any(s => s.NotebookId == n.Id && s.RecipientSub == sub && s.PageId == null));
         if (Includes("notebook"))
         foreach (var nb in await readableNotebooks.Select(n => new { n.Id, n.OwnerSub }).ToArrayAsync(ct))
         {
-            var owner = nb.OwnerSub;
+            var owner = nb.OwnerSub!.Value;
             Add("notebook", nb.Id, owner == sub ? "Min notesbog" : profileNames.GetValueOrDefault(owner, "LUP-bruger") + "s notesbog",
                 owner == sub ? "/notebook" : $"/notebook?owner={nb.Id:D}", collection: nb.Id, context: "Personlig notesbog");
         }

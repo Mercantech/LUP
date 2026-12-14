@@ -1,0 +1,148 @@
+using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Notebooks;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mercantec.Tech.Api.Data;
+
+public partial class AppDbContext
+{
+    public DbSet<GroupProject> GroupProjects => Set<GroupProject>();
+    public DbSet<GroupProjectCourse> GroupProjectCourses => Set<GroupProjectCourse>();
+    public DbSet<ProjectHoldSettings> ProjectHoldSettings => Set<ProjectHoldSettings>();
+    public DbSet<ProjectHoldTeacher> ProjectHoldTeachers => Set<ProjectHoldTeacher>();
+    public DbSet<ProjectHoldDraft> ProjectHoldDrafts => Set<ProjectHoldDraft>();
+    public DbSet<ProjectImportLog> ProjectImportLogs => Set<ProjectImportLog>();
+
+    private static void ConfigureGroupProjects(ModelBuilder model)
+    {
+        model.Entity<GroupProject>(e =>
+        {
+            e.ToTable("group_projects", t => t.HasCheckConstraint("CK_project_group", "\"Id\" = \"GroupId\""));
+            e.HasKey(p => p.Id);
+            e.Property(p => p.Id).ValueGeneratedNever();
+            e.Property(p => p.Title).HasMaxLength(180);
+            e.Property(p => p.Description).HasMaxLength(4000);
+            e.Property(p => p.Version).IsConcurrencyToken();
+            e.HasOne(p => p.Group).WithOne().HasForeignKey<GroupProject>(p => p.GroupId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(p => p.GroupId).IsUnique();
+            e.HasOne(p => p.Hold).WithMany().HasForeignKey(p => p.HoldId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<GroupProjectCourse>(e =>
+        {
+            e.ToTable("group_project_courses");
+            e.HasKey(x => new { x.ProjectId, x.CourseId });
+            e.HasOne<GroupProject>().WithMany().HasForeignKey(x => x.ProjectId);
+            e.HasOne<TeachingCourse>().WithMany().HasForeignKey(x => x.CourseId);
+        });
+        model.Entity<ProjectHoldSettings>(e =>
+        {
+            e.ToTable("project_hold_settings");
+            e.HasKey(x => x.HoldId);
+            e.HasOne<Hold>().WithOne().HasForeignKey<ProjectHoldSettings>(x => x.HoldId);
+            e.HasIndex(x => new { x.TeacherSub, x.RequestId }).IsUnique();
+            e.Property(x => x.Version).IsConcurrencyToken();
+        });
+        model.Entity<ProjectHoldTeacher>(e =>
+        {
+            e.ToTable("project_hold_teachers");
+            e.HasKey(x => new { x.HoldId, x.TeacherSub });
+            e.HasOne<Hold>().WithMany().HasForeignKey(x => x.HoldId);
+        });
+        model.Entity<ProjectHoldDraft>(e =>
+        {
+            e.ToTable("project_hold_drafts");
+            e.HasKey(x => x.TeacherSub);
+            e.Property(x => x.Version).IsConcurrencyToken();
+        });
+        model.Entity<ProjectImportLog>(e =>
+        {
+            e.ToTable("project_import_log");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.HoldId);
+        });
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StageGroupProjectsAsync(default).GetAwaiter().GetResult();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken ct = default)
+    {
+        await StageGroupProjectsAsync(ct);
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+    }
+
+    // Only touch aggregate roots whose roster or access changed. All writes, including the
+    // notebook and the durable intent for the Git worker, commit in the same SaveChanges.
+    private async Task StageGroupProjectsAsync(CancellationToken ct)
+    {
+        var entries = ChangeTracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToArray();
+        var ids = entries.Where(e => e.Entity is LearningGroup && e.State != EntityState.Deleted)
+            .Select(e => ((LearningGroup)e.Entity).Id).ToHashSet();
+        ids.UnionWith(entries.Where(e => e.Entity is GroupProject && e.State == EntityState.Modified &&
+            e.Property(nameof(GroupProject.Archived)).IsModified).Select(e => ((GroupProject)e.Entity).GroupId));
+        ids.UnionWith(entries.Select(e => e.Entity).OfType<LearningGroupMember>().Select(m => m.GroupId));
+        var roster = entries.Where(e => e.State == EntityState.Modified).Select(e => e.Entity).OfType<Membership>().Select(m => m.Id).ToArray();
+        var sets = entries.Where(e => e.State == EntityState.Modified).Select(e => e.Entity).OfType<LearningGroupSet>().Select(s => s.Id).ToArray();
+        var holds = entries.Where(e => e.State == EntityState.Modified).Select(e => e.Entity).OfType<Hold>().Select(h => h.Id).ToArray();
+        if (roster.Length + sets.Length + holds.Length > 0)
+            ids.UnionWith(await LearningGroups.Where(g => holds.Contains(g.HoldId) ||
+                g.GroupSetId.HasValue && sets.Contains(g.GroupSetId.Value) ||
+                g.Members.Any(m => roster.Contains(m.MembershipId))).Select(g => g.Id).ToArrayAsync(ct));
+        ids.ExceptWith(entries.Where(e => e.State == EntityState.Deleted).Select(e => e.Entity).OfType<LearningGroup>().Select(g => g.Id));
+        if (ids.Count == 0) return;
+        var added = entries.Where(e => e.State == EntityState.Added).Select(e => e.Entity).OfType<LearningGroup>().Select(g => g.Id).ToHashSet();
+        await StageProjectsAsync(ids, added, ct);
+    }
+
+    public async Task StageProjectsAsync(HashSet<Guid> ids, HashSet<Guid> added, CancellationToken ct)
+    {
+        var existing = ids.Except(added).ToArray();
+        if (existing.Length > 0)
+        {
+            await LearningGroups.Where(g => existing.Contains(g.Id)).Include(g => g.Members).ThenInclude(m => m.Membership).LoadAsync(ct);
+            await GroupProjects.Where(p => existing.Contains(p.Id)).LoadAsync(ct);
+        }
+        var groups = LearningGroups.Local.Where(g => ids.Contains(g.Id)).ToArray();
+        var holdIds = groups.Select(g => g.HoldId).Distinct().ToArray();
+        var setIds = groups.Select(g => g.GroupSetId).OfType<Guid>().Distinct().ToArray();
+        await Hold.Where(h => holdIds.Contains(h.Id)).LoadAsync(ct);
+        await ProjectHoldSettings.Where(x => holdIds.Contains(x.HoldId)).LoadAsync(ct);
+        if (setIds.Length > 0) await LearningGroupSets.Where(s => setIds.Contains(s.Id)).LoadAsync(ct);
+        var memberships = LearningGroupMembers.Local.Where(m => ids.Contains(m.GroupId)).ToLookup(m => m.GroupId);
+        var missing = memberships.SelectMany(x => x).Where(m => m.Membership is null).Select(m => m.MembershipId).ToArray();
+        if (missing.Length > 0) await Memberships.Where(m => missing.Contains(m.Id)).LoadAsync(ct);
+        var projects = GroupProjects.Local.ToDictionary(p => p.Id);
+        if (groups.Any(g => !projects.ContainsKey(g.Id)))
+            await TeachingCourses.Where(c => holdIds.Contains(c.HoldId) && !c.Archived).LoadAsync(ct);
+        foreach (var group in groups)
+        {
+            var hold = Hold.Local.Single(h => h.Id == group.HoldId);
+            var inactive = hold.Archived || group.GroupSetId is Guid setId &&
+                !LearningGroupSets.Local.Any(s => s.Id == setId && s.HoldId == group.HoldId && !s.Archived);
+            if (!projects.TryGetValue(group.Id, out var project))
+            {
+                var defaults = ProjectHoldSettings.Local.SingleOrDefault(x => x.HoldId == group.HoldId);
+                var title = (defaults?.TitlePattern ?? "{gruppe}").Replace("{gruppe}", group.Name);
+                var legacy = !added.Contains(group.Id);
+                project = new GroupProject
+                {
+                    Id = group.Id, GroupId = group.Id, HoldId = group.HoldId,
+                    Title = title.Length is > 0 and <= 180 ? title : group.Name,
+                    StartsOn = defaults?.StartsOn, EndsOn = defaults?.EndsOn,
+                    Imported = legacy, GitPaused = legacy
+                };
+                GroupProjects.Add(project);
+                var choices = TeachingCourses.Local.Where(c => c.HoldId == group.HoldId && !c.Archived).ToArray();
+                var course = choices.FirstOrDefault(c => c.Id == defaults?.DefaultCourseId)
+                    ?? (choices.Length == 1 && (defaults == null || defaults.Fingerprint == "") ? choices[0] : null);
+                if (course != null) GroupProjectCourses.Add(new() { ProjectId = project.Id, CourseId = course.Id });
+            }
+            if (group.HoldId != project.HoldId) throw new InvalidOperationException("Et projekt kan ikke flyttes mellem hold.");
+            await ProjectNotebookProvisioning.SyncAsync(this, project,
+                memberships[group.Id].Select(m => m.Membership).ToArray(), ct, inactive);
+        }
+    }
+}

@@ -19,7 +19,7 @@ public partial class Notifications : IDisposable
     private static string DateLabel(DateTimeOffset deadline) => ActionCenterPresentation.DateLabel(deadline);
     private static string OpenLabel(ActionCenterItem item) => item.Kind switch
     {
-        "badge-award" => "Se dit badge", "poll" => "Svar", "review" => "Giv feedback", "gift" => "Åbn gave", "feedback" => "Læs feedback",
+        "badge-award" => "Se dit badge", "poll" => "Svar", "review" => "Giv feedback", "gift" => "Åbn gave", "feedback" when item.State == "video-approved" => "Se kvittering", "feedback" => "Læs feedback",
         "notebook-comment" or "notebook-share" or "mention" => "Åbn notesbog", "calendar-change" => "Åbn kalender", "social-game-invite" => "Åbn lobby",
         _ => "Åbn opgave"
     };

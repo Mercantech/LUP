@@ -1,0 +1,287 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+@inject Mercantec.Tech.Web.Activity.ActionCenterService Actions
+@implements IDisposable
+
+<section class="project-media" aria-label="Projektmedier">
+    @if (_error != null)
+    {
+        <div role="alert">@_error <button type="button" class="secondary" @onclick="Refresh">Prøv igen</button></div>
+    }
+    @if (_view == null && _error == null) { <p role="status">Henter projektmedier…</p> }
+    @if (_view != null)
+    {
+        <div class="top">
+            <h2>Demovideo</h2>
+            <button type="button" class="secondary" @onclick="Refresh">Opdatér</button>
+        </div>
+        @foreach (var upload in _view.Uploads)
+        {
+            <div class="status" role="status">
+                <div>
+                    <strong>@upload.Title</strong>
+                    <p>@StatusText(upload)</p>
+                    @if (upload.State is "processing" or "received")
+                    {
+                        <small>Modtaget @HoldTime.Display(upload.ReceivedAtUtc). Du kan forlade siden imens.</small>
+                    }
+                </div>
+                @if (upload.State is "invalid" or "retry")
+                {
+                    <button type="button" class="secondary" @onclick="() => Retry(upload.UploadId)">Prøv igen</button>
+                }
+                @if (upload.CanCancel)
+                {
+                    <button type="button" class="secondary" @onclick="() => Cancel(upload.UploadId)">Annuller</button>
+                }
+            </div>
+        }
+        <div class="presentation">
+            <div>
+                @if (Video is { } current)
+                {
+                    @if (Videos.Length > 1)
+                    {
+                        <label class="version">Version
+                            <select value="@current.FileAssetId" @onchange="Choose">
+                                @foreach (var video in Videos)
+                                {
+                                    <option value="@video.FileAssetId">@video.Version · @video.Title (@HoldTime.Display(video.ReceivedAtUtc))</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    <div class="screen">
+                        @if (_preview?.Id == current.FileAssetId)
+                        {
+                            <video @key="current.FileAssetId" controls preload="metadata" playsinline
+                                aria-label="@current.Title" src="@Client.FileUrl(_preview.ContentUrl)" @onerror="PlayerError"></video>
+                        }
+                        else if (_playError == null) { <span role="status">Henter video…</span> }
+                        @if (_playError != null)
+                        {
+                            <div role="alert">@_playError <button type="button" class="secondary" @onclick="LoadPlayer">Hent video igen</button></div>
+                        }
+                    </div>
+                    <h3>@current.Title</h3>
+                    <p class="meta">Version @current.Version fra @HoldTime.Display(current.ReceivedAtUtc) af @current.Uploader</p>
+                    @if (current.SubmittedByOthers)
+                    {
+                        <p>Denne version er afleveret af andre deltagere. Din konto får først en kvittering på en version, du selv er med i.</p>
+                    }
+                    @if (current.Quest is { } quest)
+                    {
+                        <div class="receipt">
+                            <h4>@(current.Decision == "approved" ? "Løst" : "Kræver rettelser") · @quest.Title</h4>
+                            @if (current.ApprovedAtUtc is DateTimeOffset approved)
+                            {
+                                <p>Automatisk godkendt @HoldTime.Display(approved)@((current.ReceivedAtUtc > quest.DeadlineUtc) ? " efter sen aflevering." : ".")</p>
+                            }
+                            <ul>
+                                @foreach (var person in current.Participants)
+                                {
+                                    <li><span>@person.DisplayName</span>
+                                        <strong>@(person.PendingAccount ? "Afventer kontotilknytning" :
+                                            $"{person.Xp} XP og {person.Gold} guld{(person.AlreadyRewarded ? " (allerede tildelt)" : "")}")</strong>
+                                    </li>
+                                }
+                            </ul>
+                            @foreach (var comment in current.Comments) { <blockquote>@comment</blockquote> }
+                            <a href="@($"/quests/{quest.QuestId}?hold={HoldId}&submission={current.SubmissionId}")">
+                                @(CanManage ? "Åbn aflevering og giv feedback" : "Se aflevering og feedback")
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="screen empty">
+                        <svg viewBox="0 0 64 54" width="70" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="6" width="58" height="42" rx="6" /><path d="M25 17 42 27 25 37Z" stroke-linejoin="round" />
+                            <path d="M10 6v42m44-42v42M3 16h7m-7 11h7M3 38h7m44-22h7m-7 11h7m-7 11h7" />
+                        </svg>
+                        <span>Gruppens demovideo vises her</span>
+                    </div>
+                }
+            </div>
+            @if (_view.CanUpload)
+            {
+                <div>
+                    @if (Video != null) { <h3>Upload ny version</h3><p class="meta">Tidligere afleveringer bevares.</p> }
+                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
+                </div>
+            }
+        </div>
+        <div class="image-row">
+            @if (Cover != null)
+            {
+                <div class="cover"><ProjectCover FileAssetId="Cover.FileAssetId" Alt="@Cover.Title" /></div>
+            }
+            <div>
+                <h3>Projektbillede</h3>
+                @if (Cover != null)
+                {
+                    <p>@Cover.Title</p>
+                    <small class="meta">Version @Cover.Version fra @HoldTime.Display(Cover.ReceivedAtUtc) af @Cover.Uploader</small>
+                }
+                else { <p>Billedet vises også i projektoversigten.</p> }
+            </div>
+            @if (_view.CanUpload)
+            {
+                <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" OnReceived="AfterUpload" />
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public bool CanManage { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    [SupplyParameterFromQuery(Name = "video")] public Guid? RequestedVideo { get; set; }
+    [SupplyParameterFromQuery(Name = "notice")] public Guid? Notice { get; set; }
+    private Guid _loaded;
+    private Guid? _acknowledged, _loadedVideo;
+    private Guid? _selected;
+    private ProjectMediaView? _view;
+    private ProjectMediaItem[] Videos => _view?.Versions.Where(v => v.Kind == "video").ToArray() ?? [];
+    private ProjectMediaItem? Video => Videos.FirstOrDefault(v => v.FileAssetId == _selected) ?? Videos.FirstOrDefault();
+    private ProjectMediaItem? Cover => _view?.Versions.FirstOrDefault(v => v.Kind == "image");
+    private FilePreview? _preview;
+    private string? _error, _playError;
+    private CancellationTokenSource _stop = new();
+    private int _generation;
+    private bool _polling;
+    private bool Pending => _view?.Uploads.Any(s => s.State is "received" or "processing") == true;
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loaded == ProjectId && _loadedVideo == RequestedVideo) return Task.CompletedTask;
+        _loadedVideo = RequestedVideo;
+        _stop.Cancel();
+        _stop.Dispose();
+        _stop = new();
+        _polling = false;
+        _loaded = ProjectId;
+        _view = null;
+        _selected = RequestedVideo;
+        _preview = null;
+        return Refresh();
+    }
+
+    private static string StatusText(ProjectMediaStatus upload) => upload.State switch
+    {
+        "received" or "processing" when upload.ReceivedAtUtc < DateTimeOffset.UtcNow.AddMinutes(-15) =>
+            "Kontrollen tager længere end normalt. Modtagelsestidspunktet er gemt. Kontakt underviseren, hvis videoen bliver ved med at vente.",
+        "received" => "Video modtaget og sat i kø til kontrol.",
+        "processing" => "Kontrollerer og klargør videoen til afspilning…",
+        "retry" => "Behandlingen blev afbrudt. Prøv igen inden for 24 timer for at beholde modtagelsestidspunktet.",
+        "rule_changed" => "Reglen eller projektet er ændret. Kontrollér questen, og upload filen igen.",
+        _ => "Videoen kunne ikke afspilles. Gem den som MP4 eller WebM, og prøv igen."
+    };
+
+    private async Task Refresh()
+    {
+        var generation = ++_generation;
+        var ct = _stop.Token;
+        _error = null;
+        try
+        {
+            var result = await Client.ProjectMedia(ProjectId, ct);
+            if (generation != _generation || ct.IsCancellationRequested) return;
+            var changed = _view != null && result.Versions.Length != _view.Versions.Length;
+            _view = result;
+            if (changed) _selected = null;
+            if (Pending && !_polling) _ = Poll(ct);
+            if (_preview?.Id != Video?.FileAssetId) await LoadPlayer();
+            if (Notice is Guid notice && notice != _acknowledged && RequestedVideo == Video?.FileAssetId &&
+                Video?.ApprovalId == notice && !ct.IsCancellationRequested)
+            {
+                _acknowledged = notice;
+                await Actions.MarkReadAsync("feedback", notice);
+            }
+            if (changed && !ct.IsCancellationRequested) await OnChanged.InvokeAsync();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            if (generation == _generation) _error = "Projektmedierne kunne ikke hentes.";
+        }
+    }
+
+    private async Task AfterUpload()
+    {
+        _selected = null;
+        await Refresh();
+    }
+
+    private async Task Poll(CancellationToken ct)
+    {
+        _polling = true;
+        try
+        {
+            while (Pending && !ct.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+                await Refresh();
+                if (!ct.IsCancellationRequested) await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        finally { if (!ct.IsCancellationRequested) _polling = false; }
+    }
+
+    private async Task Choose(ChangeEventArgs args)
+    {
+        _selected = Guid.TryParse(args.Value?.ToString(), out var id) ? id : null;
+        await LoadPlayer();
+    }
+
+    private void PlayerError() => _playError = "Videoen kunne ikke afspilles. Adgangen kan være udløbet.";
+
+    private async Task LoadPlayer()
+    {
+        _preview = null;
+        _playError = null;
+        if (Video is not { } video) return;
+        try
+        {
+            var preview = await Client.Preview(video.FileAssetId, _stop.Token);
+            if (Video?.FileAssetId == preview.Id) _preview = preview;
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            if (Video?.FileAssetId == video.FileAssetId) PlayerError();
+        }
+    }
+
+    private async Task Retry(Guid uploadId)
+    {
+        try
+        {
+            await Client.RetryUpload(ProjectId, uploadId, _stop.Token);
+            await Refresh();
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            _error = "Behandlingen kunne ikke genstartes. Opdatér siden, eller upload filen igen.";
+        }
+    }
+
+    private async Task Cancel(Guid uploadId)
+    {
+        try
+        {
+            await Client.CancelUpload(ProjectId, uploadId, _stop.Token);
+            await Refresh();
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
+        {
+            _error = "Uploaden kunne ikke annulleres. Opdatér for at se resultatet.";
+        }
+    }
+
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

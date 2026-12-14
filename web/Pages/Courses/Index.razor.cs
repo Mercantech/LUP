@@ -39,6 +39,8 @@ public partial class Index
     private bool _showArchived, _focusDelete, _includeStandardQuests;
 
     private bool CanTeach => Redirect.ShowsTeacherChrome;
+    private bool _guide;
+    private void OpenGuide() { _guide = true; _showCreate = false; }
     private bool OpenLectio => string.Equals(Import, "lectio", StringComparison.OrdinalIgnoreCase);
     private string EmptyMessage => CanTeach
         ? "Opret et hold fra Lectio eller manuelt."
@@ -48,6 +50,7 @@ public partial class Index
 
     protected override async Task OnInitializedAsync()
     {
+        _guide = OpenLectio;
         Auth.AuthStateChanged += OnAuth;
         ViewAs.Changed += OnAuth;
         await LoadAsync();

@@ -89,6 +89,10 @@ else
                     <label class="field">XP ved godkendelse<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
                     <label class="field">Guld ved godkendelse<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
                 </div>
+                @if (_mode == "group")
+                {
+                    <label class="standard-quest-required"><input type="checkbox" @bind="_projectVideo" /> Godkend automatisk for hele gruppen ved upload af en gyldig demovideo i projektet</label>
+                }
                 <label class="standard-quest-required"><input type="checkbox" @bind="_required" /> Obligatorisk</label>
                 <fieldset class="standard-quest-plans">
                     <legend>Vælg hovedforløb og valgfag</legend>
@@ -134,7 +138,7 @@ else
                         <div>
                             <h2>@row.Title</h2>
                             <p>@KindLabel(row.Kind) · @ModeLabel(row.SubmissionMode) · @(row.Required ? "Obligatorisk" : "Valgfri")</p>
-                            <p>@row.RewardXp XP · @row.RewardGold guld</p>
+                            <p>@row.RewardXp XP · @row.RewardGold guld @(row.ProjectVideo ? "· Demovideo" : "")</p>
                             <p class="standard-quest-plan-list">@PlanLabels(row)</p>
                         </div>
                         <div class="actions">
@@ -167,7 +171,7 @@ else
     private string? _queryPlan, _notice, _error;
     private StandardQuestView[] _rows = [];
     private StandardQuestView? _edited;
-    private bool _busy, _loading, _editing, _required = true, _disposed;
+    private bool _busy, _loading, _editing, _projectVideo, _required = true, _disposed;
     private string _title = "", _description = "", _mode = "individual", _kind = "main";
     private int _rewardXp, _rewardGold;
 
@@ -222,7 +226,7 @@ else
         _description = item?.Description ?? "";
         _kind = item?.Kind ?? "main";
         _mode = item?.SubmissionMode ?? "individual";
-        _required = item?.Required ?? true;
+        _required = item?.Required ?? true; _projectVideo = item?.ProjectVideo ?? false;
         var defaults = QuestRewards.DefaultsFor(_kind);
         _rewardXp = item?.RewardXp ?? defaults.Xp;
         _rewardGold = item?.RewardGold ?? defaults.Gold;
@@ -273,7 +277,7 @@ else
         return RunAsync(async ct =>
         {
             var input = new SaveStandardQuest(_title.Trim(), _description, _mode, _kind, _required, _edited?.Version ?? 0,
-                AllPlans.Where(plan => _planSlugs.Contains(plan.Slug)).Select(plan => plan.Slug).ToArray(), _rewardXp, _rewardGold);
+                AllPlans.Where(plan => _planSlugs.Contains(plan.Slug)).Select(plan => plan.Slug).ToArray(), _rewardXp, _rewardGold, _mode == "group" && _projectVideo);
             using var response = _edited is { } row
                 ? await Http.PutAsJsonAsync($"{ApiPath}/{row.Id:D}", input, ct)
                 : await Http.PostAsJsonAsync(ApiPath, input, ct);
