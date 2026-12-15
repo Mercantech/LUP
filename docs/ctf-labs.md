@@ -16,8 +16,8 @@ Sæt variablerne i første kolonne i Dokploy eller i miljøet til Docker Compose
 | `CTF_LABS_CONTROLLER_TOKEN` | `Ctf__Labs__ControllerToken` | Hemmelig tjenestenøgle med 32–256 printbare ASCII-tegn uden mellemrum, genereret tilfældigt og leveret fra en sikker konfiguration. |
 | `CTF_LABS_ACCESS_ORIGIN` | `Ctf__Labs__AccessOrigin` | Særskilt HTTPS-origin for browseradgang. Skal være adskilt fra controlleren, LUP og Auth. |
 
-- **Lokal udvikling.** Med [det lokale tillæg](../docker-compose.local.yml) oven på grundfilen er `CTF_ENABLED` som standard `true`. Ved direkte start i .NET-miljøet `Development` er modulet også som standard slået til.
-- **Produktion.** Grundfilen alene eller med [produktionstillægget](../docker-compose.production.yml) bruger `false` som standard. Åbn først modulet med `CTF_ENABLED=true`, når det pågældende miljø er klar. En eksplicit værdi har forrang for begge Compose-standarder.
+- **Lokal udvikling.** [Det lokale tillæg](../docker-compose.local.yml) arver `CTF_ENABLED=true` fra grundfilen. Ved direkte start i .NET-miljøet `Development` er modulet også som standard slået til.
+- **Produktion.** Grundfilen alene eller med [produktionstillægget](../docker-compose.production.yml) aktiverer CTF som standard. Brug `CTF_ENABLED=false` for at lukke modulet. Docker-opgaver kræver fortsat særskilt opsætning.
 - **Miljøserver.** De fire øvrige Compose-variabler er tomme som standard. Når CTF er aktiveret, kan kladder, katalog og almindelige opgaver bruges uden en tilsluttet miljøserver. Start af Docker-opgaver kræver alle tre `CTF_LABS_…`-værdier og den eksterne tjeneste.
 
 Brug egne værdier i test og produktion. LUPs eksisterende private objektlager bruges til indsendte ZIP-filer. Uden et konfigureret lager er GitHub-link stadig muligt. Tjenesten til arbejdsfiler skal bruge sit eget adskilte lager. Ændringer i indstillinger for opbevaring påvirker også eksisterende mapper ved næste oprydning.

@@ -36,7 +36,9 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml config --quiet
 docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 ```
 
-Det lokale tillæg aktiverer CTF som standard. Grundfilen og produktion har CTF slået fra. Sæt `CTF_ENABLED=true` i det valgte miljø og genstart API'et med den nye konfiguration for at vise modulet, genvejen og opslaget. Ved tilbageførsel bruges `CTF_ENABLED=false`, så resultater og opgaver bliver i databasen. Luk aktive miljøer kontrolleret før deaktivering. Til direkte .NET-start svarer indstillingen til `Ctf__Enabled`.
+Docker Compose aktiverer CTF som standard i både lokal udvikling og produktion. Indtil miljøserveren er på plads, kan alle med LUP-login afprøve almindelige opgaver, konkurrencer og ranglister. Efter migrering viser API-loggen `CTF startup after migrations. Enabled=True, LabsConfigured=False` ved denne opsætning.
+
+For at lukke modulet igen sættes `CTF_ENABLED=false`, og API-containeren genskabes med den nye konfiguration. Resultater og opgaver bliver i databasen. Luk aktive miljøer kontrolleret før deaktivering. Til direkte .NET-start svarer indstillingen til `Ctf__Enabled`.
 
 **Docker-opgaver kræver en separat tjeneste.** LUP indeholder katalog, vurdering, adgangskontrol, kø og klienten til tjenesten. Se [opsætning og kontrakt for miljøserveren](ctf-labs.md). Afprøv isolation, to brugere i samme team, adgang efter flytning, webapp, terminal, sikkerhedskopiering og gendannelse på en dedikeret server. Kapacitetsgrænsen på 100 i køen er en indstilling. Reel kapacitet kræver en måling med 100 samtidige miljøer før fælles konkurrence.
 

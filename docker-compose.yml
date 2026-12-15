@@ -100,7 +100,7 @@ services:
       context: .
       dockerfile: api/Dockerfile
     environment:
-      Ctf__Enabled: ${CTF_ENABLED:-false}
+      Ctf__Enabled: ${CTF_ENABLED:-true}
       Ctf__ManagerSubs: ${CTF_MANAGER_SUBS:-}
       Ctf__Labs__ControllerUrl: ${CTF_LABS_CONTROLLER_URL:-}
       Ctf__Labs__ControllerToken: ${CTF_LABS_CONTROLLER_TOKEN:-}

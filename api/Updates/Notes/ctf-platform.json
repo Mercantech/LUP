@@ -1,7 +1,7 @@
 {
   "date": "2026-12-15",
   "title": "Træn og konkurrér med Capture the Flag",
-  "description": "Åbn Capture the Flag under dit profilbillede, og vælg et alias. Under Mine opgaver kan du oprette og teste opgaver. Vælg Konkurrencer for at tilmelde dig eller oprette en konkurrence som underviser.",
+  "description": "Åbn Capture the Flag under dit profilbillede, og vælg et alias. Under Mine opgaver kan du oprette og teste opgaver. Vælg Konkurrencer for at tilmelde dig eller oprette en konkurrence som underviser. I kan nu afprøve opgaver uden Docker. Miljøserveren kommer senere.",
   "after": {
     "id": "ctf-platform",
     "alt": "CTF-overblikket med en igangværende teamkonkurrence, personlige point og en kommende individuel konkurrence."
