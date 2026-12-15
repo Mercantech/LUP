@@ -16,6 +16,7 @@ services:
       - type: tmpfs
         target: /run/lup-home-game
     environment:
+      Ctf__Enabled: ${CTF_ENABLED:-true}
       Rost__Enabled: ${ROST_ENABLED:-true}
       Rost__BaseUrl: ${ROST_BASE_URL:-http://host.docker.internal:8091}
       Rost__TimeoutSeconds: 30

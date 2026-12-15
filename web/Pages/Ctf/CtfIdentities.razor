@@ -1,0 +1,37 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<section class="ctf-card">
+    <h2>Find deltageren bag et alias</h2>
+    <p>Kun undervisere kan se denne oversigt. Søg på hele eller dele af et alias.</p>
+    <form class="ctf-row" @onsubmit="Find" @onsubmit:preventDefault>
+        <label class="ctf-field">CTF-alias<input type="search" autocomplete="off" name="alias" maxlength="24" required @bind="term" @bind:event="oninput" /></label>
+        <button type="submit" class="ctf-btn primary" disabled="@busy">Søg</button>
+    </form>
+    @if (error != null) { <p class="ctf-error" role="alert">@error</p> }
+    @if (busy) { <p role="status">Søger…</p> }
+    else if (items is { Length: 0 }) { <p role="status">Ingen aliaser matchede. Prøv en anden stavemåde.</p> }
+    else if (items != null)
+    {
+        <dl class="ctf-identity-list">
+            @foreach (var person in items) { <div><dt>@person.Alias</dt><dd>@person.RealName</dd></div> }
+        </dl>
+        @if (items.Length == 100) { <p>De første 100 resultater vises. Præcisér søgningen for at finde flere.</p> }
+    }
+</section>
+@code {
+    private readonly CancellationTokenSource life = new();
+    private string term = "";
+    private string? error;
+    private bool busy;
+    private CtfIdentity[]? items;
+    private async Task Find()
+    {
+        if (busy || string.IsNullOrWhiteSpace(term)) return;
+        busy = true; error = null; items = null;
+        try { items = await CtfRequest.Read<CtfIdentity[]>(Http, $"identities?search={Uri.EscapeDataString(term)}", life.Token); }
+        catch (Exception e) { error = CtfRequest.Error(e); }
+        finally { busy = false; }
+    }
+    public void Dispose() { life.Cancel(); life.Dispose(); }
+}

@@ -1,0 +1,87 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<div class="ctf-overview">
+    <section class="ctf-card ctf-next">
+        @if (Me.Alias is null)
+        {
+            <h2>Vælg dit CTF-alias</h2>
+            <p>Find de skjulte svar i opgaverne, og indsend dem som flag. Dit alias er det navn, de andre ser på ranglisten.</p>
+            <a class="ctf-btn primary" href="/ctf/profil">Vælg alias</a>
+        }
+        else if (Featured is { } active)
+        {
+            <h2>@active.Title</h2>
+            <p>@(active.MyTeamName ?? "Individuel konkurrence") • @active.ChallengeCount opgaver • Slutter @CtfRequest.Time(active.EndsAtUtc)</p>
+            <div class="ctf-row">
+                <a class="ctf-btn primary" href="@($"/ctf/spil/{active.Id}")">Fortsæt konkurrencen</a>
+                <a href="@($"/ctf/rangliste/{active.Id}")">Se ranglisten</a>
+            </div>
+        }
+        else if (Me.TrainingCount > 0)
+        {
+            <h2>Træn på tidligere opgaver</h2>
+            <p>Vælg mellem @Me.TrainingCount frigivne opgaver. Din første individuelle løsning af en opgave giver personlige point.</p>
+            <a class="ctf-btn primary" href="/ctf/traening">Åbn træningsbanken</a>
+        }
+        else
+        {
+            <h2>@(Me.IsTeacher ? "Gør en konkurrence klar" : "Find din næste konkurrence")</h2>
+            <p>@(Me.IsTeacher ? "Opret og test opgaver i værkstedet, og saml dem i en konkurrence." : "Tilmeld dig alene eller med et team. Efter konkurrencen kan opgaverne frigives til individuel træning.")</p>
+            <a class="ctf-btn primary" href="@(Me.IsTeacher ? "/ctf/vaerksted" : "/ctf/konkurrencer")">@(Me.IsTeacher ? "Åbn opgaveværkstedet" : "Se konkurrencer")</a>
+        }
+    </section>
+    <section class="ctf-card ctf-personal">
+        <h2>Mine resultater</h2>
+        <dl><div><dt>Personlige point</dt><dd>@Me.Points.ToString("N0")</dd></div>
+            <div><dt>Opgaver med point</dt><dd>@Me.Solved</dd></div>
+            <div><dt>Teamresultater</dt><dd>@Me.Results.Length</dd></div></dl>
+        <a href="/ctf/profil">Se min profil</a>
+    </section>
+</div>
+
+<section class="ctf-section">
+    <div class="ctf-between"><h2>Aktuelle konkurrencer</h2><a href="/ctf/konkurrencer">Se alle</a></div>
+    @if (problem != null)
+    {
+        <div class="ctf-error" role="alert">@problem <button type="button" class="ctf-btn" @onclick="Load">Prøv igen</button></div>
+    }
+    else if (index == null)
+    {
+        <p role="status" class="ctf-skeleton">Henter konkurrencer…</p>
+    }
+    else if (!Upcoming.Any())
+    {
+        <p class="ctf-empty">Ingen åbne eller planlagte konkurrencer. <a href="/ctf/vaerksted">Bidrag med en opgave</a></p>
+    }
+    else
+    {
+        <div class="ctf-list">
+            @foreach (var item in Upcoming.Take(5))
+            {
+                <a class="ctf-entry" href="@($"/ctf/konkurrencer/{item.Id}")">
+                    <div><strong>@item.Title</strong><small>@(item.TeamMode ? "Teams" : "Individuel") • @item.ChallengeCount opgaver</small></div>
+                    <span>@(item.StartsAtUtc > index.NowUtc ? "Starter " + CtfRequest.Time(item.StartsAtUtc) : "I gang")</span>
+                    <UiIcon Name="chevron" />
+                </a>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CtfMe Me { get; set; } = null!;
+    private readonly CancellationTokenSource life = new();
+    private CtfEventIndex? index;
+    private string? problem;
+    private IEnumerable<CtfEventSummary> Upcoming => index?.Events.Where(e => e.EndsAtUtc > index.NowUtc) ?? [];
+    private CtfEventSummary? Featured => Upcoming.FirstOrDefault(e => e.Ready && e.StartsAtUtc <= index!.NowUtc);
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load()
+    {
+        problem = null;
+        try { index = await CtfRequest.Read<CtfEventIndex>(Http, "events", life.Token); }
+        catch (Exception e) { problem = CtfRequest.Error(e); }
+    }
+    public void Dispose() { life.Cancel(); life.Dispose(); }
+}

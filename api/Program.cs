@@ -1,4 +1,5 @@
 using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Api.Ctf.Labs;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Integrations.Azure;
@@ -48,6 +49,14 @@ if (builder.Configuration.GetValue<bool>("PreviewConverter:Only"))
 }
 
 builder.Services.AddControllers();
+var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environment.IsDevelopment())
+    && !builder.Configuration.GetValue<bool>("PreviewWorker:Only");
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(new Mercantec.Tech.Api.Ctf.CtfAvailability(ctfEnabled));
+if (ctfEnabled) builder.Services.AddCtfLabs();
+builder.Services.AddRateLimiter(options => options.AddPolicy("ctf-answers", context =>
+    RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 45, Window = TimeSpan.FromMinutes(1) })));
 builder.Services.AddScoped<Mercantec.Tech.Api.Easter.IEasterHuntService, Mercantec.Tech.Api.Easter.EasterHuntService>();
 builder.Services.AddLiveQuiz();
 builder.Services.AddSocialGames();
@@ -373,9 +382,22 @@ app.UseCors("Spa");
 app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15), KeepAliveTimeout = TimeSpan.FromSeconds(30) });
 app.UseAuthentication();
 app.UseAuthorization();
+if (!ctfEnabled)
+{
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api/ctf"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        await next();
+    });
+}
 app.UseRateLimiter();
 if (!builder.Configuration.GetValue<bool>("PreviewWorker:Only"))
 {
+    app.MapGet("/api/ctf-status", () => Results.Ok(ctfEnabled)).RequireAuthorization();
     app.MapControllers();
     app.MapNotionMcp();
 }

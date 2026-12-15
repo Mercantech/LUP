@@ -1,0 +1,3 @@
+.lab-session { display: grid; gap: .75rem; min-width: 0; }
+.lab-session .lab-clock { font: 600 1rem/1.3 ui-monospace, monospace; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.lab-session a { color: inherit; text-decoration: underline; text-underline-offset: .15em; font-size: .86rem; }

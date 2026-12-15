@@ -1,0 +1,14 @@
+.labs, .stack { display: grid; gap: .9rem; min-width: 0; overflow-wrap: anywhere; }
+.labs h2, .labs h3, .labs p { margin: 0; }
+.labs .lab-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.labs .wide { flex: 1 1 16rem; }
+.labs .settings { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .75rem; }
+.labs label { min-width: 0; }
+.labs summary { cursor: pointer; font-weight: 650; }
+.labs details[open] summary { margin-bottom: 1rem; }
+.labs .feedback { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); padding-top: .9rem; }
+.labs .feedback p { margin-top: .25rem; }
+.labs a { text-decoration: underline; text-underline-offset: .15em; color: inherit; }
+.labs .lab-description, .labs .feedback p { white-space: pre-line; }
+.labs code { display: inline; white-space: normal; font-size: .82rem; }
+.labs #arbejdsfiler { scroll-margin-top: 5rem; }

@@ -1,0 +1,209 @@
+@inject HttpClient Http
+@implements IDisposable
+
+@if (error != null)
+{
+    <div role="alert" class="ctf-error">@error <button type="button" class="ctf-btn" @onclick="Load">Prøv igen</button></div>
+}
+@if (Me.Alias == null)
+{
+    <section class="ctf-card"><h2>Vælg et alias for at spille</h2>
+        <p>Dit CTF-alias vises i konkurrencer og på ranglisten.</p>
+        <a class="ctf-btn primary" href="/ctf/profil">Gå til min profil</a>
+    </section>
+}
+else if (item != null)
+{
+    var t = item.Task;
+    <div class="ctf-between">
+        <a href="@(item.EventId is Guid e ? $"/ctf/spil/{e}" : "/ctf/traening")">Tilbage til opgaverne</a>
+        @if (item.EventId != null) { <a href="@($"/ctf/rangliste/{item.EventId}")">Se ranglisten</a> }
+    </div>
+    <div class="ctf-overview ctf-task-view">
+        <article class="ctf-card">
+            <div class="ctf-between">
+                <span class="ctf-tag">@t.Category</span>
+                @if (item.Team != null) { <span>@item.Team</span> }
+            </div>
+            <h2>@t.Title</h2>
+            <p class="ctf-copy">@item.Description</p>
+            @if (!string.IsNullOrWhiteSpace(item.Code)) { <pre><code>@item.Code</code></pre> }
+            @if (Uri.TryCreate(item.Link, UriKind.Absolute, out var link) && link.Scheme is "http" or "https")
+            {
+                <a class="ctf-btn" href="@link.AbsoluteUri" target="_blank" rel="noopener noreferrer"><UiIcon Name="external" /> Åbn @link.Host</a>
+            }
+            @foreach (var file in item.Materials)
+            {
+                @if (file.Image) { <img class="ctf-material" src="@file.Url" alt="@file.Name" /> }
+                <a class="ctf-row" href="@file.Url" download="@file.Name"><UiIcon Name="download" /> @file.Name</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(item.Hint))
+            {
+                <details class="ctf-hint"><summary>Vis et hint</summary><p class="ctf-copy">@item.Hint</p></details>
+            }
+        </article>
+        <section class="ctf-card ctf-answer">
+            <h2>@(t.Complete ? "Opgaven er løst" : "Indsend flag")</h2>
+            <div class="ctf-between">
+                <strong>@(t.Complete ? t.Earned : t.Points) point</strong>
+                <span>@t.Found af @t.Total flag</span>
+            </div>
+            <progress value="@t.Found" max="@t.Total" aria-label="Fundne flag"></progress>
+            @if (t.Declining && !t.Complete) { <p class="ctf-muted">Værdien falder, når andre løser opgaven. Det sidste flag afgør belønningen.</p> }
+            @if (item.Ineligible is not null && !t.Complete) { <p class="ctf-muted">@item.Ineligible</p> }
+            @if (item.EndsAtUtc.HasValue) { <p>Slutter @CtfRequest.Time(item.EndsAtUtc.Value)</p> }
+            @if (!t.Complete)
+            {
+                <form @onsubmit="Submit" @onsubmit:preventDefault class="ctf-stack">
+                    <label class="ctf-field">Flag
+                        <input class="ctf-flag-input" name="flag" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="1024" @bind="flag" @bind:event="oninput" required disabled="@busy" />
+                    </label>
+                    <button class="ctf-btn primary" type="submit" disabled="@busy">@(busy ? "Tjekker…" : "Indsend flag")</button>
+                </form>
+            }
+            @if (notice != null) { <p class="@(correct ? "ctf-success" : "ctf-error")" role="status">@notice</p> }
+            @if (t.Complete)
+            {
+                <a class="ctf-btn" href="@(item.EventId is Guid id ? $"/ctf/spil/{id}" : "/ctf/traening")">Vælg en anden opgave</a>
+            }
+        </section>
+    </div>
+    @if (t.HasLab) { <CtfLabsSession ActivityId="t.Id" /> }
+}
+else if (list != null)
+{
+    <div class="ctf-between">
+        <div><h2>@list.Title</h2>
+            @if (list.Team != null) { <span>@list.Team</span> }
+            @if (list.EndsAtUtc is DateTime until) { <span class="ctf-muted"> Slutter @CtfRequest.Time(until)</span> }
+        </div>
+        @if (EventId != null) { <a class="ctf-btn" href="@($"/ctf/rangliste/{EventId}")">Se ranglisten</a> }
+    </div>
+    @if (list.Tasks.Length == 0)
+    {
+        <p class="ctf-empty">Her kommer de opgaver, som underviserne frigiver efter konkurrencerne. <a href="/ctf/konkurrencer">Se konkurrencer</a></p>
+    }
+    else
+    {
+        <div class="ctf-between">
+            <div class="ctf-row">
+                <label class="ctf-field">Kategori
+                    <select @bind="category"><option value="">Alle kategorier</option>
+                        @foreach (var value in list.Tasks.Select(t => t.Category).Distinct()) { <option value="@value">@value</option> }
+                    </select>
+                </label>
+                <label class="ctf-toggle"><input type="checkbox" @bind="unfinished" /> Kun uløste</label>
+            </div>
+            <span>@list.Tasks.Count(t => t.Complete) af @list.Tasks.Length løst</span>
+        </div>
+        <div class="ctf-list">
+            @foreach (var task in Filtered)
+            {
+                <a class="ctf-entry" href="@($"/ctf/opgave/{task.Id}")">
+                    <div><strong>@task.Title</strong><small>@task.Category @(task.HasLab ? " • Docker" : "")</small></div>
+                    <span class="ctf-wide">@task.Found af @task.Total flag</span>
+                    <span class="ctf-wide">@task.Awards med point</span>
+                    @if (task.Complete) { <span class="ctf-tag ctf-solved"><UiIcon Name="check" />Løst, @task.Earned point</span> }
+                    else { <strong class="ctf-points">@task.Points point</strong> }
+                    <UiIcon Name="chevron" />
+                </a>
+            }
+            @if (!Filtered.Any()) { <p class="ctf-empty">Ingen opgaver matcher de valgte filtre.</p> }
+        </div>
+    }
+}
+else if (error == null) { <div class="ctf-skeleton" role="status">Henter opgaver…</div> }
+else { <a href="/ctf/konkurrencer">Til konkurrencer</a> }
+
+@code {
+    [Parameter, EditorRequired] public CtfMe Me { get; set; } = null!;
+    [Parameter] public Guid? ActivityId { get; set; }
+    [Parameter] public Guid? EventId { get; set; }
+    [Parameter] public EventCallback RefreshMe { get; set; }
+    private readonly CancellationTokenSource life = new();
+    private CtfTaskList? list;
+    private CtfTaskDetail? item;
+    private string? notice, error;
+    private string flag = "", category = "";
+    private bool busy, correct, unfinished;
+    private IEnumerable<CtfTaskRow> Filtered => list?.Tasks.Where(t => (category == "" || t.Category == category)
+        && (!unfinished || !t.Complete)) ?? [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Me.Alias == null) return;
+        await Load();
+        if (life.IsCancellationRequested) return;
+        if (EventId != null || item?.EventId != null)
+            _ = Poll(TimeSpan.FromSeconds(15), life.Token);
+        else if (item?.Materials.Length > 0)
+            // Private download links expire after 15 minutes.
+            _ = Poll(TimeSpan.FromMinutes(10), life.Token);
+    }
+
+    private async Task Poll(TimeSpan interval, CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (busy) continue;
+                if ((item?.EndsAtUtc ?? list?.EndsAtUtc) <= DateTime.UtcNow)
+                {
+                    item = null; list = null; error = "Konkurrencen er slut.";
+                    await InvokeAsync(StateHasChanged);
+                    return;
+                }
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    public void Dispose() { life.Cancel(); life.Dispose(); }
+
+    private int revision;
+    private async Task Load()
+    {
+        error = null;
+        var current = ++revision;
+        try
+        {
+            if (ActivityId.HasValue)
+            {
+                var response = await CtfRequest.Read<CtfTaskDetail>(Http, $"activities/{ActivityId}", life.Token);
+                if (revision == current) item = response;
+            }
+            else
+                list = await CtfRequest.Read<CtfTaskList>(Http, "activities" +
+                    (EventId != null ? $"?eventId={EventId}" : ""), life.Token);
+        }
+        catch (Exception ex)
+        {
+            if (revision != current) return;
+            error = CtfRequest.Error(ex);
+            if (ex is CtfMessage) { item = null; list = null; }
+        }
+    }
+
+    private async Task Submit()
+    {
+        if (busy || item == null || string.IsNullOrWhiteSpace(flag)) return;
+        busy = true;
+        revision++;
+        try
+        {
+            var result = await CtfRequest.Read<CtfReceipt>(Http, $"activities/{item.Task.Id}/flags", life.Token,
+                new CtfAnswer(flag), HttpMethod.Post);
+            item = item with { Task = result.Task };
+            notice = result.Message;
+            correct = result.Correct;
+            if (correct) flag = "";
+            if (result.Task.Complete) await RefreshMe.InvokeAsync();
+        }
+        catch (Exception ex) { correct = false; notice = CtfRequest.Error(ex); }
+        finally { busy = false; }
+    }
+}

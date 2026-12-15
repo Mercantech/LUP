@@ -1,0 +1,132 @@
+@inject HttpClient Http
+@inject NavigationManager Nav
+@implements IDisposable
+
+<section class="ctf-section">
+    <div class="ctf-between">
+        <h2>@(board?.Title ?? "Rangliste")</h2>
+        @if (EventId != null)
+        {
+            <a href="@($"/ctf/konkurrencer/{EventId}")">Til konkurrencen</a>
+        }
+        <button class="ctf-btn" type="button" disabled="@busy" @onclick="Load">Opdatér</button>
+    </div>
+    @if (EventId is null)
+    {
+        <div class="ctf-row">
+            <label class="ctf-field">Undervisningshold
+                <select @bind="hold" @bind:after="Change">
+                    <option value="">Hele LUP</option>
+                    @foreach (var h in Me.Holds) { <option value="@h.Id">@h.Name</option> }
+                </select>
+            </label>
+            <label class="ctf-field">Periode
+                <select @bind="period" @bind:after="Change">
+                    <option value="all">Alle tider</option>
+                    <option value="week">Denne uge</option>
+                    <option value="month">Denne måned</option>
+                    <option value="year">Dette år</option>
+                </select>
+            </label>
+        </div>
+        @if (Me.Hidden) { <p class="ctf-muted">Du har skjult dig på denne rangliste. <a href="/ctf/profil">Redigér din profil</a></p> }
+    }
+    else if (board != null)
+    {
+        <p class="ctf-muted">@(board.Final ? "Slutresultat." : "Opdateres automatisk.") Ved pointlighed vinder den, der først nåede sin score.</p>
+    }
+    @if (error != null) { <div class="ctf-error" role="alert">@error</div> }
+    @if (board == null && busy) { <div class="ctf-skeleton" role="status">Henter placeringer…</div> }
+    else if (board is { Rows.Length: 0 })
+    {
+        <p class="ctf-empty">Ingen placeringer endnu. <a href="/ctf/konkurrencer">Se konkurrencer</a></p>
+    }
+    else if (board != null)
+    {
+        <div class="ctf-list">
+            <table class="ctf-rank">
+                <thead><tr><th>Nr.</th><th>@(board.Teams ? "Team" : "Alias")</th><th class="ctf-wide">Løste</th>
+                    @if (EventId != null) { <th class="ctf-wide">Score nået</th> }
+                    <th>Point</th>
+                </tr></thead>
+                <tbody>
+                @foreach (var row in board.Rows)
+                {
+                    <tr @key="row.Name" class="@(row.Mine ? "ctf-mine" : "")">
+                        <td>@row.Place</td>
+                        <td>
+                            @if (board.Teams)
+                            {
+                                <details><summary>@row.Name</summary><span>@string.Join(", ", row.Members)</span></details>
+                            }
+                            else { <strong>@row.Name</strong> }
+                            @if (row.Mine) { <small>@(board.Teams ? "Dit team" : "Dig")</small> }
+                        </td>
+                        <td class="ctf-wide">@row.Solved</td>
+                        @if (EventId != null)
+                        {
+                            <td class="ctf-wide">@(row.LastScoreUtc.HasValue ? CtfRequest.Time(row.LastScoreUtc.Value) : "–")</td>
+                        }
+                        <td><strong>@row.Points.ToString("N0")</strong></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CtfMe Me { get; set; } = null!;
+    [Parameter] public Guid? EventId { get; set; }
+    [SupplyParameterFromQuery(Name = "periode")] public string? Period { get; set; }
+    [SupplyParameterFromQuery(Name = "hold")] public Guid? HoldId { get; set; }
+    private readonly CancellationTokenSource lifetime = new();
+    private string period = "all";
+    private Guid? hold;
+    private string? error;
+    private bool busy;
+    private CtfBoard? board;
+    private int sequence;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        period = Period is "week" or "month" or "year" ? Period : "all";
+        hold = HoldId;
+        await Load();
+        if (EventId != null && sequence == 1) _ = Poll(lifetime.Token);
+    }
+
+    private void Change() => Nav.NavigateTo(Nav.GetUriWithQueryParameters(new Dictionary<string, object?>
+        { ["hold"] = hold, ["periode"] = period }));
+
+    private async Task Poll(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token) && board?.Final != true)
+            {
+                if (busy) continue;
+                await Load();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+    private async Task Load()
+    {
+        var current = ++sequence;
+        busy = true; error = null;
+        var path = EventId != null ? $"events/{EventId}/standings" :
+            $"standings?period={period}" + (hold.HasValue ? $"&holdId={hold}" : "");
+        try
+        {
+            var data = await CtfRequest.Read<CtfBoard>(Http, path, lifetime.Token);
+            if (sequence == current) board = data;
+        }
+        catch (Exception e) { if (sequence == current) error = CtfRequest.Error(e); }
+        finally { if (sequence == current) busy = false; }
+    }
+    public void Dispose() { lifetime.Cancel(); lifetime.Dispose(); }
+}

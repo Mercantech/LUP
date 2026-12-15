@@ -89,7 +89,11 @@ public sealed class ActionCenterService : IAsyncDisposable
         try
         {
             var path = _viewAs.IsActive ? $"me/actions?version=2&asUser={_viewAs.AuthSub!.Value:D}" : "me/actions?version=2&socialGames=true&badges=true";
-            var result = await _http.GetFromJsonAsync<ActionCenterSnapshot>(path, ct);
+            using var message = new HttpRequestMessage(HttpMethod.Get, path);
+            if (!_viewAs.IsActive) message.Headers.Add("X-Lup-Ctf-Notices", "1");
+            using var response = await _http.SendAsync(message, ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<ActionCenterSnapshot>(ct);
             ct.ThrowIfCancellationRequested();
             if (result?.Items is null || result.Items.Any(i => !ValidItem(i)))
                 throw new JsonException("Invalid action status.");
@@ -116,7 +120,7 @@ public sealed class ActionCenterService : IAsyncDisposable
     public async Task<bool> MarkReadAsync(IEnumerable<ActionCenterReadItem> requested)
     {
         if (_disposed || !_auth.IsInitialized || !_auth.IsAuthenticated || _viewAs.IsActive) return false;
-        var items = requested.Where(i => i.ResourceId != Guid.Empty && i.Kind is "feedback" or "notebook-comment" or "notebook-share" or "mention" or "calendar-change" or "social-game-invite" or "badge-award").Distinct().ToArray();
+        var items = requested.Where(i => i.ResourceId != Guid.Empty && i.Kind is "feedback" or "notebook-comment" or "notebook-share" or "mention" or "calendar-change" or "social-game-invite" or "badge-award" or "ctf-review").Distinct().ToArray();
         if (items.Length == 0) return true;
         var identity = Identity;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_life.Token);
@@ -139,6 +143,7 @@ public sealed class ActionCenterService : IAsyncDisposable
     {
         if (item is null || item.Severity is not ("important" or "optional") || item.Count < 1 || item.ResourceId == Guid.Empty) return false;
         if (item.Kind == "social-game-invite") return item.Severity == "optional" && ActionCenterPresentation.IsLobbyCode(item.State);
+        if (item.Kind == "ctf-review") return item.TargetId is Guid id && id != Guid.Empty && item.State is "approved" or "returned";
         if (item.Kind == "badge-award") return item.Severity == "optional" && BadgeCatalog.Find(item.State) is not null;
         if (item.Kind == "mention") return item.Severity == "optional" && item.TargetId is Guid targetId && targetId != Guid.Empty && ActionCenterPresentation.SafeMentionHref(item.Href);
         if (item.Kind is "gift" or "notebook-comment" or "notebook-share")

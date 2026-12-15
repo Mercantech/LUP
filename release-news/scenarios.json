@@ -22,6 +22,7 @@
   {"id":"apartment","title":"Hjem.exe","route":"/spil/hjem","selector":".home-workshop","ready":".home-board .tile","link":{"path":"/spil/hjem","label":"Åbn Hjem.exe"}},
   {"id":"rune-run","title":"Rune Run Mini","route":"/games/avatar-demo","selector":".avatar-game","ready":".v2-gamegrid","link":{"path":"/games/avatar-demo","label":"Spil Rune Run Mini"}},
   {"id":"arena","title":"LUP Arena","route":"/arena","selector":".arena-shell","ready":".arena-main-menu","link":{"path":"/arena","label":"Åbn LUP Arena"}},
+  {"id":"ctf","title":"Capture the Flag i LUP","route":"/ctf","selector":".ctf-shell","ready":".ctf-entry","link":{"path":"/ctf","label":"Åbn Capture the Flag"}},
   {"id":"notifications","title":"Handlinger og beskeder","route":"/notifications","selector":".action-center","ready":".notification-row","link":{"path":"/notifications","label":"Se handlinger og beskeder"}},
   {"id":"teacher-updates","title":"Nyt i LUP","route":"/teacher/updates","selector":".updates-feed","ready":"article.update-entry img","link":{"path":"/teacher/updates","label":"Åbn Nyt i LUP"}},
   {"id":"teacher-updates-more","title":"Flere opslag i Nyt i LUP efter rulning","route":"/teacher/updates","selector":".updates-more","ready":".updates-more","link":{"path":"/teacher/updates","label":"Åbn Nyt i LUP"}},

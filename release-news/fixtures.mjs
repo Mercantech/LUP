@@ -217,6 +217,17 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'me/favorite-shortcuts') return json({ revision: fixtureId(940), items: [] });
   if (p === 'games/progress/overview') return json({ date: '2026-11-09', games: [], nextRoundAt: '2026-11-10T00:00:00Z' });
   if (p === 'me/avatars') return json(avatarProfile);
+  if (p === 'ctf-status') return json(true);
+  if (p === 'ctf/me') return json({ alias: 'Nordlys', hidden: false, isTeacher: true, isManager: false,
+    points: 825, solved: 5, trainingCount: 12, holds: [{ id: H, name: 'H3' }], results: [] });
+  if (p === 'ctf/events') return json({ nowUtc: FIXED_TIME, hasAlias: true,
+    events: ['Kodejagten', 'Vinterturneringen'].map((title, i) => ({
+      id: fixtureId(500 + i), title, description: '', teamMode: !i, formation: 'self', minTeamSize: 2, maxTeamSize: 4,
+      startsAtUtc: i ? '2026-11-18T08:00:00Z' : '2026-11-09T08:00:00Z',
+      endsAtUtc: i ? '2026-11-18T14:00:00Z' : '2026-11-09T14:00:00Z', version: 1, canManage: false,
+      registered: !i, ready: !i, myTeamId: i ? null : G, myTeamName: i ? null : 'Team Nord',
+      memberCount: 18, teamCount: i ? 0 : 6, challengeCount: i ? 8 : 10
+    })) });
   if (p === 'me/home-game') return json(homeGame.homeGameFixture());
   if (p === 'badges/mine') return json({ holds: [], entries: [{
     id: fixtureId(895), badgeId: 'playtest', rank: 2, status: 'earned', updatedUtc: stamp,

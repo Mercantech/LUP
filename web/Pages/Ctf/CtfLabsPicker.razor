@@ -1,0 +1,66 @@
+<div class="ctf-card">
+    <div class="ctf-row">
+        <strong>Docker-miljø</strong>
+        <a href="/ctf/miljoer" target="_blank" rel="noopener">Indsend miljø</a>
+        <button type="button" class="ctf-btn" @onclick="Load">Opdatér</button>
+    </div>
+    @if (error != null) { <p class="ctf-error" role="alert">@error</p> }
+    <label class="ctf-field">Miljøversion
+        <select value="@(LabVersionId?.ToString() ?? "")" @onchange="Changed">
+            <option value="">Ingen</option>
+            @foreach (var item in items)
+            {
+                <option value="@item.Id">@item.Title · @(item.Id.ToString("N")[..8]) @(item.State == "pending" ? "· Afventer godkendelse" : "")</option>
+            }
+            @if (LabVersionId != null && !items.Any(x => x.Id == LabVersionId))
+            {
+                <option value="@LabVersionId">Valgt version er ikke tilgængelig</option>
+            }
+        </select>
+    </label>
+    @if (LabVersionId.HasValue)
+    {
+        <div class="ctf-row">
+            <label><input type="checkbox" checked="@LabWeb" @onchange="e => LabWebChanged.InvokeAsync(e.Value is true)" /> Webapp</label>
+            <label><input type="checkbox" checked="@LabTerminal" @onchange="e => LabTerminalChanged.InvokeAsync(e.Value is true)" /> Terminal</label>
+        </div>
+        @if (!LabWeb && !LabTerminal) { <p class="ctf-error">Vælg mindst én adgangsmåde.</p> }
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? LabVersionId { get; set; }
+    [Parameter] public EventCallback<Guid?> LabVersionIdChanged { get; set; }
+    [Parameter] public bool LabWeb { get; set; }
+    [Parameter] public EventCallback<bool> LabWebChanged { get; set; }
+    [Parameter] public bool LabTerminal { get; set; }
+    [Parameter] public EventCallback<bool> LabTerminalChanged { get; set; }
+    [Inject] private HttpClient Http { get; set; } = null!;
+    private CtfLabInfo[] items = [];
+    private string? error;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        error = null;
+        try
+        {
+            using var response = await Http.GetAsync("ctf/labs");
+            var list = await CtfLabsClient.Read<CtfLabOverview>(response);
+            items = list.Versions.Where(x => x.State == "approved" || x.Mine && x.State == "pending").ToArray();
+        }
+        catch (Exception ex) { error = CtfLabsClient.Error(ex); }
+    }
+
+    private async Task Changed(ChangeEventArgs args)
+    {
+        Guid? id = Guid.TryParse(args.Value?.ToString(), out var parsed) ? parsed : null;
+        await LabVersionIdChanged.InvokeAsync(id);
+        if (!id.HasValue || !LabWeb && !LabTerminal)
+        {
+            await LabWebChanged.InvokeAsync(id.HasValue);
+            await LabTerminalChanged.InvokeAsync(false);
+        }
+    }
+}

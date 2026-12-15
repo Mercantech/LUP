@@ -1,0 +1,339 @@
+<section class="workshop" aria-label="Opgaveværksted" aria-busy="@busy">
+    @if (loading)
+    {
+        <p class="ctf-muted" role="status">Henter opgaver …</p>
+    }
+    else if (editing)
+    {
+        <NavigationLock ConfirmExternalNavigation="@Dirty" OnBeforeInternalNavigation="Leave" />
+        <header class="ws-line">
+            <h2>@(detail == null ? "Ny opgave" : $"Redigér opgave · version {detail.Row.Number + 1}")</h2>
+            <button type="button" class="ctf-btn" disabled="@busy" @onclick="CancelEdit">Annuller</button>
+        </header>
+        <fieldset class="ws-editor" disabled="@busy">
+            <div class="ws-stack">
+                <section class="ctf-card ws-stack">
+                    <h3>Opgavetekst</h3>
+                    <div class="ws-pair">
+                        <label class="ctf-field">Titel
+                            <input maxlength="150" @bind="draft.Title" @bind:event="oninput" placeholder="Giv opgaven et navn" />
+                        </label>
+                        <label class="ctf-field">Kategori
+                            <input maxlength="64" @bind="draft.Category" placeholder="Fx programmering" />
+                        </label>
+                    </div>
+                    <label class="ctf-field">Beskrivelse
+                        <textarea maxlength="20000" rows="6" @bind="draft.Description" placeholder="Hvad skal deltagerne finde, og hvordan afleverer de flagene?"></textarea>
+                    </label>
+                    <label class="ctf-field">Kodeblok
+                        <textarea class="ws-code" maxlength="50000" rows="4" @bind="draft.Code" spellcheck="false" placeholder="Valgfrit kodeeksempel"></textarea>
+                    </label>
+                    <label class="ctf-field">Hint
+                        <textarea maxlength="5000" rows="2" @bind="draft.Hint" placeholder="En valgfri hjælp, som deltagerne selv kan åbne"></textarea>
+                    </label>
+                </section>
+                <section class="ctf-card ws-stack">
+                    <h3>Materialer</h3>
+                    <label class="ctf-field">Eksternt link
+                        <input type="url" maxlength="2048" placeholder="https://" @bind="draft.Link" />
+                    </label>
+                    <label class="ctf-field">Billeder og filer
+                        <InputFile OnChange="Upload" multiple disabled="@(busy || draft.AssetIds.Count == 20)" />
+                        <small class="ctf-muted">Op til 20 filer på hver 100 MiB. Pak projekter som ZIP.</small>
+                    </label>
+                    @foreach (var id in draft.AssetIds)
+                    {
+                        <div class="ws-line" @key="id">
+                            <span>@assets.GetValueOrDefault(id, "Fil")</span>
+                            <button type="button" class="ctf-btn" @onclick="() => draft.AssetIds.Remove(id)">Fjern</button>
+                        </div>
+                    }
+                </section>
+                <section class="ctf-card ws-stack">
+                    <h3>Øvelsesmiljø</h3>
+                    <CtfLabsPicker @bind-LabVersionId="draft.LabVersionId" @bind-LabWeb="draft.LabWeb" @bind-LabTerminal="draft.LabTerminal" />
+                </section>
+            </div>
+            <div class="ws-stack">
+                <section class="ctf-card ws-stack">
+                    <h3>Flag</h3>
+                    <label class="ctf-field">Facit
+                        <select value="@(draft.Dynamic ? "true" : "false")" @onchange='e => draft.Dynamic = e.Value?.ToString() == "true"'>
+                            <option value="false">Samme flag for alle</option>
+                            <option value="true">Unikke flag pr. deltager eller team</option>
+                        </select>
+                    </label>
+                    @if (draft.Dynamic)
+                    {
+                        <label class="ctf-field">Skabelon
+                            <select @bind="draft.Template">
+                                <option value="sum">Tekst · læg tallene sammen</option>
+                                <option value="code">C# · find resultatet</option>
+                                <option value="csv">CSV · summér hver gruppe</option>
+                                <option value="lab" disabled="@(draft.LabVersionId == null)">Flag i øvelsesmiljøet</option>
+                            </select>
+                        </label>
+                        <label class="ctf-field">Antal flag
+                            <input type="number" min="1" max="20" @bind="draft.FlagCount" />
+                        </label>
+                        <small class="ctf-muted">Gem kladden for at se din personlige variant og teste facit.</small>
+                    }
+                    else
+                    {
+                        @for (var i = 0; i < draft.Flags.Count; i++)
+                        {
+                            var n = i;
+                            <div class="ws-flag">
+                                <label class="ctf-field">Flag @(n + 1)
+                                    <input class="ws-code" @bind="draft.Flags[n]" maxlength="256" autocapitalize="off" autocomplete="off" spellcheck="false" />
+                                </label>
+                                @if (draft.Flags.Count > 1)
+                                {
+                                    <button type="button" class="ctf-btn" @onclick="() => draft.Flags.RemoveAt(n)" aria-label="@($"Fjern flag {n + 1}")">Fjern</button>
+                                }
+                            </div>
+                        }
+                        <button type="button" class="ctf-btn" disabled="@(draft.Flags.Count >= 20)" @onclick='() => draft.Flags.Add("")'>Tilføj flag</button>
+                    }
+                </section>
+                <section class="ctf-card ws-stack">
+                    <h3>Point ved sidste flag</h3>
+                    <label class="ctf-field">Pointmodel
+                        <select value="@(draft.Drop > 0 ? "falling" : "fixed")" @onchange="SetScoring">
+                            <option value="fixed">Faste point</option>
+                            <option value="falling">Faldende point</option>
+                        </select>
+                    </label>
+                    <label class="ctf-field">@(draft.Drop > 0 ? "Startpoint" : "Antal point")
+                        <input type="number" min="1" @bind="draft.StartPoints" />
+                    </label>
+                    @if (draft.Drop > 0)
+                    {
+                        <div class="ws-pair">
+                            <label class="ctf-field">Fald pr. løsning
+                                <input type="number" min="1" @bind="draft.Drop" />
+                            </label>
+                            <label class="ctf-field">Minimum
+                                <input type="number" min="1" max="@draft.StartPoints" @bind="draft.MinPoints" />
+                            </label>
+                        </div>
+                        <small class="ctf-muted">De første tre løsninger giver @draft.StartPoints, @Math.Max(draft.MinPoints, (long)draft.StartPoints - draft.Drop) og @Math.Max(draft.MinPoints, draft.StartPoints - 2L * draft.Drop) point. Optjente point beholdes.</small>
+                    }
+                </section>
+                <p class="ctf-muted">Når du ændrer indholdet, skal alle flag testes igen. Titel, kategori og point kan ændres uden ny test.</p>
+            </div>
+        </fieldset>
+        <div class="ws-line ws-save">
+            <small class="ctf-muted">Gem en kladde for at se opgaven som deltager.</small>
+            <button type="button" class="ctf-btn primary" disabled="@(busy || string.IsNullOrWhiteSpace(draft.Title))" @onclick="Save">@(busy ? "Arbejder …" : "Gem og vis kladde")</button>
+        </div>
+    }
+    else if (detail is { } view)
+    {
+        var row = view.Row;
+        <header class="ws-line">
+            <a class="ctf-btn" href="@Home">Tilbage til værkstedet</a>
+            <div class="ctf-row">
+                <span class="ctf-tag" data-state="@row.State">@Status(row.State)</span>
+                <span class="ctf-muted">Version @row.Number</span>
+                @if (row.Mine && row.State is not ("submitted" or "review"))
+                {
+                    <button class="ctf-btn" @onclick="Edit" disabled="@busy">@(row.State is "approved" or "returned" ? "Opret ny version" : "Redigér")</button>
+                }
+            </div>
+        </header>
+        @if (row.State == "technical")
+        {
+            <div class="ws-line">
+                <p class="ctf-muted">En CTF-ansvarlig skal godkende <a href="/ctf/miljoer">miljøet</a> før den faglige test.</p>
+                <button class="ctf-btn" disabled="@busy" @onclick="Load">Opdatér status</button>
+            </div>
+        }
+        else if (row.State == "lab-rejected")
+        {
+            <p class="ctf-error">Miljøet blev afvist. <a href="/ctf/miljoer">Læs den tekniske vurdering</a>, og vælg et nyt miljø i en ny version.</p>
+        }
+        <div class="ws-editor">
+            <section class="ctf-card ws-stack">
+                <div class="ws-line">
+                    <span class="ctf-muted">Deltagervisning · @row.Category</span>
+                    <span class="ctf-tag">@view.Draft.StartPoints point</span>
+                </div>
+                <h2>@row.Title</h2>
+                <p class="ctf-muted">@view.Answers.Length flag · @(view.Draft.Dynamic ? "Unikke flag" : "Faste flag") · @(view.Draft.Drop == 0 ? "Faste point" : $"Falder med {view.Draft.Drop} point pr. løsning til mindst {view.Draft.MinPoints}")</p>
+                <div class="ws-text">@view.Description</div>
+                @if (!string.IsNullOrWhiteSpace(view.Code))
+                {
+                    <pre class="ws-code"><code>@view.Code</code></pre>
+                }
+                @if (view.Draft.Link.Length > 0)
+                {
+                    <a href="@view.Draft.Link" target="_blank" rel="noopener noreferrer">@view.Draft.Link</a>
+                }
+                @foreach (var material in view.Materials)
+                {
+                    <a href="@material.Url" target="_blank" rel="noopener noreferrer">
+                        @if (material.Image)
+                        {
+                            <img src="@material.Url" alt="@material.Name" />
+                        }
+                        else
+                        {
+                            <span>Hent @material.Name</span>
+                        }
+                    </a>
+                }
+                @if (view.Draft.Hint.Length != 0)
+                {
+                    <details><summary>Vis hint</summary><p class="ws-text">@view.Draft.Hint</p></details>
+                }
+                @if (view.CanTest && view.Draft.LabVersionId.HasValue)
+                {
+                    <CtfLabsSession ReviewVersionId="@row.VersionId" @key="row.VersionId" />
+                }
+            </section>
+            <div class="ws-stack">
+                @if (view.CanTest)
+                {
+                    <section class="ctf-card ws-stack">
+                        <div class="ws-line">
+                            <h3>Test flag</h3>
+                            <strong>@view.Verified.Length / @view.Answers.Length</strong>
+                        </div>
+                        <p class="ctf-muted">@(IsTeacher ? "Du skal selv verificere alle flag før godkendelse." : "Du kan afprøve kladden før indsendelse.") Test giver ingen point.</p>
+                        <details>
+                            <summary>Vis facit for din test</summary>
+                            <ol>
+                                @for (var i = 0; i < view.Answers.Length; i++)
+                                {
+                                    <li><code>@view.Answers[i]</code> @(view.Verified.Contains(i) ? "✓" : "")</li>
+                                }
+                            </ol>
+                        </details>
+                        @if (view.Verified.Length != view.Answers.Length)
+                        {
+                            <form @onsubmit='() => Act(row, "check", attempt)' @onsubmit:preventDefault>
+                                <div class="ws-flag">
+                                    <label class="ctf-field">Test et flag
+                                        <input @bind="attempt" @bind:event="oninput" class="ws-code" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                                    </label>
+                                    <button class="ctf-btn" disabled="@(busy || string.IsNullOrWhiteSpace(attempt))">Kontrollér</button>
+                                </div>
+                            </form>
+                        }
+                    </section>
+                }
+                @if (row.Mine && !IsTeacher && row.State == "draft")
+                {
+                    <button class="ctf-btn primary" disabled="@busy" @onclick='() => Act(row, "submit")'>Send til vurdering</button>
+                }
+                @if (view.CanTest && IsTeacher)
+                {
+                    <section class="ctf-card ws-stack">
+                        <h3>@(row.Mine ? "Udgivelse" : "Vurdering")</h3>
+                        @if (!row.Mine)
+                        {
+                            <label class="ctf-field">Feedback til forfatteren
+                                <textarea rows="4" maxlength="4000" @bind="feedback" @bind:event="oninput" placeholder="Hvad fungerer, og hvad skal rettes?"></textarea>
+                            </label>
+                            <button class="ctf-btn" disabled="@(busy || string.IsNullOrWhiteSpace(feedback))" @onclick='() => Act(row, "return", feedback)'>Send tilbage til rettelse</button>
+                        }
+                        <button class="ctf-btn primary" disabled="@(busy || view.Verified.Length != view.Answers.Length)" @onclick='() => Act(row, "approve", feedback)'>Godkend til konkurrencer</button>
+                    </section>
+                }
+                @if (view.History.Length > 0)
+                {
+                    <section class="ctf-card ws-stack">
+                        <h3>Feedback og vurderinger</h3>
+                        @foreach (var review in view.History)
+                        {
+                            <div class="ws-history">
+                                <strong>Version @review.Number · @Status(review.State)</strong>
+                                <small class="ctf-muted">@review.DateUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm") @review.Reviewer</small>
+                                @if (!string.IsNullOrWhiteSpace(review.Feedback))
+                                {
+                                    <p class="ws-text">@review.Feedback</p>
+                                }
+                            </div>
+                        }
+                    </section>
+                }
+            </div>
+        </div>
+    }
+    else if (index != null)
+    {
+        <section class="ctf-card ws-stack">
+            <header class="ws-line">
+                <h2>Mine opgaver</h2>
+                <button class="ctf-btn primary" @onclick="Edit" disabled="@busy">Ny opgave</button>
+            </header>
+            @if (index.Mine.Length == 0)
+            {
+                <p class="ctf-muted">Start med en privat kladde. @(IsTeacher ? "Test alle flag for at udgive opgaven til konkurrencer." : "Send den til en underviser, når den er klar.")</p>
+            }
+            @foreach (var item in index.Mine)
+            {
+                <a class="ws-item" href="@($"{Home}/{item.ChallengeId}")">
+                    <span><strong>@item.Title</strong><small>@item.Category · Version @item.Number</small></span>
+                    <span class="ctf-tag" data-state="@item.State">@Status(item.State)</span>
+                </a>
+            }
+        </section>
+        @if (IsTeacher)
+        {
+            <section class="ctf-card ws-stack">
+                <header class="ws-line">
+                    <h2>Til vurdering · @index.Queue.Length</h2>
+                    <button class="ctf-btn" disabled="@busy" @onclick="Load">Opdatér køen</button>
+                </header>
+                @if (index.Queue.Length == 0)
+                {
+                    <p class="ctf-muted">Der er ingen opgaver i den fælles kø.</p>
+                }
+                else
+                {
+                    <p class="ctf-muted">Når du tager en opgave, får du adgang til facit. Herefter kan hverken du eller dit team få point på opgaven.</p>
+                }
+                @foreach (var item in index.Queue)
+                {
+                    <div class="ws-item">
+                        <span><strong>@item.Title</strong><small>@item.Category · Version @item.Number · @Status(item.State)</small></span>
+                        @if (item.Reviewing)
+                        {
+                            <a class="ctf-btn" href="@($"{Home}/{item.ChallengeId}")">Fortsæt vurdering</a>
+                        }
+                        else
+                        {
+                            <button class="ctf-btn" disabled="@busy" @onclick='() => Act(item, "take")'>@(item.State == "review" ? "Overtag vurdering" : "Tag opgaven")</button>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    }
+    @if (notice != null)
+    {
+        <p class="ws-success" role="status">@notice</p>
+    }
+    @if (error != null)
+    {
+        <div class="ctf-error ws-line" role="alert">
+            <span>@error</span>
+            @if (!editing)
+            {
+                <button class="ctf-btn" @onclick="Load" disabled="@busy">Hent igen</button>
+                <a href="@Home">Til værkstedet</a>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private void SetScoring(ChangeEventArgs args)
+    {
+        draft.Drop = args.Value?.ToString() == "falling" ? 5 : 0;
+        if (draft.Drop > 0 && draft.MinPoints >= draft.StartPoints)
+            draft.MinPoints = Math.Max(1, draft.StartPoints / 2);
+    }
+}

@@ -1,0 +1,90 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<div class="ctf-shell">
+    <header class="ctf-heading">
+        <h1><a href="/ctf"><UiIcon Name="terminal" /> Capture the Flag</a></h1>
+        @if (me != null)
+        {
+            <a class="ctf-profile-link" href="/ctf/profil"><strong>@(me.Alias ?? "Vælg alias")</strong><span>@me.Points.ToString("N0") point</span></a>
+        }
+    </header>
+    @if (problem is not null)
+    {
+        <div class="ctf-error" role="alert">@problem <button type="button" class="ctf-btn" @onclick="Load">Prøv igen</button></div>
+    }
+    else if (me is null)
+    {
+        <div class="ctf-skeleton" role="status">Henter din CTF-profil…</div>
+    }
+    else
+    {
+        <nav class="ctf-tabs" aria-label="Capture the Flag">
+            @foreach (var (slug, label) in Tabs)
+            {
+                <a href="@(slug.Length == 0 ? "/ctf" : "/ctf/" + slug)" aria-current="@(Selected(slug) ? "page" : null)">@label</a>
+            }
+            @if (me.IsTeacher)
+            {
+                <a href="/ctf/deltagere" aria-current="@(Section == "deltagere" ? "page" : null)">Deltagere</a>
+            }
+        </nav>
+
+        @switch (Section)
+        {
+            case "":
+                <CtfHome Me="me" />
+                break;
+            case "profil":
+                <CtfAccount Me="me" Changed="@(p => me = p)" />
+                break;
+            case "traening":
+            case "spil":
+                <CtfPlay Me="me" EventId="Id" />
+                break;
+            case "opgave" when Id.HasValue:
+                <CtfPlay Me="me" ActivityId="Id" RefreshMe="Load" />
+                break;
+            case "konkurrencer":
+            case "teams":
+                <CtfEvents IsTeacher="me.IsTeacher" SelectedId="Id" MyTeams="@(Section == "teams")" />
+                break;
+            case "rangliste":
+                <CtfRanking Me="me" EventId="Id" />
+                break;
+            case "vaerksted":
+                <CtfWorkshop IsTeacher="me.IsTeacher" SelectedId="Id" />
+                break;
+            case "miljoer":
+                <CtfLabs IsTeacher="me.IsTeacher" IsManager="me.IsManager" />
+                break;
+            case "deltagere" when me.IsTeacher:
+                <CtfIdentities />
+                break;
+            default:
+                <p>Siden er ikke tilgængelig. <a href="/ctf">Gå til CTF</a></p>
+                break;
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string Section { get; set; } = "";
+    [Parameter] public Guid? Id { get; set; }
+    private readonly CancellationTokenSource life = new();
+    private CtfMe? me;
+    private string? problem;
+    private readonly (string Slug, string Label)[] Tabs = [
+        ("", "Overblik"), ("traening", "Træning"), ("konkurrencer", "Konkurrencer"), ("rangliste", "Rangliste"),
+        ("teams", "Mine teams"), ("vaerksted", "Mine opgaver"), ("miljoer", "Miljøer")
+    ];
+    private bool Selected(string slug) => slug == Section || (slug == "konkurrencer" && Section == "spil");
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load()
+    {
+        problem = null;
+        try { me = await CtfRequest.Read<CtfMe>(Http, "me", life.Token); }
+        catch (Exception e) { problem = CtfRequest.Error(e); }
+    }
+    public void Dispose() { life.Cancel(); life.Dispose(); }
+}

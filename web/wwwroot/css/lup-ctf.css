@@ -1,0 +1,205 @@
+/* Hallmark · app screen · LUP tokens · compact workspace · flag progress and points beside the answer */
+/* Keep task content, hints and form state in view while the team advances. */
+.lup .ctf-shell {
+    --ctf-subtle: color-mix(in srgb, var(--ink) 74%, var(--paper));
+    --ctf-line: color-mix(in srgb, var(--ink) 23%, var(--paper));
+    --ctf-code: ui-monospace, Consolas, monospace;
+    --ctf-radius: 12px;
+    --ctf-gap: 1.1rem;
+    display: grid;
+    gap: var(--ctf-gap);
+    align-content: start;
+    width: 100%;
+    max-width: 72rem;
+    min-width: 0;
+    margin-inline: auto;
+    color: var(--ink);
+    font-size: .96rem;
+    overflow-wrap: anywhere;
+}
+.ctf-shell :where(h1,h2,h3,p,form,pre,dl,dd) { margin: 0; min-width: 0; }
+.ctf-shell :where(h1,h2,h3) { text-wrap: balance; line-height: 1.25; overflow-wrap: break-word; }
+.lup .ctf-shell h1 { font-size: 1.65rem; }
+.lup .ctf-shell h2 { font-size: 1.32rem; }
+.lup .ctf-shell h3 { font-size: 1.1rem; }
+.ctf-shell :where(a,button,summary,input,select,textarea):focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+.ctf-shell .ui-icon { width: 1.18em; height: 1.18em; flex: none; }
+.ctf-shell .ctf-heading, .ctf-shell .ctf-between, .ctf-shell .ctf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: .75rem;
+}
+.ctf-shell .ctf-row { justify-content: flex-start; }
+.ctf-shell .ctf-between > .ctf-row, .ctf-shell form.ctf-row { align-items: end; }
+.ctf-shell .ctf-heading h1 a, .ctf-shell .ctf-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--ink);
+}
+.ctf-shell .ctf-profile-link span {
+    padding-inline-start: .7rem;
+    border-inline-start: 1px solid var(--ctf-line);
+    color: var(--ctf-subtle);
+    font-variant-numeric: tabular-nums;
+}
+.ctf-shell .ctf-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .9rem;
+    border-block-end: 1px solid var(--ctf-line);
+}
+.ctf-shell .ctf-tabs a {
+    padding: .5rem .15rem;
+    min-height: 40px;
+    font: inherit;
+    color: var(--ctf-subtle);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+.ctf-shell .ctf-tabs a:hover, .ctf-shell .ctf-tabs [aria-current=page] {
+    color: var(--blue);
+    border-color: currentColor;
+}
+.ctf-shell .ctf-section, .ctf-shell .ctf-stack, .ctf-shell .ctf-overview {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--ctf-gap);
+}
+.ctf-shell .ctf-overview { grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); }
+.ctf-shell .ctf-task-view { align-items: start; }
+.ctf-shell .ctf-card, .ctf-shell .ctf-list {
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: var(--ctf-radius);
+    border: 1px solid var(--rule);
+    background: var(--paper);
+}
+.ctf-shell :is(.ctf-overview,.ctf-section) > .ctf-card {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+}
+.ctf-shell .ctf-card > :is(form, dl, p, pre, .ctf-between, details, .ctf-entry) { width: 100%; }
+.ctf-shell .ctf-next {
+    background: color-mix(in srgb, var(--tint) 48%, var(--paper));
+    justify-content: center;
+    padding: 1.5rem;
+}
+.ctf-shell .ctf-next p { color: var(--ctf-subtle); max-width: 51ch; }
+.ctf-shell :is(.ctf-personal dl,.ctf-identity-list) > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .35rem 0;
+    border-bottom: 1px solid var(--rule);
+}
+.ctf-shell dl dt { color: var(--ctf-subtle); font-weight: 500; }
+.ctf-shell dl dd { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ctf-shell .ctf-btn, .ctf-shell a.ctf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 40px;
+    max-width: 100%;
+    border: 1px solid var(--ctf-line);
+    border-radius: 8px;
+    padding: .42rem .9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+}
+.ctf-shell .ctf-btn.primary { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+.ctf-shell .ctf-btn:not(:disabled):active { filter: brightness(.9); }
+.ctf-shell .ctf-btn:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+.ctf-shell :where(input,textarea,button,select):disabled { opacity: .55; cursor: not-allowed; }
+.ctf-shell .ctf-field { display: grid; min-width: 0; gap: .32rem; font-weight: 600; }
+.ctf-shell .ctf-toggle { display: flex; align-items: center; gap: .55rem; min-height: 40px; }
+.ctf-shell :where(input:not([type=checkbox],[type=radio]),select,textarea) {
+    max-width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: .48rem .7rem;
+    border: 1px solid var(--ctf-line);
+    border-radius: 8px;
+    color: var(--ink);
+    background-color: var(--paper);
+    font-size: 1rem;
+    font-weight: 400;
+}
+.ctf-shell :where(input[type=checkbox],input[type=radio]) { accent-color: var(--blue); width: 1.1rem; height: 1.1rem; }
+.ctf-shell .ctf-field small, .ctf-shell .ctf-muted { color: var(--ctf-subtle); font-size: .88rem; font-weight: 400; }
+.ctf-shell .ctf-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .5rem;
+    border-radius: 6px;
+    color: var(--blue);
+    background: var(--tint);
+    font-size: .85rem;
+    font-weight: 600;
+}
+.ctf-shell .ctf-error, .ctf-shell .ctf-success, .ctf-shell .ctf-empty, .ctf-shell .ctf-skeleton {
+    padding: .85rem 1rem;
+    border-radius: 8px;
+    background: var(--peach);
+    color: var(--orange);
+}
+.ctf-shell .ctf-skeleton { min-height: 9rem; }
+.ctf-shell :is(.ctf-skeleton,.ctf-empty) { background: var(--paper); color: var(--ctf-subtle); }
+.ctf-shell :is(.ctf-success,.ctf-solved) { color: var(--green); background: var(--green-tint); }
+.ctf-shell .ctf-list { padding: 0; overflow: clip; }
+.ctf-shell .ctf-entry {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: .92rem 1.15rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    min-width: 0;
+}
+.ctf-shell .ctf-entry + .ctf-entry { border-top: 1px solid var(--rule); }
+.ctf-shell .ctf-entry:hover { background: var(--tint); text-decoration: none; }
+.ctf-shell .ctf-entry:focus-visible { outline-offset: -4px; }
+.ctf-shell .ctf-entry div { min-width: 0; flex: 1; }
+.ctf-shell .ctf-entry small, .ctf-shell .ctf-rank small { display: block; color: var(--ctf-subtle); font-size: .85rem; }
+.ctf-shell .ctf-points { min-width: 5rem; color: var(--blue); text-align: end; }
+.ctf-shell .ctf-copy { white-space: pre-wrap; line-height: 1.65; }
+.ctf-shell :is(pre, .ctf-flag-input) { font-family: var(--ctf-code); }
+.ctf-shell pre { padding: 1rem; background: var(--bg); color: var(--ink); border-radius: 8px; overflow-x: auto; }
+.ctf-shell .ctf-material { max-width: 100%; max-height: 26rem; object-fit: contain; }
+.ctf-shell .ctf-hint summary, .ctf-shell .ctf-rank summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.ctf-shell .ctf-answer progress { width: 100%; accent-color: var(--green); height: .7rem; }
+.ctf-shell .ctf-rank { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ctf-shell .ctf-rank :is(td,th) { padding: .85rem 1rem; text-align: end; vertical-align: top; }
+.ctf-shell .ctf-rank :is(td,th):first-child { width: 3rem; }
+.ctf-shell .ctf-rank :is(td,th):nth-child(2) { text-align: start; }
+.ctf-shell .ctf-rank td { border-top: 1px solid var(--rule); }
+.ctf-shell .ctf-rank th { color: var(--ctf-subtle); font-size: .87rem; font-weight: 600; }
+.ctf-shell .ctf-mine { background: var(--tint); }
+@media (max-width: 48rem) {
+    .ctf-shell .ctf-overview { grid-template-columns: minmax(0, 1fr); }
+    .ctf-shell .ctf-wide { display: none; }
+    .ctf-shell .ctf-tabs { gap: .15rem .7rem; font-size: .88rem; }
+    .ctf-shell .ctf-entry { gap: .55rem; padding: .8rem; }
+    .ctf-shell .ctf-entry > span { max-width: 44%; }
+    .ctf-shell .ctf-rank :is(td,th) { padding: .7rem; }
+    .ctf-shell .ctf-card { padding: 1rem; }
+    .ctf-shell .ctf-row .ctf-field { width: 100%; }
+    .ctf-shell .ctf-btn { min-height: 44px; }
+}

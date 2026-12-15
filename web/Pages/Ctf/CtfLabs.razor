@@ -1,0 +1,168 @@
+@inject HttpClient Http
+@inject IJSRuntime JS
+<div class="labs">
+    <header class="lab-header">
+        <div>
+            <h2>Miljøer</h2>
+            <p class="ctf-muted">Vælg en godkendt version i opgaveværkstedet eller indsend din egen.</p>
+        </div>
+        <div class="ctf-row">
+            <button type="button" class="ctf-btn" disabled="@busy" @onclick="Reload">Opdatér</button>
+            <button type="button" class="ctf-btn primary" disabled="@busy" @onclick="() => adding = !adding">@(adding ? "Luk formular" : "Indsend miljø")</button>
+        </div>
+    </header>
+    @if (error != null) { <p class="ctf-error" role="alert">@error</p> }
+    @if (notice != null) { <p role="status">@notice</p> }
+    @if (overview is { } data)
+    {
+        @if (!data.Configured)
+        {
+            <p class="ctf-muted">Miljøserveren er ikke tilsluttet endnu. Kataloget og teknisk vurdering er stadig tilgængelige.</p>
+        }
+        @if (adding)
+        {
+            <form class="ctf-card stack" @onsubmit="Submit" @onsubmit:preventDefault>
+                <h3>Ny miljøversion</h3>
+                <label class="ctf-field">Titel
+                    <input @bind="title" maxlength="120" required placeholder="Fx Målinger i CSV" />
+                </label>
+                <label class="ctf-field">Beskriv formålet, og hvordan miljøet skal afprøves
+                    <textarea @bind="description" rows="3" maxlength="2000" required></textarea>
+                </label>
+                <div class="ctf-row">
+                    <label class="ctf-field">Kilde
+                        <select @bind="source">
+                            <option value="git">GitHub</option>
+                            @if (data.Uploads) { <option value="zip">ZIP-fil</option> }
+                        </select>
+                    </label>
+                    @if (source == "git")
+                    {
+                        <label class="ctf-field wide">Link til et konkret commit
+                            <input type="url" required maxlength="240" @bind="commit" placeholder="https://github.com/ejer/projekt/commit/…" />
+                        </label>
+                    }
+                    else
+                    {
+                        <label class="ctf-field wide">ZIP med Dockerfile i roden · højst 20 MB
+                            <InputFile OnChange="e => archive = e.File" accept=".zip,application/zip" />
+                        </label>
+                    }
+                </div>
+                @if (!data.Uploads) { <small class="ctf-muted">ZIP-upload kræver et tilsluttet fillager.</small> }
+                <label class="ctf-field">Ønskede eksterne tjenester (valgfrit)
+                    <input @bind="domains" maxlength="2400" placeholder="Fx data.eksempel.dk" />
+                </label>
+                <small class="ctf-muted">Al udgående internetadgang er blokeret. Skriv kun nødvendige domænenavne adskilt af komma. Hver tjeneste kræver særskilt godkendelse.</small>
+                <div class="ctf-row">
+                    <button class="ctf-btn primary" disabled="@busy">Send til teknisk godkendelse</button>
+                </div>
+            </form>
+        }
+        @if (IsManager && data.Settings is { } settings)
+        {
+            <details class="ctf-card">
+                <summary>Drift og indstillinger · @data.Active af @settings.Capacity optaget · @data.Waiting i kø · @data.Failures med fejl</summary>
+                <form class="stack" @onsubmit="Save" @onsubmit:preventDefault>
+                    <div class="settings">
+                        <label class="ctf-field">Levetid (min.) <input type="number" @bind="settings.LifetimeMinutes" min="1" max="1440" required /></label>
+                        <label class="ctf-field">Forlængelse (min.) <input type="number" @bind="settings.ExtensionMinutes" min="1" max="1440" required /></label>
+                        <label class="ctf-field">Advarsel før udløb (min.) <input type="number" @bind="settings.WarningMinutes" min="0" max="1439" required /></label>
+                        <label class="ctf-field">Tid mellem kopier (min.) <input type="number" @bind="settings.BackupMinutes" min="1" max="1440" required /></label>
+                        <label class="ctf-field">Filer efter konkurrence (dage) <input type="number" @bind="settings.CompetitionDays" min="1" max="3650" required /></label>
+                        <label class="ctf-field">Filer efter sidste træning (dage) <input type="number" @bind="settings.PracticeDays" min="1" max="3650" required /></label>
+                        <label class="ctf-field">Samtidige miljøer <input type="number" @bind="settings.Capacity" min="1" max="10000" required /></label>
+                    </div>
+                    <small class="ctf-muted">Kortere opbevaring gælder også eksisterende mapper ved næste oprydning. Kontrollér serverkapaciteten, inden du hæver grænsen.</small>
+                    <div class="ctf-row"><button class="ctf-btn primary" disabled="@busy">Gem indstillinger</button></div>
+                </form>
+            </details>
+        }
+        <div class="ctf-row" role="group" aria-label="Filtrér miljøer">
+            @foreach (var tab in Tabs)
+            {
+                <button class="ctf-btn @(filter == tab.Key ? "primary" : "")" type="button" aria-pressed="@(filter == tab.Key ? "true" : "false")" @onclick="() => Filter(tab.Key)">@tab.Text · @data.Versions.Count(x => Matches(x, tab.Key))</button>
+            }
+        </div>
+        @if (!data.Versions.Any(x => Matches(x, filter)))
+        {
+            <div class="ctf-card">
+                <h3>@(filter == "approved" ? "Ingen godkendte miljøer endnu" : filter == "mine" ? "Du har ikke indsendt miljøer endnu" : "Køen er tom")</h3>
+                <p class="ctf-muted">Miljøer skal godkendes af en CTF-ansvarlig, før de kan bruges i en opgave.</p>
+            </div>
+        }
+        @foreach (var item in data.Versions.Where(x => Matches(x, filter)))
+        {
+            <article @key="item.Id" class="ctf-card stack">
+                <div class="lab-header">
+                    <h3>@item.Title</h3>
+                    <span class="ctf-tag">@(item.State switch { "approved" => "Godkendt", "pending" => "Afventer vurdering", _ => "Kræver rettelser" })</span>
+                </div>
+                <small class="ctf-muted">Version @(item.Id.ToString("N")[..8]) · indsendt @Date(item.SubmittedUtc)</small>
+                <p class="lab-description">@item.Description</p>
+                @if (item.Domains.Length == 0) { <small class="ctf-muted">Ingen eksterne tjenester</small> }
+                else { <small>@(item.State == "approved" ? "Tilladt" : "Ansøgt") · @string.Join(", ", item.Domains)</small> }
+                @if (item.GitHubCommit != null)
+                {
+                    <a href="@item.GitHubCommit" target="_blank" rel="noopener noreferrer">Se commit på GitHub ↗</a>
+                }
+                else if (item.ArchiveSha256 != null)
+                {
+                    <small>ZIP · SHA-256 <code>@item.ArchiveSha256</code></small>
+                    @if (IsManager)
+                    {
+                        <div><button type="button" class="ctf-btn" disabled="@busy" @onclick="() => Download(item.Id)">Hent kildearkiv</button></div>
+                    }
+                }
+                @if (item.ImageDigest != null) { <small>Godkendt image · <code>@item.ImageDigest</code></small> }
+                @if (!string.IsNullOrWhiteSpace(item.Feedback))
+                {
+                    <div class="feedback"><strong>Feedback</strong><p>@item.Feedback</p></div>
+                }
+                @if (IsManager && item.State == "pending")
+                {
+                    @if (reviewing != item.Id)
+                    {
+                        <div><button type="button" class="ctf-btn" @onclick="() => Review(item.Id)">Vurdér miljø</button></div>
+                    }
+                    else
+                    {
+                        <div class="stack feedback">
+                            <strong>Teknisk vurdering</strong>
+                            <p>Kontrollér den indsendte version i et isoleret testmiljø inden godkendelse. Indtast digest fra det testede image.</p>
+                            <label class="ctf-field">Image-digest
+                                <input @bind="digest" maxlength="71" placeholder="sha256:…" />
+                            </label>
+                            @foreach (var host in item.Domains)
+                            {
+                                <label><input type="checkbox" checked="@allowed.Contains(host)" @onchange="e => Toggle(host, e.Value is true)" /> Tillad @host</label>
+                            }
+                            <label class="ctf-field">Feedback til opretteren
+                                <textarea @bind="feedback" rows="2" maxlength="2000"></textarea>
+                            </label>
+                            <div class="ctf-row">
+                                <button type="button" class="ctf-btn primary" disabled="@(busy || digest.Trim().Length != 71)" @onclick="() => Decide(item.Id, true)">Godkend version</button>
+                                <button type="button" class="ctf-btn" disabled="@(busy || string.IsNullOrWhiteSpace(feedback))" @onclick="() => Decide(item.Id, false)">Kræv rettelser</button>
+                            </div>
+                        </div>
+                    }
+                }
+            </article>
+        }
+        <section id="arbejdsfiler" class="ctf-card stack">
+            <h3>Gemte arbejdsfiler</h3>
+            @if (data.Workspaces.Length == 0) { <p class="ctf-muted">Når din arbejdsmappe er gemt, kan du hente en kopi her.</p> }
+            @foreach (var file in data.Workspaces)
+            {
+                <div class="lab-header feedback">
+                    <div>
+                        <strong>@file.Title</strong> · @file.Scope
+                        <p class="ctf-muted">Gemt @Date(file.SavedUtc) @(file.DeleteAfterUtc is DateTime until ? $"· Slettes {Date(until)}" : "")</p>
+                    </div>
+                    <button class="ctf-btn" type="button" disabled="@(busy || !data.Configured)" @onclick="() => Files(file.Id)">Hent ZIP</button>
+                </div>
+            }
+        </section>
+    }
+    else if (busy) { <span role="status">Henter miljøer…</span> }
+</div>

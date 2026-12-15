@@ -1,0 +1,157 @@
+@implements IDisposable
+@inject HttpClient Http
+@inject IJSRuntime JS
+<section class="ctf-card lab-session" aria-label="Opgavemiljø">
+    <div class="ctf-row">
+        <strong>Opgavemiljø</strong>
+        @if (status != null)
+        {
+            <span class="ctf-tag">@(status.Shared ? "Fælles for teamet" : "Personligt")</span>
+            @if (status.State == "active" && Remaining > TimeSpan.Zero)
+            {
+                <span class="lab-clock" role="timer" title="Resterende tid">@($"{(int)Remaining.TotalHours:D2}:{Remaining.Minutes:D2}:{Remaining.Seconds:D2}")</span>
+            }
+        }
+    </div>
+    @if (status == null && error == null)
+    {
+        <span class="ctf-muted" role="status">Henter status…</span>
+    }
+    else if (status is { Configured: false })
+    {
+        <span class="ctf-muted">Miljøserveren er ikke tilsluttet endnu.</span>
+    }
+    else if (status is { Configured: true } s)
+    {
+        @if (s.State == "active" && Remaining > TimeSpan.Zero)
+        {
+            @if (Remaining.TotalMinutes <= s.WarningMinutes)
+            {
+                <div class="ctf-error" role="alert">Miljøet lukker snart. Gem dine filer i arbejdsmappen.</div>
+            }
+            <div class="ctf-row">
+                @if (s.Web) { <button type="button" class="ctf-btn primary" disabled="@busy" @onclick='() => Send("web")'>Åbn webapp</button> }
+                @if (s.Terminal) { <button type="button" class="ctf-btn primary" disabled="@busy" @onclick='() => Send("terminal")'>Åbn terminal</button> }
+                <button type="button" class="ctf-btn" disabled="@busy" @onclick='() => Send("save")'>Gem nu</button>
+                @if (s.DeadlineUtc != s.ExpiresUtc)
+                {
+                    <button type="button" class="ctf-btn" disabled="@busy" @onclick='() => Send("extend")'>Forlæng til @Clock(Extended)</button>
+                }
+            </div>
+            <small class="ctf-muted">Lukker kl. @Clock(s.ExpiresUtc). Kun arbejdsmappen gemmes, @(s.BackupMinutes == 1 ? "hvert minut" : $"hvert {s.BackupMinutes}. minut") og ved nedlukning.</small>
+        }
+        else if (s.State == "stopped")
+        {
+            <div class="ctf-row">
+                <button type="button" class="ctf-btn primary" disabled="@busy" @onclick='() => Send("start")'>Start miljø</button>
+                <span class="ctf-muted">@(s.SavedUtc.HasValue ? "Den seneste kopi af arbejdsmappen indlæses." : "Miljøet åbner i browseren.")</span>
+            </div>
+        }
+        else
+        {
+            <span role="status">@(s.State switch { "queued" => "Venter på en ledig plads…", "starting" => "Starter miljøet…", _ => "Lukker miljøet og gemmer filer…" })</span>
+        }
+        @if (s.SaveFailed) { <span role="alert" class="ctf-error">Miljøserveren har ikke bekræftet den seneste handling. LUP prøver igen.</span> }
+        @if (s.SavedUtc is DateTime copy)
+        {
+            <div class="ctf-row">
+                <small class="ctf-muted">Seneste kopi @copy.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</small>
+                @if (!ReviewVersionId.HasValue) { <a href="/ctf/miljoer#arbejdsfiler">Hent arbejdsfiler</a> }
+            </div>
+        }
+    }
+    @if (error != null)
+    {
+        <div class="ctf-row">
+            <span class="ctf-error" role="alert">@error</span>
+            <button type="button" class="ctf-btn" disabled="@busy" @onclick="Refresh">Opdatér status</button>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public Guid ActivityId { get; set; }
+    [Parameter] public Guid? ReviewVersionId { get; set; }
+    private string? route, error;
+    private CtfLabStatus? status;
+    private readonly CancellationTokenSource lifetime = new();
+    private bool busy;
+    private DateTime nextPoll;
+    private TimeSpan drift;
+    private TimeSpan Remaining => (status?.ExpiresUtc ?? DateTime.MinValue) - (DateTime.UtcNow + drift);
+    private DateTime? Extended => status?.ExpiresUtc is not DateTime expiry ? null
+        : status.DeadlineUtc is DateTime deadline && deadline < expiry.AddMinutes(status.ExtensionMinutes)
+            ? deadline : expiry.AddMinutes(status.ExtensionMinutes);
+    private static string Clock(DateTime? t) => t?.ToLocalTime().ToString("HH:mm") ?? "–";
+
+    protected override void OnInitialized() => _ = Tick(lifetime.Token);
+    protected override async Task OnParametersSetAsync()
+    {
+        var path = $"ctf/labs/sessions/{ReviewVersionId ?? ActivityId:D}";
+        if (route == path) return;
+        route = path;
+        status = null;
+        busy = false;
+        await Refresh();
+    }
+
+    private Task Refresh() => Send("status");
+
+    private async Task Send(string operation)
+    {
+        if (busy) return;
+        busy = true;
+        error = null;
+        var path = route;
+        try
+        {
+            if (operation is "web" or "terminal")
+            {
+                await CtfLabsClient.Open(Http, JS, $"open/{status!.SessionId:D}/{operation}");
+                return;
+            }
+            var query = $"?review={ReviewVersionId.HasValue}";
+            if (status?.SessionId is Guid session) query += $"&sessionId={session:D}";
+            if (operation == "extend") query += $"&expectedExpiry={Uri.EscapeDataString(status!.ExpiresUtc!.Value.ToString("O"))}";
+            using var response = operation == "status"
+                ? await Http.GetAsync(path + query, lifetime.Token)
+                : await Http.PostAsync($"{path}/{operation}{query}", null, lifetime.Token);
+            var view = await CtfLabsClient.Read<CtfLabStatus>(response, lifetime.Token);
+            if (route != path) return;
+            status = view;
+            drift = view.ServerUtc - DateTime.UtcNow;
+            nextPoll = DateTime.UtcNow.AddSeconds(view.State is "starting" or "queued" or "stopping" ? 4 : 20);
+        }
+        catch (Exception ex) when (!lifetime.IsCancellationRequested)
+        {
+            if (route != path) return;
+            error = CtfLabsClient.Error(ex);
+            if (operation == "status") status = null;
+        }
+        catch (OperationCanceledException) { }
+        finally { if (route == path) busy = false; }
+    }
+
+    private async Task Tick(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                if (busy || status is not { Configured: true } || error != null) continue;
+                if (DateTime.UtcNow >= nextPoll || status.State == "active" && Remaining <= TimeSpan.Zero)
+                    await InvokeAsync(Refresh);
+                else if (status.State != "active") continue;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    public void Dispose()
+    {
+        lifetime.Cancel();
+        lifetime.Dispose();
+    }
+}

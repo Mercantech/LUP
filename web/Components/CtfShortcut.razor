@@ -1,0 +1,20 @@
+@inject IServiceProvider Services
+
+@if (_enabled)
+{
+    <NavLink href="/ctf">Capture the Flag</NavLink>
+}
+
+@code {
+    private bool _enabled;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Services.GetService<HttpClient>() is not { } http) return;
+        try { _enabled = await http.GetFromJsonAsync<bool>("ctf-status"); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            // An unavailable optional module must not interrupt the LUP navigation.
+        }
+    }
+}

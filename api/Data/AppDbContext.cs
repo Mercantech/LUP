@@ -54,6 +54,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureArcadeGames(modelBuilder);
         ConfigureEasterHunt(modelBuilder);
         ConfigureKnowledgeChecks(modelBuilder);
+        ConfigureCtf(modelBuilder);
         ConfigureSocialGames(modelBuilder);
         ConfigureSocialInvitations(modelBuilder);
         ConfigureActionCenter(modelBuilder);

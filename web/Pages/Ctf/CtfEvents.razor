@@ -1,0 +1,432 @@
+<div class="events" aria-busy="@(busy ? "true" : "false")">
+    @if (error != null)
+    {
+        <div class="ctf-error" role="alert">@error</div>
+    }
+    else if (notice != null)
+    {
+        <div class="confirmation" role="status"><UiIcon Name="check" /> @notice</div>
+    }
+
+    @if (loading && index == null && detail == null)
+    {
+        <p role="status">Henter konkurrencer…</p>
+    }
+    else if (editing)
+    {
+        var locked = detail?.Event is { } original && (original.MemberCount > 0 || original.TeamCount > 0);
+        <form @onsubmit="Save" @onsubmit:preventDefault>
+            <fieldset disabled="@busy" class="event-editor">
+                <header class="between">
+                    <h2>@(detail == null ? "Ny konkurrence" : "Rediger konkurrence")</h2>
+                    <button class="ctf-btn" type="button" @onclick="() => { editing = false; error = null; }">Annuller</button>
+                </header>
+                <div class="editor-layout">
+                    <section class="ctf-card stack">
+                        <h3>Rammer</h3>
+                        <label>Titel
+                            <input required maxlength="140" placeholder="Fx Vinter-CTF" @bind="title" @bind:event="oninput" />
+                        </label>
+                        <label>Beskrivelse
+                            <textarea maxlength="2000" rows="3" placeholder="Hvad skal deltagerne vide?" @bind="description"></textarea>
+                        </label>
+                        <div class="pair">
+                            <label>Start <input type="datetime-local" required @bind="start" @bind:format="yyyy-MM-ddTHH:mm" /></label>
+                            <label>Slut <input type="datetime-local" required @bind="end" @bind:format="yyyy-MM-ddTHH:mm" /></label>
+                        </div>
+                        <small class="ctf-muted">Tider vises i din lokale tidszone. Opgavevalget låses ved start.</small>
+                        <label>Konkurrenceform
+                            <select disabled="@locked" @bind="TeamType">
+                                <option value="individual">Individuel</option>
+                                <option value="teams">Teams</option>
+                            </select>
+                        </label>
+                        @if (teamMode)
+                        {
+                            <label>Sådan dannes teams
+                                <select disabled="@locked" @bind="formation">
+                                    <option value="self">Deltagerne vælger selv</option>
+                                    <option value="teacher">Jeg fordeler deltagerne</option>
+                                    <option value="groups">Jeg importerer LUP-grupper</option>
+                                </select>
+                            </label>
+                            <div class="pair">
+                                <label>Mindst pr. team <input required type="number" min="1" max="100" @bind="minimum" /></label>
+                                <label>Højst pr. team <input required type="number" min="1" max="100" @bind="maximum" /></label>
+                            </div>
+                        }
+                        @if (locked)
+                        {
+                            <small class="ctf-muted">Deltagerformen er låst, når konkurrencen har deltagere eller teams.</small>
+                        }
+                    </section>
+                    <section class="ctf-card stack">
+                        <header class="between">
+                            <h3>Godkendte opgaver</h3>
+                            <span class="ctf-tag">@selectedVersions.Count valgt</span>
+                        </header>
+                        @if (catalog.Length == 0)
+                        {
+                            <p>Der er ingen godkendte opgaver uden for træningsbanken endnu.</p>
+                            <a class="ctf-btn" href="/ctf/vaerksted">Gå til opgaveværkstedet</a>
+                        }
+                        else
+                        {
+                            <input aria-label="Søg i opgaver" type="search" placeholder="Søg efter titel eller kategori" @bind="taskSearch" @bind:event="oninput" />
+                            <div class="task-choices">
+                                @foreach (var v in catalog.Where(x => Matches(x.Title, taskSearch) || Matches(x.Category, taskSearch)))
+                                {
+                                    <label class="choice" @key="v.VersionId">
+                                        <input type="checkbox" checked="@selectedVersions.Contains(v.VersionId)" @onchange="() => Pick(v)" />
+                                        <span><strong>@v.Title</strong><small>@v.Category · v@v.Number · @v.Flags flag @(v.HasEnvironment ? "· Docker" : "")</small></span>
+                                        <span class="score">@v.StartPoints point
+                                            <small>@(v.Drop == 0 ? "Fast" : $"−{v.Drop} til {v.MinPoints}")</small>
+                                        </span>
+                                    </label>
+                                }
+                            </div>
+                            <small class="ctf-muted">Vælg én version pr. opgave. Point og godkendte flag følger versionen.</small>
+                        }
+                    </section>
+                </div>
+                <footer class="between">
+                    <small class="ctf-muted">Alle med LUP-login kan tilmelde sig.</small>
+                    <button class="ctf-btn primary" type="submit" disabled="@(selectedVersions.Count == 0 || string.IsNullOrWhiteSpace(title))">
+                        @(detail == null ? "Opret konkurrence" : "Gem ændringer")
+                    </button>
+                </footer>
+            </fieldset>
+        </form>
+    }
+    else if (index != null && SelectedId == null)
+    {
+        <header class="between">
+            <h2>@(MyTeams ? "Mine teams" : "Konkurrencer")</h2>
+            <div class="ctf-row">
+                <button class="ctf-btn" type="button" @onclick="ReloadAsync" disabled="@busy"><UiIcon Name="loop" /> Opdatér</button>
+                @if (IsTeacher && !MyTeams)
+                {
+                    <button class="ctf-btn primary" type="button" @onclick="BeginEdit" disabled="@busy"><UiIcon Name="plus" /> Ny konkurrence</button>
+                }
+            </div>
+        </header>
+        @if (All.Any())
+        {
+            <div class="event-filters">
+                <select @bind="filter" aria-label="Vis konkurrencer">
+                    <option value="open">I gang og kommende</option>
+                    @if (!MyTeams)
+                    {
+                        <option value="mine">Mine konkurrencer</option>
+                    }
+                    <option value="done">Afsluttede</option>
+                    <option value="all">Alle konkurrencer</option>
+                </select>
+                <input type="search" placeholder="Søg efter konkurrence eller eget team" aria-label="Søg i konkurrencer" @bind="search" @bind:event="oninput" />
+            </div>
+            @if (!Visible.Any())
+            {
+                <p class="ctf-muted">Ingen konkurrencer passer til dit valg.</p>
+            }
+            <div class="event-list">
+                @foreach (var game in Visible)
+                {
+                    <article @key="game.Id" class="ctf-card event-summary">
+                        <div class="date" aria-hidden="true">
+                            <span>@game.StartsAtUtc.ToLocalTime().ToString("MMM", Danish).TrimEnd('.')</span>
+                            <strong>@game.StartsAtUtc.ToLocalTime().Day</strong>
+                        </div>
+                        <div class="summary-copy">
+                            <div class="ctf-row">
+                                <span class="state @Color(game)">@Status(game)</span>
+                                @if (game.CanManage && IsTeacher) { <span class="ctf-tag">Arrangør</span> }
+                                @if (game.Registered) { <span class="ctf-tag">@(game.MyTeamName ?? (game.TeamMode ? "Afventer team" : "Tilmeldt"))</span> }
+                            </div>
+                            <h3><a href="@($"{BasePath}/{game.Id}")">@game.Title</a></h3>
+                            <small><UiIcon Name="calendar" /> @Time(game.StartsAtUtc) – @Time(game.EndsAtUtc)</small>
+                            <small>@Mode(game) · @game.ChallengeCount opgaver · @game.MemberCount tilmeldte @(game.TeamMode ? $"· {game.TeamCount} teams" : "")</small>
+                        </div>
+                        <div class="summary-actions">
+                            <a class="ctf-btn primary" href="@($"{BasePath}/{game.Id}")">@(game.Registered || game.EndsAtUtc <= Now ? "Åbn" : "Se konkurrence") <UiIcon Name="chevron" /></a>
+                            <a class="ctf-btn" href="@($"/ctf/rangliste/{game.Id}")">Rangliste</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <section class="ctf-card empty">
+                <UiIcon Name="@(MyTeams ? "people" : "calendar")" />
+                <h3>@(MyTeams ? "Du har ingen teams endnu" : "Ingen konkurrencer endnu")</h3>
+                @if (MyTeams)
+                {
+                    <p class="ctf-muted">Her finder du dine teams og konkurrencer, hvor du afventer en plads.</p>
+                    <a class="ctf-btn primary" href="@BasePath">Find en konkurrence</a>
+                }
+                else if (IsTeacher)
+                {
+                    <p class="ctf-muted">Vælg Ny konkurrence for at samle godkendte opgaver og åbne for tilmelding.</p>
+                }
+                else
+                {
+                    <p class="ctf-muted">Her kan du tilmelde dig, så snart en underviser har oprettet en konkurrence.</p>
+                }
+            </section>
+        }
+    }
+    else if (detail is { Event: var game } view)
+    {
+        var planned = game.StartsAtUtc > Now;
+        var ended = game.EndsAtUtc <= Now;
+        var self = planned && game.Formation == "self";
+        var play = !planned && !ended && view.HasAlias && game.Ready;
+        <nav class="between" aria-label="Konkurrence">
+            <a class="ctf-btn" href="@BasePath">Alle konkurrencer</a>
+            <div class="ctf-row">
+                <button class="ctf-btn" type="button" @onclick="ReloadAsync" disabled="@busy"><UiIcon Name="loop" /> Opdatér</button>
+                @if (CanManage && planned)
+                {
+                    <button class="ctf-btn" type="button" @onclick="BeginEdit" disabled="@busy"><UiIcon Name="sliders" /> Rediger</button>
+                }
+            </div>
+        </nav>
+        <section class="ctf-card stack">
+            <div class="ctf-row">
+                <span class="state @Color(game)">@Status(game)</span>
+                <span class="ctf-tag">@Mode(game)</span>
+                @if (game.TeamMode) { <span class="ctf-tag">@game.MinTeamSize–@game.MaxTeamSize pr. team</span> }
+            </div>
+            <h2>@game.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(game.Description)) { <p class="event-description">@game.Description</p> }
+            <div class="facts">
+                <div><small>Start</small><strong>@Time(game.StartsAtUtc)</strong></div>
+                <div><small>Slut</small><strong>@Time(game.EndsAtUtc)</strong></div>
+                <div><small>Opgaver</small><strong>@game.ChallengeCount</strong></div>
+                <div><small>Tilmeldte</small><strong>@game.MemberCount</strong></div>
+            </div>
+            <div class="ctf-row">
+                @if (play)
+                {
+                    <a class="ctf-btn primary" href="@($"/ctf/spil/{game.Id}")"><UiIcon Name="target" /> Åbn opgaver</a>
+                }
+                @if (!ended && !view.HasAlias)
+                {
+                    <a class="ctf-btn primary" href="/ctf/profil">Vælg CTF-alias</a>
+                }
+                else if (!ended && !game.Registered)
+                {
+                    <button class="ctf-btn primary" disabled="@busy" @onclick="@(() => Act("join", "Du er tilmeldt."))">Tilmeld mig</button>
+                }
+                else if (planned && game.Registered)
+                {
+                    <button class="ctf-btn" disabled="@busy" @onclick="@(() => Act("leave", "Du er afmeldt."))">Afmeld mig</button>
+                }
+                <a class="ctf-btn" href="@($"/ctf/rangliste/{game.Id}")"><UiIcon Name="chart" /> Se rangliste</a>
+            </div>
+            @if (!ended && game.Registered)
+            {
+                @if (game.TeamMode && Mine == null)
+                {
+                    <p class="ctf-muted">@(self ? "Vælg et team, eller opret dit eget inden start." : "Du er tilmeldt. Underviseren skal tildele dig et team, før du kan spille.")</p>
+                }
+                else if (game.TeamMode && Mine is { } own)
+                {
+                    <p>Dit team er <strong>@own.Name</strong>. @(!own.Ready ? $"Teamet mangler {game.MinTeamSize - own.Aliases.Length} for at kunne spille." : "Teamet er klar til at spille.")</p>
+                }
+                else if (planned) { <p class="ctf-muted">Du er tilmeldt. Opgaverne åbner ved start.</p> }
+            }
+        </section>
+        @if (game.TeamMode)
+        {
+            <section class="stack">
+                <header class="between">
+                    <h3>Teams <span class="ctf-tag">@view.Teams.Length</span></h3>
+                    @if (CanManage && !ended && game.Formation == "groups")
+                    {
+                        <button class="ctf-btn" disabled="@busy" @onclick="Import"><UiIcon Name="people" /> Importér LUP-gruppe</button>
+                    }
+                </header>
+                @if (CanManage && !ended && importOpen)
+                {
+                    <fieldset disabled="@busy" class="ctf-card stack">
+                        <header class="between">
+                            <h4>Opret team fra en LUP-gruppe</h4>
+                            <button class="ctf-btn" @onclick="() => importOpen = false">Luk</button>
+                        </header>
+                        @if (groups.Length == 0)
+                        {
+                            <p>Der er ingen aktive grupper på de undervisningshold, du administrerer.</p>
+                        }
+                        else
+                        {
+                            <p class="ctf-muted">Markér de medlemmer, der skal på samme team. LUP-gruppen ændres ikke.</p>
+                            <label>Hold og gruppe
+                                <select @bind="importGroup" @bind:after="() => SelectGroup(importGroup)">
+                                    <option value="">Vælg en gruppe</option>
+                                    @foreach (var g in groups)
+                                    {
+                                        <option value="@g.GroupId">@g.Hold · @g.Name (@g.Members.Length)</option>
+                                    }
+                                </select>
+                            </label>
+                            @if (SelectedGroup is { } source)
+                            {
+                                <div class="import-grid">
+                                    @foreach (var m in source.Members)
+                                    {
+                                        <label class="choice" @key="m.MembershipId">
+                                            <input type="checkbox" disabled="@(!m.Linked || m.Assigned)" checked="@selectedMembers.Contains(m.MembershipId)" @onchange="() => Toggle(selectedMembers, m.MembershipId)" />
+                                            <span>@m.Name @if (!m.Linked) { <small>Mangler LUP-konto</small> } else if (m.Assigned) { <small>Har allerede et team</small> }</span>
+                                        </label>
+                                    }
+                                </div>
+                                <label>Teamnavn på ranglisten <input maxlength="64" @bind="importName" @bind:event="oninput" /></label>
+                                @if (selectedMembers.Count > game.MaxTeamSize)
+                                {
+                                    <p class="ctf-error">Vælg højst @game.MaxTeamSize. Resten kan importeres til et andet team bagefter.</p>
+                                }
+                                <div class="between">
+                                    <small>@selectedMembers.Count valgt · Teamet skal have mindst @game.MinTeamSize for at spille.</small>
+                                    <button class="ctf-btn primary" disabled="@(selectedMembers.Count == 0 || selectedMembers.Count > game.MaxTeamSize || string.IsNullOrWhiteSpace(importName))"
+                                            @onclick="@(() => Act("teams", "Teamet er importeret.", new CtfEventTeamSave(importName, source.GroupId, selectedMembers.ToArray())))">Importér valgte</button>
+                                </div>
+                            }
+                        }
+                    </fieldset>
+                }
+                @if (!ended && (CanManage || self && view.HasAlias && Mine == null))
+                {
+                    <form class="inline" @onsubmit="@(() => Act("teams", "Teamet er oprettet.", new CtfEventTeamSave(teamName)))" @onsubmit:preventDefault>
+                        <label>Nyt team <input required maxlength="64" disabled="@busy" placeholder="Teamnavn på ranglisten" @bind="teamName" @bind:event="oninput" /></label>
+                        <button type="submit" class="ctf-btn" disabled="@(busy || string.IsNullOrWhiteSpace(teamName))"><UiIcon Name="plus" /> Opret team</button>
+                    </form>
+                }
+                <div class="team-grid">
+                    @foreach (var team in view.Teams)
+                    {
+                        var mine = team.Id == game.MyTeamId;
+                        var full = team.Aliases.Length >= game.MaxTeamSize;
+                        <article class="ctf-card stack @(mine ? "my-team" : "")" @key="team.Id">
+                            <header class="between">
+                                <h4>@team.Name</h4>
+                                <span class="ctf-tag">@team.Aliases.Length / @game.MaxTeamSize</span>
+                            </header>
+                            <div class="ctf-row">
+                                @foreach (var alias in team.Aliases) { <span class="alias">@alias</span> }
+                                @if (team.Aliases.Length == 0) { <small>Ingen medlemmer endnu</small> }
+                            </div>
+                            @if (!ended && !team.Ready)
+                            {
+                                <small>Mangler @(game.MinTeamSize - team.Aliases.Length) for at kunne spille</small>
+                            }
+                            @if (mine) { <strong class="mine"><UiIcon Name="check" /> Dit team</strong> }
+                            @if (view.HasAlias && self && !mine)
+                            {
+                                <button type="button" class="ctf-btn" disabled="@(busy || full)"
+                                        @onclick="@(() => Act("assign", "Du er nu med i teamet.", new CtfEventAssignment(team.Id)))">
+                                    @(full ? "Teamet er fyldt" : Mine == null ? "Vælg team" : "Skift til dette team")
+                                </button>
+                            }
+                        </article>
+                    }
+                </div>
+                @if (view.Teams.Length == 0) { <small>Der er endnu ingen teams i denne konkurrence.</small> }
+            </section>
+        }
+
+        @if (CanManage)
+        {
+            <section class="ctf-card stack">
+                <header class="between">
+                    <h3>Deltagere</h3>
+                    <span class="ctf-tag">Kun arrangør</span>
+                </header>
+                @if (game.TeamMode && !ended && view.Teams.Length > 0)
+                {
+                    <form class="inline" @onsubmit="@(() => Act("assign", "Deltageren er tilføjet.", new CtfEventAssignment(assignTeam, Alias: assignAlias)))" @onsubmit:preventDefault>
+                        <label>Tilføj via alias <input required maxlength="48" placeholder="CTF-alias" @bind="assignAlias" @bind:event="oninput" /></label>
+                        <label>Team
+                            <select required @bind="assignTeam">
+                                <option value="">Vælg team</option>
+                                @foreach (var team in view.Teams)
+                                {
+                                    <option value="@team.Id" disabled="@(team.Aliases.Length >= game.MaxTeamSize)">@team.Name (@team.Aliases.Length/@game.MaxTeamSize)</option>
+                                }
+                            </select>
+                        </label>
+                        <button class="ctf-btn" disabled="@(busy || assignTeam == null || string.IsNullOrWhiteSpace(assignAlias))">Tilføj</button>
+                    </form>
+                }
+                @if (view.Participants.Length == 0) { <small>Der er ingen tilmeldte endnu.</small> }
+                @foreach (var p in view.Participants.OrderBy(x => x.TeamId != null))
+                {
+                    var current = view.Teams.FirstOrDefault(t => t.Id == p.TeamId);
+                    <div class="person" @key="p.MembershipId">
+                        <span><strong>@p.Alias</strong> <small>@p.RealName</small></span>
+                        @if (game.TeamMode)
+                        {
+                            @if (!ended && p.MembershipId == moveMember)
+                            {
+                                <div class="ctf-row">
+                                    <select aria-label="@($"Nyt team for {p.Alias}")" @bind="destination">
+                                        <option value="">Uden team</option>
+                                        @foreach (var t in view.Teams)
+                                        {
+                                            <option value="@t.Id" disabled="@(t.Aliases.Length >= game.MaxTeamSize && p.TeamId != t.Id)">@t.Name</option>
+                                        }
+                                    </select>
+                                    <button class="ctf-btn primary" disabled="@(busy || p.TeamId == destination)"
+                                            @onclick="@(() => Act("assign", "Teamet er ændret.", new CtfEventAssignment(destination, p.MembershipId)))">Gem</button>
+                                    <button class="ctf-btn" @onclick="() => moveMember = null">Annuller</button>
+                                </div>
+                                @if (!planned && current != null)
+                                {
+                                    <small class="move-note">Adgang til @current.Name lukkes straks. Point og filer forbliver hos teamet. En eventuel pointspærre følger også med til det nye team.</small>
+                                }
+                            }
+                            else
+                            {
+                                <div class="ctf-row">
+                                    <small>@(current?.Name ?? "Uden team")</small>
+                                    @if (!ended && view.Teams.Length > 0)
+                                    {
+                                        <button class="ctf-btn" disabled="@busy" @onclick="() => Move(p)">@(current == null ? "Tildel" : "Flyt")</button>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </section>
+            <section class="ctf-card stack">
+                <h3>@(ended ? "Frigiv til træning" : "Valgte opgaver")</h3>
+                @if (ended) { <p class="ctf-muted">Vælg opgaver til individuel træning. Værdien fastfryses ved frigivelse. Opgaverne kan derefter ikke vælges til nye konkurrencer.</p> }
+                @foreach (var task in view.Challenges)
+                {
+                    <label class="choice" @key="task.VersionId">
+                        @if (ended && task.ActivityId is Guid activityId)
+                        {
+                            <input type="checkbox" disabled="@(busy || task.Released)" checked="@(task.Released || release.Contains(activityId))" @onchange="() => Toggle(release, activityId)" />
+                        }
+                        <span><strong>@task.Title</strong> <small>@task.Category · v@task.Number @(task.Released ? "· I træningsbanken" : "")</small></span>
+                        <span class="score">@task.CurrentPoints point</span>
+                    </label>
+                }
+                @if (ended && view.Challenges.Any(t => !t.Released))
+                {
+                    <div>
+                        <button class="ctf-btn primary" disabled="@(busy || release.Count == 0)" @onclick="@(() => Act("release", "De valgte opgaver er frigivet til træning.", new CtfEventRelease(release.ToArray())))">Frigiv valgte (@release.Count)</button>
+                    </div>
+                }
+            </section>
+        }
+    }
+    else
+    {
+        <div class="ctf-row">
+            <a class="ctf-btn" href="@BasePath">Alle konkurrencer</a>
+            <button type="button" class="ctf-btn" @onclick="ReloadAsync">Prøv igen</button>
+        </div>
+    }
+</div>

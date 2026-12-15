@@ -1,4 +1,5 @@
 using Mercantec.Tech.Api.Auth;
+using Mercantec.Tech.Api.Ctf;
 using Mercantec.Tech.Api.Updates;
 using Mercantec.Tech.Api.Updates.Automation;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,8 @@ namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/platform-updates")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class PlatformUpdatesController(PlatformUpdatesFeed feed, PlatformUpdatesAutomationStore? automated = null) : ControllerBase
+public sealed class PlatformUpdatesController(PlatformUpdatesFeed feed, PlatformUpdatesAutomationStore? automated = null,
+    CtfAvailability? ctf = null) : ControllerBase
 {
     [HttpGet]
     public IActionResult List([FromQuery] bool includeText = false)
@@ -30,6 +32,7 @@ public sealed class PlatformUpdatesController(PlatformUpdatesFeed feed, Platform
                 : update)
             .Concat(feed.Entries.Where(update => !automaticIds.Contains(update.Id)))
             .Select(feed.ApplyReviewedCopy)
+            .Where(update => ctf?.Enabled != false || (update.Id != "ctf-platform" && update.Link?.Path != "/ctf"))
             .Where(update => includeText || update.After is not null)
             .OrderByDescending(update => update.Date).ToArray();
         return Ok(entries);

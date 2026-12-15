@@ -8,7 +8,9 @@ public static class NotionMediaPolicy
         && key.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)
             .Any(segment => segment.Equals("notion-private", StringComparison.OrdinalIgnoreCase)
                 || segment.Equals("notebook-private", StringComparison.OrdinalIgnoreCase)
-                || segment.Equals("drawing-private", StringComparison.OrdinalIgnoreCase));
+                || segment.Equals("drawing-private", StringComparison.OrdinalIgnoreCase)
+                || segment.Equals("ctf-private", StringComparison.OrdinalIgnoreCase)
+                || segment.Equals("ctf", StringComparison.OrdinalIgnoreCase));
 
     public static NotionMediaType? Classify(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch
     {

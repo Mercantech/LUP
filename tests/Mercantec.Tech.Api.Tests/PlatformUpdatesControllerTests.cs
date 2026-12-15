@@ -135,6 +135,20 @@ public sealed class PlatformUpdatesControllerTests
         Assert.Equal(embeddedIds.Order(StringComparer.Ordinal), publishedIds.Order(StringComparer.Ordinal));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CtfNewsRequiresAnEnabledModule(bool enabled)
+    {
+        var controller = new PlatformUpdatesController(Feed, ctf: new(enabled))
+        {
+            ControllerContext = As("Underviser").ControllerContext
+        };
+        var result = Assert.IsType<OkObjectResult>(controller.List());
+        var entries = Assert.IsAssignableFrom<IReadOnlyList<PlatformUpdate>>(result.Value);
+        Assert.Equal(enabled, entries.Any(entry => entry.Id == "ctf-platform" && entry.Link?.Path == "/ctf"));
+    }
+
     private static string ImageId => PlatformUpdatesCatalog.Entries[0].After!.Id;
 
     [Fact]

@@ -1,0 +1,40 @@
+@page "/ctf"
+@page "/ctf/{Section}"
+@page "/ctf/{Section}/{Id:guid}"
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>Capture the Flag · LUP</PageTitle>
+@if (!Auth.IsInitialized)
+{
+    <p role="status">Indlæser CTF…</p>
+}
+else if (!Auth.IsAuthenticated)
+{
+    <p><a href="@Auth.LoginPath()">Log ind i LUP</a> for at åbne Capture the Flag.</p>
+}
+else if (ViewAs.IsActive)
+{
+    <p>Afslut elevvisning for at åbne din CTF-profil.</p>
+}
+else
+{
+    <CtfWorkspace @key="(Auth.Subject, Section, Id)" Section="@(Section?.ToLowerInvariant() ?? "")" Id="Id" />
+}
+
+@code {
+    [Parameter] public string? Section { get; set; }
+    [Parameter] public Guid? Id { get; set; }
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Refresh;
+        ViewAs.Changed += Refresh;
+    }
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Refresh;
+        ViewAs.Changed -= Refresh;
+    }
+}

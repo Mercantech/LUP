@@ -1,5 +1,6 @@
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Api.Auth;
+using Mercantec.Tech.Api.Ctf;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Learning;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/me/actions")]
-public sealed class ActionCenterController(AppDbContext db, CourseAccess access) : ControllerBase
+public sealed class ActionCenterController(AppDbContext db, CourseAccess access, CtfAvailability? ctf = null) : ControllerBase
 {
     [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Get([FromQuery] Guid? asUser, CancellationToken ct, [FromQuery] int version = 1, [FromQuery] bool socialGames = false, [FromQuery] bool badges = false)
@@ -32,6 +33,16 @@ public sealed class ActionCenterController(AppDbContext db, CourseAccess access)
         {
             snapshot = snapshot with { Items = [.. snapshot.Items, .. await new Mercantec.Tech.Api.References.ReferenceService(db).MentionsAsync(User, ct)] };
             // Older web clients validate each notification kind before displaying the snapshot.
+            if (ctf?.Enabled == true && Request.Headers["X-Lup-Ctf-Notices"] == "1")
+            {
+                var reviews = await db.CtfVersions.AsNoTracking().Where(v => v.AuthorSub == subject && !v.NoticeRead &&
+                    v.DecidedAtUtc != null && (v.State == "approved" || v.State == "returned"))
+                    .Select(v => new { v.Id, v.ChallengeId, v.Title, v.Number, v.State }).ToArrayAsync(ct);
+                var notices = reviews.Select(v => new ActionCenterItem("ctf-review",
+                    v.State == "returned" ? "important" : "optional", null, null, null, v.Id, null,
+                    v.Title, $"CTF · Version {v.Number}", null, State: v.State, TargetId: v.ChallengeId));
+                snapshot = snapshot with { Items = [.. snapshot.Items, .. notices] };
+            }
             if (badges)
             {
                 var earned = await db.AccountBadges.Where(b => b.UserSub == subject && b.Status == "earned" && !b.NoticeRead)
@@ -60,6 +71,10 @@ public sealed class ActionCenterController(AppDbContext db, CourseAccess access)
         var teacher = UserClaims.IsTeacher(User);
         var holds = teacher ? access.AccessibleHolds(User, true) : db.Hold.Where(h => h.Memberships.Any(m => m.UserSub == subject));
         var scope = await holds.AsNoTracking().Select(h => new ActionCenterHold(h.Id, h.ForloebId, h.Name)).ToArrayAsync(ct);
+        var ctfIds = request.Items.Where(i => i.Kind == "ctf-review").Select(i => i.ResourceId).ToArray();
+        if (ctf?.Enabled == true && ctfIds.Length > 0)
+            await db.CtfVersions.Where(v => v.AuthorSub == subject && v.DecidedAtUtc != null && ctfIds.Contains(v.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.NoticeRead, true), ct);
         var badgeIds = request.Items.Where(i => i.Kind == "badge-award").Select(i => i.ResourceId).ToArray();
         if (badgeIds.Length > 0)
             await db.AccountBadges.Where(b => b.UserSub == subject && b.Status == "earned" && badgeIds.Contains(b.Id))

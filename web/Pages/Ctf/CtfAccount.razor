@@ -1,0 +1,66 @@
+@inject HttpClient Http
+@implements IDisposable
+
+<div class="ctf-overview">
+    <section class="ctf-card">
+        <h2>Din CTF-profil</h2>
+        <form class="ctf-stack" @onsubmit="Save" @onsubmit:preventDefault>
+            <label class="ctf-field">Dit alias
+                <input name="ctfAlias" autocomplete="nickname" minlength="2" maxlength="24" required @bind="alias" @bind:event="oninput" />
+                <small>Brug 2–24 bogstaver, tal, bindestreger eller understregninger. Undervisere kan se navnet bag dit alias.</small>
+            </label>
+            <label class="ctf-toggle"><input type="checkbox" @bind="hidden" /> Skjul mig på den samlede rangliste</label>
+            <p class="ctf-muted">Du beholder dine point. Dit alias er stadig synligt i de konkurrencer, du deltager i.</p>
+            <div class="ctf-row">
+                <button type="submit" class="ctf-btn primary" disabled="@busy">@(busy ? "Gemmer…" : "Gem profil")</button>
+                @if (saved)
+                {
+                    <span role="status">Profilen er gemt.</span>
+                    <a href="/ctf/konkurrencer">Se konkurrencer</a>
+                }
+            </div>
+            @if (error != null) { <p class="ctf-error" role="alert">@error</p> }
+        </form>
+    </section>
+    <section class="ctf-card">
+        <h2>Teamresultater</h2>
+        @if (Me.Results.Length == 0)
+        {
+            <p>Her ser du din placering, når en teamkonkurrence slutter. Teampoint er adskilt fra dine personlige point.</p>
+            <a href="/ctf/teams">Se mine teams</a>
+        }
+        @foreach (var result in Me.Results)
+        {
+            <a class="ctf-entry" href="@($"/ctf/rangliste/{result.EventId}")">
+                <div><strong>@result.Event</strong><small>@result.Team, nr. @result.Place</small></div>
+                <span>@result.Points.ToString("N0") point</span>
+            </a>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CtfMe Me { get; set; } = null!;
+    [Parameter] public EventCallback<CtfMe> Changed { get; set; }
+    private readonly CancellationTokenSource life = new();
+    private string? alias, error;
+    private bool hidden, busy, saved;
+    protected override void OnInitialized() { alias = Me.Alias; hidden = Me.Hidden; }
+    private async Task Save()
+    {
+        if (busy) return;
+        busy = true;
+        saved = false;
+        error = null;
+        try
+        {
+            var next = await CtfRequest.Read<CtfMe>(Http, "me", life.Token, new CtfProfileInput(alias ?? "", hidden), HttpMethod.Put);
+            alias = next.Alias;
+            saved = true;
+            await Changed.InvokeAsync(next);
+        }
+        catch (Exception e) { error = CtfRequest.Error(e); }
+        finally { busy = false; }
+    }
+    public void Dispose() { life.Cancel(); life.Dispose(); }
+}
