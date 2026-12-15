@@ -10,23 +10,27 @@
     outline: 2px solid var(--blue);
     outline-offset: 3px;
 }
-.actions, .show-type {
+.actions, .show-type, .samspil:not(.in-cv) .result-copy {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .55rem 1rem;
 }
 
-.actions a { display: inline-flex; align-items: center; gap: .35rem; }
-.actions ::deep .ui-icon { width: .95em; height: .95em; flex: none; }
-.result-copy span, .privacy { font-size: .86rem; color: var(--muted); }
-.samspil-result, .result-copy {
+.actions a, .result-copy > a, .result-meta { display: inline-flex; align-items: center; gap: .35rem; }
+.actions ::deep .ui-icon, .result-copy ::deep .ui-icon { width: .95em; height: .95em; flex: none; }
+.result-meta, .privacy { font-size: .86rem; color: var(--muted); }
+.samspil-result, .in-cv .result-copy {
     display: grid;
     gap: .85rem;
     min-width: 0;
 }
 
-.result-copy { justify-items: start; gap: .6rem; }
+.in-cv .result-copy { justify-items: start; gap: .6rem; }
+.result-copy > a { min-height: 2.5rem; }
+.samspil:not(.in-cv) .result-meta { margin-inline-start: auto; gap: .7rem; }
+.samspil .refresh { display: grid; place-items: center; padding: 0; width: 2.5rem; height: 2.5rem; }
+.refresh ::deep .ui-icon { width: 1.05rem; height: 1.05rem; }
 .samspil :is(.action, .secondary) { border-radius: 2rem; }
 .samspil .action { display:inline-flex; gap:.45rem; align-items:center; background:#08685f; color:white; }
 .samspil .action ::deep .ui-icon, .source ::deep .ui-icon { width:1.15em; height:1.15em; flex:none; }
@@ -61,7 +65,6 @@
 .in-cv .actions { font-size:.83rem; }
 .samspil .action:hover { filter: brightness(.9); }
 .samspil p.suggestion { max-width: 62ch; color: var(--ink); }
-.suggestion strong { display: block; margin-bottom: .15rem; }
 .show-type { gap: .5rem; }
 .editor { display: grid; gap: .4rem; }
 .editor textarea {
@@ -78,15 +81,8 @@
     resize: vertical;
 }
 
-@media (min-width: 940px) {
-    .samspil:not(.in-cv):has(.samspil-result) {
-        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        column-gap: 2rem;
-    }
-
-    .samspil:not(.in-cv) .samspil-result { display: contents; }
-    .samspil:not(.in-cv) .samspil-result ::deep .samspil-visual { grid-column: 1 / -1; }
-    .samspil:not(.in-cv) .result-copy { grid-row: span 2; }
-    .samspil:not(.in-cv) .samspil-result + .actions { align-self: start; }
+@media (max-width: 680px) {
+    .samspil:not(.in-cv) .result-copy { justify-content: center; gap: .35rem .8rem; font-size: .9rem; }
+    .samspil:not(.in-cv) .result-meta { width: 100%; justify-content: center; }
+    .samspil:not(.in-cv) .actions { justify-content: center; }
 }

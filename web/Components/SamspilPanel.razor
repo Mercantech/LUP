@@ -43,16 +43,22 @@
         <div class="samspil-result">
             <SamspilVisual Code="@result.Code" Compact="InCv" />
             <div class="result-copy">
-                <span>@result.Length svar den @result.CreatedAt.ToLocalTime().ToString("d. MMM yyyy", Danish)</span>
+                @if (!InCv)
+                {
+                    <a class="action" href="/student/cv?samspil=1"><UiIcon Name="file" /> Brug i Mit CV</a>
+                    <a href="/samspil/resultat">Se hele resultatet <UiIcon Name="arrow" /></a>
+                }
+                <span class="result-meta">
+                    @result.Length svar den @result.CreatedAt.ToLocalTime().ToString("d. MMM yyyy", Danish)
+                    @if (!InCv)
+                    {
+                        <button type="button" class="secondary refresh" aria-label="Hent resultatet igen" title="Hent resultatet igen"
+                                disabled="@_busy" @onclick="Fetch"><UiIcon Name="loop" /></button>
+                    }
+                </span>
                 @if (InCv)
                 {
                     @Suggestions(result.Code, false)
-                }
-                else
-                {
-                    <p class="suggestion"><strong>Forslag til dit CV</strong> @SamspilCopy.For(result.Code).Suggestion</p>
-                    <p class="writing-tip">I Mit CV kan du også vælge en tekst om, hvordan du arbejder med software.</p>
-                    <a class="action" href="/student/cv?samspil=1">Brug i Mit CV</a>
                 }
             </div>
         </div>
@@ -71,35 +77,34 @@
     }
     else if (_loaded && _result is null)
     {
-        <p role="status">Der er ingen aktuel test på denne konto. Start her i LUP og gem din profil efter 30 svar.</p>
+        <p role="status">Du har ingen aktuel test. Du kan gemme dit resultat efter 30 svar.</p>
     }
     else if (_result is null && Section is null)
     {
         <p>Besvar mindst 30 udsagn i Samspil, eller hent det resultat, du allerede har gemt på din Mercantec-konto.</p>
     }
-    @if (InCv && (_result?.Code ?? Section?.Code) is { } storyCode)
+    @if ((_result?.Code ?? Section?.Code) is { } storyCode)
     {
-        <SamspilStories Code="@storyCode" Collapsible="true" />
+        <SamspilStories Code="@storyCode" Collapsible="InCv" />
     }
     <div class="actions">
-        @if (_result is not null)
+        @if (InCv && _result is not null)
         {
             <a href="/samspil/resultat">Se hele resultatet <UiIcon Name="arrow" /></a>
         }
-        <a class="@(_result is null && Section is null ? "action" : null)" href="/samspil/test">Tag testen <UiIcon Name="arrow" /></a>
+        <a class="@(_result is null && Section is null ? "action" : null)" href="/samspil/test">@(!InCv && _result is not null ? "Tag testen igen" : "Tag testen") <UiIcon Name="arrow" /></a>
         <a href="/samspil/typer">De 16 typer</a>
         <a href="/samspil/software">Softwareprojekter</a>
-        <button type="button" class="secondary" disabled="@_busy" @onclick="Fetch">
-            @(_error is not null ? "Prøv igen" : _result is null ? "Hent mit resultat" : "Hent igen")
-        </button>
+        @if (InCv || _result is null)
+        {
+            <button type="button" class="secondary" disabled="@_busy" @onclick="Fetch">
+                @(_error is not null ? "Prøv igen" : _result is null ? "Hent mit resultat" : "Hent igen")
+            </button>
+        }
     </div>
-    @if (Section is null)
+    @if (InCv && Section is null)
     {
         <p class="privacy">Her vises kun profilkode, dato og antal svar fra testen. Du vælger selv, hvad der kommer med i dit CV.</p>
-    }
-    @if (!InCv && _result is { } profile)
-    {
-        <SamspilStories Code="@profile.Code" />
     }
 </div>
 

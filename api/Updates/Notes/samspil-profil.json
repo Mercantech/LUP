@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "title": "Gå direkte fra din type til dit CV eller resultat",
+  "description": "Åbn Min profil og vælg Personlighedstest. Under din figur kan du vælge Brug i Mit CV eller Se hele resultatet. CV-forslagene finder du i Mit CV. På profilen kan du gå direkte til Læring, Samarbejde og Under pres.",
+  "link": { "path": "/profile#samspil", "label": "Se min type" },
+  "after": { "id": "samspil-profil", "alt": "Logistikerens profil med genveje til CV og resultat lige over de tre situationer." },
+  "authors": ["Mathias"]
+}

@@ -28,9 +28,15 @@ public sealed class SamspilPanelTests
         panel.Find("button").Click();
         Assert.Contains("Midterprofil (XXXX)", panel.Find(".samspil-result").TextContent);
         Assert.Equal("/student/cv?samspil=1", panel.Find(".samspil-result a").GetAttribute("href"));
-        Assert.Equal("/samspil/resultat", panel.Find("a[href*='resultat']").GetAttribute("href"));
+        Assert.Equal("/samspil/resultat", panel.Find(".samspil-result a[href*='resultat']").GetAttribute("href"));
+        Assert.Contains("30 svar", panel.Find(".result-meta").TextContent);
+        Assert.Empty(panel.FindAll(".suggestion, .writing-tip, .privacy"));
+        Assert.Single(panel.FindAll(".samspil-stories"));
+        Assert.Single(panel.FindAll("a[href='/samspil/software']"));
+        Assert.Single(panel.FindAll("a[href='/samspil/typer']"));
+        Assert.Single(panel.FindAll("a[href='/samspil/test']"));
         api.OtherAccount = true;
-        panel.Find("button").Click();
+        panel.Find("button[aria-label='Hent resultatet igen']").Click();
         Assert.NotEmpty(panel.FindAll("[role=alert]"));
         Assert.DoesNotContain("XXXX", panel.Markup);
     }
