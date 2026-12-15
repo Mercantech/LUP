@@ -54,6 +54,11 @@ var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environme
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(new Mercantec.Tech.Api.Ctf.CtfAvailability(ctfEnabled));
 if (ctfEnabled) builder.Services.AddCtfLabs();
+builder.Services.AddRateLimiter(options => options.AddFixedWindowLimiter("olc-code", limiter =>
+{
+    limiter.PermitLimit = 20;
+    limiter.Window = TimeSpan.FromMinutes(1);
+}));
 builder.Services.AddRateLimiter(options => options.AddPolicy("ctf-answers", context =>
     RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 45, Window = TimeSpan.FromMinutes(1) })));

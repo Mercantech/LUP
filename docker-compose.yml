@@ -110,6 +110,7 @@ services:
       HomeGame__RunnerToken: ${HOME_GAME_RUNNER_TOKEN:-}
       HomeGame__RunnerCertSha256: ${HOME_GAME_RUNNER_CERT_SHA256:-}
       HomeGame__WorkerSlots: ${HOME_GAME_WORKER_SLOTS:-8}
+      Olc__DashboardCode: "${OLC_DASHBOARD_CODE:-}"
       DataProtection__KeyDirectory: /var/lib/lup-keys
       ASPNETCORE_URLS: http://+:8080
       DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: "false"

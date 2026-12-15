@@ -1,9 +1,63 @@
 @page "/OLC/Dashboard"
 @layout SlidesLayout
+@inject HttpClient Http
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
 
 <main style="min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; box-sizing: border-box; text-align: center">
     <img src="images/branding/pixel-lup.svg" alt="LUP" width="80" height="80" />
-    <h1 style="margin: 0; font-size: clamp(1.75rem, 4vw, 4rem); line-height: 1.15; text-wrap: balance">Her kommer OLC-dashboardet om lidt!</h1>
+    <h1 style="margin: 0; font-size: clamp(1.75rem, 4vw, 4rem); line-height: 1.15; text-wrap: balance">@(message ?? "OLC-dashboard")</h1>
+    @if (message is null && ready)
+    {
+        <form @onsubmit="Unlock" @onsubmit:preventDefault style="display: grid; gap: .85rem; width: min(20rem, 100%)">
+            <label for="olc-code">Indtast adgangskoden til OLC</label>
+            <input id="olc-code" type="password" required maxlength="128" autocomplete="off"
+                   @bind="code" @bind:event="oninput" style="padding: .8rem; font-size: 1rem; text-align: center; min-width: 0" />
+            <button type="submit" class="action" disabled="@busy">@(busy ? "Åbner…" : "Åbn dashboard")</button>
+            @if (error is not null)
+            {
+                <span role="alert">@error</span>
+            }
+            <small>Browseren husker adgangen i 90 dage.</small>
+        </form>
+    }
 </main>
+
+@code {
+    private const string Endpoint = "olc/dashboard";
+    private string code = "";
+    private string? message, error;
+    private bool ready, busy;
+
+    protected override Task OnInitializedAsync() => CheckAccess(false);
+    private Task Unlock() => CheckAccess(true);
+
+    private async Task CheckAccess(bool submit)
+    {
+        if (busy) return;
+        busy = true;
+        error = null;
+        try
+        {
+            using var response = submit
+                ? await Http.PostAsJsonAsync(Endpoint, code)
+                : await Http.GetAsync(Endpoint);
+            if (response.IsSuccessStatusCode)
+                message = await response.Content.ReadFromJsonAsync<string>();
+            else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                error = submit ? "Forkert kode. Prøv igen." : null;
+            else
+                error = "Adgang er midlertidigt lukket. Prøv igen om et minut.";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            error = "Kunne ikke hente dashboardet. Prøv igen.";
+        }
+        finally
+        {
+            code = "";
+            ready = true;
+            busy = false;
+        }
+    }
+}
