@@ -12,6 +12,8 @@ public sealed class PublicContentTests
     [InlineData("/library")]
     [InlineData("/mcp-guide#opsaetning")]
     [InlineData("/info#studiekort")]
+    [InlineData("/OLC/Dashboard")]
+    [InlineData("/olc/dashboard/?screen=1")]
     [InlineData("/Datahouse/house")]
     [InlineData("/datahouse/house?etage=1&rum=A1.39")]
     [InlineData("/courses/template/h2#theory")]
