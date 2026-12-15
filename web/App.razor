@@ -6,6 +6,12 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="images/branding/pixel-lup.svg" data-lup-brand-icon="images/branding/pixel-lup.svg" />
 </HeadContent>
 
+@if (_olcView)
+{
+    <Mercantec.Tech.Web.Pages.OLC.Dashboard />
+    return;
+}
+
 <CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
         <Found Context="routeData">
@@ -49,13 +55,20 @@
 @code {
     private bool _initialized;
     private bool _restoring;
-    protected override void OnInitialized() => Auth.AuthStateChanged += OnAuth;
+    private bool _olcView;
+    protected override void OnInitialized()
+    {
+        // A staged display only uses the OLC cookie. Do not start a second
+        // account session or compete with the outer tab for token refresh.
+        _olcView = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0] == "OLC/Dashboard/view";
+        if (!_olcView) Auth.AuthStateChanged += OnAuth;
+    }
     private void OnAuth() => InvokeAsync(StateHasChanged);
     public void Dispose() => Auth.AuthStateChanged -= OnAuth;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _initialized)
+        if (_olcView || !firstRender || _initialized)
             return;
 
         _initialized = true;

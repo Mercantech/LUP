@@ -4,7 +4,7 @@
     font-display: swap;
 }
 
-html:has(.olc-shell) { scrollbar-gutter: auto; }
+html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
 .olc-login, .olc-screen {
     --soft: color-mix(in srgb, var(--ink) 43%, var(--muted));
     --spark: var(--blue);

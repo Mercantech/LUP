@@ -12,6 +12,7 @@ namespace Mercantec.Tech.Web.Pages.OLC;
 
 public partial class Dashboard
 {
+    [Inject(Key = "olc-display")] private HttpClient Http { get; set; } = default!;
     private const string Endpoint = "olc/dashboard";
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private IJSObjectReference? releaseModule, releaseWatcher, themeModule, themeWatcher;
@@ -23,7 +24,7 @@ public partial class Dashboard
     private (DateOnly Date, int Index, string Name)? plan;
     private ElementReference planDialog;
     private bool openDialog;
-    private bool initializing;
+    private bool initializing, hosting;
 
     private readonly CancellationTokenSource stop = new();
     private OlcDashboard? feed;
@@ -74,6 +75,19 @@ public partial class Dashboard
     }
 
     private Task Unlock() => Refresh(true);
+
+    [JSInvokable]
+    public async Task DisplayReplaced()
+    {
+        // The parent owns the release watcher for the lifetime of this route.
+        // Only the currently visible Blazor view should keep polling the feed.
+        hosting = true;
+        stop.Cancel();
+        feed = null;
+        StateHasChanged();
+        await StopWatcher(themeWatcher);
+        themeWatcher = null;
+    }
 
     [JSInvokable]
     public void ThemeChanged(string choice, string active)
@@ -289,8 +303,8 @@ public partial class Dashboard
             }
             if (feed is not null && releaseWatcher is null)
             {
-                releaseModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-release.js?v=1");
-                releaseWatcher = await releaseModule.InvokeAsync<IJSObjectReference>("watchRelease");
+                releaseModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-release.js?v=2");
+                releaseWatcher = await releaseModule.InvokeAsync<IJSObjectReference>("watchRelease", callbacks);
             }
             if (feed is null && releaseWatcher is not null)
             {

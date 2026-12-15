@@ -75,6 +75,7 @@ builder.Services.AddScoped<AuthenticationStateProvider, JwtAuthStateProvider>();
 builder.Services.AddAuthorizationCore();
 
 builder.Services.AddTransient<AuthDelegatingHandler>();
+builder.Services.AddKeyedScoped<HttpClient>("olc-display", (_, _) => new HttpClient { BaseAddress = apiBaseUri });
 builder.Services.AddScoped(sp => CreateApiClient(sp, TimeSpan.FromSeconds(100)));
 
 await builder.Build().RunAsync();

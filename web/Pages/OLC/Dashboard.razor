@@ -1,12 +1,12 @@
 @page "/OLC/Dashboard"
 @layout SlidesLayout
 @using Mercantec.Tech.Web.Learning
-@inject HttpClient Http
 @inject IJSRuntime Js
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=2" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=3" /></HeadContent>
+@if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
 <div class="lup olc-shell">
@@ -46,7 +46,7 @@ else
     var upcoming = day is not null && day.Date > today;
     var single = upcoming && groups.All(g => g.Following is null);
     var deployments = Visible(feed.Deployments);
-    <main class="olc-screen body" aria-label="OLC-dashboard">
+    <main class="olc-screen body" aria-label="OLC-dashboard" data-olc-ready="@(activeTheme.Length > 0 && !offline ? "true" : null)">
         <header class="olc-top">
             <img src="images/branding/pixel-lup.svg" alt="LUP" />
             <h1>OLC</h1>
