@@ -1,34 +1,33 @@
 .profile-theme-settings {
     display: grid;
-    gap: 14px;
-    max-width: 56rem;
+    gap: 10px;
+}
+
+.profile-theme-settings p {
+    color: var(--muted);
+    margin-bottom: 4px;
 }
 
 .profile-theme-options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
 }
 
-.profile-theme-choice {
+.profile-theme-settings .profile-theme-choice {
     display: flex;
-    align-items: center;
-    gap: 9px;
+    align-items: flex-start;
+    gap: 12px;
     min-width: 0;
     min-height: 46px;
-    padding: 9px 11px;
+    padding: 14px;
     border: 1px solid var(--rule);
-    border-radius: 7px;
+    border-radius: 10px;
     background: var(--paper);
     color: var(--ink);
     text-align: left;
-    font-size: 13px;
+    font-size: .925rem;
     font-weight: 600;
-}
-
-.profile-theme-system {
-    min-height: 62px;
-    padding: 10px 12px;
 }
 
 .profile-theme-choice:hover {
@@ -51,13 +50,7 @@
     flex: none;
     place-items: center;
     color: var(--blue);
-}
-
-.profile-theme-system .profile-theme-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 7px;
-    background: var(--bg);
+    margin-top: 3px;
 }
 
 .profile-theme-icon ::deep .ui-icon,
@@ -66,9 +59,8 @@
     height: 17px;
 }
 
-.profile-theme-system .profile-theme-icon ::deep .ui-icon {
-    width: 22px;
-    height: 22px;
+.profile-theme-check {
+    margin-left: -6px;
 }
 
 .profile-theme-label {
@@ -85,9 +77,26 @@
 .profile-theme-label small {
     margin-top: 2px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: .825rem;
     font-weight: 400;
     line-height: 1.45;
+}
+
+@media (max-width: 860px) {
+    .profile-theme-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-theme-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-theme-settings .profile-theme-choice {
+        padding: 10px;
+        gap: 8px;
+    }
 }
 
 @media (forced-colors: active) {

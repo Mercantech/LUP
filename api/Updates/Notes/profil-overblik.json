@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "title": "Se dine fremskridt og genveje på Min profil",
+  "description": "Åbn Min profil, og se dit level, dine XP og dit guld under Mit univers. Herfra kan du gå direkte til dine projekter, spil og badges. Vælg Profilfoto og derefter Vælg billede for at se dit nye foto, før du gemmer det. Du kan skifte mellem afsnittene uden at miste det valgte billede.",
+  "link": { "path": "/profile", "label": "Åbn Min profil" },
+  "after": { "id": "profil-overblik", "alt": "Min profil med avatar, seks afsnit, fremskridt og genveje til spil, projekter og lejlighed." },
+  "authors": ["Mathias"]
+}

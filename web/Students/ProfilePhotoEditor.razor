@@ -3,45 +3,60 @@
 @inject AuthService Auth
 @implements IDisposable
 
-<section id="profilfoto" class="photo-editor panel" aria-labelledby="photo-editor-title">
+<section id="profilfoto" class="photo-editor" tabindex="-1" aria-labelledby="photo-editor-title">
     <div class="photo-preview">
-        <StudentPhoto UserSub="Subject" LectioId="@_lectioId" DisplayName="@(Auth.DisplayName ?? "")" Size="88"
-                      HasCustomPhoto="@(_photo?.HasCustomPhoto == true)" Revision="@_revision" />
+        <div hidden="@(_preview is not null)">
+            <StudentPhoto UserSub="Subject" LectioId="@_lectioId" DisplayName="@(Auth.DisplayName ?? "")" Size="104"
+                          HasCustomPhoto="@(_photo?.HasCustomPhoto == true)" Revision="@_revision" />
+        </div>
+        @if (_preview is not null && _selected is { } file)
+        {
+            <img @key="file" src="@_preview" alt="Forhåndsvisning af dit nye profilfoto"
+                 width="104" height="104" @onload="() => PreviewLoaded(file)" @onerror="() => PreviewFailed(file)" />
+        }
+    </div>
+    <div class="photo-heading">
+        <h2 id="photo-editor-title">Dit profilfoto</h2>
+        <p>Underviserne ser billedet i elevoversigten. Du kan også bruge det på dit CV. Din spilavatar vælger du separat.</p>
     </div>
     <div class="photo-editor-body">
-        <h2 id="photo-editor-title">Dit profilfoto</h2>
-        <p>Tilføj et billede, så underviserne kan genkende dig i elevoversigten.</p>
         @if (!string.IsNullOrWhiteSpace(_lectioId))
         {
-            <p class="photo-hint">Dit billede fra Lectio bruges automatisk, når det er tilgængeligt. Et billede, du selv uploader, får forrang.</p>
+            <p class="photo-hint">LUP bruger dit billede fra Lectio, hvis du har et. Et billede, du selv uploader, får forrang.</p>
         }
         else if (!_loading)
         {
             <p class="photo-hint"><a href="/lectio">Kobl din profil til Lectio</a> for at bruge dit Lectio-billede.</p>
         }
-        <p class="photo-hint" id="photo-upload-hint">JPG, PNG eller WebP. Højst 2 MB og 20 megapixel.</p>
         @if (_loading)
         {
             <p role="status">Henter profilfoto…</p>
         }
-        else
+        else if (!_loadFailed)
         {
+            @if (_selected is { } selected)
+            {
+                <p class="selected-photo" role="status">
+                    @(_previewReady ? "Forhåndsvisning af" : "Åbner") <strong>@selected.Name</strong>
+                </p>
+            }
             <div class="photo-controls">
-                <label class="photo-input-label">
-                    <span>Vælg billede</span>
-                    <InputFile @key="_inputKey" OnChange="Select" accept="image/jpeg,image/png,image/webp"
+                <label class="photo-input-label @(_selected is null ? "action" : "secondary")">
+                    <UiIcon Name="image" /> Vælg billede
+                    <InputFile @key="_inputKey" @ref="_input" OnChange="Select" accept="image/jpeg,image/png,image/webp"
                                disabled="@_busy" aria-describedby="photo-upload-hint" />
                 </label>
                 @if (_selected is not null)
                 {
-                    <span class="selected-photo">@_selected.Name</span>
-                    <button type="button" class="action" disabled="@_busy" @onclick="Upload">@(_busy ? "Gemmer…" : "Gem profilfoto")</button>
+                    <button type="button" class="action" disabled="@(_busy || !_previewReady)" @onclick="Upload">@(_busy ? "Gemmer…" : "Gem profilfoto")</button>
+                    <button type="button" class="secondary photo-cancel" disabled="@_busy" @onclick="CancelSelection">Annuller</button>
                 }
-                @if (_photo?.HasCustomPhoto == true)
+                else if (_photo?.HasCustomPhoto == true)
                 {
-                    <button type="button" class="secondary" disabled="@_busy" @onclick="Delete">Fjern profilfoto</button>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="Delete">@(_busy ? "Fjerner…" : "Fjern profilfoto")</button>
                 }
             </div>
+            <p class="photo-hint" id="photo-upload-hint">JPG, PNG eller WebP. Højst 2 MB og 20 megapixel.</p>
         }
         @if (_error is not null)
         {
@@ -55,6 +70,9 @@
 @code {
     private ProfilePhotoView? _photo;
     private IBrowserFile? _selected;
+    private InputFile? _input;
+    private string? _preview;
+    private bool _previewReady, _focusInput;
     private bool _loading = true, _busy, _disposed, _loadFailed;
     private string? _error, _status, _revision, _account, _lectioId;
     private int _inputKey;
@@ -98,22 +116,89 @@
         }
     }
 
-    private void Select(InputFileChangeEventArgs args)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!_focusInput) return;
+        _focusInput = false;
+        if (_input?.Element is { } input) await input.FocusAsync(preventScroll: true);
+    }
+
+    private async Task Select(InputFileChangeEventArgs args)
+    {
+        if (_busy || args.FileCount == 0) return;
         _error = null; _status = null;
-        _selected = args.File;
-        if (_selected.Size > ProfilePhotoRules.MaxBytes)
+        _preview = null; _previewReady = false;
+        var file = args.File;
+        _selected = file;
+        if (file.Size <= 0)
         {
-            _error = "Billedet må højst fylde 2 MB.";
-            _selected = null;
+            PreviewFailed(file);
+            return;
         }
+        if (file.Size > ProfilePhotoRules.MaxBytes)
+        {
+            ClearSelection();
+            _error = "Billedet må højst fylde 2 MB.";
+            return;
+        }
+
+        var ct = _load!.Token;
+        try
+        {
+            await using var stream = file.OpenReadStream(ProfilePhotoRules.MaxBytes, ct);
+            var bytes = new byte[file.Size];
+            await stream.ReadExactlyAsync(bytes, ct);
+            if (ct.IsCancellationRequested || file != _selected) return;
+            if (PreviewType(bytes) is { } type)
+                _preview = $"data:{type};base64,{Convert.ToBase64String(bytes)}";
+            else
+                PreviewFailed(file);
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
+        {
+            if (!ct.IsCancellationRequested) PreviewFailed(file);
+        }
+    }
+
+    private static string? PreviewType(ReadOnlySpan<byte> bytes) => bytes switch
+    {
+        [0xFF, 0xD8, 0xFF, ..] => "image/jpeg",
+        [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, ..] => "image/png",
+        _ when bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8) => "image/webp",
+        _ => null
+    };
+
+    private void PreviewLoaded(IBrowserFile file)
+    {
+        if (file == _selected) _previewReady = true;
+    }
+
+    private void PreviewFailed(IBrowserFile file)
+    {
+        if (file != _selected) return;
+        ClearSelection();
+        _error = "Billedet kunne ikke åbnes. Vælg et gyldigt JPG-, PNG- eller WebP-billede.";
+    }
+
+    private void CancelSelection()
+    {
+        if (_busy) return;
+        ClearSelection();
+        _error = null;
+        _status = "Du har annulleret valget. Dit profilfoto er uændret.";
+    }
+
+    private void ClearSelection(bool focusInput = true)
+    {
+        _selected = null; _preview = null; _previewReady = false;
+        _inputKey++; _focusInput = focusInput;
     }
 
     private Task Upload() => Save(true);
     private Task Delete() => Save(false);
     private async Task Save(bool upload)
     {
-        if (_busy || (upload && _selected is null)) return;
+        if (_busy || upload != (_selected is not null) || (upload && !_previewReady)) return;
         _busy = true; _error = null; _status = null;
         var account = _account;
         var ct = _load!.Token;
@@ -123,14 +208,14 @@
             if (_disposed || ct.IsCancellationRequested || account != Auth.Subject) return;
             _photo = photo;
             _revision = Guid.NewGuid().ToString();
-            _selected = null; _inputKey++;
+            ClearSelection();
             _status = upload ? "Dit profilfoto er gemt."
                 : !string.IsNullOrWhiteSpace(_lectioId)
                     ? "Dit uploadede profilfoto er fjernet. Lectio-billedet bruges, når det er tilgængeligt."
                     : "Dit profilfoto er fjernet.";
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) when (ex is HttpRequestException or ProfilePhotoException or IOException)
+        catch (Exception ex) when (ex is HttpRequestException or ProfilePhotoException or IOException or JSException)
         {
             if (!_disposed && account == Auth.Subject)
                 _error = ex is ProfilePhotoException ? ex.Message : "Billedet kunne ikke gemmes. Prøv igen.";
@@ -141,7 +226,8 @@
     private void AuthChanged() => _ = InvokeAsync(async () =>
     {
         if (_account == Auth.Subject) return;
-        _photo = null; _lectioId = null; _selected = null; _status = null; _error = null; _busy = false; _revision = null; _inputKey++;
+        ClearSelection(focusInput: false);
+        _photo = null; _lectioId = null; _status = null; _error = null; _busy = false; _revision = null;
         await Reload();
         StateHasChanged();
     });

@@ -1,236 +1,548 @@
-#profile-samspil-title a { display:inline-flex; align-items:center; gap:.4em; color:inherit; }
-#profile-samspil-title ::deep .ui-icon { width:1em; height:1em; }
-
 .profile-page {
-    max-width: 1040px;
+    --profile-scroll-offset: 440px;
+    --profile-gap: 18px;
+    max-width: 1060px;
     margin-inline: auto;
+    overflow-wrap: anywhere;
+}
+
+.profile-header,
+.profile-panel,
+.profile-progress,
+.profile-category {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    min-width: 0;
 }
 
 .profile-header {
+    margin-bottom: var(--profile-gap);
+}
+
+.profile-cover {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    margin-bottom: 18px;
+    justify-content: flex-end;
+    align-items: flex-end;
+    height: clamp(125px, 13vw, 165px);
+    padding: 18px 24px;
+    background: var(--sky) url("assets/arena/v2/stage-rooftops.webp") center 66% / cover;
+    border-radius: 15px 15px 0 0;
 }
 
-.profile-header h1 {
-    margin: 0;
-}
-
-.profile-jump-links,
-.profile-identity-actions,
-.profile-account-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-}
-
-.profile-jump-links a,
-.profile-identity-actions a {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.profile-jump-links a {
-    color: var(--blue);
-    padding: 8px 0;
-    font-weight: 600;
-}
-
-.profile-jump-links ::deep .ui-icon,
-.profile-identity-actions ::deep .ui-icon {
-    width: 16px;
-    height: 16px;
-    flex: none;
+.profile-cover a.secondary {
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
+    border-color: var(--paper);
+    font-size: .82rem;
+    min-height: 38px;
 }
 
 .profile-identity {
     display: grid;
-    grid-template-columns: 166px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px 20px;
+    padding: 16px 26px 18px;
     align-items: center;
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--paper);
 }
 
 .profile-avatar {
     display: grid;
     place-items: center;
-    align-self: stretch;
-    min-height: 166px;
-    border-right: 1px solid var(--rule);
-    background-color: var(--tint);
-    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
-    background-size: 14px 14px;
+    align-self: start;
+    width: 126px;
+    aspect-ratio: 1;
+    margin-top: -66px;
+    background: var(--tint);
     color: var(--blue);
+    border-radius: 50%;
+    border: 5px solid var(--paper);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
-.profile-avatar ::deep .ui-icon {
+.profile-header .profile-avatar:hover {
+    outline: 2px solid var(--blue);
+}
+
+.profile-header .profile-avatar ::deep .ui-icon {
     width: 36px;
     height: 36px;
 }
 
-.profile-identity-body {
-    padding: 24px 28px;
-    min-width: 0;
-}
-
-.profile-identity-body > p {
-    margin: 3px 0 14px;
-    color: var(--muted);
-}
-
-.profile-section {
-    margin-top: 28px;
-    scroll-margin-top: 92px;
-}
-
-.profile-section h2 {
-    margin: 0 0 12px;
-    font-size: 1.24rem;
-}
-
-.profile-categories {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: var(--rule);
-    gap: 1px;
-    overflow: hidden;
-}
-
-.profile-category {
-    min-width: 0;
-    background: var(--paper);
-    padding: 16px 20px 12px;
-}
-
-.profile-category h3,
-.profile-section-heading {
+.profile-identity-actions {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
-.profile-category h3 {
-    margin: 0 0 8px;
-    font-size: 1rem;
+.profile-identity-actions a {
+    min-height: 41px;
+    font-size: .875rem;
+    padding: 8px 15px;
 }
 
-.profile-category-icon {
-    display: grid;
-    place-items: center;
+.profile-header ::deep a .ui-icon,
+.profile-panel h2 ::deep .ui-icon {
+    width: 18px;
+    height: 18px;
     flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: var(--tint);
-    color: var(--blue);
 }
 
-.profile-category-icon ::deep .ui-icon {
-    width: 19px;
-    height: 19px;
-}
-
-.profile-category ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.profile-category li + li {
+.profile-jump-links {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 24px;
     border-top: 1px solid var(--rule);
 }
 
-.profile-category a {
+.profile-jump-links a {
     display: flex;
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    min-height: 54px;
+    padding: 8px 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.profile-jump-links a[aria-current] {
+    color: var(--blue);
+    box-shadow: inset 0 -3px;
+}
+
+.test-label-short {
+    display: none;
+}
+
+.profile-jump-links a:hover {
+    color: var(--blue);
+    background-color: var(--tint);
+}
+
+.profile-section {
+    scroll-margin-top: var(--profile-scroll-offset);
+}
+
+.profile-section:focus,
+.profile-page ::deep .photo-editor:focus {
+    outline: none;
+}
+
+.profile-section:focus-visible,
+.profile-page ::deep .photo-editor:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 4px;
+}
+
+.profile-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 14px 8px;
+    margin-bottom: var(--profile-gap);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-progress > * {
+    padding: 4px 18px;
+}
+
+.profile-progress a,
+.profile-category a,
+.profile-account-links a {
+    display: flex;
     gap: 12px;
-    min-height: 40px;
+    align-items: center;
+    border-radius: 8px;
+    font-size: .925rem;
     color: var(--ink);
     text-decoration: none;
 }
 
-.profile-category a:hover {
-    color: var(--blue);
-    text-decoration: underline;
+.profile-progress .profile-level {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 20px;
 }
 
-.profile-category a ::deep .ui-icon {
-    width: 15px;
-    height: 15px;
-    flex: none;
+.profile-balance {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-weight: 600;
+}
+
+.profile-balance strong {
+    font-size: 1.1rem;
+}
+
+.profile-level-track {
+    height: 7px;
+    background: var(--rule);
+    border-radius: 6px;
+}
+
+.profile-level-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--blue);
+}
+
+.profile-remaining {
+    font-size: .8rem;
     color: var(--muted);
 }
 
-.profile-section-heading {
-    margin-bottom: 14px;
+.profile-progress .profile-reward {
+    min-height: 50px;
+    font-weight: 600;
+    box-shadow: -1px 0 var(--rule);
+    border-radius: 0;
 }
 
-.profile-section-heading h2 {
+.profile-reward ::deep .ui-icon:first-child {
+    color: var(--blue);
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.profile-progress ::deep a .ui-icon:last-child,
+.profile-category ::deep a .ui-icon,
+.profile-account-links ::deep .ui-icon {
+    margin-left: auto;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+}
+
+.profile-level ::deep .ui-icon {
+    grid-area: 1 / 2 / 4 / 3;
+}
+
+.profile-retry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--profile-gap);
+    align-items: stretch;
+}
+
+.profile-category-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 16px 0 20px;
+    gap: 8px;
+    min-height: 84px;
+    background: var(--tint);
+    border-radius: 15px 15px 0 0;
+}
+
+.profile-category:nth-child(2) .profile-category-head {
+    background: var(--green-tint);
+}
+
+.profile-category:nth-child(3) .profile-category-head {
+    background: var(--peach);
+}
+
+.profile-category h3 {
+    font-size: 1.13rem;
+    line-height: 1.25;
+    min-width: 0;
+}
+
+.profile-category-head img {
+    width: min(30%, 78px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    object-position: center bottom;
+    align-self: end;
+}
+
+.profile-category ul {
     margin: 0;
+    padding: 4px 12px;
+    list-style: none;
 }
 
-.profile-account {
-    padding: 18px 0 6px;
+.profile-category li + li,
+.profile-account-links a {
     border-top: 1px solid var(--rule);
+}
+
+.profile-category a,
+.profile-account-links a {
+    padding: 10px 8px;
+    min-height: 48px;
+    font-weight: 500;
+}
+
+.profile-page :is(.profile-progress, .profile-category, .profile-account-links) a:hover {
+    color: var(--blue);
+    background: var(--tint);
+}
+
+.profile-header a:focus-visible,
+.profile-section a:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+}
+
+.profile-panel {
+    padding: 24px;
+}
+
+.profile-panel h2 {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+}
+
+.profile-panel h2 a {
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .profile-account-details {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 34px;
-    margin: 0 0 12px;
-    overflow-wrap: anywhere;
+    gap: 12px 40px;
+    margin-bottom: 20px;
 }
 
 .profile-account-details dt {
     color: var(--muted);
     font-size: .85rem;
+    font-weight: 500;
 }
 
 .profile-account-details dd {
+    font-size: 1rem;
     margin: 3px 0 0;
 }
 
 .profile-account-links {
-    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    margin-bottom: 20px;
 }
 
-.profile-page a:focus-visible,
-.profile-page button:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
+.profile-account-links a {
+    border-radius: 0;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 900px) {
+    .profile-page {
+        --profile-gap: 14px;
+    }
+
     .profile-identity {
-        grid-template-columns: 1fr;
+        padding-inline: 18px;
+        column-gap: 14px;
+    }
+
+    .profile-jump-links {
+        padding-inline: 10px;
+    }
+
+    .profile-jump-links a {
+        flex-direction: column;
+        gap: 4px;
+        font-size: .82rem;
+    }
+
+    .profile-progress > * {
+        padding-inline: 12px;
+    }
+
+    .profile-progress .profile-reward {
+        gap: 6px;
+        font-size: .86rem;
+    }
+
+    .profile-reward ::deep .ui-icon:first-child {
+        width: 17px;
+        height: 17px;
+    }
+
+    .profile-category-head {
+        padding-inline: 14px;
+    }
+
+    .profile-category ul {
+        padding-inline: 6px;
+    }
+}
+
+@media (max-width: 740px) {
+    .profile-page {
+        --profile-scroll-offset: 225px;
+    }
+
+    .profile-cover {
+        height: 112px;
+        padding: 12px;
+    }
+
+    .profile-identity {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 12px 16px 16px;
     }
 
     .profile-avatar {
-        min-height: 138px;
-        border-right: 0;
-        border-bottom: 1px solid var(--rule);
+        width: 92px;
+        margin-top: -42px;
+        border-width: 4px;
     }
 
-    .profile-identity-body {
-        padding: 18px;
+    .profile-avatar ::deep .avatar-face-icon {
+        width: 76px;
+        height: 76px;
     }
 
-    .profile-categories {
-        grid-template-columns: 1fr;
+    .profile-identity-actions {
+        grid-column: 1 / -1;
     }
 
-    .profile-category {
-        padding-inline: 16px;
+    .profile-identity-actions a {
+        flex: 1 1 auto;
+        padding-inline: 8px;
+    }
+
+    .profile-jump-links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 6px;
+        gap: 3px;
+    }
+
+    .profile-jump-links a {
+        min-height: 58px;
+        padding: 6px 2px;
+        border-radius: 9px;
+        text-align: center;
+        line-height: 1.25;
+        font-size: .8rem;
+    }
+
+    .profile-jump-links a[aria-current] {
+        background: var(--tint);
+        box-shadow: inset 0 0 0 1px var(--blue);
+    }
+
+    .profile-progress {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 8px;
+    }
+
+    .profile-progress > :first-child {
+        grid-column: 1 / -1;
+        padding: 6px 10px 12px;
+    }
+
+    .profile-progress .profile-reward {
+        box-shadow: none;
+        border-top: 1px solid var(--rule);
+        font-size: .85rem;
+        padding-inline: 8px;
+        gap: 6px;
+        min-height: 46px;
+    }
+
+    .profile-panel {
+        padding: 16px;
+    }
+
+    .profile-categories,
+    .profile-account-links {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-category-head {
+        min-height: 68px;
+    }
+
+    .profile-category-head img {
+        width: 64px;
+    }
+}
+
+@media (max-width: 460px) {
+    .test-label {
+        display: none;
+    }
+
+    .test-label-short {
+        display: inline;
+    }
+
+    .profile-jump-links a {
+        font-size: .75rem;
+    }
+
+    .profile-balance {
+        gap: 3px 10px;
+        font-size: .85rem;
+    }
+}
+
+@media (max-width: 365px) {
+    .profile-identity {
+        padding-inline: 10px;
+        column-gap: 9px;
+    }
+
+    .profile-avatar {
+        width: 76px;
+    }
+
+    .profile-avatar ::deep .avatar-face-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .profile-progress .profile-level {
+        column-gap: 6px;
+    }
+
+    .profile-progress .profile-reward {
+        font-size: .8rem;
+        padding-inline: 4px;
+    }
+
+    .profile-progress .profile-reward ::deep .ui-icon:last-child {
+        display: none;
+    }
+}
+
+@media (max-height: 600px) {
+    .profile-page {
+        --profile-scroll-offset: 150px;
+    }
+}
+
+@media (forced-colors: active) {
+    .profile-jump-links a[aria-current] {
+        outline: 2px solid Highlight;
+        outline-offset: -3px;
+    }
+
+    .profile-level-track span {
+        background: Highlight;
     }
 }

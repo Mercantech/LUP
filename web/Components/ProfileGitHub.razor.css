@@ -1,3 +1,9 @@
+.github-hint {
+    color: var(--muted);
+    max-width: 68ch;
+    margin-bottom: 16px;
+}
+
 .github-accounts {
     margin: 14px 0;
     padding: 0;
@@ -28,5 +34,30 @@
 
 .github-actions {
     align-items: center;
-    margin-top: 12px;
+    margin-top: 16px;
+    gap: 10px;
+}
+
+.github-actions :is(.action, .secondary) {
+    font-size: .875rem;
+    min-height: 42px;
+}
+
+.github-manage {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.github-manage ::deep .ui-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+@media (max-width: 540px) {
+    .github-actions > * {
+        width: 100%;
+    }
 }

@@ -1,4 +1,5 @@
 @page "/profile"
+@using System.Globalization
 @using Mercantec.Tech.Web.Characters
 @using Mercantec.Tech.Web.Students
 @inject AuthService Auth
@@ -33,63 +34,91 @@
     else
     {
         <header class="profile-header">
-            <h1>Min profil</h1>
+            <h1 class="visually-hidden">Min profil</h1>
+            <div class="profile-cover">
+                <a class="secondary" href="/arena"><UiIcon Name="game" />Spil LUP Arena</a>
+            </div>
+            <section class="profile-identity" aria-labelledby="profile-name">
+                <a class="profile-avatar" href="/profile/character" aria-label="Min avatarsamling" title="Min avatarsamling">
+                    @if (World.AvatarProfileReady)
+                    {
+                        <AvatarIcon Size="104" />
+                    }
+                    else
+                    {
+                        <UiIcon Name="people" />
+                    }
+                </a>
+                <ProfileNameEditor LoginName="@LoginName" RoleLabel="@RoleLabel" @key="Auth.Subject" />
+                <div class="profile-identity-actions">
+                    <a class="secondary" href="/student/cv"><UiIcon Name="file" />Mit CV</a>
+                    <a class="action" href="@AvatarCollectionHref"><UiIcon Name="shirt" />Vælg avatar</a>
+                </div>
+            </section>
             <nav aria-label="På profilsiden" class="profile-jump-links">
-                <a href="/profile#mit-univers"><UiIcon Name="folder" />Mit univers</a>
-                <a href="/profile#indstillinger"><UiIcon Name="sliders" />Indstillinger</a>
-                <a href="/profile#profilfoto"><UiIcon Name="people" />Profilfoto</a>
-                @if (Subject.HasValue)
+                @foreach (var section in Sections)
                 {
-                    <a href="/profile#samspil"><UiIcon Name="heart" />Personlighedstest</a>
-                    <a href="/profile#github"><UiIcon Name="code" />GitHub</a>
+                    if (section.RequiresSubject && !Subject.HasValue) continue;
+                    <a href="/profile#@section.Id" aria-current="@(Active == section.Id ? "location" : null)"
+                       aria-label="@(section.Id == "samspil" ? "Personlighedstest fra Samspil" : null)"
+                       @onclick="e => OnSectionClick(e, section.Id)">
+                        <UiIcon Name="@section.Icon" />
+                        @if (section.Id == "samspil")
+                        {
+                            <span class="test-label">@section.Label</span><span class="test-label-short">Samspil</span>
+                        }
+                        else
+                        {
+                            @section.Label
+                        }
+                    </a>
                 }
             </nav>
         </header>
 
-        <section class="profile-identity" aria-labelledby="profile-name">
-            <div class="profile-avatar">
+        <section id="mit-univers" class="profile-section" hidden="@(Active != "mit-univers")" tabindex="-1" aria-labelledby="profile-universe-title">
+            <h2 class="visually-hidden" id="profile-universe-title">Mit univers</h2>
+            <div class="profile-progress" id="profile-progress">
                 @if (World.AvatarProfileReady)
                 {
-                    <AvatarIcon Size="112" />
+                    <a class="profile-level" href="/progress">
+                        <span class="profile-balance">
+                            <strong>Level @World.CurrentLevel</strong>
+                            <span>@World.Xp.ToString("N0", Danish) XP</span>
+                            <span><i class="v3-gold-dot" aria-hidden="true"></i>@World.Gold.ToString("N0", Danish) guld</span>
+                        </span>
+                        <span class="profile-level-track" role="progressbar" aria-label="XP i dit nuværende level"
+                              aria-valuemin="0" aria-valuenow="@World.XpInLevel" aria-valuemax="@AvatarEconomy.XpPerLevel">
+                            <span style="width:@(World.XpInLevel * 100 / AvatarEconomy.XpPerLevel)%"></span>
+                        </span>
+                        <span class="profile-remaining">@World.XpRemaining XP til level @((long)World.CurrentLevel + 1)</span>
+                        <UiIcon Name="chevron" />
+                    </a>
+                }
+                else if (World.AvatarProfileError is { } error)
+                {
+                    <div class="profile-retry">
+                        <p role="alert">@error</p>
+                        <button class="secondary" type="button" @onclick="World.ReloadAvatarProfileAsync" disabled="@World.AvatarBusy">Prøv igen</button>
+                        <a href="/progress">XP, level og guld</a>
+                    </div>
                 }
                 else
                 {
-                    <UiIcon Name="people" />
+                    <p role="status">Henter XP og guld…</p>
                 }
+                <a class="profile-reward" href="/progress/badges"><UiIcon Name="star" />Mine badges<UiIcon Name="chevron" /></a>
+                <a class="profile-reward" href="/universe/unlocks"><UiIcon Name="lock" />Oplåsninger<UiIcon Name="chevron" /></a>
             </div>
-            <div class="profile-identity-body">
-                <ProfileNameEditor LoginName="@LoginName" @key="Auth.Subject" />
-                <p>@RoleLabel</p>
-                <div class="profile-identity-actions">
-                    <a class="action" href="@AvatarCollectionHref">Vælg avatar</a>
-                    <a class="secondary" href="/student/cv"><UiIcon Name="file" />Mit CV</a>
-                    <a class="secondary" href="/arena"><UiIcon Name="game" />Spil LUP Arena</a>
-                </div>
-            </div>
-        </section>
 
-        <ProfilePhotoEditor @key="Auth.Subject" />
-
-        @if (Subject is Guid subject)
-        {
-            <section id="samspil" class="profile-section panel" tabindex="-1" aria-labelledby="profile-samspil-title">
-                <h2 id="profile-samspil-title"><a href="/samspil">Personlighedstest fra Samspil <UiIcon Name="arrow" /></a></h2>
-                <SamspilPanel @key="subject" Subject="subject" LoadResult="@(Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#samspil")" />
-            </section>
-
-            <section id="github" class="profile-section panel" tabindex="-1" aria-labelledby="profile-github-title">
-                <h2 id="profile-github-title">GitHub</h2>
-                <ProfileGitHub @key="Auth.Subject" LinkError="@GitHubLinkError" />
-            </section>
-        }
-
-        <section id="mit-univers" class="profile-section" tabindex="-1" aria-labelledby="profile-universe-title">
-            <h2 id="profile-universe-title">Mit univers</h2>
             <div class="profile-categories">
                 @foreach (var category in Categories)
                 {
                     <section class="profile-category" aria-labelledby="@category.Id">
-                        <h3 id="@category.Id"><span class="profile-category-icon"><UiIcon Name="@category.Icon" /></span>@category.Title</h3>
+                        <div class="profile-category-head">
+                            <h3 id="@category.Id">@category.Title</h3>
+                            <img src="@($"images/characters/{category.Character}/reactions/{category.Reaction}.webp")" width="82" height="82" alt="" />
+                        </div>
                         <ul>
                             @foreach (var link in category.Links)
                             {
@@ -101,15 +130,39 @@
             </div>
         </section>
 
-        <section id="indstillinger" class="profile-section panel profile-settings" tabindex="-1" aria-labelledby="profile-settings-title">
-            <div class="profile-section-heading">
-                <span class="profile-category-icon"><UiIcon Name="sliders" /></span>
-                <h2 id="profile-settings-title">Indstillinger</h2>
+        @* Keep visited editors mounted so changing sections preserves the selected file and result. *@
+        @if (_visited.Contains("profilfoto"))
+        {
+            <div hidden="@(Active != "profilfoto")">
+                <ProfilePhotoEditor @key="Auth.Subject" />
             </div>
+        }
+
+        @if (Subject is Guid subject)
+        {
+            @if (_visited.Contains("samspil"))
+            {
+                <section id="samspil" class="profile-section profile-panel" hidden="@(Active != "samspil")" tabindex="-1" aria-labelledby="profile-samspil-title">
+                    <h2 id="profile-samspil-title"><a href="/samspil">Personlighedstest fra Samspil <UiIcon Name="arrow" /></a></h2>
+                    <SamspilPanel @key="subject" Subject="subject" LoadResult="true" />
+                </section>
+            }
+
+            @if (_visited.Contains("github"))
+            {
+                <section id="github" class="profile-section profile-panel" hidden="@(Active != "github")" tabindex="-1" aria-labelledby="profile-github-title">
+                    <h2 id="profile-github-title">GitHub</h2>
+                    <ProfileGitHub @key="Auth.Subject" LinkError="@GitHubLinkError" />
+                </section>
+            }
+        }
+
+        <section id="indstillinger" class="profile-section profile-panel profile-settings" hidden="@(Active != "indstillinger")" tabindex="-1" aria-labelledby="profile-settings-title">
+            <h2 id="profile-settings-title">Tema og udseende</h2>
             <ProfileThemeSettings />
         </section>
 
-        <section class="profile-section profile-account" aria-labelledby="profile-account-title">
+        <section id="konto" class="profile-section profile-panel profile-account" hidden="@(Active != "konto")" tabindex="-1" aria-labelledby="profile-account-title">
             <h2 id="profile-account-title">Konto</h2>
             <dl class="profile-account-details">
                 @if (!string.IsNullOrWhiteSpace(Auth.Email))
@@ -122,11 +175,11 @@
                 }
             </dl>
             <nav aria-label="Kontogenveje" class="profile-account-links">
-                <a href="@Redirect.PostLoginPath()">Mit overblik</a>
-                <a href="/lectio">Lectio-kobling</a>
-                <a href="/rights">Mine rettigheder</a>
-                <a href="/privacy">Privatliv</a>
-                <a href="/help">Hjælp</a>
+                <a href="@Redirect.PostLoginPath()">Mit overblik<UiIcon Name="chevron" /></a>
+                <a href="/lectio">Lectio-kobling<UiIcon Name="chevron" /></a>
+                <a href="/rights">Mine rettigheder<UiIcon Name="chevron" /></a>
+                <a href="/privacy">Privatliv<UiIcon Name="chevron" /></a>
+                <a href="/help">Hjælp<UiIcon Name="chevron" /></a>
             </nav>
             <button type="button" class="secondary" @onclick="Logout">Log ud</button>
         </section>
@@ -136,27 +189,32 @@
 @code {
     [SupplyParameterFromQuery(Name = "githubLinkError")] public string? GitHubLinkError { get; set; }
 
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private static readonly ProfileSection[] Sections =
+    [
+        new("mit-univers", "Mit univers", "rocket"),
+        new("profilfoto", "Profilfoto", "image"),
+        new("samspil", "Personlighedstest", "heart", true),
+        new("github", "GitHub", "code", true),
+        new("indstillinger", "Indstillinger", "sliders"),
+        new("konto", "Konto", "people")
+    ];
+
     private static readonly ProfileCategory[] Categories =
     [
-        new("profile-progress", "Fremskridt", "chart",
+        new("profile-characters", "Karakterer og spil", "lupp", "controller",
         [
-            new("/progress", "XP, level og guld"),
-            new("/progress/badges", "Mine badges"),
-            new("/universe/unlocks", "Oplåsninger")
-        ]),
-        new("profile-characters", "Karakterer og spil", "game",
-        [
-            new("/profile/character", "Min avatarsamling"),
             new("/characters", "Mød karaktererne"),
             new(ArenaFighters.RosterPath, "Kæmpere og oplåsning"),
             new("/games", "Spil")
         ]),
-        new("profile-projects", "Projekter", "folder",
+        new("profile-projects", "Projekter", "knud", "folder",
         [
             new("/projects/mine", "Mine projekter"),
-            new("/explore/projects", "Projektgalleri")
+            new("/explore/projects", "Projektgalleri"),
+            new("/github/repos", "Mine opgaverepositories")
         ]),
-        new("profile-room", "Lejlighed og butik", "home",
+        new("profile-room", "Lejlighed og butik", "fox", "tea",
         [
             new("/spil/hjem", "Hjem.exe"),
             new("/spil/hjem?vis=butik", "Butik i Hjem.exe"),
@@ -164,8 +222,10 @@
         ])
     ];
 
-    private string? _scrollLocation;
-
+    private readonly HashSet<string> _visited = [];
+    private string _section = "mit-univers";
+    private string? _pendingFocus;
+    private string Active => !Subject.HasValue && _section is ("github" or "samspil") ? "mit-univers" : _section;
     private Guid? Subject => Guid.TryParse(Auth.Subject, out var sub) && sub != Guid.Empty ? sub : null;
     private string? LoginName => Auth.DisplayName is { Length: > 0 } name && name != Auth.Subject ? name : null;
     private string AvatarCollectionHref => World.AvatarProfileReady
@@ -179,24 +239,37 @@
         ViewAs.Changed += OnChanged;
         World.Changed += OnChanged;
         Nav.LocationChanged += OnLocationChanged;
+        ReadLocation(Nav.Uri);
+    }
+
+    private void ReadLocation(string location)
+    {
+        var fragment = Nav.ToAbsoluteUri(location).Fragment.TrimStart('#');
+        if (fragment == "main-content") return;
+        var section = Sections.FirstOrDefault(item => item.Id == fragment);
+        SelectSection(section?.Id ?? (GitHubLinkError is not null ? "github" : "mit-univers"), section is not null);
+    }
+
+    // Blazor skips LocationChanged on links that only change the fragment.
+    private void OnSectionClick(MouseEventArgs e, string id)
+    {
+        if (e.Button != 0 || e.CtrlKey || e.MetaKey || e.ShiftKey || e.AltKey) return;
+        SelectSection(id, true);
+    }
+
+    private void SelectSection(string id, bool focus)
+    {
+        _section = id;
+        _visited.Add(id);
+        _pendingFocus = focus ? id : null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!Auth.IsAuthenticated || ViewAs.IsActive)
-        {
-            _scrollLocation = null;
-            return;
-        }
-
-        var location = Nav.Uri;
-        if (_scrollLocation == location)
-            return;
-
-        _scrollLocation = location;
-        var fragment = Nav.ToAbsoluteUri(location).Fragment;
-        if (fragment is "#mit-univers" or "#indstillinger" or "#profilfoto" or "#github" or "#samspil")
-            await Js.InvokeVoidAsync("lupProfileUi.scrollToSection", fragment[1..]);
+        if (!Auth.IsAuthenticated || ViewAs.IsActive || _pendingFocus is not { } target) return;
+        _pendingFocus = null;
+        if (target == Active)
+            await Js.InvokeVoidAsync("lupProfileUi.scrollToSection", target);
     }
 
     private async Task Logout()
@@ -205,7 +278,11 @@
         Nav.NavigateTo("/");
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => OnChanged();
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(() =>
+    {
+        ReadLocation(args.Location);
+        StateHasChanged();
+    });
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
@@ -217,6 +294,7 @@
         Nav.LocationChanged -= OnLocationChanged;
     }
 
-    private sealed record ProfileCategory(string Id, string Title, string Icon, ProfileLink[] Links);
+    private sealed record ProfileSection(string Id, string Label, string Icon, bool RequiresSubject = false);
+    private sealed record ProfileCategory(string Id, string Title, string Character, string Reaction, ProfileLink[] Links);
     private sealed record ProfileLink(string Href, string Label);
 }

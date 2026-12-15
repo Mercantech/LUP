@@ -186,6 +186,60 @@ public sealed class MainLayoutEditorShellTests
     }
 
     [Fact]
+    public async Task Profile_keeps_visited_editors_and_handles_fragment_clicks_and_browser_navigation()
+    {
+        using var api = new LayoutApi();
+        using var context = await CreateContext(api, teacher: false);
+        context.ComponentFactories.AddStub<ProfilePhotoEditor>();
+        context.ComponentFactories.AddStub<ProfileGitHub>();
+        context.ComponentFactories.AddStub<SamspilPanel>();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/profile");
+        var profile = context.Render<Profile>();
+
+        string? Selected() => Assert.Single(profile.FindAll(".profile-jump-links a[aria-current='location']")).GetAttribute("href");
+        Assert.Equal("/profile#mit-univers", Selected());
+        Assert.Empty(profile.FindComponents<Stub<ProfilePhotoEditor>>());
+        Assert.Empty(profile.FindComponents<Stub<SamspilPanel>>());
+        Assert.Empty(profile.FindComponents<Stub<ProfileGitHub>>());
+
+        profile.Find("a[href='/profile#profilfoto']").Click();
+        Assert.Equal("/profile#profilfoto", Selected());
+        Assert.True(profile.Find("#mit-univers").HasAttribute("hidden"));
+        var editor = profile.FindComponent<Stub<ProfilePhotoEditor>>().Instance;
+
+        profile.Find("a[href='/profile#samspil']").Click();
+        Assert.Equal("/profile#samspil", Selected());
+        Assert.True(profile.FindComponent<Stub<SamspilPanel>>().Instance.Parameters.Get(panel => panel.LoadResult));
+
+        navigation.NavigateTo("/profile?github=return#github");
+        profile.WaitForAssertion(() => Assert.Equal("/profile#github", Selected()));
+        Assert.Single(profile.FindComponents<Stub<ProfileGitHub>>());
+        navigation.NavigateTo("/profile#profilfoto");
+        profile.WaitForAssertion(() => Assert.Equal("/profile#profilfoto", Selected()));
+        Assert.Same(editor, profile.FindComponent<Stub<ProfilePhotoEditor>>().Instance);
+        Assert.True(profile.Find("#github").HasAttribute("hidden"));
+
+        navigation.NavigateTo("/profile#ukendt");
+        profile.WaitForAssertion(() => Assert.Equal("/profile#mit-univers", Selected()));
+        Assert.False(profile.Find("#mit-univers").HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public async Task Profile_opens_the_linked_section_and_keeps_personal_content_out_of_student_preview()
+    {
+        using var api = new LayoutApi();
+        using var context = await CreateContext(api);
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/profile#indstillinger");
+        var profile = context.Render<Profile>();
+        Assert.False(profile.Find("#indstillinger").HasAttribute("hidden"));
+        Assert.True(profile.Find("#mit-univers").HasAttribute("hidden"));
+        context.ViewAs.Enter("preview-student", null);
+        profile.WaitForAssertion(() => Assert.Empty(profile.FindAll(".profile-identity, #konto, #mit-univers, .profile-jump-links")));
+        Assert.Contains("Afslut elevvisning", profile.Markup);
+    }
+
+    [Fact]
     public async Task Saving_and_resetting_the_profile_name_update_both_the_profile_and_menu()
     {
         using var api = new LayoutApi { ProfileName = "Kasper H." };

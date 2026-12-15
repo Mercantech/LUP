@@ -1,4 +1,24 @@
 {
+  "profil-overblik-foer": {
+    "source": ".tools/profile-lift-qa/before-clip-1440.png",
+    "crop": [0, 0, 1040, 706],
+    "size": [1040, 706],
+    "bytes": 48296,
+    "captureDate": "2026-12-15",
+    "sourceRevision": "ebe1a32b",
+    "sourceSha256": "de5631d19f0cca0e558e43a722359cfe2c79bfbe2cb3455e2a1a82fe5ba60c43",
+    "note": "Øverste del af Min profil med fiktiv underviser og isolerede API-svar på lup.dk."
+  },
+  "profil-overblik": {
+    "source": ".tools/profile-lift-qa/after-clip-1440.png",
+    "crop": null,
+    "size": [1060, 706],
+    "bytes": 80964,
+    "captureDate": "2026-12-15",
+    "sourceRevision": "ebe1a32b + lokalt profiloverblik",
+    "sourceSha256": "991b2907b11e6b22303b5f54c8f78243a741e3840010ff9e86ee4c113b2db0a2",
+    "note": "Min profil med samme fiktive underviser i den lokale webapp og isolerede API-svar."
+  },
   "live-favoritter": {
     "source": "Liveaktiviteter - klassefinale/12-favoritter.png",
     "crop": null,

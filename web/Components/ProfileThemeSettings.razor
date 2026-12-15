@@ -1,6 +1,7 @@
 @using Mercantec.Tech.Web.Theming
 
 <div class="profile-theme-settings" role="group" aria-label="Tema">
+    <p>Dit valg gemmes i denne browser.</p>
     <button type="button" class="profile-theme-choice profile-theme-system"
             aria-label="@SystemTheme.Name" aria-describedby="profile-system-theme-description"
             aria-pressed="@Pressed(SystemTheme.Id)" @onclick="() => SelectTheme(SystemTheme.Id)">
@@ -19,9 +20,13 @@
         @foreach (var theme in FixedThemes)
         {
             <button type="button" class="profile-theme-choice" aria-pressed="@Pressed(theme.Id)"
+                    aria-label="@theme.Name" aria-describedby="profile-theme-@theme.Id"
                     @onclick="() => SelectTheme(theme.Id)">
                 <span class="profile-theme-icon"><UiIcon Name="@theme.Icon" /></span>
-                <span class="profile-theme-label">@theme.Name</span>
+                <span class="profile-theme-label">
+                    <strong>@theme.Name</strong>
+                    <small id="profile-theme-@theme.Id">@theme.Description</small>
+                </span>
                 @if (Theme == theme.Id)
                 {
                     <span class="profile-theme-check" aria-hidden="true"><UiIcon Name="check" /></span>

@@ -16,7 +16,7 @@
   {"id":"samspil-software","title":"16 typer i ét softwareprojekt","route":"/samspil/software","selector":".software.explorer","ready":".software .reader .practice","link":{"path":"/samspil/software","label":"Se projektet"}},
   {"id":"student-cv","title":"Mit CV med Samspil","route":"/student/cv?samspil=1","selector":".cv-workspace","ready":".cv-workspace .samspil .proposal","link":{"path":"/student/cv?samspil=1","label":"Åbn Mit CV"}},
   {"id":"samspil-cv","title":"Personlighedstest fra Samspil","route":"/profile#samspil","selector":"#samspil","ready":"#samspil .samspil-result a.action","link":{"path":"/profile#samspil","label":"Åbn personlighedstesten"}},
-  {"id":"themes","title":"Temaer og udseende","route":"/profile","selector":".profile-settings","ready":".profile-theme-system","link":{"path":"/profile#indstillinger","label":"Åbn profilens indstillinger"}},
+  {"id":"themes","title":"Temaer og udseende","route":"/profile#indstillinger","selector":".profile-settings","ready":".profile-theme-system","link":{"path":"/profile#indstillinger","label":"Åbn profilens indstillinger"}},
   {"id":"avatar-collection","title":"Avatarsamlingen","route":"/profile/character","selector":".avatar-collection-layout","ready":".avatar-collectible","link":{"path":"/profile/character","label":"Åbn avatarsamlingen"}},
   {"id":"shop","title":"Butikken i Hjem.exe","route":"/spil/hjem?vis=butik","selector":".work-panel","ready":".work-panel .items li","link":{"path":"/spil/hjem?vis=butik","label":"Åbn butikken"}},
   {"id":"apartment","title":"Hjem.exe","route":"/spil/hjem","selector":".home-workshop","ready":".home-board .tile","link":{"path":"/spil/hjem","label":"Åbn Hjem.exe"}},

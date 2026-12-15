@@ -124,7 +124,7 @@ const actionItems = [{ kind: 'review', severity: 'important', holdId: H, workspa
   { kind: 'poll', severity: 'optional', holdId: H, workspaceId: W, courseId: C, resourceId: fixtureId(320),
     submissionId: null, title: 'Hvordan gik arbejdet i dag?', holdName: workspace.name, deadlineUtc: null, count: 1, state: null, targetId: null }];
 export const avatarProfile = Object.freeze({ selectedAvatarId: 'bip01', ownedAvatarIds: ['starter', 'bip01', 'raymond'],
-  gold: 320, level: 7, ownedItemIds: ['desk', 'bed', 'chair', 'plant', 'board'], canImportLegacy: false, revision: 1,
+  gold: 320, level: 7, xp: 132, ownedItemIds: ['desk', 'bed', 'chair', 'plant', 'board'], canImportLegacy: false, revision: 1,
   unlockProgress: [{ avatarId: 'santa', requirementId: 'christmas-gift-recipients', current: 2, required: 3, isMet: false }] });
 
 function json(body, status = 200) { return { status, contentType: 'application/json', body: JSON.stringify(body) }; }

@@ -3,8 +3,9 @@
 @implements IDisposable
 
 <div class="profile-name-editor">
+    <h2 id="profile-name">@(Names.DisplayName ?? (string.IsNullOrEmpty(LoginName) ? "Min konto" : LoginName))</h2>
     <div class="profile-name-row">
-        <h2 id="profile-name">@(Names.DisplayName ?? (string.IsNullOrEmpty(LoginName) ? "Min konto" : LoginName))</h2>
+        <span>@RoleLabel</span>
         @if (!_editing && CanEditName)
         {
             <button type="button" class="secondary profile-name-edit" @ref="_editButton" @onclick="BeginEdit">
@@ -52,6 +53,7 @@
 
 @code {
     [Parameter] public string? LoginName { get; set; }
+    [Parameter] public string? RoleLabel { get; set; }
 
     private ElementReference _nameInput;
     private ElementReference _editButton;
