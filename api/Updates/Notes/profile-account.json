@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "title": "Kopiér din e-mail fra Min konto",
+  "description": "Åbn Min profil og vælg Konto. Tryk på Kopiér ved din e-mailadresse. Her kan du også se, hvordan du loggede ind, og åbne Lectio-kobling, Mine rettigheder eller Privatliv.",
+  "link": { "path": "/profile#konto", "label": "Åbn min konto" },
+  "after": { "id": "profile-account", "alt": "Min konto med e-mail, kopiknap og loginmetode ved siden af fem genveje." },
+  "authors": ["Mathias"]
+}

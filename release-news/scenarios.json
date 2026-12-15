@@ -12,6 +12,7 @@
   {"id":"uptimedaddy","title":"UptimeDaddy i Driftsslottet","route":"/characters/uptimedaddy","selector":".character-hero","ready":".character-uptimedaddy .character-appearance-picker","link":{"path":"/characters/uptimedaddy","label":"Mød UptimeDaddy"}},
   {"id":"chameleon","title":"Kamæleonens profil","route":"/characters/chameleon","selector":".character-hero","link":{"path":"/characters/chameleon","label":"Åbn Kamæleonens profil"}},
   {"id":"profile","title":"Min profil","route":"/profile","selector":".profile-page","ready":".profile-avatar [data-avatar-icon]","link":{"path":"/profile","label":"Åbn Min profil"}},
+  {"id":"profile-account","title":"Min konto","route":"/profile#konto","selector":"#konto","ready":"#konto .email .copy","link":{"path":"/profile#konto","label":"Åbn min konto"}},
   {"id":"samspil-test","title":"Samspil i LUP","route":"/samspil","selector":".sp-cover","ready":".sp-cover .sp-primary","link":{"path":"/samspil","label":"Åbn Samspil"}},
   {"id":"samspil-software","title":"16 typer i ét softwareprojekt","route":"/samspil/software","selector":".software.explorer","ready":".software .reader .practice","link":{"path":"/samspil/software","label":"Se projektet"}},
   {"id":"student-cv","title":"Mit CV med Samspil","route":"/student/cv?samspil=1","selector":".cv-workspace","ready":".cv-workspace .samspil .proposal","link":{"path":"/student/cv?samspil=1","label":"Åbn Mit CV"}},

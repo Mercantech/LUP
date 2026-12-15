@@ -220,9 +220,38 @@ public sealed class MainLayoutEditorShellTests
         Assert.Same(editor, profile.FindComponent<Stub<ProfilePhotoEditor>>().Instance);
         Assert.True(profile.Find("#github").HasAttribute("hidden"));
 
+        navigation.NavigateTo("/profile#konto");
+        profile.WaitForAssertion(() => Assert.Equal("/profile#konto", Selected()));
+        Assert.False(profile.Find("#konto").HasAttribute("hidden"));
+        Assert.Equal(["/student", "/lectio", "/rights", "/privacy", "/help"],
+            profile.FindAll("#konto nav a").Select(link => link.GetAttribute("href") ?? "").ToArray());
+        Assert.Empty(profile.FindAll("#konto dl, #konto .copy"));
+        Assert.Single(profile.FindAll("#konto .logout"));
+
         navigation.NavigateTo("/profile#ukendt");
         profile.WaitForAssertion(() => Assert.Equal("/profile#mit-univers", Selected()));
         Assert.False(profile.Find("#mit-univers").HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public void Account_shows_a_readable_login_and_copies_only_the_email()
+    {
+        using var context = new BunitContext();
+        const string email = "elev@example.test";
+        context.JSInterop.SetupVoid("navigator.clipboard.writeText", email).SetVoidResult();
+        var loggedOut = false;
+        var account = context.Render<ProfileAccount>(p => p
+            .Add(c => c.LoginMethod, "microsoft-school")
+            .Add(c => c.Email, email)
+            .Add(c => c.OverviewHref, "/student")
+            .Add(c => c.Logout, () => { loggedOut = true; }));
+
+        Assert.Equal("Microsoft (skolekonto)", account.FindAll("dd").Last().TextContent);
+        account.Find("button.copy").Click();
+        Assert.Contains("kopieret", account.Find("[role=status]").TextContent);
+        Assert.False(loggedOut);
+        account.Find("button.logout").Click();
+        Assert.True(loggedOut);
     }
 
     [Fact]

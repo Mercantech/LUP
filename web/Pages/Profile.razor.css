@@ -149,8 +149,7 @@
 }
 
 .profile-progress a,
-.profile-category a,
-.profile-account-links a {
+.profile-category a {
     display: flex;
     gap: 12px;
     align-items: center;
@@ -211,8 +210,7 @@
 }
 
 .profile-progress ::deep a .ui-icon:last-child,
-.profile-category ::deep a .ui-icon,
-.profile-account-links ::deep .ui-icon {
+.profile-category ::deep a .ui-icon {
     margin-left: auto;
     flex: none;
     width: 16px;
@@ -278,19 +276,17 @@
     list-style: none;
 }
 
-.profile-category li + li,
-.profile-account-links a {
+.profile-category li + li {
     border-top: 1px solid var(--rule);
 }
 
-.profile-category a,
-.profile-account-links a {
+.profile-category a {
     padding: 10px 8px;
     min-height: 48px;
     font-weight: 500;
 }
 
-.profile-page :is(.profile-progress, .profile-category, .profile-account-links) a:hover {
+.profile-page :is(.profile-progress, .profile-category) a:hover {
     color: var(--blue);
     background: var(--tint);
 }
@@ -317,33 +313,16 @@
     gap: 8px;
 }
 
-.profile-account-details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 40px;
-    margin-bottom: 20px;
+/* Deep links focus the section. Mark its heading without framing both panels. */
+.profile-account:focus-visible {
+    outline-color: transparent;
 }
 
-.profile-account-details dt {
-    color: var(--muted);
-    font-size: .85rem;
-    font-weight: 500;
-}
-
-.profile-account-details dd {
-    font-size: 1rem;
-    margin: 3px 0 0;
-}
-
-.profile-account-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-    margin-bottom: 20px;
-}
-
-.profile-account-links a {
-    border-radius: 0;
+.profile-account:focus-visible ::deep #profile-account-title {
+    padding-inline-start: .7rem;
+    margin-inline-start: calc(-.7rem - 4px);
+    border-inline-start: 4px solid var(--blue);
+    padding-block: .2rem;
 }
 
 @media (max-width: 900px) {
@@ -468,8 +447,7 @@
         padding: 16px;
     }
 
-    .profile-categories,
-    .profile-account-links {
+    .profile-categories {
         grid-template-columns: minmax(0, 1fr);
     }
 

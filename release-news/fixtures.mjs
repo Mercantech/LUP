@@ -132,7 +132,7 @@ export function browserSeed({ guest = false, theme = 'light' } = {}) {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const expiry = 2524608000; // A fixture identity only; no server ever receives this token.
   return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: T, name: 'Underviser QA',
-    email: 'underviser@example.test', role: 'Teacher', login_method: 'isolated_fixture', exp: expiry })}.fixture-only`,
+    email: 'underviser@example.test', role: 'Teacher', login_method: 'microsoft-work', exp: expiry })}.fixture-only`,
   expiresAt: String(expiry), theme: ['arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
 }
 

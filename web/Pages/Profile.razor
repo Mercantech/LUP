@@ -162,26 +162,9 @@
             <ProfileThemeSettings />
         </section>
 
-        <section id="konto" class="profile-section profile-panel profile-account" hidden="@(Active != "konto")" tabindex="-1" aria-labelledby="profile-account-title">
-            <h2 id="profile-account-title">Konto</h2>
-            <dl class="profile-account-details">
-                @if (!string.IsNullOrWhiteSpace(Auth.Email))
-                {
-                    <div><dt>E-mail</dt><dd>@Auth.Email</dd></div>
-                }
-                @if (!string.IsNullOrWhiteSpace(Auth.LoginMethod))
-                {
-                    <div><dt>Loginmetode</dt><dd>@Auth.LoginMethod</dd></div>
-                }
-            </dl>
-            <nav aria-label="Kontogenveje" class="profile-account-links">
-                <a href="@Redirect.PostLoginPath()">Mit overblik<UiIcon Name="chevron" /></a>
-                <a href="/lectio">Lectio-kobling<UiIcon Name="chevron" /></a>
-                <a href="/rights">Mine rettigheder<UiIcon Name="chevron" /></a>
-                <a href="/privacy">Privatliv<UiIcon Name="chevron" /></a>
-                <a href="/help">Hjælp<UiIcon Name="chevron" /></a>
-            </nav>
-            <button type="button" class="secondary" @onclick="Logout">Log ud</button>
+        <section id="konto" class="profile-section profile-account" hidden="@(Active != "konto")" tabindex="-1" aria-labelledby="profile-account-title">
+            <ProfileAccount @key="Auth.Subject" Email="@Auth.Email" LoginMethod="@Auth.LoginMethod"
+                            OverviewHref="@Redirect.PostLoginPath()" Logout="Logout" />
         </section>
     }
 </div>

@@ -1,0 +1,104 @@
+@inject IJSRuntime Js
+
+<div class="account-layout">
+    <div class="identity">
+        <div class="heading">
+            <h2 id="profile-account-title">Min konto</h2>
+            <img src="/images/characters/beaver/reactions/safe-lock.webp" width="136" height="136" alt="" loading="lazy" />
+        </div>
+        <div class="details">
+            @if (!string.IsNullOrWhiteSpace(Email) || MethodLabel is not null)
+            {
+                <dl>
+                    @if (!string.IsNullOrWhiteSpace(Email))
+                    {
+                        <div class="email">
+                            <dt>E-mail</dt>
+                            <dd>
+                                <span>@Email</span>
+                                <button type="button" class="copy" aria-label="Kopiér e-mail" title="Kopiér e-mail"
+                                        @onclick="CopyEmail">
+                                    <UiIcon Name="@(_copied ? "check" : "copy")" />
+                                    @(_copied ? "Kopieret" : "Kopiér")
+                                </button>
+                            </dd>
+                        </div>
+                    }
+                    @if (MethodLabel is { } method)
+                    {
+                        <div>
+                            <dt>Loginmetode</dt>
+                            <dd>@method</dd>
+                        </div>
+                    }
+                </dl>
+            }
+            <span class="@(_copyFailed ? "copy-error" : "visually-hidden")" role="status">
+                @if (_copyFailed) { <text>Markér e-mailadressen, og kopiér den manuelt.</text> }
+                else if (_copied) { <text>E-mailen er kopieret.</text> }
+            </span>
+            <button type="button" class="secondary logout" @onclick="Logout">
+                <UiIcon Name="logout" /> Log ud af LUP
+            </button>
+        </div>
+    </div>
+
+    <nav aria-label="Kontogenveje" class="profile-account-links">
+        @Shortcut(OverviewHref, "Mit overblik", "home")
+        @Shortcut("/lectio", "Lectio-kobling", "calendar")
+        @Shortcut("/rights", "Mine rettigheder", "shield")
+        @Shortcut("/privacy", "Privatliv", "lock")
+        @Shortcut("/help", "Hjælp", "message")
+    </nav>
+</div>
+
+@code {
+    [Parameter] public string? Email { get; set; }
+    [Parameter] public string? LoginMethod { get; set; }
+    [Parameter, EditorRequired] public string OverviewHref { get; set; } = "";
+    [Parameter, EditorRequired] public EventCallback Logout { get; set; }
+
+    private bool _copied, _copyFailed;
+
+    private string? MethodLabel => LoginMethod?.Trim().ToLowerInvariant() switch
+    {
+        null or "" => null,
+        "microsoft-school" => "Microsoft (skolekonto)",
+        "microsoft-work" => "Microsoft (arbejdskonto)",
+        "microsoft" => "Microsoft",
+        "github" => "GitHub",
+        "google" => "Google",
+        "discord" => "Discord",
+        "password" => "Adgangskode",
+        "passkey" => "Adgangsnøgle",
+        "unknown" => "Ikke oplyst",
+        _ => LoginMethod
+    };
+
+    private static RenderFragment Shortcut(string href, string title, string icon) =>
+        @<a href="@href">
+            <span class="symbol @icon"><UiIcon Name="@icon" /></span>
+            @title
+            <UiIcon Name="chevron" />
+        </a>;
+
+    private async Task CopyEmail()
+    {
+        if (_copied || string.IsNullOrWhiteSpace(Email)) return;
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", Email);
+        }
+        catch (Exception ex) when (ex is JSException or OperationCanceledException)
+        {
+            _copyFailed = true;
+            return;
+        }
+
+        _copyFailed = false;
+        _copied = true;
+        StateHasChanged();
+        await Task.Delay(2000);
+        _copied = false;
+    }
+}
