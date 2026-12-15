@@ -32,10 +32,14 @@ public sealed partial class GitHubClassroomClient
 
     // Reading never writes to Git. Re-fetch the stable repository ID and default branch before every edit.
     public async Task<ProjectReadme> ReadmeAsync(ClassroomGitHubOrganization org, long repositoryId, string author,
-        SaveProjectReadme? edit, int? pendingPull, CancellationToken ct)
+        SaveProjectReadme? edit, int? pendingPull, CancellationToken ct, bool? expectedPublic = null)
     {
         var token = await GetTokenAsync(org, ct);
         var repo = await OwnedRepositoryAsync(org, repositoryId, token, ct);
+        if (edit != null && expectedPublic is bool isPublic && !MatchesVisibility(repo, isPublic))
+            throw new ClassroomGitHubException(409, "GitHubs synlighed svarer ikke til projektets indstillinger. README er ikke sendt.");
+        // Never include a student's LUP identity in public commit messages or pull requests.
+        if (!MatchesVisibility(repo, false)) author = "";
         var path = RepositoryPath(repo.FullName);
         if (string.IsNullOrWhiteSpace(repo.DefaultBranch))
             throw new ClassroomGitHubException(409, "Repositoryets standardsgren er endnu ikke klar.");
@@ -100,9 +104,12 @@ public sealed partial class GitHubClassroomClient
             reference is null ? null : $"{Result(repo).HtmlUrl}/pull/{reference.Value}", info);
     }
 
+    private static string ReadmeTitle(string author) => string.IsNullOrWhiteSpace(author)
+        ? "LUP · README" : "LUP · README · " + author.ReplaceLineEndings(" ");
+
     private async Task PutReadmeAsync(string path, string branch, SaveProjectReadme edit, string author, string token, CancellationToken ct)
     {
-        var message = "LUP · README · " + author.ReplaceLineEndings(" ");
+        var message = ReadmeTitle(author);
         var content = Convert.ToBase64String(Encoding.UTF8.GetBytes(edit.Text));
         object body = edit.Sha == null ? new { message, content, branch } : new { message, content, branch, sha = edit.Sha };
         using var response = await SendAsync(HttpMethod.Put, path + "/contents/README.md", token, body, ct);
@@ -127,7 +134,7 @@ public sealed partial class GitHubClassroomClient
             await PutReadmeAsync(path, head, edit, author, token, ct);
         }
         using var response = await SendAsync(HttpMethod.Post, path + "/pulls", token,
-            new { title = $"LUP · README · {author}", head, @base = branch, body = "Ændring fra LUP-projektet." }, ct);
+            new { title = ReadmeTitle(author), head, @base = branch, body = "Ændring fra LUP-projektet." }, ct);
         return (await ReadAsync<Pull>(response, ct)).Number;
     }
 }

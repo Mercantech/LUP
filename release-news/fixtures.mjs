@@ -22,7 +22,7 @@ const documentSnapshot = 'AQmy8hkABwEOZG9jdW1lbnQtc3RvcmUDCmJsb2NrR3JvdXAHALLyGQ
 const members = ['Anna Nielsen', 'Emil Hansen', 'Noor Ali', 'Oscar Lund', 'Freja Madsen', 'Malik Jensen']
   .map((displayName, index) => ({ id: fixtureId(100 + index), userSub: index === 0 ? U : fixtureId(200 + index),
     displayName, groupIds: [fixtureId(78 + Math.floor(index / 2))] }));
-const groups = [0, 1, 2].map(index => ({ id: fixtureId(78 + index), holdId: H, name: ['Projekt Atlas', 'Projekt Nova', 'Projekt Pixel'][index],
+const groups = [0, 1, 2].map(index => ({ id: fixtureId(78 + index), holdId: H, name: ['Raske oddere', 'Kvikke ræve', 'Modige ugler'][index],
   version: 2, groupSetId: SET, members: members.slice(index * 2, index * 2 + 2) }));
 const sets = [{ id: SET, holdId: H, name: 'Projektgrupper · november', archived: false, version: 2, groupCount: 3, memberCount: 6 },
   { id: fixtureId(67), holdId: H, name: 'Makkerpar · oktober', archived: true, version: 1, groupCount: 3, memberCount: 6 }];
@@ -96,7 +96,7 @@ const projectNotes = projectPages.map((entry, i) => ({ ...entry, notebookId: fix
   parentPageId: i ? projectPages[0].id : null, kind: i ? 'project-member' : 'project', tags: [] }));
 const project = {
   id: G, holdId: H, workspaceId: W, holdName: workspace.name, className: 'H3', plan: 'Hovedforløb 3',
-  groupName: groups[0].name, setName: sets[0].name, title: 'Klima i klasselokalet',
+  groupName: groups[0].name, groupVersion: groups[0].version, setName: sets[0].name, title: 'Klima i klasselokalet',
   description: 'Vi bygger en sensor, der måler temperatur og luftfugtighed i klasselokalet.',
   teacher: 'Sofie Dahl', startsOn: course.startsOn, endsOn: course.endsOn, version: 3,
   canManage: true, canEdit: false, members: groups[0].members.map(m => m.displayName),
@@ -108,14 +108,72 @@ const project = {
     video: true, published: true, submissionId: null, revision: 0,
     approvedMembers: [], feedbackCount: 0 }]
 };
+const projectRepo = `Mercantec-GHC/programmering-raske-oddere-${G.slice(0, 8)}`;
+const guideOptions = { teachers: [], organizations: [], draft: null, managedGit: true, managedTemplates: ['Mercantec-GHC/sensor-start'] };
 const projectBoard = [project, ...groups.slice(1).map((group, i) => ({
   ...project, id: group.id, title: ['Lysstyring i værkstedet', 'Støjmåler til læsesalen'][i],
-  groupName: group.name, members: group.members.map(member => member.displayName),
+  groupName: group.name, groupVersion: group.version, members: group.members.map(member => member.displayName),
   gitStatus: i ? 'choice' : 'ready', readmeStatus: i ? '' : 'synced',
   coverId: i ? null : fixtureId(514), videoCount: i ? 0 : 1,
   quests: i ? project.quests : [{ ...project.quests[0], submissionId: S, revision: 1,
     approvedMembers: group.members.map(m => m.id), feedbackCount: 1 }]
 }))];
+
+// These generated fixture names use single-word subjects. The renamed repo has none.
+function catalogRepo(title) {
+  const subject = title === 'nordlys-station' ? null : title[0].toUpperCase() + title.split('-')[0].slice(1);
+  return { kind: 'group', title, subject, isPublic: true, repositoryUrl: `https://github.com/Mercantec-GHC/${title}` };
+}
+const catalogGroup = (card, description, repo) => ({
+  kind: 'group', title: card.title, description, groupName: card.groupName, subject: card.subjects[0],
+  holdName: card.holdName, path: `/projects/group/${card.id}`, repositoryUrl: repo && `https://github.com/${repo}`,
+  isPublic: !!repo, coverId: card.coverId, hasVideo: card.videoCount > 0
+});
+const gameEntry = (file, title, cover) => ({ kind: 'game', title,
+  path: `/files/${fixtureId(file)}`, isPublic: false, coverUrl: cover && `/lup/assets/${cover}` });
+const designEntry = (hold, holdName) => ({ kind: 'design', title: `Game Design · ${holdName}`, holdName,
+  subject: 'Game Design', path: `/projects/game-design/${fixtureId(hold)}`, isPublic: false });
+const projectCatalog = [
+  catalogGroup(project, project.description, projectRepo),
+  gameEntry(701, 'Skumringsøen', 'game-cover.jpg'),
+  catalogGroup(projectBoard[1], 'Lyset følger dagslyset ved arbejdsbordet.', 'Mercantec-GHC/programmering-kvikke-raeve-00000079'),
+  { ...catalogRepo('webudvikling-ivrige-pandaer-00000702'), title: 'Vagtskifte', groupName: 'Ivrige pandaer',
+    description: 'En fælles kalender til værkstedets åbningstider.', subject: 'Webudvikling', holdName: 'H2 · Web og data',
+    path: `/projects/group/${fixtureId(702)}`, coverId: fixtureId(715) },
+  designEntry(703, 'Spilværkstedet'),
+  catalogGroup(projectBoard[2], 'Et trafiklys viser, hvornår der er ro til fordybelse.', null),
+  gameEntry(704, 'Banebyggeren', 'project-cover.jpg'),
+  { ...catalogRepo('databaser-kreative-falke-00000705'), title: 'Hvem har lånt loddekolben?', groupName: 'Kreative falke',
+    description: 'Søg efter udstyr, og se hvornår det kommer tilbage.', subject: 'Databaser', holdName: 'H2 · Web og data',
+    path: `/projects/group/${fixtureId(705)}`, coverId: fixtureId(716), hasVideo: true },
+  { kind: 'group', title: 'Togtider på væggen', groupName: 'Gyldne bævere', subject: 'Programmering',
+    holdName: 'H1 · Programmering', path: `/projects/group/${fixtureId(706)}`, isPublic: false },
+  designEntry(707, 'Digital fortælling'),
+  gameEntry(708, 'Ordstien'),
+  { ...catalogRepo('iot-glade-geparder-00000709'), title: 'Drivhuset passer sig selv', groupName: 'Glade geparder',
+    description: 'Vanding tilpasset jordens fugtighed.', subject: 'IoT', holdName: 'Valgfag · IoT',
+    path: `/projects/group/${fixtureId(709)}`, hasVideo: true },
+  catalogRepo('databaser-skarpe-delfiner-ae9a1f02'),
+  catalogRepo('webudvikling-modige-loever-ce200456'),
+  catalogRepo('nordlys-station')
+].map((item, index) => {
+  if (item.kind === 'design') return item;
+  const time = new Date(Date.parse(stamp) - index * 86400000);
+  if (!item.path) time.setUTCHours(0, 0, 0, 0);
+  return { ...item, createdAtUtc: time.toISOString() };
+});
+const publicCatalog = projectCatalog.filter(item => item.isPublic).map(item => ({
+  ...catalogRepo(item.repositoryUrl.split('/').at(-1)), createdAtUtc: item.createdAtUtc.slice(0, 10) + 'T00:00:00.000Z'
+}));
+
+const catalogCovers = new Map([
+  [project.coverId, ['klasselokale.webp', characterArtwork[0].staticPath]],
+  [fixtureId(514), ['værksted.webp', characterArtwork[1].staticPath]],
+  [fixtureId(715), ['vagtskifte.webp', '/images/samspil-software.webp']],
+  [fixtureId(716), ['udstyr.webp', '/images/samspil-vaerksted.webp']]
+].map(([id, [originalName, contentUrl]]) => [`files/${id}/preview`, { id, kind: 'image', originalName,
+  contentType: 'image/webp', sizeBytes: 120000, contentUrl, downloadUrl: contentUrl, expiresAtUtc: '2026-11-09T10:00:00Z' }]));
+
 const notebookPages = [{ id: fixtureId(310), notebookId: N, title: 'Fra sensor til dashboard', parentPageId: null,
   kind: 'note', tags: ['iot'], periodStart: null, updatedAtUtc: stamp, revision: 1 },
   { id: fixtureId(311), notebookId: N, title: 'Datamodel og MQTT', parentPageId: fixtureId(310), kind: 'note', tags: ['iot'], periodStart: null, updatedAtUtc: stamp, revision: 1 }];
@@ -137,7 +195,7 @@ export function browserSeed({ guest = false, theme = 'light' } = {}) {
 }
 
 /** Every browser context gets its own fictional pending run and leaderboard. */
-export function createCaptureFixtures() {
+export function createCaptureFixtures(scenarioId) {
   const arcade = createArcadeFixture();
   const cake = createCakeFixture();
   let eggCollected = false;
@@ -164,6 +222,11 @@ export function createCaptureFixtures() {
   };
   return async (url, method = 'GET', body = null) => {
     const pathname = new URL(url, 'http://fixture.invalid').pathname;
+    if (scenarioId === 'hold-project-names' && pathname === '/api/forloeb/guide' && method === 'GET') {
+      return json({ ...guideOptions, draft: { step: 4, draftVersion: 1, requestId: fixtureId(519), name: project.holdName,
+        courseTitle: course.title, subjectName: project.subjects[0], allowEmpty: true, groupMode: 'random', groupSet: sets[0].name,
+        pupils: groups.flatMap(g => g.members.map(m => ({ name: m.displayName, userSub: m.userSub, group: g.name }))) } });
+    }
     if (method === 'POST' && pathname === `/api/badges/awards/${fixtureId(895)}/open`) {
       const firstOpen = !awardOpened;
       awardOpened = true;
@@ -268,7 +331,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
     forloebName: workspace.name, description: workspace.description, createdAtUtc: stamp,
     memberCount: members.length, unlinkedMemberCount: 0, lectioSources: [], canManage: true,
     isFavorite: false, templateSlug: 'h3', archived: false }]);
-  if (p === 'forloeb/guide') return json({ teachers: [], organizations: [], draft: null });
+  if (p === 'forloeb/guide') return json(guideOptions);
   if (p.startsWith('forloeb/guide/plan/')) return json({ subjects: project.subjects, goals: [course.learningObjectives], quests: [] });
   if (p === 'forloeb') return json([{ id: W, name: workspace.name, description: course.description }]);
   if (p === `hold-workspace/${W}` || p === `hold-workspace/holds/${H}`) return json(workspace);
@@ -299,22 +362,18 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === `notion/holds/${H}/graph` || p === `notion/graph/${P}`) return json({ holdId: H, collectionId: P,
     title: workspace.name, canRename: true, wholeHold: true, nodes: [{ id: P, title: course.title }, { id: fixtureId(79), title: 'MQTT og sensordata' },
       { id: fixtureId(80), title: 'Datamodellen' }], edges: [{ fromId: P, toId: fixtureId(79) }, { fromId: P, toId: fixtureId(80) }] });
+  if (p === 'projects/catalog') return json(url.searchParams.get('publicOnly') === 'true' ? publicCatalog : projectCatalog);
   if (p === 'group-projects') return json({ projects: projectBoard, canManage: true, ungrouped: [],
     automationPaused: false, settingsVersion: 1, missingProjects: 0 });
   const selectedProject = projectBoard.find(item => p === `group-projects/${item.id}`);
   if (selectedProject) return json(selectedProject);
-  if (p === `files/${fixtureId(514)}/preview`) return json({ id: fixtureId(514), kind: 'image',
-    originalName: 'værksted.webp', contentType: 'image/webp', sizeBytes: 120000,
-    contentUrl: characterArtwork[1].staticPath, downloadUrl: characterArtwork[1].staticPath, expiresAtUtc: '2026-11-09T10:00:00Z' });
-  if (p === `files/${project.coverId}/preview`) return json({ id: project.coverId, kind: 'image',
-    originalName: 'klasselokale.webp', contentType: 'image/webp', sizeBytes: 120000,
-    contentUrl: characterArtwork[0].staticPath, downloadUrl: characterArtwork[0].staticPath, expiresAtUtc: '2026-11-09T10:00:00Z' });
+  if (catalogCovers.has(p)) return json(catalogCovers.get(p));
   if (p === `projects/group/${G}/media`) return json({ canUpload: false, rules: [], uploads: [],
     versions: [{ fileAssetId: project.coverId, kind: 'image', title: 'Klima i klasselokalet', version: 1,
       uploader: project.members[0], receivedAtUtc: stamp, participants: [], comments: [] }] });
-  if (p === `github-classroom/projects/${G}`) return json({ status: 'ready', fullName: 'eksempel-h3/projekt-atlas',
-    url: 'https://github.com/eksempel-h3/projekt-atlas', defaultBranch: 'main', template: 'eksempel-h3/iot',
-    allowEmpty: true, templates: [], version: 3, canEdit: false,
+  if (p === `github-classroom/projects/${G}`) return json({ status: 'ready', fullName: projectRepo, isPublic: true,
+    url: `https://github.com/${projectRepo}`, defaultBranch: 'main', template: null,
+    allowEmpty: true, templates: [], version: 3, canEdit: false, canRenameRepository: true,
     members: project.members.map(name => ({ name, status: 'active', isMe: false })) });
   if (p === `github-classroom/projects/${G}/readme`) return json({ status: 'synced', branch: 'main',
     sha: 'a'.repeat(40), author: project.members[0], changedUtc: stamp, checkedUtc: stamp,

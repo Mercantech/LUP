@@ -22,6 +22,7 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
     private readonly SqliteConnection connection = new("Data Source=:memory:");
     private readonly Dictionary<Guid, long> linked = [];
     private readonly Dictionary<long, string> createdRepos = [];
+    private readonly Dictionary<long, bool> repoPrivacy = [];
     private readonly List<string> grants = [];
     private readonly EphemeralDataProtectionProvider protection = new();
     private AppDbContext db = null!;
@@ -45,7 +46,7 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
             if (sub != teacher) db.Memberships.Add(new() { Id = Guid.NewGuid(), HoldId = hold, UserSub = sub, DisplayName = $"Elev {id}" });
         }
         await db.SaveChangesAsync();
-        binding = Read<GitHubClassroomOrganization>(await As(teacher).Bind(hold, new("school", 9, "demoToken"), default)).Id;
+        binding = Read<GitHubClassroomOrganization>(await As(teacher).Bind(hold, new("Mercantec-GHC", 9, "demoToken"), default)).Id;
     }
 
     public async Task DisposeAsync() { await db.DisposeAsync(); await connection.DisposeAsync(); }
@@ -69,6 +70,8 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         Assert.Empty(grants);
         var ready = Read<GitHubClassroomAssignment>(await As(alice).Accept(quest, new(7), default));
         Assert.Equal("active", ready.Enrollment!.Status);
+        Assert.True(ready.IsPrivate);
+        Assert.True(Assert.Single(repoPrivacy).Value);
         Assert.Single(grants);
         Assert.Equal(1, createCalls);
         Assert.Equal("Mit udkast", (await db.QuestSubmissions.AsNoTracking().SingleAsync()).DraftText);
@@ -96,6 +99,10 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         await As(teacher).Save(quest, new(binding, null, Slug: "class", MaxTeamSize: 1, AllowStudentGroups: true), default);
         var first = Read<GitHubClassroomAssignment>(await As(alice).CreateGroup(quest, new("Blå", 7), default));
         var gid = first.Enrollment!.GroupId!.Value;
+        Assert.False(first.IsPrivate);
+        Assert.False(Assert.Single(repoPrivacy).Value);
+        Assert.True((await db.ProjectRepositories.SingleAsync()).IsPublic);
+        Assert.False((await db.ClassroomWorkspaces.SingleAsync()).IsPrivate);
         var listedGroup = Assert.Single(Read<GitHubClassroomGroup[]>(await As(bob).Groups(quest, default)));
         var listedMember = Assert.Single(listedGroup.Members);
         Assert.Equal("Elev 7", listedMember.DisplayName);
@@ -154,11 +161,11 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         Assert.IsType<ForbidResult>(await As(alice).TeacherHolds(default));
         var renamed = Read<GitHubClassroomOrganization>(await As(teacher).RenameOrganization(hold, binding, new("Robotværkstedet"), default));
         Assert.Equal("Robotværkstedet", renamed.DisplayName);
-        Assert.Equal("school", renamed.Login);
+        Assert.Equal("Mercantec-GHC", renamed.Login);
         Assert.IsType<NotFoundResult>(await As(alice).RenameOrganization(hold, binding, new("Andet"), default));
     }
 
-    private GitHubClassroomController As(Guid sub)
+    private GitHubClassroomController As(Guid sub, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
     {
         db.ChangeTracker.Clear();
         var http = new DefaultHttpContext();
@@ -178,20 +185,27 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
             return Json(new { sub, accounts });
         }));
         var client = new HttpClient(new Handler(ServeGitHub)) { BaseAddress = new Uri("https://api.github.com/") };
-        return new(db, new CourseAccess(db), sources, new GitHubClassroomClient(client, protection)) { ControllerContext = new() { HttpContext = http } };
+        return new(db, new CourseAccess(db), sources, new GitHubClassroomClient(client, protection, configuration)) { ControllerContext = new() { HttpContext = http } };
     }
 
     private async Task<HttpResponseMessage> ServeGitHub(HttpRequestMessage request, CancellationToken ct)
     {
         var path = request.RequestUri!.AbsolutePath;
         var body = request.Content is null ? default : await request.Content.ReadFromJsonAsync<JsonElement>(ct);
-        if (path == "/user/memberships/orgs/school") return Json(new { user = new { id = 9 }, role = "admin", state = "active", organization = new { id = 14, login = "school" } });
-        if (path == "/orgs/school/repos" && request.Method == HttpMethod.Post)
+        if (path == "/user/memberships/orgs/Mercantec-GHC") return Json(new { user = new { id = 9 }, role = "admin", state = "active", organization = new { id = 147827278, login = "Mercantec-GHC" } });
+        if (request.Method == HttpMethod.Post && path is "/orgs/Mercantec-GHC/repos" or "/repos/Mercantec-GHC/starter/generate")
         {
+            if (path.EndsWith("/generate"))
+            {
+                Assert.Equal(ProjectGitDefaults.Organization, body.GetProperty("owner").GetString());
+                Assert.False(body.GetProperty("private").GetBoolean());
+                generatedCopies++;
+            }
             createCalls++;
             var name = body.GetProperty("name").GetString()!;
             var repositoryId = 24L + createCalls;
             createdRepos[repositoryId] = name;
+            repoPrivacy[repositoryId] = body.GetProperty("private").GetBoolean();
             afterRepo?.Invoke(); afterRepo = null;
             return Json(Repo(repositoryId, name, body.GetProperty("description").GetString()));
         }
@@ -200,9 +214,9 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
             var id = long.Parse(path.Split('/').Last());
             return Json(Repo(id, createdRepos[id], null));
         }
-        if (path == "/repos/school/starter")
-            return Json(new { id = 100, is_template = true, full_name = "school/starter", owner = new { id = 14 }, @private = true });
-        if (path == "/repos/school/starter/contents") return Json(new[] { new { name = "README.md", type = "file" } });
+        if (path == "/repos/Mercantec-GHC/starter")
+            return Json(new { id = 100, is_template = true, full_name = "Mercantec-GHC/starter", owner = new { id = 147827278 }, @private = false, visibility = "public" });
+        if (path == "/repos/Mercantec-GHC/starter/contents") return Json(new[] { new { name = "README.md", type = "file" } });
         if (path.StartsWith("/user/"))
         {
             var id = long.Parse(path.Split('/').Last());
@@ -210,15 +224,15 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         }
         if (path.Contains("/collaborators/")) { grants.Add("push"); return Status(204); }
         if (path.EndsWith("/commits")) return Json(Array.Empty<object>());
-        if (path.StartsWith("/repos/school/") && request.Method == HttpMethod.Get) return Status(404);
-        if (path.StartsWith("/orgs/school/teams/")) return Status(404);
-        if (path == "/orgs/school/teams")
+        if (path.StartsWith("/repos/Mercantec-GHC/") && request.Method == HttpMethod.Get) return Status(404);
+        if (path.StartsWith("/orgs/Mercantec-GHC/teams/")) return Status(404);
+        if (path == "/orgs/Mercantec-GHC/teams")
         {
             var id = 51L + teams.Count;
             teams[id] = body.GetProperty("name").GetString()!;
             return Json(new { id, slug = teams[id], description = body.GetProperty("description").GetString() });
         }
-        if (path.StartsWith("/organizations/14/team/"))
+        if (path.StartsWith("/organizations/147827278/team/"))
         {
             var parts = path.Split('/');
             var id = long.Parse(parts[4]);
@@ -236,8 +250,9 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         throw new InvalidOperationException(path);
     }
 
-    private static object Repo(long id, string name, string? description) => new
-        { id, name, full_name = $"school/{name}", owner = new { id = 14, login = "school" }, description, @private = true, created_at = DateTimeOffset.UtcNow };
+    private object Repo(long id, string name, string? description) => new
+        { id, name, full_name = $"Mercantec-GHC/{name}", owner = new { id = 147827278, login = "Mercantec-GHC" }, description,
+            @private = repoPrivacy[id], visibility = repoPrivacy[id] ? "private" : "public", created_at = DateTimeOffset.UtcNow };
     private static T Read<T>(IActionResult action) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(action).Value);
     private static HttpResponseMessage Json(object data) => new(HttpStatusCode.OK) { Content = JsonContent.Create(data) };
     private static HttpResponseMessage Status(int status) => new((HttpStatusCode)status);

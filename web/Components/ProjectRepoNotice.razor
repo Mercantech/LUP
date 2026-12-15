@@ -1,0 +1,10 @@
+<div class="repo-visibility @(IsPublic ? "public" : "private")" role="note">
+    <UiIcon Name="@(IsPublic ? "eye" : "lock")" />
+    <div><strong>@(Title ?? (IsPublic ? "Offentligt repo" : "Privat repo"))</strong> @ChildContent</div>
+</div>
+
+@code {
+    [Parameter] public bool IsPublic { get; set; } = true;
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

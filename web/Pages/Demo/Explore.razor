@@ -1,4 +1,3 @@
-@page "/explore/projects"
 @page "/badges"
 @page "/help"
 @page "/sources"
@@ -18,12 +17,6 @@
 else if (!Auth.IsAuthenticated && PathKey == "explore/modules")
 {
     <p>Du skal være logget ind. <a href="@Auth.LoginPath()">Log ind</a></p>
-}
-else if (PathKey == "explore/projects")
-{
-    <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=projects">Oversigt</a><span>›</span><span aria-current="page">Offentlige projekter</span></nav>
-    <header class="page-title"><div><h1>Offentlige projekter</h1><p>Projekteksemplerne er markeret DEMO.</p></div>@if (Auth.IsAuthenticated) { <a class="secondary" href="/projects/mine">Mine projekter</a> }</header><PublicProjectGallery />
-    @if (Auth.IsAuthenticated) { <div class="headrow"><h2>Delt i holdets galleri</h2></div><ProjectGallery /> }
 }
 else if (PathKey == "explore/modules")
 {
@@ -91,7 +84,6 @@ else
 
     private string Title => PathKey switch
     {
-        "explore/projects" => "Galleri",
         "explore/modules" => "Fag og emner",
         "badges" => "Badges",
         "help" => "Hjælp",

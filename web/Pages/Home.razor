@@ -40,7 +40,7 @@ else
             </div>
         </section>
         <div class="public-lower">
-            <section aria-labelledby="public-projects-title"><div class="public-section-title"><h2 id="public-projects-title">Projekter</h2><a href="/explore/projects">Se alle</a></div><PublicProjectGallery Compact="true" /></section>
+            <section aria-labelledby="public-projects-title"><div class="public-section-title"><h2 id="public-projects-title">Projekter</h2><a href="/projects">Se alle</a></div><PublicProjectGallery Compact="true" /></section>
             <section aria-labelledby="public-subjects-title"><div class="public-section-title"><h2 id="public-subjects-title">Fag og emner</h2></div><nav class="public-subjects" aria-label="Fag og emner">@foreach (var subject in PublicCatalog.Subjects) { <a href="@subject.Path"><UiIcon Name="@subject.Icon" /><span>@subject.Name</span><span class="public-chevron" aria-hidden="true">›</span></a> }</nav></section>
         </div>
         <nav class="public-resources" aria-label="Undervisningsplaner og badgekrav"><a href="/courses/template"><UiIcon Name="book" /><span><strong>Undervisningsplaner</strong><small>Hovedforløb og målpinde</small></span><span class="public-chevron" aria-hidden="true">›</span></a><a href="/badges"><UiIcon Name="star" /><strong>Badges og krav</strong><span class="public-chevron" aria-hidden="true">›</span></a></nav>

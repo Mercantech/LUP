@@ -23,7 +23,9 @@ public sealed partial class GitHubClassroomController
     }
     private static GitHubClassroomAssignment View(ClassroomAssignment a, bool manage, ClassroomEnrollment? e) =>
         new(a.QuestId, a.Quest.HoldId, a.Quest.Title, a.Quest.SubmissionMode, manage, a.BindingId, a.Binding.Login,
-            a.Template, a.IsPrivate, manage ? a.InviteToken : null, e is null ? null : Enrollment(e, manage),
+            a.Template, e?.Workspace.RepositoryId != null ? e.Workspace.IsPrivate :
+                a.Quest.SubmissionMode != "group" && e?.Workspace.GroupId == null && a.IsPrivate,
+            manage ? a.InviteToken : null, e is null ? null : Enrollment(e, manage),
             manage ? a.RosterId : null, a.EnforceRoster, a.Slug, a.MaxTeamSize, a.AllowStudentGroups, a.Archived);
     private IQueryable<ClassroomEnrollment> OwnEnrollments() => ClassroomEnrollments.ForStudent(db, Subject);
 

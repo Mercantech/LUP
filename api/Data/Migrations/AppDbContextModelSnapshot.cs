@@ -2420,6 +2420,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<bool>("Archived")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("AutomaticGit")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -4588,6 +4591,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<DateOnly?>("StartsOn")
                         .HasColumnType("date");
 
+                    b.Property<string>("SubjectName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<Guid>("TeacherSub")
                         .HasColumnType("uuid");
 
@@ -4815,6 +4822,13 @@ namespace Mercantec.Tech.Api.Data.Migrations
 
                     b.Property<string>("FullName")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ProvisionName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<int?>("PullRequestNumber")
                         .HasColumnType("integer");

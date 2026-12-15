@@ -47,6 +47,10 @@ public sealed class UploadedGamesTests
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".uploaded-game")));
         Assert.Equal("Alle", page.Find("nav [aria-current=page]").TextContent);
         Assert.Contains("Gruppeprojekter", page.Find(".projects h2").TextContent);
+        var repos = page.Find("a.public-repos");
+        Assert.Equal(ProjectGitDefaults.PublicRepositoriesUrl, repos.GetAttribute("href"));
+        Assert.Equal("noopener noreferrer", repos.GetAttribute("rel"));
+        Assert.Contains("Offentlige repos", repos.TextContent);
         Assert.Empty(page.FindAll("input[type=file]"));
         collection.WaitForAssertion(() => Assert.False(collection.Find("[data-testid=unlock-lupp]").HasAttribute("disabled")));
         Assert.Contains("Lås op gratis", collection.Find("[data-testid=unlock-lupp]").TextContent);

@@ -4,7 +4,7 @@ public sealed record BindClassroomOrganization(string Organization, long GitHubI
 {
     public override string ToString() => Organization;
 }
-public sealed record GitHubClassroomOrganization(Guid Id, string Login, string? DisplayName = null);
+public sealed record GitHubClassroomOrganization(Guid Id, string Login, string? DisplayName = null, long GitHubOrganizationId = 0);
 public sealed record RenameClassroomOrganization(string? DisplayName);
 public sealed record SaveGitHubClassroomAssignment(Guid OrganizationId, string? TemplateFullName, bool IsPrivate = true,
     Guid? RosterId = null, bool EnforceRoster = true, string? Slug = null, int? MaxTeamSize = null,

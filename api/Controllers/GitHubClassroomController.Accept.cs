@@ -161,8 +161,8 @@ public sealed partial class GitHubClassroomController
         if (name is not null)
         {
             name = name.Trim();
-            if (name.Length is 0 or > 120 || name.Any(char.IsControl)) throw Failure(400, "Skriv et gruppenavn på højst 120 tegn.");
-            if (await db.LearningGroups.AnyAsync(g => g.GroupSetId == a.StudentGroupSetId && g.Name.ToLower() == name.ToLower(), ct))
+            if (name.Length > 120 || name.Any(char.IsControl)) throw Failure(400, "Skriv et gruppenavn på højst 120 tegn.");
+            if (name.Length > 0 && await db.LearningGroups.AnyAsync(g => g.GroupSetId == a.StudentGroupSetId && g.Name.ToLower() == name.ToLower(), ct))
                 throw Failure(409, "Gruppenavnet er i brug.");
             group = new() { Id = Guid.NewGuid(), Name = name, HoldId = q.HoldId, GroupSetId = a.StudentGroupSetId };
             db.LearningGroups.Add(group);

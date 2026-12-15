@@ -19,6 +19,7 @@ public sealed record ClassroomGitHubActivity(DateTimeOffset? LastCommitAt, int C
 public sealed class ClassroomGitHubException(int statusCode, string message) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;
+    internal bool RepositoryBecamePrivate { get; init; }
 }
 
 public static class GitHubClassroomRegistration

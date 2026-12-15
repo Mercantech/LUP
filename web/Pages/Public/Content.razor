@@ -10,11 +10,11 @@
 {
     @if (PublicCatalog.FindProject(ProjectId) is { } project)
     {
-        <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=projects">Oversigt</a><span>›</span><a href="/explore/projects">Projekter</a><span>›</span><span aria-current="page">@project.Name</span></nav>
+        <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/library?category=projects">Oversigt</a><span>›</span><a href="/projects">Projekter</a><span>›</span><span aria-current="page">@project.Name</span></nav>
         <header class="page-title"><div><span class="pill">DEMO</span><h1>@project.Name</h1><p>@project.Description</p></div></header>
         <div class="public-content-columns"><article class="article"><img class="public-project-image" src="lup/assets/@project.Cover" alt="@project.Name" width="960" height="540" /><h2>Projektet</h2><ul class="goals">@foreach (var feature in project.Features) { <li>@feature</li> }</ul><p class="public-demo-note">Dette er et projekteksempel fra undervisningen.</p></article><aside class="panel"><h2>Teknologier og emner</h2><ul class="goals">@foreach (var technology in project.Technologies) { <li>@technology</li> }</ul><a href="@CourseTemplateCatalog.Find(project.CourseSlug)!.Path">Se forløbet</a></aside></div>
     }
-    else { <section class="empty"><h1>Projektet findes ikke</h1><a href="/explore/projects">Alle offentlige projekter</a></section> }
+    else { <section class="empty"><h1>Projektet findes ikke</h1><a href="/projects">Alle offentlige projekter</a></section> }
 }
 else if (SubjectId is null)
 {

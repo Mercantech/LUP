@@ -39,10 +39,30 @@ public partial class HoldCreationGuide
     private bool Linked => D.LinkCourse && !string.IsNullOrWhiteSpace(D.CourseTitle);
     private bool HasPublished => D.Video && D.PublishVideo || D.Standards.Any(q => q.Selected && q.Published);
     private int GitChoices => (D.AllowEmpty ? 1 : 0) + D.TemplateNames().Length;
+    private Guid? _teacherBinding;
+    private bool UsingManaged => _options?.ManagedGit == true && D.BindingId == null;
+    private bool GitConnected => UsingManaged || D.BindingId != null;
+    private string[] ApprovedTemplates => _options?.ManagedTemplates ?? [];
+    private bool HasUnapproved => UsingManaged && D.TemplateNames().Except(ApprovedTemplates, StringComparer.OrdinalIgnoreCase).Any();
+    private void SelectGitDestination()
+    {
+        _teacherBinding = _options!.Organizations.FirstOrDefault(o => o.Id != Guid.Empty &&
+            string.Equals(o.Name, ProjectGitDefaults.Organization, StringComparison.OrdinalIgnoreCase))?.Id;
+        if (D.BindingId != _teacherBinding) D.BindingId = _options.ManagedGit ? null : _teacherBinding;
+    }
+    private void SetTemplate(string name, bool enabled)
+    {
+        var selected = D.TemplateNames().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (enabled) selected.Add(name); else selected.Remove(name);
+        D.Templates = string.Join("\n", selected);
+    }
+    private void KeepApproved() => D.Templates = string.Join("\n", D.TemplateNames().Intersect(ApprovedTemplates, StringComparer.OrdinalIgnoreCase));
+    private string RepoPreview(string group) => $"{ProjectGitDefaults.Organization}/{ProjectNames.RepositoryPrefix(D.SubjectForGit(_plan?.Subjects), group)}-…";
     private string GitInfo => GitChoices switch
     {
         0 => "Vælg mindst én mulighed for Git.",
-        1 => "Hver gruppe får automatisk ét privat repo, når Git er forbundet.",
+        1 when GitConnected => "LUP opretter automatisk et offentligt repo til hver gruppe.",
+        1 => "LUP opretter automatisk et offentligt repo til hver gruppe, når GitHub er forbundet.",
         _ => $"Gruppen vælger mellem {GitChoices} muligheder, før repoet bliver oprettet."
     };
     private static string Singular(string text) => text switch
@@ -54,7 +74,7 @@ public partial class HoldCreationGuide
     private (int Value, string Text)[] Counts =>
     [
         (D.Pupils.Count, "elever"), (GroupCount, "grupper"), (GroupCount, "projekter"),
-        (D.BindingId != null && GitChoices == 1 ? GroupCount : 0, "repos bestilt ved oprettelse"),
+        (GitConnected && GitChoices == 1 ? GroupCount : 0, "repos bestilt ved oprettelse"),
         (GroupCount, "fælles notesbøger"), (D.Pupils.Count - Unassigned, "medlemssider"),
         (D.Standards.Count(q => q.Selected) + (D.Video ? 1 : 0), "quests"),
         (D.Standards.Count(q => q.Selected && q.Published && q.Video) + (D.Video && D.PublishVideo ? 1 : 0), "aktive videoregler")
@@ -79,11 +99,14 @@ public partial class HoldCreationGuide
         _options = await Http.GetFromJsonAsync<GuideOptions>("forloeb/guide", Ct) ?? throw new JsonException();
         _saved = _options.Draft;
         D.Lectio = StartLectio;
+        SelectGitDestination();
         if (_saved == null && StartLectio) await ReadHolds(false);
     });
     private Task Resume() => Run(async () =>
     {
         D = _saved!;
+        SelectGitDestination();
+        D.NormalizeGeneratedGroups();
         _saved = null;
         _deadline = D.DeadlineUtc is {} utc ? HoldTime.Input(utc) : "";
         if (D.Lectio) await ReadHolds(false);
@@ -92,6 +115,7 @@ public partial class HoldCreationGuide
     private Task StartNew() => Run(async () =>
     {
         D = new() { DraftVersion = _saved!.DraftVersion, Lectio = StartLectio };
+        SelectGitDestination();
         _saved = null;
         _notice = "Gemmer du en ny kladde, erstatter den den tidligere.";
         if (D.Lectio) await ReadHolds(false);
@@ -105,6 +129,7 @@ public partial class HoldCreationGuide
             if (D.Lectio) _fromLectio = D.Pupils; else _manual = D.Pupils;
             D.Pupils = lectio ? _fromLectio : _manual;
             D.Lectio = lectio;
+            AssignNewPupils();
         }
         if (lectio) await ReadHolds(_all);
     });
@@ -149,10 +174,11 @@ public partial class HoldCreationGuide
         foreach (var pupil in roster)
         {
             pupil.UserSub = links.FirstOrDefault(l => l.LectioId.Equals(pupil.LectioId, StringComparison.OrdinalIgnoreCase))?.AuthSub;
-            pupil.Group = D.Pupils.FirstOrDefault(p => p.LectioId == pupil.LectioId)?.Group ?? "";
+            if (previous == key) pupil.Group = D.Pupils.FirstOrDefault(p => p.LectioId == pupil.LectioId)?.Group ?? "";
         }
         D.LectioKey = key;
         D.Pupils = roster;
+        AssignNewPupils();
         if (key != previous || D.Name == "") D.Name = _holds.Single(h => h.Key == key).Name;
         if (pupils.Length != roster.Count) _notice = $"{pupils.Length - roster.Count} dubletter med samme Lectio-id er slået sammen.";
     });
@@ -190,11 +216,28 @@ public partial class HoldCreationGuide
             pupil.LectioId != null && string.Equals(p.LectioId, pupil.LectioId, StringComparison.OrdinalIgnoreCase)))
         { _error = "Tjek elevens id. Eleven må kun tilføjes én gang."; return; }
         D.Pupils.Add(pupil);
-        if (D.GroupMode == "solo") pupil.Group = SoloName(pupil, D.Pupils.Count);
+        AssignNewPupils();
         _name = _account = _search = "";
         _matches = [];
     });
-    private static string SoloName(GuidePupil pupil, int i) => $"{i} · {pupil.Name[..Math.Min(100,pupil.Name.Length)]}";
+    private void AssignNewPupils()
+    {
+        if (D.GroupMode is not ("solo" or "random")) return;
+        foreach (var pupil in D.Pupils.Where(p => string.IsNullOrWhiteSpace(p.Group)))
+        {
+            var available = D.GroupMode == "random" ? D.Groups().Where(g => g.Count() < Math.Clamp(_size, 1, 100))
+                .MinBy(g => g.Count())?.Key : null;
+            pupil.Group = available ?? ProjectNames.Suggest(D.RequestId, D.Pupils.Select(p => p.Group));
+        }
+    }
+    private void SuggestGroup(GuidePupil pupil)
+    {
+        var before = pupil.Group.Trim();
+        var after = ProjectNames.Suggest(Guid.NewGuid(), D.Pupils.Select(p => p.Group));
+        if (before == "") pupil.Group = after;
+        else foreach (var member in D.Pupils.Where(p => p.Group.Trim().Equals(before, StringComparison.OrdinalIgnoreCase)))
+            member.Group = after;
+    }
     private void Distribute()
     {
         var list = D.Pupils.ToArray();
@@ -203,7 +246,7 @@ public partial class HoldCreationGuide
         for (var i = 0; i < list.Length; i++)
             list[i].Group = D.GroupMode switch
             {
-                "solo" => SoloName(list[i], i + 1), "random" => $"Gruppe {i % count + 1}",
+                "solo" => ProjectNames.Group(D.RequestId, i), "random" => ProjectNames.Group(D.RequestId, i % count),
                 "manual" => list[i].Group, _ => ""
             };
     }
@@ -221,8 +264,10 @@ public partial class HoldCreationGuide
         3 when D.Pupils.Count > 250 || D.Groups().Any(g => g.Count() > 100) => "Inddel højst 250 elever og højst 100 elever pr. gruppe.",
         3 when D.Pupils.Where(p => p.UserSub != null).GroupBy(p => p.UserSub).Any(g => g.Count() > 1) => "Flere elever deler konto. Kontrollér elevlisten.",
         3 when GroupCount > 0 && string.IsNullOrWhiteSpace(D.GroupSet) => "Angiv gruppesættets navn.",
+        4 when D.SubjectName?.Trim().Length > 120 => "Fagets navn må højst være 120 tegn.",
         4 when D.TitlePattern.Split("{gruppe}").Length != 2 => "Skriv {gruppe} præcis én gang i projektnavnet.",
-        4 when GitChoices < 1 || D.TemplateNames().Length > 20 || D.TemplateNames().Any(n => n.Split('/').Length != 2 || n.Any(char.IsWhiteSpace)) => "Vælg standardrepo eller op til 20 gyldige skabeloner i formatet organisation/repo.",
+        4 when HasUnapproved => "Vælg godkendte skabeloner, eller brug din egen GitHub-forbindelse.",
+        4 when GitChoices < 1 || D.TemplateNames().Length > 20 || D.TemplateNames().Any(n => n.Split('/').Length != 2 || n.Any(char.IsWhiteSpace)) => "Vælg standardrepo eller op til 20 offentlige skabeloner i formatet organisation/repo.",
         5 when D.Video && (string.IsNullOrWhiteSpace(D.VideoTitle) || D.Xp <= 0 || D.Gold <= 0 || D.LimitToSet && string.IsNullOrWhiteSpace(D.GroupSet)) => "Kontrollér questens navn, gruppesæt og belønning.",
         5 when D.Video && _deadline.Length > 0 && D.DeadlineUtc == null => "Vælg en entydig frist i dansk tid.",
         5 when HasPublished && Linked && !D.PublishCourse => "Udgiv også forløbet, eller gem opgaverne som kladder.",
@@ -238,6 +283,7 @@ public partial class HoldCreationGuide
     });
     private Task Next() => Run(async () =>
     {
+        if (D.Step == 3) D.NormalizeGeneratedGroups();
         for (var i = 1; i <= D.Step; i++)
             if (Validate(i) is string message) { Go(i); _error = message; return; }
         if (D.Step < 6) { Go(D.Step + 1); return; }
@@ -253,7 +299,7 @@ public partial class HoldCreationGuide
         var result = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
         _error = Text(result, "error") switch
         {
-            "invalid_git" => "Kontrollér organisation og skabeloner i trin 4. Du kan også vælge at forbinde Git senere.",
+            "invalid_git" => $"Kontrollér skabeloner og adgang til {ProjectGitDefaults.Organization} i trin 4.",
             "already_imported" => "Lectio-holdet er allerede knyttet til et hold i LUP.",
             "roster_changed" => "Elevlisten eller en kontotilknytning har ændret sig. Hent eleverne igen.",
             "standards_changed" => "En standardquest er ændret. Vælg planen igen.",

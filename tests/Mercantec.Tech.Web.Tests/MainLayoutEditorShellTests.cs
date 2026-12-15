@@ -7,6 +7,7 @@ using Mercantec.Tech.Web.Avatars;
 using Mercantec.Tech.Web.Components;
 using Mercantec.Tech.Web.Demo;
 using Mercantec.Tech.Web.Layout;
+using Mercantec.Tech.Web.Navigation;
 using Mercantec.Tech.Web.Notebooks;
 using Mercantec.Tech.Web.Pages;
 using Mercantec.Tech.Web.ProfileNames;
@@ -105,6 +106,60 @@ public sealed class MainLayoutEditorShellTests
         Assert.All(layout.FindAll("header nav a[href='/library']"), link => Assert.Equal("Oversigt", link.TextContent));
         Assert.DoesNotContain(layout.FindAll("header nav a"), link => link.TextContent.Trim() == "Undervisning");
         Assert.Single(layout.FindComponents<Stub<ThemePicker>>());
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Projects_is_in_both_main_menus_and_stays_active_on_alias_and_descendants(bool signedIn, bool teacher)
+    {
+        using var api = new LayoutApi();
+        using var context = await CreateContext(api, teacher);
+        if (!signedIn) await context.Auth.LogoutLocalAsync();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/projects?sort=recent#gallery");
+        var layout = context.Render<MainLayout>();
+
+        void AssertActive(string current)
+        {
+            foreach (var menu in new[] { ".mainnav", ".lup-mobile-menu" })
+            {
+                var link = Assert.Single(layout.FindAll($"header {menu} a[aria-current]"));
+                Assert.Equal("/projects", link.GetAttribute("href"));
+                Assert.Equal("Projekter", link.TextContent.Trim());
+                Assert.Equal(current, link.GetAttribute("aria-current"));
+                Assert.Contains("active", link.ClassList);
+            }
+        }
+
+        AssertActive("page");
+        Assert.Equal(signedIn, layout.FindAll(".lup-account a[href='/projects/mine']").Any());
+        navigation.NavigateTo("/explore/projects/");
+        layout.WaitForAssertion(() => AssertActive("page"));
+        navigation.NavigateTo("/explore/projects/sensorstation");
+        layout.WaitForAssertion(() => AssertActive("true"));
+        if (signedIn)
+        {
+            navigation.NavigateTo("/projects/mine");
+            layout.WaitForAssertion(() => AssertActive("true"));
+            navigation.NavigateTo("/projects/group/11111111-aaaa-4111-8111-111111111111/git");
+            layout.WaitForAssertion(() => AssertActive("true"));
+        }
+        navigation.NavigateTo("/library");
+        layout.WaitForAssertion(() => Assert.Equal(2, layout.FindAll("header nav a[href='/library'][aria-current]").Count));
+        Assert.Empty(layout.FindAll("header nav a[href='/projects'][aria-current]"));
+    }
+
+    [Fact]
+    public void Project_catalog_favorites_use_one_destination_without_merging_personal_projects()
+    {
+        var old = new Uri("https://lup.invalid/explore/projects/?q=web#list");
+        Assert.Equal("/projects", FavoriteShortcutNavigation.Destination(old));
+        Assert.True(FavoriteShortcutNavigation.Matches("/explore/projects", "/projects"));
+        Assert.False(FavoriteShortcutNavigation.Matches("/projects/mine", "/projects"));
+        Assert.Equal("Projekter", FavoriteShortcutNavigation.Describe("/projects", "", teacher: true).Title);
+        Assert.Equal("Mine projekter", FavoriteShortcutNavigation.Describe("/projects/mine", "", teacher: false).Title);
     }
 
     [Theory]

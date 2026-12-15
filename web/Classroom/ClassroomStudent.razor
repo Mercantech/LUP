@@ -10,9 +10,10 @@
         @if (enrolled.GroupId is Guid project) { <a class="secondary" href="@($"/projects/group/{project}/git")">Åbn gruppens Git og README</a> }
         @if (enrolled.SubmissionId is Guid submission) { <a class="secondary" href="@SubmissionHref(submission)">Åbn afleveringen i LUP</a> }
     </div>
-    @if (enrolled.Status == "active" && Assignment.IsPrivate)
+    @if (enrolled.Status == "active" && (Assignment.IsPrivate || enrolled.GroupId != null))
     {
-        <p class="gh-detail">Første gang kan GitHub bede dig acceptere en invitation. Åbn dine <a href="https://github.com/notifications" target="_blank" rel="noopener noreferrer">notifikationer på GitHub</a> med den konto, du har valgt til opgaven.</p>
+        <p class="gh-detail">@(Assignment.IsPrivate ? "Privat repo." : "Alle kan læse det offentlige repo.")
+            For at skrive i repoet skal du acceptere en eventuel invitation under <a href="https://github.com/notifications" target="_blank" rel="noopener noreferrer">notifikationer på GitHub</a> med den valgte konto.</p>
     }
 }
 @if (!Assignment.Archived && Assignment.Enrollment?.Status != "active")
@@ -31,7 +32,7 @@
                     <label class="field">Din GitHub-konto<select @bind="_githubId" @bind:after="ChangeAccount">@foreach (var account in AvailableAccounts) { <option value="@account.Id">@AccountLabel(account)</option> }</select></label>
                     @if (Assignment.SubmissionMode != "individual" && Assignment.Enrollment is null)
                     {
-                        <label class="field">Repository til<select @bind="_choice">
+                        <label class="field">Repository til<select @bind="_choice" @bind:after="PrepareGroupName">
                             @if (Assignment.SubmissionMode == "either") { <option value="self">Mig selv</option> }
                             else { <option value="">Vælg en gruppe</option> }
                             @foreach (var group in Groups) { <option value="@("own:" + group.Id)">@group.Name</option> }
@@ -44,9 +45,23 @@
                                 <option value="new">Opret ny gruppe</option>
                             }
                         </select></label>
-                        @if (_choice == "new") { <label class="field">Gruppens navn<input required @bind="_teamName" maxlength="120" /></label> }
+                        @if (_choice == "new")
+                        {
+                            <div>
+                                <label class="field">Gruppens navn<input required @bind="_teamName" maxlength="120" />
+                                    <small>Navnet bliver synligt på GitHub. Brug ikke elevnavne.</small>
+                                </label>
+                                <button type="button" class="secondary" @onclick="SuggestGroupName"><UiIcon Name="shuffle" /> Nyt navn</button>
+                            </div>
+                        }
                     }
                 </div>
+                @if (Assignment.Enrollment == null && Assignment.SubmissionMode != "individual" && _choice != "self")
+                {
+                    <ProjectRepoNotice Title="Nye grupperepos er offentlige">
+                        Alle på internettet kan læse koden og README på GitHub. Brug en offentlig skabelon, og undgå personoplysninger og adgangsnøgler.
+                    </ProjectRepoNotice>
+                }
                 @if (SelectedTeam is { } chosen)
                 {
                     <p><strong>@chosen.Name</strong> · @chosen.MemberCount deltagere</p>
@@ -100,6 +115,14 @@
         _loaded = true;
         await LoadTeams(ct);
     });
+    private void PrepareGroupName()
+    {
+        if (_choice == "new" && string.IsNullOrWhiteSpace(_teamName)) SuggestGroupName();
+    }
+
+    private void SuggestGroupName() => _teamName = ProjectNames.Suggest(Guid.NewGuid(),
+        Groups.Select(g => g.Name).Concat(_teams.Select(t => t.Name)).Append(_teamName));
+
     private Task ChangeAccount() => Run(async ct =>
     {
         if (_choice.StartsWith("join:")) _choice = "";

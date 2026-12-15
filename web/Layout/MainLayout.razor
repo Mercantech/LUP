@@ -32,6 +32,7 @@
                     <a href="/courses" class="@(HoldsIsCurrent ? "active" : null)" aria-current="@(HoldsIsCurrent ? "true" : null)">Mine hold</a>
                     <a href="/valgfag" class="@(ElectivesIsCurrent ? "active" : null)" aria-current="@(ElectivesIsCurrent ? "page" : null)">Valgfag</a>
                     <a href="/library" class="@(LibraryIsCurrent ? "active" : null)" aria-current="@(LibraryIsCurrent ? "true" : null)">Oversigt</a>
+                    @ProjectsLink
                     <NavLink href="/slides">Slides</NavLink>
                     <a href="/notes" class="@(NotebookIsCurrent ? "active" : null)" aria-current="@(NotebookIsCurrent ? "true" : null)">Notesbøger</a>
                 </nav>
@@ -40,7 +41,8 @@
                     <nav class="lup-mobile-menu" aria-label="Hovednavigation">
                         <a href="/courses" class="@(HoldsIsCurrent ? "active" : null)" aria-current="@(HoldsIsCurrent ? "true" : null)">Mine hold</a>
                         <a href="/valgfag" class="@(ElectivesIsCurrent ? "active" : null)" aria-current="@(ElectivesIsCurrent ? "page" : null)">Valgfag</a>
-                        <a href="/library">Oversigt</a>
+                        <a href="/library" class="@(LibraryIsCurrent ? "active" : null)" aria-current="@(LibraryIsCurrent ? "true" : null)">Oversigt</a>
+                        @ProjectsLink
                         <NavLink href="/slides">Slides</NavLink>
                         <a href="/notes">Notesbøger</a>
                         @foreach (var link in NotebookLinks) { <NavLink href="@link.Href">@link.Label</NavLink> }
@@ -82,6 +84,7 @@
                                 <NavLink href="/arena">LUP Arena</NavLink>
                                 @if (!ViewAs.IsActive)
                                 {
+                                    <NavLink href="/projects/mine">Mine projekter</NavLink>
                                     <CtfShortcut />
                                     <NavLink href="/spil/hjem">@(IsTeacher ? "Prøv Hjem.exe" : "Hjem.exe")</NavLink>
                                 }
@@ -109,12 +112,21 @@
             {
                 <nav class="mainnav public-nav" aria-label="Hovednavigation">
                     <NavLink href="/library">Oversigt</NavLink>
-                    <NavLink href="/explore/projects">Projekter</NavLink>
+                    @ProjectsLink
                     <NavLink href="/games">Spil</NavLink>
                     <NavLink href="/characters">Karakterer</NavLink>
                     <NavLink href="/sources">Om LUP</NavLink>
                 </nav>
-                <details class="lup-mobile-nav"><summary>Menu</summary><nav class="lup-mobile-menu" aria-label="Hovednavigation"><a href="/library">Oversigt</a><a href="/explore/projects">Projekter</a><NavLink href="/games">Spil</NavLink><NavLink href="/characters">Karakterer</NavLink><a href="/sources">Om LUP</a></nav></details>
+                <details class="lup-mobile-nav">
+                    <summary>Menu</summary>
+                    <nav class="lup-mobile-menu" aria-label="Hovednavigation">
+                        <NavLink href="/library">Oversigt</NavLink>
+                        @ProjectsLink
+                        <NavLink href="/games">Spil</NavLink>
+                        <NavLink href="/characters">Karakterer</NavLink>
+                        <NavLink href="/sources">Om LUP</NavLink>
+                    </nav>
+                </details>
                 <div class="lup-tools">
                     <a class="lup-search-link" href="/search" aria-label="Søg i LUP" aria-current="@(CurrentPath == "/search" ? "page" : null)"><UiIcon Name="search" /><span>Søg</span></a>
                     <ThemePicker Value="@_theme" ValueChanged="SetTheme" />
@@ -171,7 +183,14 @@
     private bool HomeIsCurrent => string.Equals(CurrentPath, HomeHref, StringComparison.OrdinalIgnoreCase);
     private string AccountDisplayName => ViewAs.IsActive ? ViewAs.DisplayName ?? "Elev" : ProfileNames.DisplayName ?? Auth.DisplayName ?? "Bruger";
     private bool HoldsIsCurrent => CurrentPath is "/courses" or "/afleveringer" || CurrentPath.StartsWith("/holds/") || CurrentPath.StartsWith("/polls/") || CurrentPath.StartsWith("/teacher/polls") || (CurrentPath.StartsWith("/courses/") && !CurrentPath.StartsWith("/courses/template")) || (CurrentPath.StartsWith("/quests/") && Guid.TryParse(CurrentPath.Split('/')[2], out _));
-    private bool LibraryIsCurrent => CurrentPath is "/library" or "/subjects" or "/badges" or "/courses/template" || CurrentPath.StartsWith("/subjects/") || CurrentPath.StartsWith("/badges/") || CurrentPath.StartsWith("/explore/") || CurrentPath.StartsWith("/courses/template/") || CurrentPath.StartsWith("/learning/") || CurrentPath is "/learning" or "/education" or "/calendar" or "/quests";
+    private RenderFragment ProjectsLink => @<a href="/projects" class="@(ProjectsCurrent != null ? "active" : null)" aria-current="@ProjectsCurrent">Projekter</a>;
+    private string? ProjectsCurrent => CurrentPath.ToLowerInvariant().Split('/') switch
+    {
+        ["", "projects"] or ["", "explore", "projects"] => "page",
+        ["", "projects", ..] or ["", "explore", "projects", ..] => "true",
+        _ => null
+    };
+    private bool LibraryIsCurrent => CurrentPath is "/library" or "/subjects" or "/badges" or "/courses/template" || CurrentPath.StartsWith("/subjects/") || CurrentPath.StartsWith("/badges/") || (CurrentPath.StartsWith("/explore/") && ProjectsCurrent == null) || CurrentPath.StartsWith("/courses/template/") || CurrentPath.StartsWith("/learning/") || CurrentPath is "/learning" or "/education" or "/calendar" or "/quests";
     private string SkipToContentHref
     {
         get

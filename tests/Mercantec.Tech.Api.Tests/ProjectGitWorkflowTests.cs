@@ -21,7 +21,7 @@ public sealed partial class GitHubClassroomWorkflowTests
         var work = new ClassroomWorkspace
         {
             Id = Guid.NewGuid(), QuestId = questId, GroupId = projectId, OwnerKey = $"g:{projectId:N}",
-            FullName = $"school/old-{repositoryId}", Url = $"https://github.com/school/old-{repositoryId}",
+            FullName = $"Mercantec-GHC/old-{repositoryId}", Url = $"https://github.com/Mercantec-GHC/old-{repositoryId}",
             TeamId = repositoryId + 100, RepositoryId = repositoryId, CreatedBySub = alice
         };
         db.ClassroomWorkspaces.Add(work);
@@ -71,10 +71,10 @@ public sealed partial class GitHubClassroomWorkflowTests
         Assert.Equal(first, (await db.ProjectRepositories.SingleAsync()).ProjectId);
     }
 
-    private ServiceProvider WorkerServices() => new ServiceCollection()
+    private ServiceProvider WorkerServices(Microsoft.Extensions.Configuration.IConfiguration? configuration = null) => new ServiceCollection()
         .AddDbContext<Mercantec.Tech.Api.Data.AppDbContext>(o => o.UseSqlite(connection))
         .AddScoped(_ => new GitHubClassroomClient(new HttpClient(new Handler(ServeGitHub))
-            { BaseAddress = new Uri("https://fixture.invalid/") }, protection))
+            { BaseAddress = new Uri("https://fixture.invalid/") }, protection, configuration))
         .AddScoped<ProjectGitService>().BuildServiceProvider();
 
     [Fact]
@@ -105,7 +105,39 @@ public sealed partial class GitHubClassroomWorkflowTests
         await db.ProjectHoldSettings.ExecuteUpdateAsync(s => s.SetProperty(h => h.AutomationPaused, false));
         await worker.RunOnceAsync(default);
         Assert.Equal(2, createCalls);
-        Assert.NotNull((await db.ProjectRepositories.AsNoTracking().SingleAsync(r => r.ProjectId == pending)).RepositoryId);
+        var old = await db.ProjectRepositories.AsNoTracking().SingleAsync(r => r.ProjectId == pending);
+        Assert.NotNull(old.RepositoryId);
+        Assert.False(old.IsPublic);
+        Assert.True(repoPrivacy[old.RepositoryId.Value]);
+        Assert.False(Read<ProjectGitState>(await As(teacher).ProjectGit(pending, default)).IsPublic);
+    }
+
+    [Fact]
+    public async Task Resync_of_a_repository_made_private_on_GitHub_removes_public_listing_and_keeps_it_private_on_retry()
+    {
+        await db.LearningQuests.ExecuteUpdateAsync(q => q.SetProperty(x => x.SubmissionMode, "group"));
+        await As(teacher).Save(quest, new(binding, null, Slug: "visibility", AllowStudentGroups: true), default);
+        var created = Read<GitHubClassroomAssignment>(await As(alice).CreateGroup(quest, new("Ravne", 7), default));
+        var project = created.Enrollment!.GroupId!.Value;
+        var repo = Assert.Single(repoPrivacy);
+        Assert.False(repo.Value);
+        Assert.Single(await CatalogAsync());
+
+        repoPrivacy[repo.Key] = true;
+        db.ChangeTracker.Clear();
+        var failed = Read<ProjectGitState>(await As(teacher).SyncProjectGit(project, null, default));
+        Assert.Equal("error", failed.Status);
+        Assert.False(failed.IsPublic);
+        Assert.True((await db.ClassroomWorkspaces.AsNoTracking().SingleAsync()).IsPrivate);
+        Assert.Empty(await CatalogAsync());
+
+        db.ChangeTracker.Clear();
+        var retry = Read<ProjectGitState>(await As(teacher).SyncProjectGit(project, null, default));
+        Assert.False(retry.IsPublic);
+        Assert.Equal("ready", (await db.ProjectRepositories.AsNoTracking().SingleAsync()).Status);
+        Assert.True(repoPrivacy[repo.Key]);
+        Assert.Equal(1, createCalls);
+        Assert.Empty(await CatalogAsync());
     }
 
     [Fact]
@@ -123,8 +155,8 @@ public sealed partial class GitHubClassroomWorkflowTests
         db.ChangeTracker.Clear();
         createdRepos[repo] = "nyt-navn";
         var project = Read<ProjectGitState>(await As(teacher).SyncProjectGit(groupId, null, default));
-        Assert.Equal("school/nyt-navn", project.FullName);
-        Assert.Equal("https://github.com/school/nyt-navn", project.Url);
+        Assert.Equal("Mercantec-GHC/nyt-navn", project.FullName);
+        Assert.Equal("https://github.com/Mercantec-GHC/nyt-navn", project.Url);
         foreach (var id in new[] { original.Id, shared.Id })
         {
             var linked = await db.ClassroomWorkspaces.AsNoTracking().SingleAsync(w => w.Id == id);
@@ -194,7 +226,7 @@ public sealed partial class GitHubClassroomWorkflowTests
     public async Task Only_offered_choices_can_win_and_a_later_policy_change_never_replaces_the_group_repository()
     {
         var id = await SoloAsync();
-        var input = new SaveProjectGitPolicy(binding, true, ["school/starter"]);
+        var input = new SaveProjectGitPolicy(binding, true, ["Mercantec-GHC/starter"]);
         Assert.IsType<NotFoundResult>(await As(alice).SetProjectPolicy(hold, input, default));
         var settings = Read<SaveProjectGitPolicy>(await As(teacher).SetProjectPolicy(hold, input, default));
         Assert.IsType<NotFoundResult>(await As(bob).ProjectGit(id, default));
@@ -204,14 +236,14 @@ public sealed partial class GitHubClassroomWorkflowTests
         Assert.Equal("choice", first.Status);
         Assert.Equal("README.md", Assert.Single(Assert.Single(first.Templates).Files));
         var bad = await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
-            As(alice).ChooseProjectGit(id, new("school/other", settings.Version), default));
+            As(alice).ChooseProjectGit(id, new("Mercantec-GHC/other", settings.Version), default));
         Assert.Equal(400, bad.StatusCode);
         var selected = Read<ProjectGitState>(await As(alice).ChooseProjectGit(id, new(null, settings.Version), default));
         Assert.Equal("access", selected.Status);
         var repeated = Read<ProjectGitState>(await As(alice).ChooseProjectGit(id, new(null, settings.Version), default));
         Assert.Equal(selected.Url, repeated.Url);
         var conflict = await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
-            As(alice).ChooseProjectGit(id, new("school/starter", settings.Version), default));
+            As(alice).ChooseProjectGit(id, new("Mercantec-GHC/starter", settings.Version), default));
         Assert.Equal(409, conflict.StatusCode);
         await As(teacher).SetProjectPolicy(hold, settings with { AllowEmpty = false }, default);
         await As(alice).SyncProjectGit(id, 7, default);

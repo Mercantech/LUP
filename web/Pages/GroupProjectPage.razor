@@ -42,7 +42,16 @@ else if (_project is { } p)
         @if (_editing)
         {
             <form class="panel edit" @onsubmit="Save" @onsubmit:preventDefault>
-                <label class="field">Projektnavn<input @bind="_title" maxlength="180" required /></label>
+                <div class="project-names">
+                    <label class="field">Gruppenavn
+                        <input @bind="_groupName" @bind:event="oninput" @bind:after="GroupNameChanged" maxlength="120" required />
+                        <small>Nye repos får gruppenavnet i deres offentlige GitHub-adresse. Et eksisterende repo omdøbes separat under Git og README.</small>
+                    </label>
+                    <label class="field">Projektnavn
+                        <input @bind="_title" @bind:event="oninput" @bind:after="UseCustomTitle" maxlength="180" required />
+                        @if (_titlePattern != null) { <small>Følger gruppenavnet, indtil du selv retter projektnavnet.</small> }
+                    </label>
+                </div>
                 <label class="field">Beskrivelse<textarea @bind="_description" maxlength="4000" rows="4"></textarea></label>
                 @if (p.CanManage)
                 {
@@ -71,7 +80,7 @@ else if (_project is { } p)
         </nav>
         @if (Tab == "git")
         {
-            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" />
+            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" GroupName="@p.GroupName" />
             @if (p.CanManage) { <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">Åbn holdets Git-indstillinger</a> }
         }
         else if (Tab == "notes")
@@ -142,7 +151,9 @@ else { <p role="status">Henter projektet…</p> }
     private string Link(string key) => $"/projects/group/{Id}" + (key == "" ? "" : "/" + key);
     private ProjectCard? _project;
     private string? _error;
-    private string _title = "", _description = "";
+    private string _groupName = "", _title = "", _description = "";
+    private string? _titlePattern;
+    private int _editGroupVersion;
     private DateOnly? _start, _end;
     private HashSet<Guid> _courses = [];
     private bool _editing, _saving;
@@ -175,6 +186,9 @@ else { <p role="status">Henter projektet…</p> }
     private void Edit()
     {
         var p = _project!;
+        _groupName = p.GroupName;
+        _titlePattern = p.GroupTitlePattern;
+        _editGroupVersion = p.GroupVersion;
         _title = p.Title; _description = p.Description;
         _start = p.StartsOn; _end = p.EndsOn;
         _courses = p.Courses.Where(c => c.Selected).Select(c => c.Id).ToHashSet();
@@ -182,22 +196,37 @@ else { <p role="status">Henter projektet…</p> }
         _editing = true;
     }
     private int _editVersion;
+    private void UseCustomTitle() => _titlePattern = null;
+    private void GroupNameChanged()
+    {
+        if (_titlePattern != null) _title = EditGroupProject.SuggestedTitle(_titlePattern, _groupName.Trim());
+    }
     private void Toggle(Guid id, bool value) { if (value) _courses.Add(id); else _courses.Remove(id); }
     private async Task Save()
     {
         if (_saving || _project is not { } p) return;
-        if (_start > _end || string.IsNullOrWhiteSpace(_title)) { _error = "Kontrollér navn og datoer."; return; }
+        if (_start > _end || string.IsNullOrWhiteSpace(_title) || string.IsNullOrWhiteSpace(_groupName) || _groupName.Any(char.IsControl))
+        { _error = "Kontrollér gruppenavn, projektnavn og datoer."; return; }
         _saving = true;
         try
         {
             using var response = await Http.PutAsJsonAsync($"group-projects/{p.Id}",
-                new EditGroupProject(_title, _description, _editVersion, p.CanManage ? _courses.ToArray() : null, _start, _end), _life.Token);
+                new EditGroupProject(_title, _description, _editVersion, p.CanManage ? _courses.ToArray() : null,
+                    _start, _end, _groupName.Trim(), _editGroupVersion), _life.Token);
             if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
-            { _error = "Projektet er ændret. Kopiér dine rettelser, og hent den nyeste version."; return; }
+            {
+                var conflict = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>(_life.Token);
+                _error = conflict?.GetValueOrDefault("error") == "group_name_taken"
+                    ? "En anden gruppe på denne Classroom-opgave bruger allerede navnet. Vælg et andet gruppenavn."
+                    : "Projektet eller gruppen er ændret. Kopiér dine rettelser, og hent den nyeste version.";
+                return;
+            }
             response.EnsureSuccessStatusCode();
-            await Reload();
+            _editing = false;
+            await Refresh();
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { _error = "Ændringerne kunne ikke gemmes."; }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        { _error = "Ændringerne kunne ikke gemmes."; }
         finally { _saving = false; }
     }
     public void Dispose() { Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; _life.Cancel(); _life.Dispose(); }

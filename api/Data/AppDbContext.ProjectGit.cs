@@ -23,6 +23,7 @@ public partial class AppDbContext
         {
             e.ToTable("project_repositories");
             e.HasKey(x => x.ProjectId);
+            e.Property(x => x.ProvisionName).HasMaxLength(100);
             e.HasIndex(x => x.RepositoryId).IsUnique();
             e.Property(x => x.Version).IsConcurrencyToken();
             e.HasOne<GroupProject>().WithOne().HasForeignKey<ProjectRepository>(x => x.ProjectId).OnDelete(DeleteBehavior.Restrict);

@@ -6,9 +6,18 @@
 <PageTitle>Mine projekter · LUP</PageTitle>
 <header class="page-title">
     <h1>Mine projekter</h1>
-    @if (Auth.IsAuthenticated && !ViewAs.IsActive && !ShowGames)
+    @if (Auth.IsAuthenticated && !ShowGames)
     {
-        <a class="action" href="@GamesCatalog.UploadGameProjectPath">Upload spilprojekt</a>
+        <div class="project-actions">
+            <a class="secondary" href="/projects">Alle projekter</a>
+            <a class="secondary public-repos" href="@ProjectGitDefaults.PublicRepositoriesUrl" target="_blank" rel="noopener noreferrer">
+                Offentlige repos på GitHub <UiIcon Name="external" />
+            </a>
+            @if (!ViewAs.IsActive)
+            {
+                <a class="action" href="@GamesCatalog.UploadGameProjectPath">Upload spilprojekt</a>
+            }
+        </div>
     }
 </header>
 

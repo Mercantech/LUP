@@ -119,6 +119,9 @@ services:
       Olc__Teachers__mathias__GitHubLogin: "${OLC_MATHIAS_GITHUB:-}"
       Olc__ExternalLocations: "${OLC_EXTERNAL_LOCATIONS:-}"
       DataProtection__KeyDirectory: /var/lib/lup-keys
+      ProjectGit__AccountId: "${LUP_PROJECT_GITHUB_ACCOUNT_ID:-}"
+      ProjectGit__Token: "${LUP_PROJECT_GITHUB_TOKEN:-}"
+      ProjectGit__Templates: "${LUP_PROJECT_GITHUB_TEMPLATES:-}"
       ASPNETCORE_URLS: http://+:8080
       DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: "false"
       ConnectionStrings__Default: ${CONNECTION_STRING:-Host=mercantec-tech-db;Port=5432;Database=mercantec;Username=mercantec;Password=mercantec}

@@ -47,7 +47,7 @@ public sealed partial class GitHubClassroomController
                 if (!await ProjectAccess.Active(db).AnyAsync(p => p.Id == projectId && !p.GitPaused, ct))
                     throw Failure(409, "Projektet er arkiveret eller afventer underviserens valg af repository.");
                 var projectGit = new ProjectGitService(db, github);
-                shared = await projectGit.ReserveAsync(projectId, null, ct);
+                shared = await projectGit.ReserveAsync(projectId, null, ct, classroom: true);
                 if (shared == null)
                 {
                     if (await db.ProjectGitPolicies.AnyAsync(p => p.HoldId == a.Quest.HoldId, ct))
@@ -61,7 +61,12 @@ public sealed partial class GitHubClassroomController
                     }
                     else
                     {
-                        db.ProjectRepositories.Add(new() { ProjectId = projectId, BindingId = a.BindingId, Template = w.Template });
+                        ProjectGitService.RequireDestination(a.Binding);
+                        if (await db.ProjectHoldSettings.AnyAsync(s => s.HoldId == a.Quest.HoldId &&
+                                (!s.AllowEmpty || s.Templates != ""), ct))
+                            throw Failure(409, "Underviseren skal først bekræfte holdets skabeloner.");
+                        db.ProjectRepositories.Add(new() { ProjectId = projectId, BindingId = a.BindingId, Template = w.Template, IsPublic = true,
+                            ProvisionName = await projectGit.RepositoryNameAsync(projectId, ct) });
                         await db.SaveChangesAsync(ct);
                     }
                 }
@@ -72,7 +77,7 @@ public sealed partial class GitHubClassroomController
                 org = Credential(await db.ClassroomBindings.SingleAsync(b => b.Id == shared.BindingId, ct));
                 w.TeamId = shared.TeamId;
                 w.Template = shared.Template;
-                w.IsPrivate = true;
+                w.IsPrivate = !shared.IsPublic;
             }
             var repo = shared == null
                 ? await github.ProvisionRepositoryAsync(org, w.RepositoryName, w.Template, w.IsPrivate, w.Id, w.RepositoryId, ct)

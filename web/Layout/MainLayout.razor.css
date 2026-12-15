@@ -25,16 +25,22 @@ main { flex:1; }
 .lup-header.public-header ::deep .v3-menu { color:var(--ink); }
 @media(max-width:620px) { .lup-header.public-header { padding-left:var(--lup-page-gutter); padding-right:var(--lup-page-gutter); } .lup-header.public-header .brand { font-size:25px; } }
 
-@media(max-width:900px) {
-    .lup-header.public-header .public-nav { display:none; }
-    .lup-header.public-header .lup-mobile-nav { display:block; }
+/* Match the global #campus-nav breakpoint so only one main menu is visible. */
+@media(max-width:950px) {
+    .lup-header .mainnav { display:none; }
+    .lup-header .lup-mobile-nav { display:block; }
+    .lup-header .lup-mobile-menu { max-height:calc(100dvh - 78px); overflow-y:auto; overscroll-behavior:contain; }
+    .lup-header .lup-mobile-menu ::deep a[aria-current] { color:var(--blue); background:var(--tint); }
 }
 
 .lup-header.member-header .lup-tools { margin-left:auto; }
 .lup-header .lup-search-link[aria-current="page"] { color:var(--blue); }
 .lup-header.member-header .member-nav ::deep a { white-space:nowrap; }
 .lup-header.member-header .lup-account .v3-menu { min-width:215px; }
-@media(max-width:900px) { .lup-header.member-header .member-nav { display:none; } .lup-header.member-header .lup-mobile-nav { display:block; } }
+@media(min-width:951px) and (max-width:1100px) {
+    .lup-header.member-header .member-nav { column-gap:12px; }
+    .lup-header.member-header .lup-tools { gap:8px; }
+}
 
 @media(max-width:480px) {
     .lup-header.public-header,.lup-header.member-header { padding-left:var(--lup-page-gutter,12px); padding-right:var(--lup-page-gutter,12px); gap:10px; }

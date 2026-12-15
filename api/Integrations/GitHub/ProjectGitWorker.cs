@@ -50,7 +50,12 @@ public sealed class ProjectGitWorker(IServiceScopeFactory scopes, ILogger<Projec
             "error" or "access" => r.CheckedUtc < retry,
             _ => true
         }).Take(20).Select(r => r.ProjectId);
-        var create = await active.Where(p => !paused.Contains(p.HoldId) && db.ProjectGitPolicies.Any(x => x.HoldId == p.HoldId && x.AutoProvision)
+        var managed = scope.ServiceProvider.GetRequiredService<GitHubClassroomClient>().ManagedGit;
+        var automatic = ProjectGitService.AutomaticCandidates(db, managed);
+        var destinations = ProjectGitService.Destinations(db);
+        var create = await active.Where(p => !paused.Contains(p.HoldId) &&
+            (automatic.Any(a => a.Id == p.Id) || db.ProjectGitPolicies.Any(x => x.HoldId == p.HoldId && x.AutoProvision &&
+                destinations.Any(b => b.Id == x.BindingId && b.HoldId == x.HoldId)))
             && !db.ProjectRepositories.Any(r => r.ProjectId == p.Id)).Select(p => p.Id).Take(10).ToArrayAsync(ct);
         foreach (var id in existing.Concat(create))
         {

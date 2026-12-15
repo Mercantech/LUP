@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-15",
+  "title": "Find projekter direkte fra topmenuen",
+  "description": "Vælg Projekter i topmenuen. Skriv et søgeord i Søg i projekter, eller vælg et fag. Alle kan finde offentlige GitHub-repos og undervisningseksempler. Når du er logget ind, kan du også vælge et hold og derefter Med video under Vis. Brug Sortér til at finde de nyeste projekter, og vælg en titel for at åbne projektet. Med Nulstil får du hele listen tilbage.",
+  "link": { "path": "/projects", "label": "Åbn Projekter" },
+  "after": {
+    "id": "projektkatalog",
+    "alt": "Projekter med søgefelt, filtre og sortering over projektkort for Klima i klasselokalet, Skumringsøen og Lysstyring i værkstedet."
+  }
+}

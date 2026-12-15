@@ -206,10 +206,10 @@ public sealed partial class GitHubClassroomClientTests
     private Task<ClassroomGitHubOrganization> Bind(GitHubClassroomClient client) =>
         client.BindOrganizationAsync("school", Token, 9, teacher, default);
 
-    private static object Repo(string? description) => new
+    private static object Repo(string? description, bool isPrivate = true) => new
     {
         id = 25, name = "quest-a", full_name = "school/quest-a", owner = new { id = 13, login = "school" },
-        @private = true, description, created_at = "2026-02-01T10:00:00Z"
+        @private = isPrivate, description, created_at = "2026-02-01T10:00:00Z"
     };
     private static HttpResponseMessage Json(object body) => new(HttpStatusCode.OK) { Content = JsonContent.Create(body) };
     private static HttpResponseMessage Status(int status) => new((HttpStatusCode)status);
