@@ -203,6 +203,27 @@ export function fixtureResponse(urlLike, method = 'GET') {
     if (p === 'lectio/auth-links/resolve') return json({ links: [{ lectioId: student.lectioId, authSub: U }] });
     return json({ error: 'capture_fixture_mutation_blocked' }, 404);
   }
+  if (p === 'olc/dashboard') {
+    const at = minutes => new Date(Date.parse(stamp) + minutes * 60_000).toISOString();
+    const source = data => ({ data, updatedAt: stamp, stale: false });
+    const lesson = (title, start, end) => ({ title, start: at(start), end: at(end) });
+    return json({
+      now: stamp,
+      schedule: source({ date: stamp.slice(0, 10), classes: [
+        { name: 'GF2', current: lesson('Programmering', -30, 15), next: lesson('Database', 30, 75) },
+        { name: 'H1', current: lesson('SQL', -15, 60), next: lesson('Projektarbejde', 75, 120) },
+        { name: 'H2', current: lesson('Webdesign', -60, 90), next: lesson('Vejledning', 135, 180) },
+        { name: 'H3', current: lesson('Netværk', -10, 90), next: lesson('Workshop', 180, 270) }
+      ] }),
+      kasper: source({ name: 'Tobias', avatarId: 'raymond', status: 'I huset', returnsAt: null }),
+      mathias: source({ name: 'Alma', avatarId: 'bip01', status: 'Eksternt', returnsAt: null }),
+      deployments: source([
+        { service: 'Atlas', title: 'Vis sensorernes batteriniveau', status: 'running', createdAt: at(-2), startedAt: at(-2), finishedAt: null },
+        { service: 'Nova', title: 'Tilføj øvelser med JOIN', status: 'done', createdAt: at(-21), startedAt: at(-21), finishedAt: at(-18) },
+        { service: 'Pixel', title: 'Vis nye kalenderaftaler', status: 'done', createdAt: at(-49), startedAt: at(-49), finishedAt: at(-44) }
+      ])
+    });
+  }
   if (p === 'me') return json({ sub: T, name: 'Underviser QA', email: 'underviser@example.test', roles: ['Teacher'] });
   if (p === 'me/profile') return json({ displayName: 'Underviser QA' });
   if (p === 'me/samspil') return json({ subject: T, result: { code: 'ISTP', length: 60, createdAt: stamp } });

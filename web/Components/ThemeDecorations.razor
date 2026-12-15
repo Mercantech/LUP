@@ -2,11 +2,18 @@
 <div class="christmas-lights" aria-hidden="true">
     @for (var i = 0; i < 32; i++) { <span style="--bulb:@(i % 4)"></span> }
 </div>
-<aside class="christmas-corner" aria-label="Gaver i LUP"><GiftLauncher /></aside>
-<NewYearControls />
-<HackerCyberLab />
-<ArcadeHub />
-<BirthdayCakeGame />
-<ValentineDateGame />
-<EasterEggHunt />
+@if (!DecorationsOnly)
+{
+    <aside class="christmas-corner" aria-label="Gaver i LUP"><GiftLauncher /></aside>
+    <NewYearControls />
+    <HackerCyberLab />
+    <ArcadeHub />
+    <BirthdayCakeGame />
+    <ValentineDateGame />
+    <EasterEggHunt />
+}
 <ThemeAtmosphere />
+
+@code {
+    [Parameter] public bool DecorationsOnly { get; set; }
+}

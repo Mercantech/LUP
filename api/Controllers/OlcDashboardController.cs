@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Mercantec.Tech.Api.Olc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,6 @@ namespace Mercantec.Tech.Api.Controllers;
 public sealed class OlcDashboardController(IConfiguration config, IDataProtectionProvider protection) : ControllerBase
 {
     private const string Cookie = "lup-olc";
-    private const string Message = "Her kommer OLC-dashboardet om lidt!";
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
     private readonly ITimeLimitedDataProtector tickets = protection.CreateProtector("LUP.OLC.Dashboard.v1").ToTimeLimitedDataProtector();
     private readonly string? code = config["Olc:DashboardCode"];
@@ -20,20 +20,20 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     private static byte[] Digest(string value) => SHA256.HashData(Encoding.UTF8.GetBytes(value));
 
     [HttpGet]
-    public IActionResult Get()
+    public async Task<IActionResult> Get([FromServices] IOlcFeed feed, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(code)) return StatusCode(503);
         if (!Request.Cookies.TryGetValue(Cookie, out var ticket)) return ForbidAccess();
         try
         {
             var digest = tickets.Unprotect(Convert.FromBase64String(ticket), out _);
-            if (CryptographicOperations.FixedTimeEquals(digest, Digest(code))) return new JsonResult(Message);
+            if (!CryptographicOperations.FixedTimeEquals(digest, Digest(code))) return ForbidAccess();
         }
         catch (Exception ex) when (ex is FormatException or CryptographicException)
         {
-            // Expired or malformed tickets require a fresh code.
+            return ForbidAccess();
         }
-        return ForbidAccess();
+        return new JsonResult(await feed.ReadAsync(ct));
     }
 
     private StatusCodeResult ForbidAccess() => StatusCode(StatusCodes.Status403Forbidden);
@@ -51,6 +51,6 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
                 HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax,
                 Path = "/api/olc", MaxAge = Lifetime, IsEssential = true
             });
-        return new JsonResult(Message);
+        return NoContent();
     }
 }

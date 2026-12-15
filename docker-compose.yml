@@ -111,6 +111,13 @@ services:
       HomeGame__RunnerCertSha256: ${HOME_GAME_RUNNER_CERT_SHA256:-}
       HomeGame__WorkerSlots: ${HOME_GAME_WORKER_SLOTS:-8}
       Olc__DashboardCode: "${OLC_DASHBOARD_CODE:-}"
+      Olc__DokployUrl: "${OLC_DOKPLOY_URL:-}"
+      Olc__DokployApiKey: "${OLC_DOKPLOY_API_KEY:-}"
+      Olc__Teachers__kasper__Sub: "${OLC_KASPER_SUB:-}"
+      Olc__Teachers__mathias__Sub: "${OLC_MATHIAS_SUB:-}"
+      Olc__Teachers__kasper__GitHubLogin: "${OLC_KASPER_GITHUB:-}"
+      Olc__Teachers__mathias__GitHubLogin: "${OLC_MATHIAS_GITHUB:-}"
+      Olc__ExternalLocations: "${OLC_EXTERNAL_LOCATIONS:-}"
       DataProtection__KeyDirectory: /var/lib/lup-keys
       ASPNETCORE_URLS: http://+:8080
       DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: "false"

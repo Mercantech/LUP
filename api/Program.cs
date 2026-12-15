@@ -1,3 +1,4 @@
+using Mercantec.Tech.Api.Olc;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.Ctf.Labs;
 using Mercantec.Tech.Api.Data;
@@ -52,6 +53,12 @@ builder.Services.AddControllers();
 var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environment.IsDevelopment())
     && !builder.Configuration.GetValue<bool>("PreviewWorker:Only");
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IOlcFeed, OlcFeed>();
+builder.Services.AddScoped<OlcTeachers>();
+builder.Services.AddScoped<OlcSchedule>();
+builder.Services.AddHttpClient<OlcDeployments>(client => client.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+    .RemoveAllLoggers();
 builder.Services.AddSingleton(new Mercantec.Tech.Api.Ctf.CtfAvailability(ctfEnabled));
 if (ctfEnabled) builder.Services.AddCtfLabs();
 builder.Services.AddRateLimiter(options => options.AddFixedWindowLimiter("olc-code", limiter =>

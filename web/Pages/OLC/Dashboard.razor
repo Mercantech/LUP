@@ -1,63 +1,168 @@
 @page "/OLC/Dashboard"
 @layout SlidesLayout
+@using Mercantec.Tech.Web.Learning
 @inject HttpClient Http
+@inject IJSRuntime Js
+@implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=1" /></HeadContent>
 
-<main style="min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; box-sizing: border-box; text-align: center">
-    <img src="images/branding/pixel-lup.svg" alt="LUP" width="80" height="80" />
-    <h1 style="margin: 0; font-size: clamp(1.75rem, 4vw, 4rem); line-height: 1.15; text-wrap: balance">@(message ?? "OLC-dashboard")</h1>
-    @if (message is null && ready)
-    {
-        <form @onsubmit="Unlock" @onsubmit:preventDefault style="display: grid; gap: .85rem; width: min(20rem, 100%)">
-            <label for="olc-code">Indtast adgangskoden til OLC</label>
-            <input id="olc-code" type="password" required maxlength="128" autocomplete="off"
-                   @bind="code" @bind:event="oninput" style="padding: .8rem; font-size: 1rem; text-align: center; min-width: 0" />
-            <button type="submit" class="action" disabled="@busy">@(busy ? "Åbner…" : "Åbn dashboard")</button>
-            @if (error is not null)
+<ThemeDecorations DecorationsOnly="true" />
+<div class="lup olc-shell">
+@if (feed is null)
+{
+    <main class="olc-login">
+        <img src="images/branding/pixel-lup.svg" alt="LUP" width="80" height="80" />
+        <h1>OLC-dashboard</h1>
+        @if (ready)
+        {
+            <form @onsubmit="Unlock" @onsubmit:preventDefault>
+                <label for="olc-code">Indtast adgangskoden til OLC</label>
+                <input id="olc-code" type="password" required maxlength="128" autocomplete="off"
+                       @bind="code" @bind:event="oninput" />
+                <button type="submit" class="action" disabled="@busy">@(busy ? "Åbner…" : "Åbn dashboard")</button>
+                @if (error is not null)
+                {
+                    <span role="alert">@error</span>
+                }
+                <small>Browseren husker adgangen i 90 dage.</small>
+            </form>
+        }
+        else
+        {
+            <p role="status">Henter dagens overblik…</p>
+        }
+    </main>
+}
+else
+{
+    var today = DateOnly.FromDateTime(LocalNow);
+    var day = Visible(feed.Schedule);
+    var groups = day?.Classes ?? [];
+    var pageCount = Math.Max(1, (groups.Length + 5) / 6);
+    var pageSize = (groups.Length + pageCount - 1) / pageCount;
+    var page = (int)(pageTick % pageCount);
+    var upcoming = day is not null && day.Date > today;
+    var deployments = Visible(feed.Deployments);
+    <main class="olc-screen body" aria-label="OLC-dashboard">
+        <header class="olc-top">
+            <img src="images/branding/pixel-lup.svg" alt="LUP" />
+            <h1>OLC</h1>
+            <span>@DayLabel(today)</span>
+            <div class="olc-sparkles" aria-hidden="true">
+                @for (var i = 0; i < 10; i++)
+                {
+                    <i style="--offset:@(Math.Min(i, 9 - i));--i:@i">✦</i>
+                }
+            </div>
+            <time>@LocalNow.ToString("HH.mm")</time>
+        </header>
+
+        <div class="olc-panels">
+            <section class="olc-classes">
+                <h2>@(upcoming ? DayLabel(day!.Date) : "Hold i dag")</h2>
+                <img class="olc-lupp" alt="" src="@($"images/characters/lupp/reactions/{Lupp}.webp")" />
+                @if (day is null || groups.Length == 0)
+                {
+                    <p class="olc-empty">@(day is null ? "Henter holdplanen igen…" : "Ingen planlagte aktiviteter")</p>
+                }
+                else
+                {
+                    <div class="olc-columns" aria-hidden="true">
+                        <span>Hold</span><span>@(upcoming ? "Første aktivitet" : "Lige nu")</span><span>Det næste</span>
+                    </div>
+                    <div class="olc-rows" data-size="@pageSize" style="--rows:@Math.Max(4, pageSize)">
+                        @foreach (var group in groups.Skip(page * pageSize).Take(pageSize))
+                        {
+                            <div class="olc-class-row">
+                                <b class="olc-class-name" data-long="@(group.Name.Length > 6 ? "yes" : "no")">@group.Name</b>
+                                @if (upcoming)
+                                {
+                                    @Lesson(group.Next, "—")
+                                    @Lesson(group.Following, "—")
+                                }
+                                else
+                                {
+                                    @Lesson(group.Current, group.Next is null ? "Færdig i dag" : "Ingen aktivitet")
+                                    @Lesson(group.Next, "—")
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+            <section class="olc-people">
+                <h2>Undervisere</h2>
+                <div class="olc-teachers">
+                    @Teacher("Kasper", feed.Kasper)
+                    @Teacher("Mathias", feed.Mathias)
+                </div>
+            </section>
+            <section class="olc-deploy">
+                <h2>Dokploy</h2>
+                <img class="olc-bird" alt="" src="@($"images/characters/gitmejsen/reactions/{Bird(deployments)}.webp")" />
+                @if (deployments is null || deployments.Length == 0)
+                {
+                    <p class="olc-empty">@(deployments is null ? "Henter deployments igen…" : "Ingen deployments endnu")</p>
+                }
+                else
+                {
+                    <div class="olc-changes">
+                        @foreach (var change in deployments.Take(3))
+                        {
+                            <div class="olc-change">
+                                <div class="olc-time">
+                                    <time>@Stamp(change.CreatedAt)</time>
+                                    <small>@Duration(change)</small>
+                                </div>
+                                <div class="olc-commit">
+                                    <b>@change.Service</b>
+                                    <span>@change.Title</span>
+                                </div>
+                                <span class="olc-state" data-state="@change.Status">@Status(change.Status)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+        <footer class="olc-foot">
+            <span>@Danish.TextInfo.ToTitleCase(LocalNow.ToString("MMMM", Danish)) i OLC</span>
+            @if (pageCount > 1)
             {
-                <span role="alert">@error</span>
+                <span>Holdside @(page + 1) af @pageCount</span>
             }
-            <small>Browseren husker adgangen i 90 dage.</small>
-        </form>
-    }
-</main>
+            <span class="olc-health" role="status">@Health(feed)</span>
+        </footer>
+    </main>
+}
+
+</div>
 
 @code {
-    private const string Endpoint = "olc/dashboard";
-    private string code = "";
-    private string? message, error;
-    private bool ready, busy;
+    private RenderFragment Lesson(OlcLesson? lesson, string empty) => @<div class="olc-lesson">
+        @if (lesson is null)
+        {
+            <span class="olc-missing">@empty</span>
+        }
+        else
+        {
+            <b>@lesson.Title</b>
+            <time>@HoldTime.Local(lesson.Start).ToString("HH.mm")–@HoldTime.Local(lesson.End).ToString("HH.mm")</time>
+        }
+    </div>;
 
-    protected override Task OnInitializedAsync() => CheckAccess(false);
-    private Task Unlock() => CheckAccess(true);
-
-    private async Task CheckAccess(bool submit)
-    {
-        if (busy) return;
-        busy = true;
-        error = null;
-        try
-        {
-            using var response = submit
-                ? await Http.PostAsJsonAsync(Endpoint, code)
-                : await Http.GetAsync(Endpoint);
-            if (response.IsSuccessStatusCode)
-                message = await response.Content.ReadFromJsonAsync<string>();
-            else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
-                error = submit ? "Forkert kode. Prøv igen." : null;
-            else
-                error = "Adgang er midlertidigt lukket. Prøv igen om et minut.";
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-        {
-            error = "Kunne ikke hente dashboardet. Prøv igen.";
-        }
-        finally
-        {
-            code = "";
-            ready = true;
-            busy = false;
-        }
-    }
+    private RenderFragment Teacher(string name, OlcSource<OlcTeacher> source) => @<div class="olc-person">
+        @{ var person = Visible(source); }
+        <AvatarIcon AvatarId="@(person?.AvatarId ?? AvatarCatalog.StarterId)" Decorative="true" Size="62" />
+        <div>
+            <b>@(person?.Name ?? name)</b>
+            <span class="olc-presence" data-status="@person?.Status">@(person?.Status ?? "Status ukendt")</span>
+            @if (person?.ReturnsAt is { } time)
+            {
+                <small>@ReturnLabel(time)</small>
+            }
+        </div>
+    </div>;
 }

@@ -7,6 +7,26 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } 
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
+test('OLC displays a complete fictional day without credentials or live connections', async () => {
+  const scenario = scenarios.find(s => s.id === 'olc-dashboard');
+  assert.equal(scenario.route, '/OLC/Dashboard');
+  assert.equal(scenario.link.path, scenario.route);
+  const fixture = createCaptureFixtures();
+  const screen = JSON.parse((await fixture('/api/olc/dashboard')).body);
+  assert.equal(screen.now, FIXED_TIME);
+  for (const source of [screen.schedule, screen.kasper, screen.mathias, screen.deployments]) {
+    assert.equal(source.updatedAt, screen.now);
+    assert.equal(source.stale, false);
+  }
+  assert.equal(screen.schedule.data.classes.length, 4);
+  for (const row of screen.schedule.data.classes) {
+    assert.ok(row.current.start <= screen.now && screen.now < row.current.end);
+    assert.ok(row.current.end <= row.next.start);
+  }
+  assert.deepEqual(screen.deployments.data.map(d => d.status), ['running', 'done', 'done']);
+  assert.equal((await fixture('/api/olc/dashboard', 'POST')).status, 404);
+});
+
 test('project notebook shows the same group members and an independent shared home', () => {
   const scenario = scenarios.find(s => s.id === 'project-notebook');
   const project = JSON.parse(fixtureResponse(`/api/group-projects/${ids.group}`).body);
@@ -219,7 +239,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 70);
+  assert.equal(scenarios.length, 71);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);
