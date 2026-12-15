@@ -206,14 +206,17 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'olc/dashboard') {
     const at = minutes => new Date(Date.parse(stamp) + minutes * 60_000).toISOString();
     const source = data => ({ data, updatedAt: stamp, stale: false });
-    const lesson = (title, start, end) => ({ title, start: at(start), end: at(end) });
+    const lesson = (title, start, end, kind = 'teaching', attendanceMode = 'physical') =>
+      ({ title, start: at(start), end: at(end), kind, attendanceMode });
+    const group = (name, current, next, ...rest) => ({ name, current, next, lessons: [current, next, ...rest] });
     return json({
       now: stamp,
       schedule: source({ date: stamp.slice(0, 10), classes: [
-        { name: 'GF2', current: lesson('Programmering', -30, 15), next: lesson('Database', 30, 75) },
-        { name: 'H1', current: lesson('SQL', -15, 60), next: lesson('Projektarbejde', 75, 120) },
-        { name: 'H2', current: lesson('Webdesign', -60, 90), next: lesson('Vejledning', 135, 180) },
-        { name: 'H3', current: lesson('Netværk', -10, 90), next: lesson('Workshop', 180, 270) }
+        group('GF2', lesson('Programmering', -30, 15), lesson('Databaser', 30, 75),
+          lesson('Byg en webshop', 120, 195, 'workshop'), lesson('Fælles opsamling', 210, 230, 'other', 'online')),
+        group('H1', lesson('SQL', -15, 60), lesson('Projektarbejde', 75, 120, 'workshop')),
+        group('H2', lesson('Webdesign', -60, 90), lesson('Vejledning', 135, 180, 'other', 'online')),
+        group('H3', lesson('Netværk', -10, 90), lesson('Praktisk prøve', 180, 270, 'exam'))
       ] }),
       kasper: source({ name: 'Tobias', avatarId: 'raymond', status: 'I huset', returnsAt: null }),
       mathias: source({ name: 'Alma', avatarId: 'bip01', status: 'Eksternt', returnsAt: null }),

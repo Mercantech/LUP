@@ -1,8 +1,8 @@
 {
   "date": "2026-12-15",
-  "title": "Se holdenes næste aktivitet på OLC-skærmen",
-  "description": "Åbn OLC-dashboardet, indtast skærmens kode og vælg Åbn dashboard. Hvert hold kan se, hvad der sker nu, og hvornår næste aktivitet begynder. Skærmen viser også undervisernes forventede arbejdssted og de seneste deployments fra Dokploy. Den følger dit LUP-tema og genindlæser automatisk, når en ny LUP-version er klar.",
+  "title": "Vælg tema og se hele dagens program på OLC-skærmen",
+  "description": "Åbn OLC-dashboardet, indtast skærmens kode og vælg Åbn dashboard. Se, hvor lang tid der er til næste aktivitet, eller tryk på et hold for at se hele dagens program med tider og deltagelsesform. Vælg Tema nederst til højre for at skifte LUP-tema eller lade skærmen følge måneden. Skærmen viser også undervisernes forventede arbejdssted og de seneste deployments fra Dokploy.",
   "link": { "path": "/OLC/Dashboard", "label": "Åbn OLC-dashboardet" },
-  "after": { "id": "olc-dashboard", "alt": "OLC-skærmens decembertema med fire fiktive hold, de næste aktiviteter, to underviseravatarer og tre deployments." },
+  "after": { "id": "olc-dashboard", "alt": "Fire fiktive hold med nedtællinger til næste aktivitet og knappen Tema nederst til højre på OLC-skærmen." },
   "authors": ["Mathias"]
 }

@@ -66,6 +66,39 @@ public sealed class OlcScheduleTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task DetailShowsTheEntireDayInOrderWithOnlyPublicActivityFields()
+    {
+        var now = new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(1));
+        var id = Class("H1");
+        Lesson(id, "Selvstudie", now.AddHours(3), "workshop", "home");
+        Lesson(id, "Arkitektur", now, "teaching", "online");
+        Lesson(id, "Morgenmøde", now.AddHours(-2), "other", "physical");
+        Lesson(id, "Projektprøve", now.AddHours(2), "exam", "intern-kode");
+        Lesson(id, "Skjult opgave", now.AddHours(1), "quest");
+        Lesson(id, "I morgen", now.AddDays(1));
+        foreach (var item in db.HoldCalendarEvents.Local)
+        {
+            item.Description = "Intern beskrivelse";
+            item.Location = "Internt lokale";
+        }
+        await db.SaveChangesAsync();
+
+        var day = await new OlcSchedule(db).ReadAsync(now, default);
+        var group = Assert.Single(day.Classes);
+        Assert.NotNull(group.Lessons);
+        Assert.Equal(new[] { "Morgenmøde", "Arkitektur", "Projektprøve", "Selvstudie" },
+            group.Lessons.Select(l => l.Title));
+        Assert.Equal(new[] { "other", "teaching", "exam", "workshop" }, group.Lessons.Select(l => l.Kind));
+        Assert.Equal(new[] { "physical", "online", null, "home" }, group.Lessons.Select(l => l.AttendanceMode));
+        Assert.Equal(group.Lessons[1], group.Current);
+        Assert.Equal(group.Lessons[2], group.Next);
+        Assert.Null(group.Following);
+        var json = System.Text.Json.JsonSerializer.Serialize(day);
+        Assert.DoesNotContain("Intern", json);
+        Assert.DoesNotContain(id.ToString(), json);
+    }
+
+    [Fact]
     public async Task AtLastEndSkipsLongBreakAndUsesFirstLessonOfNextActiveDay()
     {
         var now = new DateTimeOffset(2026, 6, 26, 9, 30, 0, TimeSpan.Zero);
@@ -86,6 +119,9 @@ public sealed class OlcScheduleTests : IAsyncLifetime
         Assert.Equal("H3", item.Name);
         Assert.Null(item.Current);
         Assert.Equal("Velkomst", item.Next?.Title);
+        Assert.Equal("Databaser", item.Following?.Title);
+        Assert.NotNull(item.Lessons);
+        Assert.Equal(new[] { item.Next, item.Following }, item.Lessons);
         Assert.Equal(8, item.Next!.Start.Hour);
         Assert.Equal(TimeSpan.FromHours(2), item.Next.Start.Offset);
         Assert.Empty((await schedule.ReadAsync(autumn.AddDays(3), default)).Classes);

@@ -1,11 +1,15 @@
 @using Mercantec.Tech.Web.Theming
 <details class="theme-picker">
-    <summary class="theme-trigger" aria-label="@($"Skift tema, aktuelt {Current.Name}")" aria-controls="@PanelId" title="@($"Aktuelt tema: {Current.Name}")"><UiIcon Name="@Current.Icon" /><span>Tema</span><span class="theme-chevron" aria-hidden="true"></span></summary>
+    <summary class="theme-trigger" aria-label="@($"Skift tema, aktuelt {ActiveName}")" aria-controls="@PanelId" title="@($"Aktuelt tema: {ActiveName}")">
+        <UiIcon Name="@Current.Icon" /><span>Tema</span>
+        @if (ActiveLabel is not null) { <strong>@ActiveLabel</strong> }
+        <span class="theme-chevron" aria-hidden="true"></span>
+    </summary>
     <section id="@PanelId" class="theme-menu" aria-label="Vælg tema">
         <h2>Vælg tema</h2>
         <p class="theme-intro">Dit valg gemmes i denne browser.</p>
         <div class="theme-options">
-            @foreach (var theme in ThemeCatalog.All)
+            @foreach (var theme in Options)
             {
                 var selected = Value == theme.Id;
                 <button type="button" class="theme-option" aria-label="@theme.Name" aria-pressed="@(selected ? "true" : "false")" aria-describedby="@($"{Id}-{theme.Id}-description")" @onclick="() => Select(theme.Id)">
@@ -15,14 +19,18 @@
                 </button>
             }
         </div>
-        <p class="theme-current" role="status">@Current.Name er valgt</p>
+        <p class="theme-current" role="status">@(Value == AutomaticTheme?.Id ? $"Følger måneden med temaet {ActiveName}" : $"{Current.Name} er valgt")</p>
     </section>
 </details>
 @code {
     [Parameter] public string Id { get; set; } = "lup-theme-picker";
     [Parameter] public string Value { get; set; } = "light";
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public ThemeDefinition? AutomaticTheme { get; set; }
+    [Parameter] public string? ActiveLabel { get; set; }
+    private IEnumerable<ThemeDefinition> Options => AutomaticTheme is null ? ThemeCatalog.All : ThemeCatalog.All.Prepend(AutomaticTheme);
+    private string ActiveName => ActiveLabel ?? Current.Name;
     private string PanelId => Id + "-panel";
-    private ThemeDefinition Current => ThemeCatalog.Find(Value);
-    private Task Select(string id) => ThemeCatalog.All.Any(theme => theme.Id == id) ? ValueChanged.InvokeAsync(id) : Task.CompletedTask;
+    private ThemeDefinition Current => AutomaticTheme is { } auto && Value == auto.Id ? auto : ThemeCatalog.Find(Value);
+    private Task Select(string id) => Options.Any(theme => theme.Id == id) ? ValueChanged.InvokeAsync(id) : Task.CompletedTask;
 }

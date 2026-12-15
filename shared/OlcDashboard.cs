@@ -11,8 +11,10 @@ public sealed record OlcSource<T>(T? Data, DateTimeOffset? UpdatedAt, bool Stale
 }
 
 public sealed record OlcDay(DateOnly Date, OlcClass[] Classes);
-public sealed record OlcClass(string Name, OlcLesson? Current, OlcLesson? Next, OlcLesson? Following = null);
-public sealed record OlcLesson(string Title, DateTimeOffset Start, DateTimeOffset End);
+public sealed record OlcClass(string Name, OlcLesson? Current, OlcLesson? Next, OlcLesson? Following = null,
+    OlcLesson[]? Lessons = null);
+public sealed record OlcLesson(string Title, DateTimeOffset Start, DateTimeOffset End,
+    string? Kind = null, string? AttendanceMode = null);
 public sealed record OlcTeacher(string Name, string? AvatarId, string Status, DateTimeOffset? ReturnsAt);
 public sealed record OlcDeployment(string Service, string Title, string Status,
     DateTimeOffset? CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);

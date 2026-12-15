@@ -16,7 +16,11 @@ public sealed class OlcSchedule(AppDbContext db)
                      join hold in db.Hold on item.HoldId equals hold.Id
                      where !hold.Archived && item.QuestId == null
                         && (item.Kind == "teaching" || item.Kind == "workshop" || item.Kind == "exam" || item.Kind == "other")
-                     select new { item.Id, item.HoldId, hold.Name, item.Title, item.StartUtc, item.EndUtc };
+                     select new
+                     {
+                         item.Id, item.HoldId, hold.Name, item.Title, item.StartUtc, item.EndUtc,
+                         item.Kind, item.AttendanceMode
+                     };
 
         // Find the next occupied day without scanning holidays day by day.
         // SQLite is only used in tests and cannot compare DateTimeOffset in SQL.
@@ -40,11 +44,12 @@ public sealed class OlcSchedule(AppDbContext db)
             {
                 var lessons = g.OrderBy(e => e.StartUtc).ThenBy(e => e.Id)
                     .Select(e => new OlcLesson(e.Title, TimeZoneInfo.ConvertTime(e.StartUtc, Denmark),
-                        TimeZoneInfo.ConvertTime(e.EndUtc, Denmark))).ToArray();
+                        TimeZoneInfo.ConvertTime(e.EndUtc, Denmark), e.Kind,
+                        e.AttendanceMode is "physical" or "online" or "home" ? e.AttendanceMode : null)).ToArray();
                 return new OlcClass(g.Key.Name,
                     lessons.LastOrDefault(e => e.Start <= utc && utc < e.End),
                     lessons.FirstOrDefault(e => e.Start > utc),
-                    date > today ? lessons.ElementAtOrDefault(1) : null);
+                    date > today ? lessons.ElementAtOrDefault(1) : null, lessons);
             }).ToArray();
         return new(date, classes);
     }

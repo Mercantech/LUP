@@ -7,6 +7,24 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class ThemePickerTests
 {
     [Fact]
+    public void OLC_can_offer_a_monthly_choice_alongside_the_shared_themes()
+    {
+        using var context = new BunitContext();
+        var choices = new List<string>();
+        var picker = context.Render<ThemePicker>(p => p
+            .Add(x => x.AutomaticTheme, new Mercantec.Tech.Web.Theming.ThemeDefinition("month", "Følg måneden", "calendar", "Automatisk"))
+            .Add(x => x.ActiveLabel, "Jul")
+            .Add(x => x.Value, "month")
+            .Add(x => x.ValueChanged, value => choices.Add(value)));
+
+        Assert.Contains("Jul", picker.Find("summary").TextContent);
+        Assert.Equal("Følg måneden", picker.Find("[aria-pressed='true']").GetAttribute("aria-label"));
+        picker.Find("button[aria-label='Mørkt']").Click();
+        picker.Find("button[aria-label='Følg måneden']").Click();
+        Assert.Equal(new[] { "dark", "month" }, choices);
+    }
+
+    [Fact]
     public void Theme_control_is_named_and_links_to_its_appearance_panel()
     {
         using var context = new BunitContext();

@@ -4,6 +4,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Learning;
+using Mercantec.Tech.Web.Theming;
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Pages.OLC;
@@ -14,6 +16,13 @@ public partial class Dashboard
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private IJSObjectReference? releaseModule, releaseWatcher, themeModule, themeWatcher;
     private int themeMonth;
+    private static readonly ThemeDefinition Monthly = new("month", "Følg måneden", "calendar",
+        "Brug månedens tema på skærmen og dit LUP-tema resten af året.");
+    private DotNetObjectReference<Dashboard>? callbacks;
+    private string selectedTheme = Monthly.Id, activeTheme = "";
+    private (DateOnly Date, int Index, string Name)? plan;
+    private ElementReference planDialog;
+    private bool openDialog;
     private bool initializing;
 
     private readonly CancellationTokenSource stop = new();
@@ -44,7 +53,7 @@ public partial class Dashboard
                 if (feed is not null)
                 {
                     now = feed.Now + (utc - received);
-                    if (utc >= nextPage)
+                    if (plan is null && utc >= nextPage)
                     {
                         pageTick++;
                         nextPage = utc.AddSeconds(15);
@@ -65,6 +74,71 @@ public partial class Dashboard
     }
 
     private Task Unlock() => Refresh(true);
+
+    [JSInvokable]
+    public void ThemeChanged(string choice, string active)
+    {
+        selectedTheme = choice;
+        activeTheme = ThemeCatalog.Find(active).Name;
+        StateHasChanged();
+    }
+
+    private async Task ChooseTheme(string value)
+    {
+        if (themeWatcher is not null) await themeWatcher.InvokeVoidAsync("select", value);
+    }
+
+    private void OpenPlan(DateOnly date, int index, string name)
+    {
+        plan = (date, index, name);
+        openDialog = true;
+    }
+
+    [JSInvokable]
+    public void PlanClosed()
+    {
+        plan = null;
+        nextPage = DateTimeOffset.UtcNow.AddSeconds(15);
+        StateHasChanged();
+    }
+
+    private OlcClass? SelectedClass(OlcDay? day) =>
+        plan is { } p && day?.Date == p.Date && day.Classes.ElementAtOrDefault(p.Index) is { } row && row.Name == p.Name
+            ? row : null;
+
+    private static IEnumerable<OlcLesson> Activities(OlcClass row) =>
+        row.Lessons ?? new[] { row.Current, row.Next, row.Following }.OfType<OlcLesson>();
+
+    private static string Interval(OlcLesson lesson)
+    {
+        var start = HoldTime.Local(lesson.Start);
+        var end = HoldTime.Local(lesson.End);
+        return start.Date == end.Date ? $"{start:HH.mm}–{end:HH.mm}"
+            : $"{start:d/M HH.mm}–{end:d/M HH.mm}";
+    }
+
+    private static string Length(TimeSpan duration)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling(duration.TotalMinutes));
+        if (minutes < 60) return $"{minutes} min.";
+        return minutes % 60 == 0 ? $"{minutes / 60} t." : $"{minutes / 60} t. {minutes % 60} min.";
+    }
+
+    private string Progress(OlcLesson lesson) => now < lesson.Start
+        ? $"Starter om {Length(lesson.Start - now)}"
+        : now < lesson.End ? $"{Length(lesson.End - now)} tilbage" : "Afsluttet";
+
+    private static string ActivityLabel(OlcLesson lesson)
+    {
+        var kind = lesson.Kind switch
+        {
+            "teaching" => "Undervisning", "workshop" => "Workshop", "exam" => "Prøve", _ => "Fælles aftale"
+        };
+        return kind + (lesson.AttendanceMode switch
+        {
+            "home" => " hjemmefra", "online" => " online", "physical" => " med fremmøde", _ => ""
+        });
+    }
 
     private async Task Refresh(bool submit)
     {
@@ -146,8 +220,11 @@ public partial class Dashboard
         return messages.Count == 0 ? "" : string.Join("  •  ", messages);
     }
 
-    private static string DayLabel(DateOnly date) =>
-        Danish.TextInfo.ToUpper(date.ToString("dddd", Danish)[..1]) + date.ToString("dddd d. MMMM", Danish)[1..];
+    private static string DayLabel(DateOnly date, int? currentYear = null)
+    {
+        var label = date.ToString(currentYear is not null && currentYear != date.Year ? "dddd d. MMMM yyyy" : "dddd d. MMMM", Danish);
+        return Danish.TextInfo.ToUpper(label[..1]) + label[1..];
+    }
 
     private string ReturnLabel(DateTimeOffset value)
     {
@@ -190,14 +267,25 @@ public partial class Dashboard
         {
             if (themeWatcher is null)
             {
-                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=1");
-                themeWatcher = await themeModule.InvokeAsync<IJSObjectReference>("mount", LocalNow.Month);
+                callbacks ??= DotNetObjectReference.Create(this);
+                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=2");
+                themeWatcher = await themeModule.InvokeAsync<IJSObjectReference>("mount", LocalNow.Month, callbacks);
                 themeMonth = LocalNow.Month;
             }
             if (themeMonth != LocalNow.Month)
             {
                 await themeWatcher.InvokeVoidAsync("monthChanged", LocalNow.Month);
                 themeMonth = LocalNow.Month;
+            }
+            if (plan is not null)
+            {
+                if (feed is null || SelectedClass(Visible(feed.Schedule)) is null)
+                    PlanClosed();
+                else if (openDialog)
+                {
+                    await themeWatcher.InvokeVoidAsync("showPlan", planDialog);
+                    openDialog = false;
+                }
             }
             if (feed is not null && releaseWatcher is null)
             {
@@ -233,5 +321,6 @@ public partial class Dashboard
             if (themeModule is not null) await themeModule.DisposeAsync();
         }
         catch (JSDisconnectedException) { }
+        finally { callbacks?.Dispose(); }
     }
 }

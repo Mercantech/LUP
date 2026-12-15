@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=1" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=2" /></HeadContent>
 
 <ThemeDecorations DecorationsOnly="true" />
 <div class="lup olc-shell">
@@ -44,6 +44,7 @@ else
     var pageSize = (groups.Length + pageCount - 1) / pageCount;
     var page = (int)(pageTick % pageCount);
     var upcoming = day is not null && day.Date > today;
+    var single = upcoming && groups.All(g => g.Following is null);
     var deployments = Visible(feed.Deployments);
     <main class="olc-screen body" aria-label="OLC-dashboard">
         <header class="olc-top">
@@ -60,8 +61,8 @@ else
         </header>
 
         <div class="olc-panels">
-            <section class="olc-classes">
-                <h2>@(upcoming ? DayLabel(day!.Date) : "Hold i dag")</h2>
+            <section class="olc-classes" data-single="@(single ? "yes" : null)">
+                <h2>@(upcoming ? DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
                 <img class="olc-lupp" alt="" src="@($"images/characters/lupp/reactions/{Lupp}.webp")" />
                 @if (day is null || groups.Length == 0)
                 {
@@ -69,25 +70,44 @@ else
                 }
                 else
                 {
+                    <p class="olc-hint">@(upcoming ? "Næste dag med aktiviteter. Vælg et hold for at se programmet." : "Vælg et hold for at se hele dagens program.")</p>
                     <div class="olc-columns" aria-hidden="true">
-                        <span>Hold</span><span>@(upcoming ? "Første aktivitet" : "Lige nu")</span><span>Det næste</span>
+                        <span>Hold</span><span>@(single ? "Aktivitet" : upcoming ? "Første aktivitet" : "Lige nu")</span><span>@(single ? "Tid og varighed" : "Det næste")</span>
                     </div>
-                    <div class="olc-rows" data-size="@pageSize" style="--rows:@Math.Max(4, pageSize)">
-                        @foreach (var group in groups.Skip(page * pageSize).Take(pageSize))
+                    <div class="olc-rows" data-size="@pageSize" style="--rows:@pageSize">
+                        @for (var index = page * pageSize; index < Math.Min(groups.Length, (page + 1) * pageSize); index++)
                         {
-                            <div class="olc-class-row">
+                            var row = index;
+                            var group = groups[row];
+                            var current = group.Lessons?.LastOrDefault(l => l.Start <= now && now < l.End);
+                            var next = group.Lessons?.FirstOrDefault(l => l.Start > now);
+                            if (group.Lessons is null) { current = group.Current; next = group.Next; }
+                            <button type="button" class="olc-class-row" aria-haspopup="dialog"
+                                    @onclick="() => OpenPlan(day.Date, row, group.Name)">
                                 <b class="olc-class-name" data-long="@(group.Name.Length > 6 ? "yes" : "no")">@group.Name</b>
-                                @if (upcoming)
+                                @if (single && next is not null)
                                 {
-                                    @Lesson(group.Next, "—")
-                                    @Lesson(group.Following, "—")
+                                    <span class="olc-lesson">
+                                        <b>@next.Title</b>
+                                        <small class="olc-progress">@ActivityLabel(next)</small>
+                                    </span>
+                                    <span class="olc-lesson">
+                                        <b>@Interval(next)</b>
+                                        <small>Varer @Length(next.End - next.Start)</small>
+                                    </span>
+                                }
+                                else if (upcoming)
+                                {
+                                    @Lesson(next, "Ingen aktivitet", true)
+                                    @Lesson(group.Following, "Ingen flere aftaler", true)
                                 }
                                 else
                                 {
-                                    @Lesson(group.Current, group.Next is null ? "Færdig i dag" : "Ingen aktivitet")
-                                    @Lesson(group.Next, "—")
+                                    @Lesson(current, next is null ? "Færdig i dag" : "Ingen aktivitet lige nu", false)
+                                    @Lesson(next, "Ingen flere aftaler", false)
                                 }
-                            </div>
+                                <UiIcon Name="chevron" />
+                            </button>
                         }
                     </div>
                 }
@@ -134,14 +154,39 @@ else
                 <span>Holdside @(page + 1) af @pageCount</span>
             }
             <span class="olc-health" role="status">@Health(feed)</span>
+            <ThemePicker Id="olc-theme" Value="@selectedTheme" ValueChanged="ChooseTheme"
+                         AutomaticTheme="Monthly" ActiveLabel="@activeTheme" />
         </footer>
+        @if (SelectedClass(day) is { } selected)
+        {
+            <dialog class="olc-plan" aria-labelledby="olc-plan-title" closedby="any" @ref="planDialog">
+                <header>
+                    <div>
+                        <h2 id="olc-plan-title">Program for @selected.Name</h2>
+                        <span>@DayLabel(day!.Date, today.Year)</span>
+                    </div>
+                    <form method="dialog"><button autofocus>Luk <UiIcon Name="close" /></button></form>
+                </header>
+                <ol>
+                    @foreach (var lesson in Activities(selected))
+                    {
+                        var live = lesson.Start <= now && now < lesson.End;
+                        <li aria-current="@(live ? "time" : null)" class="@(lesson.End <= now ? "olc-past" : null)">
+                            <time>@Interval(lesson)</time>
+                            <div><b>@lesson.Title</b><span>@ActivityLabel(lesson)</span></div>
+                            <strong>@(upcoming ? Length(lesson.End - lesson.Start) : Progress(lesson))</strong>
+                        </li>
+                    }
+                </ol>
+            </dialog>
+        }
     </main>
 }
 
 </div>
 
 @code {
-    private RenderFragment Lesson(OlcLesson? lesson, string empty) => @<div class="olc-lesson">
+    private RenderFragment Lesson(OlcLesson? lesson, string empty, bool upcoming) => @<span class="olc-lesson">
         @if (lesson is null)
         {
             <span class="olc-missing">@empty</span>
@@ -149,9 +194,14 @@ else
         else
         {
             <b>@lesson.Title</b>
-            <time>@HoldTime.Local(lesson.Start).ToString("HH.mm")–@HoldTime.Local(lesson.End).ToString("HH.mm")</time>
+            <time>@Interval(lesson)</time>
+            <small class="olc-progress" data-live="@(lesson.Start <= now && now < lesson.End ? "yes" : null)">@(upcoming ? ActivityLabel(lesson) : Progress(lesson))</small>
+            @if (!upcoming)
+            {
+                <small class="olc-mode">@ActivityLabel(lesson)</small>
+            }
         }
-    </div>;
+    </span>;
 
     private RenderFragment Teacher(string name, OlcSource<OlcTeacher> source) => @<div class="olc-person">
         @{ var person = Visible(source); }

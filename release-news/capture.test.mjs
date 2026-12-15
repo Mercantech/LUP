@@ -22,7 +22,9 @@ test('OLC displays a complete fictional day without credentials or live connecti
   for (const row of screen.schedule.data.classes) {
     assert.ok(row.current.start <= screen.now && screen.now < row.current.end);
     assert.ok(row.current.end <= row.next.start);
+      assert.deepEqual(row.lessons.slice(0, 2), [row.current, row.next]);
   }
+    assert.equal(screen.schedule.data.classes[0].lessons[3].attendanceMode, 'online');
   assert.deepEqual(screen.deployments.data.map(d => d.status), ['running', 'done', 'done']);
   assert.equal((await fixture('/api/olc/dashboard', 'POST')).status, 404);
 });

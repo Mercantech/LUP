@@ -1,22 +1,86 @@
-// Use LUP's theme engine without changing the saved preference on a shared browser.
-export function mount(month) {
+// Normal choices use the shared LUP preference. The monthly override is only for OLC.
+export function mount(month, callbacks) {
     const theme = window.lupTheme;
     const seasonal = { 1: "newyear", 2: "valentine", 4: "easter", 12: "christmas" };
-    const sync = () => {
-        let saved = null;
-        try { saved = localStorage.getItem("lup-theme"); } catch { /* Optional storage. */ }
-        theme.apply(saved ? theme.get() : seasonal[month] ?? theme.get());
-    };
-    const changed = event => {
-        if (event.key === "lup-theme" || event.key === null) sync();
-    };
+    const monthKey = "lup-olc-month";
+    const controller = new AbortController();
+    const { signal } = controller;
+    const menu = () => document.querySelector(".olc-foot .theme-picker[open]");
+    let choice, plan, timer;
+    function savedChoice() {
+        try {
+            if (localStorage.getItem(monthKey) || !localStorage.getItem("lup-theme")) return "month";
+        } catch { return "month"; }
+        return theme.get();
+    }
+    function sync() {
+        const active = choice === "month" ? seasonal[month] ?? theme.get() : choice;
+        theme.apply(active);
+        return callbacks.invokeMethodAsync("ThemeChanged", choice, active);
+    }
+    function closePicker(focus) {
+        const picker = menu();
+        if (!picker) return;
+        picker.open = false;
+        if (focus) picker.querySelector("summary").focus();
+    }
+    // A wall display should always return to the overview after someone walks away.
+    function idle() {
+        clearTimeout(timer);
+        if (plan?.open || menu()) timer = setTimeout(() => {
+            closePicker(false);
+            plan?.close();
+        }, 60000);
+    }
+
+    choice = savedChoice();
     theme.mount();
     sync();
-    window.addEventListener("storage", changed);
+    window.addEventListener("storage", event => {
+        if (event.key === "lup-theme" || event.key === monthKey || event.key === null) {
+            choice = savedChoice();
+            sync();
+        }
+    }, { signal });
+    // The global system-theme listener can otherwise replace a seasonal override.
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync, { signal });
+    document.addEventListener("click", event => {
+        if (!menu()?.contains(event.target)) closePicker(false);
+        idle();
+    }, { signal });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closePicker(true);
+        idle();
+    }, { signal });
+    document.addEventListener("scroll", idle, { signal, capture: true, passive: true });
+
     return {
-        monthChanged(value) { month = value; sync(); },
+        monthChanged(value) { month = value; return sync(); },
+        select(value) {
+            choice = value;
+            try {
+                if (choice === "month") localStorage.setItem(monthKey, "1");
+                else localStorage.removeItem(monthKey);
+            } catch { /* The choice still works for this session. */ }
+            closePicker(true);
+            if (choice === "month") return sync();
+            theme.set(choice);
+            return callbacks.invokeMethodAsync("ThemeChanged", choice, choice);
+        },
+        showPlan(dialog) {
+            plan = dialog;
+            plan.addEventListener("close", () => {
+                plan = null;
+                clearTimeout(timer);
+                callbacks.invokeMethodAsync("PlanClosed");
+            }, { once: true, signal });
+            plan.showModal();
+            idle();
+        },
         dispose() {
-            window.removeEventListener("storage", changed);
+            controller.abort();
+            clearTimeout(timer);
+            plan?.close();
             theme.apply(theme.get());
         }
     };
