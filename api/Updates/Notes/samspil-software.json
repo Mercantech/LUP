@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "title": "Se alle 16 Samspil-figurer arbejde på samme app",
+  "description": "Åbn Samspil, vælg Software, og vælg en figur. Nu kan du se, hvordan hver type løser en opgave i skolens udlånsapp. Tryk på billedet for at se detaljerne, og brug pilene til at sammenligne de 16 opgaver. Du finder også billedet på typeprofilen og under Mit resultat.",
+  "link": { "path": "/samspil/software", "label": "Se de 16 opgaver" },
+  "after": { "id": "samspil-software", "alt": "Virtuosen undersøger, hvorfor én kamerareservation giver to kvitteringer. Til venstre kan du vælge mellem de 16 figurer." },
+  "authors": ["Mathias"]
+}

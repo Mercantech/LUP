@@ -1,3 +1,5 @@
+@inject IJSRuntime Js
+
 <section class="software @(Explorer ? "explorer" : "inline-case")" aria-label="Typerne i softwareprojekter">
     @if (Explorer)
     {
@@ -47,36 +49,62 @@
         {
             var profile = SamspilCopy.For(_selected);
             var task = SamspilSoftwareCase.For(_selected);
-            <article class="reader @profile.Family" aria-live="polite">
-                <header>
-                    <div class="portrait"><SamspilPortrait Index="profile.Portraits[0]" /></div>
-                    <div>
+            var index = profile.Portraits[0];
+            <article class="reader @profile.Family">
+                <button class="scene-open" type="button" aria-haspopup="dialog"
+                        aria-label="@($"Se stort billede af {profile.Name}")" @onclick="OpenScene">
+                    @Scene(index, task.Alt)
+                    <span class="zoom"><UiIcon Name="search" /></span>
+                </button>
+                <div class="reading">
+                    <header aria-live="polite" aria-atomic="true">
                         <strong><UiIcon Name="code" /> @profile.Name · @_selected i softwareprojekter</strong>
                         <h3>@task.Focus</h3>
-                    </div>
-                </header>
-                <div class="story">
-                    <p>@task.Reason</p>
-                    @if (Explorer)
-                    {
-                        @Example(task)
-                        <details>
-                            <summary>Idé til dit CV</summary>
-                            <p>@task.Cv</p>
-                            <small>Brug kun det, du genkender. Tilføj et eksempel fra dit eget projekt.</small>
-                        </details>
-                        <a href="@($"/samspil/typer/{_selected}")">Læs mere om @profile.Name <UiIcon Name="arrow" /></a>
-                    }
-                    else
-                    {
-                        <details @key="_selected">
-                            <summary>Se opgaven i udlånsappen</summary>
+                    </header>
+                    <div class="story">
+                        <p>@task.Reason</p>
+                        @if (Explorer)
+                        {
                             @Example(task)
-                        </details>
-                        <a href="/samspil/software">Se alle 16 i samme projekt <UiIcon Name="arrow" /></a>
-                    }
+                            <details>
+                                <summary>Idé til dit CV</summary>
+                                <p>@task.Cv</p>
+                                <small>Brug kun det, du genkender. Tilføj et eksempel fra dit eget projekt.</small>
+                            </details>
+                            <a href="@($"/samspil/typer/{_selected}")">Læs mere om @profile.Name <UiIcon Name="arrow" /></a>
+                        }
+                        else
+                        {
+                            <details @key="_selected">
+                                <summary>Se opgaven i udlånsappen</summary>
+                                @Example(task)
+                            </details>
+                            <a href="/samspil/software">Se alle 16 i samme projekt <UiIcon Name="arrow" /></a>
+                        }
+                    </div>
                 </div>
             </article>
+            <dialog @ref="_viewer" class="scene-viewer @profile.Family" aria-label="Softwareopgaver i billeder"
+                    @onkeydown="HandleKey" @onkeydown:stopPropagation>
+                <form method="dialog">
+                    <button class="close-scene" type="submit" autofocus aria-label="Luk billede"><UiIcon Name="close" /></button>
+                </form>
+                @Scene(index, task.Alt)
+                <div class="scene-caption">
+                    @if (Explorer)
+                    {
+                        <button type="button" aria-label="Forrige billede" @onclick="() => Move(-1)"><UiIcon Name="arrow" /></button>
+                    }
+                    <div aria-live="polite" aria-atomic="true">
+                        <strong>@profile.Name (@_selected) @if (Explorer) { <span>· @(index + 1) af @Codes.Length</span> }</strong>
+                        <p>@task.Focus</p>
+                    </div>
+                    @if (Explorer)
+                    {
+                        <button type="button" aria-label="Næste billede" @onclick="() => Move(1)"><UiIcon Name="arrow" /></button>
+                    }
+                </div>
+            </dialog>
         }
     </div>
 </section>
@@ -87,6 +115,26 @@
     private bool Explorer => Code is null;
     private string? _previous;
     private string _selected = "ISTP";
+    private ElementReference _viewer;
+
+    // A single sheet keeps the student's result out of asset request URLs.
+    private static RenderFragment Scene(int index, string alt) =>
+        @<span class="software-scene" style="--column:@(index % 4);--row:@(index / 4)">
+            <img src="/images/samspil-software.webp" alt="@alt" width="3840" height="2560" loading="lazy" />
+        </span>;
+
+    private async Task OpenScene()
+    {
+        await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/modal-dialog.js");
+        await module.InvokeVoidAsync("open", _viewer);
+    }
+
+    private void HandleKey(KeyboardEventArgs e)
+    {
+        if (!Explorer || e.AltKey || e.CtrlKey || e.MetaKey) return;
+        if (e.Key == "ArrowLeft") Move(-1);
+        if (e.Key == "ArrowRight") Move(1);
+    }
 
     protected override void OnParametersSet()
     {

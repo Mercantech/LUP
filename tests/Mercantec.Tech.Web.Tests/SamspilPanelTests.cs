@@ -122,6 +122,8 @@ public sealed class SamspilPanelTests
         var page = context.Render<SamspilWorkspace>(p => p.Add(c => c.Subject, Subject).Add(c => c.Section, "software"));
         Assert.Equal(16, page.FindAll(".cast button").Count);
         var proposals = new HashSet<string>();
+        var descriptions = new HashSet<string>();
+        var positions = new HashSet<string>();
         foreach (var code in SamspilCopy.Codes)
         {
             page.Find($".cast button[aria-label*='{code}']").Click();
@@ -133,12 +135,24 @@ public sealed class SamspilPanelTests
                 Assert.Contains(part, article);
             }
             Assert.True(proposals.Add(item.Cv));
+            var scene = page.Find(".reader .software-scene img");
+            Assert.Equal("/images/samspil-software.webp", scene.GetAttribute("src"));
+            Assert.Equal(item.Alt, scene.GetAttribute("alt"));
+            Assert.True(descriptions.Add(item.Alt));
+            Assert.False(string.IsNullOrWhiteSpace(item.Alt));
+            var index = SamspilCopy.For(code).Portraits[0];
+            var position = $"--column:{index % 4};--row:{index / 4}";
+            Assert.Equal(position, page.Find(".reader .software-scene").GetAttribute("style"));
+            Assert.Equal(position, page.Find("dialog .software-scene").GetAttribute("style"));
+            Assert.True(positions.Add(position));
         }
         var mixed = context.Render<SamspilSoftware>(p => p.Add(c => c.Code, "INXP"));
         Assert.Empty(mixed.FindAll(".reader"));
+        Assert.Empty(mixed.FindAll(".software-scene"));
         Assert.Equal(3, mixed.FindAll("option").Count);
         mixed.Find("select").Change("INFP");
         Assert.Contains("INFP", mixed.Find(".reader").TextContent);
+        Assert.Equal(SamspilSoftwareCase.For("INFP").Alt, mixed.Find(".reader .software-scene img").GetAttribute("alt"));
         Assert.DoesNotContain(SamspilSoftwareCase.CvFor("INXP"), proposals);
         Assert.Equal(0, api.Requests);
     }
