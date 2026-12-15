@@ -426,6 +426,27 @@ try {
     assert.equal(await result(),'2.0.0');
     await page.locator('.player-bar a').first().click();
     assert.equal(await search.inputValue(),'SemVer');
+    await search.fill('Knud');
+    await deck('linux-terminal').locator('.open-index').click();
+    await page.locator('.overview a[href$="#terminal"]').click();
+    await at('terminal',0);
+    const terminal = frame.locator('#terminal');
+    const enterCommand = async command => {
+        await terminal.locator('input').fill(command);
+        await terminal.locator('input').press('Enter');
+    };
+    await enterCommand('cd Igloo');
+    assert.match(await terminal.locator('[data-history]').innerText(),/No such file or directory/);
+    await enterCommand('cd igloo');
+    assert.equal(await terminal.locator('[aria-current="location"]').getAttribute('data-path'),'/home/knud/igloo');
+    await enterCommand('cat temperature.csv');
+    assert.match(await terminal.locator('[data-history]').innerText(),/09:14:00Z,99/);
+    await enterCommand('cd ~');
+    assert.equal(await terminal.locator('[data-progress]').getAttribute('data-progress'),'3');
+    await terminal.locator('[data-reset]').click();
+    assert.equal(await terminal.locator('[data-progress]').getAttribute('data-progress'),'0');
+    await page.locator('.player-bar a').first().click();
+    assert.equal(await search.inputValue(),'Knud');
     await search.fill('');
     await search.fill('MoSCoW');
     await deck('moscow').locator('.open-index').click();

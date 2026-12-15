@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find vej i Linux med Knud</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="../shared/components/workshop.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="linux" class="chapter-photo" data-title="Find vej i Linux med Knud" data-steps="1">
+      <div class="monitor" data-syntax-theme="dark"><div class="window"><i></i><i></i><i></i><span>knud@icebox</span></div><div class="shell"><code data-syntax="text">/home/knud</code> <b>$</b> <i></i></div></div><img class="guide" src="assets/portrait.webp" alt="Knud Kernal rækker dig sin håndbyggede terminal."><div class="copy"><p class="sub"><button type="button" class="home" data-slide-jump="overblik">Overblik</button> KNUD KERNAL　/　BASH</p>
+        <p class="tag">Filsystemet og terminalen</p><h1>Find vej i<br><strong>Linux</strong></h1>
+        <p class="line" data-when="0">»NOOT NOOT! Måleren under isen viser 99 °C. Vil du hjælpe mig med at finde filen med dagens målinger?«</p><p class="line" data-when="1" hidden>»Du taster. Jeg sidder lige her. Først finder vi ud af, hvor vi står. Så finder vi filen og vejen hjem.«</p><div class="lower">En øvelse i Knuds iglo</div></div>
+    </section>
+
+    <section data-slide id="overblik" class="board" data-title="Vælg en rute" data-steps="0">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Dagens opgave</span><b>Knud　/　02</b></header>
+      <h2 class="heading">Vælg en rute</h2>
+      <div class="directory"><div><button type="button" class="route" data-slide-jump="hjem"><b>01</b><span>Hvor står jeg i terminalen?</span><i>→</i></button>
+        <button type="button" class="route" data-slide-jump="trae"><b>02</b><span>Fra roden til den rigtige mappe</span><i>→</i></button>
+        <button type="button" class="route" data-slide-jump="liste"><b>03</b><span>Find og læs en fil</span><i>→</i></button>
+        <button type="button" class="route" data-slide-jump="terminal"><b>04</b><span>Prøv Knuds terminal</span><i>→</i></button>
+        <button type="button" class="route" data-slide-jump="fejl"><b>05</b><span>Når stien driller</span><i>→</i></button></div><img src="assets/folder.webp" alt="Knud åbner en mappe."></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Vælg et kapitel, eller gå frem med piletasterne. Vælg Overblik for at vende tilbage hertil.</p></div></footer>
+    </section>
+
+    <section data-slide id="hjem" class="chapter-photo" data-title="Hvad betyder skiltet på igloen?" data-steps="1">
+      <img class="scene" src="assets/outside.webp" alt="Knud står ved sin iglo med skiltet /home/knud."><div class="copy"><p class="sub"><button type="button" class="home" data-slide-jump="overblik">Overblik</button> KNUD KERNAL　/　LINUX</p>
+        <p class="tag">01　/　Udgangspunktet</p><h2>Hvad står der<br>på <strong>skiltet?</strong></h2>
+        <p class="line" data-when="0">»Mit navn er det sidste ord. Men hvad betyder skråstregen foran det første?«</p><p class="line" data-when="1" hidden>På Knuds server er <code data-syntax="text">/home/knud</code> adressen på hans hjemmemappe. En adresse i filsystemet kaldes en sti.</p><div class="lower">En mappe kaldes også et katalog.</div></div>
+    </section>
+
+    <section data-slide id="bash" class="board" data-title="Hvem læser det, du skriver?" data-steps="2" data-preview="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>01　/　Terminalen</span><b>Knud　/　04</b></header>
+      <h2 class="heading">Hvem læser det, du skriver?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="terminal-demo" data-syntax-theme="dark"><div class="window"><i></i><i></i><i></i><span>Terminal</span></div><div class="session"><div><span class="user">knud@icebox</span><span class="place">:~</span>$ <i></i></div></div></div></div>
+          <div class="sheet" data-when="1" hidden><div class="terminal-demo" data-syntax-theme="dark"><div class="window"><i></i><i></i><i></i><span>Terminal</span></div><div class="session"><div><span class="user">knud@icebox</span><span class="place">:~</span>$ <code data-syntax="shell">pwd</code></div></div></div></div>
+          <div class="sheet" data-when="2" hidden><div class="terminal-demo" data-syntax-theme="dark"><div class="window"><i></i><i></i><i></i><span>Terminal</span></div><div class="session"><div><span class="user">knud@icebox</span><span class="place">:~</span>$ <code data-syntax="shell">pwd</code></div><div><code data-syntax="text">/home/knud</code></div><div><span class="user">knud@icebox</span><span class="place">:~</span>$ <i></i></div></div></div></div></div>
+        <aside><img src="assets/terminal.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Terminalen</h3><p>Her skriver du og ser svar. Linjen med <code data-syntax="text">$</code> er en prompt. Den viser, at du kan skrive.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Bash er en shell</h3><p>En shell er et program, som fortolker kommandoer. Skriv <code data-syntax="shell">pwd</code> og tryk Enter.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Klar igen</h3><p>Bash viser svaret og skriver en ny prompt. Din prompt kan se anderledes ud.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Hvad tror du, <code data-syntax="text">knud</code>, <code data-syntax="text">icebox</code> og <code data-syntax="text">~</code> fortæller i denne prompt?</p>
+        <p data-when="1" hidden>Her er <code data-syntax="text">knud</code> brugeren, <code data-syntax="text">icebox</code> maskinen og <code data-syntax="text">~</code> hjemmemappen. Skriv kun det, der står efter <code data-syntax="text">$</code>.</p>
+        <p data-when="2" hidden><code data-syntax="text">pwd</code> står for print working directory. Hvilken mappe arbejder Bash i lige nu?</p></div></footer>
+    </section>
+
+    <section data-slide id="placering" class="board" data-title="Hvor er jeg, og hvad ligger her?" data-steps="2" data-preview="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>01　/　Terminalen</span><b>Knud　/　05</b></header>
+      <h2 class="heading">Hvor er jeg, og hvad ligger her?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Knuds terminal</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">whoami</code></span><span class="row output"><code data-syntax="text">knud</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>Knuds terminal</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">whoami</code></span><span class="row output"><code data-syntax="text">knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Knuds terminal</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">whoami</code></span><span class="row output"><code data-syntax="text">knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls</code></span><span class="row output"><code data-syntax="text">igloo  notes</code></span></pre></div></div></div>
+        <aside><img src="assets/find.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Hvem er jeg?</h3><p>Programmet viser navnet på den bruger, du arbejder som.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Hvor står jeg?</h3><p>Den aktuelle mappe er dit udgangspunkt, når du skriver et navn uden en hel sti.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Hvad kan jeg se?</h3><p>Uden argumenter viser <code data-syntax="shell">ls</code> de synlige navne i den aktuelle mappe.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Kan du finde ud af, hvor du står, hvis du kun kender brugernavnet?</p>
+        <p data-when="1" hidden>Hvad ville du åbne i en grafisk filhåndtering for at se indholdet?</p>
+        <p data-when="2" hidden>Hvilken af de to ville du undersøge først? Kan du allerede se, om det er en fil eller en mappe?</p></div></footer>
+    </section>
+
+    <section data-slide id="trae" class="board" data-title="Linux samler mapper og filer i ét træ" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>02　/　Stier</span><b>Knud　/　06</b></header>
+      <h2 class="heading">Linux samler mapper og filer i ét træ</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><figure class="tree"><figcaption>Udsnit af Knuds filsystem</figcaption><div><div class="twig trail here"><span></span><code data-syntax="text">/</code><em>roden</em></div><div class="twig "><span>├── </span><code data-syntax="text">etc/</code><em>systemets indstillinger</em></div><div class="twig "><span>├── </span><code data-syntax="text">home/</code><em>brugernes hjem</em></div><div class="twig "><span>│   └── </span><code data-syntax="text">knud/</code><em>Knuds hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">root/</code><em>root-brugerens hjem</em></div><div class="twig "><span>└── </span><code data-syntax="text">var/</code><em>data der ændrer sig</em></div><div class="twig "><span>    └── </span><code data-syntax="text">log/</code><em>logfiler</em></div></div></figure></div>
+          <div class="sheet" data-when="1" hidden><figure class="tree"><figcaption>Udsnit af Knuds filsystem</figcaption><div><div class="twig trail "><span></span><code data-syntax="text">/</code><em>roden</em></div><div class="twig "><span>├── </span><code data-syntax="text">etc/</code><em>systemets indstillinger</em></div><div class="twig trail "><span>├── </span><code data-syntax="text">home/</code><em>brugernes hjem</em></div><div class="twig trail here"><span>│   └── </span><code data-syntax="text">knud/</code><em>Knuds hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">root/</code><em>root-brugerens hjem</em></div><div class="twig "><span>└── </span><code data-syntax="text">var/</code><em>data der ændrer sig</em></div><div class="twig "><span>    └── </span><code data-syntax="text">log/</code><em>logfiler</em></div></div></figure></div>
+          <div class="sheet" data-when="2" hidden><figure class="tree"><figcaption>Udsnit af Knuds filsystem</figcaption><div><div class="twig trail "><span></span><code data-syntax="text">/</code><em>roden</em></div><div class="twig "><span>├── </span><code data-syntax="text">etc/</code><em>systemets indstillinger</em></div><div class="twig "><span>├── </span><code data-syntax="text">home/</code><em>brugernes hjem</em></div><div class="twig "><span>│   └── </span><code data-syntax="text">knud/</code><em>Knuds hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">root/</code><em>root-brugerens hjem</em></div><div class="twig trail "><span>└── </span><code data-syntax="text">var/</code><em>data der ændrer sig</em></div><div class="twig trail here"><span>    └── </span><code data-syntax="text">log/</code><em>logfiler</em></div></div></figure></div></div>
+        <aside><img src="assets/root.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Start ved roden</h3><p>Den første <code data-syntax="text">/</code> i en sti betyder, at du begynder ved roden. Selv en ekstra disk kan tilsluttes i træet.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Hjem til Knud</h3><p>Gå fra <code data-syntax="text">/</code> til <code data-syntax="text">home</code> og videre til <code data-syntax="text">knud</code>. Mellem navnene skiller <code data-syntax="text">/</code> de enkelte led.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Ud på en anden gren</h3><p>Under <code data-syntax="text">/var/log</code> finder du ofte systemets logfiler. Knuds egne øvefiler ligger i hans hjem.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Peg på <code data-syntax="text">/</code>, <code data-syntax="text">/root</code> og <code data-syntax="text">/home/knud</code>. Hvad har de tre steder til fælles?</p>
+        <p data-when="1" hidden><code data-syntax="text">/root</code> er typisk administratorens hjem. Hvad er forskellen på <code data-syntax="text">/home</code> og <code data-syntax="text">/home/knud</code>?</p>
+        <p data-when="2" hidden>Hvis du vil se maskinens navn i filen <code data-syntax="text">/etc/hostname</code>, hvilken gren skal du så vælge?</p></div></footer>
+    </section>
+
+    <section data-slide id="adressen" class="board" data-title="Hvor slutter mappen, og hvor begynder filen?" data-steps="2" data-preview="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>02　/　Stier</span><b>Knud　/　07</b></header>
+      <h2 class="heading">Hvor slutter mappen, og hvor begynder filen?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><figure class="tree"><figcaption>Knuds hjemmemappe</figcaption><div><div class="twig trail here"><span></span><code data-syntax="text">/home/knud/</code><em>hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">.config/</code><em>skjult mappe</em></div><div class="twig "><span>├── </span><code data-syntax="text">igloo/</code><em>målerens mappe</em></div><div class="twig "><span>│   ├── </span><code data-syntax="text">service.log</code><em>fil</em></div><div class="twig "><span>│   └── </span><code data-syntax="text">temperature.csv</code><em>fil</em></div><div class="twig "><span>└── </span><code data-syntax="text">notes/</code><em>noter</em></div><div class="twig "><span>    └── </span><code data-syntax="text">Night shift.txt</code><em>fil</em></div></div></figure></div>
+          <div class="sheet" data-when="1" hidden><figure class="tree"><figcaption>Knuds hjemmemappe</figcaption><div><div class="twig trail "><span></span><code data-syntax="text">/home/knud/</code><em>hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">.config/</code><em>skjult mappe</em></div><div class="twig trail here"><span>├── </span><code data-syntax="text">igloo/</code><em>målerens mappe</em></div><div class="twig "><span>│   ├── </span><code data-syntax="text">service.log</code><em>fil</em></div><div class="twig "><span>│   └── </span><code data-syntax="text">temperature.csv</code><em>fil</em></div><div class="twig "><span>└── </span><code data-syntax="text">notes/</code><em>noter</em></div><div class="twig "><span>    └── </span><code data-syntax="text">Night shift.txt</code><em>fil</em></div></div></figure></div>
+          <div class="sheet" data-when="2" hidden><figure class="tree"><figcaption>Knuds hjemmemappe</figcaption><div><div class="twig trail "><span></span><code data-syntax="text">/home/knud/</code><em>hjem</em></div><div class="twig "><span>├── </span><code data-syntax="text">.config/</code><em>skjult mappe</em></div><div class="twig trail "><span>├── </span><code data-syntax="text">igloo/</code><em>målerens mappe</em></div><div class="twig "><span>│   ├── </span><code data-syntax="text">service.log</code><em>fil</em></div><div class="twig trail here"><span>│   └── </span><code data-syntax="text">temperature.csv</code><em>fil</em></div><div class="twig "><span>└── </span><code data-syntax="text">notes/</code><em>noter</em></div><div class="twig "><span>    └── </span><code data-syntax="text">Night shift.txt</code><em>fil</em></div></div></figure></div></div>
+        <aside><img src="assets/folder.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Følg grenene</h3><p>En mappe kan indeholde filer og andre mapper. I tegningen slutter hver mappe med <code data-syntax="text">/</code>.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Vælg en mappe</h3><p><code data-syntax="shell">cd igloo</code> skifter til mappen med målingerne. Der ligger to filer i den.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Vælg en fil</h3><p>Hver linje i denne CSV-fil har et tidspunkt og en temperatur adskilt af et komma.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Find de to mapper med synlige navne. Hvilken tredje mappe manglede i den første liste?</p>
+        <p data-when="1" hidden>Hvilken sti vil <code data-syntax="shell">pwd</code> vise nu? Prøv at bygge svaret fra skiltet på igloen.</p>
+        <p data-when="2" hidden>Hele adressen er <code data-syntax="text">/home/knud/igloo/temperature.csv</code>. Hvorfor ville <code data-syntax="shell">cd temperature.csv</code> fejle?</p></div></footer>
+    </section>
+
+    <section data-slide id="absolut" class="board" data-title="To veje til samme mappe" data-steps="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>02　/　Stier</span><b>Knud　/　08</b></header>
+      <h2 class="heading">To veje til samme mappe</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Fra hjemmemappen</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>Fra roden</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /home/knud/igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Fra en anden gren</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /etc</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /home/knud/igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div></div>
+        <aside><img src="assets/thinking.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>En relativ sti</h3><p><code data-syntax="shell">cd igloo</code> leder efter mappen under den aktuelle mappe. Hvor du starter, har betydning.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>En absolut sti</h3><p>En sti, der begynder med <code data-syntax="text">/</code>, har samme udgangspunkt, uanset hvor du står.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Tjek resultatet</h3><p>Et vellykket mappeskift med en almindelig sti giver normalt ingen tekst. Brug <code data-syntax="shell">pwd</code> som kontrol.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Hvis du skriver <code data-syntax="shell">cd igloo</code> en gang til, hvilken sti vil Bash så prøve?</p>
+        <p data-when="1" hidden>Hvad ville <code data-syntax="shell">cd /igloo</code> betyde? Kan du finde den sti i Knuds træ?</p>
+        <p data-when="2" hidden>Vil det også virke at skrive <code data-syntax="shell">cd igloo</code> fra <code data-syntax="text">/etc</code>? Forklar forskellen til din makker.</p></div></footer>
+    </section>
+
+    <section data-slide id="genveje" class="board" data-title="Et punktum, to punktummer og en tilde" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>02　/　Stier</span><b>Knud　/　09</b></header>
+      <h2 class="heading">Et punktum, to punktummer og en tilde</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Bliv her</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd .</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>Gå ét niveau op</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ..</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ../..</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Gå hjem</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ~</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span></pre></div></div></div>
+        <aside><img src="assets/idea.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Punktum</h3><p><code data-syntax="text">.</code> betyder den aktuelle mappe. <code data-syntax="shell">ls .</code> viser derfor samme liste som <code data-syntax="shell">ls</code>.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>To punktummer</h3><p><code data-syntax="text">..</code> betyder mappen ovenover. Du kan sætte flere led sammen med en skråstreg.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Tilde</h3><p>Bash udvider <code data-syntax="text">~</code> til din hjemmemappe. Med <code data-syntax="shell">cd</code> alene går du også hjem i en normal Bash-session.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Hvilken del af stien tror du forsvinder, når du skriver <code data-syntax="shell">cd ..</code>?</p>
+        <p data-when="1" hidden>Tæl trinene fra <code data-syntax="text">/home/knud</code> til <code data-syntax="text">/</code>. Hvor ender <code data-syntax="shell">cd ..</code>, hvis du allerede står ved roden?</p>
+        <p data-when="2" hidden>Ved roden bliver du ved roden med <code data-syntax="shell">cd ..</code>. Hvad viser <code data-syntax="shell">pwd</code> efter <code data-syntax="shell">cd ~/notes</code>?</p></div></footer>
+    </section>
+
+    <section data-slide id="tilbage" class="board" data-title="Forrige mappe eller mappen ovenover?" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>02　/　Stier</span><b>Knud　/　10</b></header>
+      <h2 class="heading">Forrige mappe eller mappen ovenover?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Fra måler til noter</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ../notes</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/notes</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>Tilbage til måleren</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/notes</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd -</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Tilbage igen</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd -</code></span><span class="row output"><code data-syntax="text">/home/knud/notes</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ..</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span></pre></div></div></div>
+        <aside><img src="assets/question.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Skift gren</h3><p>Start i <code data-syntax="text">igloo</code>. Gå op til Knuds hjem med <code data-syntax="text">..</code>, og derfra ned i <code data-syntax="text">notes</code>.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>En bindestreg</h3><p>Bash husker den forrige mappe. <code data-syntax="shell">cd -</code> skifter tilbage og skriver selv den nye sti.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Sammenlign</h3><p><code data-syntax="shell">cd -</code> skifter mellem de to sidste mapper. <code data-syntax="shell">cd ..</code> følger mappetræet et niveau op.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Du har glemt noget i målerens mappe. Hvordan kommer du hurtigt tilbage?</p>
+        <p data-when="1" hidden>Hvilken mappe bliver nu den forrige? Prøv at forudsige, hvad endnu et <code data-syntax="shell">cd -</code> viser.</p>
+        <p data-when="2" hidden>Kan to terminaler have hver sin arbejdsmappe? Ja, hver Bash-session holder styr på sin egen.</p></div></footer>
+    </section>
+
+    <section data-slide id="vejvalg" class="challenge" data-title="Hvilken kommando fører til måleren?" data-steps="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Knuds spørgsmål</span><b>Knud　/　11</b></header>
+      <h2 class="heading">Hvilken kommando fører til måleren?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Den leder efter igloo inde i notes. Find først den mappe, som notes og igloo deler." aria-pressed="false"><b>A</b><span><code data-syntax="shell">cd igloo</code></span></button>
+          <button type="button" data-reply="Ja. Først op til Knuds hjem. Derfra går du ind i igloo." aria-pressed="false" data-correct><b>B</b><span><code data-syntax="shell">cd ../igloo</code></span></button>
+          <button type="button" data-reply="Den første skråstreg starter ved roden. Der ligger ingen mappe med navnet igloo." aria-pressed="false"><b>C</b><span><code data-syntax="shell">cd /igloo</code></span></button></div>
+        <aside><img src="assets/thinking.webp" alt="Knud"><div><h3>Du står i <code data-syntax="text">notes</code></h3><p>Din sti er <code data-syntax="text">/home/knud/notes</code>. Du skal til <code data-syntax="text">/home/knud/igloo</code>.</p></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Vælg en sti, eller tegn ruten, før du går videre til svaret.</p></div></footer>
+    </section>
+
+    <section data-slide id="liste" class="board" data-title="Hvad gemmer sig i mappen?" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>03　/　Filer</span><b>Knud　/　12</b></header>
+      <h2 class="heading">Hvad gemmer sig i mappen?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>I /home/knud</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls</code></span><span class="row output"><code data-syntax="text">igloo  notes</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -F</code></span><span class="row output"><code data-syntax="text">igloo/  notes/</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -a</code></span><span class="row output"><code data-syntax="text">.  ..  .config  igloo  notes</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -aF</code></span><span class="row output"><code data-syntax="text">./  ../  .config/  igloo/  notes/</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -F igloo</code></span><span class="row output"><code data-syntax="text">service.log  temperature.csv</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span></pre></div></div></div>
+        <aside><img src="assets/reading.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Se typen</h3><p>Her er begge navne mapper. Valget <code data-syntax="text">-F</code> sætter blandt andet en skråstreg efter mapper.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Se det skjulte</h3><p><code data-syntax="text">-a</code> viser også navne, der begynder med et punktum. <code data-syntax="text">.config</code> er en skjult mappe.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Kig ind udefra</h3><p>I <code data-syntax="shell">ls -F igloo</code> er <code data-syntax="text">ls</code> kommandoen, <code data-syntax="text">-F</code> et valg og <code data-syntax="text">igloo</code> den sti, du vil undersøge.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Er skråstregen en del af mappens navn? Hvad sker der, hvis du udelader den i <code data-syntax="shell">cd igloo</code>?</p>
+        <p data-when="1" hidden>Hvad betyder de to første navne? Hvorfor er det at skjule et navn ingen beskyttelse af indholdet?</p>
+        <p data-when="2" hidden>Hvad viser <code data-syntax="shell">pwd</code> efter <code data-syntax="shell">ls /etc</code>? Sammenlign det med <code data-syntax="shell">cd /etc</code> efterfulgt af <code data-syntax="shell">pwd</code>.</p></div></footer>
+    </section>
+
+    <section data-slide id="detaljer" class="board" data-title="Hvem må læse målingerne?" data-steps="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>03　/　Filer</span><b>Knud　/　13</b></header>
+      <h2 class="heading">Hvem må læse målingerne?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>I /home/knud/igloo</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -l temperature.csv</code></span><span class="row output"><code data-syntax="text">-rw------- 1 knud knud   72 Jan  8  2026 temperature.csv</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>Felterne i begyndelsen af linjen</h3><pre><span class="row output"><code data-syntax="text">-    rw-    ---    ---    1    knud    knud</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Knuds fil</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">whoami</code></span><span class="row output"><code data-syntax="text">knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -l temperature.csv</code></span><span class="row output"><code data-syntax="text">-rw------- 1 knud knud   72 Jan  8  2026 temperature.csv</code></span></pre></div></div></div>
+        <aside><img src="assets/permissions.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Lang visning</h3><p><code data-syntax="text">-l</code> viser bl.a. type, rettigheder, ejer, gruppe, antal byte og dato for sidste ændring.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Læs i grupper</h3><p>Efter typen følger tre tegn for ejeren, tre for gruppen og tre for alle andre. Her hedder både ejer og gruppe <code data-syntax="text">knud</code>.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Knud er ejeren</h3><p>Knud kan læse og skrive filen. Gruppen og andre har ingen rettigheder i disse felter.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">En bindestreg først på linjen betyder almindelig fil. En mappe har et <code data-syntax="text">d</code>. Hvor mange byte fylder filen?</p>
+        <p data-when="1" hidden><code data-syntax="text">r</code> betyder læse, <code data-syntax="text">w</code> skrive, <code data-syntax="text">x</code> køre en fil eller passere en mappe. Hvad betyder <code data-syntax="text">rw-</code>?</p>
+        <p data-when="2" hidden>Filen fylder 72 byte. Med <code data-syntax="shell">ls -la</code> kan du også se detaljerne for skjulte navne i mappen.</p></div></footer>
+    </section>
+
+    <section data-slide id="mellemrum" class="board" data-title="Når et filnavn består af to ord" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>03　/　Filer</span><b>Knud　/　14</b></header>
+      <h2 class="heading">Når et filnavn består af to ord</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>I /home/knud/notes</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls</code></span><span class="row output"><code data-syntax="text">'Night shift.txt'</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat Night shift.txt</code></span><span class="row error"><code data-syntax="text">cat: Night: No such file or directory</code></span><span class="row error"><code data-syntax="text">cat: shift.txt: No such file or directory</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud/notes</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat &quot;Night shift.txt&quot;</code></span><span class="row output"><code data-syntax="text">Check the sensor at 09:14 UTC.</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud/notes</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat 'Night shift.txt'</code></span><span class="row output"><code data-syntax="text">Check the sensor at 09:14 UTC.</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat Night\ shift.txt</code></span><span class="row output"><code data-syntax="text">Check the sensor at 09:14 UTC.</code></span></pre></div></div></div>
+        <aside><img src="assets/typing.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>To argumenter</h3><p>I Bash adskiller mellemrum normalt ordene. Her forsøger programmet at læse to filer.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Ét argument</h3><p>Anførselstegn holder ordene sammen. <code data-syntax="shell">cat</code> skriver indholdet af den korte tekstfil i terminalen.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Samme fil</h3><p>Enkelte anførselstegn virker også her. Du kan også sætte en omvendt skråstreg foran mellemrummet.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Hvilke to navne leder det efter? Hvordan fortæller du Bash, at mellemrummet hører til navnet?</p>
+        <p data-when="1" hidden>Hvilket tidspunkt skal vi kigge efter i målingerne?</p>
+        <p data-when="2" hidden>I en almindelig Bash-terminal kan Tab ofte færdiggøre navnet. I simulationen bruger du Tab til knapperne.</p></div></footer>
+    </section>
+
+    <section data-slide id="taster" class="board" data-title="Hvordan retter du en lang kommando?" data-steps="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>03　/　Tastaturet i Bash</span><b>Knud　/　15</b></header>
+      <h2 class="heading">Hvordan retter du en lang kommando?</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3>↑ og ↓ henter din historik</h3><p>Tryk pil op for at hente den seneste kommando.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3>Tab kan fuldføre et navn</h3><p>Skriv <code data-syntax="shell">cd ig</code> fra øvelsens hjemmemappe i Bash.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3>Ctrl+A og Ctrl+E flytter markøren</h3><p>Spring til starten eller slutningen af en linje.</p></div></article></div></div>
+        <aside><img src="assets/typing.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Prøv hos Knud</h3><p>Kør <code data-syntax="shell">ls</code> i øvelsen. Hent linjen med ↑, tilføj <code data-syntax="text">-a</code>, og tryk Enter igen.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Lad Bash hjælpe</h3><p>Tryk Tab. Hvis kun <code data-syntax="text">igloo</code> passer, kan Bash færdiggøre navnet. Tryk Enter for at skifte mappe.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Ret kommandoen</h3><p>Med standardtasterne i Bash kan du hurtigt rette det første ord og beholde resten af stien.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Har du skrevet forkert? Brug ← og → til at rette ét tegn, før du kører linjen.</p>
+        <p data-when="1" hidden>Er der flere muligheder, kan to tryk på Tab ofte vise dem. I LUP flytter Tab fokus mellem knapperne.</p>
+        <p data-when="2" hidden>I Bash har du skrevet <code data-syntax="shell">cd /etc/hostname</code>. Hvordan retter du det til <code data-syntax="shell">cat /etc/hostname</code>?</p></div></footer>
+    </section>
+
+    <section data-slide id="laes" class="challenge" data-title="Læs filen uden at skifte mappe" data-steps="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Knuds spørgsmål</span><b>Knud　/　16</b></header>
+      <h2 class="heading">Læs filen uden at skifte mappe</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Den sti begynder ved roden. Under hvilken mappe ligger igloo?" aria-pressed="false"><b>A</b><span><code data-syntax="shell">cat /igloo/service.log</code></span></button>
+          <button type="button" data-reply="Du kan gå ind i en mappe. Her ender stien ved en fil. Hvad kan vise dens tekst?" aria-pressed="false"><b>B</b><span><code data-syntax="shell">cd ../igloo/service.log</code></span></button>
+          <button type="button" data-reply="Ja. Stien går gennem hjemmemappen til loggen. Bash bliver stående i notes." aria-pressed="false" data-correct><b>C</b><span><code data-syntax="shell">cat ../igloo/service.log</code></span></button></div>
+        <aside><img src="assets/help.webp" alt="Knud"><div><h3>Start i <code data-syntax="text">notes</code></h3><p>Knud vil læse målerens log og stadig stå i <code data-syntax="text">/home/knud/notes</code>.</p></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Vælg en kommando. Hvad afgør, om din arbejdsmappe ændrer sig?</p></div></footer>
+    </section>
+
+    <section data-slide id="log" class="board" data-title="Hvad skete der klokken 09.14?" data-steps="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>03　/　Filer</span><b>Knud　/　17</b></header>
+      <h2 class="heading">Hvad skete der klokken 09.14?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>I /home/knud/notes</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat ../igloo/service.log</code></span><span class="row output"><code data-syntax="text">09:14:00Z start</code></span><span class="row output"><code data-syntax="text">09:14:01Z saved</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud/notes</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls ../igloo</code></span><span class="row output"><code data-syntax="text">service.log  temperature.csv</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/notes</code></span></pre></div></div></div>
+        <aside><img src="assets/logs.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>To hændelser</h3><p>Her starter en måling, og et sekund senere bliver noget gemt. <code data-syntax="text">Z</code> betyder UTC.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Find kilden</h3><p>Loggen beskriver hændelserne. Selve tallene står i <code data-syntax="text">temperature.csv</code>.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Beviser loggen, hvor varmt der var under isen? Hvilken fil mangler du stadig at undersøge?</p>
+        <p data-when="1" hidden>Formulér en kommando, der læser målingerne fra <code data-syntax="text">notes</code>. Prøv den bagefter i Knuds terminal.</p></div></footer>
+    </section>
+
+    <section data-slide id="nattevagt" class="chapter-photo" data-title="Din tur ved terminalen" data-steps="1">
+      <img class="scene" src="assets/inside.webp" alt="Knud undersøger måleren i serverrummet under isen."><div class="copy"><p class="sub"><button type="button" class="home" data-slide-jump="overblik">Overblik</button> KNUD KERNAL　/　LINUX</p>
+        <p class="tag">04　/　Øvelse</p><h2>Du har<br><strong>nattevagten</strong></h2>
+        <p class="line" data-when="0">»Jeg har sat dig i min hjemmemappe. Gå ind i målerens mappe, læs filen og find hjem igen.«</p><p class="line" data-when="1" hidden>»Skriv tidspunktet og temperaturen ned. Sammenlign med linjen lige før og lige efter. Så har vi noget at undersøge.«</p><div class="lower">Simulationen bruger kun øvefiler.</div></div>
+    </section>
+
+    <section data-slide id="terminal" class="board" data-title="Prøv Knuds terminal" data-steps="0">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>04　/　Simuleret Bash</span><b>Knud　/　19</b></header>
+      <h2 class="heading">Prøv Knuds terminal</h2>
+      <div class="workbench" data-workshop></div>
+    </section>
+
+    <section data-slide id="maaling" class="board" data-title="Hvilken måling skiller sig ud?" data-steps="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>04　/　Sammenlign med dit svar</span><b>Knud　/　20</b></header>
+      <h2 class="heading">Hvilken måling skiller sig ud?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Fra Knuds hjem</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd igloo</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls</code></span><span class="row output"><code data-syntax="text">service.log  temperature.csv</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat temperature.csv</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud/igloo</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat temperature.csv</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:13:00Z,21</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:14:00Z,99</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:15:00Z,22</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>Hjem igen</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd ~</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat igloo/temperature.csv</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:13:00Z,21</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:14:00Z,99</code></span><span class="row output"><code data-syntax="text">2026-01-08T09:15:00Z,22</code></span></pre></div></div></div>
+        <aside><img src="assets/experiment.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Læs fra venstre</h3><p>Læs først tidspunktet og så tallet efter kommaet. I denne fil er tallet grader celsius.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>99 °C kl. 09.14</h3><p>Målingen ligger mellem 21 °C og 22 °C. Filen viser et udsving. Årsagen mangler vi stadig.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>En anden vej</h3><p>»Jeg vil prøve en anden måler. Vil du imens vise, hvordan jeg læser samme fil hjemmefra?«</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Hvilken temperatur så du klokken 09.14 UTC? Giv dit bud, før du ser de tre linjer.</p>
+        <p data-when="1" hidden>Hvad ville du tjekke, før du konkluderer, at vandet blev så varmt?</p>
+        <p data-when="2" hidden>Hvilken del af stien må du nu skrive foran filnavnet? Hvorfor manglede den før?</p></div></footer>
+    </section>
+
+    <section data-slide id="fejl" class="board" data-title="Hvad fortæller fejlbeskeden?" data-steps="2" data-preview="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>05　/　Fejlfinding</span><b>Knud　/　21</b></header>
+      <h2 class="heading">Hvad fortæller fejlbeskeden?</h2>
+      <div class="spread">
+        <div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>I /home/knud</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd Igloo</code></span><span class="row error"><code data-syntax="text">cd: Igloo: No such file or directory</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -F</code></span><span class="row output"><code data-syntax="text">igloo/  notes/</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd igloo</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>I /home/knud/igloo</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd temperature.csv</code></span><span class="row error"><code data-syntax="text">cd: temperature.csv: Not a directory</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">ls -F</code></span><span class="row output"><code data-syntax="text">service.log  temperature.csv</code></span></pre></div></div>
+          <div class="sheet" data-when="2" hidden><div class="console" data-syntax-theme="dark"><h3>På Knuds server</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /root</code></span><span class="row error"><code data-syntax="text">cd: /root: Permission denied</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">whoami</code></span><span class="row output"><code data-syntax="text">knud</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/home/knud/igloo</code></span></pre></div></div></div>
+        <aside><img src="assets/debugging.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Navnet findes ikke</h3><p>I Knuds filsystem er <code data-syntax="text">Igloo</code> og <code data-syntax="text">igloo</code> to forskellige navne. Tjek store og små bogstaver.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Navnet er en fil</h3><p>Stien findes, men <code data-syntax="shell">cd</code> skal bruge en mappe. Vælg et program, som kan læse filen.</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Ingen adgang</h3><p>Knud må ikke gå ind i denne mappe. Tjek brugeren og opgaven, før du beder om mere adgang.</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Begynd med <code data-syntax="shell">pwd</code>. Tjek derefter hvert led med <code data-syntax="shell">ls</code>. Hvilket bogstav var forkert her?</p>
+        <p data-when="1" hidden>Hvilken kommando viser indholdet af den korte målefil?</p>
+        <p data-when="2" hidden>Skal Knud overhovedet bruge administratorens hjem? Hvor står han efter det mislykkede mappeskift?</p></div></footer>
+    </section>
+
+    <section data-slide id="hjemtur" class="challenge" data-title="Hvor står Knud til sidst?" data-steps="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Knuds spørgsmål</span><b>Knud　/　22</b></header>
+      <h2 class="heading">Hvor står Knud til sidst?</h2>
+      <div class="spread"><div class="answers"><button type="button" data-reply="Ja. Du skiftede kun til notes. At liste indholdet af en anden mappe ændrer ingen af de to placeringer." aria-pressed="false" data-correct><b>A</b><span><code data-syntax="text">/home/knud/igloo</code></span></button>
+          <button type="button" data-reply="Du læste en liste herfra. Hvilken kommando skal du bruge for faktisk at gå ind i mappen?" aria-pressed="false"><b>B</b><span><code data-syntax="text">/etc</code></span></button>
+          <button type="button" data-reply="Det er den fælles forælder. En bindestreg tager dig tilbage til den forrige mappe." aria-pressed="false"><b>C</b><span><code data-syntax="text">/home/knud</code></span></button></div>
+        <aside><img src="assets/question.webp" alt="Knud"><div><h3>Start i <code data-syntax="text">igloo</code></h3><p>Kør først <code data-syntax="shell">cd ../notes</code>, så <code data-syntax="shell">ls /etc</code> og til sidst <code data-syntax="shell">cd -</code>. Hvad viser <code data-syntax="shell">pwd</code>?</p></div></aside></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Følg ruten med en makker. Den ene husker den aktuelle mappe, den anden den forrige.</p></div></footer>
+    </section>
+
+    <section data-slide id="husk" class="board" data-title="Sådan finder du vej igen" data-steps="2">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>05　/　Fejlfinding</span><b>Knud　/　23</b></header>
+      <h2 class="heading">Sådan finder du vej igen</h2>
+      <div class="spread">
+        <div><div class="steps"><article data-phase="0"><b>01</b><div><h3><code data-syntax="shell">pwd</code></h3><p>Find udgangspunktet, og peg på det i træet.</p></div></article>
+          <article data-phase="1"><b>02</b><div><h3><code data-syntax="shell">ls -aF</code></h3><p>Se de skjulte navne og de mapper, du kan vælge.</p></div></article>
+          <article data-phase="2"><b>03</b><div><h3><code data-syntax="shell">cd</code> eller <code data-syntax="shell">cat</code></h3><p>Skift arbejdsmappe, eller læs en kort tekstfil.</p></div></article></div></div>
+        <aside><img src="assets/success.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Tegn kortet</h3><p>»Hvis du er faret vild, så vis mig først, hvor du står.«</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Tjek navnet</h3><p>»Hvor mange mapper kan du finde under mit hjem, hvis vi ser bort fra <code data-syntax="text">.</code> og <code data-syntax="text">..</code>?«</p></div>
+          <div class="sheet" data-when="2" hidden><h3>Byt roller</h3><p>»Din makker vælger et sted i træet. Du finder vej til filen. Vis så en anden rute.«</p></div></div></aside>
+      </div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Kan du forklare forskellen på <code data-syntax="text">/</code>, <code data-syntax="text">~</code> og <code data-syntax="text">.</code> med dine egne ord?</p>
+        <p data-when="1" hidden>Find <code data-syntax="text">.config</code>, <code data-syntax="text">igloo</code> og <code data-syntax="text">notes</code> i terminalen. Hvordan kan du genkende mapperne?</p>
+        <p data-when="2" hidden>Kan I læse målefilen fra <code data-syntax="text">/etc</code> med både en absolut og en relativ sti?</p></div></footer>
+    </section>
+
+    <section data-slide id="kilder" class="board" data-title="Hvorfor virker kommandoen?" data-steps="0">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Læs videre</span><b>Knud　/　24</b></header>
+      <h2 class="heading">Hvorfor virker kommandoen?</h2>
+      <div class="reading"><article><img src="assets/bash.png" alt="QR-kode til https://man7.org/linux/man-pages/man1/bash.1.html"><h3>Bash</h3><p>Slå <code data-syntax="shell">cd</code>, <code data-syntax="shell">pwd</code> og <code data-syntax="text">~</code> op. Se, hvad Bash gør med anførselstegn.</p></article>
+        <article><img src="assets/ls.png" alt="QR-kode til https://man7.org/linux/man-pages/man1/ls.1.html"><h3>Lister med ls</h3><p>Læs om <code data-syntax="text">-a</code>, <code data-syntax="text">-l</code> og <code data-syntax="text">-F</code>. Find ud af, hvad <code data-syntax="text">-A</code> udelader.</p></article>
+        <article><img src="assets/cat.png" alt="QR-kode til https://man7.org/linux/man-pages/man1/cat.1.html"><h3>Tekst med cat</h3><p>Se, hvordan <code data-syntax="shell">cat</code> læser flere filer i den rækkefølge, du angiver.</p></article></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Scan en kode med din telefon. I en rigtig Bash-terminal kan du også skrive <code data-syntax="shell">help cd</code> eller <code data-syntax="shell">man ls</code>.</p></div></footer>
+    </section>
+
+    <section data-slide id="materialer" class="board" data-title="Prøv på en Linux-maskine" data-steps="0">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Læs videre</span><b>Knud　/　25</b></header>
+      <h2 class="heading">Prøv på en Linux-maskine</h2>
+      <div class="reading"><article><img src="assets/ubuntu.png" alt="QR-kode til https://ubuntu.com/tutorials/command-line-for-beginners"><h3>Ubuntu</h3><p>Prøv afsnittet om at åbne terminalen og skifte mappe på din egen maskine.</p></article>
+        <article><img src="assets/hier.png" alt="QR-kode til https://man7.org/linux/man-pages/man7/hier.7.html"><h3>Filsystemet</h3><p>Slå <code data-syntax="text">/etc</code>, <code data-syntax="text">/home</code> og <code data-syntax="text">/var/log</code> op i oversigten over Linux-mapper.</p></article>
+        <article><img src="assets/path.png" alt="QR-kode til https://man7.org/linux/man-pages/man7/path_resolution.7.html"><h3>Fra sti til fil</h3><p>Følg Linux gennem en sti led for led. Hvad sker der, hvis et navn mangler?</p></article></div>
+      <footer class="cue"><b aria-hidden="true">?</b><div><p data-when="0">Knuds øvefiler findes i simulationen. På din egen maskine kan du begynde med <code data-syntax="shell">pwd</code> og <code data-syntax="shell">ls -aF</code>.</p></div></footer>
+    </section>
+
+    <section data-slide id="aflever" class="board" data-title="To veje til samme fil" data-steps="1">
+      <header class="rail"><button type="button" class="home" data-slide-jump="overblik">Overblik</button><span>Knuds sidste opgave</span><b>Knud　/　26</b></header>
+      <h2 class="heading">To veje til samme fil</h2>
+      <div class="spread"><div><div class="sheet" data-when="0"><div class="console" data-syntax-theme="dark"><h3>Start i /etc</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cd /etc</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">pwd</code></span><span class="row output"><code data-syntax="text">/etc</code></span></pre></div></div>
+          <div class="sheet" data-when="1" hidden><div class="console" data-syntax-theme="dark"><h3>To løsninger fra /etc · kun kommandoer</h3><pre><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat /home/knud/igloo/temperature.csv</code></span><span class="row command"><span class="prompt">$ </span><code data-syntax="shell">cat ../home/knud/igloo/temperature.csv</code></span></pre></div></div></div><aside><img src="assets/applause.webp" alt="Knud"><div><div class="sheet" data-when="0"><h3>Din tur</h3><p>Læs målingerne fra <code data-syntax="text">/etc</code> uden at flytte dig. Vis to forskellige stier.</p></div>
+          <div class="sheet" data-when="1" hidden><h3>Godt fundet!</h3><p>Den ene sti begynder ved roden. Den anden går op til roden med <code data-syntax="text">..</code>. Begge ender ved målingerne.</p></div></div></aside></div>
+      <footer class="cue end"><button type="button" class="home" data-slide-jump="terminal">Prøv i terminalen</button><div><p data-when="0">Forklar din makker, hvilken af de to stier der også virker fra hjemmemappen.</p><p data-when="1" hidden>Den absolutte sti virker fra begge mapper. Hvad skal ændres i den relative?</p></div></footer>
+    </section>
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="lab.js"></script>
+  <script src="../shared/components/workshop.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

@@ -1571,6 +1571,16 @@
     "sourceSha256": "4ec76bdadcd28c91b211a8af0a8d1a60504fb0760772fdf710f9e9d4ab7b7156",
     "note": "Download på ORM-sættet i det lokale slidebibliotek med en fiktiv bruger og blokeret ekstern trafik."
   },
+  "slides-linux-terminal": {
+    "source": ".tools/nix-player/linux-terminal/player.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 46242,
+    "captureDate": "2026-12-15",
+    "sourceRevision": "be4809bb + Knuds Linux-terminal",
+    "sourceSha256": "84141a6e318072b27cc8c662cb7da0ac88c632aa9cf8cdca8fd176ee905810f5",
+    "note": "Den simulerede terminal på slide 19 efter læsning af målefilen i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
   "slides-git-releases": {
     "source": ".tools/sem-player/git-releases/player.png",
     "crop": null,

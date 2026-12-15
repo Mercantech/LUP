@@ -3283,5 +3283,171 @@
       }
     ],
     "cover": "previews/releases.webp"
+  },
+  {
+    "slug": "linux-terminal",
+    "title": "Find vej i Linux med Knud",
+    "subject": "Linux",
+    "level": "Grundlæggende",
+    "description": "Måleren i Knuds iglo viser 99 °C. Find filen i Linux’ mappetræ, læs målingerne, og find hjem igen i en simuleret Bash-terminal.",
+    "characterSlugs": [
+      "knud"
+    ],
+    "keywords": [
+      "Knud Kernal",
+      "Linux",
+      "terminal",
+      "terminalen",
+      "Bash",
+      "shell",
+      "filsystem",
+      "mapper",
+      "filstier",
+      "navigation",
+      "absolutte og relative stier",
+      "kommandoer",
+      "pwd",
+      "whoami",
+      "cd",
+      "ls",
+      "cat",
+      "rettigheder",
+      "Ubuntu",
+      "Debian",
+      "16481"
+    ],
+    "slides": [
+      {
+        "id": "linux",
+        "title": "Find vej i Linux med Knud",
+        "thumbnail": "previews/linux.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Vælg en rute",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "hjem",
+        "title": "Hvad betyder skiltet på igloen?",
+        "thumbnail": "previews/hjem.webp"
+      },
+      {
+        "id": "bash",
+        "title": "Hvem læser det, du skriver?",
+        "thumbnail": "previews/bash.webp"
+      },
+      {
+        "id": "placering",
+        "title": "Hvor er jeg, og hvad ligger her?",
+        "thumbnail": "previews/placering.webp"
+      },
+      {
+        "id": "trae",
+        "title": "Linux samler mapper og filer i ét træ",
+        "thumbnail": "previews/trae.webp"
+      },
+      {
+        "id": "adressen",
+        "title": "Hvor slutter mappen, og hvor begynder filen?",
+        "thumbnail": "previews/adressen.webp"
+      },
+      {
+        "id": "absolut",
+        "title": "To veje til samme mappe",
+        "thumbnail": "previews/absolut.webp"
+      },
+      {
+        "id": "genveje",
+        "title": "Et punktum, to punktummer og en tilde",
+        "thumbnail": "previews/genveje.webp"
+      },
+      {
+        "id": "tilbage",
+        "title": "Forrige mappe eller mappen ovenover?",
+        "thumbnail": "previews/tilbage.webp"
+      },
+      {
+        "id": "vejvalg",
+        "title": "Hvilken kommando fører til måleren?",
+        "thumbnail": "previews/vejvalg.webp"
+      },
+      {
+        "id": "liste",
+        "title": "Hvad gemmer sig i mappen?",
+        "thumbnail": "previews/liste.webp"
+      },
+      {
+        "id": "detaljer",
+        "title": "Hvem må læse målingerne?",
+        "thumbnail": "previews/detaljer.webp"
+      },
+      {
+        "id": "mellemrum",
+        "title": "Når et filnavn består af to ord",
+        "thumbnail": "previews/mellemrum.webp"
+      },
+      {
+        "id": "taster",
+        "title": "Hvordan retter du en lang kommando?",
+        "thumbnail": "previews/taster.webp"
+      },
+      {
+        "id": "laes",
+        "title": "Læs filen uden at skifte mappe",
+        "thumbnail": "previews/laes.webp"
+      },
+      {
+        "id": "log",
+        "title": "Hvad skete der klokken 09.14?",
+        "thumbnail": "previews/log.webp"
+      },
+      {
+        "id": "nattevagt",
+        "title": "Din tur ved terminalen",
+        "thumbnail": "previews/nattevagt.webp"
+      },
+      {
+        "id": "terminal",
+        "title": "Prøv Knuds terminal",
+        "thumbnail": "previews/terminal.webp"
+      },
+      {
+        "id": "maaling",
+        "title": "Hvilken måling skiller sig ud?",
+        "thumbnail": "previews/maaling.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Hvad fortæller fejlbeskeden?",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "hjemtur",
+        "title": "Hvor står Knud til sidst?",
+        "thumbnail": "previews/hjemtur.webp"
+      },
+      {
+        "id": "husk",
+        "title": "Sådan finder du vej igen",
+        "thumbnail": "previews/husk.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvorfor virker kommandoen?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "materialer",
+        "title": "Prøv på en Linux-maskine",
+        "thumbnail": "previews/materialer.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "To veje til samme fil",
+        "thumbnail": "previews/aflever.webp"
+      }
+    ],
+    "cover": "previews/linux.webp"
   }
 ]

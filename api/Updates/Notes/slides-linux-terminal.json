@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-15",
+  "title": "Find vej i Linux med Knud",
+  "description": "Søg efter Knud i Slides. Åbn Find vej i Linux med Knud, vælg Overblik og derefter Prøv Knuds terminal. Skriv cd igloo og tryk Enter. Følg markeringen i filtræet, find målingen på 99 °C og se, om du kan finde hjem igen.",
+  "link": { "path": "/slides/linux-terminal", "label": "Åbn Knuds slides om Linux" },
+  "after": {
+    "id": "slides-linux-terminal",
+    "alt": "Knuds terminal viser tre målinger fra temperature.csv. I filtræet er mappen igloo markeret med Du er her."
+  },
+  "authors": ["Mathias"]
+}
