@@ -19,6 +19,10 @@ public sealed class ProjectRepository
     public string Status { get; set; } = "pending";
     public string? Error { get; set; }
     public string? Template { get; set; }
+    // Frozen before the first network call, even if GitHub's reply never reaches LUP.
+    public string? ProvisionName { get; set; }
+    // Preserve the choice across retries, including reservations from before public projects.
+    public bool IsPublic { get; set; }
     public long? RepositoryId { get; set; }
     public string? FullName { get; set; }
     public string? Url { get; set; }

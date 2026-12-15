@@ -1,3 +1,4 @@
+using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
@@ -13,26 +14,47 @@ public sealed partial class GitHubClassroomController
     {
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
         var policy = await db.ProjectGitPolicies.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == holdId, ct);
-        if (policy == null)
-        {
-            var draft = await db.ProjectHoldSettings.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == holdId, ct);
-            if (draft == null) return NoContent();
-            return Ok(new SaveProjectGitPolicy(Guid.Empty, draft.AllowEmpty,
-                (draft.Templates ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
-        }
-        return Ok(new SaveProjectGitPolicy(policy.BindingId, policy.AllowEmpty,
-            ProjectGitService.Options(policy).Select(x => x.FullName).ToArray(), policy.Version, policy.Paused));
+        var settings = await db.ProjectHoldSettings.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == holdId, ct);
+        if (policy == null && settings == null && !github.ManagedGit) return NoContent();
+        var bindingId = policy?.BindingId ?? Guid.Empty;
+        if (policy != null && await db.ClassroomBindings.AnyAsync(b => b.Id == policy.BindingId && b.TeacherSub == Guid.Empty, ct))
+            bindingId = Guid.Empty;
+        var templates = policy == null
+            ? (settings?.Templates ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            : ProjectGitService.Options(policy).Select(x => x.FullName).ToArray();
+        return Ok(new SaveProjectGitPolicy(bindingId, policy?.AllowEmpty ?? settings?.AllowEmpty ?? true, templates,
+            policy?.Version ?? 0, policy?.Paused ?? false, settings?.SubjectName, github.ManagedGit,
+            github.ManagedGit ? github.ManagedTemplates : null));
     }
 
     [HttpPut("holds/{holdId:guid}/project-git")]
     public async Task<IActionResult> SetProjectPolicy(Guid holdId, SaveProjectGitPolicy input, CancellationToken ct)
     {
-        if (!await access.CanManageAsync(holdId, User, ct) || await OwnBinding(holdId, input.BindingId, ct) is not { } binding)
-            return NotFound();
+        if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
+        if (input.SubjectName?.Length > 120 || input.SubjectName?.Any(char.IsControl) == true)
+            throw Failure(400, "Fagets navn skal stå på én linje og må højst være 120 tegn.");
+        var binding = input.BindingId == Guid.Empty && github.ManagedGit
+            ? await new ProjectGitService(db, github).DefaultBindingAsync(holdId, true, ct)
+            : await OwnBinding(holdId, input.BindingId, ct);
+        if (binding == null) return NotFound();
         var existing = await db.ProjectGitPolicies.SingleOrDefaultAsync(p => p.HoldId == holdId, ct);
         if (input.Version != (existing?.Version ?? 0)) throw Failure(409, "Git-indstillingerne er ændret. Hent dem igen.");
         var replacement = await ProjectGitService.MakePolicyAsync(github, binding, input.AllowEmpty, input.Templates, ct);
         replacement.Paused = input.Paused;
+        var settings = await db.ProjectHoldSettings.SingleOrDefaultAsync(s => s.HoldId == holdId, ct);
+        var subject = string.IsNullOrWhiteSpace(input.SubjectName) ? null : input.SubjectName.Trim();
+        if (settings == null && subject != null)
+        {
+            settings = new ProjectHoldSettings { HoldId = holdId, TeacherSub = Subject, RequestId = Guid.NewGuid() };
+            db.ProjectHoldSettings.Add(settings);
+        }
+        if (settings != null)
+        {
+            settings.SubjectName = subject;
+            settings.AllowEmpty = input.AllowEmpty;
+            settings.Templates = string.Join('\n', ProjectGitService.Options(replacement).Select(x => x.FullName));
+            settings.Version++;
+        }
         if (existing == null) db.ProjectGitPolicies.Add(replacement);
         else
         {
@@ -59,6 +81,7 @@ public sealed partial class GitHubClassroomController
     public async Task<IActionResult> CreateProjectTemplate(Guid holdId, Guid bindingId, CreateProjectTemplate input, CancellationToken ct)
     {
         if (!await access.CanManageAsync(holdId, User, ct) || await OwnBinding(holdId, bindingId, ct) is not { } binding) return NotFound();
+        ProjectGitService.RequireDestination(binding);
         return Ok(await github.CreateTemplateAsync(Credential(binding), input, ct));
     }
 
@@ -67,7 +90,8 @@ public sealed partial class GitHubClassroomController
     {
         var projects = new ProjectAccess(db);
         if (!await projects.CanReadAsync(id, User, ct)) return NotFound();
-        return Ok(await new ProjectGitService(db, github).StateAsync(id, Subject, await projects.CanEditAsync(id, User, ct), ct));
+        return Ok(await new ProjectGitService(db, github).StateAsync(id, Subject, await projects.CanEditAsync(id, User, ct), ct,
+            await projects.CanManageAsync(id, User, ct)));
     }
 
     [HttpPost("projects/{id:guid}/choose")]

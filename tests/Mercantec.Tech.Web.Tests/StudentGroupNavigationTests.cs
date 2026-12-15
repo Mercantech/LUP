@@ -73,7 +73,33 @@ public sealed class StudentGroupNavigationTests
         Assert.All(handler.Methods, method => Assert.Equal(HttpMethod.Get, method));
     }
 
-    private sealed class GroupHandler(Guid holdId, GroupSetView[] sets, NotionGroupView[] groups, NotionHoldMember[] members) : HttpMessageHandler
+    [Fact]
+    public async Task TeacherCanChangeGeneratedNamesBeforeSavingManualAndDrawnGroups()
+    {
+        var hold = Guid.NewGuid();
+        var handler = new GroupHandler(hold, [], [], [new(Guid.NewGuid(), "Ali", []), new(Guid.NewGuid(), "Maja", [])], true);
+        await using var context = await LearningUiTestContext.CreateAsync(handler, teacher: true, configure: services =>
+        { services.AddSingleton<NotionClient>(); services.AddSingleton<GroupSetsClient>(); });
+        var page = context.Render<HoldGroups>(parameters => parameters.Add(p => p.HoldId, hold));
+        var name = page.WaitForElement(".hold-group-name input").GetAttribute("value");
+        Assert.False(string.IsNullOrWhiteSpace(name));
+        page.Find(".hold-group-name button").Click();
+        Assert.NotEqual(name, page.Find(".hold-group-name input").GetAttribute("value"));
+        page.FindAll(".hold-group-modes button")[1].Click();
+        page.Find(".hold-roulette-form input[type=number]").Change("1");
+        page.Find(".hold-roulette-form input[maxlength]").Change("H2");
+        page.Find(".hold-roulette-form").Submit();
+        string[] Names() => page.FindAll(".hold-group-preview .hold-group-card input").Select(i => i.GetAttribute("value")!).ToArray();
+        var names = Names();
+        Assert.Equal(2, names.Distinct().Count());
+        Assert.All(names, value => Assert.StartsWith("H2 ", value));
+        page.Find(".hold-group-preview .hold-group-card button").Click();
+        Assert.NotEqual(names[0], Names()[0]);
+        Assert.Equal(names[1], Names()[1]);
+        Assert.All(handler.Methods, method => Assert.Equal(HttpMethod.Get, method));
+    }
+
+    private sealed class GroupHandler(Guid holdId, GroupSetView[] sets, NotionGroupView[] groups, NotionHoldMember[] members, bool canManage = false) : HttpMessageHandler
     {
         public List<HttpMethod> Methods { get; } = [];
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -82,7 +108,7 @@ public sealed class StudentGroupNavigationTests
             var path = request.RequestUri!.AbsolutePath;
             object body = path switch
             {
-                "/api/notion/holds" => new[] { new NotionHold(holdId, "Spiludvikling", false) },
+                "/api/notion/holds" => new[] { new NotionHold(holdId, "Spiludvikling", canManage) },
                 var value when value == $"/api/notion/holds/{holdId}/members" => members,
                 var value when value == $"/api/notion/holds/{holdId}/groups" => groups,
                 var value when value == $"/api/holds/{holdId}/group-sets" => sets,

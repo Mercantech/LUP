@@ -13,6 +13,8 @@ public sealed class GroupProject
     public DateOnly? StartsOn { get; set; }
     public DateOnly? EndsOn { get; set; }
     public bool Imported { get; set; }
+    // Legacy projects are never silently enrolled in organization-wide provisioning.
+    public bool AutomaticGit { get; set; }
     public bool GitPaused { get; set; }
     public bool Archived { get; set; }
     public int Version { get; set; }
@@ -31,6 +33,7 @@ public sealed class ProjectHoldSettings
     public Guid RequestId { get; set; }
     public Guid TeacherSub { get; set; }
     public string Fingerprint { get; set; } = "";
+    public string? SubjectName { get; set; }
     public string ClassName { get; set; } = "";
     public string TitlePattern { get; set; } = "{gruppe}";
     public DateOnly? StartsOn { get; set; }

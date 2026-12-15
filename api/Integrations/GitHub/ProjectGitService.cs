@@ -17,6 +17,7 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
     public static async Task<ProjectGitPolicy> MakePolicyAsync(GitHubClassroomClient github, ClassroomOrganizationBinding binding,
         bool allowEmpty, string[] templates, CancellationToken ct)
     {
+        RequireDestination(binding);
         if (templates == null || templates.Length > 20 || templates.Any(string.IsNullOrWhiteSpace) || !allowEmpty && templates.Length == 0)
             throw new ClassroomGitHubException(400, "Vælg mindst én mulighed og højst 20 skabeloner.");
         var org = Credential(binding);
@@ -48,7 +49,7 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
         db.ProjectRepositories.Add(new()
         {
             ProjectId = projectId, BindingId = row.BindingId, RepositoryId = legacy.RepositoryId, TeamId = legacy.TeamId,
-            FullName = legacy.FullName, Url = legacy.Url, Template = legacy.Template, Status = "pending", Version = 1
+            FullName = legacy.FullName, Url = legacy.Url, IsPublic = !legacy.IsPrivate, Template = legacy.Template, Status = "pending", Version = 1
         });
         if (legacy.TeamId.HasValue)
         {
@@ -68,8 +69,10 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
                          where r.ProjectId == projectId select new { r.RepositoryId, Binding = b }).SingleOrDefaultAsync(ct);
         if (row == null)
         {
+            var automatic = AutomaticCandidates(db, github?.ManagedGit == true);
             if (!await db.GroupProjects.AnyAsync(p => p.Id == projectId && !p.GitPaused &&
-                db.ProjectGitPolicies.Any(x => x.HoldId == p.HoldId), ct)) return false;
+                (db.ProjectGitPolicies.Any(x => x.HoldId == p.HoldId) ||
+                    automatic.Any(a => a.Id == p.Id)), ct)) return false;
             if (revision.GitHubCommitUrl == null) revision.GitHubCaptureStatus = "unavailable";
             return true;
         }
@@ -88,7 +91,7 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
         return true;
     }
 
-    internal async Task<ProjectGitState> StateAsync(Guid id, Guid sub, bool canEdit, CancellationToken ct)
+    internal async Task<ProjectGitState> StateAsync(Guid id, Guid sub, bool canEdit, CancellationToken ct, bool canManage = false)
     {
         var project = await db.GroupProjects.AsNoTracking().SingleAsync(p => p.Id == id, ct);
         var policy = await db.ProjectGitPolicies.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == project.HoldId, ct);
@@ -100,16 +103,37 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
             m.UserSub.HasValue ? grants.GetValueOrDefault(m.UserSub.Value)?.Status ?? "unlinked" : "shadow",
             m.UserSub == sub)).ToArray();
         var disabled = policy?.Paused == true || await db.ProjectHoldSettings.AnyAsync(p => p.HoldId == project.HoldId && p.AutomationPaused, ct);
+        var destination = Destinations(db).Where(b => b.HoldId == project.HoldId);
+        bool auto = false;
+        string? error = repo?.Error;
+        if (repo == null && !disabled && !project.Archived && !project.GitPaused)
+        {
+            if (policy != null && !await destination.AnyAsync(b => b.Id == policy.BindingId, ct))
+            {
+                policy = null;
+                error = "Underviseren skal skifte projektets forbindelse til Mercantec-GHC.";
+            }
+            else if (policy == null && project.AutomaticGit)
+            {
+                auto = await AutomaticCandidates(db, github.ManagedGit).AnyAsync(p => p.Id == id, ct);
+                if (!auto) error = "Underviseren skal bekræfte adgang og valget af skabeloner til Mercantec-GHC.";
+            }
+        }
         var status = project.Archived ? "archived" : project.GitPaused || disabled && repo?.RepositoryId == null ? "paused" :
-            repo?.Status ?? (policy == null ? "setup" : policy.AutoProvision ? "pending" : "choice");
+            repo?.Status ?? (auto || policy?.AutoProvision == true ? "pending" : policy == null ? "setup" : "choice");
         if (status == "ready" && members.Any(m => m.Status != "active")) status = "access";
-        return new(status, repo?.Error, repo?.FullName, repo?.Url, repo?.DefaultBranch, repo?.Template,
+        var canRename = (canEdit || canManage) && !disabled && !project.GitPaused && !project.Archived &&
+            repo is { Status: "ready", RepositoryId: > 0, ProvisionName: not null } &&
+            await destination.AnyAsync(b => b.Id == repo.BindingId, ct);
+        var suggested = repo?.FullName ?? (project.AutomaticGit || policy != null || repo?.ProvisionName != null
+            ? $"{ProjectGitDefaults.Organization}/{repo?.ProvisionName ?? await RepositoryNameAsync(id, ct)}" : null);
+        return new(status, error, repo?.FullName, repo?.Url, repo?.DefaultBranch, repo?.Template,
             policy?.AllowEmpty == true, repo == null ? Options(policy) : [], policy?.Version ?? 0, members,
-            canEdit && !project.Archived && status != "paused");
+            canEdit && !project.Archived && status != "paused", canRename, suggested, repo?.IsPublic ?? true);
     }
 
     // The policy lock serializes changes to the offer. The group lock also covers Classroom acceptance.
-    internal async Task<ProjectRepository?> ReserveAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct)
+    internal async Task<ProjectRepository?> ReserveAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct, bool classroom = false)
     {
         await db.LearningGroups.Where(g => g.Id == id).ExecuteUpdateAsync(s => s.SetProperty(g => g.Name, g => g.Name), ct);
         var project = await ProjectAccess.Active(db).AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, ct);
@@ -124,9 +148,13 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
                 throw new ClassroomGitHubException(409, "Gruppen har allerede valgt et andet udgangspunkt. Opdatér visningen.");
             return repo;
         }
+        // Serialise the first hold-specific connection across parallel group reservations.
+        await db.Hold.Where(h => h.Id == project.HoldId)
+            .ExecuteUpdateAsync(set => set.SetProperty(h => h.Name, h => h.Name), ct);
         await db.ProjectGitPolicies.Where(p => p.HoldId == project.HoldId)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version), ct);
         var policy = await db.ProjectGitPolicies.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == project.HoldId, ct);
+        if (policy == null && choice == null && !classroom) return await AutomaticReservationAsync(project, ct);
         if (policy == null || policy.Paused || choice == null && !policy.AutoProvision) return null;
         if (choice != null && choice.Version != policy.Version)
             throw new ClassroomGitHubException(409, "Underviseren har ændret valgmulighederne. Opdatér, og vælg igen.");
@@ -134,7 +162,10 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
         var selected = choice == null ? options.SingleOrDefault()?.FullName : choice.Template;
         if (selected == null ? !policy.AllowEmpty : !options.Any(x => x.FullName == selected))
             throw new ClassroomGitHubException(400, "Vælg en af holdets muligheder.");
-        repo = new() { ProjectId = id, BindingId = policy.BindingId, Template = selected, Version = 1 };
+        if (!await Destinations(db).AnyAsync(b => b.Id == policy.BindingId && b.HoldId == project.HoldId, ct))
+            throw new ClassroomGitHubException(409, "Underviseren skal forbinde holdet med Mercantec-GHC.");
+        repo = new() { ProjectId = id, BindingId = policy.BindingId, Template = selected, IsPublic = true, Version = 1,
+            ProvisionName = await RepositoryNameAsync(id, ct) };
         db.ProjectRepositories.Add(repo);
         await db.SaveChangesAsync(ct);
         return repo;

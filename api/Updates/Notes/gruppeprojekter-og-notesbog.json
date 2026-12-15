@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-14",
-  "title": "Hver gruppe får et projekt og en fælles notesbog",
-  "description": "Vælg Nyt hold under Mine hold, og fordel eleverne i grupper. Også en elev, der arbejder alene, får et projekt. Åbn Gruppeprojekter på holdet for at følge arbejdet. Fra Mine projekter kan eleverne vælge Git og README, skrive sammen i Notesbog og bruge Video og billede. En godkendt demovideo løser den tilknyttede videoquest for hele gruppen.",
+  "date": "2026-12-15",
+  "title": "Nye grupper får et navn, et projekt og et offentligt GitHub-repo",
+  "description": "Vælg Nyt hold under Mine hold. Hver gruppe, også med én elev, får et tilfældigt navn, et projekt og en fælles notesbog. Når GitHub er forbundet, opretter LUP et offentligt repo i Mercantec-GHC med fagets og gruppens navn. Alle kan læse kode og README. Vælg Offentlige repos på GitHub under Mine projekter. I projektet kan du ændre gruppenavnet via Redigér projekt og vælge Omdøb repo under Git og README. En gyldig demovideo under Video og billede løser den tilknyttede quest for hele gruppen.",
   "link": { "path": "/projects/mine", "label": "Åbn Mine projekter" },
   "after": {
     "id": "gruppeprojekter-og-notesbog",
-    "alt": "Projektet Klima i klasselokalet med fanerne Overblik, Video og billede, Git og README og Notesbog. Anna og Emil deler en forside og har hver en underside."
+    "alt": "Fanen Git og README viser det offentlige repo Mercantec-GHC/programmering-raske-oddere-00000078 og knapperne Redigér projekt og Omdøb repo."
   }
 }

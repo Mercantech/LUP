@@ -20,10 +20,10 @@ public partial class ForloebController
         var draft = await db.ProjectHoldDrafts.AsNoTracking().SingleOrDefaultAsync(d => d.TeacherSub == owner, ct);
         var teachers = await db.ProfileNames.Where(n => n.UserSub != owner && db.Forloeb.Any(f => f.CreatedBySub == n.UserSub))
             .OrderBy(n => n.DisplayName).Select(n => new GuideChoice(n.UserSub, n.DisplayName)).ToArrayAsync(ct);
-        var bindings = await db.ClassroomBindings.Where(b => b.TeacherSub == owner).OrderBy(b => b.Login)
-            .Select(b => new GuideChoice(b.Id, b.Login)).ToArrayAsync(ct);
-        return Ok(new GuideOptions(teachers, bindings.DistinctBy(b => b.Name).ToArray(),
-            draft == null ? null : JsonSerializer.Deserialize<ProjectHoldGuide>(draft.Content)));
+        var preferred = await ProjectGitService.PreferredConnectionAsync(db, owner, ct);
+        return Ok(new GuideOptions(teachers, preferred is Guid id ? [new GuideChoice(id, ProjectGitDefaults.Organization)] : [],
+            draft == null ? null : JsonSerializer.Deserialize<ProjectHoldGuide>(draft.Content),
+            github?.ManagedGit == true, github?.ManagedGit == true ? github.ManagedTemplates : null));
     }
 
     [HttpPut("guide/draft")]
@@ -60,7 +60,7 @@ public partial class ForloebController
         if (list == null) return StatusCode(503, new { error = "hold_template_goals_unavailable" });
         var quests = await StandardQuestCopies.Catalog(db.StandardQuests.Where(q => q.Plans.Any(p => p.TemplateSlug == template.Slug)))
             .ToArrayAsync(ct);
-        return Ok(new GuidePlan(list.Select(g => g.SubjectName).Distinct().ToArray(),
+        return Ok(new GuidePlan(list.Select(g => g.SubjectName.Trim()).Where(n => n.Length > 0).Distinct().ToArray(),
             list.Select(g => $"{g.SubjectName} · {g.Number}. {g.Text}").ToArray(), quests));
     }
 
@@ -82,18 +82,27 @@ public partial class ForloebController
         List<Membership>? imported, CancellationToken ct)
     {
         if (setup.Name is not { Length: > 0 and <= 200 } || setup.Description is not { Length: <= 2000 } ||
+            setup.SubjectName?.Length > 120 || setup.SubjectName?.Any(char.IsControl) == true ||
             setup.ClassName is not { Length: <= 200 } || setup.EndsOn < setup.StartsOn ||
             setup.TitlePattern is not { Length: > 0 and <= 68 } || !setup.TitlePattern.Contains("{gruppe}") ||
             setup.TitlePattern.IndexOf("{gruppe}", StringComparison.Ordinal) != setup.TitlePattern.LastIndexOf("{gruppe}", StringComparison.Ordinal) ||
             setup.Pupils is not { Count: <= 250 } || setup.Pupils.Any(p => p == null || string.IsNullOrWhiteSpace(p.Name) ||
                 p.Name.Length > 200 || p.Group is not { Length: <= 120 } || p.UserSub == Guid.Empty ||
                 p.LectioId is { Length: > 64 } || p.UserSub == null && string.IsNullOrWhiteSpace(p.LectioId)) ||
-            setup.Groups().Any(g => g.Count() > 100) || setup.Teachers is not { Count: <= 30 } ||
+            setup.Teachers is not { Count: <= 30 } ||
             setup.Standards == null || setup.Standards.Any(q => q == null) ||
             setup.Templates is not { Length: <= 4000 } || setup.TemplateNames().Length > 20 ||
             (!setup.AllowEmpty && setup.TemplateNames().Length == 0) || setup.CourseTitle is not { Length: <= 200 } ||
             setup.Goals is not { Length: <= 8000 } || setup.GroupSet is not { Length: <= 120 })
             return BadRequest(new { error = "invalid_guide" });
+        var fingerprint = Fingerprint(setup);
+        // Keep the original request unchanged for idempotent retries after a concurrent save.
+        if (setup.GroupMode is "solo" or "random")
+        {
+            setup = JsonSerializer.Deserialize<ProjectHoldGuide>(JsonSerializer.SerializeToUtf8Bytes(setup))!;
+            setup.NormalizeGeneratedGroups();
+        }
+        if (setup.Groups().Any(g => g.Count() > 100)) return BadRequest(new { error = "invalid_guide" });
         var teachers = setup.Teachers.Distinct().Where(t => t != owner).ToArray();
         if (await db.Forloeb.Where(f => teachers.Contains(f.CreatedBySub)).Select(f => f.CreatedBySub).Distinct().CountAsync(ct) != teachers.Length)
             return BadRequest(new { error = "invalid_teacher" });
@@ -151,20 +160,33 @@ public partial class ForloebController
             return BadRequest(new { error = "unpublished_course" });
         var config = new ProjectHoldSettings
         {
-            HoldId = hold.Id, TeacherSub = owner, RequestId = setup.RequestId, Fingerprint = Fingerprint(setup),
+            HoldId = hold.Id, TeacherSub = owner, RequestId = setup.RequestId, Fingerprint = fingerprint,
+            SubjectName = string.IsNullOrWhiteSpace(setup.SubjectName) ? null : setup.SubjectName.Trim(),
             ClassName = setup.ClassName.Trim(), TitlePattern = setup.TitlePattern.Trim(), StartsOn = setup.StartsOn, EndsOn = setup.EndsOn,
             DefaultCourseId = setup.LinkCourse ? course?.Id : null, AllowEmpty = setup.AllowEmpty,
             Templates = string.Join('\n', setup.TemplateNames()), Version = 1
         };
         db.ProjectHoldSettings.Add(config);
+        ClassroomOrganizationBinding? binding = null;
         if (setup.BindingId.HasValue)
         {
-            var binding = await db.ClassroomBindings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == setup.BindingId && b.TeacherSub == owner, ct);
-            if (binding == null || github == null) return BadRequest(new { error = "invalid_git" });
-            binding.Id = Guid.NewGuid();
-            binding.HoldId = hold.Id;
+            var selectedBinding = await ProjectGitService.Destinations(db).AsNoTracking()
+                .SingleOrDefaultAsync(b => b.Id == setup.BindingId && b.TeacherSub == owner, ct);
+            if (selectedBinding == null || github == null) return BadRequest(new { error = "invalid_git" });
+            binding = ProjectGitService.ForHold(selectedBinding, hold.Id);
+        }
+        else if (github?.ManagedGit == true)
+            binding = ProjectGitService.ManagedBinding(hold.Id, github);
+        if (binding != null && github != null)
+        {
             db.ClassroomBindings.Add(binding);
-            try { db.ProjectGitPolicies.Add(await ProjectGitService.MakePolicyAsync(github, binding, setup.AllowEmpty, setup.TemplateNames(), ct)); }
+            try
+            {
+                // A standard repository needs no remote lookup until the first group is ready.
+                db.ProjectGitPolicies.Add(setup.TemplateNames().Length == 0
+                    ? new ProjectGitPolicy { HoldId = hold.Id, BindingId = binding.Id, AllowEmpty = true, AutoProvision = true, Version = 1 }
+                    : await ProjectGitService.MakePolicyAsync(github, binding, setup.AllowEmpty, setup.TemplateNames(), ct));
+            }
             catch (Exception ex) when (ex is ClassroomGitHubException or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             { return BadRequest(new { error = "invalid_git" }); }
         }

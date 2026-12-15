@@ -52,7 +52,7 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         if (!await ValidSet(holdId, request.GroupSetId, ct)) return BadRequest(new { error = "invalid_group_set" });
         var members = await ValidMembers(holdId, request, ct);
         if (members is null) return BadRequest(new { error = "invalid_group" });
-        var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = holdId, Name = request.Name.Trim(), GroupSetId = request.GroupSetId };
+        var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = holdId, Name = request.Name?.Trim() ?? "", GroupSetId = request.GroupSetId };
         foreach (var member in members) group.Members.Add(new() { Membership = member, MembershipId = member.Id });
         if (request.RequestId == Guid.Empty) return BadRequest(new { error = "invalid_request_id" });
         var result = await GroupCreation.SaveAsync(db, group, request.RequestId, ct);
@@ -70,7 +70,7 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         if (setId != group.GroupSetId && await db.QuestSubmissions.AnyAsync(s => s.GroupId == groupId, ct))
             return Conflict(new { error = "group_set_in_use" });
         var members = await ValidMembers(holdId, request, ct);
-        if (members is null) return BadRequest(new { error = "invalid_group" });
+        if (members is null || string.IsNullOrWhiteSpace(request.Name)) return BadRequest(new { error = "invalid_group" });
         if (group.Version != request.Version) return Conflict(new { error = "group_changed" });
         group.Name = request.Name.Trim(); group.GroupSetId = setId; group.Version++;
         var wanted = members.Select(m => m.Id).ToHashSet();
@@ -120,7 +120,8 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         if (request.RequestId == Guid.Empty || request.Groups is null || request.Groups.Length is < 1 or > 100
             || request.Groups.Any(g => g is null || !ValidShape(g))
             || request.Groups.Any(g => g.GroupSetId is not null && g.GroupSetId != request.GroupSetId)
-            || request.Groups.Select(g => g.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.Groups.Length)
+            || request.Groups.Where(g => !string.IsNullOrWhiteSpace(g.Name))
+                .GroupBy(g => g.Name!.Trim(), StringComparer.OrdinalIgnoreCase).Any(names => names.Count() > 1))
             return BadRequest(new { error = "invalid_group_batch" });
 
         var ids = request.Groups.SelectMany(g => g.MembershipIds).ToArray();
@@ -138,7 +139,7 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         if (members.Count != ids.Length) return BadRequest(new { error = "invalid_group_batch" });
         var groups = request.Groups.Select((draft, ordinal) =>
         {
-            var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = holdId, Name = draft.Name.Trim(), GroupSetId = request.GroupSetId,
+            var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = holdId, Name = draft.Name?.Trim() ?? "", GroupSetId = request.GroupSetId,
                 BatchRequestId = request.RequestId, BatchOrdinal = request.RequestId is null ? null : ordinal,
                 BatchFingerprint = request.RequestId is null ? null : fingerprint };
             foreach (var id in draft.MembershipIds) group.Members.Add(new() { MembershipId = id, Membership = members[id] });
@@ -167,7 +168,7 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
             HoldId = holdId, request.GroupSetId,
-            Groups = request.Groups.Select(g => new { Name = g.Name.Trim(), MembershipIds = g.MembershipIds.Order().ToArray() }).ToArray()
+            Groups = request.Groups.Select(g => new { Name = g.Name?.Trim() ?? "", MembershipIds = g.MembershipIds.Order().ToArray() }).ToArray()
         })));
 
     private async Task<NotionGroupView[]> AccessibleGroups(Guid holdId, CancellationToken ct)
@@ -191,7 +192,7 @@ public sealed class NotionGroupsController(AppDbContext db, CourseAccess access)
         return members.Count == request.MembershipIds.Length ? members : null;
     }
     private static bool ValidShape(SaveNotionGroup request) =>
-        !string.IsNullOrWhiteSpace(request.Name) && request.Name.Length <= 120 && !request.Name.Any(char.IsControl)
+        request.Name is not { Length: > 120 } && request.Name?.Any(char.IsControl) != true
         && request.MembershipIds is not null && request.MembershipIds.Length is >= 1 and <= 250
         && request.MembershipIds.Distinct().Count() == request.MembershipIds.Length;
     private static NotionGroupView View(LearningGroup group) => new(group.Id, group.HoldId, group.Name, group.Version,

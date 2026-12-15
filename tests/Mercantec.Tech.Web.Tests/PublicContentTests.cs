@@ -19,6 +19,9 @@ public sealed class PublicContentTests
     [InlineData("/courses/template/h2#theory")]
     [InlineData("/subjects/iot/mqtt")]
     [InlineData("/explore/modules")]
+    [InlineData("/projects")]
+    [InlineData("/projects/?q=web#gallery")]
+    [InlineData("/explore/projects")]
     [InlineData("/explore/projects/sensorstation")]
     [InlineData("/badges/hawaii")]
     [InlineData("/characters")]
@@ -42,6 +45,9 @@ public sealed class PublicContentTests
     [InlineData("/notion/30000000-0000-0000-0000-000000000001?published=true")]
     [InlineData("/courses/30000000-0000-0000-0000-000000000001")]
     [InlineData("/projects/mine")]
+    [InlineData("/projects/group/30000000-0000-0000-0000-000000000001/git?public=true")]
+    [InlineData("/projects/game-design")]
+    [InlineData("/projects/private")]
     [InlineData("/progress/badges")]
     [InlineData("/calendar")]
     [InlineData("/learning/h3/days/2026-11-06")]
@@ -66,6 +72,15 @@ public sealed class PublicContentTests
         Assert.Single(PublicGlobalSearch.Search(query), hit => hit.Href == "/info");
     }
 
+
+    [Fact]
+    public void Public_search_links_to_the_catalog_and_keeps_personal_projects_separate()
+    {
+        var hits = PublicGlobalSearch.Search("Projekter").ToArray();
+        Assert.Equal("Projekter", Assert.Single(hits, hit => hit.Href == "/projects").Title);
+        Assert.DoesNotContain(hits, hit => hit.Href == "/projects/mine");
+        Assert.Contains(PublicGlobalSearch.MemberPages(), hit => hit.Href == "/projects/mine");
+    }
 
     [Fact]
     public void EveryPublicSearchResultOpensAnAllowedRoute()

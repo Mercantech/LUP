@@ -92,6 +92,43 @@ public sealed class ProjectHoldGuideTests : IAsyncLifetime
         new JsonSerializerOptions(JsonSerializerDefaults.Web)).GetProperty("hold").GetProperty("id").GetGuid();
 
     [Fact]
+    public async Task SoloGuideGeneratesAnonymousStableNamesWithoutOverwritingCustomNames()
+    {
+        var input = Manual();
+        input.SubjectName = "  Spiludvikling  ";
+        input.GroupMode = "solo";
+        input.Pupils[0].Group = "1 · Maja";
+        input.Pupils[1].Group = "";
+        input.Pupils[2].Group = ProjectNames.Group(input.RequestId, 0);
+        var created = HoldId(Assert.IsType<CreatedAtActionResult>((await Guide(owner).Create(Body(input), default)).Result));
+        db.ChangeTracker.Clear();
+        var replay = await Guide(owner).Create(Body(input), default);
+        Assert.Equal(created, HoldId(Assert.IsType<OkObjectResult>(replay.Result)));
+        Assert.Equal("Spiludvikling", (await db.ProjectHoldSettings.SingleAsync()).SubjectName);
+        var groups = await db.LearningGroups.Include(g => g.Members).ToArrayAsync();
+        Assert.Equal(3, groups.Length);
+        Assert.All(groups, g => Assert.Single(g.Members));
+        for (var i = 0; i < 3; i++)
+            Assert.Single(groups, g => g.Name == ProjectNames.Group(input.RequestId, i));
+        Assert.Equal(3, await db.GroupProjects.CountAsync(p => p.AutomaticGit && !p.GitPaused));
+        Assert.Empty(await db.ProjectRepositories.ToArrayAsync());
+    }
+
+    [Fact]
+    public void RandomGuideKeepsGroupAssignmentsWhenRestoringOldNumberedNames()
+    {
+        var input = Manual();
+        input.GroupMode = "random";
+        input.Pupils[0].Group = input.Pupils[1].Group = "Gruppe 1";
+        input.Pupils[2].Group = "Gruppe 2";
+        input.NormalizeGeneratedGroups();
+        input.NormalizeGeneratedGroups();
+        Assert.Equal(ProjectNames.Group(input.RequestId), input.Pupils[0].Group);
+        Assert.Equal(input.Pupils[0].Group, input.Pupils[1].Group);
+        Assert.Equal(ProjectNames.Group(input.RequestId, 1), input.Pupils[2].Group);
+    }
+
+    [Fact]
     public async Task ManualHoldPublishesTwoProjectsOneScopedVideoRuleAndReplaysWithoutDuplicates()
     {
         var input = Manual();

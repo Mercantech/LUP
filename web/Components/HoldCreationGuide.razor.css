@@ -22,7 +22,9 @@ details,.choice{padding:16px 18px;border-radius:12px;border:1px solid var(--rule
 details p,details label,.choice .field{display:block;margin-top:14px}
 .message,.notice{border-radius:12px;padding:18px;background:var(--tint);line-height:1.6}.message p{color:var(--ink)}.message .actions{margin-top:14px}
 .notice{background:var(--peach)}.notice p{color:inherit}.student{border-bottom:1px solid var(--rule);padding:0 0 12px}
-.student div{flex:1}.student small{display:block;font-size:.8rem;color:var(--muted)}.student input{max-width:250px;flex:1}
+.student div{flex:1}.student small{display:block;font-size:.8rem;color:var(--muted)}.student input{max-width:250px;flex:1 1 155px}
+.suggest-name{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.message .preview{margin:10px 0}.repo-name{display:block;color:var(--blue);font-size:.84rem;white-space:normal}
 .numbers{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .numbers div{padding:15px;border-radius:10px;border:1px solid var(--rule);color:var(--muted);font-size:.82rem}
 .numbers b{font:600 1.65rem 'Space Grotesk',sans-serif;display:block;color:var(--blue)}

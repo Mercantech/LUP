@@ -176,6 +176,25 @@ async function prepare(page, id) {
     await guide.getByLabel('Slutdato', { exact: true }).fill('2026-11-20');
     await guide.getByLabel('Slutdato', { exact: true }).blur();
   }
+  if (id === 'hold-project-names') {
+    await page.getByRole('button', { name: 'Nyt hold', exact: true }).click();
+    const guide = page.locator('#hold-guide');
+    await guide.getByRole('button', { name: 'Fortsæt kladde', exact: true }).click();
+    await guide.getByRole('heading', { name: 'Offentlige repos i Mercantec-GHC' }).waitFor({ state: 'visible' });
+    await guide.locator('.repo-name').filter({ hasText: 'Mercantec-GHC/programmering-raske-oddere-' }).waitFor({ state: 'visible' });
+  }
+  if (id === 'project-git' || id === 'project-repo-name') {
+    await page.locator("main.project [aria-label='Projektets Git-repository'] .repo-visibility.public")
+      .filter({ hasText: 'Offentligt repo' }).waitFor({ state: 'visible' });
+  }
+  if (id === 'project-repo-name') {
+    await page.getByRole('button', { name: 'Omdøb repo', exact: true }).click();
+    const input = page.getByLabel('Nyt navn på GitHub', { exact: true });
+    await input.fill('programmering-klima-i-klasselokalet');
+    await input.blur();
+    await page.locator('#repo-name-help code').filter({ hasText: 'Mercantec-GHC/programmering-klima-i-klasselokalet' })
+      .waitFor({ state: 'visible' });
+  }
   if (id === 'project-notes-editor') {
     await page.getByRole('button', { name: 'Historik', exact: true }).click();
     await page.locator('.history li button').first().click();
@@ -331,7 +350,7 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
   const work = async () => {
     context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: 'da-DK', timezoneId: 'Europe/Copenhagen',
       serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light' });
-    await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic, fixtures: createCaptureFixtures() }));
+    await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic, fixtures: createCaptureFixtures(scenario.id) }));
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());
     // Ambient decorations are public and need no account/avatar fixture.

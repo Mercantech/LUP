@@ -1,0 +1,16 @@
+.repo-visibility {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .8rem 1rem;
+    margin-block: .8rem;
+    color: var(--ink);
+    background: var(--tint);
+    border-radius: 12px;
+    font-size: .92rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.repo-visibility.public { background: var(--peach); }
+.repo-visibility strong { display: block; }
+.repo-visibility ::deep svg { flex: 0 0 1.15rem; width: 1.15rem; height: 1.15rem; margin-top: .13rem; }

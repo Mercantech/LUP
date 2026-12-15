@@ -4,15 +4,30 @@
     <div class="gh-head">
         <h3>GitHub</h3>
         <div class="actions">
-            @if (_git != null) { <strong role="status">@Label(_git.Status)</strong> }
+            @if (_git != null) { <strong role="status">@(_git is { IsPublic: true, Status: "access", Url: not null, Error: null } ? "Tjek skriveadgang" : Label(_git.Status))</strong> }
             <button type="button" class="secondary" disabled="@Busy" @onclick="Load">Opdatér status</button>
         </div>
     </div>
     @if (_git is { } git)
     {
+        @if (git.IsPublic)
+        {
+            <ProjectRepoNotice>
+                Alle på internettet kan se repoets navn, filer, README og historik. Del ikke personoplysninger eller adgangsnøgler.
+                Notesbogen og videoerne bliver i LUP.
+            </ProjectRepoNotice>
+        }
+        else
+        {
+            <ProjectRepoNotice IsPublic="false">Kun personer med adgang på GitHub kan se repoet.</ProjectRepoNotice>
+        }
+        @if (git.FullName == null && git.SuggestedFullName != null)
+        {
+            <p class="gh-detail">Planlagt navn på GitHub · <code>@git.SuggestedFullName</code></p>
+        }
         @if (git.Status == "setup")
         {
-            <p>@(CanManage ? "Forbind GitHub og gem holdets Git-indstillinger for at oprette gruppens repo." : "Underviseren mangler at forbinde holdet med GitHub. I kan allerede arbejde videre i projektet.")</p>
+            <p>@(git.Error ?? (CanManage ? "Forbind Mercantec-GHC og gem holdets Git-indstillinger for at oprette gruppens repo." : "Underviseren mangler at forbinde holdet med GitHub. I kan allerede arbejde videre i projektet."))</p>
         }
         else if (git.Status == "paused")
         {
@@ -45,7 +60,7 @@
                     </label>
                 }
                 <p>Første bekræftelse gælder alle gruppens quests. I får jeres egen kopi, og valget kan ikke ændres her bagefter.</p>
-                <button type="button" class="action" disabled="@(_choice == null)" @onclick="Choose">Bekræft gruppens valg</button>
+                <button type="button" class="action" disabled="@(_choice == null)" @onclick="Choose">@(git.IsPublic ? "Bekræft og opret offentligt repo" : "Bekræft gruppens valg")</button>
             </fieldset>
         }
         else
@@ -54,6 +69,32 @@
             {
                 <p><a href="@url" target="_blank" rel="noopener noreferrer">@git.FullName ↗</a>
                     @if (git.DefaultBranch != null) { <code> · @git.DefaultBranch</code> }</p>
+            }
+            @if (git.CanRenameRepository && (git.CanEdit || CanManage) && git.FullName is { } fullName)
+            {
+                @if (_expectedName == null)
+                {
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="() => BeginRename(fullName)">Omdøb repo</button>
+                }
+                else
+                {
+                    <form class="rename" @onsubmit="Rename" @onsubmit:preventDefault>
+                        <label class="field">Nyt navn på GitHub
+                            <input @bind="_repoName" @bind:event="oninput" maxlength="100" required disabled="@Busy"
+                                   aria-invalid="@(!ValidName)" aria-describedby="repo-name-help" autocapitalize="off" spellcheck="false" />
+                        </label>
+                        <small id="repo-name-help">
+                            @if (!ValidName) { @RenameProjectRepository.Hint }
+                            else { <code>@ProjectGitDefaults.Organization/@_repoName</code> }
+                        </small>
+                        @if (git.IsPublic) { <p>Vælg et offentligt navn uden personoplysninger.</p> }
+                        <p>Gruppenavnet i LUP ændres ikke. Hele gruppen får den nye GitHub-adresse. Historik og README bevares.</p>
+                        <div class="actions">
+                            <button type="submit" class="action" disabled="@(Busy || !ValidName || fullName == $"{ProjectGitDefaults.Organization}/{_repoName}")">Gem reponavn</button>
+                            <button type="button" class="secondary" disabled="@Busy" @onclick="CancelRename">Annullér</button>
+                        </div>
+                    </form>
+                }
             }
             <p class="gh-detail">@(git.Template == null ? "Standardrepo" : $"Fra skabelonen {git.Template}")</p>
             @if (git.Error != null) { <p role="alert">@git.Error</p> }
@@ -66,14 +107,14 @@
                 <ul class="gh-list">
                     @foreach (var member in git.Members)
                     {
-                        <li><span>@member.Name @(member.IsMe ? "(dig)" : "")</span><span class="gh-detail">@Label(member.Status)</span></li>
+                        <li><span>@member.Name @(member.IsMe ? "(dig)" : "")</span><span class="gh-detail">@(git.IsPublic && member.Status == "unlinked" ? "Afventer skriveadgang" : Label(member.Status))</span></li>
                     }
                 </ul>
                 @if (git.CanEdit && git.Members.Any(m => m.IsMe))
                 {
                     @if (git.Members.Any(m => m.IsMe && m.Status == "invited"))
                     {
-                        <p>Acceptér invitationen på GitHub, og bekræft derefter din adgang igen.</p>
+                        <p>Acceptér invitationen på GitHub, og bekræft derefter din skriveadgang.</p>
                     }
                     <div class="actions">
                         @if (_accounts == null)
@@ -90,7 +131,7 @@
                             <label class="field">Min GitHub-konto<select @bind="_account" disabled="@Busy">
                                 @foreach (var account in _accounts) { <option value="@account.Id">@AccountLabel(account)</option> }
                             </select></label>
-                            <button type="button" class="action" disabled="@Busy" @onclick="ConfirmAccount">Bekræft min adgang</button>
+                            <button type="button" class="action" disabled="@Busy" @onclick="ConfirmAccount">@(git.IsPublic ? "Bekræft min skriveadgang" : "Bekræft min adgang")</button>
                         }
                     </div>
                 }
@@ -98,17 +139,22 @@
         }
     }
     @if (Busy) { <p role="status">Opdaterer GitHub…</p> }
+    @if (Notice != null) { <p role="status">@Notice</p> }
     @if (Error != null) { <p role="alert">@Error</p> }
 </ClassroomSurface>
 
 @if (_git is { Url: not null } state && RepoUrl(state.Url) is { } link)
 {
-    <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="state.CanEdit" RepositoryUrl="@link" />
+    <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="state.CanEdit" IsPublic="state.IsPublic" RepositoryUrl="@link" />
 }
 
 @code {
     [Parameter, EditorRequired] public Guid ProjectId { get; set; }
     [Parameter] public bool CanManage { get; set; }
+    [Parameter] public string? GroupName { get; set; }
+    private string? _previousGroup, _expectedName;
+    private string _repoName = "";
+    private bool ValidName => RenameProjectRepository.IsValid(_repoName);
     private ProjectGitState? _git;
     private GitHubAccountSummary[]? _accounts;
     private long _account;
@@ -117,9 +163,16 @@
     private string ChoiceName => $"project-template-{ProjectId:N}";
     protected override async Task OnInitializedAsync()
     {
+        _previousGroup = GroupName;
         var life = Lifetime;
         await Load();
         _ = WatchProvisioning(life);
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_previousGroup == GroupName) return;
+        _previousGroup = GroupName;
+        if (_git is { FullName: null }) await Load();
     }
     private async Task WatchProvisioning(CancellationToken ct)
     {
@@ -138,6 +191,26 @@
     {
         _choice = null;
         _git = await Request<ProjectGitState>(HttpMethod.Get, Path, ct);
+        if (_expectedName != _git?.FullName) _expectedName = null;
+    });
+    private void BeginRename(string fullName)
+    {
+        _expectedName = fullName;
+        _repoName = fullName.Split('/').Last();
+        Error = Notice = null;
+    }
+    private void CancelRename()
+    {
+        _expectedName = null;
+        Error = null;
+    }
+    private Task Rename() => Run(async ct =>
+    {
+        if (_expectedName == null || !ValidName || _git?.CanRenameRepository != true) return;
+        _git = await Request<ProjectGitState>(HttpMethod.Put, Path + "/name", ct,
+            new RenameProjectRepository(_repoName, _expectedName));
+        _expectedName = null;
+        Notice = "Repository omdøbt. Opdatér Git-adressen i jeres lokale kopier.";
     });
     private void EmptyChoice() => _choice = "";
     private Task Choose() => Run(async ct =>
@@ -162,7 +235,7 @@
     {
         "ready" or "active" => "Klar",
         "setup" => "Afventer opsætning", "choice" => "Afventer valg", "pending" => "Afventer oprettelse",
-        "provisioning" => "Opretter", "paused" => "Sat på pause", "archived" => "Arkiveret",
+        "provisioning" => "Opdaterer", "paused" => "Sat på pause", "archived" => "Arkiveret",
         "error" => "Fejl", "invited" => "Invitation sendt", "shadow" => "Mangler LUP-konto",
         _ => "Afventer adgang"
     };

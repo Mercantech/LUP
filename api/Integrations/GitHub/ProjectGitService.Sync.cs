@@ -21,7 +21,8 @@ public sealed partial class ProjectGitService
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { throw new ClassroomGitHubException(409, "GitHub opdateres allerede. Prøv igen om lidt."); }
 
-        var org = Credential(await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct));
+        var binding = await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct);
+        var org = Credential(binding);
         var holdId = await ProjectAccess.Active(db).Where(p => p.Id == id && !p.GitPaused).Select(p => (Guid?)p.HoldId).SingleOrDefaultAsync(ct);
         var active = holdId.HasValue;
         try
@@ -48,11 +49,18 @@ public sealed partial class ProjectGitService
                 repo.Status = "pending";
             else
             {
-                var name = $"lup-projekt-{id:N}";
-                var remote = await github.ProvisionRepositoryAsync(org, name, repo.Template, true, id, repo.RepositoryId, ct);
+                if (repo.RepositoryId == null)
+                {
+                    RequireDestination(binding);
+                    if (binding.HoldId != holdId) throw new ClassroomGitHubException(409, "Forbindelsen tilhører et andet hold.");
+                }
+                // A pre-upgrade attempt might already have succeeded on GitHub under the original name.
+                var name = repo.ProvisionName ?? $"lup-projekt-{id:N}";
+                var remote = await github.ProvisionRepositoryAsync(org, name, repo.Template, !repo.IsPublic, id, repo.RepositoryId, ct);
                 repo.RepositoryId = remote.Id;
                 repo.FullName = remote.FullName;
                 repo.Url = remote.HtmlUrl;
+                if (repo.PullRequestNumber is int number) repo.PullRequestUrl = $"{remote.HtmlUrl}/pull/{number}";
                 await db.SaveChangesAsync(ct);
                 // Match both stable keys. Unrelated or historical workspaces keep their original destination.
                 await db.ClassroomWorkspaces.Where(w => w.GroupId == id && w.RepositoryId == remote.Id &&
@@ -88,6 +96,13 @@ public sealed partial class ProjectGitService
         {
             repo.Status = ex.StatusCode == 403 ? "access" : "error";
             repo.Error = ex.Message;
+            if (ex.RepositoryBecamePrivate && repo.RepositoryId is long existingId)
+            {
+                repo.IsPublic = false;
+                var linked = await db.ClassroomWorkspaces.Where(w => w.GroupId == id && w.RepositoryId == existingId)
+                    .ToListAsync(ct);
+                foreach (var workspace in linked) workspace.IsPrivate = true;
+            }
         }
         repo.CheckedUtc = DateTimeOffset.UtcNow;
         repo.Version++;
@@ -103,7 +118,7 @@ public sealed partial class ProjectGitService
         if (repo?.RepositoryId is not long repositoryId) throw new ClassroomGitHubException(409, "Projektets repository er endnu ikke klar.");
         if (repo.Status == "provisioning") throw new ClassroomGitHubException(409, "GitHub opdateres. Prøv igen om lidt.");
         var org = Credential(await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct));
-        var author = editor.HasValue
+        var author = !repo.IsPublic && editor.HasValue
             ? await db.ProfileNames.Where(p => p.UserSub == editor).Select(p => p.DisplayName).SingleOrDefaultAsync(ct)
                 ?? await db.LearningGroupMembers.Where(m => m.GroupId == id && m.Membership.UserSub == editor)
                     .Select(m => m.Membership.DisplayName).FirstOrDefaultAsync(ct) ?? "Underviser"
@@ -111,7 +126,7 @@ public sealed partial class ProjectGitService
         ProjectReadme result;
         try
         {
-            result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct);
+            result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct, repo.IsPublic);
             if (result.Status == "missing" && (repo.ReadmeSha != null || repo.ReadmeStatus == "removed"))
                 result = result with { Status = "removed" };
             // Keep the last common copy if the file disappears. Re-creation requires explicit confirmation.

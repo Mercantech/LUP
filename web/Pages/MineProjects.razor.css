@@ -1,3 +1,6 @@
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.public-repos { display: inline-flex; align-items: center; gap: .45rem; }
+
 .project-categories {
     display: flex;
     gap: .55rem;

@@ -32,7 +32,7 @@ public static class FavoriteShortcutNavigation
 
     public static string? Destination(Uri uri)
     {
-        var path = uri.AbsolutePath.TrimEnd('/');
+        var path = CanonicalPath(uri.AbsolutePath.TrimEnd('/'));
         if (path.Equals("/electives", StringComparison.OrdinalIgnoreCase)) path = "/valgfag";
         if (!FavoriteShortcutRules.IsAllowedHref(path)) return null;
 
@@ -68,6 +68,7 @@ public static class FavoriteShortcutNavigation
 
     public static FavoriteShortcut Describe(string href, string pageTitle, bool teacher)
     {
+        if (Matches(href, "/projects")) return new("/projects", "Projekter", "Udforsk offentlige projekter og deres kode.", "code");
         var known = Defaults(teacher).FirstOrDefault(item => Matches(item.Href, href));
         if (known is not null) return known;
 
@@ -117,5 +118,8 @@ public static class FavoriteShortcutNavigation
         return new(href, title, "", icon);
     }
 
-    public static bool Matches(string first, string second) => string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
+    private static string CanonicalPath(string path) => path.Equals("/explore/projects", StringComparison.OrdinalIgnoreCase) ? "/projects" : path;
+
+    public static bool Matches(string first, string second) =>
+        string.Equals(CanonicalPath(first), CanonicalPath(second), StringComparison.OrdinalIgnoreCase);
 }

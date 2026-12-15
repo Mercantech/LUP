@@ -1,5 +1,6 @@
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Notebooks;
+using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Data;
@@ -40,6 +41,7 @@ public partial class AppDbContext
             e.HasKey(x => x.HoldId);
             e.HasOne<Hold>().WithOne().HasForeignKey<ProjectHoldSettings>(x => x.HoldId);
             e.HasIndex(x => new { x.TeacherSub, x.RequestId }).IsUnique();
+            e.Property(x => x.SubjectName).HasMaxLength(120);
             e.Property(x => x.Version).IsConcurrencyToken();
         });
         model.Entity<ProjectHoldTeacher>(e =>
@@ -93,8 +95,30 @@ public partial class AppDbContext
                 g.Members.Any(m => roster.Contains(m.MembershipId))).Select(g => g.Id).ToArrayAsync(ct));
         ids.ExceptWith(entries.Where(e => e.State == EntityState.Deleted).Select(e => e.Entity).OfType<LearningGroup>().Select(g => g.Id));
         if (ids.Count == 0) return;
-        var added = entries.Where(e => e.State == EntityState.Added).Select(e => e.Entity).OfType<LearningGroup>().Select(g => g.Id).ToHashSet();
-        await StageProjectsAsync(ids, added, ct);
+        var added = entries.Where(e => e.State == EntityState.Added).Select(e => e.Entity).OfType<LearningGroup>().ToArray();
+        if (added.Any(g => string.IsNullOrWhiteSpace(g.Name))) await NameNewGroupsAsync(added, ct);
+        await StageProjectsAsync(ids, added.Select(g => g.Id).ToHashSet(), ct);
+    }
+
+    // Fingerprints describe the submitted request. Resolve omitted names only after checking
+    // for a replay and before staging project titles, notebooks and repositories.
+    private async Task NameNewGroupsAsync(LearningGroup[] added, CancellationToken ct)
+    {
+        var holds = added.Select(g => g.HoldId).Distinct().ToArray();
+        var existing = await LearningGroups.Where(g => holds.Contains(g.HoldId))
+            .Select(g => new { g.HoldId, g.Name }).ToListAsync(ct);
+        var names = existing.ToLookup(g => g.HoldId, g => g.Name);
+        foreach (var batch in added.GroupBy(g => g.HoldId))
+        {
+            var taken = names[batch.Key].ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var group in batch.Where(g => !string.IsNullOrWhiteSpace(g.Name))) taken.Add(group.Name.Trim());
+            foreach (var group in batch.Where(g => string.IsNullOrWhiteSpace(g.Name)).OrderBy(g => g.BatchOrdinal))
+            {
+                var ordinal = group.BatchOrdinal ?? 0;
+                do { group.Name = ProjectNames.Group(group.BatchRequestId ?? group.Id, ordinal++); }
+                while (!taken.Add(group.Name));
+            }
+        }
     }
 
     public async Task StageProjectsAsync(HashSet<Guid> ids, HashSet<Guid> added, CancellationToken ct)
@@ -125,20 +149,36 @@ public partial class AppDbContext
             if (!projects.TryGetValue(group.Id, out var project))
             {
                 var defaults = ProjectHoldSettings.Local.SingleOrDefault(x => x.HoldId == group.HoldId);
-                var title = (defaults?.TitlePattern ?? "{gruppe}").Replace("{gruppe}", group.Name);
                 var legacy = !added.Contains(group.Id);
                 project = new GroupProject
                 {
                     Id = group.Id, GroupId = group.Id, HoldId = group.HoldId,
-                    Title = title.Length is > 0 and <= 180 ? title : group.Name,
+                    Title = EditGroupProject.SuggestedTitle(defaults?.TitlePattern, group.Name),
                     StartsOn = defaults?.StartsOn, EndsOn = defaults?.EndsOn,
-                    Imported = legacy, GitPaused = legacy
+                    Imported = legacy, GitPaused = legacy, AutomaticGit = !legacy
                 };
                 GroupProjects.Add(project);
                 var choices = TeachingCourses.Local.Where(c => c.HoldId == group.HoldId && !c.Archived).ToArray();
                 var course = choices.FirstOrDefault(c => c.Id == defaults?.DefaultCourseId)
                     ?? (choices.Length == 1 && (defaults == null || defaults.Fingerprint == "") ? choices[0] : null);
                 if (course != null) GroupProjectCourses.Add(new() { ProjectId = project.Id, CourseId = course.Id });
+            }
+            else if (!inactive && !project.Archived && Entry(project).State == EntityState.Unchanged &&
+                Entry(group).Property(g => g.Name).IsModified)
+            {
+                // A rename in the class or roulette editor should only move a derived title.
+                // A project edit can supply its own title and handles its own version increment.
+                var original = Entry(group).Property(g => g.Name).OriginalValue;
+                var pattern = ProjectHoldSettings.Local.SingleOrDefault(x => x.HoldId == group.HoldId)?.TitlePattern;
+                if (project.Title == EditGroupProject.SuggestedTitle(pattern, original))
+                {
+                    var title = EditGroupProject.SuggestedTitle(pattern, group.Name);
+                    if (title != project.Title)
+                    {
+                        project.Title = title;
+                        project.Version++;
+                    }
+                }
             }
             if (group.HoldId != project.HoldId) throw new InvalidOperationException("Et projekt kan ikke flyttes mellem hold.");
             await ProjectNotebookProvisioning.SyncAsync(this, project,

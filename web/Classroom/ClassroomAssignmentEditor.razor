@@ -10,6 +10,12 @@ else if (_loaded)
 {
     <form @onsubmit="Save" @onsubmit:preventDefault>
     <fieldset disabled="@Busy">
+        @if (HasGroupProjects)
+        {
+            <ProjectRepoNotice Title="Nye grupperepos er offentlige">
+                Alle kan se filerne og README på GitHub. Vælg en offentlig skabelon uden elevdata eller adgangsnøgler, eller lad feltet stå tomt.
+            </ProjectRepoNotice>
+        }
         <div class="gh-fields">
             <label class="field">Organisation<select @bind="_org" @bind:after="ChangeOrg">
                 @foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }
@@ -18,12 +24,18 @@ else if (_loaded)
             {
                 <label class="field">Hent skabeloner fra<select @bind="_sourceOrg" @bind:after="ChangeSource">@foreach (var org in _orgs) { <option value="@org.Id">@(org.DisplayName ?? org.Login)</option> }</select></label>
             }
-            <label class="field">Skabelonrepository<input @bind="_template" list="@_templateList" placeholder="ejer/repository" maxlength="150" /></label>
+            <label class="field">@(HasGroupProjects ? "Offentlig skabelon" : "Skabelonrepository")<input @bind="_template" list="@_templateList" placeholder="ejer/repository" maxlength="150" /></label>
             <datalist id="@_templateList">@foreach (var name in _templates) { <option value="@name"></option> }</datalist>
         </div>
-        <p class="gh-detail">Lad skabelonen stå tom for at starte med et tomt repository. En privat skabelon fra en anden organisation kræver administratoradgang til skabelonen og et privat repository til eleverne.</p>
+        @if (!HasGroupProjects)
+        {
+            <p class="gh-detail">Lad skabelonen stå tom for at starte med et tomt repository. En privat skabelon fra en anden organisation kræver administratoradgang til skabelonen og et privat repository til eleverne.</p>
+        }
         <div class="gh-fields">
-            <label class="field">Synlighed<select @bind="_visibility"><option value="private">Privat repository</option><option value="public">Offentligt repository</option></select></label>
+            @if (Quest.SubmissionMode != "group")
+            {
+                <label class="field">@(HasGroupProjects ? "Synlighed for individuelle repos" : "Synlighed")<select @bind="_visibility"><option value="private">Privat repository</option><option value="public">Offentligt repository</option></select></label>
+            }
             <label class="field">Navn i invitationslink<input @bind="_slug" placeholder="Vælges automatisk" maxlength="60" /></label>
             <label class="field">Elevliste<select @bind="_roster"><option value="">Alle med adgang til questen</option>@foreach (var roster in _rosters) { <option value="@roster.Id">@roster.Name (@roster.MemberCount)</option> }</select></label>
         </div>
@@ -73,7 +85,8 @@ else if (_loaded)
     private Guid? _roster;
     private int? _maxSize;
     private bool _allowGroups, _archived, _loaded, _enforceRoster = true;
-    private bool CanCreateTeams => Quest.SubmissionMode != "individual" && Quest.GroupSetId is null && Quest.Audience?.Mode != "groups";
+    private bool HasGroupProjects => Quest.SubmissionMode != "individual";
+    private bool CanCreateTeams => HasGroupProjects && Quest.GroupSetId is null && Quest.Audience?.Mode != "groups";
 
     protected override Task OnInitializedAsync() => Load();
     private Task Load() => Run(async ct =>
@@ -86,19 +99,26 @@ else if (_loaded)
             _visibility = value.IsPrivate ? "private" : "public"; _roster = value.RosterId; _enforceRoster = value.EnforceRoster;
             _maxSize = value.MaxTeamSize; _allowGroups = value.AllowStudentGroups; _archived = value.Archived;
         }
-        else _org = _orgs.FirstOrDefault()?.Id ?? Guid.Empty;
+        else
+        {
+            var preferred = HasGroupProjects
+                ? _orgs.FirstOrDefault(o => ProjectGitDefaults.IsDestination(o.GitHubOrganizationId, o.Login))
+                : null;
+            _org = preferred?.Id ?? _orgs.FirstOrDefault()?.Id ?? Guid.Empty;
+        }
         _sourceOrg = _orgs.FirstOrDefault(o => _template.StartsWith(o.Login + "/", StringComparison.OrdinalIgnoreCase))?.Id ?? _org;
         _loaded = true;
         if (_org != Guid.Empty) await LoadTemplates(ct);
     });
     private async Task LoadTemplates(CancellationToken ct) =>
-        _templates = await Request<string[]>(HttpMethod.Get, $"templates?holdId={Quest.HoldId}&organizationId={_sourceOrg}", ct) ?? [];
+        _templates = await Request<string[]>(HttpMethod.Get, $"templates?holdId={Quest.HoldId}&organizationId={_sourceOrg}" +
+            (HasGroupProjects ? "&publicOnly=true" : ""), ct) ?? [];
     private Task ChangeOrg() { _sourceOrg = _org; return ChangeSource(); }
     private Task ChangeSource() => Run(async ct => { _template = ""; _templates = []; await LoadTemplates(ct); });
     private Task Save() => Run(async ct =>
     {
         var allow = CanCreateTeams && _allowGroups;
-        var input = new SaveGitHubClassroomAssignment(_org, string.IsNullOrWhiteSpace(_template) ? null : _template.Trim(), _visibility == "private",
+        var input = new SaveGitHubClassroomAssignment(_org, string.IsNullOrWhiteSpace(_template) ? null : _template.Trim(), Quest.SubmissionMode != "group" && _visibility == "private",
             _roster, _enforceRoster, string.IsNullOrWhiteSpace(_slug) ? null : _slug.Trim(), allow ? _maxSize : null, allow, _archived);
         var saved = await Request<GitHubClassroomAssignment>(HttpMethod.Put, $"quests/{Quest.Id}", ct, input);
         if (saved is not null) await OnSaved.InvokeAsync(saved);

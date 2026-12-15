@@ -18,7 +18,7 @@
         }
         @if (_assignment is { } assignment)
         {
-            <p><strong>@assignment.Organization</strong> · @(assignment.IsPrivate ? "Privat repository" : "Offentligt repository") · @(assignment.TemplateFullName ?? "Tomt repository")</p>
+            <p><strong>@assignment.Organization</strong> · @Visibility(assignment) · @(assignment.TemplateFullName ?? "Tomt repository")</p>
             @if (assignment.Archived) { <p role="status">GitHub-opgaven er arkiveret.</p> }
             @if (CanManage && !_editing)
             {
@@ -55,6 +55,14 @@
     [Parameter, EditorRequired] public string HoldHref { get; set; } = "";
     [Parameter, EditorRequired] public Func<Guid, string> SubmissionHref { get; set; } = null!;
     private GitHubClassroomAssignment? _assignment;
+    private static string Visibility(GitHubClassroomAssignment assignment) => assignment switch
+    {
+        { SubmissionMode: "group", Enrollment: null } => "Nye grupperepos er offentlige",
+        { SubmissionMode: "either", Enrollment: null } => assignment.IsPrivate
+            ? "Nye grupperepos er offentlige · Individuelle repos er private"
+            : "Nye repos er offentlige",
+        _ => assignment.IsPrivate ? "Privat repository" : "Offentligt repository"
+    };
     private bool _editing, _showQr, _dashboard, _focusedSection;
     private string? InviteUrl => (_assignment?.Slug is { Length: > 0 } slug ? slug : _assignment?.InviteToken) is { Length: > 0 } token
         ? Nav.ToAbsoluteUri("github/invite/" + Uri.EscapeDataString(token)).AbsoluteUri : null;

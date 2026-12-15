@@ -59,7 +59,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
         var teacher = Subject;
         return Ok(await db.ClassroomBindings.Where(b => b.HoldId == holdId && b.TeacherSub == teacher).OrderBy(b => b.Login)
-            .Select(b => new GitHubClassroomOrganization(b.Id, b.Login, b.DisplayName)).ToArrayAsync(ct));
+            .Select(b => new GitHubClassroomOrganization(b.Id, b.Login, b.DisplayName, b.OrganizationId)).ToArrayAsync(ct));
     }
 
     [HttpPost("organizations")]
@@ -82,7 +82,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         binding.ProtectedToken = verified.ProtectedToken;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName));
+        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName, binding.OrganizationId));
     }
 
     [HttpPatch("organizations/{id:guid}")]
@@ -93,14 +93,16 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         if (name is { Length: > 120 } || name?.Any(char.IsControl) == true) throw Failure(400, "Brug et visningsnavn på højst 120 tegn.");
         binding.DisplayName = string.IsNullOrEmpty(name) ? null : name;
         await db.SaveChangesAsync(ct);
-        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName));
+        return Ok(new GitHubClassroomOrganization(binding.Id, binding.Login, binding.DisplayName, binding.OrganizationId));
     }
 
     [HttpDelete("organizations/{id:guid}")]
     public async Task<IActionResult> DeleteOrganization(Guid holdId, Guid id, CancellationToken ct)
     {
         if (!await access.CanManageAsync(holdId, User, ct) || await OwnBinding(holdId, id, ct) is not { } binding) return NotFound();
-        if (await db.ClassroomAssignments.AnyAsync(a => a.BindingId == id, ct)) return Conflict(new { error = "Organisationen er i brug." });
+        if (await db.ClassroomAssignments.AnyAsync(a => a.BindingId == id, ct) ||
+            await db.ProjectGitPolicies.AnyAsync(p => p.BindingId == id, ct) ||
+            await db.ProjectRepositories.AnyAsync(r => r.BindingId == id, ct)) return Conflict(new { error = "Organisationen er i brug." });
         db.Remove(binding);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException) { return Conflict(new { error = "Organisationen er i brug." }); }
@@ -108,10 +110,10 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
     }
 
     [HttpGet("templates")]
-    public async Task<IActionResult> Templates(Guid holdId, Guid organizationId, CancellationToken ct)
+    public async Task<IActionResult> Templates(Guid holdId, Guid organizationId, CancellationToken ct, bool publicOnly = false)
     {
         if (!await access.CanManageAsync(holdId, User, ct) || await OwnBinding(holdId, organizationId, ct) is not { } binding) return NotFound();
-        return Ok(await github.ListTemplatesAsync(Credential(binding), ct));
+        return Ok(await github.ListTemplatesAsync(Credential(binding), ct, publicOnly));
     }
 
     [HttpPut("quests/{id:guid}")]
@@ -124,7 +126,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
         if (body.MaxTeamSize is < 1 or > 100 || (body.Slug is not null && (body.Slug.Length > 60 || Slugify(body.Slug).Length == 0)))
             throw Failure(400, "Kontrollér gruppestørrelse og invitationslink.");
         var template = string.IsNullOrWhiteSpace(body.TemplateFullName) ? null : body.TemplateFullName.Trim();
-        if (template is not null) await github.ValidateTemplateAsync(Credential(binding), template, ct, isPrivate: body.IsPrivate);
+        if (template is not null) await github.ValidateTemplateAsync(Credential(binding), template, ct, isPrivate: quest.SubmissionMode == "individual" && body.IsPrivate);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await QuestWriteLock.AcquireAsync(db, id, ct);
         quest = await db.LearningQuests.AsNoTracking().SingleAsync(q => q.Id == id, ct);
@@ -145,7 +147,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
             throw Failure(409, "Organisationen er i brug af elevernes repositories.");
         if (body.Slug is not null) a.Slug = Slugify(body.Slug);
         if (a.Slug.Length == 40 && a.Slug.All(Uri.IsHexDigit)) throw Failure(400, "Vælg et andet invitationslink.");
-        a.BindingId = binding.Id; a.Template = template; a.IsPrivate = body.IsPrivate; a.RosterId = body.RosterId;
+        a.BindingId = binding.Id; a.Template = template; a.IsPrivate = quest.SubmissionMode != "group" && body.IsPrivate; a.RosterId = body.RosterId;
         a.EnforceRoster = body.EnforceRoster; a.MaxTeamSize = body.MaxTeamSize; a.AllowStudentGroups = body.AllowStudentGroups; a.Archived = body.Archived;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException) { throw Failure(409, "Invitationslinket er optaget, eller en anden har ændret opsætningen."); }

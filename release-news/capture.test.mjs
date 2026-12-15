@@ -29,6 +29,74 @@ test('OLC displays a complete fictional day without credentials or live connecti
   assert.equal((await fixture('/api/olc/dashboard', 'POST')).status, 404);
 });
 
+test('project catalog has searchable projects, working covers and a repository-only guest view', () => {
+  const scenario = scenarios.find(s => s.id === 'project-catalog');
+  assert.equal(scenario.route, '/projects');
+  assert.equal(scenario.link.path, scenario.route);
+  assert.equal(scenario.ready, '.project-catalog .project-entry img.project-cover');
+  const path = '/api/projects/catalog';
+  const projects = JSON.parse(fixtureResponse(path).body);
+  const guest = JSON.parse(fixtureResponse(`${path}?publicOnly=true`).body);
+  assert.ok(projects.length > 12);
+  assert.deepEqual(new Set(projects.map(p => p.kind)), new Set(['group', 'game', 'design']));
+  assert.ok(projects.some(p => p.hasVideo && p.coverId && p.isPublic));
+  assert.ok(projects.some(p => p.kind === 'game' && p.coverUrl));
+  assert.ok(projects.some(p => p.kind === 'group' && p.path && !p.repositoryUrl));
+  assert.equal(projects[0].repositoryUrl, JSON.parse(fixtureResponse(`/api/github-classroom/projects/${ids.group}`).body).url);
+  for (const project of projects) {
+    const cover = project.coverId
+      ? JSON.parse(fixtureResponse(`/api/files/${project.coverId}/preview`).body).contentUrl : project.coverUrl;
+    if (project.coverId || project.coverUrl) {
+      assert.equal(classifyCaptureRequest({ url: new URL(cover, base).href }, base), 'static');
+    }
+  }
+  assert.deepEqual(guest.map(p => p.repositoryUrl), projects.filter(p => p.isPublic).map(p => p.repositoryUrl));
+  assert.equal(guest[0].subject, 'Programmering');
+  assert.equal(guest.find(item => item.title === 'nordlys-station').subject, null);
+  for (const item of guest) {
+    assert.match(item.title, /^[a-z0-9-]+$/);
+    assert.match(item.createdAtUtc, /T00:00:00\.000Z$/);
+    assert.deepEqual(item, { kind: 'group', title: item.title, subject: item.subject,
+      createdAtUtc: item.createdAtUtc, isPublic: true, repositoryUrl: `https://github.com/Mercantec-GHC/${item.title}` });
+  }
+  assert.equal(fixtureResponse(path, 'POST').status, 404);
+});
+
+test('only the project name preview resumes a fictional hold draft at step four', async () => {
+  const scenario = scenarios.find(s => s.id === 'hold-project-names');
+  assert.equal(scenario.route, '/courses');
+  const path = '/api/forloeb/guide';
+  const preview = createCaptureFixtures(scenario.id);
+  const { draft, managedGit, managedTemplates } = JSON.parse((await preview(path)).body);
+  const { projects } = JSON.parse((await preview('/api/group-projects')).body);
+  assert.equal(draft.step, 4);
+  assert.equal(draft.subjectName, projects[0].subjects[0]);
+  assert.ok(draft.allowEmpty && managedGit && managedTemplates[0].startsWith('Mercantec-GHC/'));
+  assert.deepEqual(draft.pupils.map(p => p.group), projects.flatMap(p => p.members.map(() => p.groupName)));
+  assert.equal(JSON.parse((await createCaptureFixtures('hold-setup')(path)).body).draft, null);
+  assert.equal((await preview(path, 'POST')).status, 404);
+});
+
+test('project Git and rename preview share the fictional group, subject and public standard repo', () => {
+  const project = JSON.parse(fixtureResponse(`/api/group-projects/${ids.group}`).body);
+  const group = JSON.parse(fixtureResponse(`/api/groups?holdId=${ids.hold}`).body).find(g => g.id === project.id);
+  const path = `/api/github-classroom/projects/${project.id}`;
+  const git = JSON.parse(fixtureResponse(path).body);
+  for (const id of ['project-git', 'project-repo-name']) {
+    const scenario = scenarios.find(s => s.id === id);
+    assert.equal(scenario.route, `/projects/group/${project.id}/git`);
+    assert.equal(scenario.link.path, '/projects/mine');
+  }
+  assert.equal(project.groupName, group.name);
+  assert.equal(project.groupVersion, group.version);
+  assert.equal(git.fullName, `Mercantec-GHC/${project.subjects[0].toLowerCase()}-${group.name.toLowerCase().replaceAll(' ', '-')}-${project.id.slice(0, 8)}`);
+  assert.equal(git.url, `https://github.com/${git.fullName}`);
+  assert.equal(git.template, null);
+  assert.equal(git.isPublic, true);
+  assert.ok(project.canManage && git.canRenameRepository);
+  assert.equal(fixtureResponse(`${path}/name`, 'PUT').status, 404);
+});
+
 test('project notebook shows the same group members and an independent shared home', () => {
   const scenario = scenarios.find(s => s.id === 'project-notebook');
   const project = JSON.parse(fixtureResponse(`/api/group-projects/${ids.group}`).body);
@@ -51,6 +119,7 @@ test('hold setup and group overview use synthetic, consistent data', () => {
   const guide = JSON.parse(fixtureResponse('/api/forloeb/guide').body);
   const board = JSON.parse(fixtureResponse(`/api/group-projects?holdId=${hold.holdId}`).body);
   assert.equal(guide.draft, null);
+  assert.equal(guide.managedGit, true);
   assert.equal(board.projects.flatMap(p => p.members).length, hold.memberCount);
   assert.ok(board.projects.every(p => p.holdId === hold.holdId && p.pageCount === p.members.length + 1));
   assert.ok(board.projects.some(p => p.quests.some(q => q.approvedMembers.length === p.members.length)));
@@ -241,7 +310,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 71);
+  assert.equal(scenarios.length, 74);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

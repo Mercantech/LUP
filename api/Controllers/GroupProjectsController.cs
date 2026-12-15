@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/group-projects")]
-public sealed partial class GroupProjectsController(AppDbContext db) : ControllerBase
+public sealed partial class GroupProjectsController(AppDbContext db, GitHubClassroomClient? github = null) : ControllerBase
 {
     private readonly ProjectAccess access = new(db);
 
@@ -80,11 +80,39 @@ public sealed partial class GroupProjectsController(AppDbContext db) : Controlle
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Edit(Guid id, EditGroupProject input, CancellationToken ct)
     {
-        var p = await access.ReadableProjects(User).SingleOrDefaultAsync(p => p.Id == id, ct);
+        var p = await access.ReadableProjects(User).Include(p => p.Group).SingleOrDefaultAsync(p => p.Id == id, ct);
         if (p == null) return NotFound();
         if (p.Version != input.Version) return Conflict(new { error = "project_changed" });
         if (string.IsNullOrWhiteSpace(input.Title) || input.Title.Length > 180 || input.Description is null ||
             input.Description.Length > 4000 || input.EndsOn < input.StartsOn) return BadRequest();
+        var title = input.Title.Trim();
+        var groupName = input.GroupName?.Trim();
+        if (groupName != null)
+        {
+            if (groupName.Length is 0 or > 120 || input.GroupName!.Any(char.IsControl))
+                return BadRequest(new { error = "invalid_group_name" });
+            if (input.GroupVersion != p.Group.Version) return Conflict(new { error = "group_changed" });
+            if (groupName != p.Group.Name && title == p.Title)
+            {
+                var pattern = await db.ProjectHoldSettings.Where(x => x.HoldId == p.HoldId)
+                    .Select(x => x.TitlePattern).SingleOrDefaultAsync(ct);
+                if (p.Title == EditGroupProject.SuggestedTitle(pattern, p.Group.Name))
+                    title = EditGroupProject.SuggestedTitle(pattern, groupName);
+            }
+        }
+        // Student-created Classroom groups share the same name scope and lock as CreateGroup.
+        var classroomQuest = groupName != null && groupName != p.Group.Name && p.Group.GroupSetId is Guid setId
+            ? await db.ClassroomAssignments.Where(a => a.StudentGroupSetId == setId && a.Quest.HoldId == p.HoldId)
+                .Select(a => (Guid?)a.QuestId).FirstOrDefaultAsync(ct)
+            : null;
+        await using var tx = classroomQuest.HasValue ? await db.Database.BeginTransactionAsync(ct) : null;
+        if (classroomQuest is Guid questId)
+        {
+            await QuestWriteLock.AcquireAsync(db, questId, ct);
+            if (await db.LearningGroups.AnyAsync(g => g.Id != p.GroupId && g.GroupSetId == p.Group.GroupSetId &&
+                    g.Name.ToLower() == groupName!.ToLower(), ct))
+                return Conflict(new { error = "group_name_taken" });
+        }
         if (input.CourseIds != null)
         {
             if (!await access.CanManageAsync(id, User, ct)) return Forbid();
@@ -98,20 +126,30 @@ public sealed partial class GroupProjectsController(AppDbContext db) : Controlle
             p.StartsOn = input.StartsOn;
             p.EndsOn = input.EndsOn;
         }
-        p.Title = input.Title.Trim();
+        if (groupName != null && groupName != p.Group.Name)
+        {
+            p.Group.Name = groupName;
+            p.Group.Version++;
+        }
+        p.Title = title;
         p.Description = input.Description.Trim();
         p.Version++;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "project_changed" }); }
+        if (tx != null) await tx.CommitAsync(ct);
         return NoContent();
     }
 
     private async Task<ProjectCard[]> Cards(IQueryable<GroupProject> query, Guid sub, bool teacher, CancellationToken ct)
     {
+        // Compose the worker's eligibility rules into the cards query, without per-card calls.
+        var automatic = ProjectGitService.AutomaticCandidates(db, github?.ManagedGit == true);
+        var destinations = ProjectGitService.Destinations(db);
         var rows = await query.AsNoTracking().OrderBy(p => p.Title).ThenBy(p => p.Id).Select(p => new
         {
             Project = p, p.Hold.Name, p.Hold.ForloebId, p.Hold.TemplateSlug,
-            GroupName = p.Group.Name, p.Group.GroupSetId,
+            GroupName = p.Group.Name, p.Group.GroupSetId, GroupVersion = p.Group.Version,
+            TitlePattern = db.ProjectHoldSettings.Where(x => x.HoldId == p.HoldId).Select(x => x.TitlePattern).FirstOrDefault(),
             SetName = db.LearningGroupSets.Where(s => s.Id == p.Group.GroupSetId).Select(s => s.Name).FirstOrDefault(),
             ClassName = db.ProjectHoldSettings.Where(x => x.HoldId == p.HoldId).Select(x => x.ClassName).FirstOrDefault(),
             Teacher = db.ProfileNames.Where(n => n.UserSub == p.Hold.Forloeb.CreatedBySub).Select(n => n.DisplayName).FirstOrDefault(),
@@ -124,7 +162,10 @@ public sealed partial class GroupProjectsController(AppDbContext db) : Controlle
             Pages = db.NotebookDocuments.Count(n => n.Notebook!.ProjectId == p.Id && !n.ProjectMemberLeft),
             Repo = db.ProjectRepositories.Where(r => r.ProjectId == p.Id).Select(r => r.Status).FirstOrDefault(),
             Readme = db.ProjectRepositories.Where(r => r.ProjectId == p.Id).Select(r => r.ReadmeStatus).FirstOrDefault(),
-            Auto = db.ProjectGitPolicies.Where(r => r.HoldId == p.HoldId).Select(r => (bool?)r.AutoProvision).FirstOrDefault(),
+            Auto = db.ProjectGitPolicies.Where(r => r.HoldId == p.HoldId &&
+                destinations.Any(b => b.Id == r.BindingId && b.HoldId == r.HoldId))
+                .Select(r => (bool?)r.AutoProvision).FirstOrDefault() ??
+                (automatic.Any(a => a.Id == p.Id) ? (bool?)true : null),
             Paused = db.ProjectGitPolicies.Any(r => r.HoldId == p.HoldId && r.Paused) ||
                 db.ProjectHoldSettings.Any(s => s.HoldId == p.HoldId && s.AutomationPaused),
             Members = p.Group.Members.OrderBy(m => m.Membership.DisplayName).Select(m => new
@@ -187,7 +228,9 @@ public sealed partial class GroupProjectsController(AppDbContext db) : Controlle
                 subjects.Where(s => s.HoldId == p.HoldId).Select(s => s.SubjectName).Order().ToArray(), options,
                 row.Cover, row.Videos, row.Pages, row.Repo ?? (p.GitPaused || row.Paused ? "paused" :
                     row.Auto == true ? "pending" : row.Auto == false ? "choice" : "setup"), row.Readme ?? "",
-                row.Members.Any(m => (m.IsMe || teacher) && m.Missing), summary, p.Imported, p.GitPaused, row.Processing, row.CoverAlt);
+                row.Members.Any(m => (m.IsMe || teacher) && m.Missing), summary, p.Imported, p.GitPaused, row.Processing, row.CoverAlt,
+                row.GroupVersion, p.Title == EditGroupProject.SuggestedTitle(row.TitlePattern, row.GroupName)
+                    ? row.TitlePattern ?? "{gruppe}" : null);
         }).ToArray();
     }
 }

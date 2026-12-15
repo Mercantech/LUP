@@ -9,7 +9,7 @@ namespace Mercantec.Tech.Api.Integrations.GitHub;
 
 public sealed partial class GitHubClassroomClient
 {
-    private sealed record OrgSettings(long Id, bool? MembersCanCreatePrivateRepositories, bool? MembersCanCreateRepositories);
+    private sealed record OrgSettings(long Id, bool? MembersCanCreatePublicRepositories, bool? MembersCanCreateRepositories);
     private sealed record Entry(string Name, string Type);
     private sealed record TeamMembership(string State);
 
@@ -19,14 +19,14 @@ public sealed partial class GitHubClassroomClient
         var member = await GetAsync<Membership>($"user/memberships/orgs/{org.Login}", token, ct);
         if (member.Role == "admin") return;
         var settings = await GetAsync<OrgSettings>($"orgs/{org.Login}", token, ct);
-        if (settings.Id != org.OrganizationId || !(settings.MembersCanCreatePrivateRepositories ?? settings.MembersCanCreateRepositories ?? false))
-            throw new ClassroomGitHubException(403, "GitHub kunne ikke bekræfte din ret til at oprette private repos i organisationen.");
+        if (settings.Id != org.OrganizationId || !(settings.MembersCanCreatePublicRepositories ?? settings.MembersCanCreateRepositories ?? false))
+            throw new ClassroomGitHubException(403, "GitHub kunne ikke bekræfte din ret til at oprette offentlige repoer i organisationen.");
     }
 
     public async Task<ProjectGitTemplate> DescribeTemplateAsync(ClassroomGitHubOrganization org, string fullName, CancellationToken ct)
     {
         var token = await GetTokenAsync(org, ct);
-        var repo = await ReadTemplateAsync(org, fullName, token, true, ct);
+        var repo = await ReadTemplateAsync(org, fullName, token, false, ct);
         var files = await GetAsync<Entry[]>(RepositoryPath(repo.FullName) + "/contents", token, ct);
         if (files.Length == 0) throw new ClassroomGitHubException(400, "Skabelonen er tom.");
         return new(repo.FullName, repo.Description, files.Take(20).Select(x => x.Name + (x.Type == "dir" ? "/" : "")).ToArray());
@@ -53,10 +53,13 @@ public sealed partial class GitHubClassroomClient
                 throw new ClassroomGitHubException(400, "Brug højst 256 KB ren tekst uden adgangsnøgler.");
         }
 
+        // Older clients offered a private template. Require the new public creation form.
+        if (!input.PublishPublicly)
+            throw new ClassroomGitHubException(409, "Genindlæs siden, og bekræft, at skabelonen skal være offentlig.");
         await ValidateDestinationAsync(org, ct);
         // The signed ownership marker allows safe retries after a partial upload. Never overwrite another template.
         var key = new Guid(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(input)).AsSpan(0, 16));
-        var repository = await ProvisionRepositoryAsync(org, name, null, true, key, null, ct);
+        var repository = await ProvisionRepositoryAsync(org, name, null, false, key, null, ct);
         var token = await GetTokenAsync(org, ct);
         var path = RepositoryPath(repository.FullName);
         foreach (var file in files)

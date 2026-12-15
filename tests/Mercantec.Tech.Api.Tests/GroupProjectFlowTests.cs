@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class GroupProjectFlowTests : IAsyncLifetime
+public sealed partial class GroupProjectFlowTests : IAsyncLifetime
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
     private AppDbContext db = null!;

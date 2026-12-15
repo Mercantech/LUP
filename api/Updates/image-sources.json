@@ -1,4 +1,24 @@
 {
+  "projektkatalog": {
+    "source": "tmp/lup-project-catalog-1215/project-catalog.png",
+    "crop": null,
+    "size": [1321, 1088],
+    "bytes": 254270,
+    "captureDate": "2026-12-15",
+    "sourceRevision": "7203b2c4 + Projekter i topmenuen",
+    "sourceSha256": "5904028ab5d378da047b51070e3f5e5a0c2b03a2b0f3c59a3bd8d094370faf1d",
+    "note": "Projektkataloget i den lokale Blazor-app. Scenariet project-catalog bruger fiktive projekter, lokale billeder og blokeret ekstern trafik."
+  },
+  "gruppeprojekter-og-notesbog": {
+    "source": "tmp/lup-projects-public-1215/project-git.png",
+    "crop": null,
+    "size": [1221, 1009],
+    "bytes": 67254,
+    "captureDate": "2026-12-15",
+    "sourceRevision": "3c2d48c3 + offentlige repos i Mercantec-GHC",
+    "sourceSha256": "8e727b681d6aa16ceb45eff20b8dfa919bb253325a318daad46ed67bf3a52964",
+    "note": "Git og README i den lokale Blazor-app. Scenariet project-git viser gruppens offentlige repo og en advarsel om personoplysninger. Fiktive API-svar og blokeret ekstern trafik."
+  },
   "profil-overblik-foer": {
     "source": ".tools/profile-lift-qa/before-clip-1440.png",
     "crop": [0, 0, 1040, 706],

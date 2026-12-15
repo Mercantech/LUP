@@ -88,13 +88,22 @@ public sealed class GitHubClassroomUiTests
         var page = ctx.Render<ClassroomDestination>(p => p.Add(x => x.Token, "byg-et-api"));
         page.FindAll("select")[0].Change("20");
         page.FindAll("select")[1].Change(method == "new" ? "new" : $"join:{Group}");
+        Assert.Contains("offentlige", page.Find(".repo-visibility").TextContent);
         if (method == "join") Assert.Contains("maja-test", page.Find("a[href='https://github.com/maja-test']").TextContent);
-        if (method == "new") page.Find("input").Change("Nyt par");
+        if (method == "new")
+        {
+            var name = page.Find("input").GetAttribute("value");
+            Assert.False(string.IsNullOrWhiteSpace(name));
+            page.FindAll("button").Single(button => button.TextContent.Contains("Nyt navn")).Click();
+            Assert.NotEqual(name, page.Find("input").GetAttribute("value"));
+            page.Find("input").Change("Nyt par");
+        }
         page.Find("form").Submit();
         page.WaitForAssertion(() => Assert.NotNull(page.Find("a[href='https://github.com/skole/hold-1']")));
         Assert.Equal(method == "new" ? $"/api/github-classroom/quests/{QuestId}/groups" : $"/api/github-classroom/quests/{QuestId}/groups/{Group}/join",
             mutation!.RequestUri!.AbsolutePath);
         Assert.Contains("\"gitHubId\":20", body!, StringComparison.OrdinalIgnoreCase);
+        Assert.NotNull(page.Find("a[href='https://github.com/notifications']"));
         if (method == "new") Assert.Contains("Nyt par", body);
         Assert.Contains(page.FindAll("a"), a => a.GetAttribute("href")!.Contains($"submission={Draft}"));
     }
@@ -112,24 +121,59 @@ public sealed class GitHubClassroomUiTests
                 return Json(Assignment(true) with { Slug = saved!.Slug!, IsPrivate = saved.IsPrivate });
             }
             if (path.EndsWith($"/quests/{QuestId}")) return new(HttpStatusCode.NoContent);
-            if (path.EndsWith("/organizations")) return Json(new GitHubClassroomOrganization[] { new(Org, "skole") });
+            if (path.EndsWith("/organizations")) return Json(new GitHubClassroomOrganization[] {
+                new(Guid.NewGuid(), "skole"), new(Org, "Mercantec-GHC", GitHubOrganizationId: 147827278) });
             if (path.EndsWith("/rosters")) return Json(Array.Empty<ClassroomRosterSummary>());
-            if (path.EndsWith("/templates")) return Json(new[] { "skole/starter" });
+            if (path.EndsWith("/templates"))
+            {
+                Assert.Contains("publicOnly=true", req.RequestUri.Query);
+                return Json(new[] { "skole/starter" });
+            }
             throw new InvalidOperationException(path);
         });
         await using var ctx = await LearningUiTestContext.CreateAsync(api, teacher: true);
         var page = ctx.Render<ClassroomQuest>(p => p.Add(x => x.Quest, Quest).Add(x => x.CanManage, true)
             .Add(x => x.SubmissionHref, id => $"/afleveringer?submission={id}").Add(x => x.HoldHref, "/holds/1?view=github"));
         page.Find("button").Click();
+        Assert.Empty(page.FindAll("option[value=private]"));
+        Assert.Contains("offentlige", page.Find(".repo-visibility").TextContent);
         page.Find("input[list]").Change("skole/starter");
         page.Find("input[maxlength='60']").Change("min-klasse");
         page.Find("form").Submit();
         page.WaitForAssertion(() => Assert.Equal("skole/starter", saved?.TemplateFullName));
         Assert.Equal(Org, saved!.OrganizationId);
-        Assert.True(saved.IsPrivate);
+        Assert.False(saved.IsPrivate);
         Assert.EndsWith("/github/invite/min-klasse", page.Find("input[readonly]").GetAttribute("value"));
         page.FindAll("button").Single(b => b.TextContent.Contains("Vis QR")).Click();
         Assert.StartsWith("data:image/png;base64,", page.Find("img").GetAttribute("src"));
+    }
+
+    [Theory]
+    [InlineData("individual", false)]
+    [InlineData("either", true)]
+    public async Task PrivateAssignmentOptionOnlyAppliesToIndividuals(string mode, bool publicTemplatesOnly)
+    {
+        SaveGitHubClassroomAssignment? saved = null;
+        using var api = new Transport(req =>
+        {
+            var path = req.RequestUri!.AbsolutePath;
+            if (req.Method == HttpMethod.Put)
+            {
+                saved = req.Content!.ReadFromJsonAsync<SaveGitHubClassroomAssignment>().GetAwaiter().GetResult();
+                return Json(Assignment(true) with { SubmissionMode = mode, IsPrivate = saved!.IsPrivate });
+            }
+            if (path.EndsWith("/organizations")) return Json(new GitHubClassroomOrganization[] { new(Org, "skole") });
+            if (path.EndsWith("/rosters")) return Json(Array.Empty<ClassroomRosterSummary>());
+            Assert.EndsWith("/templates", path);
+            Assert.Equal(publicTemplatesOnly, req.RequestUri.Query.Contains("publicOnly=true"));
+            return Json(Array.Empty<string>());
+        });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = ctx.Render<ClassroomAssignmentEditor>(p => p.Add(x => x.Quest, Quest with { SubmissionMode = mode }));
+        Assert.NotNull(page.Find("option[value=private]"));
+        Assert.Equal(publicTemplatesOnly, page.FindAll(".repo-visibility").Any());
+        page.Find("form").Submit();
+        page.WaitForAssertion(() => Assert.True(saved?.IsPrivate));
     }
 
     [Fact]

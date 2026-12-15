@@ -130,13 +130,24 @@
                 @if (D.GroupMode != "later")
                 {
                     <label class="field">Gruppesæt<input maxlength="120" @bind="D.GroupSet" /></label>
-                    <p>Brug samme gruppenavn for elever, der skal arbejde sammen. Et tomt felt betyder, at eleven venter på en gruppe.</p>
+                    <p>Vælg eller skriv samme navn for elever, der skal arbejde sammen. <strong>Nyt navn</strong> giver hele gruppen et tilfældigt navn.
+                        @(D.GroupMode == "solo" ? "Tomme felter får et navn automatisk." : "Elever med et tomt felt venter på en gruppe.")</p>
+                    <p>Gruppenavnene bliver en del af de offentlige GitHub-adresser. Brug ikke elevnavne.</p>
+                    <datalist id="guide-groups">
+                        @foreach (var group in D.Groups()) { <option value="@group.Key"></option> }
+                    </datalist>
                 }
                 @foreach (var pupil in D.Pupils)
                 {
                     <div class="student" @key="pupil">
                         <div><strong>@pupil.Name</strong><small>@(pupil.LectioId ?? pupil.UserSub?.ToString()[..8]) · @(pupil.UserSub == null ? "Afventer konto" : "Konto tilknyttet")</small></div>
-                        @if (D.GroupMode != "later") { <input aria-label="@($"Gruppe for {pupil.Name}")" placeholder="Uden gruppe" maxlength="120" @bind="pupil.Group" @bind:event="oninput" /> }
+                        @if (D.GroupMode != "later")
+                        {
+                            <input aria-label="@($"Gruppe for {pupil.Name}")" list="guide-groups" placeholder="@(D.GroupMode == "solo" ? "Automatisk navn" : "Uden gruppe")" maxlength="120" @bind="pupil.Group" @bind:event="oninput" />
+                            <button type="button" class="secondary suggest-name" aria-label="@($"Nyt navn til gruppen for {pupil.Name}")" @onclick="() => SuggestGroup(pupil)">
+                                <UiIcon Name="shuffle" /> Nyt navn
+                            </button>
+                        }
                         @if (!D.Lectio) { <button class="secondary" @onclick="() => D.Pupils.Remove(pupil)">Fjern</button> }
                     </div>
                 }
@@ -149,23 +160,65 @@
                 {
                     <label><input type="checkbox" @bind="D.LinkCourse" /> Knyt projekter og quests til @D.CourseTitle</label>
                 }
+                <h3>Offentlige repos i <a href="@ProjectGitDefaults.PublicRepositoriesUrl" target="_blank" rel="noopener noreferrer">@ProjectGitDefaults.Organization</a></h3>
+                <ProjectRepoNotice Title="Alle kan se koden på GitHub">
+                    Fag, gruppenavn, filer og README bliver offentlige. Undgå elevnavne, personoplysninger og adgangsnøgler.
+                    Notesbog og videoer i LUP følger ikke med.
+                </ProjectRepoNotice>
+                @if (!GitConnected)
+                {
+                    <p class="notice">Afventer adgang til @ProjectGitDefaults.Organization. Du kan oprette holdet nu og forbinde GitHub under Projektindstillinger senere.</p>
+                }
+                @if (_options.ManagedGit && _teacherBinding != null)
+                {
+                    <label class="field">GitHub-adgang
+                        <select class="git-access" @bind="D.BindingId">
+                            <option value="">Skolens forbindelse</option>
+                            <option value="@_teacherBinding">Din forbindelse</option>
+                        </select>
+                    </label>
+                }
+                <label class="field">Fagets navn på GitHub
+                    <input class="subject-name" list="guide-subjects" maxlength="120" @bind="D.SubjectName" @bind:event="oninput" placeholder="@D.SubjectForGit(_plan?.Subjects)" />
+                </label>
+                @if (_plan != null)
+                {
+                    <datalist id="guide-subjects">
+                        @foreach (var subject in _plan.Subjects) { <option value="@subject"></option> }
+                    </datalist>
+                }
+                <p>LUP kombinerer fagets navn og gruppens navn med et kort id. Gruppen kan ændre både gruppenavnet og reponavnet senere.</p>
                 <div class="message">
                     <strong>@GroupCount projekter med fælles notesbog</strong>
                     @foreach (var grouping in D.Groups())
                     {
-                        <p>@D.TitlePattern.Replace("{gruppe}", grouping.Key) · @string.Join(", ", grouping.Select(s => s.Name))</p>
+                        <p class="preview">@D.TitlePattern.Replace("{gruppe}", grouping.Key) · @string.Join(", ", grouping.Select(s => s.Name))
+                            <code class="repo-name">@RepoPreview(grouping.Key)</code></p>
                     }
                     <p>Hver elev får sin egen underside. Gruppen kan redigere alle sider, og underviserne kan læse og give feedback.</p>
                 </div>
-                <label class="field">GitHub-organisation
-                    <select @bind="D.BindingId">
-                        <option value="">Forbind organisationen efter oprettelse</option>
-                        @foreach (var org in _options.Organizations) { <option value="@org.Id">@org.Name</option> }
-                    </select>
-                </label>
-                <label><input type="checkbox" @bind="D.AllowEmpty" /> Tillad et privat standardrepo uden startkode</label>
-                <label class="field">Skabelonrepos · ét pr. linje<textarea rows="3" placeholder="organisation/skabelon" @bind="D.Templates" @bind:event="oninput" maxlength="4000"></textarea></label>
-                <p>@GitInfo Opret nye skabeloner under Projektindstillinger, når holdet er gemt.</p>
+                <label><input type="checkbox" @bind="D.AllowEmpty" /> Tillad et offentligt standardrepo uden startkode</label>
+                @if (UsingManaged)
+                {
+                    @if (ApprovedTemplates.Length > 0) { <h3>Skolens godkendte skabeloner</h3> }
+                    @foreach (var name in ApprovedTemplates)
+                    {
+                        <label><input class="approved" type="checkbox" checked="@D.TemplateNames().Contains(name, StringComparer.OrdinalIgnoreCase)"
+                            @onchange="e => SetTemplate(name, e.Value is true)" /> @name</label>
+                    }
+                    @if (HasUnapproved)
+                    {
+                        <div class="notice">
+                            <p>Nogle valgte skabeloner kræver din egen GitHub-forbindelse.</p>
+                            <button type="button" class="secondary" @onclick="KeepApproved">Fjern skabeloner uden godkendelse</button>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <label class="field">Offentlige skabelonrepos · ét pr. linje<textarea rows="3" placeholder="organisation/skabelon" @bind="D.Templates" @bind:event="oninput" maxlength="4000"></textarea></label>
+                }
+                <p>@GitInfo Du kan oprette offentlige skabeloner med din egen GitHub-forbindelse under Projektindstillinger, når holdet er gemt.</p>
                 break;
             case 5:
                 @foreach (var q in D.Standards.Where(q => q.Selected))
@@ -206,17 +259,24 @@
                 <div class="message">
                     <strong>@(Linked ? D.CourseTitle : "Vælg forløb på projekterne senere")</strong>
                     @if (Linked) { <span> · @(D.PublishCourse ? "Udgivet" : "Kladde")</span> }
-                    <p>@GitInfo</p>
+                    <p>@ProjectGitDefaults.Organization · @D.SubjectForGit(_plan?.Subjects) · @GitInfo</p>
                     @if (D.Video) { <p>@D.VideoTitle · @(D.PublishVideo ? "Udgivet" : "Kladde") · @D.Xp XP og @D.Gold guld · @(D.LimitToSet ? D.GroupSet : "Alle grupper") @(D.DeadlineUtc != null ? "· " + HoldTime.Display(D.DeadlineUtc.Value) : "")</p> }
                     @foreach (var q in D.Standards.Where(q => q.Selected)) { <p>@q.Title · @(q.Published ? "Udgivet" : "Kladde")</p> }
-                    @foreach (var group in D.Groups()) { <p>@D.TitlePattern.Replace("{gruppe}", group.Key) · @string.Join(", ", group.Select(x => x.Name))</p> }
+                    @foreach (var group in D.Groups())
+                    {
+                        <p class="preview">@D.TitlePattern.Replace("{gruppe}", group.Key) · @string.Join(", ", group.Select(x => x.Name))
+                            <code class="repo-name">@RepoPreview(group.Key)</code></p>
+                    }
                 </div>
-                @if (Unlinked > 0 || Unassigned > 0 || D.BindingId == null)
+                <ProjectRepoNotice Title="Nye repos er offentlige">
+                    Kontrollér fag og gruppenavne i GitHub-adresserne ovenfor. Elevlisten, notesbogen og videoerne bliver i LUP.
+                </ProjectRepoNotice>
+                @if (Unlinked > 0 || Unassigned > 0 || !GitConnected)
                 {
                     <div class="notice">
                         @if (Unlinked > 0) { <p>@Unlinked elever afventer kontotilknytning.</p> }
                         @if (Unassigned > 0) { <p>@Unassigned elever får et projekt, når de kommer i en gruppe.</p> }
-                        @if (D.BindingId == null) { <p>Git venter på en organisation. Tilslut den under Projektindstillinger.</p> }
+                        @if (!GitConnected) { <p>Afventer adgang til @ProjectGitDefaults.Organization. Tilslut GitHub under Projektindstillinger.</p> }
                     </div>
                 }
                 break;

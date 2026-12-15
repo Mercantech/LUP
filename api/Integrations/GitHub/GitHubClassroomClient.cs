@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Mercantec.Tech.Api.Integrations.GitHub;
 
-public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtectionProvider protection)
+public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtectionProvider protection, IConfiguration? configuration = null)
 {
     private static readonly JsonSerializerOptions GitHubJson = new(JsonSerializerDefaults.Web)
     {
@@ -19,7 +19,7 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
     private sealed record Membership(string State, string Role, Account Organization, Account User);
     private sealed record RepoPermissions(bool Admin);
     private sealed record Repository(long Id, string Name, string FullName, Account Owner, string? Description,
-        bool? Private, bool IsTemplate, DateTimeOffset CreatedAt, string? Visibility, RepoPermissions? Permissions, string? DefaultBranch = null);
+        bool? Private, bool IsTemplate, DateTimeOffset CreatedAt, string? Visibility, RepoPermissions? Permissions, string? DefaultBranch = null, string? NodeId = null);
     private sealed record Team(long Id, string Slug, string? Description);
 
     public async Task<ClassroomGitHubOrganization> BindOrganizationAsync(string organization, string token,
@@ -42,7 +42,13 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
     private async Task<string> GetTokenAsync(ClassroomGitHubOrganization org, CancellationToken ct)
     {
         string token;
-        try { token = CredentialProtector(org.TeacherSub, org.TeacherGitHubId, org.OrganizationId).Unprotect(org.ProtectedToken); }
+        if (org.TeacherSub == Guid.Empty)
+        {
+            if (!IsManagedCredential(org))
+                throw new ClassroomGitHubException(409, "Genopret serverens forbindelse til Mercantec-GHC.");
+            token = configuration!["ProjectGit:Token"]!.Trim();
+        }
+        else try { token = CredentialProtector(org.TeacherSub, org.TeacherGitHubId, org.OrganizationId).Unprotect(org.ProtectedToken); }
         catch (CryptographicException)
         {
             throw new ClassroomGitHubException(409, "GitHub-forbindelsen skal fornyes af underviseren.");
@@ -63,7 +69,7 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
         return org;
     }
 
-    public async Task<IReadOnlyList<string>> ListTemplatesAsync(ClassroomGitHubOrganization org, CancellationToken ct)
+    public async Task<IReadOnlyList<string>> ListTemplatesAsync(ClassroomGitHubOrganization org, CancellationToken ct, bool publicOnly = false)
     {
         var token = await GetTokenAsync(org, ct);
         var names = new List<string>();
@@ -72,7 +78,8 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
             var path = $"orgs/{org.Login}/repos?type=all&sort=full_name&direction=asc&per_page=100&page={page}";
             using var response = await SendAsync(HttpMethod.Get, path, token, null, ct);
             var repositories = await ReadAsync<List<Repository>>(response, ct);
-            names.AddRange(repositories.Where(r => r.Owner?.Id == org.OrganizationId && r.IsTemplate).Select(r => r.FullName));
+            names.AddRange(repositories.Where(r => r.Owner?.Id == org.OrganizationId && r.IsTemplate &&
+                (!publicOnly || MatchesVisibility(r, true))).Select(r => r.FullName));
             if (!HasNext(response)) return names;
         }
     }
@@ -85,14 +92,16 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
 
     private async Task<Repository> ReadTemplateAsync(ClassroomGitHubOrganization org, string fullName, string token, bool privateDestination, CancellationToken ct)
     {
+        if (org.TeacherSub == Guid.Empty && !ManagedTemplates.Contains(fullName, StringComparer.OrdinalIgnoreCase))
+            throw new ClassroomGitHubException(403, "Skabelonen er ikke tilgængelig via den fælles GitHub-forbindelse.");
         var path = RepositoryPath(fullName);
         var repo = await GetAsync<Repository>(path, token, ct);
         if (!Same(repo.FullName, fullName) || !repo.IsTemplate || repo.Owner is not { Id: > 0 } || repo.Private is null)
             throw new ClassroomGitHubException(400, "Vælg et GitHub-repository, der er markeret som skabelon.");
-        if (repo.Private == true || repo.Visibility == "internal")
+        if (!privateDestination && !MatchesVisibility(repo, true))
+            throw new ClassroomGitHubException(400, "Kun offentlige skabeloner kan bruges til offentlige repoer. Vælg en offentlig skabelon eller et standardrepo.");
+        if (repo.Private == true || Same(repo.Visibility, "internal"))
         {
-            if (!privateDestination)
-                throw new ClassroomGitHubException(400, "En privat eller intern skabelon kræver private elevrepositories.");
             if (repo.Owner.Id != org.OrganizationId && repo.Permissions?.Admin != true)
                 throw new ClassroomGitHubException(403, "Brug af en privat skabelon fra en anden organisation kræver administratoradgang til kilderepositoriet.");
         }
@@ -107,7 +116,19 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
         if (provisionKey == Guid.Empty) throw new ArgumentException("Der mangler et workspace-id.", nameof(provisionKey));
         var token = await GetTokenAsync(org, ct);
         if (expectedRepositoryId is { } storedId)
-            return Result(await OwnedRepositoryAsync(org, storedId, token, ct));
+        {
+            var stored = await OwnedRepositoryAsync(org, storedId, token, ct);
+            if (!MatchesVisibility(stored, !isPrivate))
+            {
+                // A manual change on GitHub must never trigger a visibility write or a new repo.
+                var becamePrivate = !isPrivate && stored.Private == true;
+                throw new ClassroomGitHubException(409, becamePrivate
+                    ? "Repoet er nu privat på GitHub og er fjernet fra den offentlige projektoversigt. Synkronisér igen for at fortsætte privat."
+                    : "Repoets synlighed på GitHub svarer ikke til indstillingerne i LUP.")
+                { RepositoryBecamePrivate = becamePrivate };
+            }
+            return Result(stored);
+        }
 
         var repoPath = RepositoryPath($"{org.Login}/{repositoryName}");
         var marker = MarkerProtector(org, "repository", repositoryName);
@@ -125,7 +146,7 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
             }
             repo = await CreateOrRecoverAsync<Repository>(path, body, repoPath, token, ct);
         }
-        if (repo.Owner?.Id != org.OrganizationId || !Same(repo.Name, repositoryName) || repo.Private != isPrivate ||
+        if (repo.Owner?.Id != org.OrganizationId || !Same(repo.Name, repositoryName) || !MatchesVisibility(repo, !isPrivate) ||
             !MatchesMarker(marker, repo.Description, provisionKey))
             throw new ClassroomGitHubException(409, "Der findes allerede et andet repository med det navn. Vælg et andet navn.");
         return Result(repo);
@@ -188,6 +209,9 @@ public sealed partial class GitHubClassroomClient(HttpClient http, IDataProtecti
             throw new ClassroomGitHubException(409, "Det tilknyttede repository tilhører ikke længere klasseværelsets organisation.");
         return repo;
     }
+
+    private static bool MatchesVisibility(Repository repo, bool isPublic) =>
+        repo.Private == !isPublic && (repo.Visibility == null || Same(repo.Visibility, isPublic ? "public" : "private"));
 
     private static ClassroomGitHubRepository Result(Repository repo)
     {

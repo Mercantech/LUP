@@ -30,7 +30,7 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
         if (!await ValidSet(request.HoldId, request.GroupSetId, ct)) return BadRequest(new { error = "invalid_group_set" });
         var members = await ValidMembers(request, ct);
         if (members is null) return BadRequest(new { error = "invalid_group" });
-        var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = request.HoldId, Name = request.Name.Trim(), GroupSetId = request.GroupSetId };
+        var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = request.HoldId, Name = request.Name?.Trim() ?? "", GroupSetId = request.GroupSetId };
         foreach (var member in members)
             group.Members.Add(new() { MembershipId = member.Id, Membership = member });
         if (request.RequestId == Guid.Empty) return BadRequest(new { error = "invalid_request_id" });
@@ -43,7 +43,7 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
     {
         var group = await Query().FirstOrDefaultAsync(g => g.Id == id, ct);
         if (group is null || !await access.CanManageAsync(group.HoldId, User, ct)) return NotFound();
-        if (request.HoldId != group.HoldId) return BadRequest(new { error = "invalid_group" });
+        if (request.HoldId != group.HoldId || string.IsNullOrWhiteSpace(request.Name)) return BadRequest(new { error = "invalid_group" });
         var setId = request.GroupSetId ?? group.GroupSetId;
         if (!await ValidSet(group.HoldId, setId, ct)) return BadRequest(new { error = "invalid_group_set" });
         if (setId != group.GroupSetId && (await db.QuestSubmissions.AnyAsync(s => s.GroupId == id, ct) ||
@@ -66,7 +66,7 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
 
     private async Task<List<Membership>?> ValidMembers(SaveLearningGroup r, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(r.Name) || r.Name.Length > 120 || r.MembershipIds is null
+        if (r.Name is { Length: > 120 } || r.Name?.Any(char.IsControl) == true || r.MembershipIds is null
             || r.MembershipIds.Length is < 1 or > 100 || r.MembershipIds.Distinct().Count() != r.MembershipIds.Length) return null;
         var members = await db.Memberships.Where(m => m.HoldId == r.HoldId && r.MembershipIds.Contains(m.Id)).ToListAsync(ct);
         return members.Count == r.MembershipIds.Length ? members : null;

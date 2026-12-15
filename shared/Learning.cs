@@ -29,7 +29,7 @@ public sealed record QuestRepeatPlan(DateOnly StartsOn, DateOnly EndsOn, string 
 public sealed record CreateQuestSeries(SaveQuest Quest, QuestRepeatPlan Repeat, Guid? SeriesId = null);
 public sealed record QuestSeriesView(Guid SeriesId, QuestView[] Quests);
 public sealed record LearningGroupView(Guid Id, Guid HoldId, string Name, int Version, LearningMember[] Members, Guid? GroupSetId = null);
-public sealed record SaveLearningGroup(Guid HoldId, string Name, Guid[] MembershipIds, int Version = 0, Guid? GroupSetId = null, Guid? RequestId = null);
+public sealed record SaveLearningGroup(Guid HoldId, string? Name, Guid[] MembershipIds, int Version = 0, Guid? GroupSetId = null, Guid? RequestId = null);
 public sealed record SubmissionFileView(Guid Id, string OriginalName, string ContentType, long SizeBytes);
 public sealed record SubmissionParticipantView(Guid MembershipId, Guid? UserSub, string DisplayName);
 public sealed record SubmissionFeedbackView(Guid Id, Guid TeacherSub, Guid? FileAssetId, string Text,

@@ -1,0 +1,224 @@
+@page "/projects"
+@page "/explore/projects"
+
+<PageTitle>Projekter · LUP</PageTitle>
+
+<div class="project-catalog">
+    <header class="page-title">
+        <div>
+            <h1>Projekter</h1>
+            <p>@(Personal ? "Udforsk offentlige projekter, dine hold og dine egne projekter." :
+                "Udforsk offentlige projekter og undervisningseksempler.")</p>
+        </div>
+        <div class="catalog-links">
+            <a class="secondary" href="@ProjectGitDefaults.PublicRepositoriesUrl" target="_blank" rel="noopener noreferrer">
+                Mercantec-GHC <UiIcon Name="external" />
+            </a>
+            @if (Personal)
+            {
+                <a class="action" href="/projects/mine"><UiIcon Name="folder" /> Mine projekter</a>
+            }
+            else if (Auth.IsInitialized && !Auth.IsAuthenticated)
+            {
+                <a class="action" href="@Auth.LoginPath()">Log ind for at se dine projekter</a>
+            }
+        </div>
+    </header>
+
+    @if (_loading)
+    {
+        <p role="status">Henter projekter…</p>
+    }
+    else
+    {
+        @if (_failed)
+        {
+            <div class="catalog-error" role="alert">
+                Kunne ikke hente projekterne. Kun undervisningseksempler er tilgængelige lige nu.
+                <button class="secondary" @onclick="LoadAsync">Prøv igen</button>
+            </div>
+        }
+        <div class="catalog-filters" role="search" aria-label="Find projekter">
+            <label class="catalog-search">
+                Søg i projekter
+                <span>
+                    <UiIcon Name="search" />
+                    <input id="project-search" type="search" placeholder="Titel, gruppe, fag eller repo…"
+                           maxlength="200" value="@Query" @oninput='e => Change("q", e)' />
+                </span>
+            </label>
+            <label>
+                Type
+                <select id="project-kind" value="@_kind" @onchange='e => Change("type", e)'>
+                    <option value="">Alle typer</option>
+                    <option value="group">Gruppeprojekter</option>
+                    @if (Personal)
+                    {
+                        <option value="game">Spil</option>
+                        <option value="design">Forløbsprojekter</option>
+                    }
+                    <option value="demo">Eksempler</option>
+                </select>
+            </label>
+            <label>
+                Fag
+                <select id="project-subject" value="@_subject" @onchange='e => Change("fag", e)'>
+                    <option value="">Alle fag</option>
+                    @foreach (var subject in _subjects)
+                    {
+                        <option value="@subject">@subject</option>
+                    }
+                </select>
+            </label>
+            @if (Personal)
+            {
+                <label>
+                    Hold
+                    <select id="project-hold" value="@_hold" @onchange='e => Change("hold", e)'>
+                        <option value="">Alle hold</option>
+                        @foreach (var hold in _holds)
+                        {
+                            <option value="@hold">@hold</option>
+                        }
+                    </select>
+                </label>
+            }
+            <label>
+                Vis
+                <select id="project-scope" value="@_scope" @onchange='e => Change("vis", e)'>
+                    <option value="">Alle projekter</option>
+                    <option value="public">Offentligt repo</option>
+                    @if (Personal)
+                    {
+                        <option value="mine">Med adgang i LUP</option>
+                        <option value="github">Med GitHub</option>
+                        <option value="video">Med video</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="catalog-results">
+            <strong class="project-total" role="status" tabindex="-1" @ref="_resultHeading">@_total @(_total == 1 ? "projekt" : "projekter")</strong>
+            @if (HasFilters)
+            {
+                <button class="project-clear" @onclick="Clear"><UiIcon Name="close" /> Nulstil</button>
+            }
+            <label>
+                Sortér
+                <select id="project-sort" aria-label="Sortér projekter" value="@_sort" @onchange='e => Change("sort", e)'>
+                    <option value="new">Nyeste først</option>
+                    <option value="old">Ældste først</option>
+                    <option value="az">Titel A–Å</option>
+                    <option value="za">Titel Å–A</option>
+                </select>
+            </label>
+        </div>
+
+        @if (_total == 0)
+        {
+            <div class="catalog-empty">
+                <UiIcon Name="search" />
+                <h2>Ingen projekter matcher</h2>
+                <p>Prøv et andet søgeord, eller fjern et filter.</p>
+                <button class="secondary" @onclick="Clear">Vis alle projekter</button>
+            </div>
+        }
+        else
+        {
+            <div class="catalog-grid">
+                @foreach (var item in _visible)
+                {
+                    var external = item.Path == null;
+                    var shade = item.Title.Aggregate(0, (n, c) => (n + c) % 4);
+                    <article @key="item" class="project-entry shade-@shade">
+                        <div class="catalog-cover" aria-hidden="true">
+                            @if (item.CoverId is Guid id)
+                            {
+                                <ProjectCover FileAssetId="id" Alt="" />
+                            }
+                            else if (item.CoverUrl?.StartsWith("/lup/assets/", StringComparison.Ordinal) == true)
+                            {
+                                <img src="@item.CoverUrl" alt="" loading="lazy" decoding="async" />
+                            }
+                            else
+                            {
+                                <svg class="catalog-art" viewBox="0 0 360 128" focusable="false">
+                                    <ellipse fill="var(--shadow-art)" cx="180" cy="105" rx="91" ry="12" />
+                                    <g stroke="var(--edge)" stroke-linejoin="round" stroke-width="2.4">
+                                        @foreach (var block in Blocks[shade])
+                                        {
+                                            <g transform="translate(@block.X @block.Y)">
+                                                <path fill="var(--side)" d="M-23 0 0 12 23 0V25L0 37-23 25Z" />
+                                                <path fill="var(--front)" d="M-23 0 0 12V37L-23 25Z" />
+                                                <path fill="var(--top)" d="M-23 0 0-12 23 0 0 12Z" />
+                                            </g>
+                                        }
+                                    </g>
+                                    <path fill="var(--side)" d="M77 36h5v6h6v5h-6v6h-5v-6h-6v-5h6zM275 60h4v5h5v4h-5v5h-4v-5h-5v-4h5zM297 26h6v6h-6zM53 88h7v7h-7z" />
+                                </svg>
+                            }
+                            @if (item.HasVideo)
+                            {
+                                <span class="video-label">▶ &nbsp;Video</span>
+                            }
+                        </div>
+                        <div class="catalog-info">
+                            <div class="catalog-meta">
+                                <span>@KindName(item)</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Subject)) { <span>@item.Subject</span> }
+                            </div>
+                            <h2>
+                                <a class="catalog-open" href="@(item.Path ?? item.RepositoryUrl)"
+                                   target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)">
+                                    @item.Title
+                                </a>
+                            </h2>
+                            @if (item.GroupName != null || (item.HoldName != null && item.Kind != "design"))
+                            {
+                                <p class="catalog-group">@string.Join(" · ", new[] { item.GroupName, item.HoldName }.Where(x => !string.IsNullOrWhiteSpace(x)))</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="catalog-description">@item.Description</p>
+                            }
+                        </div>
+                        <footer>
+                            @if (item.CreatedAtUtc is { } date)
+                            {
+                                <time datetime="@date.ToString("yyyy-MM-dd")">@date.ToString("d. MMM yyyy", Danish)</time>
+                            }
+                            @if (!external && item.RepositoryUrl != null)
+                            {
+                                <a class="repo-link" href="@item.RepositoryUrl" target="_blank" rel="noopener noreferrer"
+                                   aria-label="@($"Åbn {item.Title} på GitHub")">GitHub <UiIcon Name="external" /></a>
+                            }
+                            <span class="open-label" aria-hidden="true">
+                                @(external ? "Åbn på GitHub" : item.Kind == "demo" ? "Se eksempel" : "Åbn projekt")
+                                <UiIcon Name="@(external ? "external" : "arrow")" />
+                            </span>
+                        </footer>
+                    </article>
+                }
+            </div>
+            @if (_pages > 1)
+            {
+                <nav class="catalog-pages" aria-label="Projektsider">
+                    <button class="secondary" disabled="@(_page == 1)" @onclick='() => Navigate("side", (_page - 1).ToString())'>Forrige</button>
+                    <span>Side @_page af @_pages</span>
+                    <button class="secondary project-next" disabled="@(_page == _pages)" @onclick='() => Navigate("side", (_page + 1).ToString())'>Næste</button>
+                </nav>
+            }
+        }
+    }
+</div>
+
+@code {
+    private static readonly (int X, int Y)[][] Blocks =
+    [
+        [(180, 51), (157, 63), (203, 63), (180, 75), (180, 26)],
+        [(157, 51), (134, 63), (180, 63), (203, 75), (226, 63), (157, 26), (226, 38)],
+        [(157, 51), (180, 63), (203, 75), (157, 26), (180, 38)],
+        [(180, 51), (157, 63), (203, 63), (180, 75), (157, 38), (203, 38), (180, 50)]
+    ];
+}

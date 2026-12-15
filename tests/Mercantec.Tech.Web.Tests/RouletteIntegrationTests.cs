@@ -86,7 +86,10 @@ public sealed class RouletteIntegrationTests
             .ClickAsync(new MouseEventArgs());
 
         Assert.Equal(enteredName, Assert.Single(api.SetRequests).Name);
-        Assert.Equal(api.CreatedSetId, Assert.Single(api.GroupBatches).GroupSetId);
+        var batch = Assert.Single(api.GroupBatches);
+        Assert.Equal(api.CreatedSetId, batch.GroupSetId);
+        Assert.All(batch.Groups, group => Assert.False(string.IsNullOrWhiteSpace(group.Name)));
+        Assert.Equal(batch.Groups.Length, batch.Groups.Select(group => group.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Contains($"Gemt i {enteredName}", Round(2).TextContent);
         Assert.NotNull(Round(1).QuerySelector(".roulette-destination input"));
     }
@@ -672,7 +675,8 @@ public sealed class RouletteIntegrationTests
                 var body = (await request.Content!.ReadFromJsonAsync<SaveNotionGroupBatch>(cancellationToken))!;
                 GroupBatches.Enqueue(body);
                 if (FailGroupBatch) return new(HttpStatusCode.ServiceUnavailable) { Content = JsonContent.Create(new { error = "try_again" }) };
-                return Response(body.Groups.Select(group => new NotionGroupView(Guid.NewGuid(), HoldId, group.Name, 0,
+                return Response(body.Groups.Select((group, index) => new NotionGroupView(Guid.NewGuid(), HoldId,
+                    group.Name ?? ProjectNames.Group(body.RequestId ?? Guid.Empty, index), 0,
                     group.MembershipIds.Select(id => new NotionMember(id, _members.Single(member => member.Id == id).DisplayName)).ToArray(),
                     body.GroupSetId)).ToArray());
             }
