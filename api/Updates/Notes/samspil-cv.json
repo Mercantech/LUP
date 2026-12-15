@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-14",
-  "title": "Se de 16 typer i et softwareprojekt og brug din profil i Mit CV",
-  "description": "Vælg Software i Samspil, og se, hvordan hver figur kan bidrage til en app til udlån af skolens udstyr. Hver opgave har en faldgrube og en øvelse. Vælg Brug i Mit CV fra dit resultat. Vælg Samarbejde eller Software og derefter Tilføj til CV. Tilpas teksten, og se dit CV, før du gemmer det som PDF. Du vælger selv, om figur og type skal med.",
+  "date": "2026-12-15",
+  "title": "Vis din personlighedstype uden testens navn i Mit CV",
+  "description": "Vælg Brug i Mit CV ved dit testresultat og derefter Tilføj til CV. Hvis du viser din type, står der nu fx Logistiker (ISTJ) i CV’et og PDF’en. Du kan skjule typen og figuren hver for sig. Vælg Fjern fra CV og Gem kladde for at fjerne hele afsnittet. Dit testresultat er stadig gemt.",
   "link": { "path": "/profile#samspil", "label": "Åbn personlighedstesten" },
-  "after": { "id": "samspil-cv", "alt": "Mit CV med Aktivistens tekst om software, valg af figur og en forhåndsvisning af et fiktivt CV." },
+  "after": { "id": "samspil-cv", "alt": "Mit CV med valgene for type og figur til venstre. I forhåndsvisningen står der Logistiker (ISTJ) over teksten om samarbejde." },
   "authors": ["Mathias"]
 }

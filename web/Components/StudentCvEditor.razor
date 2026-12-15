@@ -128,7 +128,7 @@
                         <section class="cv-samspil">
                             <h3>Samarbejde</h3>
                             <SamspilVisual Code="@profile.Code" Preview="true" ShowArt="profile.ShowIllustration">
-                                @if (profile.ShowType) { <h4>Samspil · @SamspilCopy.For(profile.Code).Name (@profile.Code)</h4> }
+                                @if (profile.ShowType) { <h4>@SamspilCopy.For(profile.Code).Name (@profile.Code)</h4> }
                                 @if (!string.IsNullOrWhiteSpace(profile.Text)) { <p>@profile.Text</p> }
                             </SamspilVisual>
                         </section>

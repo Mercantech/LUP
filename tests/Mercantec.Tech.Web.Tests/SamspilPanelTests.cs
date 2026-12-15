@@ -50,9 +50,10 @@ public sealed class SamspilPanelTests
         editor.Find(".samspil textarea").Input("Vi gennemgår kode sammen hver fredag.");
         Assert.Empty(editor.FindAll(".cv-samspil img"));
         editor.FindAll(".show-type input")[0].Change(true);
+        Assert.Equal("Virtuos (ISTP)", editor.Find(".cv-samspil h4").TextContent);
         editor.FindAll(".show-type input")[1].Change(true);
         Assert.Equal("/images/samspil-profiler.webp", editor.Find(".cv-samspil img").GetAttribute("src"));
-        Assert.Contains("Virtuos (ISTP)", editor.Find(".cv-samspil").TextContent);
+        Assert.Equal("Virtuos (ISTP)", editor.Find(".cv-samspil h4").TextContent);
         editor.Find(".cv-toolbar button").Click();
         editor.WaitForAssertion(() => Assert.Equal(1, api.Saves));
         Assert.Equal(new CvSamspil("ISTP", "Vi gennemgår kode sammen hver fredag.", true, true), api.Draft.Samspil);
@@ -63,6 +64,7 @@ public sealed class SamspilPanelTests
         var reopened = context.Render<StudentCvEditor>(p => p.Add(c => c.Subject, Subject).Add(c => c.OpenSamspil, true));
         reopened.WaitForAssertion(() => Assert.Single(reopened.FindAll(".samspil [role=alert]")));
         Assert.Contains("hver fredag", reopened.Find(".cv-samspil").TextContent);
+        Assert.Equal("Virtuos (ISTP)", reopened.Find(".cv-samspil h4").TextContent);
         Assert.Single(reopened.FindAll(".cv-samspil img"));
         api.Offline = false;
         api.Result = new("ENFP", 150, DateTimeOffset.UtcNow);
