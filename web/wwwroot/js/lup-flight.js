@@ -1,5 +1,8 @@
 // Distances are in stops, not pixels. The camera holds for half a stop,
 // then banks through the clouds to the next island on the same timeline.
+// The existing camera ramp supplies the easing and a short hold over every island.
+const flightMsPerStop = 1450;
+const scrollIdleMs = 160;
 const clamp = t => Math.max(0, Math.min(1, t));
 const mix = (a,b,t) => a + (b-a)*t;
 const ramp = (t,a,b) => {
@@ -34,6 +37,7 @@ export function attach(root) {
     const options = {signal:events.signal};
     let frame = 0, seek = 0, active = -1, initialized = false;
     let width, height, distance, planeWidth, small;
+    let flight = null, snapTimer = 0, gestureStart = null, touching = false, paintedOffset = 0;
     let mx = 0, my = 0, dx = 0, dy = 0;
 
     function select(index) {
@@ -103,13 +107,24 @@ export function attach(root) {
         trail.style.strokeDashoffset = -t*300;
     }
 
-    function paint() {
+    function paint(now = performance.now()) {
         frame = 0;
         if (!motion.matches) {
             select(Math.max(0,scenes.findLastIndex(s => s.el.getBoundingClientRect().top < innerHeight*.42)));
             return;
         }
-        const u = clamp(-runway.getBoundingClientRect().top/distance)*last;
+        if (flight) {
+            // Advance in this same frame loop. A hidden tab must not skip the route on return.
+            flight.elapsed += Math.min(64,Math.max(0,now-flight.time));
+            flight.time = now;
+            const fraction = clamp(flight.elapsed/flight.duration);
+            const progress = flight.snap ? 1-(1-fraction)**2 : fraction;
+            flight.y = mix(flight.from,flight.to,progress);
+            window.scrollTo({top:flight.y,behavior:"instant"});
+            if (fraction === 1) flight = null;
+        }
+        paintedOffset = -runway.getBoundingClientRect().top;
+        const u = clamp(paintedOffset/distance)*last;
         const index = Math.min(last-1,Math.floor(u));
         const t = index+ramp(u-index,.22,.78);
         const rush = Math.sin((t-index)*Math.PI);
@@ -141,26 +156,80 @@ export function attach(root) {
             position(island,x,y,center.size*(1-.79*away),side*d*14);
             island.style.opacity = 1-ramp(away,.49,.98);
         });
-        if (Math.abs(mx-dx)+Math.abs(my-dy)>.002) schedule();
+        if (flight || Math.abs(mx-dx)+Math.abs(my-dy)>.002) schedule();
     }
 
     function schedule() {
         if (!frame) frame = requestAnimationFrame(paint);
     }
 
-    function go(index,instant = false) {
+    function cancelTravel() {
+        clearTimeout(snapTimer);
+        flight = null;
+        gestureStart = null;
+    }
+
+    function go(index,mode = "fly") {
         if (!scenes[index]) return;
+        cancelTravel();
         if (!motion.matches) {
             scenes[index].el.scrollIntoView({behavior:"instant"});
             return;
         }
-        const top = scrollY+runway.getBoundingClientRect().top+index/last*distance;
-        window.scrollTo({top,behavior:instant ? "instant" : "smooth"});
+        const from = scrollY;
+        const to = from+runway.getBoundingClientRect().top+index/last*distance;
+        if (mode === "direct" || Math.abs(to-from) <= 1) {
+            window.scrollTo({top:to,behavior:"instant"});
+            return;
+        }
+        const legs = Math.abs(to-from)*last/distance;
+        const snap = mode === "snap";
+        const duration = snap ? 200+legs*710 : legs*flightMsPerStop;
+        flight = {from,to,y:from,snap,duration,elapsed:0,time:performance.now()};
+        schedule();
+    }
+
+    function land() {
+        const start = gestureStart;
+        gestureStart = null;
+        if (!motion.matches || flight || touching || route.open) return;
+        const offset = -runway.getBoundingClientRect().top;
+        // Beyond the runway the footer must remain reachable.
+        if (offset <= 0 || offset >= distance) return;
+        const step = distance/last;
+        let target = Math.round(offset/step);
+        if (Math.abs(offset-target*step) <= 1) return;
+        // A short, deliberate wheel turn or swipe from rest should leave the island
+        // even on a tall screen. Otherwise use the nearest stop after momentum ends.
+        if (start !== null && Math.abs(start-target*step) <= 3 && Math.abs(offset-start) >= 36)
+            target += Math.sign(offset-start);
+        go(target,"snap");
+    }
+
+    function queueLanding() {
+        clearTimeout(snapTimer);
+        if (!flight && !touching && motion.matches && !route.open)
+            snapTimer = setTimeout(land,scrollIdleMs);
+    }
+
+    function takeControl() {
+        if (!motion.matches || route.open) return;
+        flight = null;
+        // With passive wheel events the browser can already have applied the first delta.
+        gestureStart ??= paintedOffset;
+        queueLanding();
+    }
+
+    function scrolled() {
+        // Only native scrolling (including dragging the scrollbar) can start a snap.
+        if (flight && Math.abs(scrollY-flight.y) > 1) cancelTravel();
+        if (!flight) queueLanding();
+        schedule();
     }
 
     function measure() {
         const flying = root.classList.contains("flying");
-        const restore = initialized && (flying !== motion.matches || (flying && stage.clientWidth !== width));
+        const restore = initialized && (flying !== motion.matches || (flying && (stage.clientWidth !== width || stage.clientHeight !== height)));
         initialized = true;
         root.classList.toggle("flying",motion.matches);
         if (!motion.matches) {
@@ -199,7 +268,7 @@ export function attach(root) {
             });
         }
         cancelAnimationFrame(frame);
-        if (restore) go(active,true);
+        if (restore) go(active,"direct");
         paint();
     }
 
@@ -208,12 +277,16 @@ export function attach(root) {
         const index = find(location.hash.slice(1));
         if (index < 0) return;
         cancelAnimationFrame(seek);
-        go(index,true);
-        seek = requestAnimationFrame(() => go(index,true));
+        go(index,"direct");
+        seek = requestAnimationFrame(() => go(index,"direct"));
     }
 
     map.hidden = false;
-    map.addEventListener("click",() => route.showModal(),options);
+    map.addEventListener("click",() => {
+        cancelTravel();
+        route.showModal();
+    },options);
+    route.addEventListener("close",queueLanding,options);
     one(".close").addEventListener("click",() => route.close(),options);
     root.addEventListener("click",event => {
         if (event.target === route) {
@@ -226,11 +299,16 @@ export function attach(root) {
         event.preventDefault();
         const index = link.dataset.go ? find(link.dataset.go) : active+Number(link.dataset.step);
         if (!scenes[index]) return;
-        if (route.open) route.close();
-        go(index);
+        const shortcut = route.open;
+        if (shortcut) route.close();
+        go(index,shortcut ? "direct" : "fly");
     },options);
     window.addEventListener("keydown",event => {
         if (!motion.matches || route.open || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+        if (["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," ","Escape"].includes(event.key)) {
+            takeControl();
+            return;
+        }
         if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
         event.preventDefault();
         go(active+(event.key === "ArrowRight" ? 1 : -1));
@@ -244,7 +322,19 @@ export function attach(root) {
     stage.addEventListener("pointerleave",() => { dx = dy = 0; schedule(); },options);
     motion.addEventListener("change",measure,options);
     window.addEventListener("resize",measure,options);
-    window.addEventListener("scroll",schedule,{...options,passive:true});
+    const passive = {...options,passive:true};
+    window.addEventListener("scroll",scrolled,passive);
+    window.addEventListener("wheel",e => {
+        if (e.deltaY && !e.ctrlKey) takeControl();
+    },passive);
+    function touch(e) {
+        touching = e.touches.length > 0;
+        if (touching) takeControl();
+        else queueLanding();
+    }
+    window.addEventListener("touchstart",touch,passive);
+    window.addEventListener("touchend",touch,passive);
+    window.addEventListener("touchcancel",touch,passive);
     window.addEventListener("hashchange",seekHash,options);
     const observer = new ResizeObserver(measure);
     scenes.forEach(s => observer.observe(s.copy));
@@ -253,6 +343,7 @@ export function attach(root) {
     return {
         dispose() {
             events.abort();
+            cancelTravel();
             observer.disconnect();
             cancelAnimationFrame(frame);
             cancelAnimationFrame(seek);
