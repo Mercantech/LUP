@@ -3,6 +3,7 @@
 .public-intro h1 { font-size:28px; line-height:1.25; letter-spacing:-.7px; text-wrap:pretty; }
 .public-intro p { color:var(--muted); font-size:15px; margin-top:5px; }
 .public-intro p a { display:inline-block; font-weight:650; white-space:nowrap; }
+.public-intro p a + a { margin-left:.65em; }
 .public-search { width:390px; flex-shrink:0; display:flex; position:relative; }
 .public-search input { width:100%; border:1px solid var(--rule); border-radius:7px; background:var(--paper); padding:12px 46px 12px 15px; min-height:46px; font-size:13px; }
 .public-search button { position:absolute; right:3px; top:3px; bottom:3px; border:0; border-radius:4px; width:39px; display:grid; place-items:center; background:transparent; color:var(--muted); }

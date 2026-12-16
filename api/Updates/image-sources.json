@@ -1,4 +1,14 @@
 {
+  "flyv-med-lupp": {
+    "source": ".tools/panik/news/flyv-med-lupp.png",
+    "crop": null,
+    "size": [1440, 1100],
+    "bytes": 87890,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "5ae11c1d + Flyv med LUPP",
+    "sourceSha256": "e6e78dddc428b868fe77e18315a6a04807cce639c0ec8826469896c5a1b1fee7",
+    "note": "Åbningen på /uden-panik i den lokale Blazor-app, optaget med release-news-scenariet flyv-med-lupp med fiktiv konto og blokeret ekstern trafik."
+  },
   "karakter-plakater": {
     "source": ".tools/antialgorithm-plakater/serie/kode/karakter-plakater.png",
     "crop": null,

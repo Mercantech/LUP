@@ -1,0 +1,181 @@
+@page "/uden-panik"
+@layout SlidesLayout
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@inject AuthService Auth
+
+<PageTitle>Læring, uden panik · Flyv med LUPP</PageTitle>
+<HeadContent>
+    <meta name="description" content="Tag med LUPP på en flyvetur over Mercantecs undervisningsplatform. Se H1-forløbet, afprøv SQL i Minicaféen, og find dagens rute." />
+</HeadContent>
+
+<main class="journey" @ref="_root">
+    <div class="runway">
+        <div class="stage">
+            <header>
+                <a class="brand" href="/" aria-label="LUP, gå til forsiden">
+                    <img src="images/branding/pixel-lup.svg" width="36" height="36" alt="" />LUP
+                </a>
+                <nav aria-label="Stop på flyveturen">
+                    @foreach (var stop in Stops)
+                    {
+                        <a href="/uden-panik#@stop.Id" data-go="@stop.Id">@stop.Nav</a>
+                    }
+                </nav>
+                <div class="tools">
+                    <button class="audio" type="button" aria-label="Lyd på flyveturen" aria-pressed="false" title="Slå lyd til" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4" />
+                            <path class="mute" d="M2 3l20 18" />
+                        </svg>
+                    </button>
+                    <a class="pill enter" href="@Entry">@EntryText <span aria-hidden="true">↗</span></a>
+                </div>
+            </header>
+            <div class="sky" aria-hidden="true">
+                <picture>
+                    <source media="(orientation: portrait)" srcset="images/uden-panik/himmel-sm.webp" />
+                    <img class="horizon" src="images/uden-panik/himmel.webp" alt="" fetchpriority="high" />
+                </picture>
+                <div class="sundown"></div>
+                <div class="night"></div>
+                <div class="stars"></div>
+                <img class="balloon" src="images/uden-panik/ballon.webp" alt="" />
+                <img class="cloud distant" src="images/uden-panik/slor.webp" alt="" />
+                <img class="cloud east" src="images/uden-panik/skybanke.webp" alt="" />
+                <img class="cloud west" src="images/uden-panik/sky.webp" alt="" />
+                <svg class="flightpath" viewBox="0 0 1000 600" preserveAspectRatio="none">
+                    <path d="M1070 55C883 111 952 230 1040 224C1090 217 983 105 850 259" />
+                </svg>
+            </div>
+
+            <section id="start" class="opening" aria-labelledby="headline">
+                <div class="copy">
+                    <h1 id="headline"><span>Læring,</span> <span>uden <em>panik.<svg viewBox="0 0 310 36" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M4 28 Q136 -3 305 13 Q178 9 44 31" pathLength="1" />
+                    </svg></em></span></h1>
+                    <p>Fra din første linje C# til et spil i pausen. LUP samler din skoledag på Mercantec.</p>
+                    <a class="pill start" href="/uden-panik#forloeb" data-go="forloeb">Start flyveturen <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="pilot">
+                    <div class="glider">
+                        <svg class="wind" viewBox="0 0 300 200" fill="none" aria-hidden="true">
+                            <path d="M58 93l-11 -7 M67 82l-6 -15 M81 77l2 -10" />
+                            <path d="M220 147q18 5 38 -3 M232 154q9 2 17 0" />
+                            <path d="M248 18q-1 12 -11 13q10 0 11 12q2 -12 11 -13q-10 -1 -11 -12Z" />
+                        </svg>
+                        <img class="plane" width="1440" height="960" src="images/uden-panik/lupp.webp"
+                             srcset="images/uden-panik/lupp-sm.webp 760w, images/uden-panik/lupp.webp 1440w"
+                             sizes="(max-width: 760px) 91vw, 52vw" alt="LUPP med flyverbriller og rødt halstørklæde på et gult papirfly." fetchpriority="high" />
+                    </div>
+                </div>
+            </section>
+
+            @foreach (var stop in Stops)
+            {
+                <article id="@stop.Id" class="leg" aria-labelledby="title-@stop.Id">
+                    <div class="island">
+                        <img src="images/uden-panik/@(stop.Image).webp" width="1100" height="1100"
+                             srcset="images/uden-panik/@(stop.Image)-sm.webp 600w, images/uden-panik/@(stop.Image).webp 1100w"
+                             sizes="(max-width: 760px) 75vw, 43vw" alt="@stop.Alt" decoding="async" />
+                    </div>
+                    <div class="ticket">
+                        <div class="ticket-head">
+                            <span>@stop.Label</span>
+                            <span>@stop.Number <span>/ 03</span></span>
+                        </div>
+                        <h2 tabindex="-1" id="title-@stop.Id">@stop.Title <em>@stop.Emphasis</em></h2>
+                        <p>@stop.Text</p>
+                        <div class="stub">
+                            <a class="pill" href="@stop.Link" target="_blank" rel="noopener">@stop.Action <span aria-hidden="true">↗</span></a>
+                            <div class="barcode" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </article>
+            }
+
+            <div class="mist" aria-hidden="true">
+                <img class="near left" src="images/uden-panik/skybanke.webp" alt="" />
+                <img class="near right" src="images/uden-panik/sky.webp" alt="" />
+            </div>
+            <section class="landing" id="landing" aria-labelledby="land-title">
+                <h2 id="land-title" tabindex="-1"><span>Din <em>tur.</em></span></h2>
+                <p>@(Auth.IsAuthenticated ? "Gå til dit overblik, og se dagens opgaver og dine egne noter." : "Log ind på LUP for at se dit hold, dagens opgaver og dine egne noter.")</p>
+                <a class="pill" href="@Entry">@EntryText <span aria-hidden="true">↗</span></a>
+                <a class="guest" href="/library">Udforsk biblioteket <span aria-hidden="true">→</span></a>
+            </section>
+
+            <div class="controls" role="group" aria-label="Flyveturens stop">
+                <button type="button" data-step="-1" aria-label="Forrige stop">←</button>
+                <div class="track">
+                    <div class="progress"></div>
+                    @foreach (var point in Points)
+                    {
+                        <button type="button" data-go="@point.Id" aria-label="@point.Title" title="@point.Title"></button>
+                    }
+                </div>
+                <button type="button" data-step="1" aria-label="Næste stop">→</button>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <a href="/oplev">Se LUP på plakater <span aria-hidden="true">↗</span></a>
+        <span>Illustrationer lavet med AI</span>
+        <a href="/uden-panik" data-go="start">Til toppen <span aria-hidden="true">↑</span></a>
+    </footer>
+</main>
+
+@code {
+    private string Entry => Auth.IsAuthenticated ? "/" : "/login";
+    private string EntryText => Auth.IsAuthenticated ? "Åbn LUP" : "Log ind";
+    private sealed record Stop(string Id, string Number, string Nav, string Label, string Title, string Emphasis,
+        string Text, string Action, string Link, string Image, string Alt);
+
+    private static readonly Stop[] Stops =
+    [
+        new("forloeb", "01", "Forløb", "Hovedforløb 1", "Byg en", "markedsplads.",
+            "Hvad skal en webshop vide om en vare? Se, hvordan I på 10 uger går fra jeres første C#-klasse til en fælles markedsplads.",
+            "Se ugeplanen", "/courses/template/h1#weeks", "market", "En lille markedsbod med frugt på en stak bøger."),
+        new("oevelser", "02", "Øvelser", "SQL i Minicaféen", "Hvem bestilte", "kaffen?",
+            "Clara mangler en ordre. Ordre 13 mangler en kunde. Vælg FULL JOIN i Minicaféen, giv Clara ordren, og se to rækker blive til én.",
+            "Prøv SQL JOINs", "/sql/joins.html", "cafe", "Minicaféen har til huse i en lilla kaffekop."),
+        new("spil", "03", "Spil", "Dagens rute", "Hvor skal vi", "lande?",
+            "Hver dag får du to lande på kortet. Kan du forbinde dem over landegrænserne? Se dagens rute, og log ind for at gætte med.",
+            "Se dagens rute", "/games/dagens-rute", "earth", "To knappenåle og en stiplet rute på en lille jordklode af filt.")
+    ];
+
+    private static readonly (string Id, string Title)[] Points =
+        [("start", "Start"), .. Stops.Select(stop => (stop.Id, stop.Nav)), ("landing", "Landing")];
+
+    private ElementReference _root;
+    private IJSObjectReference? _module, _scene;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-journey.js");
+            if (_disposed) { await module.DisposeAsync(); return; }
+            _module = module;
+            var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);
+            if (_disposed) await ReleaseAsync(scene);
+            else _scene = scene;
+        }
+        catch (JSException) { /* All sections and links are also available without the scroll effect. */ }
+    }
+
+    private static async ValueTask ReleaseAsync(IJSObjectReference scene)
+    {
+        await scene.InvokeVoidAsync("dispose");
+        await scene.DisposeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_scene is not null) await ReleaseAsync(_scene);
+        if (_module is not null) await _module.DisposeAsync();
+    }
+}

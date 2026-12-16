@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Flyv med LUPP fra H1 til Dagens rute",
+  "description": "Vælg Flyv med LUPP på den offentlige forside, og rul ned eller brug pilene. Undervejs kan du åbne ugeplanen for H1, afprøve SQL JOINs i Minicaféen og se kortet i Dagens rute. Turen er åben for gæster.",
+  "link": { "path": "/uden-panik", "label": "Flyv med LUPP" },
+  "after": {
+    "id": "flyv-med-lupp",
+    "alt": "LUPP flyver gennem skyerne på et gult papirfly ved siden af overskriften Læring, uden panik og knappen Start flyveturen."
+  },
+  "authors": ["Mathias"]
+}

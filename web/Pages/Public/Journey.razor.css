@@ -1,0 +1,311 @@
+.journey {
+    --ink: #1d1b3c;
+    --purple: #6526bd;
+    --paper: #fffcf3;
+    --gutter: clamp(24px, 5.3vw, 150px);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --soft: cubic-bezier(.2, .7, .1, 1);
+    background: #d3ecff;
+    color: var(--ink);
+    font: 500 1rem/1.5 "Oplev Sans", sans-serif;
+    color-scheme: light;
+    overflow: clip;
+    letter-spacing: -.015em;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, p { margin: 0; color: inherit; }
+a, button { color: inherit; font: inherit; letter-spacing: inherit; text-decoration: none; }
+button { border: none; padding: 0; cursor: pointer; background: none; }
+a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+h2:focus { outline: none; }
+img { display: block; height: auto; user-select: none; }
+header, nav, .tools, .brand, .stub, footer { display: flex; align-items: center; }
+header {
+    position: absolute;
+    z-index: 8;
+    inset: 0 0 auto;
+    justify-content: space-between;
+    padding: clamp(22px, 4svh, 52px) var(--gutter) 0;
+    transition: color .35s;
+}
+.brand { font-weight: 950; font-size: 2rem; letter-spacing: -.065em; gap: .3em; line-height: 1; }
+nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 3.2vw; }
+nav a { font-size: clamp(1rem, 1.14vw, 1.3rem); font-weight: 650; position: relative; padding: 10px 0; }
+nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 3px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform .32s var(--soft);
+}
+nav a:hover::after, nav a[aria-current]::after { transform: scaleX(1); }
+.pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.05em;
+    min-height: 46px;
+    padding: .91em 1.54em;
+    border-radius: 999px;
+    background: var(--purple);
+    color: #fff;
+    font-weight: 720;
+    font-size: clamp(1rem, 1.24vw, 1.36rem);
+    line-height: 1.2;
+    overflow: hidden;
+    transition: transform .3s var(--spring), background-color .25s, box-shadow .25s;
+    box-shadow: 0 6px 16px -8px #2b0d7766;
+}
+.pill:focus-visible { outline-color: var(--purple); }
+.pill span { font-size: 1.28em; line-height: 1; }
+.enter { background: var(--ink); font-size: clamp(.94rem, 1.13vw, 1.23rem); padding: .78em 1.5em; }
+.tools { gap: clamp(12px, 1.6vw, 26px); }
+.audio { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #1d1b3c52; }
+.audio svg { width: 22px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; vertical-align: middle; fill: none; }
+.mute { filter: drop-shadow(0 2px 0 #b5dfff); }
+.audio[aria-pressed=true] .mute { display: none; }
+.audio[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.dark header { color: var(--paper); }
+.dark .audio { border-color: #fffcf373; }
+.dark .enter, .dark .audio[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.dark .brand img { background: var(--paper); box-shadow: 0 0 0 4px var(--paper); }
+.dark .mute { filter: drop-shadow(0 2px 0 #282650); }
+
+.stage { position: relative; overflow: clip; isolation: isolate; }
+.sky, .mist { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sky { z-index: -1; height: 100svh; }
+.horizon, .sundown, .night, .stars, .flightpath { position: absolute; inset: 0; width: 100%; height: 100%; }
+.horizon { object-fit: cover; object-position: 50% 87%; }
+.sundown { background: linear-gradient(#e98389, #ffcb92 60%, #ff8c65a1); opacity: 0; }
+.night { background: linear-gradient(#191635, #403a80 62%, #b27dbcb0); opacity: 0; }
+.stars {
+    height: 120%;
+    background:
+        radial-gradient(1.7px 1.7px at 45% 28%, ivory, transparent) 0 0 / 63px 114px,
+        radial-gradient(2px 2px at 15% 58%, ivory, transparent) 0 0 / 140px 135px,
+        radial-gradient(2.4px 2.4px at 85% 13%, #fee1aa, transparent) 0 0 / 239px 187px;
+    opacity: 0;
+    mask-image: linear-gradient(#000 50%, transparent 90%);
+}
+.balloon, .cloud, .near { position: absolute; transform: translate(-50%, -50%); }
+.balloon { width: clamp(40px, 4.5vw, 98px); left: 50%; top: 24%; opacity: .84; }
+.distant { width: 13%; left: 45%; top: 31%; opacity: .83; }
+.west { width: 20%; left: -7%; top: 32%; }
+.east { width: 25%; left: 101%; top: 66%; }
+.flightpath { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 9; stroke-linecap: round; opacity: .6; mask-image: linear-gradient(transparent 10%, #000 19%); }
+.flightpath path { vector-effect: non-scaling-stroke; }
+.mist { display: none; z-index: 4; }
+.near { width: 48vw; top: 108%; }
+.near.left { left: 3%; }
+.near.right { left: 94%; }
+.opening, .landing { display: flex; align-items: center; justify-content: space-between; min-height: 100svh; padding: 96px 0 60px 8vw; }
+.copy, .landing { z-index: 3; }
+.copy { position: relative; }
+h1, h2 {
+    font-family: "Oplev Sans", sans-serif;
+    font-weight: 870;
+    letter-spacing: -.061em;
+    line-height: .96;
+}
+h1, .landing h2 { font-size: min(8.42vw, 14.8svh, 188px); }
+h1 > span, .landing h2 span { display: block; white-space: nowrap; }
+em {
+    position: relative;
+    font: italic 570 1em/.96 "Oplev Fraunces", Georgia, serif;
+    letter-spacing: -.055em;
+    color: var(--purple);
+}
+em svg {
+    position: absolute;
+    width: 104%;
+    height: .22em;
+    left: 0;
+    bottom: -.06em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+}
+em path { stroke-dasharray: 1; }
+p { font-size: clamp(1.05rem, 1.43vw, 1.62rem); text-wrap: pretty; }
+.copy p, .landing p { margin: clamp(25px, 4.3svh, 56px) 0 clamp(20px, 3.5svh, 42px); max-width: min(35vw, 35ch); }
+.pilot { width: min(49vw, 94svh, 1120px); flex-shrink: 0; margin-right: 2vw; pointer-events: none; }
+.glider { position: relative; }
+.plane { width: 100%; }
+.wind { position: absolute; inset: 0; width: 100%; stroke: var(--ink); stroke-width: 1.65; stroke-linecap: round; }
+.wind path:first-child { transform: translate(-15px, -18px); }
+.wind path:last-child { transform: translate(-20px, -6px); stroke: var(--purple); }
+.landing { display: block; padding-block: 10svh; min-height: 0; }
+.guest { display: inline-flex; gap: .6em; padding: 12px 0; margin-left: clamp(15px, 2vw, 42px); font-weight: 700; }
+.guest:hover, footer a:hover { text-decoration: underline; text-underline-offset: .25em; }
+footer {
+    background: var(--paper);
+    position: relative;
+    border-radius: 42px 42px 0 0;
+    justify-content: space-between;
+    padding: 26px var(--gutter);
+    color: #544d6a;
+    font-size: .88rem;
+    gap: 12px;
+}
+footer a { color: var(--ink); font-weight: 680; padding: 10px 0; font-size: 1rem; }
+footer a span { margin-left: 6px; }
+
+/* Uden den fastgjorte scene står alle tre stop i almindelig læserækkefølge. */
+.leg { display: flex; gap: 5vw; align-items: center; justify-content: center; padding: 8svh 4vw; }
+.leg:not(#oevelser) { flex-direction: row-reverse; }
+.journey:not(.flying) #oevelser { background: #fad1b5; }
+.journey:not(.flying) #spil { background: #282650; }
+.journey:not(.flying) .flightpath, .journey:not(.flying) .audio { display: none; }
+.island { width: min(42vw, 72svh, 820px); }
+.island img { width: 100%; }
+.ticket {
+    color: var(--ink);
+    padding: clamp(25px, 3.35vw, 70px);
+    position: relative;
+    width: min(41vw, 750px);
+    box-sizing: border-box;
+    background: var(--paper);
+    border-radius: 28px;
+    box-shadow: inset 0 1px #fff, 0 18px 56px -28px #2012375e;
+}
+.ticket-head, .stub { display: flex; align-items: center; justify-content: space-between; }
+.ticket-head { text-transform: uppercase; font: 700 .86rem/1.2 "Oplev Sans", sans-serif; letter-spacing: .12em; color: var(--purple); }
+.ticket-head span span { color: #645875; }
+.ticket h2 { margin: .46em 0 .35em; font-size: min(5.1vw, 8svh, 90px); line-height: 1; }
+.ticket h2 em { display: block; }
+.ticket p { max-width: 42ch; font-size: clamp(1.05rem, 1.3vw, 1.45rem); }
+.stub { margin-top: clamp(20px, 3.3svh, 44px); padding-top: clamp(18px, 3svh, 40px); border-top: 2px dashed #d2cdc4; }
+.barcode { width: 22%; height: 40px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 8px, transparent 8px 11px, var(--ink) 11px 12px, transparent 12px 16px, var(--ink) 16px 19px, transparent 19px 21px); }
+.controls { display: none; }
+
+/* Den samme tidslinje styrer kamera, billet, LUPP og navigationspunkter. */
+.flying .runway { height: 690svh; }
+.flying .stage { position: sticky; top: 0; height: 100svh; }
+.flying .mist { display: block; }
+.flying footer { margin-top: -14px; }
+.flying .opening, .flying .leg, .flying .landing {
+    position: absolute; inset: 0; display: block; padding: 0; min-height: 0; background: none; pointer-events: none;
+}
+.flying .copy, .flying .landing { position: absolute; inset: 49% auto auto 8vw; translate: 0 -50%; }
+.flying .copy a, .flying .landing a, .flying .ticket a { pointer-events: auto; }
+.flying .landing h2 { overflow: hidden; padding-bottom: .12em; }
+.flying .landing p { margin-top: 2svh; }
+.flying .pilot, .flying .island { position: absolute; top: 0; left: 0; transform-origin: center; will-change: transform; }
+.flying .pilot { margin: 0; z-index: 2; }
+.flying .ticket { position: absolute; z-index: 5; top: 50%; left: 7%; translate: 0 -50%; }
+.flying #oevelser .ticket { left: auto; right: 7%; }
+.flying .controls {
+    display: flex; gap: 14px; align-items: center; justify-content: center; position: absolute;
+    bottom: 4.4svh; left: 50%; transform: translateX(-50%); z-index: 7;
+}
+.controls button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+[data-step] { background: var(--paper); font-size: 1.43rem; box-shadow: 0 3px 12px #2421401a; }
+[data-step][aria-disabled=true] { opacity: .46; cursor: default; }
+.track { position: relative; display: flex; gap: clamp(0px, .7vw, 13px); }
+.track::before, .progress { content: ""; height: 2px; position: absolute; inset: 50% 22px auto; background: #1d1b3c42; transform: translateY(-50%); }
+.progress { background: var(--purple); transform-origin: left center; scale: var(--progress,0) 1; }
+.track button { z-index: 1; }
+.track button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: var(--paper); border: 2px solid #373150; transition: transform .3s var(--spring); }
+.track [aria-current]::before { transform: scale(1.55); background: var(--purple); border-color: var(--purple); box-shadow: 0 0 0 2px var(--paper); }
+.dark .track::before { background: #fff9; }
+.dark .progress { background: #d3baff; }
+.dark .track button:focus-visible { outline-color: var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+    .flying.dark .stars::before {
+        content: ""; position: absolute; left: 38%; top: 23%;
+        background: linear-gradient(90deg, ivory, transparent);
+        width: clamp(52px, 9vw, 150px); height: 2px;
+        transform: rotate(-32deg); border-radius: 100%;
+        animation: shooting-star 5s .35s ease-in infinite both;
+    }
+    .flying .glider { animation: soar 5s ease-in-out infinite; }
+    .flying .balloon { animation: bob 9s ease-in-out infinite; }
+    .flying.dark .stars { animation: twinkle 6s ease-in-out infinite alternate; }
+    .flying .wind path:last-child { transform-origin: 228px 28px; animation: sparkle 4s ease-in-out infinite; }
+    .flying .copy em path { animation: trace 1.15s var(--soft) both; }
+}
+@keyframes shooting-star {
+    0% { opacity: 0; translate: 45vw -28vw; }
+    8% { opacity: 1; }
+    19%, 100% { opacity: 0; translate: -12vw 7.5vw; }
+}
+@keyframes soar { 0%, 100% { translate: 0 -1.5%; rotate: -.8deg; } 50% { translate: 0 1.5%; rotate: .8deg; } }
+@keyframes bob { 0%,100% { translate: 0 -8%; } 50% { translate: 0 8%; } }
+@keyframes twinkle { to { opacity: .53; } }
+@keyframes sparkle { 0%, 40%, 100% { scale: 1; } 55% { scale: .51; } 70% { scale: 1.09; } }
+@keyframes trace { 0%,28% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@media (hover: hover) {
+    .pill:hover, .audio:hover, [data-step][aria-disabled=false]:hover { color: var(--paper); background: #411c87; }
+    .pill:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -8px #2b0d7766; }
+    .track button:hover::before { transform: scale(1.45); }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    header { padding-top: clamp(15px, 3svh, 32px); }
+    .brand { font-size: 1.67rem; }
+    .brand img { width: 30px; }
+    .tools { gap: 12px; }
+    .audio { width: 40px; height: 40px; }
+    .enter { min-height: 41px; padding: .78em 1.28em; }
+    .opening, .leg, .leg:not(#oevelser) { flex-direction: column; justify-content: center; gap: 4svh; padding: 96px 5vw 6svh; }
+    .copy, .landing { text-align: center; }
+    .landing { padding: 8svh 5vw; }
+    .copy p, .landing p { font-size: clamp(1rem, 2.05svh, 1.44rem); margin: 2.65svh auto 2.2svh; max-width: min(89vw, 34ch); }
+    h1, .landing h2 { font-size: min(15.8vw, 8.6svh, 114px); }
+    .pilot { width: min(89vw, 56svh); margin: 0; }
+    .pill:not(.enter) { padding: .81em 1.35em; }
+    .guest { font-size: .95rem; }
+    .west, .east { width: 40vw; }
+    .distant { top: 55%; left: 86%; width: 28%; }
+    .balloon { top: 51%; left: 13%; width: min(10vw, 6svh); }
+    .near { width: 75vw; top: 99%; }
+    .near.left { left: -14%; }
+    .near.right { left: 114%; }
+    .leg, .leg:not(#oevelser) { padding: 5svh 5vw; }
+    .ticket { width: min(90vw, 560px); padding: min(5.5vw, 3.2svh) min(6vw, 4svh); }
+    .ticket-head { font-size: .75rem; }
+    .ticket h2 { font-size: min(10.3vw, 5.3svh); margin: .38em 0 .27em; }
+    .ticket p { font-size: clamp(.96rem, 1.95svh, 1.22rem); line-height: 1.38; max-width: none; }
+    .stub { margin-top: 1.95svh; padding-top: 1.95svh; }
+    .island { width: min(78vw, 41svh); }
+    .flying .copy, .flying .landing { inset: 13.4svh 0 auto; translate: none; }
+    .flying .landing { top: 19svh; }
+    .flying .ticket, .flying #oevelser .ticket { top: auto; bottom: 11.6svh; left: 50%; translate: -50% 0; right: auto; }
+    .flying .leg { mask-image: linear-gradient(#000 87%, transparent 90%); }
+    .flying .controls { bottom: 3svh; gap: 7px; }
+    .track { gap: 0; }
+    footer { flex-wrap: wrap; border-radius: 28px 28px 0 0; padding-block: 14px; gap: 2px; }
+    footer a { font-size: .94rem; }
+    footer > span { width: 100%; order: 2; text-align: center; font-size: .76rem; }
+}
+@media (max-width: 670px) {
+    nav { display: none; }
+}
+@media (max-height: 740px) {
+    .ticket { padding: 20px 24px; }
+    .ticket h2 { margin-block: .26em; }
+    .stub { padding-top: 13px; margin-top: 13px; }
+    .flying .controls { bottom: 2.8svh; }
+}
+@media (max-width: 370px) {
+    .guest { display: block; margin: 4px 0; }
+    .flying .landing { top: 12.5svh; }
+    .ticket { padding: 18px; }
+    .ticket h2 { font-size: 2.15rem; }
+}
+@media (min-width: 761px) and (max-width: 960px) and (aspect-ratio > 1/1) {
+    .guest { display: block; margin: 10px 0 0; }
+    .barcode { width: 14%; }
+}
+@media (min-aspect-ratio: 21/10) {
+    .near.left { left: -13%; }
+    .ticket { padding: 4svh; }
+    .ticket p, .copy p, .landing p { font-size: min(2.85svh, 1.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pill, .track button::before, nav a::after, header { transition: none; }
+    .pill:hover { transform: none; }
+}
