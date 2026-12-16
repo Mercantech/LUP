@@ -4,7 +4,7 @@
 <div class="student-elev-overview">
     @if (ShowLinkSaved)
     {
-        <p class="callout ok">Kobling gemt.</p>
+        <p class="callout ok" role="status">Din Lectio-profil er nu koblet til LUP.</p>
     }
 
     <div class="student-status" role="list" aria-label="Din Lectio-status">
@@ -16,7 +16,7 @@
             }
             else
             {
-                <strong class="is-ok">Koblet</strong>
+                <strong class="is-ok">Forbundet</strong>
                 <span>@(Snapshot?.ClassName ?? Snapshot?.Name ?? "Din elevprofil er klar")</span>
             }
         </div>
@@ -36,7 +36,7 @@
             }
             else
             {
-                <strong>Ingen aktuelt H6</strong>
+                <strong>Intet aktuelt forløb</strong>
                 <span>Se tidslinjen for hele studieplanen</span>
             }
         </div>
@@ -72,7 +72,7 @@
     <section class="student-section student-vuf @VufTone" aria-labelledby="elev-vuf-title">
         <div class="student-section-head">
             <h2 id="elev-vuf-title">VUF</h2>
-            <p>Status fra Lectio — vi viser kun det, Collector allerede har beregnet.</p>
+            <p>Her kan du se, hvor meget VUF du har optjent i forhold til kravet.</p>
         </div>
         @if (LoadingSnapshot)
         {
@@ -123,8 +123,8 @@
 
     <section class="student-section" aria-labelledby="elev-timeline-title">
         <div class="student-section-head">
-            <h2 id="elev-timeline-title">Din forløbstidslinje</h2>
-            <p>Skoleperioder fra din Lectio-studieplan — hvor du er, og hvad der kommer.</p>
+            <h2 id="elev-timeline-title">Din studieplan</h2>
+            <p>Se dine tidligere, aktuelle og kommende skoleperioder i Lectio.</p>
         </div>
         @if (LoadingPlan)
         {
@@ -136,7 +136,7 @@
         }
         else if (Plan is null || Plan.Periods.Count == 0)
         {
-            <p class="student-inline-note">Ingen forløb i den cachede studieplan endnu.</p>
+            <p class="student-inline-note">Der er endnu ingen forløb i din studieplan.</p>
         }
         else
         {
@@ -148,12 +148,6 @@
         }
     </section>
 
-    @if (ShowDashboardLink)
-    {
-        <p class="student-elev-footer">
-            <a href="/student">Åbn fuldt elev-overblik</a>
-        </p>
-    }
 </div>
 
 @code {
@@ -164,7 +158,6 @@
     [Parameter] public bool LoadingPlan { get; set; }
     [Parameter] public string? PlanError { get; set; }
     [Parameter] public bool ShowLinkSaved { get; set; }
-    [Parameter] public bool ShowDashboardLink { get; set; } = true;
 
     private string VufTone => Snapshot?.Vuf.Ok switch
     {

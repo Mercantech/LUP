@@ -4,8 +4,10 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Services;
 using Mercantec.Tech.Api.Students;
+using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace Mercantec.Tech.Api.Controllers;
 
@@ -16,12 +18,18 @@ namespace Mercantec.Tech.Api.Controllers;
 [ApiController]
 [Route("api/lectio")]
 [Authorize]
-public class LectioController(LectioCollectorClient lectio, MembershipClaimService claims) : ControllerBase
+public class LectioController(LectioCollectorClient lectio, MembershipClaimService claims,
+    IOptions<LectioOptions>? options = null) : ControllerBase
 {
     private static readonly SemaphoreSlim PhotoNormalization = new(2, 2);
     [HttpGet("me")]
-    public Task<IActionResult> Me(CancellationToken ct) =>
-        ProxyAsync(() => lectio.GetMeAsync(RequireBearer(), ct), ct);
+    public Task<IActionResult> Me(CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        if (UserClaims.IsTeacher(User) && options?.Value.TeacherOrigin is { } site)
+            Response.Headers[LectioTeacherSite.Header] = site;
+        return ProxyAsync(() => lectio.GetMeAsync(RequireBearer(), ct), ct);
+    }
 
     [HttpGet("me/student")]
     public Task<IActionResult> MyStudent(CancellationToken ct)
@@ -62,9 +70,9 @@ public class LectioController(LectioCollectorClient lectio, MembershipClaimServi
             {
                 return Unauthorized(new { error = "missing_bearer" });
             }
-            catch (LectioCollectorException ex)
+            catch (Exception ex) when (IsLectioFailure(ex, ct))
             {
-                return StatusCode(ex.StatusCode, ex.Body);
+                return LectioFailure(ex);
             }
 
             if (string.IsNullOrWhiteSpace(ownId)
@@ -111,8 +119,7 @@ public class LectioController(LectioCollectorClient lectio, MembershipClaimServi
                 _ => StatusCode(503, new { error = "lectio_photo_unavailable" })
             };
         }
-        catch (HttpRequestException) { return StatusCode(503, new { error = "lectio_photo_unavailable" }); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (IsLectioFailure(ex, ct))
         {
             return StatusCode(503, new { error = "lectio_photo_unavailable" });
         }
@@ -200,9 +207,9 @@ public class LectioController(LectioCollectorClient lectio, MembershipClaimServi
         {
             return Unauthorized(new { error = "missing_bearer" });
         }
-        catch (LectioCollectorException ex)
+        catch (Exception ex) when (IsLectioFailure(ex, ct))
         {
-            return StatusCode(ex.StatusCode, ex.Body);
+            return LectioFailure(ex);
         }
     }
 
@@ -233,15 +240,36 @@ public class LectioController(LectioCollectorClient lectio, MembershipClaimServi
         {
             return Unauthorized(new { error = "missing_bearer" });
         }
-        catch (LectioCollectorException ex)
+        catch (Exception ex) when (IsLectioFailure(ex, ct))
         {
-            return StatusCode(ex.StatusCode, ex.Body);
+            return LectioFailure(ex);
         }
+    }
+
+    private static bool IsLectioFailure(Exception ex, CancellationToken ct) =>
+        ex is LectioCollectorException or HttpRequestException or JsonException ||
+        ex is OperationCanceledException && !ct.IsCancellationRequested;
+
+    private IActionResult LectioFailure(Exception ex)
+    {
+        if (ex is LectioCollectorException upstream && UserClaims.IsTeacher(User))
+            return StatusCode(upstream.StatusCode, upstream.Body);
+
+        var status = ex switch
+        {
+            LectioCollectorException response => response.StatusCode,
+            HttpRequestException { StatusCode: { } code } => (int)code,
+            OperationCanceledException => StatusCodes.Status504GatewayTimeout,
+            _ => StatusCodes.Status502BadGateway
+        };
+        return StatusCode(status, new { error = "lectio_unavailable" });
     }
 
     private async Task<string?> ResolveOwnLectioIdAsync(CancellationToken ct)
     {
         var me = await lectio.GetMeAsync(RequireBearer(), ct);
+        if (me.ValueKind != JsonValueKind.Object)
+            throw new JsonException();
         if (!me.TryGetProperty("lectio", out var lectioEl)
             || lectioEl.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
             return null;

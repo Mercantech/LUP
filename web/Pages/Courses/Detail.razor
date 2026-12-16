@@ -265,7 +265,24 @@ else
         else if (ActiveView == "settings" && CanManage)
         {
             <section class="hold-content-panel"><div class="hold-section-heading"><div><h2>Hold og tilknytning</h2><p>Administrér elevlisten og holdets forbindelse til Lectio.</p></div><a class="secondary" href="/lectio">Åbn Lectio</a></div>
-                @if (_workspace.LectioKeys.Length > 0) { <ul class="hold-lectio-list">@foreach (var key in _workspace.LectioKeys) { <li><a href="@($"https://lc.mags.dk/hold/{Uri.EscapeDataString(key)}")" target="_blank" rel="noopener">Lectio-hold @key <UiIcon Name="external" /></a></li> }</ul> }
+                @if (_workspace.LectioKeys.Length > 0)
+                {
+                    <ul class="hold-lectio-list">
+                        @foreach (var key in _workspace.LectioKeys)
+                        {
+                            <li>
+                                @if (_lectioSite is not null)
+                                {
+                                    <a href="@($"{_lectioSite}/hold/{Uri.EscapeDataString(key)}")" target="_blank" rel="noopener">Lectio-hold @key <UiIcon Name="external" /></a>
+                                }
+                                else
+                                {
+                                    <text>Lectio-hold @key</text>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
                 <CourseLectioImport @key="_workspace.HoldId" TargetWorkspaceId="@Id" LinkedLectioKeys="@_workspace.LectioKeys" OnImported="RefreshSummary" />
                 <section class="hold-member-form" aria-labelledby="hold-add-student">
                     <h3 id="hold-add-student">Tilføj en elev</h3>

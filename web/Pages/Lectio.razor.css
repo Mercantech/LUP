@@ -799,9 +799,123 @@ button.stat.is-active {
     max-width: 40rem;
 }
 
-.lectio-card {
-    max-width: 32rem;
-    margin-top: 12px;
+.lectio-connect {
+    max-width: 52rem;
+    margin-inline: auto;
+    container-type: inline-size;
+}
+
+.lectio-connect-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24%;
+    gap: clamp(20px, 5cqi, 42px);
+    align-items: center;
+    padding: clamp(20px, 4.5cqi, 38px);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper);
+}
+
+.lectio-connect-content {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lectio-connect-content h2 {
+    font-size: clamp(21px, 3.2cqi, 26px);
+    letter-spacing: -.5px;
+    line-height: 1.2;
+}
+
+.lectio-connect-content p {
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.lectio-helper {
+    width: 100%;
+    height: auto;
+}
+
+.lectio-connect-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.lectio-connect-actions button {
+    min-height: 44px;
+    font-size: 14px;
+    padding-inline: 18px;
+}
+
+.lectio-overview-link {
+    display: inline-block;
+    margin-top: 14px;
+    padding-block: 10px;
+    font-weight: 600;
+}
+
+.lectio-profiles {
+    display: grid;
+    gap: 8px;
+}
+
+.lectio-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+}
+
+.lectio-profile > span > span {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.lectio-profile:has(input) {
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.lectio-profile:has(input:checked),
+.lectio-profile:has(input:enabled):hover {
+    border-color: var(--blue);
+    background: var(--tint);
+}
+
+.lectio-profile input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+}
+
+.lectio-connect-error {
+    color: var(--orange);
+}
+
+@container (width < 36rem) {
+    .lectio-connect-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .lectio-helper {
+        grid-row: 1;
+        width: 74px;
+    }
+
+    .lectio-connect-actions button {
+        flex: 1 1 auto;
+    }
 }
 
 .lectio-picks {
@@ -821,11 +935,6 @@ button.stat.is-active {
     color: var(--ink);
     border-radius: 10px;
     padding: 12px 14px;
-}
-
-.lectio-pick.is-active {
-    border-color: var(--blue);
-    background: var(--tint);
 }
 
 .lectio-pick span {

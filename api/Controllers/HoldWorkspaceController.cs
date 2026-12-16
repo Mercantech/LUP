@@ -1,15 +1,18 @@
 using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/hold-workspace")]
-public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access) : ControllerBase
+public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access,
+    IOptions<LectioOptions>? lectio = null) : ControllerBase
 {
     [HttpGet("holds/{holdId:guid}")]
     public async Task<IActionResult> ByHold(Guid holdId, [FromQuery] bool publishedOnly, CancellationToken ct)
@@ -28,6 +31,11 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
         if (hold is null) return NotFound();
         var actualManage = await access.CanManageAsync(hold.Id, User, ct);
         var manage = !publishedOnly && actualManage;
+        if (manage && UserClaims.IsTeacher(User) && lectio?.Value.TeacherOrigin is { } site)
+        {
+            Response.Headers.CacheControl = "private, no-store";
+            Response.Headers[LectioTeacherSite.Header] = site;
+        }
         var coursePreview = actualManage && publishedOnly && sharedOnly;
         var pages = await db.NotionPages.AsNoTracking()
             .Where(p => p.HoldId == hold.Id && (manage || p.PublishedAtUtc != null))

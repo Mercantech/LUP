@@ -227,6 +227,16 @@
     "sourceSha256": "aa56b862a012e6c1cb7813637f6082eb8a8d15d1ce8cb415a19b1e4866105404",
     "note": "Optaget i den lokale Blazor-visning med fiktive elever i Chromium."
   },
+  "lectio-elevprofil": {
+    "source": ".tools/lectio-elev/lectio-elevprofil.png",
+    "crop": null,
+    "size": [833, 411],
+    "bytes": 28298,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "7fca5124 + elevens Lectio-profil",
+    "sourceSha256": "a45eed557eba8d5413471e4668f28ab700879838a5c28e7ff54a80a4f19d0210",
+    "note": "Optaget i den lokale Blazor-app med en fiktiv elev uden profilmatch og blokeret ekstern trafik."
+  },
   "lectio-elever-after": {
     "source": ".tools/lectio-qa/after/lectio-elever-tabel.png",
     "crop": [

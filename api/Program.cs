@@ -373,6 +373,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Spa", policy =>
     {
+        policy.WithExposedHeaders(Mercantec.Tech.Contracts.LectioTeacherSite.Header);
         if (corsOrigins.Length > 0)
         {
             policy.WithOrigins(corsOrigins)

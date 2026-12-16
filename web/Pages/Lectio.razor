@@ -17,7 +17,7 @@
 }
 else if (!Auth.IsAuthenticated)
 {
-    <header class="page-title"><div><h1>Lectio</h1><p>Log ind for at se elever, hold og din egen profil.</p></div></header>
+    <header class="page-title"><div><h1>Lectio</h1><p>Log ind for at se dine oplysninger fra Lectio.</p></div></header>
     <a class="action" href="@Auth.LoginPath()">Log ind</a>
 }
 else
@@ -32,10 +32,13 @@ else
                 <p>Data fra Lectio-Collector. Som underviser kan du se elever og hold — og manuelt koble Auth ↔ Lectio.</p>
             </div>
             <div class="lectio-head-actions">
-                <a class="secondary lc-link" href="@(_teacherTab == TeacherTab.Hold ? "https://lc.mags.dk/hold" : "https://lc.mags.dk/programmeringselever")" target="_blank" rel="noopener">
-                    <img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" />
-                    Lectio-Collector
-                </a>
+                @if (_lectioSite is not null)
+                {
+                    <a class="secondary lc-link" href="@($"{_lectioSite}/{(_teacherTab == TeacherTab.Hold ? "hold" : "programmeringselever")}")" target="_blank" rel="noopener">
+                        <img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" />
+                        Lectio-Collector
+                    </a>
+                }
                 <button class="secondary" disabled="@_loading" @onclick="LoadAsync">
                     @(_loading ? "Henter…" : "Genindlæs")
                 </button>
@@ -59,33 +62,125 @@ else
             </button>
         </div>
     }
-    else
+    else if (_linked)
     {
         <header class="page-title">
             <div>
                 <h1>Lectio</h1>
-                <p>
-                    @if (_linked)
-                    {
-                        <text>Dit elev-overblik med VUF, status og forløbstidslinje fra Lectio.</text>
-                    }
-                    else
-                    {
-                        <text>Kobl din Lectio-profil for at se VUF, status og forløb.</text>
-                    }
-                </p>
+                <p>Din klasse, VUF og studieplan.</p>
             </div>
+            <a class="secondary" href="@Redirect.PostLoginPath()">Mit overblik</a>
         </header>
     }
 
-    @if (_error is not null)
+    @if (isTeacher && _error is not null)
     {
         <p class="callout bad">@_error</p>
     }
 
-    @if (_loading)
+    @if (!isTeacher && !_linked)
     {
-        <p>Henter Lectio-data…</p>
+        var noMatch = _candidates.Count == 0;
+        var failed = noMatch && _studentError is not null;
+        <div class="lectio-connect">
+            <header class="page-title">
+                <div>
+                    <h1>Lectio</h1>
+                    <p>Kobl din profil til LUP, så du kan se din klasse, VUF og studieplan her.</p>
+                </div>
+            </header>
+            @if (_loading)
+            {
+                <p role="status">Henter din Lectio-profil…</p>
+            }
+            else
+            {
+                <section class="lectio-connect-panel" aria-labelledby="lectio-connect-title">
+                    <div class="lectio-connect-content">
+                        @if (failed)
+                        {
+                            <h2 id="lectio-connect-title">Vi kunne ikke hente din profil</h2>
+                            <p role="alert">@_studentError</p>
+                        }
+                        else if (noMatch)
+                        {
+                            <h2 id="lectio-connect-title">Få hjælp af din underviser</h2>
+                            @if (!_dismissed)
+                            {
+                                <p>Vi fandt ingen Lectio-profil, der passer til
+                                    @if (!string.IsNullOrWhiteSpace(_authName))
+                                    {
+                                        <text>navnet <strong>@_authName</strong>.</text>
+                                    }
+                                    else
+                                    {
+                                        <text>din konto.</text>
+                                    }
+                                </p>
+                            }
+                            <p>Bed din underviser om at koble din Lectio-profil til LUP. Når det er gjort, kan du tjekke igen her.</p>
+                        }
+                        else
+                        {
+                            var single = _candidates.Count == 1;
+                            <h2 id="lectio-connect-title">@(single ? "Er det din profil?" : "Hvilken profil er din?")</h2>
+                            @if (!single)
+                            {
+                                <p>Vælg den profil, der passer til dit navn og din klasse.</p>
+                            }
+                            <div class="lectio-profiles" role="group" aria-labelledby="lectio-connect-title">
+                                @foreach (var c in _candidates)
+                                {
+                                    <label class="lectio-profile">
+                                        @if (!single)
+                                        {
+                                            <input type="radio" name="lectio-profile" checked="@(_selectedLectioId == c.LectioId)"
+                                                   disabled="@_busy" @onchange="() => SelectCandidate(c.LectioId)" />
+                                        }
+                                        <span>
+                                            <strong>@c.Name</strong>
+                                            @if (!string.IsNullOrWhiteSpace(c.ClassName) || !string.IsNullOrWhiteSpace(c.Xprs))
+                                            {
+                                                <span>@string.Join(", ", new[] { c.ClassName, c.Xprs }.Where(s => !string.IsNullOrWhiteSpace(s)))</span>
+                                            }
+                                        </span>
+                                    </label>
+                                }
+                            </div>
+                            @if (_studentError is not null)
+                            {
+                                <p class="lectio-connect-error" role="alert">@_studentError</p>
+                            }
+                        }
+                        <div class="lectio-connect-actions">
+                            @if (noMatch)
+                            {
+                                <button type="button" class="action" @onclick="LoadAsync">
+                                    <UiIcon Name="loop" /> @(failed ? "Prøv igen" : "Tjek igen")
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="action" disabled="@(_busy || string.IsNullOrEmpty(_selectedLectioId))"
+                                        @onclick="() => LinkCandidateAsync(_selectedLectioId!)">
+                                    @(_busy ? "Kobler…" : "Kobl min profil")
+                                </button>
+                                <button type="button" class="secondary" disabled="@_busy" @onclick="DismissCandidates">
+                                    @(_candidates.Count == 1 ? "Det er ikke mig" : "Min profil mangler")
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    <img class="lectio-helper" src="@(noMatch ? "images/characters/lupp/reactions/help.webp" : "images/characters/lupp/reactions/curious.webp")"
+                         width="192" height="192" alt="" />
+                </section>
+            }
+            <a class="lectio-overview-link" href="@Redirect.PostLoginPath()">Tilbage til mit overblik</a>
+        </div>
+    }
+    else if (_loading)
+    {
+        <p role="status">Henter oplysninger fra Lectio…</p>
     }
     else if (isTeacher && _teacherTab == TeacherTab.Kobling)
     {
@@ -510,7 +605,10 @@ else
                                                     @onclick="() => CreateForloebFromHoldAsync(h)">
                                                 Opret forløb
                                             </button>
-                                            <a class="lc-link" href="@($"https://lc.mags.dk/hold/{Uri.EscapeDataString(h.LectioHoldKey)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                            @if (_lectioSite is not null)
+                                            {
+                                                <a class="lc-link" href="@($"{_lectioSite}/hold/{Uri.EscapeDataString(h.LectioHoldKey)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -583,7 +681,10 @@ else
                                                                                     @onclick="() => BeginTeacherLinkForMember(m)">
                                                                                 @(IsAuthLinked(m.LectioId) ? "Skift" : "Kobl Auth")
                                                                             </button>
-                                                                            <a class="lc-link" href="@($"https://lc.mags.dk/elev/{Uri.EscapeDataString(m.LectioId)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                                                            @if (_lectioSite is not null)
+                                                                            {
+                                                                                <a class="lc-link" href="@($"{_lectioSite}/elev/{Uri.EscapeDataString(m.LectioId)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                                                            }
                                                                         </div>
                                                                     </li>
                                                                 }
@@ -921,7 +1022,10 @@ else
                                                     @onclick="() => BeginTeacherLinkForStudent(s)">
                                                 @(IsAuthLinked(s.LectioId) ? "Skift" : "Kobl Auth")
                                             </button>
-                                            <a class="lc-link" href="@($"https://lc.mags.dk/elev/{s.LectioId}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                            @if (_lectioSite is not null)
+                                            {
+                                                <a class="lc-link" href="@($"{_lectioSite}/elev/{Uri.EscapeDataString(s.LectioId)}")" target="_blank" rel="noopener" title="Åbn i Lectio-Collector" aria-label="Åbn i Lectio-Collector"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" /></a>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -1036,99 +1140,37 @@ else
     }
     else if (_linked)
     {
+        @if (_studentError is not null)
+        {
+            <p class="student-inline-note" role="alert">@_studentError</p>
+        }
         <StudentElevOverview Snapshot="_elevSnapshot"
                              Plan="_elevPlan"
                              Timeline="_elevTimeline"
                              LoadingSnapshot="_elevSnapshotLoading"
                              LoadingPlan="_elevPlanLoading"
                              PlanError="@_elevPlanError"
-                             ShowLinkSaved="_linkOk"
-                             ShowDashboardLink="true" />
+                             ShowLinkSaved="_linkOk" />
+        @if (_studentError is not null || _elevPlanError is not null)
+        {
+            <button type="button" class="secondary" @onclick="LoadAsync">Prøv igen</button>
+        }
     }
-    else
+
+    @if (isTeacher)
     {
-        <section class="panel">
-            <h2>Kobl din Lectio-profil</h2>
-            <p>
-                Vi foreslår kun profiler der matcher dit Auth-navn
-                @if (!string.IsNullOrWhiteSpace(_authName))
-                {
-                    <text>(<strong>@_authName</strong>)</text>
-                }
-                — du kan ikke se andre elevers data.
-            </p>
-
-            @if (_candidates.Count == 1)
-            {
-                var c = _candidates[0];
-                <div class="panel lectio-card">
-                    <h2>Er du @c.Name?</h2>
-                    <p>
-                        @(c.ClassName ?? "Ukendt klasse")
-                        @if (!string.IsNullOrWhiteSpace(c.Xprs))
-                        {
-                            <text> · @c.Xprs</text>
-                        }
-                    </p>
-                    <div class="actions">
-                        <button class="action" disabled="@_busy" @onclick="() => LinkCandidateAsync(c.LectioId)">
-                            @(_busy ? "Kobler…" : "Ja — kobl mig")
-                        </button>
-                        <button class="secondary" disabled="@_busy" @onclick="DismissCandidates">
-                            Nej
-                        </button>
-                    </div>
-                </div>
-            }
-            else if (_candidates.Count > 1)
-            {
-                <p>Vælg dig selv blandt forslagene:</p>
-                <div class="lectio-picks">
-                    @foreach (var c in _candidates)
-                    {
-                        <button type="button"
-                                class="lectio-pick @(_selectedLectioId == c.LectioId ? "is-active" : null)"
-                                disabled="@_busy"
-                                @onclick="() => _selectedLectioId = c.LectioId">
-                            <strong>@c.Name</strong>
-                            <span>
-                                @(c.ClassName ?? "Ukendt klasse")
-                                @if (!string.IsNullOrWhiteSpace(c.Xprs))
-                                {
-                                    <text> · @c.Xprs</text>
-                                }
-                            </span>
-                        </button>
-                    }
-                </div>
-                <button class="action"
-                        disabled="@(_busy || string.IsNullOrEmpty(_selectedLectioId))"
-                        @onclick="() => LinkCandidateAsync(_selectedLectioId!)">
-                    @(_busy ? "Kobler…" : "Bekræft kobling")
-                </button>
-            }
-            else if (_dismissed || _candidates.Count == 0)
-            {
-                <div class="callout warn">
-                    <p>Ingen automatisk match på dit Auth-navn.</p>
-                    <p>
-                        Bed en underviser om at koble dig under <strong>Lectio → Kobling</strong>
-                        (eller i Lectio-Collector
-                        <a class="lc-link" href="https://lc.mags.dk" target="_blank" rel="noopener"><img class="lc-mark" src="images/lc-logo.jpg" alt="" width="18" height="18" />lc.mags.dk</a>).
-                        Af sikkerhedshensyn kan du ikke indtaste et vilkårligt Lectio-id her.
-                    </p>
-                </div>
-            }
-        </section>
+        <p class="lectio-back"><a href="@Redirect.PostLoginPath()">Tilbage til dashboard</a></p>
     }
-
-    <p class="lectio-back"><a href="@Redirect.PostLoginPath()">Tilbage til dashboard</a></p>
 }
 
 @code {
     private string? _error;
+    private const string ProfileUnavailable = "Der er problemer med forbindelsen til Lectio. Prøv igen om lidt.";
+    private const string SnapshotUnavailable = "Vi kunne ikke hente dine elevoplysninger. Prøv igen om lidt.";
+    private string? _studentError;
+    private string? _lectioSite;
+    private (string? Subject, bool Teacher)? _loadedAccount;
     private string? _authName;
-    private string? _elevLectioId;
     private string? _elevPlanError;
     private LectioData.StudentSnapshot? _elevSnapshot;
     private LectioData.StudentPlan? _elevPlan;
@@ -1692,8 +1734,13 @@ else
             return;
         }
 
+        _loadedAccount = (Auth.Subject, Redirect.ShowsTeacherChrome);
         _loading = true;
         _error = null;
+        _studentError = null;
+        _authName = null;
+        _selectedLectioId = null;
+        _dismissed = false;
         _students.Clear();
         _candidates.Clear();
         _holds.Clear();
@@ -1711,7 +1758,7 @@ else
         _loadingHoldKey = null;
         _holdMemberQuery = "";
         _linked = false;
-        _elevLectioId = null;
+        _lectioSite = null;
         _elevSnapshot = null;
         _elevPlan = null;
         _elevTimeline = null;
@@ -1722,30 +1769,36 @@ else
 
         try
         {
-            var meRes = await Http.GetAsync("lectio/me");
-            var meBody = await meRes.Content.ReadAsStringAsync();
-            if (!meRes.IsSuccessStatusCode)
+            if (ViewAs.IsActive)
             {
-                _error = $"Kunne ikke hente /lectio/me ({(int)meRes.StatusCode}): {Trim(meBody)}";
+                if (ViewAs.LectioId is { } previewId)
+                {
+                    _linked = true;
+                    await LoadViewAsElevOverviewAsync(previewId);
+                }
                 return;
             }
 
-            _elevLectioId = LectioData.Studieplan.ExtractLectioId(meBody);
-            _linked = !string.IsNullOrWhiteSpace(_elevLectioId);
-
-            if (ViewAs.IsActive)
+            using var meRes = await Http.GetAsync("lectio/me");
+            _lectioSite = Redirect.ShowsTeacherChrome ? LectioTeacherSite.Read(meRes) : null;
+            var meBody = await meRes.Content.ReadAsStringAsync();
+            if (!meRes.IsSuccessStatusCode)
             {
-                _elevLectioId = ViewAs.LectioId;
-                _linked = _elevLectioId is not null;
-                if (_elevLectioId is not null) await LoadViewAsElevOverviewAsync(_elevLectioId);
+                if (Redirect.ShowsTeacherChrome)
+                    _error = $"Kunne ikke hente /lectio/me ({(int)meRes.StatusCode}): {Trim(meBody)}";
+                else
+                    _studentError = ProfileUnavailable;
+                return;
             }
-            else if (Redirect.CurrentAppRole() == AppRole.Elev)
+
+            if (!Redirect.ShowsTeacherChrome)
             {
-                if (_linked)
+                if (LectioData.Studieplan.ExtractLectioId(meBody) is { } lectioId)
                 {
-                    await LoadElevOverviewAsync(_elevLectioId!);
+                    _linked = true;
+                    await LoadElevOverviewAsync(lectioId);
                 }
-                else if (!_dismissed)
+                else
                 {
                     await LoadCandidatesAsync();
                 }
@@ -1768,7 +1821,10 @@ else
         }
         catch (Exception ex)
         {
-            _error = ex.Message;
+            if (Redirect.ShowsTeacherChrome)
+                _error = ex.Message;
+            else
+                _studentError = ProfileUnavailable;
         }
         finally
         {
@@ -1780,25 +1836,17 @@ else
     {
         _elevSnapshotLoading = true;
         _elevPlanLoading = true;
-        _elevPlanError = null;
         try
         {
-            var studentRes = await Http.GetAsync("lectio/me/student");
-            var studentBody = await studentRes.Content.ReadAsStringAsync();
-            if (studentRes.IsSuccessStatusCode)
-            {
-                _elevSnapshot = LectioData.Studieplan.ParseStudentSnapshot(studentBody);
-                if (!string.IsNullOrWhiteSpace(_elevSnapshot?.LectioId))
-                    lectioId = _elevSnapshot.LectioId!;
-            }
-            else if ((int)studentRes.StatusCode != 403)
-            {
-                _error = $"Mine data ({(int)studentRes.StatusCode}): {Trim(studentBody)}";
-            }
+            using var response = await Http.GetAsync("lectio/me/student");
+            response.EnsureSuccessStatusCode();
+            _elevSnapshot = LectioData.Studieplan.ParseStudentSnapshot(await response.Content.ReadAsStringAsync());
+            if (!string.IsNullOrWhiteSpace(_elevSnapshot?.LectioId))
+                lectioId = _elevSnapshot.LectioId!;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _error = ex.Message;
+            _studentError = SnapshotUnavailable;
         }
         finally
         {
@@ -1812,49 +1860,24 @@ else
     {
         _elevSnapshotLoading = true;
         _elevPlanLoading = true;
-        _elevPlanError = null;
-        _elevSnapshot = null;
         try
         {
-            var listRes = await Http.GetAsync("lectio/programmeringselever");
-            var listBody = await listRes.Content.ReadAsStringAsync();
-            if (listRes.IsSuccessStatusCode)
-            {
-                _elevSnapshot = LectioData.Studieplan.FindStudentSnapshot(listBody, lectioId)
-                    ?? new LectioData.StudentSnapshot(
-                        LectioId: lectioId,
-                        Name: ViewAs.DisplayName,
-                        ClassName: ViewAs.ClassName,
-                        WorkplaceName: null,
-                        ForloebName: null,
-                        ForloebDates: null,
-                        ForloebStart: null,
-                        ForloebEnd: null,
-                        Vuf: new LectioData.VufStatus(null, null, null, null));
-            }
-            else
-            {
-                _error = $"Elevlisten kunne ikke hentes ({(int)listRes.StatusCode}).";
-                _elevSnapshot = new LectioData.StudentSnapshot(
-                    LectioId: lectioId,
-                    Name: ViewAs.DisplayName,
-                    ClassName: ViewAs.ClassName,
-                    WorkplaceName: null,
-                    ForloebName: null,
-                    ForloebDates: null,
-                    ForloebStart: null,
-                    ForloebEnd: null,
-                    Vuf: new LectioData.VufStatus(null, null, null, null));
-            }
+            using var response = await Http.GetAsync("lectio/programmeringselever");
+            response.EnsureSuccessStatusCode();
+            _elevSnapshot = LectioData.Studieplan.FindStudentSnapshot(await response.Content.ReadAsStringAsync(), lectioId);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _error = ex.Message;
+            _studentError = SnapshotUnavailable;
         }
         finally
         {
             _elevSnapshotLoading = false;
         }
+        _elevSnapshot ??= new LectioData.StudentSnapshot(
+            LectioId: lectioId, Name: ViewAs.DisplayName, ClassName: ViewAs.ClassName,
+            WorkplaceName: null, ForloebName: null, ForloebDates: null, ForloebStart: null, ForloebEnd: null,
+            Vuf: new LectioData.VufStatus(null, null, null, null));
 
         await LoadElevStudieplanAsync(lectioId);
     }
@@ -1863,20 +1886,14 @@ else
     {
         try
         {
-            var res = await Http.GetAsync($"lectio/students/{Uri.EscapeDataString(lectioId)}/studieplan");
-            var body = await res.Content.ReadAsStringAsync();
-            if (!res.IsSuccessStatusCode)
-            {
-                _elevPlanError = $"Studieplan kunne ikke hentes ({(int)res.StatusCode}).";
-                return;
-            }
-
-            _elevPlan = LectioData.Studieplan.ParsePlan(body);
+            using var response = await Http.GetAsync($"lectio/students/{Uri.EscapeDataString(lectioId)}/studieplan");
+            response.EnsureSuccessStatusCode();
+            _elevPlan = LectioData.Studieplan.ParsePlan(await response.Content.ReadAsStringAsync());
             _elevTimeline = LectioData.Studieplan.BuildTimeline(_elevPlan.Periods);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _elevPlanError = ex.Message;
+            _elevPlanError = "Vi kunne ikke hente din studieplan. Prøv igen om lidt.";
         }
         finally
         {
@@ -1886,30 +1903,22 @@ else
 
     private async Task LoadCandidatesAsync()
     {
-        var res = await Http.GetAsync("lectio/me/lectio-candidates");
-        var body = await res.Content.ReadAsStringAsync();
-        if (!res.IsSuccessStatusCode)
-        {
-            _error = $"Kandidater ({(int)res.StatusCode}): {Trim(body)}";
-            return;
-        }
-
-        using var doc = JsonDocument.Parse(body);
-        var root = doc.RootElement;
+        using var doc = await Http.GetFromJsonAsync<JsonDocument>("lectio/me/lectio-candidates");
+        var root = doc?.RootElement ?? throw new JsonException();
         _authName = GetString(root, "authName");
         if (!root.TryGetProperty("candidates", out var arr) || arr.ValueKind != JsonValueKind.Array)
-            return;
+            throw new JsonException();
 
-        foreach (var item in arr.EnumerateArray())
-        {
-            _candidates.Add(new CandidateRow(
-                LectioId: GetString(item, "lectioId") ?? "",
-                Name: GetString(item, "name") ?? "—",
-                ClassName: GetString(item, "className"),
-                Xprs: GetString(item, "xprs")
-            ));
-        }
+        var candidates = arr.EnumerateArray().Select(item => new CandidateRow(
+            LectioId: GetString(item, "lectioId") ?? "",
+            Name: GetString(item, "name") ?? "",
+            ClassName: GetString(item, "className"),
+            Xprs: GetString(item, "xprs")
+        )).ToList();
+        if (candidates.Any(c => string.IsNullOrWhiteSpace(c.LectioId) || string.IsNullOrWhiteSpace(c.Name)))
+            throw new JsonException();
 
+        _candidates.AddRange(candidates);
         if (_candidates.Count == 1)
             _selectedLectioId = _candidates[0].LectioId;
     }
@@ -1981,29 +1990,34 @@ else
         }
     }
 
+    private void SelectCandidate(string lectioId)
+    {
+        _selectedLectioId = lectioId;
+        _studentError = null;
+    }
+
     private async Task LinkCandidateAsync(string lectioId)
     {
-        if (string.IsNullOrWhiteSpace(lectioId)) return;
+        if (_busy || ViewAs.IsActive || !_candidates.Any(c => c.LectioId == lectioId)) return;
         _busy = true;
         _linkOk = false;
-        _error = null;
+        _studentError = null;
         try
         {
-            var res = await Http.PutAsJsonAsync("lectio/me/lectio-link", new { lectioId = lectioId.Trim() });
-            var body = await res.Content.ReadAsStringAsync();
-            if (!res.IsSuccessStatusCode)
+            using var res = await Http.PutAsJsonAsync("lectio/me/lectio-link", new { lectioId });
+            if (res.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Conflict)
             {
-                _error = Trim(body);
+                _studentError = "Du kan ikke koble denne profil selv. Bed din underviser om hjælp.";
                 return;
             }
 
+            res.EnsureSuccessStatusCode();
             _linkOk = true;
-            _dismissed = false;
             await LoadAsync();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _error = ex.Message;
+            _studentError = "Vi kunne ikke koble din profil. Prøv igen om lidt.";
         }
         finally
         {
@@ -2014,6 +2028,7 @@ else
     private void DismissCandidates()
     {
         _dismissed = true;
+        _studentError = null;
         _candidates.Clear();
         _selectedLectioId = null;
     }
@@ -2722,6 +2737,9 @@ else
 
     private void OnAuth() => _ = InvokeAsync(async () =>
     {
+        // A token refresh should not discard a profile selection or start a second lookup.
+        if (Auth.IsAuthenticated && _loadedAccount == (Auth.Subject, Redirect.ShowsTeacherChrome))
+            return;
         await LoadAsync();
         StateHasChanged();
     });

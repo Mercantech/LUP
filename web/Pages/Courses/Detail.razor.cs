@@ -25,6 +25,7 @@ public partial class Detail
     [SupplyParameterFromQuery(Name = "material")] public Guid? RequestedMaterialId { get; set; }
     [SupplyParameterFromQuery(Name = "group")] public Guid? RequestedGroupId { get; set; }
     private HoldWorkspaceView? _workspace;
+    private string? _lectioSite;
     private CancellationTokenSource _requests = new();
     private string? _identity, _error, _notice;
     private Guid _loadedId;
@@ -197,6 +198,7 @@ public partial class Detail
             var result = await response.Content.ReadFromJsonAsync<HoldWorkspaceView>(ct);
             ct.ThrowIfCancellationRequested();
             _workspace = result ?? throw new HttpRequestException("Serveren returnerede et tomt overblik.");
+            _lectioSite = CanManage ? LectioTeacherSite.Read(response) : null;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException)

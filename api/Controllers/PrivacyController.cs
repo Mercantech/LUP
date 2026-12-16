@@ -64,7 +64,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             {
                 "Drift sletter dine platformdata i Mercantec.tech, herunder dit valgte visningsnavn, dit profilfoto, dine GitHub-oplysninger, dine favoritter og dine indsamlede påskeæg, når anmodningen er verificeret.",
                 "Identitetskonto (login, MFA, roller) administreres i Mercantec Auth — kontakt Auth/drift for sletning dér.",
-                "Lectio-skoleforløb ligger uden for denne app (Lectio-Collector / Lectio)."
+                "Skoleforløb i Lectio og skolens Lectio-integration håndteres uden for LUP."
             },
             contact = "mags@mercantec.dk"
         });

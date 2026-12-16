@@ -368,6 +368,23 @@ test('rejected static reads never place their URL, headers or error in a browser
   assert.equal(JSON.stringify(data).includes('ServiceKey'), false);
 });
 
+test('Lectio profile capture uses a pupil without a match or teacher links', async () => {
+  const scenario = scenarios.find(s => s.id === 'lectio-elevprofil');
+  assert.equal(scenario.route, '/lectio');
+  const seed = browserSeed({ pupil: true });
+  const claims = JSON.parse(Buffer.from(seed.token.split('.')[1], 'base64url'));
+  assert.equal(claims.sub, ids.student);
+  assert.equal(claims.role, 'Student');
+  const fixture = createCaptureFixtures(scenario.id);
+  const me = await fixture('/api/lectio/me');
+  assert.equal(me.headers, undefined);
+  assert.deepEqual(JSON.parse(me.body), { lectio: null });
+  assert.deepEqual(JSON.parse((await fixture('/api/lectio/me/lectio-candidates')).body),
+    { authName: claims.name, candidates: [] });
+  const teacher = await createCaptureFixtures('lectio')('/api/lectio/me');
+  assert.equal(teacher.headers['X-LUP-Lectio-Site'], 'https://teacher.example.test');
+});
+
 test('browser state contains only the fixed fake identity and never a worker service key', () => {
   const before = process.env.RELEASE_NEWS_SERVICE_KEY;
   process.env.RELEASE_NEWS_SERVICE_KEY = 'canary-worker-service-key-not-for-browser';
@@ -471,7 +488,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 84);
+  assert.equal(scenarios.length, 85);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

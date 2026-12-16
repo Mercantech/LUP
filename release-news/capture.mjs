@@ -384,7 +384,10 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());
     // Ambient decorations are public and need no account/avatar fixture.
-    await context.addInitScript(initializeBrowser, browserSeed({ guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere') || scenario.id === 'easter-hare-roaming', theme: scenario.theme }));
+    await context.addInitScript(initializeBrowser, browserSeed({
+      guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere') || scenario.id === 'easter-hare-roaming',
+      pupil: scenario.id === 'lectio-elevprofil', theme: scenario.theme
+    }));
     const page = await context.newPage();
     page.setDefaultTimeout(Math.min(timeout, ROUTE_TIMEOUT));
     page.setDefaultNavigationTimeout(Math.min(timeout, ROUTE_TIMEOUT));

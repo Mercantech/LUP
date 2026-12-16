@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Hjælp til at koble elevens Lectio-profil",
+  "description": "Åbn Lectio som elev, vælg din profil, og tryk på Kobl min profil. Mangler profilen, kan din underviser hjælpe med at koble den. Vælg derefter Tjek igen for at se din klasse, VUF og studieplan.",
+  "link": { "path": "/lectio", "label": "Åbn Lectio" },
+  "after": {
+    "id": "lectio-elevprofil",
+    "alt": "LUPP viser eleven, hvordan en underviser kan hjælpe, og hvor eleven kan vælge Tjek igen."
+  },
+  "authors": ["Mathias"]
+}

@@ -263,11 +263,14 @@ export const avatarProfile = Object.freeze({ selectedAvatarId: 'bip01', ownedAva
   unlockProgress: [{ avatarId: 'santa', requirementId: 'christmas-gift-recipients', current: 2, required: 3, isMet: false }] });
 
 function json(body, status = 200) { return { status, contentType: 'application/json', body: JSON.stringify(body) }; }
-export function browserSeed({ guest = false, theme = 'light' } = {}) {
+export function browserSeed({ guest = false, pupil = false, theme = 'light' } = {}) {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const expiry = 2524608000; // A fixture identity only; no server ever receives this token.
-  return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: T, name: 'Underviser QA',
-    email: 'underviser@example.test', role: 'Teacher', login_method: 'microsoft-work', exp: expiry })}.fixture-only`,
+  const account = pupil
+    ? { sub: U, name: student.name, email: 'elev@example.test', role: 'Student' }
+    : { sub: T, name: 'Underviser QA', email: 'underviser@example.test', role: 'Teacher' };
+  return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({
+    ...account, login_method: 'microsoft-work', exp: expiry })}.fixture-only`,
   expiresAt: String(expiry), theme: ['arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
 }
 
@@ -303,6 +306,14 @@ export function createCaptureFixtures(scenarioId) {
   const today = FIXED_TIME.slice(0, 10);
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'lectio-elevprofil' && method === 'GET') {
+      if (pathname === '/api/me') return json({ sub: U, name: student.name, roles: ['Student'], appRole: 'elev' });
+      if (pathname === '/api/me/profile') return json({ displayName: student.name });
+      if (pathname === '/api/lectio/me') return json({ lectio: null });
+      if (pathname === '/api/lectio/me/lectio-candidates') return json({ authName: student.name, candidates: [] });
+    }
+    if (['lectio', 'lectio-linking'].includes(scenarioId) && pathname === '/api/lectio/me' && method === 'GET')
+      return { ...json({ lectio: null }), headers: { 'X-LUP-Lectio-Site': 'https://teacher.example.test' } };
     if (scenarioId === 'project-deployments' && method === 'GET') {
       if (pathname === '/api/projects/deployments') return json(deploymentFixture());
       const history = pathname.match(/^\/api\/projects\/deployments\/services\/([^/]+)\/history$/);
