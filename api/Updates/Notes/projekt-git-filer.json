@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-16",
+  "title": "Læs gruppens kode direkte i projektet",
+  "description": "Åbn et projekt under Mine projekter, og vælg Git og README. Under Filer kan du åbne mapper og læse små tekst- og kodefiler. Vælg Tilbage til mappen for at fortsætte, eller brug Kopiér Git-URL, når du vil klone repoet. Under Gruppens adgang kan du se, hvem der har skriveadgang.",
+  "link": { "path": "/projects/mine", "label": "Åbn Mine projekter" },
+  "after": {
+    "id": "projekt-git-filer",
+    "alt": "Git og README viser mapperne src og tests, projektets filer, gruppens skriveadgang og README for Klima i klasselokalet."
+  }
+}

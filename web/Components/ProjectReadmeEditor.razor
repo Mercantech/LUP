@@ -2,21 +2,22 @@
 @inject IJSRuntime Js
 
 <ClassroomSurface Label="Projektets README">
-    <div class="gh-head">
-        <h3>README.md</h3>
+    <div class="gh-head readme-head">
+        <h3><UiIcon Name="book" />README.md</h3>
         <div class="actions">
-            <a href="@ReadmeUrl" target="_blank" rel="noopener noreferrer">Se på GitHub ↗</a>
-            <button type="button" class="secondary" disabled="@Busy" @onclick="Refresh">Hent seneste</button>
+            <a href="@ReadmeUrl" target="_blank" rel="noopener noreferrer">Se på GitHub <UiIcon Name="external" /></a>
+            <button type="button" class="secondary" disabled="@Busy" @onclick="Refresh"><UiIcon Name="loop" />Hent seneste</button>
         </div>
     </div>
     @if (_remote is { } remote)
     {
-        <div class="gh-head">
-            <strong role="status">@StatusText</strong>
-            <span class="gh-detail">
-                @if (remote.ChangedUtc != null) { <span>@remote.Author · @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
-                @if (remote.Branch != null) { <code> · @remote.Branch</code> }
-            </span>
+        <div class="readme-status">
+            <strong role="status" class="@(StatusText == "Synkroniseret" ? "synced" : null)">
+                @if (StatusText == "Synkroniseret") { <UiIcon Name="check" /> }
+                @StatusText
+            </strong>
+            @if (remote.ChangedUtc != null) { <span>@remote.Author @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
+            @if (remote.Branch != null) { <span><UiIcon Name="branch" />@remote.Branch</span> }
         </div>
         @if (remote.Message != null) { <p role="alert">@remote.Message</p> }
         @if (RepoUrl(remote.PullRequestUrl) is { } pr && int.TryParse(pr.Split('/').Last(), out var number))

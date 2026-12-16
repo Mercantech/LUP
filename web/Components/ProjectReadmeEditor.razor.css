@@ -1,3 +1,28 @@
+.readme-head h3, .readme-head a, .readme-status, .readme-status > * {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.readme-head h3 { margin: 0; font-size: 1.06rem; }
+.readme-head h3 ::deep svg { color: var(--blue); }
+.readme-head .actions { margin: 0; gap: 14px; }
+.readme-head .actions :is(button, a) { font-size: .81rem; }
+.readme-head .actions ::deep svg, .readme-status ::deep svg { width: 15px; height: 15px; }
+.readme-status {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: var(--muted);
+    font-size: .82rem;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 10px 14px;
+}
+.readme-status .synced { color: var(--green); }
+.readme-status > * { gap: 5px; }
+.markdown ::deep :not(pre) > code { color: var(--ink); background: var(--tint); padding: 1px 4px; border-radius: 4px; }
+.markdown ::deep p { font-size: .93rem; color: var(--ink); }
+.markdown ::deep h3 { margin-top: 1rem; font-size: 1.08rem; }
+.markdown:last-child { margin-bottom: 0; }
+.markdown ::deep :last-child { margin-bottom: 0; }
 .editor, .compare {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));

@@ -97,6 +97,34 @@ test('project Git and rename preview share the fictional group, subject and publ
   assert.equal(fixtureResponse(`${path}/name`, 'PUT').status, 404);
 });
 
+test('project Git preview lists a navigable C# project on the README branch', () => {
+  const scenario = scenarios.find(s => s.id === 'project-git');
+  assert.equal(scenario.selector, '.project-git');
+  const repo = `/api/github-classroom/projects/${ids.group}`;
+  const readme = JSON.parse(fixtureResponse(`${repo}/readme`).body);
+  const root = JSON.parse(fixtureResponse(`${repo}/files`).body);
+  assert.equal(root.branch, readme.branch);
+  assert.equal(root.path, '');
+  assert.equal(root.truncated, false);
+  assert.equal(root.entries.find(e => e.name === 'README.md').size, Buffer.byteLength(readme.text));
+  assert.ok(root.entries.some(e => e.type === 'file' && e.name === 'Klima.slnx'));
+  assert.ok(root.entries.some(e => e.type === 'dir' && e.name === 'src'));
+  const src = JSON.parse(fixtureResponse(`${repo}/files?path=src`).body);
+  assert.ok(src.entries.some(e => e.type === 'dir' && e.name === 'Models'));
+  const program = JSON.parse(fixtureResponse(`${repo}/file?path=src%2FProgram.cs`).body);
+  assert.equal(program.path, 'src/Program.cs');
+  assert.equal(program.branch, root.branch);
+  assert.match(program.text, /app\.MapGet/);
+  assert.equal(src.entries.find(e => e.name === 'Program.cs').size, Buffer.byteLength(program.text));
+  const models = JSON.parse(fixtureResponse(`${repo}/files?path=src%2FModels`).body);
+  assert.equal(models.path, 'src/Models');
+  assert.ok(models.entries.some(e => e.name.endsWith('.cs') && e.size > 0));
+  assert.equal(fixtureResponse(`${repo}/files?path=missing`).status, 404);
+  assert.equal(fixtureResponse(`${repo}/file?path=src`).status, 404);
+  assert.equal(fixtureResponse(`${repo}/file?path=src%2FProgram.cs`, 'PUT').status, 404);
+  assert.equal(fixtureResponse(`${repo}/files`, 'POST').status, 404);
+});
+
 test('project notebook shows the same group members and an independent shared home', () => {
   const scenario = scenarios.find(s => s.id === 'project-notebook');
   const project = JSON.parse(fixtureResponse(`/api/group-projects/${ids.group}`).body);

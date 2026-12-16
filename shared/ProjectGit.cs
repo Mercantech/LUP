@@ -17,6 +17,12 @@ public sealed record ProjectStartFile(string Path, string Content);
 public sealed record CreateProjectTemplate(string Name, string? Description, string Readme, ProjectStartFile[] Files, bool PublishPublicly = false);
 public sealed record ChooseProjectRepository(string? Template, int Version);
 public sealed record ProjectGitMember(string Name, string Status, bool IsMe);
+public sealed record ProjectGitDirectory(string Branch, string Path, ProjectGitEntry[] Entries, bool Truncated = false);
+public sealed record ProjectGitEntry(string Name, string Type, long Size);
+public sealed record ProjectGitFile(string Branch, string Path, string Text)
+{
+    public const int MaxBytes = 128 * 1024;
+}
 public sealed record ProjectGitState(string Status, string? Error, string? FullName, string? Url, string? DefaultBranch,
     string? Template, bool AllowEmpty, ProjectGitTemplate[] Templates, int Version, ProjectGitMember[] Members, bool CanEdit,
     bool CanRenameRepository = false, string? SuggestedFullName = null, bool IsPublic = false);

@@ -109,6 +109,51 @@ const project = {
     approvedMembers: [], feedbackCount: 0 }]
 };
 const projectRepo = `Mercantec-GHC/programmering-raske-oddere-${G.slice(0, 8)}`;
+const projectReadme = `## ${project.title}
+
+Sensoren sender temperatur og luftfugtighed til vores dashboard via MQTT.
+
+### Opsætning
+
+- Tilslut sensoren til ESP32.
+- Vælg MQTT-server i \`src/appsettings.json\`.
+- Start dashboardet med \`dotnet run --project src\`.`;
+// Reuse the exact preview text to compute each file's size in bytes.
+const projectFiles = new Map([
+  ['.gitignore', 'bin/\nobj/\n.vs/\n'],
+  ['Klima.slnx', '<Solution>\n  <Project Path="src/Klima.csproj" />\n  <Project Path="tests/Klima.Tests.csproj" />\n</Solution>'],
+  ['README.md', projectReadme],
+  ['src/appsettings.json', '{\n  "Mqtt": { "Server": "mqtt.example.test", "Topic": "skole/klima" }\n}'],
+  ['src/Klima.csproj', '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>'],
+  ['src/Program.cs', `using Klima.Models;
+using Microsoft.AspNetCore.Builder;
+using System;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var sensor = new Sensor("Lokale 204");
+var seneste = new Maaling(sensor, 21.5, 48, DateTime.UtcNow);
+
+app.MapGet("/api/klima", () => seneste);
+
+app.Run();`],
+  ['src/Models/Maaling.cs', 'namespace Klima.Models;\n\npublic record Maaling(Sensor Sensor, double Temperatur, double Luftfugtighed, System.DateTime Tidspunkt);'],
+  ['src/Models/Sensor.cs', 'namespace Klima.Models;\n\npublic record Sensor(string Lokale);'],
+  ['tests/Klima.Tests.csproj', '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n  <ItemGroup>\n    <ProjectReference Include="../src/Klima.csproj" />\n    <PackageReference Include="xunit" Version="2.9.3" />\n  </ItemGroup>\n</Project>'],
+  ['tests/SensorTests.cs', 'using Klima.Models;\nusing Xunit;\n\npublic class SensorTests\n{\n    [Fact]\n    public void GemmerLokale() => Assert.Equal("204", new Sensor("204").Lokale);\n}']
+]);
+function projectEntries(path) {
+  const prefix = path ? path + '/' : '';
+  const folders = new Set(), files = [];
+  for (const [file, text] of projectFiles) {
+    if (!file.startsWith(prefix)) continue;
+    const [name, child] = file.slice(prefix.length).split('/');
+    if (child) folders.add(name);
+    else files.push({ name, type: 'file', size: Buffer.byteLength(text) });
+  }
+  return [...Array.from(folders, name => ({ name, type: 'dir', size: 0 })), ...files];
+}
 const guideOptions = { teachers: [], organizations: [], draft: null, managedGit: true, managedTemplates: ['Mercantec-GHC/sensor-start'] };
 const projectBoard = [project, ...groups.slice(1).map((group, i) => ({
   ...project, id: group.id, title: ['Lysstyring i værkstedet', 'Støjmåler til læsesalen'][i],
@@ -375,9 +420,17 @@ export function fixtureResponse(urlLike, method = 'GET') {
     url: `https://github.com/${projectRepo}`, defaultBranch: 'main', template: null,
     allowEmpty: true, templates: [], version: 3, canEdit: false, canRenameRepository: true,
     members: project.members.map(name => ({ name, status: 'active', isMe: false })) });
+  if (p === `github-classroom/projects/${G}/files`) {
+    const path = url.searchParams.get('path') ?? '';
+    const entries = projectEntries(path);
+    if (entries.length) return json({ branch: 'main', path, entries, truncated: false });
+  }
+  if (p === `github-classroom/projects/${G}/file`) {
+    const path = url.searchParams.get('path');
+    if (projectFiles.has(path)) return json({ branch: 'main', path, text: projectFiles.get(path) });
+  }
   if (p === `github-classroom/projects/${G}/readme`) return json({ status: 'synced', branch: 'main',
-    sha: 'a'.repeat(40), author: project.members[0], changedUtc: stamp, checkedUtc: stamp,
-    text: '## Klima i klasselokalet\n\nSensoren sender temperatur og luftfugtighed til vores dashboard via MQTT.\n\n### Opsætning\n\n- Tilslut sensoren til ESP32.\n- Vælg MQTT-server i `config.json`.' });
+    sha: 'a'.repeat(40), author: project.members[0], changedUtc: stamp, checkedUtc: stamp, text: projectReadme });
   if (p === `notebooks/projects/${G}`) return json({ notebookId: fixtureId(509), projectId: G, holdId: H,
     projectTitle: project.title, canEdit: false, canComment: true, archived: false, pages: projectPages });
   if (p === `notebooks/${fixtureId(509)}/pages`) return json({ items: projectNotes, total: projectNotes.length });

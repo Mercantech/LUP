@@ -187,6 +187,10 @@ async function prepare(page, id) {
     await page.locator("main.project [aria-label='Projektets Git-repository'] .repo-visibility.public")
       .filter({ hasText: 'Offentligt repo' }).waitFor({ state: 'visible' });
   }
+  if (id === 'project-git') {
+    // The file list and README load independently.
+    await page.locator('.project-git .git-files .entry').filter({ hasText: 'Klima.slnx' }).waitFor({ state: 'visible' });
+  }
   if (id === 'project-repo-name') {
     await page.getByRole('button', { name: 'Omdøb repo', exact: true }).click();
     const input = page.getByLabel('Nyt navn på GitHub', { exact: true });

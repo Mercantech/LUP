@@ -1,0 +1,222 @@
+@inherits ClassroomComponent
+
+<section class="git-files" aria-label="Projektets filer" aria-busy="@Busy">
+    <div class="file-bar">
+        <nav aria-label="Filsti" tabindex="-1" @ref="_pathBar">
+            <UiIcon Name="code" />
+            @foreach (var (name, path) in Breadcrumbs())
+            {
+                @if (path.Length > 0) { <span aria-hidden="true">/</span> }
+                @if (path == Folder && _selected == null)
+                {
+                    <strong aria-current="location">@name</strong>
+                }
+                else
+                {
+                    <button type="button" disabled="@Busy" @onclick="() => Navigate(path)">@name</button>
+                }
+            }
+            @if (_selected != null) { <span aria-hidden="true">/</span><strong aria-current="location">@_selected.Name</strong> }
+        </nav>
+        <div class="tools">
+            @if (_directory != null)
+            {
+                <span class="branch" title="Standardgren"><UiIcon Name="branch" /><bdi>@(_file?.Branch ?? _directory.Branch)</bdi></span>
+            }
+            <button type="button" class="refresh" aria-label="Opdatér filer" title="Opdatér filer" disabled="@Busy" @onclick="Reload">
+                <UiIcon Name="loop" />
+            </button>
+        </div>
+    </div>
+
+    @if (Busy) { <p class="file-note" role="status">@(_selected == null ? "Henter filer fra GitHub…" : "Henter filen fra GitHub…")</p> }
+    @if (Error != null)
+    {
+        <div class="file-note" role="alert">
+            @Error <button type="button" class="secondary" @onclick="Retry">Prøv igen</button>
+        </div>
+    }
+    @if (_selected != null)
+    {
+        <div class="preview">
+            <div class="file-actions">
+                <button type="button" disabled="@Busy" @onclick="CloseFile"><UiIcon Name="arrow" />Tilbage til mappen</button>
+                <a href="@GitLink(_selected)" target="_blank" rel="noopener noreferrer">Se på GitHub <UiIcon Name="external" /></a>
+            </div>
+            @if (_file != null)
+            {
+                @if (_file.Text.Length == 0) { <p class="file-note">Filen er tom.</p> }
+                else
+                {
+                    <div class="course-code-body" tabindex="0" role="region" aria-label="@_selected.Name">
+                        @_preview
+                    </div>
+                }
+            }
+        </div>
+    }
+    else if (_directory is { } folder)
+    {
+        @if (folder.Entries.Length > 10)
+        {
+            <label class="filter-files">
+                <UiIcon Name="search" />
+                <input type="search" placeholder="Find i mappen" aria-label="Find i mappen" @bind="_filter" @bind:event="oninput" />
+            </label>
+        }
+        <ul class="entries" @key="Folder">
+            @foreach (var entry in folder.Entries.Where(e => e.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase)))
+            {
+                <li @key="entry.Name">
+                    @if (entry.Type == "dir")
+                    {
+                        <button type="button" class="entry folder" disabled="@Busy" @onclick="() => Navigate(Child(entry.Name))">
+                            <UiIcon Name="folder" /><bdi>@entry.Name</bdi><UiIcon Name="chevron" />
+                        </button>
+                    }
+                    else if (CanPreview(entry))
+                    {
+                        <button type="button" class="entry" disabled="@Busy" @onclick="() => OpenFile(entry)">
+                            <UiIcon Name="@FileIcon(entry.Name)" /><bdi>@entry.Name</bdi><span>@Size(entry.Size)</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <a class="entry" href="@GitLink(entry)" target="_blank" rel="noopener noreferrer" title="Åbn på GitHub">
+                            <UiIcon Name="@FileIcon(entry.Name)" /><bdi>@entry.Name</bdi>
+                            <span>@(entry.Type == "file" ? Size(entry.Size) : "GitHub") <UiIcon Name="external" /></span>
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+        @if (folder.Entries.Length == 0 && !folder.Truncated)
+        {
+            <div class="empty-repo">
+                <UiIcon Name="folder" />
+                <strong>@(Folder == "" ? "Ingen filer endnu" : "Mappen er tom")</strong>
+                @if (Folder == "") { <p>Start med en README nedenfor, eller send jeres første commit til GitHub.</p> }
+            </div>
+        }
+        else if (_filter.Length > 0 && !folder.Entries.Any(e => e.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase)))
+        {
+            <p class="file-note" role="status">Ingen filer eller mapper matcher din søgning.</p>
+        }
+        @if (folder.Truncated)
+        {
+            <p class="file-note">Kun en del af mappen vises. <a href="@GitLink()" target="_blank" rel="noopener noreferrer">Se hele mappen på GitHub</a></p>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter, EditorRequired] public string RepositoryUrl { get; set; } = "";
+
+    private ProjectGitDirectory? _directory;
+    private ProjectGitEntry? _selected;
+    private ProjectGitFile? _file;
+    private MarkupString _preview;
+    private string _requested = "", _filter = "";
+    private ElementReference _pathBar;
+    private bool _focusPath;
+    private string Folder => _directory?.Path ?? "";
+    private string Child(string name) => Folder.Length == 0 ? name : $"{Folder}/{name}";
+
+    protected override Task OnInitializedAsync() => LoadFolder("");
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusPath || Busy) return;
+        _focusPath = false;
+        await _pathBar.FocusAsync();
+    }
+
+    private IEnumerable<(string Name, string Path)> Breadcrumbs()
+    {
+        yield return ("Filer", "");
+        var path = "";
+        foreach (var part in Folder.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            path = path == "" ? part : $"{path}/{part}";
+            yield return (part, path);
+        }
+    }
+
+    private Task Navigate(string path)
+    {
+        if (path == Folder) { CloseFile(); return Task.CompletedTask; }
+        _focusPath = true;
+        return LoadFolder(path);
+    }
+
+    private Task Reload() => _selected == null ? LoadFolder(Folder) : OpenFile(_selected);
+    private Task Retry() => _selected == null ? LoadFolder(_requested) : OpenFile(_selected);
+
+    private Task LoadFolder(string path) => Run(async ct =>
+    {
+        _requested = path;
+        _selected = null;
+        _file = null;
+        _preview = default;
+        var query = path == "" ? "" : $"?path={Uri.EscapeDataString(path)}";
+        var folder = await Request<ProjectGitDirectory>(HttpMethod.Get, $"projects/{ProjectId}/files{query}", ct);
+        if (folder?.Entries == null || folder.Path != path)
+            throw new ClassroomException("Mappen kunne ikke hentes fra GitHub.");
+        if (path != Folder || folder.Entries.Length <= 10) _filter = "";
+        _directory = folder;
+    });
+
+    private Task OpenFile(ProjectGitEntry entry) => Run(async ct =>
+    {
+        _selected = entry;
+        _file = null;
+        _preview = default;
+        _focusPath = true;
+        var path = Child(entry.Name);
+        var file = await Request<ProjectGitFile>(HttpMethod.Get, $"projects/{ProjectId}/file?path={Uri.EscapeDataString(path)}", ct);
+        if (file?.Text == null || file.Path != path)
+            throw new ClassroomException("Filen kunne ikke hentes fra GitHub.");
+        // Only highlight short source files. The course formatter HTML-encodes the source, including plain text.
+        var language = file.Text.Length <= 16_384 ? System.IO.Path.GetExtension(entry.Name) : null;
+        _preview = CourseMarkdown.HighlightCode(file.Text, language);
+        _file = file;
+    });
+
+    private void CloseFile()
+    {
+        _selected = null;
+        _file = null;
+        _preview = default;
+        Error = null;
+        _focusPath = true;
+    }
+
+    private string GitLink(ProjectGitEntry? entry = null)
+    {
+        var path = entry == null ? Folder : Child(entry.Name);
+        var view = entry == null ? "tree" : "blob";
+        var branch = _file?.Branch ?? _directory!.Branch;
+        var suffix = string.Join('/', $"{branch}/{path}".Split('/').Select(Uri.EscapeDataString));
+        return $"{RepositoryUrl}/{view}/{suffix}";
+    }
+
+    private static bool CanPreview(ProjectGitEntry entry) =>
+        entry.Type == "file" && entry.Size <= ProjectGitFile.MaxBytes &&
+        System.IO.Path.GetExtension(entry.Name).ToLowerInvariant() is not
+            (".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico" or ".zip" or ".pdf" or ".dll" or ".exe" or ".mp4" or ".mp3");
+
+    private static string FileIcon(string name) => System.IO.Path.GetExtension(name).ToLowerInvariant() switch
+    {
+        ".md" or ".mdx" => "book",
+        ".cs" or ".js" or ".ts" or ".css" or ".py" or ".html" or ".razor" or ".json" or ".csproj" or ".slnx" => "code",
+        ".png" or ".svg" or ".webp" or ".jpg" or ".jpeg" or ".gif" or ".ico" => "image",
+        _ => "file"
+    };
+
+    private static string Size(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1048576 => $"{bytes / 1024d:0.#} KB",
+        _ => $"{bytes / 1048576d:0.#} MB"
+    };
+}

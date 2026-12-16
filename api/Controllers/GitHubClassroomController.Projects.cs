@@ -123,6 +123,50 @@ public sealed partial class GitHubClassroomController
         return await ProjectGit(id, ct);
     }
 
+    [HttpGet("projects/{id:guid}/files")]
+    public Task<IActionResult> ProjectFiles(Guid id, [FromQuery] string? path, CancellationToken ct) =>
+        ReadProjectContent(id, path ?? "", preview: false, ct);
+
+    [HttpGet("projects/{id:guid}/file")]
+    public Task<IActionResult> ProjectFile(Guid id, [FromQuery] string? path, CancellationToken ct) =>
+        ReadProjectContent(id, path ?? "", preview: true, ct);
+
+    private async Task<IActionResult> ReadProjectContent(Guid id, string path, bool preview, CancellationToken ct)
+    {
+        var sub = Subject;
+        var managed = access.AccessibleHolds(User, manageOnly: true).Select(h => h.Id);
+        var grants = from grant in db.ProjectGitGrants
+                     join account in db.GitHubAccountProfiles on new { grant.UserSub, grant.GitHubId } equals new { account.UserSub, account.GitHubId }
+                     where grant.ProjectId == id && grant.UserSub == sub && grant.Status == "active"
+                     select (long?)grant.GitHubId;
+        var sources = from project in new ProjectAccess(db).ReadableProjects(User)
+                      join repo in db.ProjectRepositories on project.Id equals repo.ProjectId
+                      join binding in db.ClassroomBindings.AsNoTracking() on repo.BindingId equals binding.Id
+                      where project.Id == id && binding.HoldId == project.HoldId
+                      select new
+                      {
+                          repo.RepositoryId, repo.IsPublic, repo.TeamId, Binding = binding,
+                          RequiresTeam = !repo.IsPublic && !managed.Contains(project.HoldId),
+                          Account = project.GitPaused ? null : grants.FirstOrDefault()
+                      };
+        var source = await sources.SingleOrDefaultAsync(ct);
+        if (source is null) return NotFound();
+        if (source.RepositoryId is not long repositoryId) throw Failure(409, "Projektets repository er endnu ikke klar.");
+        var org = Credential(source.Binding);
+        // A student can lose the GitHub team membership before the local grant is updated.
+        if (source.RequiresTeam && (source.TeamId is not long team || source.Account is not long githubId ||
+            !await github.TeamAccessActiveAsync(org, team, githubId, ct)))
+            throw Failure(403, "Bekræft din GitHub-adgang for at se filer i det private repo.");
+        object result = preview
+            ? await github.ProjectFileAsync(org, repositoryId, source.IsPublic, path, ct)
+            : await github.ProjectFilesAsync(org, repositoryId, source.IsPublic, path, ct);
+        // A grant, account or project membership can be revoked while GitHub is responding.
+        if (!await sources.AnyAsync(s => s.RepositoryId == repositoryId && s.IsPublic == source.IsPublic &&
+            s.Binding.Id == source.Binding.Id && (!s.RequiresTeam || source.RequiresTeam &&
+                s.TeamId == source.TeamId && s.Account == source.Account), ct)) return NotFound();
+        return Ok(result);
+    }
+
     [HttpGet("projects/{id:guid}/readme")]
     public async Task<IActionResult> ProjectReadme(Guid id, CancellationToken ct)
     {

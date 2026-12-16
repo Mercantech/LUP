@@ -10,6 +10,11 @@ public sealed partial class GitHubClassroomClient
     {
         var token = await GetTokenAsync(organization, ct);
         var repository = await OwnedRepositoryAsync(organization, repositoryId, token, ct);
+        return await LatestCommitAsync(repository, token, ct);
+    }
+
+    private async Task<string?> LatestCommitAsync(Repository repository, string token, CancellationToken ct)
+    {
         using var response = await SendAsync(HttpMethod.Get, RepositoryPath(repository.FullName) + "/commits?per_page=1",
             token, null, ct, allow: HttpStatusCode.Conflict);
         if (response.StatusCode == HttpStatusCode.Conflict) return null;

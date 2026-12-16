@@ -45,6 +45,8 @@ public sealed class ProjectRenameUiTests
         page.WaitForAssertion(() => Assert.Contains("Repository omdøbt", page.Markup));
         Assert.Equal(new RenameProjectRepository("spil-ravne", "Mercantec-GHC/spil-solo"), api.Repo);
         Assert.Contains("https://github.com/Mercantec-GHC/spil-ravne/blob/main/README.md", page.Markup);
+        Assert.Equal("https://github.com/Mercantec-GHC/spil-ravne/blob/main/spil%20%231.zip",
+            page.WaitForElement(".git-files a.entry").GetAttribute("href"));
         Assert.Contains("Ugemt tekst", page.Find(".editor .markdown").TextContent);
         Assert.Equal("Arkaden", page.Find("h1").TextContent.Trim());
         Assert.Contains("Ravne", page.Find(".crumbs").TextContent);
@@ -85,6 +87,8 @@ public sealed class ProjectRenameUiTests
                     Group?.Title ?? "Spil · Solo", "", "", null, null, 2, false, true, ["Ida"], [], [], null, 0,
                     1, "ready", "synced", false, [], false, false, false, GroupVersion: 5, GroupTitlePattern: "Spil · {gruppe}"));
             }
+            if (path.EndsWith("/files"))
+                return Ok(new ProjectGitDirectory("main", "", [new("spil #1.zip", "file", ProjectGitFile.MaxBytes + 1)]));
             if (path.EndsWith("/readme"))
                 return Ok(new ProjectReadme("synced", "main", "abc", "Gemte ord", null, null, null, null, null));
             if (req.Method == HttpMethod.Put)

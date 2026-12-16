@@ -29,6 +29,8 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
     private Guid binding;
     private int createCalls;
     private Action? afterRepo;
+    private Func<Task>? onFileRead;
+    private string? teamMembership = "active";
     private readonly Dictionary<long, string> teams = [];
     private readonly List<(long Team, string Login, string Action)> teamChanges = [];
 
@@ -217,6 +219,12 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         if (path == "/repos/Mercantec-GHC/starter")
             return Json(new { id = 100, is_template = true, full_name = "Mercantec-GHC/starter", owner = new { id = 147827278 }, @private = false, visibility = "public" });
         if (path == "/repos/Mercantec-GHC/starter/contents") return Json(new[] { new { name = "README.md", type = "file" } });
+        if (path.EndsWith("/contents/src")) return Json(new[] { new { name = "Code.cs", path = "src/Code.cs", type = "file", size = 2 } });
+        if (path.EndsWith("/contents/src/Code.cs"))
+        {
+            if (onFileRead != null) await onFileRead();
+            return Json(new { type = "file", path = "src/Code.cs", size = 2, encoding = "base64", content = "T0s=" });
+        }
         if (path.StartsWith("/user/"))
         {
             var id = long.Parse(path.Split('/').Last());
@@ -240,7 +248,7 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
             if (parts[5] == "repos") return Status(204);
             if (parts[5] == "memberships")
             {
-                if (request.Method == HttpMethod.Get) return Json(new { state = "active" });
+                if (request.Method == HttpMethod.Get) return teamMembership == null ? Status(404) : Json(new { state = teamMembership });
                 var action = request.Method == HttpMethod.Delete ? "revoke" : body.GetProperty("role").GetString()!;
                 teamChanges.Add((id, parts[6], action));
                 grants.Add(action);
@@ -252,7 +260,7 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
 
     private object Repo(long id, string name, string? description) => new
         { id, name, full_name = $"Mercantec-GHC/{name}", owner = new { id = 147827278, login = "Mercantec-GHC" }, description,
-            @private = repoPrivacy[id], visibility = repoPrivacy[id] ? "private" : "public", created_at = DateTimeOffset.UtcNow };
+            @private = repoPrivacy[id], visibility = repoPrivacy[id] ? "private" : "public", default_branch = "main", created_at = DateTimeOffset.UtcNow };
     private static T Read<T>(IActionResult action) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(action).Value);
     private static HttpResponseMessage Json(object data) => new(HttpStatusCode.OK) { Content = JsonContent.Create(data) };
     private static HttpResponseMessage Status(int status) => new((HttpStatusCode)status);

@@ -190,6 +190,68 @@ public sealed partial class GitHubClassroomWorkflowTests
     }
 
     [Fact]
+    public async Task Project_files_require_project_access_before_and_after_the_read_even_for_public_repos()
+    {
+        var id = await SoloAsync();
+        await As(teacher).SetProjectPolicy(hold, new(binding, true, []), default);
+        await As(teacher).SyncProjectGit(id, null, default);
+        Assert.IsType<NotFoundResult>(await As(bob).ProjectFiles(id, "src", default));
+        Assert.IsType<NotFoundResult>(await As(bob).ProjectFile(id, "src/Code.cs", default));
+        var folder = Read<ProjectGitDirectory>(await As(alice).ProjectFiles(id, "src", default));
+        Assert.Equal("Code.cs", Assert.Single(folder.Entries).Name);
+        Assert.Equal("OK", Read<ProjectGitFile>(await As(teacher).ProjectFile(id, "src/Code.cs", default)).Text);
+
+        onFileRead = () => db.LearningGroupMembers.Where(m => m.GroupId == id).ExecuteDeleteAsync();
+        Assert.IsType<NotFoundResult>(await As(alice).ProjectFile(id, "src/Code.cs", default));
+        Assert.IsType<NotFoundResult>(await As(alice).ProjectFiles(id, "src", default));
+    }
+
+    [Fact]
+    public async Task Private_project_files_require_a_linked_active_grant_for_students_but_not_for_teachers()
+    {
+        var id = await SoloAsync();
+        await As(teacher).SetProjectPolicy(hold, new(binding, true, []), default);
+        await As(teacher).SyncProjectGit(id, null, default);
+        repoPrivacy[Assert.Single(createdRepos.Keys)] = true;
+        await As(teacher).SyncProjectGit(id, null, default);
+        Assert.False(Read<ProjectGitState>(await As(teacher).ProjectGit(id, default)).IsPublic);
+        Assert.Equal(403, (await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(alice).ProjectFiles(id, "src", default))).StatusCode);
+        Assert.Equal("OK", Read<ProjectGitFile>(await As(teacher).ProjectFile(id, "src/Code.cs", default)).Text);
+
+        await As(alice).SyncProjectGit(id, 7, default);
+        Assert.Single(Read<ProjectGitDirectory>(await As(alice).ProjectFiles(id, "src", default)).Entries);
+        Assert.Equal("OK", Read<ProjectGitFile>(await As(alice).ProjectFile(id, "src/Code.cs", default)).Text);
+        onFileRead = () => db.ProjectGitGrants.ExecuteUpdateAsync(s => s.SetProperty(g => g.Status, "invited"));
+        Assert.IsType<NotFoundResult>(await As(alice).ProjectFile(id, "src/Code.cs", default));
+        Assert.Equal(403, (await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(alice).ProjectFile(id, "src/Code.cs", default))).StatusCode);
+        await db.ProjectGitGrants.ExecuteUpdateAsync(s => s.SetProperty(g => g.Status, "active"));
+        await db.GitHubAccountProfiles.Where(p => p.UserSub == alice).ExecuteDeleteAsync();
+        Assert.Equal(403, (await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(alice).ProjectFiles(id, "src", default))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Private_files_check_live_team_access_even_if_the_local_grant_is_still_active()
+    {
+        var id = await SoloAsync();
+        await As(teacher).SetProjectPolicy(hold, new(binding, true, []), default);
+        await As(alice).SyncProjectGit(id, 7, default);
+        repoPrivacy[Assert.Single(createdRepos.Keys)] = true;
+        await As(teacher).SyncProjectGit(id, null, default);
+        Assert.Equal("active", (await db.ProjectGitGrants.SingleAsync()).Status);
+        teamMembership = null;
+        onFileRead = () => throw new InvalidOperationException("The private file must not be fetched.");
+        Assert.Equal(403, (await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(alice).ProjectFile(id, "src/Code.cs", default))).StatusCode);
+        teamMembership = "pending";
+        Assert.Equal(403, (await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(alice).ProjectFiles(id, "src", default))).StatusCode);
+        Assert.Single(Read<ProjectGitDirectory>(await As(teacher).ProjectFiles(id, "src", default)).Entries);
+    }
+
+    [Fact]
     public async Task Submission_commits_are_captured_once_per_revision()
     {
         var project = await SoloAsync();

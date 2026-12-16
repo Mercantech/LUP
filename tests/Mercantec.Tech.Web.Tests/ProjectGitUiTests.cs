@@ -60,8 +60,12 @@ public sealed class ProjectGitUiTests
             true, [], 1, [new("Elev", "unlinked", true)], true, IsPublic: true);
         using var api = new Transport(req =>
         {
-            object body = req.RequestUri!.AbsolutePath.EndsWith("/readme")
-                ? new ProjectReadme("missing", "main", null, null, null, null, null, null, null) : state;
+            object body = req.RequestUri!.Segments[^1] switch
+            {
+                "readme" => new ProjectReadme("missing", "main", null, null, null, null, null, null, null),
+                "files" => new ProjectGitDirectory("main", "", [new("Spil.csproj", "file", 124)]),
+                _ => state
+            };
             return new(HttpStatusCode.OK) { Content = JsonContent.Create(body) };
         });
         await using var ctx = await LearningUiTestContext.CreateAsync(api);
@@ -69,6 +73,72 @@ public sealed class ProjectGitUiTests
         page.WaitForAssertion(() => Assert.Contains("Tjek skriveadgang", page.Markup));
         Assert.Contains("Afventer skriveadgang", page.Markup);
         Assert.NotEmpty(page.FindAll($"a[href='{url}']"));
+        Assert.Contains("Spil.csproj", page.WaitForElement(".git-files button.entry").TextContent);
+    }
+
+    [Fact]
+    public async Task Browsing_a_folder_previews_source_as_text_and_keeps_special_characters_in_the_path()
+    {
+        var id = Guid.NewGuid();
+        var prefix = $"/api/github-classroom/projects/{id}/";
+        const string filename = "Første #1+.cs";
+        const string source = "<script>alert(1)</script>\n<img src='https://invalid.example/track'>";
+        var previews = 0;
+        using var api = new Transport(req =>
+        {
+            Assert.Equal(HttpMethod.Get, req.Method);
+            var path = req.RequestUri!.PathAndQuery;
+            Assert.StartsWith(prefix, path);
+            object body = path[prefix.Length..] switch
+            {
+                "files" => new ProjectGitDirectory("main", "", [new("src", "dir", 0)]),
+                "files?path=src" => new ProjectGitDirectory("main", "src",
+                [
+                    new(filename, "file", ProjectGitFile.MaxBytes),
+                    .. Enumerable.Range(1, 10).Select(i => new ProjectGitEntry($"Model{i}.cs", "file", 300))
+                ]),
+                "file?path=src%2FF%C3%B8rste%20%231%2B.cs" => new ProjectGitFile("main", $"src/{filename}", source),
+                _ => throw new InvalidOperationException(path)
+            };
+            if (body is ProjectGitFile) previews++;
+            return new(HttpStatusCode.OK) { Content = JsonContent.Create(body) };
+        });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var page = ctx.Render<ProjectGitFiles>(p => p.Add(x => x.ProjectId, id)
+            .Add(x => x.RepositoryUrl, "https://github.com/skole/projekt"));
+        page.WaitForElement("button.entry").Click();
+        page.WaitForElement("input[type=search]").Input("første");
+        Assert.Contains(filename, Assert.Single(page.FindAll("button.entry")).TextContent);
+        Assert.Equal(0, previews);
+        page.Find("button.entry").Click();
+        Assert.Contains(source, page.WaitForElement("pre").TextContent);
+        Assert.Empty(page.FindAll("script, img"));
+        Assert.Equal("https://github.com/skole/projekt/blob/main/src/F%C3%B8rste%20%231%2B.cs",
+            page.Find(".preview a").GetAttribute("href"));
+        Assert.Equal(1, previews);
+
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "Tilbage til mappen").Click();
+        Assert.Empty(page.FindAll("pre"));
+        Assert.Contains(filename, Assert.Single(page.FindAll("button.entry")).TextContent);
+        page.FindAll("nav button").Single(b => b.TextContent.Trim() == "Filer").Click();
+        page.WaitForAssertion(() => Assert.Contains("src", page.Find("button.entry").TextContent));
+    }
+
+    [Fact]
+    public async Task Retrying_a_failed_listing_can_reveal_an_empty_repository()
+    {
+        var attempts = 0;
+        using var api = new Transport(_ => ++attempts == 1
+            ? new(HttpStatusCode.ServiceUnavailable) { Content = JsonContent.Create(new { message = "GitHub svarer ikke." }) }
+            : new(HttpStatusCode.OK) { Content = JsonContent.Create(new ProjectGitDirectory("main", "", [])) });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var page = ctx.Render<ProjectGitFiles>(p => p.Add(x => x.ProjectId, Guid.NewGuid())
+            .Add(x => x.RepositoryUrl, "https://github.com/skole/projekt"));
+        Assert.Contains("GitHub svarer ikke", page.WaitForElement("[role=alert]").TextContent);
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "Prøv igen").Click();
+        page.WaitForAssertion(() => Assert.Contains("Ingen filer endnu", page.Find(".git-files").TextContent));
+        Assert.Equal(2, attempts);
+        Assert.Empty(page.FindAll("[role=alert], .entry"));
     }
 
     [Fact]

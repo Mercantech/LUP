@@ -1,0 +1,120 @@
+.git-files {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    min-width: 0;
+    container: files / inline-size;
+}
+.git-files button {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--blue);
+}
+.git-files button:disabled { cursor: wait; }
+.file-bar, .file-actions, .file-bar nav, .file-actions :is(a,button), .tools, .branch, .filter-files {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.file-bar, .file-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--rule);
+}
+.file-bar {
+    background: color-mix(in srgb, var(--tint) 48%, var(--paper));
+    border-radius: 14px 14px 0 0;
+}
+.file-bar nav { min-width: 0; flex-wrap: wrap; font-size: 1rem; line-height: 1.5; scroll-margin-block: 100px; }
+.file-bar nav:focus { outline: none; }
+.file-bar nav ::deep svg { color: var(--blue); width: 21px; height: 21px; }
+.file-bar nav span { color: var(--muted); }
+.file-bar nav button { font-weight: 600; min-height: 32px; }
+.file-bar nav button:hover, .file-actions button:hover { text-decoration: underline; }
+.tools { margin-left: auto; min-width: 0; }
+.branch {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 4px 10px;
+    gap: 6px;
+    font: .82rem/1.5 ui-monospace, Consolas, monospace;
+}
+.branch ::deep svg { width: 16px; height: 16px; color: var(--muted); }
+.tools .refresh {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--muted);
+    border-radius: 7px;
+    margin-right: -6px;
+}
+.tools .refresh:hover { color: var(--blue); background: var(--paper); }
+.filter-files { padding: 6px 18px; color: var(--muted); border-bottom: 1px solid var(--rule); }
+.filter-files input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 4px;
+    color: var(--ink);
+    background: var(--paper);
+}
+.entries {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    max-height: 26rem;
+    overflow-y: auto;
+    border-radius: 0 0 14px 14px;
+}
+.entries li + li { border-top: 1px solid var(--rule); }
+.entries .entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: var(--ink);
+    font-size: .91rem;
+    text-align: left;
+    line-height: 1.4;
+    min-height: 45px;
+    padding: 10px 18px;
+}
+.entry bdi { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry span, .entry ::deep svg { color: var(--muted); }
+.entry span { font-size: .79rem; font-variant-numeric: tabular-nums; }
+.entry span ::deep svg { width: 14px; height: 14px; margin-left: 4px; }
+.folder bdi { font-weight: 600; }
+.folder ::deep svg:first-child { color: var(--blue); fill: var(--tint); }
+.folder ::deep svg:last-child { width: 15px; height: 15px; }
+.entries .entry:focus-visible { outline-offset: -3px; }
+.entries .entry:hover { color: var(--blue); background: var(--tint); text-decoration: none; }
+.entries .entry:hover ::deep svg { color: var(--blue); }
+.git-files .file-note { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 16px 18px; color: var(--muted); }
+.git-files [role=alert] { color: var(--orange); }
+.file-note .secondary { padding: 4px 10px; border: 1px solid var(--rule); }
+.empty-repo { display: grid; justify-items: center; gap: 6px; padding: 30px 18px; text-align: center; }
+.empty-repo ::deep svg { width: 32px; height: 32px; color: var(--blue); }
+.empty-repo p { color: var(--muted); }
+.file-actions { font-size: .86rem; }
+.file-actions button { min-height: 32px; }
+.file-actions button ::deep svg { transform: rotate(180deg); }
+.file-actions ::deep svg { width: 15px; height: 15px; }
+.preview .course-code-body {
+    max-height: min(60vh, 36rem);
+    overflow: auto;
+    border-radius: 0 0 14px 14px;
+}
+.preview ::deep pre { tab-size: 4; }
+@container files (max-width: 460px) {
+    .preview ::deep pre { white-space: pre-wrap; min-width: 0; overflow-wrap: anywhere; }
+    .file-bar, .entries .entry, .file-actions, .filter-files { padding-inline: 14px; }
+    .file-actions, .file-actions button { font-size: .8rem; }
+    .entries .entry { gap: 9px; font-size: .86rem; }
+}

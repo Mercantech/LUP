@@ -1,4 +1,14 @@
 {
+  "projekt-git-filer": {
+    "source": ".tools/project-git-qa/project-git.png",
+    "crop": null,
+    "size": [1221, 757],
+    "bytes": 38548,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "1fdffef8 + Git-fanens filvisning",
+    "sourceSha256": "59c1796f79e4f197ff98714dfb7c05e783bf303d5a9a8410a85a981564a10cbc",
+    "note": "Git og README i den lokale Blazor-app. Scenariet project-git bruger et fiktivt C#-projekt og blokerer ekstern trafik."
+  },
   "projektkatalog": {
     "source": "tmp/lup-project-catalog-1215/project-catalog.png",
     "crop": null,
