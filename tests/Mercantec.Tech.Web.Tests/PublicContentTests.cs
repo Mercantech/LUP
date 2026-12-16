@@ -8,6 +8,8 @@ public sealed class PublicContentTests
     [Theory]
     [InlineData("")]
     [InlineData("/")]
+    [InlineData("/oplev")]
+    [InlineData("/oplev#historier")]
     [InlineData("/search?q=Arduino")]
     [InlineData("/library")]
     [InlineData("/mcp-guide#opsaetning")]
@@ -34,6 +36,7 @@ public sealed class PublicContentTests
 
     [Theory]
     [InlineData("/student")]
+    [InlineData("/oplev/private")]
     [InlineData("/universe")]
     [InlineData("/settings")]
     [InlineData("/teacher/tools")]

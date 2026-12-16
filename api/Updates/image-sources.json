@@ -1,4 +1,14 @@
 {
+  "oplev-lup": {
+    "source": ".tools/scrolltide-oplev/qa2/desktop-000.png",
+    "crop": null,
+    "size": [1440, 900],
+    "bytes": 73418,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "dbfd6683 + Oplev LUP",
+    "sourceSha256": "381cfe2125ab45bd4022588a1b84241fda46f407e46eac43a3b6fac1c6670a8e",
+    "note": "Startsiden på /oplev i den lokale Blazor-app, vist som gæst uden elevdata."
+  },
   "hjaelp": {
     "source": ".tools/help-check/hjaelp.png",
     "crop": null,

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Giv nye elever en kort rundtur på LUP",
+  "description": "Vælg Oplev LUP på den offentlige forside, og rul ned eller brug pilene. Tre plakater viser, hvordan eleverne kan finde fejl med Gummianden, dele en side fra notesbogen og spille Taljagt. Rundturen kan åbnes uden login.",
+  "link": { "path": "/oplev", "label": "Oplev LUP" },
+  "after": {
+    "id": "oplev-lup",
+    "alt": "LUPP kigger gennem ternet papir ved siden af overskriften Læring uden panik og knappen Udforsk LUP."
+  },
+  "authors": ["Mathias"]
+}

@@ -1,0 +1,291 @@
+@font-face {
+    font-family: "Oplev Sans";
+    src: url("/fonts/oplev/dm-sans.woff2") format("woff2");
+    font-weight: 100 1000;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Oplev Fraunces";
+    src: url("/fonts/oplev/fraunces-italic.woff2") format("woff2");
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+.experience {
+    --ink: #19172c;
+    --purple: #6a35c8;
+    --paper: #f9f9f6;
+    --night: #19152c;
+    --iris: #c4a8ff;
+    --gutter: clamp(24px, 6vw, 128px);
+    color-scheme: light;
+    color: var(--ink);
+    background: var(--paper);
+    overflow: clip;
+    font: 500 1rem/1.5 "Oplev Sans", sans-serif;
+    letter-spacing: -.015em;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, p { margin: 0; color: inherit; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .24em; }
+:is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+.pill {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1em;
+    padding: .83em 1.5em;
+    min-height: 44px;
+    background: var(--ink);
+    border-radius: 999px;
+    color: white;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.pill:hover { text-decoration: none; }
+.pill:focus-visible { outline-color: var(--purple); }
+.pill span { font-size: 1.32em; line-height: 1; }
+
+.intro, .stories { position: relative; min-height: 100svh; }
+.intro {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background-color: var(--paper);
+    isolation: isolate;
+}
+.intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -10%;
+    --rule: rgb(74 133 210 / 14%);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: clamp(24px, 2.45vw, 48px) clamp(24px, 2.45vw, 48px);
+    mask-image: radial-gradient(ellipse at 29% 53%, #0003 0%, #0009 42%, #000 68%);
+}
+header, nav, .wordmark, .controls, footer { display: flex; align-items: center; }
+header {
+    position: relative;
+    z-index: 1;
+    padding: clamp(20px, 3.8svh, 52px) var(--gutter) 0;
+    justify-content: space-between;
+}
+.wordmark { gap: .32em; font-weight: 950; font-size: 2rem; line-height: 1; letter-spacing: -.065em; }
+.wordmark:hover { text-decoration: none; }
+nav { gap: clamp(24px, 3vw, 56px); font-weight: 650; }
+.opening {
+    display: grid;
+    grid-template-columns: 51% 49%;
+    width: min(86%, 1740px);
+    margin: 0 auto;
+    align-items: center;
+    padding-bottom: 5svh;
+}
+.lead-in { position: relative; z-index: 1; }
+h1, h2 {
+    font-family: "Oplev Sans", sans-serif;
+    font-weight: 850;
+    line-height: .96;
+    letter-spacing: -.052em;
+    text-wrap: balance;
+}
+h1 { font-size: min(8.15vw, 14svh, 158px); }
+em {
+    position: relative;
+    color: var(--purple);
+    font-family: "Oplev Fraunces", Georgia, serif;
+    font-weight: 560;
+    letter-spacing: -.04em;
+}
+em svg {
+    position: absolute;
+    width: 104%;
+    height: .23em;
+    left: 0;
+    bottom: -.08em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+.lead-in p, .caption p {
+    margin: clamp(24px, 4.5svh, 56px) 0 clamp(22px, 3.7svh, 44px);
+    max-width: 37ch;
+    color: #474459;
+    font-size: clamp(17px, 1.44vw, 24px);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+.discover { background: var(--purple); font-size: clamp(16px, 1.2vw, 20px); }
+.art {
+    justify-self: center;
+    position: relative;
+    width: min(45vw, 73svh, 850px);
+    aspect-ratio: 1;
+}
+.mascot { width: 100%; height: auto; filter: drop-shadow(4px 12px 10px #352a5324); }
+.art svg { position: absolute; color: var(--purple); stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; }
+.flight { left: -39%; top: -5%; width: 59%; stroke-width: 3; transform: rotate(-8deg); }
+.spark { width: 9%; right: 2%; bottom: 8%; stroke-width: 5; transform: rotate(12deg); }
+.rays { width: 11%; left: 0; top: 11%; stroke-width: 7; }
+.pencil-line { width: 105%; top: 94%; right: 85%; height: 21%; stroke-width: 3; stroke-dasharray: 1; }
+
+/* Default to the full article list when motion is disabled or space is limited. */
+.stories {
+    background: var(--night);
+    color: var(--paper);
+    padding: 8svh var(--gutter) 0;
+    outline: none;
+}
+article {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 6vw;
+}
+article + article { margin-top: 10svh; }
+.poster {
+    width: min(35vw, 51svh, 720px);
+    height: auto;
+    box-shadow: 0 15px 48px #0e0b21b3;
+}
+.caption { width: min(39vw, 725px); }
+h2 { font-size: min(6.7vw, 11svh, 130px); }
+.caption em { color: var(--iris); }
+.caption p { color: #ddd9ed; }
+.caption .pill { background: var(--iris); color: var(--ink); }
+.caption .pill:focus-visible { outline-color: var(--iris); }
+footer {
+    justify-content: space-between;
+    padding: 5svh 0;
+    font-size: .84rem;
+    color: #beb8d0;
+}
+footer a { color: var(--paper); font-size: 1rem; font-weight: 650; padding: 10px 0; }
+.controls { display: none; }
+.controls button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font: inherit;
+    font-size: 24px;
+    color: var(--paper);
+    background: transparent;
+    border: 1px solid #ffffff63;
+    border-radius: 50%;
+}
+.controls [aria-disabled="true"] { opacity: .38; cursor: default; }
+.count { font-variant-numeric: tabular-nums; color: #a6a0bf; }
+.count span { color: var(--paper); }
+
+@media (hover: hover) {
+    .pill, .controls button { transition: background-color .2s, color .2s; }
+    .pill:hover { background: #482299; color: white; }
+    .controls [aria-disabled="false"]:hover, .caption .pill:hover { background: var(--paper); color: var(--night); }
+}
+
+/* The sheet rises over the introduction. Only the nearest poster is interactive. */
+.pinned { height: 370svh; background: var(--night); }
+.pinned .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.pinned .intro, .pinned .stories { position: absolute; inset: 0; min-height: 0; }
+.pinned .intro::before { transform: translateY(calc(-6% * var(--rise))); }
+.pinned header { transform: translateY(calc(-32svh * var(--rise))); }
+.pinned .lead-in { transform: translateY(calc(-20svh * var(--rise))); }
+.pinned .mascot {
+    transform-origin: 14.5% 94%;
+    transform: translateY(calc(-20% * var(--rise))) rotate(calc(-10deg * var(--rise))) scale(calc(1 + .12 * var(--rise)));
+}
+.pinned .rays, .pinned .spark { transform: translateY(calc(-22svh * var(--rise))); opacity: calc(1 - var(--rise)); }
+.pinned .flight { transform: translate(calc(59% * var(--rise)), calc(-25svh * var(--rise))) rotate(-8deg); }
+.pinned .pencil-line { stroke-dashoffset: var(--ink-left); transform: translateY(calc(-95.24% * var(--rise))); }
+.pinned .stories {
+    --poster-width: min(36vw, 52svh, 740px);
+    --spacing: calc(var(--poster-width) + 4vw);
+    padding: 0;
+    transform: translateY(calc(111% * (1 - var(--sheet))));
+}
+.sheet-edge {
+    position: absolute;
+    background: inherit;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    left: 0;
+    height: 10svh;
+    clip-path: polygon(0 26%, 6% 41%, 8% 38%, 8.3% 43%, 19% 73%, 24% 59%, 25% 63%, 31% 55%, 32% 51%, 34% 55%, 45% 21%, 51% 26%, 54% 17%, 58% 19%, 65% 3%, 70% 12%, 73% 10%, 81% 38%, 85% 32%, 87% 35%, 94% 19%, 100% 27%, 100% 100%, 0 100%);
+}
+.pinned .reel, .pinned article { position: absolute; inset: 0; margin: 0; }
+.pinned article { display: block; pointer-events: none; }
+.pinned .rail { position: absolute; inset: 0; mask-image: linear-gradient(90deg, transparent 44%, black 50%); }
+.pinned .poster {
+    position: absolute;
+    left: 68%;
+    top: 47%;
+    width: var(--poster-width);
+    transform: translate3d(calc(-50% + var(--offset) * var(--spacing)), -50%, 0)
+               scale(var(--scale)) rotate(var(--angle));
+    opacity: var(--visibility);
+    will-change: transform;
+}
+.pinned .caption {
+    position: absolute;
+    top: 43%;
+    left: 8%;
+    width: 36%;
+    transform: translateY(-50%);
+    visibility: hidden;
+}
+.pinned article[data-current] .caption { visibility: visible; pointer-events: auto; }
+.pinned .reel { clip-path: inset(0); }
+.pinned .controls {
+    display: flex;
+    position: absolute;
+    left: 8%;
+    bottom: 14%;
+    gap: 22px;
+}
+.pinned footer { position: absolute; bottom: 2svh; left: 8%; right: 8%; padding: 0; }
+
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+    .opening { grid-template-columns: 1fr; gap: 3svh; text-align: center; padding: 4svh 0 5svh; }
+    .lead-in p { margin: 3svh auto 2.6svh; max-width: 33ch; font-size: clamp(16px, 2.3svh, 20px); }
+    .art { width: min(75vw, 40svh); }
+    .flight { left: -15%; top: -4%; width: 48%; stroke-width: 5; }
+    .rays { right: 0; left: auto; top: 2%; transform: rotate(36deg); }
+    h1 { font-size: min(15vw, 9.5svh); }
+    h2 { font-size: min(9.7vw, 5svh, 66px); }
+    .wordmark { font-size: 26px; }
+    .wordmark img { width: 28px; height: 28px; }
+    .pill { font-size: 15px; }
+    nav a:not(.pill) { display:none; }
+    article { flex-direction: column; gap: 24px; }
+    .caption { text-align: center; width: 100%; }
+    .caption p { font-size: 16px; max-width: 40ch; margin: 16px auto 20px; }
+    .poster { width: min(72vw, 50svh); }
+    .pinned .stories { --poster-width: min(67vw, 35svh); --spacing: calc(var(--poster-width) + 8vw); }
+    .pinned .poster { top: 29%; left: 50%; }
+    .pinned .rail { mask-image: none; }
+    .pinned .caption { top: 57%; left: 6%; width: 88%; transform: none; }
+    .pinned .caption p { margin: 1.3svh auto 1.9svh; }
+    .pinned .controls { left: 50%; bottom: 6.5svh; transform: translateX(-50%); }
+    .controls button { height: 44px; width: 44px; }
+    footer { font-size: .74rem; }
+    footer a { font-size: .9rem; }
+    .pinned footer { bottom: .4svh; left: 6%; right: 6%; }
+}
+
+@media (max-height: 760px) and (max-width: 760px) {
+    .opening { padding: 2svh 0; gap: 1svh; }
+    .lead-in p { font-size: 15px; margin: 2.5svh auto; }
+    .art { width: min(74vw, 36svh); }
+    .pinned .stories { --poster-width: min(62vw, 30svh); }
+    .pinned .poster { top: 25%; }
+    .pinned .caption { top: 50%; }
+    .caption p { font-size: 15px; }
+}

@@ -1,0 +1,134 @@
+@page "/oplev"
+@layout SlidesLayout
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@inject AuthService Auth
+
+<PageTitle>Oplev LUP · Læring uden panik</PageTitle>
+<HeadContent>
+    <meta name="description" content="Se, hvordan du bruger LUP på Mercantec til at finde fejl i din kode, dele noter og spille Taljagt." />
+</HeadContent>
+
+<main class="experience" @ref="_root">
+    <div class="stage">
+        <section class="intro" aria-labelledby="intro-title">
+            <header>
+                <a class="wordmark" href="/" aria-label="LUP, gå til forsiden">
+                    <img src="images/branding/pixel-lup.svg" width="36" height="36" alt="" />LUP
+                </a>
+                <nav aria-label="Genveje på LUP">
+                    <a href="/courses/template">Forløb</a>
+                    <a href="/library">Bibliotek</a>
+                    <a href="/games">Spil</a>
+                    <a class="pill" href="@(Auth.IsAuthenticated ? "/" : "/login")">
+                        @(Auth.IsAuthenticated ? "Åbn LUP" : "Log ind") <span aria-hidden="true">↗</span>
+                    </a>
+                </nav>
+            </header>
+            <div class="opening">
+                <div class="lead-in">
+                    <h1 id="intro-title">Læring <br />uden <em>panik.<svg aria-hidden="true" viewBox="0 0 310 36" preserveAspectRatio="none">
+                        <path d="M5 26 Q138 -5 303 12 Q166 8 42 32" />
+                    </svg></em></h1>
+                    <p>LUP samler din undervisning på Mercantec. Her finder du dagens opgaver og dine egne noter fra timerne.</p>
+                    <a class="pill discover" href="/oplev#historier" data-jump="0">Udforsk LUP <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="art" aria-hidden="true">
+                    <svg class="flight" viewBox="0 0 450 175" fill="none">
+                        <path d="M5 165 C75 68 171 184 207 105 C242 29 128 46 171 102 Q228 161 341 53" stroke-dasharray="6 9" />
+                        <path d="M323 32 L432 9 L377 94 L367 59 Z M367 59 L432 9 L355 55 L352 82 L368 67" />
+                    </svg>
+                    <img class="mascot" src="images/oplev/lupp-1240.webp" srcset="images/oplev/lupp-680.webp 680w, images/oplev/lupp-1240.webp 1240w" sizes="(max-width: 760px) 86vw, 48vw" width="1240" height="1240" alt="" fetchpriority="high" />
+                    <svg class="spark" viewBox="0 0 90 90" fill="none">
+                        <path d="M8 47 Q42 47 44 6 Q47 42 81 44 Q51 47 48 82 Q41 48 8 47Z" />
+                    </svg>
+                    <svg class="rays" viewBox="0 0 90 78">
+                        <path d="M14 45 L4 14 M32 49 L49 6 M52 67 L82 51" />
+                    </svg>
+                    <svg class="pencil-line" viewBox="0 0 600 135" preserveAspectRatio="none" fill="none">
+                        <path pathLength="1" d="M599 8 C516 81 406 102 413 55 C419 15 509 97 356 103 Q189 96 10 126" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <section class="stories" id="historier" aria-label="Plakater fra LUP" tabindex="-1">
+            <div class="sheet-edge" aria-hidden="true"></div>
+            <div class="reel">
+                @foreach (var story in Stories)
+                {
+                    <article>
+                        <div class="rail">
+                            <img class="poster" src="images/oplev/@(story.Image).webp" width="900" height="1273" alt="@story.Alt" decoding="async" />
+                        </div>
+                        <div class="caption">
+                            <h2>@story.Title <em>@story.Emphasis</em></h2>
+                            <p>@story.Text</p>
+                            <a class="pill" href="@story.Link">@story.Action <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                }
+            </div>
+            <div class="controls" role="group" aria-label="Bladr mellem plakater">
+                <button type="button" aria-label="Forrige plakat" data-step="-1">←</button>
+                <span class="count" aria-live="polite" aria-atomic="true"><span>01</span> / @Stories.Length.ToString("D2")</span>
+                <button type="button" aria-label="Næste plakat" data-step="1">→</button>
+            </div>
+            <footer>
+                <span>Illustrationer lavet med AI</span>
+                <a href="/oplev" data-jump="-1">Til toppen <span aria-hidden="true">↑</span></a>
+            </footer>
+        </section>
+    </div>
+</main>
+
+@code {
+    private sealed record Story(string Image, string Alt, string Title, string Emphasis, string Text, string Action, string Link);
+
+    private static readonly Story[] Stories =
+    [
+        new("gummianden", "Det virkede lige før. Gummianden lægger øret til en tast med et semikolon.",
+            "Læs koden", "højt.", "Fortæl Gummianden, hvad din kode skulle gøre. Gå den igennem linje for linje. Hvor sker der noget andet?",
+            "Mød Gummianden", "/characters/gummianden"),
+        new("notesbogen", "Må jeg se dine noter? LUPP kigger gennem en revet side.",
+            "Del en enkelt", "side.", "Gik din makker glip af timen i går? Vælg »Del« i din notesbog, og giv læseadgang til siden med dine noter.",
+            "Åbn din notesbog", "/notebook"),
+        new("taljagt", "Kamæleonens hale danner nullet i 404. Brug 7, 3, 50, 9, 2 og 8 højst én gang hver.",
+            "Kan du ramme", "404?", "Regn dig frem til 404 med tallene på plakaten. Du må bruge hvert tal én gang. På LUP får du en ny Taljagt hver dag.",
+            "Spil dagens Taljagt", "/games/taljagt")
+    ];
+
+    private ElementReference _root;
+    private IJSObjectReference? _module, _scene;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-experience.js");
+            if (_disposed) { await module.DisposeAsync(); return; }
+            _module = module;
+            _scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);
+            if (_disposed) await ReleaseSceneAsync();
+        }
+        catch (JSException) { /* The same stories are readable as a regular page without motion. */ }
+    }
+
+    private async ValueTask ReleaseSceneAsync()
+    {
+        if (_scene is null) return;
+        await _scene.InvokeVoidAsync("dispose");
+        await _scene.DisposeAsync();
+        _scene = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_module is null) return;
+        await ReleaseSceneAsync();
+        await _module.DisposeAsync();
+    }
+}

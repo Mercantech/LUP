@@ -14,7 +14,10 @@ else
 {
     <div class="public-home">
         <header class="public-intro">
-            <div><h1>Lokal undervisningsplatform</h1><p>Datatekniker med speciale i programmering på Mercantec.</p></div>
+            <div>
+                <h1>Lokal undervisningsplatform</h1>
+                <p>Datatekniker med speciale i programmering på Mercantec. <a href="/oplev">Oplev LUP <span aria-hidden="true">→</span></a></p>
+            </div>
             <form class="public-search" action="/search" method="get" role="search" @onsubmit="Search" @onsubmit:preventDefault>
                 <label class="visually-hidden" for="home-search">Søg i materialer og projekter</label>
                 <input id="home-search" name="q" type="search" @bind="_query" @bind:event="oninput" placeholder="Søg i materialer og projekter" maxlength="200" />
