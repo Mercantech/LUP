@@ -1,8 +1,8 @@
 {
   "date": "2026-12-16",
-  "title": "Vælg dagens citat fra elevernes forslag",
-  "description": "Åbn Dagens citat under Genveje i kontomenuen. Elever kan sende et citat eller en opmuntring. Som underviser kan du trykke på Vælg og sætte en dato. Slå kortet Dagens citat til under Styr OLC-skærmene, og tryk på Vis på skærmen. Kun dagens tekst og en eventuel kilde vises.",
-  "link": { "path": "/dagens-citat", "label": "Åbn Dagens citat" },
-  "after": { "id": "dagens-citat", "alt": "Dagens valgte citat, tre fiktive elevforslag med knapperne Vælg og Afvis og en formular til nye forslag." },
+  "title": "Dagens citat kan vælges automatisk",
+  "description": "Åbn Dagens citat under Genveje. Tryk på Godkend til puljen ved et elevforslag, eller brug Vælg til en bestemt dato. På dage uden et manuelt valg henter LUP et citat fra puljen. Den starter med 24 citater om læring og motivation. På fanen Pulje kan du læse kilderne og sætte citater på pause. Slå kortet Dagens citat til i OLC-styringen for at vise det på infoskærmen.",
+  "link": { "path": "/dagens-citat?vis=pulje", "label": "Åbn citatpuljen" },
+  "after": { "id": "citatpulje", "alt": "Puljen med et automatisk valgt citat af Gandhi, en søgning og eksempler på aktive citater og citater på pause." },
   "authors": ["Mathias"]
 }

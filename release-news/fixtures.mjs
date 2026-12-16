@@ -420,14 +420,20 @@ export function fixtureResponse(urlLike, method = 'GET') {
     if (p === 'lectio/auth-links/resolve') return json({ links: [{ lectioId: student.lectioId, authSub: U }] });
     return json({ error: 'capture_fixture_mutation_blocked' }, 404);
   }
-  const quote = { day: stamp.slice(0, 10), text: 'Den fejl, du finder i dag, kan du hjælpe en anden med i morgen.', source: 'Kodeværkstedet' };
+  const quote = { day: stamp.slice(0, 10), text: 'Al læring begynder med sund nysgerrighed og med at blive ved med at stille spørgsmål.', source: 'Mahatma Gandhi' };
   if (p === 'daily-quotes' && method === 'GET') {
     const proposal = { createdAt: stamp, day: null, source: null, dismissed: false, mine: false };
-    return json({ today: quote.day, canChoose: true, current: quote, entries: [
+    const referenceUrl = 'https://www.mkgandhi.org/voiceoftruth/basiceducation.php';
+    const automaticId = fixtureId(980);
+    return json({ today: quote.day, canChoose: true, current: quote, automatic: true, automaticId, referenceUrl, entries: [
       { ...proposal, id: fixtureId(983), submittedBy: 'Ida', text: 'Spørg sidemakkeren, hvad de har lært i dag.' },
       { ...proposal, id: fixtureId(982), submittedBy: 'Milo', text: 'Et lille skridt tæller også, når du går i den rigtige retning.' },
       { ...proposal, id: fixtureId(981), submittedBy: 'Alma', text: 'Prøv at forklare koden højt. Måske hører du selv løsningen.' },
-      { ...proposal, id: fixtureId(980), submittedBy: 'Bo', ...quote }
+      { ...proposal, id: automaticId, inPool: true, referenceUrl, text: quote.text, source: quote.source },
+      { ...proposal, id: fixtureId(984), inPool: true, text: 'Man lærer at programmere ved at skrive programmer.',
+        source: 'Bjarne Stroustrup', referenceUrl: 'https://stroustrup.com/programming_preface.pdf#page=3' },
+      { ...proposal, id: fixtureId(985), inPool: true, text: 'Den fejl, du finder i dag, kan du hjælpe en anden med i morgen.', source: 'Kodeværkstedet' },
+      { ...proposal, id: fixtureId(986), inPool: false, text: 'Prøv én ting ad gangen, så ved du, hvad der virker.', source: 'Robotværkstedet' }
     ] });
   }
   if (p === 'olc/control' || p === 'olc/dashboard/settings') {

@@ -32,10 +32,19 @@
             {
                 <figure>
                     <blockquote>“@quote.Text”</blockquote>
-                    @if (quote.Source is { Length: > 0 })
-                    {
-                        <figcaption>@quote.Source</figcaption>
-                    }
+                    <figcaption>
+                        @if (quote.Source is { Length: > 0 })
+                        {
+                            <span>@quote.Source</span>
+                        }
+                        @if (HasReference(board.ReferenceUrl))
+                        {
+                            <a class="reference" href="@board.ReferenceUrl" target="_blank" rel="noopener noreferrer">
+                                Originaltekst <UiIcon Name="external" />
+                            </a>
+                        }
+                        <span class="origin">@(board.Automatic ? "Automatisk fra puljen" : "Valgt af en underviser")</span>
+                    </figcaption>
                 </figure>
             }
             else
@@ -74,7 +83,7 @@
                     <p id="quote-hint">Kun teksten og kilden kan komme på infoskærmen. Undgå personlige oplysninger.</p>
                     @if (!Teacher)
                     {
-                        <p>Underviserne kan se dit navn og vælger, hvad der vises.</p>
+                        <p>Underviserne kan se dit navn. De kan vælge dit forslag til en dato eller godkende det til citatpuljen.</p>
                     }
                     @if (AtLimit)
                     {
@@ -113,7 +122,17 @@
                     </div>
                     @if (Teacher && Tab == "forslag")
                     {
-                        <p class="queue-help">Vælg et forslag til i dag eller en senere dato. Slå kortet Dagens citat til i OLC-styringen for at vise det på skærmen.</p>
+                        <p class="queue-help">Vælg en dato, eller godkend et forslag til puljen. Slå Dagens citat til i OLC-styringen for at vise det på skærmen.</p>
+                    }
+                    else if (Teacher && Tab == "pulje")
+                    {
+                        <div class="queue-help pool">
+                            <p><strong>@ActiveCount @(ActiveCount == 1 ? "aktivt citat" : "aktive citater").</strong>
+                                @(ActiveCount == 0 ? "Aktivér et citat eller godkend et forslag for at starte automatisk valg." : "LUP vælger et citat hver dag, medmindre en underviser har valgt et.")
+                                Udenlandske citater er oversat til dansk.</p>
+                            <input type="search" aria-label="Søg i puljen" placeholder="Søg i citater og kilder"
+                                   @bind="_search" @bind:event="oninput" disabled="@(_action is not null)" />
+                        </div>
                     }
                     @if (_actionError is not null)
                     {
@@ -130,35 +149,67 @@
                             <div class="proposal-row">
                                 <div class="proposal-copy">
                                     <p class="proposal-text">@item.Text</p>
-                                    @if (item.Source is { Length: > 0 })
+                                    @if (item.Source is { Length: > 0 } || HasReference(item.ReferenceUrl))
                                     {
-                                        <p class="source">@item.Source</p>
+                                        <p class="source">
+                                            @item.Source
+                                            @if (HasReference(item.ReferenceUrl))
+                                            {
+                                                <a class="reference" href="@item.ReferenceUrl" target="_blank" rel="noopener noreferrer">
+                                                    Originaltekst <UiIcon Name="external" />
+                                                </a>
+                                            }
+                                        </p>
                                     }
                                     <div class="line-meta">
                                         @if (Teacher && Pending(item))
                                         {
                                             <span>@(item.Mine ? "Dig" : item.SubmittedBy ?? "Forslag")</span>
                                         }
-                                        @if (item.Day.HasValue || item.Dismissed || !Teacher)
+                                        @if (item.InPool is { } active)
+                                        {
+                                            <strong class="pool-state">
+                                                @(item.Id == board.AutomaticId ? "Valgt automatisk i dag" : active ? "Aktiv i puljen" : "På pause")
+                                            </strong>
+                                        }
+                                        @if (item.Day.HasValue || item.Dismissed || (!Teacher && item.InPool is null))
                                         {
                                             <strong>@Status(item)</strong>
                                         }
-                                        <time datetime="@item.CreatedAt.ToString("O")">Indsendt @HoldTime.Local(item.CreatedAt).ToString("d. MMM", Danish)</time>
+                                        @if (item.ReferenceUrl is null)
+                                        {
+                                            <time datetime="@item.CreatedAt.ToString("O")">Indsendt @HoldTime.Local(item.CreatedAt).ToString("d. MMM", Danish)</time>
+                                        }
                                     </div>
                                 </div>
                                 @if (_action?.Id != item.Id)
                                 {
                                     <div class="actions">
-                                        @if (Teacher && Pending(item))
+                                        @if (Teacher && !item.Dismissed)
                                         {
-                                            <button type="button" class="choose" disabled="@_busy" @onclick="() => Open(item, ActionKind.Select)">
-                                                <UiIcon Name="calendar" /> Vælg
-                                            </button>
-                                            <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Delete)">Afvis</button>
-                                        }
-                                        else if (Teacher && item.Day >= board.Today)
-                                        {
-                                            <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Clear)">Fjern valg</button>
+                                            @if (item.Day is null && item.InPool != false)
+                                            {
+                                                <button type="button" class="choose" disabled="@_busy" @onclick="() => Open(item, ActionKind.Select)">
+                                                    <UiIcon Name="calendar" /> Vælg
+                                                </button>
+                                            }
+                                            else if (item.Day >= board.Today && Tab == "plan")
+                                            {
+                                                <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Clear)">Fjern valg</button>
+                                            }
+                                            @if (item.InPool is null)
+                                            {
+                                                <button type="button" class="approve" disabled="@_busy" @onclick="() => Open(item, ActionKind.Approve)">Godkend til puljen</button>
+                                            }
+                                            else if (Tab == "pulje")
+                                            {
+                                                var toggle = item.InPool == true ? ActionKind.Pause : ActionKind.Resume;
+                                                <button type="button" class="pool-toggle" disabled="@_busy" @onclick="() => Open(item, toggle)">@ConfirmLabel(toggle)</button>
+                                            }
+                                            @if (Pending(item))
+                                            {
+                                                <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Delete)">Afvis</button>
+                                            }
                                         }
                                         else if (!Teacher && item.Mine && Pending(item))
                                         {
@@ -178,7 +229,11 @@
                                         </label>
                                         @if (Occupied is { } other)
                                         {
-                                            <p>Du erstatter “@other.Text”. Teksten kommer tilbage til forslagene.</p>
+                                            <p>Du erstatter “@other.Text”. @(other.InPool.HasValue ? "Citatet bliver i puljen." : "Teksten kommer tilbage til forslagene.")</p>
+                                        }
+                                        else if (_day == board.Today && board.Automatic)
+                                        {
+                                            <p>Dit valg erstatter det automatiske citat i dag.</p>
                                         }
                                         else
                                         {
@@ -187,7 +242,7 @@
                                     }
                                     else
                                     {
-                                        <p>@ConfirmText(action.Kind)</p>
+                                        <p>@ConfirmText(action.Kind, item)</p>
                                     }
                                     <div class="actions">
                                         <button class="primary confirm" type="button" disabled="@(_busy || action.Kind == ActionKind.Select && !ValidDay)" @onclick="Confirm">

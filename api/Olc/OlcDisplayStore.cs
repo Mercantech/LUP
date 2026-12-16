@@ -32,7 +32,7 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock, ILogger
         {
             var today = DailyQuoteCalendar.Today(clock);
             var quote = await DailyQuoteCalendar.CurrentAsync(db, today, ct);
-            return settings with { Quote = quote };
+            return settings with { Quote = quote?.Quote };
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {

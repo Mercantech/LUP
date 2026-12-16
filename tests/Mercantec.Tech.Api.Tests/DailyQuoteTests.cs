@@ -70,6 +70,109 @@ public sealed class DailyQuoteTests : IAsyncLifetime
     }
 
     [Fact]
+    public void PoolMigrationSuppliesSourcedQuotesAndLeavesExistingProposalsUnapproved()
+    {
+        var migration = new DailyQuotePool();
+        var rows = migration.UpOperations.OfType<InsertDataOperation>().ToArray();
+        Assert.Equal(24, rows.Length);
+        Assert.Equal(rows.Length, rows.Select(x => x.Values[0, 0]).Distinct().Count());
+        Assert.Equal(rows.Length, rows.Select(x => x.Values[0, 3]).Distinct().Count());
+        Assert.Contains(rows, r => (string?)r.Values[0, 4] == "Mahatma Gandhi");
+        Assert.All(rows, r =>
+        {
+            Assert.Equal("daily_quotes", r.Table);
+            Assert.Equal(Guid.Empty, r.Values[0, 1]);
+            Assert.InRange(Assert.IsType<string>(r.Values[0, 3]).Length, 1, DailyQuoteInput.TextLimit);
+            Assert.InRange(Assert.IsType<string>(r.Values[0, 4]).Length, 1, DailyQuoteInput.SourceLimit);
+            var url = new Uri(Assert.IsType<string>(r.Values[0, 5]));
+            Assert.Equal("https", url.Scheme);
+            Assert.Equal(true, r.Values[0, 7]);
+        });
+        Assert.Empty(migration.UpOperations.OfType<UpdateDataOperation>());
+        var approval = Assert.Single(migration.UpOperations.OfType<AddColumnOperation>(), x => x.Name == "InPool");
+        Assert.True(approval.IsNullable);
+        Assert.Null(approval.DefaultValue);
+    }
+
+    [Fact]
+    public async Task PoolIsTeacherControlledAndOnlySharesTheApprovedTextAndSource()
+    {
+        var proposed = Board(await Actor(student).Submit(new("Mod på mere", "Klassen"), default));
+        var id = Assert.Single(proposed.Entries).Id;
+        Assert.Null(proposed.Current);
+        Assert.IsType<ForbidResult>(await Actor(student).SetApproval(id, new(true), default));
+        Assert.IsType<ForbidResult>(await Actor(null, "Teacher").SetApproval(id, new(true), default));
+        Assert.IsType<ConflictObjectResult>(await Teacher.SetApproval(id, new(false), default));
+        var approved = Board(await Teacher.SetApproval(id, new(true), default));
+        Assert.True(approved.Automatic);
+        Assert.Equal(id, approved.AutomaticId);
+        Assert.Equal(new DailyQuoteToday(today, "Mod på mere", "Klassen"), approved.Current);
+        var peer = Board(await Actor(Guid.NewGuid()).Get(default));
+        Assert.Equal(approved.Current, peer.Current);
+        Assert.Null(peer.AutomaticId);
+        Assert.Empty(peer.Entries);
+        Assert.True(Assert.Single(Board(await Actor(student).Get(default)).Entries).InPool);
+        Assert.IsType<ConflictObjectResult>(await Actor(student).Remove(id, default));
+        Assert.IsType<ConflictObjectResult>(await Teacher.Remove(id, default));
+        Assert.Null(Board(await Teacher.SetApproval(id, new(false), default)).Current);
+        Assert.IsType<ConflictObjectResult>(await Teacher.Select(id, new(today, null), default));
+        Assert.Equal(id, Board(await Teacher.SetApproval(id, new(true), default)).AutomaticId);
+        var duplicate = await Propose("mod på mere");
+        Assert.IsType<BadRequestObjectResult>(await Teacher.SetApproval(duplicate, new(true), default));
+        Board(await Teacher.Remove(duplicate, default));
+        Assert.IsType<ConflictObjectResult>(await Teacher.SetApproval(duplicate, new(true), default));
+    }
+
+    [Fact]
+    public async Task RotationIsStableAcrossReadsAndVisitsEveryActiveQuoteBeforeRepeating()
+    {
+        var first = await Propose("Første");
+        var second = await Propose("Andet");
+        var third = await Propose("Tredje");
+        foreach (var id in new[] { first, second, third })
+            Board(await Teacher.SetApproval(id, new(true), default));
+        var display = new OlcDisplayStore(db, clock);
+        await display.TrySaveAsync(OlcDisplaySettings.Default with { Extras = new(ShowQuote: true) }, default);
+        Assert.Equal(first, Board(await Teacher.Get(default)).AutomaticId);
+        var days = new List<Guid>();
+        for (var i = 0; i < 6; i++)
+        {
+            db.ChangeTracker.Clear();
+            var screen = await display.ReadForScreenAsync(default);
+            var board = Board(await Teacher.Get(default));
+            Assert.Equal(board.Current, screen.Quote);
+            Assert.Equal(today.AddDays(i), screen.Quote!.Day);
+            days.Add(board.AutomaticId!.Value);
+            clock.Now = clock.Now.AddDays(1);
+        }
+        Assert.Equal(3, days.Take(3).Distinct().Count());
+        Assert.Equal(days.Take(3), days.Skip(3));
+    }
+
+    [Fact]
+    public async Task ManualChoiceWinsAndRemovingItRestoresTheDailyPick()
+    {
+        var automatic = await Propose("Automatisk");
+        var another = await Propose("Reserve");
+        var manual = await Propose("Valgt");
+        Board(await Teacher.SetApproval(automatic, new(true), default));
+        Board(await Teacher.SetApproval(another, new(true), default));
+        var chosen = Board(await Teacher.Select(manual, new(today, null), default));
+        Assert.False(chosen.Automatic);
+        Assert.Equal("Valgt", chosen.Current!.Text);
+        Assert.Equal(automatic, Board(await Teacher.Unselect(manual, default)).AutomaticId);
+        Assert.Equal(another, Board(await Teacher.SetApproval(automatic, new(false), default)).AutomaticId);
+        Board(await Teacher.Select(another, new(today.AddDays(1), null), default));
+        Board(await Teacher.SetApproval(another, new(false), default));
+        clock.Now = new DateTimeOffset(2026, 12, 16, 23, 0, 0, TimeSpan.Zero);
+        var tomorrow = Board(await Teacher.Get(default));
+        Assert.False(tomorrow.Automatic);
+        Assert.Equal("Reserve", tomorrow.Current!.Text);
+        Assert.Equal(today.AddDays(1), tomorrow.Current.Day);
+        Assert.Null(Board(await Teacher.Unselect(another, default)).Current);
+    }
+
+    [Fact]
     public async Task BoardRequiresSubAndLimitsModerationToTeachers()
     {
         Assert.True(Attribute.IsDefined(typeof(DailyQuotesController), typeof(AuthorizeAttribute)));

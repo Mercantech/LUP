@@ -4,10 +4,13 @@ namespace Mercantec.Tech.Contracts;
 public sealed record DailyQuoteToday(DateOnly Day, string Text, string? Source);
 
 public sealed record DailyQuoteEntry(Guid Id, string Text, string? Source, DateTimeOffset CreatedAt,
-    DateOnly? Day, bool Dismissed, bool Mine, string? SubmittedBy);
+    DateOnly? Day, bool Dismissed, bool Mine, string? SubmittedBy,
+    bool? InPool = null, string? ReferenceUrl = null);
 
 public sealed record DailyQuoteBoard(DateOnly Today, bool CanChoose, DailyQuoteToday? Current,
-    DailyQuoteEntry[] Entries);
+    DailyQuoteEntry[] Entries, bool Automatic = false, Guid? AutomaticId = null, string? ReferenceUrl = null);
+
+public sealed record DailyQuoteApproval(bool InPool);
 
 public sealed record DailyQuoteInput(string Text, string? Source)
 {

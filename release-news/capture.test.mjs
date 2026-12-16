@@ -37,6 +37,10 @@ test('OLC displays a complete fictional day without credentials or live connecti
   assert.ok(Date.parse(settings.extras.timerEnd) > Date.parse(screen.now));
   const board = JSON.parse((await fixture('/api/daily-quotes')).body);
   assert.equal(scenarios.find(s => s.id === 'dagens-citat').route, '/dagens-citat');
+  assert.equal(scenarios.find(s => s.id === 'citatpulje').route, '/dagens-citat?vis=pulje');
+  assert.ok(board.automatic && board.entries.some(e => e.id === board.automaticId && e.inPool && e.text === board.current.text));
+  assert.ok(board.entries.some(e => e.inPool === false));
+  assert.equal((await fixture('/api/daily-quotes/' + board.automaticId + '/pool', 'PUT')).status, 404);
   assert.equal(settings.extras.showQuote, true);
   assert.ok(board.entries.some(e => e.day == null) && board.canChoose);
   assert.deepEqual(Object.keys(board.current).sort(), ['day', 'source', 'text']);
@@ -454,7 +458,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 82);
+  assert.equal(scenarios.length, 83);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

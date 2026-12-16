@@ -64,6 +64,16 @@
 .today img { object-fit: contain; flex: none; }
 .today blockquote { font-size: 26px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .today :is(figcaption,p) { color: var(--subtle); margin-top: 8px; }
+.today figcaption,.proposal .source {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    overflow-wrap: anywhere;
+}
+.today .origin { color: var(--subtle); font-size: 14px; }
+.quote-board a.reference { font-size: 14px; padding: 4px; min-height: 32px; gap: 4px; }
+.reference ::deep .ui-icon { width: 14px; height: 14px; }
 .tearoff {
     display: grid;
     gap: 1px;
@@ -111,6 +121,8 @@
 .queue-heading nav span { font-variant-numeric: tabular-nums; }
 .queue-heading .refresh { padding: 8px; min-width: 40px; }
 .queue-help { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.queue-help strong { color: var(--ink); }
+.queue-help input { margin-top: 12px; padding: 8px 12px; }
 .quote-board .empty { padding: 20px 0; border: 0; background: transparent; font-size: 16px; }
 .proposal { padding: 20px 0; border-bottom: 1px solid var(--rule); }
 .proposal-copy { flex: 1 1 250px; min-width: 0; }
@@ -120,7 +132,7 @@
 .line-meta strong { color: var(--ink); }
 .line-meta span { font-weight: 600; }
 .actions { gap: 4px; }
-.actions button:not(.primary,.choose) { color: var(--subtle); }
+.actions button:not(.primary,.choose,.approve) { color: var(--subtle); }
 .actions .choose { background-color: var(--paper); border-color: var(--rule); }
 .actions .choose:enabled:hover { border-color: var(--blue); }
 .decision { gap: 12px 20px; margin-top: 16px; }
@@ -153,6 +165,8 @@
     .today h2,.quote-board h2 { font-size: 19px; }
     .composer { padding: 16px; }
     .queue-heading nav { gap: 0; }
-    .queue-heading nav a { padding-inline: 8px; font-size: 14px; gap: 4px; }
-    .actions button { min-height: 44px; }
+    .queue-heading nav a { padding-inline: 4px; font-size: 14px; gap: 4px; }
+    .actions button { min-height: 44px; padding-inline: 8px; }
+    .today figcaption,.proposal .source { gap: 0 8px; }
+    .today .origin { flex-basis: 100%; }
 }

@@ -27,15 +27,17 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
         if (!teacher) visible = visible.Where(q => q.SubmittedBySub == user);
 
         // Only cap history. A proposal waiting for moderation or scheduled for later must always be reachable.
-        var open = visible.Where(q => !q.Dismissed && (q.Day == null || q.Day >= today));
-        var history = visible.Where(q => q.Dismissed || q.Day < today)
+        var open = visible.Where(q => !q.Dismissed && (q.InPool != null || q.Day == null || q.Day >= today));
+        var history = visible.Where(q => q.Dismissed || (q.InPool == null && q.Day < today))
             .OrderByDescending(q => q.CreatedUtc).ThenBy(q => q.Id).Take(100);
         var entries = await open.Concat(history).OrderByDescending(q => q.CreatedUtc).ThenBy(q => q.Id)
             .Select(q => new DailyQuoteEntry(q.Id, q.Text, q.Source, DateTime.SpecifyKind(q.CreatedUtc, DateTimeKind.Utc),
-                q.Day, q.Dismissed, q.SubmittedBySub == user, teacher ? q.SubmittedByName : null))
+                q.Day, q.Dismissed, q.SubmittedBySub == user, teacher ? q.SubmittedByName : null,
+                q.InPool, q.ReferenceUrl))
             .ToArrayAsync(ct);
         var current = await DailyQuoteCalendar.CurrentAsync(db, today, ct);
-        return Ok(new DailyQuoteBoard(today, teacher, current, entries));
+        return Ok(new DailyQuoteBoard(today, teacher, current?.Quote, entries,
+            current?.AutomaticId != null, teacher ? current?.AutomaticId : null, current?.ReferenceUrl));
     }
 
     [HttpPost, RequestSizeLimit(2048)]
@@ -50,7 +52,7 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
         var text = NormalizeSpaces(input.Text);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await LockBoardAsync(ct);
-        var pending = await db.DailyQuotes.Where(q => q.SubmittedBySub == UserId && !q.Dismissed && q.Day == null)
+        var pending = await db.DailyQuotes.Where(q => q.SubmittedBySub == UserId && !q.Dismissed && q.Day == null && q.InPool == null)
             .Select(q => q.Text).ToArrayAsync(ct);
         if (pending.Contains(text, StringComparer.OrdinalIgnoreCase))
             return Conflict(new { error = "Du har allerede sendt dette forslag." });
@@ -69,6 +71,32 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
         return await Get(ct);
     }
 
+    [HttpPut("{id:guid}/pool"), RequestSizeLimit(512)]
+    public async Task<IActionResult> SetApproval(Guid id, DailyQuoteApproval input, CancellationToken ct)
+    {
+        if (UserId == Guid.Empty || !CanChoose) return Forbid();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await LockBoardAsync(ct);
+        var quote = await db.DailyQuotes.SingleOrDefaultAsync(q => q.Id == id, ct);
+        if (quote is null) return Missing();
+        if (quote.Dismissed || (quote.InPool == null && !input.InPool)) return Changed();
+
+        if (input.InPool && quote.InPool != true)
+        {
+            var texts = await db.DailyQuotes.Where(q => q.InPool == true).Select(q => q.Text).ToArrayAsync(ct);
+            if (texts.Contains(quote.Text, StringComparer.OrdinalIgnoreCase))
+                return BadRequest(new { error = "Der er allerede et aktivt citat med den tekst i puljen." });
+        }
+
+        // Free the unique slot before the next read picks another quote. Never remove a manual date.
+        if (!input.InPool && quote.LastAutomaticDay == DailyQuoteCalendar.Today(clock))
+            quote.LastAutomaticDay = null;
+        quote.InPool = input.InPool;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return await Get(ct);
+    }
+
     [HttpPut("{id:guid}/select"), RequestSizeLimit(512)]
     public async Task<IActionResult> Select(Guid id, DailyQuoteSelection input, CancellationToken ct)
     {
@@ -81,7 +109,7 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
 
         var next = await db.DailyQuotes.SingleOrDefaultAsync(q => q.Id == id, ct);
         if (next is null) return Missing();
-        if (next.Day != null || next.Dismissed) return Changed();
+        if (next.Day != null || next.Dismissed || next.InPool == false) return Changed();
         var current = await db.DailyQuotes.SingleOrDefaultAsync(q => q.Day == input.Day, ct);
         if (current?.Id != input.ExpectedId) return Changed();
 
@@ -120,7 +148,7 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
         await LockBoardAsync(ct);
         var quote = await db.DailyQuotes.SingleOrDefaultAsync(q => q.Id == id, ct);
         if (quote is null || (!CanChoose && quote.SubmittedBySub != UserId)) return Missing();
-        if (quote.Day != null || quote.Dismissed) return Changed();
+        if (quote.Day != null || quote.Dismissed || quote.InPool != null) return Changed();
         if (CanChoose) quote.Dismissed = true;
         else db.DailyQuotes.Remove(quote);
         await db.SaveChangesAsync(ct);
@@ -128,10 +156,7 @@ public sealed class DailyQuotesController(AppDbContext db, TimeProvider clock) :
         return await Get(ct);
     }
 
-    // One shared calendar. Serialize writes across replicas so pending limits and ExpectedId remain reliable.
-    private Task LockBoardAsync(CancellationToken ct) => db.Database.IsNpgsql()
-        ? db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(hashtext('daily_quotes'))", ct)
-        : Task.CompletedTask;
+    private Task LockBoardAsync(CancellationToken ct) => DailyQuoteCalendar.LockAsync(db, ct);
 
     private IActionResult Missing() => NotFound(new { error = "Forslaget blev ikke fundet." });
     private IActionResult Changed() => Conflict(new { error = "Forslaget eller dagens valg er ændret. Hent listen igen." });

@@ -1,4 +1,14 @@
 {
+  "citatpulje": {
+    "source": "tmp/olc3-pool-main.png",
+    "crop": null,
+    "size": [1153, 978],
+    "bytes": 105188,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "75666718 + automatisk valg fra citatpuljen",
+    "sourceSha256": "0e80a01fd64ff3b4934297a765b8eb4a05f7af2c3ca990cbe1adb7e936a3a601",
+    "note": "Underviserens pulje i den lokale Blazor-app med fiktive elevforslag og to citater fra startpuljen. Ekstern trafik er blokeret."
+  },
   "dagens-citat": {
     "source": "tmp/olc3-quote-main.png",
     "crop": null,

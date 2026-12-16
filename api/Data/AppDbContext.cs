@@ -36,8 +36,10 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
             e.Property(x => x.SubmittedByName).HasMaxLength(200);
             e.Property(x => x.Text).HasMaxLength(DailyQuoteInput.TextLimit);
             e.Property(x => x.Source).HasMaxLength(DailyQuoteInput.SourceLimit);
+            e.Property(x => x.ReferenceUrl).HasMaxLength(512);
             e.HasIndex(x => x.SubmittedBySub);
             e.HasIndex(x => x.Day).IsUnique();
+            e.HasIndex(x => x.LastAutomaticDay).IsUnique();
         });
         modelBuilder.Entity<OlcScreenState>(e =>
         {

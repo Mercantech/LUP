@@ -1449,6 +1449,16 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<bool>("Dismissed")
                         .HasColumnType("boolean");
 
+                    b.Property<bool?>("InPool")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("LastAutomaticDay")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ReferenceUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<string>("Source")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
@@ -1468,6 +1478,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Day")
+                        .IsUnique();
+
+                    b.HasIndex("LastAutomaticDay")
                         .IsUnique();
 
                     b.HasIndex("SubmittedBySub");
