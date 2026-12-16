@@ -11,9 +11,10 @@
     @if (_view == null && _error == null) { <p role="status">Henter projektmedier…</p> }
     @if (_view != null)
     {
+        @if (ImageFirst) { @ImageBlock }
         <div class="top">
             <h2>Demovideo</h2>
-            <button type="button" class="secondary" @onclick="Refresh">Opdatér</button>
+            <button type="button" class="secondary" @onclick="RefreshProject">Opdatér</button>
         </div>
         @foreach (var upload in _view.Uploads)
         {
@@ -108,38 +109,11 @@
             {
                 <div>
                     @if (Video != null) { <h3>Upload ny version</h3><p class="meta">Tidligere afleveringer bevares.</p> }
-                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
+                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomaticQuest="VideoQuest" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
                 </div>
             }
         </div>
-        <div class="image-row">
-            @{ var art = Cover == null ? ProjectNames.Cover(GroupName) : null; }
-            @if (Cover != null)
-            {
-                <div class="cover"><ProjectCover FileAssetId="Cover.FileAssetId" Alt="@Cover.Title" /></div>
-            }
-            else if (art.HasValue)
-            {
-                <div class="cover"><ProjectArt Art="art" /></div>
-            }
-            <div>
-                <h3>Projektbillede</h3>
-                @if (Cover != null)
-                {
-                    <p>@Cover.Title</p>
-                    <small class="meta">Version @Cover.Version fra @HoldTime.Display(Cover.ReceivedAtUtc) af @Cover.Uploader</small>
-                }
-                else if (art.HasValue)
-                {
-                    <p>Banneret følger gruppenavnet @GroupName. Et uploadet billede erstatter det.</p>
-                }
-                else { <p>Billedet vises også i projektoversigten.</p> }
-            </div>
-            @if (_view.CanUpload)
-            {
-                <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" OnReceived="AfterUpload" />
-            }
-        </div>
+        @if (!ImageFirst) { @ImageBlock }
     }
 </section>
 
@@ -148,6 +122,12 @@
     [Parameter] public string? GroupName { get; set; }
     [Parameter] public Guid HoldId { get; set; }
     [Parameter] public bool CanManage { get; set; }
+    [Parameter] public bool ImageFirst { get; set; }
+    [Parameter] public ProjectCard? CoverProject { get; set; }
+    [Parameter] public bool DescriptionChanged { get; set; }
+    [Parameter] public EventCallback OnDescribe { get; set; }
+    [Parameter] public ProjectQuestSummary? VideoQuest { get; set; }
+    [Parameter] public ProjectQuestSummary? ImageQuest { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
     [SupplyParameterFromQuery(Name = "video")] public Guid? RequestedVideo { get; set; }
@@ -192,7 +172,9 @@
         _ => "Videoen kunne ikke afspilles. Gem den som MP4 eller WebM, og prøv igen."
     };
 
-    private async Task Refresh()
+    private Task RefreshProject() => Refresh(true);
+    private Task Refresh() => Refresh(false);
+    private async Task Refresh(bool reloadProject)
     {
         var generation = ++_generation;
         var ct = _stop.Token;
@@ -202,6 +184,8 @@
             var result = await Client.ProjectMedia(ProjectId, ct);
             if (generation != _generation || ct.IsCancellationRequested) return;
             var changed = _view != null && result.Versions.Length != _view.Versions.Length;
+            reloadProject |= changed || _view != null &&
+                (_view.AutomationPaused != result.AutomationPaused || !_view.Rules.SequenceEqual(result.Rules));
             _view = result;
             if (changed) _selected = null;
             if (Pending && !_polling) _ = Poll(ct);
@@ -212,7 +196,7 @@
                 _acknowledged = notice;
                 await Actions.MarkReadAsync("feedback", notice);
             }
-            if (changed && !ct.IsCancellationRequested) await OnChanged.InvokeAsync();
+            if (reloadProject && !ct.IsCancellationRequested) await OnChanged.InvokeAsync();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)
@@ -224,7 +208,7 @@
     private async Task AfterUpload()
     {
         _selected = null;
-        await Refresh();
+        await RefreshProject();
     }
 
     private async Task Poll(CancellationToken ct)
@@ -242,6 +226,31 @@
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         finally { if (!ct.IsCancellationRequested) _polling = false; }
     }
+
+    private RenderFragment ImageBlock => @<div class="image-row">
+        <div class="image-current">
+            <h3>Projektbillede</h3>
+            @if (Cover != null)
+            {
+                <div class="cover"><ProjectCover FileAssetId="Cover.FileAssetId" Alt="@Cover.Title" /></div>
+                <p>@Cover.Title</p>
+                <small class="meta">Version @Cover.Version fra @HoldTime.Display(Cover.ReceivedAtUtc) af @Cover.Uploader</small>
+            }
+            else if (ProjectNames.Cover(GroupName) is { } art)
+            {
+                <div class="cover"><ProjectArt Art="art" /></div>
+                <p>Banneret følger gruppenavnet @GroupName. Et uploadet billede erstatter det.</p>
+            }
+            else { <p>Billedet vises også i projektoversigten.</p> }
+        </div>
+        @if (_view?.CanUpload == true)
+        {
+            <div class="image-options">
+                <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" AutomaticQuest="ImageQuest" AutomationPaused="_view.AutomationPaused"
+                    CoverProject="CoverProject" DescriptionChanged="DescriptionChanged" OnDescribe="OnDescribe" OnReceived="AfterUpload" />
+            </div>
+        }
+    </div>;
 
     private async Task Choose(ChangeEventArgs args)
     {

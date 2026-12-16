@@ -60,7 +60,7 @@ public sealed class ProjectRenameUiTests
         var page = context.Render<GroupProjectPage>(p => p.Add(x => x.Id, api.Id).Add(x => x.Section, "git"));
         void Rename(string name)
         {
-            page.Find(".intro button").Click();
+            page.Find(".intro .edit-project").Click();
             page.FindAll(".project-names input")[1].Input("Arkaden");
             page.Find(".project-names input").Input(name);
             page.Find("form.edit").Submit();
@@ -68,9 +68,11 @@ public sealed class ProjectRenameUiTests
             Assert.Equal("Arkaden", page.Find("h1").TextContent);
         }
 
-        page.WaitForElement(".intro button");
+        page.WaitForElement(".intro .edit-project");
         Rename("Modige ugler");
         Assert.EndsWith("/mascot-02.webp", page.Find(".intro .mascot").GetAttribute("src"));
+        Assert.Equal("Tilføj billede", page.Find(".intro.illustrated .cover-label").TextContent);
+        Assert.Equal($"/projects/group/{api.Id}/video?image=true", page.Find(".intro.illustrated .cover").GetAttribute("href"));
         Rename("DiscoRobotterne");
         Assert.EndsWith("/mascot-33.webp", page.Find(".intro .mascot").GetAttribute("src"));
         Rename("Kodeklubben");

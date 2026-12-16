@@ -30,6 +30,7 @@ public sealed class ProjectHoldGuide
     public Guid? BindingId { get; set; }
     public bool AllowEmpty { get; set; } = true;
     public string Templates { get; set; } = "";
+    public ProjectQuestOptions ProjectQuests { get; set; } = new();
     public bool Video { get; set; }
     public string VideoTitle { get; set; } = "Vis jeres projekt";
     public string VideoDescription { get; set; } = "Upload en demovideo i gruppens projekt.";

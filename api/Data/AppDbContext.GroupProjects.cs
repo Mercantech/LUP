@@ -1,5 +1,6 @@
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Notebooks;
+using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -67,13 +68,19 @@ public partial class AppDbContext
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         StageGroupProjectsAsync(default).GetAwaiter().GetResult();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        using var tx = ProjectQuestDefaults.StageAsync(this, default).GetAwaiter().GetResult();
+        var result = base.SaveChanges(acceptAllChangesOnSuccess);
+        tx?.Commit();
+        return result;
     }
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken ct = default)
     {
         await StageGroupProjectsAsync(ct);
-        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+        await using var tx = await ProjectQuestDefaults.StageAsync(this, ct);
+        var result = await base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+        if (tx != null) await tx.CommitAsync(ct);
+        return result;
     }
 
     // Only touch aggregate roots whose roster or access changed. All writes, including the

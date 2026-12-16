@@ -33,7 +33,7 @@ public sealed partial class GitHubClassroomController
         {
             await QuestWriteLock.AcquireAsync(db, id, ct);
             var a = await db.ClassroomAssignments.Include(x => x.Quest).Include(x => x.Binding).SingleOrDefaultAsync(x => x.QuestId == id, ct);
-            if (a is null || a.Archived || !await new QuestAudienceAccess(db).AssignedTo(db.LearningQuests.Where(q => q.Id == id), sub).AnyAsync(ct)) return NotFound();
+            if (a is null || a.Archived || a.Quest.ProjectRequirement != null || !await new QuestAudienceAccess(db).AssignedTo(db.LearningQuests.Where(q => q.Id == id), sub).AnyAsync(ct)) return NotFound();
             var account = await VerifiedAccount(githubId, ct);
             await VerifyRoster(a, githubId, ct);
             var enrollment = await db.ClassroomEnrollments.Include(e => e.Workspace)
@@ -131,7 +131,7 @@ public sealed partial class GitHubClassroomController
 
     private async Task CheckParticipation(ClassroomAssignment a, Guid sub, Guid? groupId, CancellationToken ct)
     {
-        if (a.Archived || !await new QuestAudienceAccess(db).CanParticipateAsync(a.Quest, sub, groupId, ct))
+        if (a.Archived || a.Quest.ProjectRequirement != null || !await new QuestAudienceAccess(db).CanParticipateAsync(a.Quest, sub, groupId, ct))
             throw Failure(403, "Du kan ikke deltage i opgaven med denne gruppe.");
         if (groupId is Guid gid)
         {

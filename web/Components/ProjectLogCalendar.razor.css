@@ -1,0 +1,39 @@
+.log-calendar { min-width:0; color:var(--ink); font-variant-numeric:tabular-nums; }
+.month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:.45rem; }
+.month-nav strong { display:block; font-size:1.04rem; }
+.month-nav strong::first-letter { text-transform:uppercase; }
+.log-calendar ::deep svg { width:1.1rem; height:1.1rem; }
+.log-calendar .previous ::deep svg { transform:rotate(180deg); }
+.month-nav button, .day {
+    background:transparent; color:var(--ink); font:inherit; border:0; padding:0; display:grid;
+    place-items:center; border-radius:.5rem; min-width:0; min-height:2.5rem; cursor:pointer;
+}
+.month-nav button { width:2.5rem; color:var(--blue); }
+.log-calendar button:disabled { opacity:.48; cursor:default; }
+.log-calendar :is(button,input,select):focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
+.days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center; font-size:.92rem; }
+.days > span { display:grid; place-items:center; color:var(--muted); font-weight:600; font-size:.76rem; min-height:1.5rem; }
+.days .outside { opacity:.55; font-size:.9rem; font-weight:400; }
+.day { position:relative; }
+.day[aria-current="date"] { box-shadow:inset 0 0 0 1.5px var(--blue); font-weight:700; color:var(--blue); }
+.day.written { background:var(--tint); }
+.day.done { color:var(--green); background:var(--green-tint); }
+.month-nav button:hover:enabled, .day:hover:enabled { color:var(--blue); background:var(--tint); box-shadow:inset 0 0 0 1px var(--blue); }
+.day[aria-pressed="true"], .day[aria-pressed="true"]:hover:enabled { background:var(--blue); color:var(--on-blue); font-weight:700; }
+.day.done ::deep svg { position:absolute; bottom:.08rem; right:.08rem; width:.7rem; height:.7rem; stroke-width:3; }
+.day.written:not(.done)::after, .day.draft::after, .key i { content:""; width:.36rem; height:.36rem; background:currentColor; border-radius:50%; }
+.day.written:not(.done)::after, .day.draft::after { position:absolute; bottom:.18rem; }
+.day.draft::after, .day.written.draft::after, .key .draft { background:transparent; border:1.5px solid currentColor; }
+.key, .key span, .date-tools { display:flex; align-items:center; gap:.3rem; }
+.key { margin:.7rem 0 1rem; gap:.45rem .9rem; flex-wrap:wrap; font-size:.78rem; color:var(--muted); }
+.key ::deep svg { color:var(--green); stroke-width:2.5; }
+.key i { color:var(--blue); }
+.date-tools { align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.date-tools label { flex:1 1 8rem; }
+.log-calendar label { font-size:.82rem; font-weight:600; color:var(--muted); min-width:0; }
+.log-calendar input, .log-calendar select {
+    display:block; box-sizing:border-box; margin-top:.3rem; min-width:0; width:100%; min-height:2.65rem; font:inherit;
+    font-size:1rem; font-weight:400; border-radius:.55rem; background:var(--paper); color:var(--ink); border:1px solid var(--rule); padding:.45rem;
+}
+.date-tools button { min-height:2.65rem; }
+.history { display:block; margin-top:.75rem; }

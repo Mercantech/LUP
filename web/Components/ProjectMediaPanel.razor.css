@@ -23,12 +23,16 @@
 .receipt li strong { font-size:.91rem; }
 .receipt blockquote { margin:.8rem 0; white-space:pre-wrap; }
 .image-row { margin-top:1.6rem; border-top:1px solid var(--rule); padding-top:1.3rem; display:flex; gap:1.25rem; flex-wrap:wrap; align-items:flex-start; }
-.image-row > div:not(.cover) { flex:1 1 11rem; }
+.image-row:first-child { margin:0 0 1.6rem; padding:0 0 1.3rem; border:0; border-bottom:1px solid var(--rule); }
+.image-current { flex: 1 1 14rem; min-width: 0; }
+.image-current h3 { margin-bottom: .65rem; }
+.image-options { flex: 2 1 21rem; min-width: 0; }
+.image-row { scroll-margin-block-start: 5rem; }
 .cover { aspect-ratio:16/9; width:min(14rem,100%); border-radius:.65rem; overflow:hidden; }
 @container (max-width: 680px) {
     .presentation { grid-template-columns:minmax(0,1fr); gap:1.1rem; }
     .image-row { flex-direction:column; align-items:stretch; }
-    .image-row > div:not(.cover) { flex:auto; }
+    .image-row > div { flex:auto; }
     .cover { width:100%; }
     .status { flex-wrap:wrap; }
 }

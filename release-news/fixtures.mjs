@@ -265,8 +265,67 @@ export function createCaptureFixtures(scenarioId) {
       globalEggs: globalEggCounts.reduce((total, { count }) => total + count, 0),
       previousMonthLabel: 'oktober 2026', previousWinners: [easterEntry(1, 'Loop-Liva', false, [37, 5, 2, 3])] };
   };
+  const studentProject = ['project-quests', 'project-logbook', 'project-image-ai'].includes(scenarioId);
+  const imagePreview = scenarioId === 'project-image-ai';
+  const startsOn = '2026-11-02';
+  const today = FIXED_TIME.slice(0, 10);
   return async (url, method = 'GET', body = null) => {
-    const pathname = new URL(url, 'http://fixture.invalid').pathname;
+    const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'group-git-template' && method === 'GET') {
+      const offer = `/api/github-classroom/holds/${H}/group-repositories`;
+      const fullName = 'Mercantec-GHC/sensor-start';
+      if (pathname === offer) return json({ version: 3, allowEmpty: true, paused: false, needsSetup: false,
+        templates: [{ fullName, description: 'Et dashboard og en sensor, der sender målinger via MQTT.', files: [] }] });
+      if (pathname === offer + '/preview' && searchParams.get('template') === fullName && searchParams.get('version') === '3')
+        return json({ fullName, truncated: false, paths: [
+          'dashboard/', 'dashboard/index.html', 'dashboard/style.css', 'docs/', 'docs/tilslutning.md',
+          'sensor/', 'sensor/src/', 'sensor/src/main.cpp', 'sensor/platformio.ini', '.gitignore', 'README.md'
+        ] });
+    }
+    if (studentProject && pathname === `/api/group-projects/${G}` && method === 'GET') {
+      const goal = (n, projectRequirement, title, wordCount, projectMinWords, completed = false) => ({
+        id: fixtureId(n), title, projectRequirement, wordCount, projectMinWords, completed,
+        published: true, video: false, submissionId: completed ? fixtureId(n + 10) : null,
+        revision: completed ? 1 : 0, approvedMembers: completed ? groups[0].members.map(m => m.id) : [], feedbackCount: 0
+      });
+      return json({ ...project, startsOn, coverId: imagePreview ? null : project.coverId,
+        canManage: false, canEdit: true, automationPaused: false, quests: [
+        goal(840, 'description', 'Præsentér jeres projekt', 11, 30),
+        goal(841, 'image', 'Giv projektet et billede', null, null, !imagePreview),
+        goal(842, 'readme', 'Dokumentér projektet i README', 72, 100),
+        goal(843, 'video', 'Vis jeres projekt i en video', null, null)
+      ] });
+    }
+    if ((studentProject || scenarioId === 'project-notebook') && pathname === `/api/group-projects/${G}/logbook` && method === 'GET') {
+      const authors = groups[0].members.map(({ id, displayName }, index) => ({
+        id, name: displayName, isMe: studentProject && index === 0, former: false, writtenToday: true, completedToday: true
+      }));
+      const memberId = searchParams.get('memberId') || authors[0].id;
+      const member = authors.find(item => item.id === memberId);
+      if (!member) return json({}, 404);
+      const date = searchParams.get('date') || today;
+      const writtenDays = ['2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06', today];
+      const written = writtenDays.includes(date);
+      const text = date !== today ? 'Jeg har testet, om sensoren sender en måling hvert minut.'
+        : member === authors[0] ? 'Jeg fik temperaturmålingerne fra sensoren ind i vores dashboard.\n\nJeg opdagede, at grafen viste den samme måling to gange, når forbindelsen røg. I morgen tester jeg det sammen med Emil.'
+          : 'Jeg tilføjede luftfugtighed til vores dashboard og markerede de perioder, hvor sensoren var offline.';
+      return json({ projectId: G, today, startsOn: studentProject ? startsOn : project.startsOn, endsOn: project.endsOn,
+        automationPaused: false, members: authors, memberId, date, canWrite: member.isMe && date >= startsOn && date <= today,
+        text: written ? text : '', version: written ? 1 : 0, updatedAtUtc: written ? date + 'T08:42:00Z' : null,
+        writtenDays, completedDays: writtenDays, completedToday: true, rewardXp: 20, rewardGold: 10 });
+    }
+    if (studentProject && pathname === `/api/notebooks/projects/${G}` && method === 'GET')
+      return json({ notebookId: fixtureId(509), projectId: G, holdId: H, projectTitle: project.title,
+        canEdit: true, canComment: true, archived: false,
+        pages: projectPages.map(item => ({ ...item, isMyPage: item.membershipId === groups[0].members[0].id })) });
+    if (imagePreview && pathname === `/api/projects/group/${G}/cover-preview` && method === 'POST')
+      return { status: 200, contentType: 'image/webp', headers: { 'X-LUP-Project-GitHub': 'readme' },
+        staticPath: characterArtwork[1].staticPath };
+    if (imagePreview && pathname === `/api/projects/group/${G}/media` && method === 'GET')
+      return json({ canUpload: true, rules: [], uploads: [], versions: [], automationPaused: false });
+    if (pathname === `/api/projects/hold/${H}/automatic-quests` && method === 'GET')
+      return json({ options: { readme: true, readmeWords: 100, image: true, video: true, description: true },
+        version: 1, customVideo: true });
     if (scenarioId === 'hold-project-names' && pathname === '/api/forloeb/guide' && method === 'GET') {
       return json({ ...guideOptions, draft: { step: 4, draftVersion: 1, requestId: fixtureId(519), name: project.holdName,
         courseTitle: course.title, subjectName: project.subjects[0], allowEmpty: true, groupMode: 'random', groupSet: sets[0].name,

@@ -105,7 +105,11 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
             ? await db.ClassroomAssignments.Where(a => a.StudentGroupSetId == setId && a.Quest.HoldId == p.HoldId)
                 .Select(a => (Guid?)a.QuestId).FirstOrDefaultAsync(ct)
             : null;
-        await using var tx = classroomQuest.HasValue ? await db.Database.BeginTransactionAsync(ct) : null;
+        var descriptionChanged = !UserClaims.IsTeacher(User) && input.Description.Trim() != p.Description;
+        var editor = UserClaims.GetSub(User);
+        if (descriptionChanged) await ProjectQuestDefaults.EnsureAsync(db, p.HoldId, ct);
+        await using var tx = classroomQuest.HasValue || descriptionChanged ? await db.Database.BeginTransactionAsync(ct) : null;
+        if (descriptionChanged) await ProjectQuestAwards.LockDescriptionAsync(db, p.HoldId, ct);
         if (classroomQuest is Guid questId)
         {
             await QuestWriteLock.AcquireAsync(db, questId, ct);
@@ -113,6 +117,9 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
                     g.Name.ToLower() == groupName!.ToLower(), ct))
                 return Conflict(new { error = "group_name_taken" });
         }
+        if (descriptionChanged)
+            await db.LearningGroups.Where(g => g.Id == p.GroupId)
+                .ExecuteUpdateAsync(s => s.SetProperty(g => g.Version, g => g.Version), ct);
         if (input.CourseIds != null)
         {
             if (!await access.CanManageAsync(id, User, ct)) return Forbid();
@@ -136,6 +143,8 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
         p.Version++;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "project_changed" }); }
+        if (descriptionChanged && editor is Guid subject)
+            await ProjectQuestAwards.DescriptionAsync(db, id, subject, ct);
         if (tx != null) await tx.CommitAsync(ct);
         return NoContent();
     }
@@ -164,8 +173,9 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
             Readme = db.ProjectRepositories.Where(r => r.ProjectId == p.Id).Select(r => r.ReadmeStatus).FirstOrDefault(),
             Auto = db.ProjectGitPolicies.Where(r => r.HoldId == p.HoldId &&
                 destinations.Any(b => b.Id == r.BindingId && b.HoldId == r.HoldId))
-                .Select(r => (bool?)r.AutoProvision).FirstOrDefault() ??
+                .Select(r => (bool?)(p.DeferredStandardRepository ? r.AllowEmpty : r.AutoProvision)).FirstOrDefault() ??
                 (automatic.Any(a => a.Id == p.Id) ? (bool?)true : null),
+            AutomationPaused = db.ProjectHoldSettings.Any(s => s.HoldId == p.HoldId && s.AutomationPaused),
             Paused = db.ProjectGitPolicies.Any(r => r.HoldId == p.HoldId && r.Paused) ||
                 db.ProjectHoldSettings.Any(s => s.HoldId == p.HoldId && s.AutomationPaused),
             Members = p.Group.Members.OrderBy(m => m.Membership.DisplayName).Select(m => new
@@ -183,13 +193,20 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
         var subjects = await db.HoldLearningGoals.Where(g => holds.Contains(g.HoldId))
             .Select(g => new { g.HoldId, g.SubjectName }).Distinct().ToArrayAsync(ct);
         var quests = await db.LearningQuests.Where(q => holds.Contains(q.HoldId) && q.SubmissionMode != "individual"
-            && (teacher || q.Published)).Select(q => new
+            && (q.Published || teacher && q.ProjectRequirement == null)).Select(q => new
             {
                 q.Id, q.HoldId, q.GroupSetId, q.Title, q.ProjectVideo, q.Published, q.DeadlineUtc, q.AudienceMode,
+                q.ProjectRequirement, q.ProjectMinWords,
                 Groups = db.QuestAudienceGroups.Where(a => a.QuestId == q.Id).Select(a => a.GroupId).ToArray(),
                 Members = db.QuestAudienceMemberships.Where(a => a.QuestId == q.Id).Select(a => a.MembershipId).ToArray(),
                 Courses = db.TeachingCourseResources.Where(r => r.Kind == "quest" && r.ResourceId == q.Id).Select(r => r.CourseId).ToArray()
             }).AsSplitQuery().ToArrayAsync(ct);
+        var readmes = quests.Any(q => q.ProjectRequirement == "readme")
+            ? (await db.ProjectRepositories.AsNoTracking().Where(r => ids.Contains(r.ProjectId) &&
+                r.Status == "ready" && r.ReadmeStatus == "synced" && r.ReadmeSha != null)
+                .Select(r => new { r.ProjectId, r.ReadmeText, Template = r.ReadmeSha == r.ReadmeBaselineSha })
+                .ToArrayAsync(ct)).ToDictionary(r => r.ProjectId, r => (Words: ProjectQuestWords.Count(r.ReadmeText), r.Template))
+            : [];
         var submissions = await db.SubmissionRevisions.Where(r => r.Submission.GroupId.HasValue && ids.Contains(r.Submission.GroupId.Value) &&
                 (teacher || r.Participants.Any(a => a.UserSub == sub || a.UserSub == null &&
                     db.Memberships.Any(m => m.Id == a.MembershipId && m.UserSub == sub))))
@@ -199,7 +216,7 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
                 Decisions = r.Feedback.Where(f => f.Decision != null).Select(f => new { f.Decision, f.CreatedAtUtc }).ToArray(),
                 r.Submission.State,
                 Members = r.Participants.Select(a => a.MembershipId).ToArray(),
-                Feedback = r.Feedback.Count(f => !f.AutomaticProjectVideo)
+                Feedback = r.Feedback.Count(f => !f.AutomaticProjectVideo && !f.AutomaticProjectQuest)
             }).AsSplitQuery().ToArrayAsync(ct);
         return rows.Select(row =>
         {
@@ -215,11 +232,21 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
                 {
                     var history = submissions.Where(r => r.GroupId == p.Id && r.QuestId == q.Id).ToArray();
                     var last = history.MaxBy(r => r.Number);
-                    return new ProjectQuestSummary(q.Id, q.Title, q.DeadlineUtc, q.ProjectVideo, q.Published,
-                        last?.SubmissionId, last?.Number ?? 0, history.Where(r =>
+                    var approved = history.Where(r =>
                             (r.Decisions.MaxBy(d => d.CreatedAtUtc)?.Decision ?? (r == last ? r.State : null)) == "approved")
-                            .SelectMany(r => r.Members).Distinct().ToArray(),
-                        history.Sum(r => r.Feedback));
+                        .SelectMany(r => r.Members).Distinct().ToArray();
+                    var readme = readmes.GetValueOrDefault(p.Id);
+                    int? words = q.ProjectRequirement switch
+                    {
+                        "description" => ProjectQuestWords.Count(p.Description),
+                        "readme" => readme.Template ? 0 : readme.Words,
+                        _ => null
+                    };
+                    return new ProjectQuestSummary(q.Id, q.Title, q.DeadlineUtc, q.ProjectVideo, q.Published,
+                        last?.SubmissionId, last?.Number ?? 0, approved, history.Sum(r => r.Feedback),
+                        q.ProjectRequirement, q.ProjectMinWords, words,
+                        row.Members.Length > 0 && row.Members.All(m => approved.Contains(m.MembershipId)),
+                        q.ProjectRequirement == "readme" && readme.Template);
                 }).ToArray();
             return new ProjectCard(p.Id, p.HoldId, row.ForloebId, row.Name, row.ClassName ?? "",
                 HoldTemplateSetup.Find(row.TemplateSlug)?.Title ?? "Egen plan", row.GroupName, row.SetName ?? "Uden gruppesæt",
@@ -230,7 +257,7 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
                     row.Auto == true ? "pending" : row.Auto == false ? "choice" : "setup"), row.Readme ?? "",
                 row.Members.Any(m => (m.IsMe || teacher) && m.Missing), summary, p.Imported, p.GitPaused, row.Processing, row.CoverAlt,
                 row.GroupVersion, p.Title == EditGroupProject.SuggestedTitle(row.TitlePattern, row.GroupName)
-                    ? row.TitlePattern ?? "{gruppe}" : null);
+                    ? row.TitlePattern ?? "{gruppe}" : null, row.AutomationPaused);
         }).ToArray();
     }
 }

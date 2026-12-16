@@ -64,7 +64,23 @@
                 @if (_preview.Length > 0)
                 {
                     <section class="hold-group-preview" aria-label="Forslag til grupper" aria-live="polite">
-                        <div class="hold-groups-heading"><div><h3>Forslag: @_preview.Length grupper</h3><p>@_preview.Sum(g => g.Members.Length) elever fordelt. Gruppenavnene bruges i offentlige GitHub-adresser. Undgå elevnavne.</p></div><button type="button" class="action" disabled="@_busy" @onclick="SaveBatch">@(_busy ? "Gemmer…" : "Gem alle grupper")</button></div>
+                        <GroupRepositoryPicker @key="_request" HoldId="HoldId" Batch="true" Disabled="_busy"
+                            InitialSelection="_repository" SelectionChanged="RepositoryChanged">
+                            <ChildContent>
+                                <div class="hold-groups-heading">
+                                    <div>
+                                        <h3>Forslag til @_preview.Length grupper</h3>
+                                        <p>@_preview.Sum(g => g.Members.Length) elever fordelt. Gruppenavnene bruges i offentlige GitHub-adresser. Undgå elevnavne.</p>
+                                    </div>
+                                </div>
+                                @if (_repositoryError != null) { <p class="hold-groups-error" role="alert">@_repositoryError</p> }
+                            </ChildContent>
+                            <Actions>
+                                <button type="button" class="action save-batch" disabled="@(_busy || _repository == null)" @onclick="SaveBatch">
+                                    @(_busy ? "Gemmer…" : "Gem alle grupper")
+                                </button>
+                            </Actions>
+                        </GroupRepositoryPicker>
                         <div class="hold-group-grid">
                             @foreach (var draft in _preview)
                             {
@@ -84,22 +100,20 @@
             }
             else
             {
-                <form class="hold-group-form" @onsubmit="Save" @onsubmit:preventDefault>
-                    <div><h3>@(_editing is null ? "Sammensæt en gruppe" : "Redigér gruppe")</h3><p>@_selected.Count elever valgt. Markér elever i listen herunder.</p></div>
-                    <div class="hold-group-name">
-                        <label class="field">Gruppenavn<input @bind="_name" maxlength="120" required placeholder="Vælg et gruppenavn" disabled="@_busy" /></label>
-                        @if (_editing == null)
-                        {
-                            <button type="button" class="secondary" disabled="@_busy" @onclick="SuggestName"><UiIcon Name="shuffle" /> Nyt navn</button>
-                            <ProjectArt Art="ProjectNames.Cover(_name)" Preview />
-                        }
-                    </div>
-                    @if (_editing == null)
+                <form class="hold-group-form @(_editing is null ? "with-repository" : "")" @onsubmit="Save" @onsubmit:preventDefault>
+                    @if (_editing is null)
                     {
-                        <p>Fag og gruppenavn indgår i det offentlige reponavn i @ProjectGitDefaults.Organization. Vælg et navn uden personoplysninger.</p>
+                        <GroupRepositoryPicker @key="_request" HoldId="HoldId" Disabled="_busy"
+                            InitialSelection="_repository" SelectionChanged="RepositoryChanged">
+                            <ChildContent>@GroupInputs</ChildContent>
+                            <Actions>@GroupActions</Actions>
+                        </GroupRepositoryPicker>
                     }
-                    <label class="field">Gem i gruppesæt<select @bind="_targetSetValue" disabled="@_busy">@if (_editing is null || _groups.FirstOrDefault(g => g.Id == _editing)?.GroupSetId is null) { <option value="legacy">Grupper uden sæt</option> }@foreach (var set in _sets.Where(s => !s.Archived)) { <option value="@set.Id">@set.Name</option> }</select></label>
-                    <div class="actions"><button class="action" disabled="@(_busy || _selected.Count == 0 || string.IsNullOrWhiteSpace(_name))">@(_busy ? "Gemmer…" : _editing is null ? "Gem gruppe" : "Gem ændringer")</button>@if (_editing is not null || _selected.Count > 0) { <button type="button" class="secondary" @onclick="Reset" disabled="@_busy">Nulstil valg</button> }</div>
+                    else
+                    {
+                        @GroupInputs
+                        @GroupActions
+                    }
                 </form>
             }
             <div class="hold-group-roster-tools"><span>@_selected.Count af @_members.Length valgt</span><button type="button" class="secondary" @onclick="SelectAll" disabled="@(_busy || _members.Length == 0)">Vælg alle</button><button type="button" class="secondary" @onclick="ClearSelection" disabled="@(_busy || _selected.Count == 0)">Fravælg alle</button></div>
@@ -146,6 +160,62 @@
 </section>
 
 @code {
+    private RenderFragment GroupInputs => @<div class="hold-manual-inputs">
+        <div><h3>@(_editing is null ? "Sammensæt en gruppe" : "Redigér gruppe")</h3><p>@_selected.Count elever valgt. Markér elever i listen herunder.</p></div>
+        <div class="hold-group-name">
+            <label class="field">Gruppenavn<input @bind="_name" maxlength="120" required placeholder="Vælg et gruppenavn" disabled="@_busy" /></label>
+            @if (_editing == null)
+            {
+                <button type="button" class="secondary" disabled="@_busy" @onclick="SuggestName"><UiIcon Name="shuffle" /> Nyt navn</button>
+                <ProjectArt Art="ProjectNames.Cover(_name)" Preview />
+            }
+        </div>
+        @if (_editing == null)
+        {
+            <p>Fag og gruppenavn indgår i reponavnet. Vælg et navn uden personoplysninger.</p>
+        }
+        <label class="field">Gem i gruppesæt<select @bind="_targetSetValue" disabled="@_busy">@if (_editing is null || _groups.FirstOrDefault(g => g.Id == _editing)?.GroupSetId is null) { <option value="legacy">Grupper uden sæt</option> }@foreach (var set in _sets.Where(s => !s.Archived)) { <option value="@set.Id">@set.Name</option> }</select></label>
+        @if (_repositoryError != null) { <p class="hold-groups-error" role="alert">@_repositoryError</p> }
+    </div>;
+
+    private RenderFragment GroupActions => @<div class="actions">
+        <button class="action save-group" disabled="@(!CanSaveGroup)">@(_busy ? "Gemmer…" : _editing is null ? "Gem gruppe" : "Gem ændringer")</button>
+        @if (_editing is not null || _selected.Count > 0)
+        {
+            <button type="button" class="secondary" @onclick="Reset" disabled="@_busy">Nulstil valg</button>
+        }
+    </div>;
+
+    private ChooseProjectRepository? _repository;
+    private string? _repositoryError;
+    private bool CanSaveGroup => !_busy && !_loading && CanEditGroups && _selected.Count > 0 &&
+        !string.IsNullOrWhiteSpace(_name) && (_editing != null || _repository != null);
+
+    private void RepositoryChanged(ChooseProjectRepository? value)
+    {
+        _repository = value;
+        if (value != null) _repositoryError = null;
+    }
+
+    private void NewRequest()
+    {
+        _request = Guid.NewGuid();
+        _repository = null;
+        _repositoryError = null;
+    }
+
+    private void SaveFailed(Exception ex, string fallback)
+    {
+        if (ex is NotionException { ErrorCode: "repository_required" or "invalid_repository" or "repository_options_changed" })
+        {
+            // Discard only the stale Git choice. Keep names, students and the entire drawn round.
+            NewRequest();
+            _repositoryError = ex.Message;
+            return;
+        }
+        _error = ex is NotionException ? ex.Message : fallback;
+    }
+
     [Parameter] public Guid HoldId { get; set; }
     [Parameter] public Guid WorkspaceId { get; set; }
     [Parameter] public Guid? CourseId { get; set; }
@@ -272,7 +342,7 @@
     private void SetMode(bool roulette)
     {
         if (_editing != null) Reset();
-        else if (_roulette != roulette) _request = Guid.NewGuid();
+        else if (_roulette != roulette) NewRequest();
         _roulette = roulette;
         ClearPreview();
     }
@@ -282,7 +352,7 @@
     private void StartWith(Guid id) { Reset(); _roulette = false; _selected.Add(id); }
     private void Reset()
     {
-        _request = Guid.NewGuid();
+        NewRequest();
         _editing = null;
         _version = 0;
         _targetSetValue = _setSelection;
@@ -302,7 +372,7 @@
 
     private void RenameDraft(GroupDraft draft) => draft.Name = NextDraftName(Guid.NewGuid(),
         _groups.Select(g => g.Name).Concat(_preview.Select(g => g.Name)));
-    private void Edit(NotionGroupView group) { _roulette = false; _editing = group.Id; _version = group.Version; _name = group.Name; _targetSetValue = group.GroupSetId?.ToString() ?? "legacy"; _selected.Clear(); foreach (var m in group.Members) _selected.Add(m.Id); ClearPreview(); }
+    private void Edit(NotionGroupView group) { NewRequest(); _roulette = false; _editing = group.Id; _version = group.Version; _name = group.Name; _targetSetValue = group.GroupSetId?.ToString() ?? "legacy"; _selected.Clear(); foreach (var m in group.Members) _selected.Add(m.Id); ClearPreview(); }
     private void Draw()
     {
         if (_busy || !CanEditGroups) return;
@@ -312,7 +382,7 @@
             var participants = _members.Where(m => _pool == "all" || _selected.Contains(m.Id)).ToArray();
             var groups = GroupRoulette.Draw(participants.Select(m => m.Id).ToArray(), _amount, _distribution == "size",
                 _avoidPairs ? HistoryGroups().Select(g => g.Members.Select(m => m.Id).ToArray()).ToArray() : null);
-            _request = Guid.NewGuid();
+            NewRequest();
             var names = _groups.Select(g => g.Name).ToList();
             _preview = groups.Select(ids =>
             {
@@ -332,19 +402,19 @@
     };
     private async Task SaveBatch()
     {
-        if (_busy || !CanEditGroups || _preview.Length == 0) return;
+        if (_busy || _loading || !CanEditGroups || _preview.Length == 0 || _repository == null) return;
         if (_preview.Any(g => string.IsNullOrWhiteSpace(g.Name)) || _preview.Select(g => g.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != _preview.Length)
         { _error = "Giv alle grupper et navn. Navnene i forslaget skal være forskellige."; return; }
         _busy = true; _error = null;
         var account = Auth.Subject; var hold = HoldId; var count = _preview.Length; var selection = _setSelection;
         try
         {
-            await Client.CreateGroupBatch(hold, _preview.Select(g => new SaveNotionGroup(g.Name.Trim(), g.Members.Select(m => m.Id).ToArray())).ToArray(), _life.Token, SelectedSetId, _request);
+            await Client.CreateGroupBatch(hold, _preview.Select(g => new SaveNotionGroup(g.Name.Trim(), g.Members.Select(m => m.Id).ToArray())).ToArray(), _life.Token, SelectedSetId, _request, _repository);
             if (account != Auth.Subject || hold != HoldId || selection != _setSelection || _disposed) return;
-            _request = Guid.NewGuid(); ClearPreview(); await Load(); _notice = $"{count} grupper er gemt på holdet.";
+            NewRequest(); ClearPreview(); await Load(); _notice = $"{count} grupper er gemt på holdet.";
             await OnSaved.InvokeAsync();
         }
-        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException) { if (!_disposed && account == Auth.Subject && hold == HoldId) _error = ex is NotionException ? ex.Message : "Grupperne kunne ikke gemmes. Prøv igen."; }
+        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException) { if (!_disposed && account == Auth.Subject && hold == HoldId && !ViewAs.IsActive) SaveFailed(ex, "Grupperne kunne ikke gemmes. Prøv igen."); }
         finally { _busy = false; }
     }
     private async Task Delete(NotionGroupView group)
@@ -377,7 +447,7 @@
 
     private async Task Save()
     {
-        if (_busy || !CanEditGroups || _selected.Count == 0 || string.IsNullOrWhiteSpace(_name)) return;
+        if (!CanSaveGroup) return;
         _busy = true; _error = null;
         var account = Auth.Subject; var hold = HoldId; var selection = _setSelection;
         try
@@ -385,13 +455,13 @@
             var ids = _selected.Order().ToArray();
             var targetSet = Guid.TryParse(_targetSetValue, out var targetId) ? targetId : (Guid?)null;
             if (_editing is Guid id) await Client.UpdateGroup(hold, id, _name.Trim(), ids, _version, _life.Token, targetSet);
-            else await Client.CreateGroup(hold, _name.Trim(), ids, _life.Token, targetSet, _request);
+            else await Client.CreateGroup(hold, _name.Trim(), ids, _life.Token, targetSet, _request, _repository);
             if (account != Auth.Subject || hold != HoldId || selection != _setSelection || _disposed) return;
             _setSelection = targetSet?.ToString() ?? "legacy";
             Reset(); await Load(); _notice = "Gruppen er gemt på holdet.";
             await OnSaved.InvokeAsync();
         }
-        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException) { if (!_disposed && account == Auth.Subject && hold == HoldId) _error = ex is NotionException ? ex.Message : "Gruppen kunne ikke gemmes. Prøv igen."; }
+        catch (Exception ex) when (ex is NotionException or HttpRequestException or OperationCanceledException) { if (!_disposed && account == Auth.Subject && hold == HoldId && !ViewAs.IsActive) SaveFailed(ex, "Gruppen kunne ikke gemmes. Prøv igen."); }
         finally { _busy = false; }
     }
     public void Dispose() { _disposed = true; Auth.AuthStateChanged -= Changed; ViewAs.Changed -= Changed; _life.Cancel(); _life.Dispose(); }

@@ -210,6 +210,10 @@ else
                     {
                         <p class="nb-project-guide">Siden tilhørte et tidligere medlem. Gruppens bidrag er bevaret.</p>
                     }
+                    @if (_current.ProjectId is Guid logProject && _current.Kind == "project-member")
+                    {
+                        <p class="nb-project-guide">Denne side er fælles. <a href="/projects/group/@logProject/notes">Åbn gruppens logbøger</a> for at se indlæg dag for dag.</p>
+                    }
                     @if (TemplateMode && CurrentTemplate is { } currentTemplate)
                     {
                         <div class="nb-template-status"><div><strong>@(currentTemplate.IsActive ? $"Aktiv · version {currentTemplate.Version}" : "Kladde / arkiveret")</strong><p>Gem oplysninger og indhold før aktivering. Ændringer bruges først i nye indlæg, når du aktiverer igen.</p></div><div class="nb-actions"><button class="action" disabled="@(_busy || !_mounted || MetadataDirty || _status is "connecting" or "saving" or "offline" or "error")" @onclick="Activate">@(currentTemplate.IsActive ? "Aktivér ny version" : "Aktivér skabelon")</button>@if (currentTemplate.IsActive) { <button class="secondary" disabled="@_busy" @onclick="Archive">Arkivér</button> }</div></div>

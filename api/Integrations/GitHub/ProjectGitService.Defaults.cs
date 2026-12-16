@@ -76,29 +76,39 @@ public sealed partial class ProjectGitService
         return context.GroupProjects.Where(p => p.AutomaticGit &&
             !context.ProjectGitPolicies.Any(x => x.HoldId == p.HoldId) &&
             !context.ProjectHoldSettings.Any(s => s.HoldId == p.HoldId &&
-                (!s.AllowEmpty || s.AutomationPaused || s.Templates != "")) &&
+                (!s.AllowEmpty || s.AutomationPaused || s.Templates != "" && !p.DeferredStandardRepository)) &&
             !context.ClassroomWorkspaces.Any(w => w.GroupId == p.GroupId) &&
             (managed || authorized.Contains(p.Hold.Forloeb.CreatedBySub)));
     }
 
     internal async Task<string> RepositoryNameAsync(Guid id, CancellationToken ct)
     {
-        var source = await db.GroupProjects.Where(p => p.Id == id).Select(p => new
+        var holdId = await db.GroupProjects.Where(p => p.Id == id).Select(p => p.HoldId).SingleAsync(ct);
+        return (await RepositoryNamesAsync(db, holdId, [id], ct))[id];
+    }
+
+    internal static async Task<Dictionary<Guid, string>> RepositoryNamesAsync(AppDbContext db, Guid holdId,
+        Guid[] ids, CancellationToken ct)
+    {
+        var sources = await db.GroupProjects.Where(p => p.HoldId == holdId && ids.Contains(p.Id)).Select(p => new
         {
-            p.HoldId, GroupName = p.Group.Name, HoldName = p.Hold.Name, Plan = p.Hold.Forloeb.Name,
+            p.Id, GroupName = p.Group.Name, HoldName = p.Hold.Name, Plan = p.Hold.Forloeb.Name,
             Subject = db.ProjectHoldSettings.Where(x => x.HoldId == p.HoldId).Select(x => x.SubjectName).FirstOrDefault(),
             Course = (from link in db.GroupProjectCourses join c in db.TeachingCourses on link.CourseId equals c.Id
-                      where link.ProjectId == id && c.HoldId == p.HoldId && !c.Archived
+                      where link.ProjectId == p.Id && c.HoldId == p.HoldId && !c.Archived
                       orderby c.Title, c.Id select c.Title).FirstOrDefault()
-        }).SingleAsync(ct);
-        // Use the curriculum subject when it is unambiguous. Never guess between multiple subjects.
-        var subjects = string.IsNullOrWhiteSpace(source.Subject)
-            ? await db.HoldLearningGoals.Where(goal => goal.HoldId == source.HoldId && goal.SubjectName.Trim() != "")
+        }).ToArrayAsync(ct);
+        // All groups in a round share the same hold and curriculum.
+        var subjects = string.IsNullOrWhiteSpace(sources.First().Subject)
+            ? await db.HoldLearningGoals.Where(goal => goal.HoldId == holdId && goal.SubjectName.Trim() != "")
                 .Select(goal => goal.SubjectName.Trim()).Distinct().Take(2).ToArrayAsync(ct)
             : [];
-        var subject = new[] { source.Subject, subjects.Length == 1 ? subjects[0] : null, source.Course, source.Plan, source.HoldName }
-            .FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "Projekt";
-        return ProjectNames.Repository(subject, source.GroupName, id);
+        return sources.ToDictionary(source => source.Id, source =>
+        {
+            var subject = new[] { source.Subject, subjects.Length == 1 ? subjects[0] : null, source.Course, source.Plan, source.HoldName }
+                .FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "Projekt";
+            return ProjectNames.Repository(subject, source.GroupName, source.Id);
+        });
     }
 
     private async Task<ProjectRepository?> AutomaticReservationAsync(GroupProject project, CancellationToken ct)
@@ -106,7 +116,7 @@ public sealed partial class ProjectGitService
         if (!project.AutomaticGit || await db.ClassroomWorkspaces.AnyAsync(w => w.GroupId == project.GroupId, ct)) return null;
         var settings = await db.ProjectHoldSettings.AsNoTracking().SingleOrDefaultAsync(s => s.HoldId == project.HoldId, ct);
         // A deferred template decision must never be replaced with an empty repo.
-        if (settings is { AllowEmpty: false } || !string.IsNullOrWhiteSpace(settings?.Templates)) return null;
+        if (settings is { AllowEmpty: false } || !project.DeferredStandardRepository && !string.IsNullOrWhiteSpace(settings?.Templates)) return null;
         var binding = await DefaultBindingAsync(project.HoldId, false, ct);
         if (binding == null) return null;
         var reserved = new ProjectRepository

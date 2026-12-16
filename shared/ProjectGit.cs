@@ -13,9 +13,11 @@ public static class ProjectGitDefaults
 
 public sealed record SaveProjectGitPolicy(Guid BindingId, bool AllowEmpty, string[] Templates, int Version = 0, bool Paused = false, string? SubjectName = null, bool ManagedGit = false, string[]? ManagedTemplates = null);
 public sealed record ProjectGitTemplate(string FullName, string? Description, string[] Files);
+public sealed record GroupRepositoryOffer(int Version, bool AllowEmpty, ProjectGitTemplate[] Templates, bool Paused, bool NeedsSetup);
+public sealed record GroupRepositoryTree(string FullName, string[] Paths, bool Truncated);
 public sealed record ProjectStartFile(string Path, string Content);
 public sealed record CreateProjectTemplate(string Name, string? Description, string Readme, ProjectStartFile[] Files, bool PublishPublicly = false);
-public sealed record ChooseProjectRepository(string? Template, int Version);
+public sealed record ChooseProjectRepository(string? Template, int Version = -1);
 public sealed record ProjectGitMember(string Name, string Status, bool IsMe);
 public sealed record ProjectGitDirectory(string Branch, string Path, ProjectGitEntry[] Entries, bool Truncated = false);
 public sealed record ProjectGitEntry(string Name, string Type, long Size);

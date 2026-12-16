@@ -139,7 +139,8 @@ public sealed class TeachingCoursesController(AppDbContext db, CourseAccess acce
         var pages = await db.NotionPages.AsNoTracking().Where(p => p.HoldId == holdId && (manage || p.PublishedAtUtc != null)).ToListAsync(ct);
         var teacherPreview = !manage && await access.CanManageAsync(holdId, User, ct);
         var coursePreview = teacherPreview && sharedOnly;
-        var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId);
+        // Project requirements apply across the hold. A course link would hide them on unrelated projects.
+        var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && q.ProjectRequirement == null);
         if (coursePreview) questQuery = QuestAudienceAccess.SharedWithHold(questQuery);
         else if (teacherPreview) questQuery = questQuery.Where(q => q.Published);
         else if (!manage) questQuery = new QuestAudienceAccess(db).Readable(questQuery, UserClaims.GetSub(User) ?? Guid.Empty);

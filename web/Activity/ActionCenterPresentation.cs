@@ -46,6 +46,8 @@ public static class ActionCenterPresentation
         "badge-award" => "Du har opnået et badge",
         "gift" => "Uåbnet gave",
         "feedback" when item.State == "video-approved" => "Demovideo godkendt for gruppen",
+        "feedback" when item.State == "logbook-approved" => "Dagens logbog godkendt",
+        "feedback" when item.State == "project-approved" => "Projektquest godkendt for gruppen",
         "feedback" => "Feedback på din aflevering",
         "notebook-comment" => "Kommentar i notesbogen",
         "notebook-share" => "Delt med dig",

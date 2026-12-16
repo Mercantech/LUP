@@ -135,7 +135,7 @@
         if (CanManage)
         {
             var quests = await Learning.Quests(HoldId, ct);
-            _quests = quests.Where(q => !_assignments.Any(a => a.QuestId == q.Id)).OrderBy(q => q.Title).ToArray();
+            _quests = quests.Where(q => q.ProjectRequirement == null && !_assignments.Any(a => a.QuestId == q.Id)).OrderBy(q => q.Title).ToArray();
             _organizations = await Request<GitHubClassroomOrganization[]>(HttpMethod.Get, $"organizations?holdId={HoldId}", ct) ?? [];
         }
     });

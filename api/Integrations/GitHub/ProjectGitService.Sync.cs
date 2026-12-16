@@ -123,12 +123,18 @@ public sealed partial class ProjectGitService
                 ?? await db.LearningGroupMembers.Where(m => m.GroupId == id && m.Membership.UserSub == editor)
                     .Select(m => m.Membership.DisplayName).FirstOrDefaultAsync(ct) ?? "Underviser"
             : "";
+        var previousSha = repo.ReadmeSha;
         ProjectReadme result;
         try
         {
             result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct, repo.IsPublic);
             if (result.Status == "missing" && (repo.ReadmeSha != null || repo.ReadmeStatus == "removed"))
                 result = result with { Status = "removed" };
+            // A starter repository can already have a long README. Remember the first
+            // confirmed default-branch version, including “no file”, across every poll.
+            // Never adopt the client's unverified base SHA as the template baseline.
+            if (repo.Template != null && repo.ReadmeBaselineSha == null && result.Status is "synced" or "missing")
+                repo.ReadmeBaselineSha = repo.ReadmeSha ?? (repo.ReadmeStatus == "missing" ? "" : result.Sha ?? "");
             // Keep the last common copy if the file disappears. Re-creation requires explicit confirmation.
             if (result.Sha != null)
             {
@@ -151,6 +157,12 @@ public sealed partial class ProjectGitService
             result = new(repo.ReadmeStatus, repo.DefaultBranch, repo.ReadmeSha, repo.ReadmeText, repo.ReadmeAuthor,
                 repo.ReadmeChangedUtc, repo.ReadmeCheckedUtc, repo.PullRequestUrl, ex.Message);
         }
+        // A refresh after changing the goal or resuming automation must not turn
+        // old text into a new submission. Commit a new SHA and its receipt together.
+        var changed = result.Status == "synced" && result.Sha != null && previousSha != result.Sha
+            && result.Sha != repo.ReadmeBaselineSha && !string.IsNullOrWhiteSpace(result.Text) && repo.Status == "ready";
+        await using var tx = changed && db.Database.CurrentTransaction == null
+            ? await db.Database.BeginTransactionAsync(ct) : null;
         repo.Version++;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException)
@@ -158,6 +170,8 @@ public sealed partial class ProjectGitService
             // An older poll must never replace a newer acknowledged state.
             throw new ClassroomGitHubException(409, "Der kom en ny version imens. Hent README igen.");
         }
+        if (changed) await ProjectQuestAwards.ReadmeAsync(db, id, editor, result.Sha!, ct);
+        if (tx != null) await tx.CommitAsync(ct);
         return result;
     }
 }

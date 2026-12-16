@@ -82,8 +82,23 @@
             {
                 <article class="hq-quest @quest.Kind">
                     <span class="hq-mark"><UiIcon Name="@(quest.Kind == "main" ? "target" : quest.Kind == "daily" ? "loop" : "star")" /></span>
-                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.ProjectVideo) { <span>Demovideo</span> }@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@quest.RewardXp XP · @quest.RewardGold guld · @ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
-                    <div class="hq-actions">@if (!ViewAs.IsActive && quest.VideoGroupIds is [var projectId]) { <a class="secondary" href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a> }<a class="secondary" href="@QuestHref(quest.Id)" aria-label="@($"Åbn {quest.Title}")">@(_canManage ? "Se afleveringer" : ViewAs.IsActive ? "Åbn quest" : "Opgave og aflevering")</a>@if (_canManage) { <button type="button" class="secondary" @onclick="() => Edit(quest)" disabled="@(_busy || _standardOpen)">Redigér</button><button type="button" class="secondary" @onclick="() => Copy(quest)" disabled="@(_busy || _standardOpen)">Kopiér som ny</button> }</div>
+                    <div class="hq-content"><div class="hq-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Frivillig")</span>@if (quest.ProjectRequirement != null) { <span>@(quest.ProjectAutomationPaused ? "Projektquest på pause" : "Automatisk projektquest")</span> } else if (quest.ProjectVideo) { <span>Demovideo</span> }@if (quest.OccurrenceDate is DateOnly day) { <span>@day.ToString("dd.MM.yyyy")</span> }@if (quest.Audience?.Mode is "students" or "groups") { <span>Målrettet</span> }@if (!quest.Published) { <span class="pill">Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="hq-description">@quest.Description</p><p class="hq-detail">@quest.RewardXp XP · @quest.RewardGold guld · @ModeLabel(quest.SubmissionMode) @if (_sets.FirstOrDefault(s => s.Id == quest.GroupSetId) is { } set) { <span>· @set.Name</span> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span class="@(deadline < DateTimeOffset.UtcNow && quest.Required ? "hq-overdue" : "")">· Frist @HoldTime.Display(deadline)</span> }</p></div>
+                    <div class="hq-actions">
+                        @if (!ViewAs.IsActive && !_canManage && quest.ProjectRequirement is { } requirement && quest.AllowedGroupIds is [var groupId])
+                        {
+                            <a class="secondary" href="@ProjectQuestLinks.Open(groupId, requirement)">@(requirement == "logbook" ? "Åbn logbog" : "Åbn i projektet")</a>
+                        }
+                        else if (!ViewAs.IsActive && quest.VideoGroupIds is [var projectId])
+                        {
+                            <a class="secondary" href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a>
+                        }
+                        <a class="secondary" href="@QuestHref(quest.Id)" aria-label="@($"Åbn {quest.Title}")">@(_canManage ? "Se afleveringer" : ViewAs.IsActive || quest.ProjectRequirement != null ? "Åbn quest" : "Opgave og aflevering")</a>
+                        @if (_canManage && quest.ProjectRequirement == null)
+                        {
+                            <button type="button" class="secondary" @onclick="() => Edit(quest)" disabled="@(_busy || _standardOpen)">Redigér</button>
+                            <button type="button" class="secondary" @onclick="() => Copy(quest)" disabled="@(_busy || _standardOpen)">Kopiér som ny</button>
+                        }
+                    </div>
                 </article>
             }
         </div>

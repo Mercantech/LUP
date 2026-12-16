@@ -17,7 +17,8 @@ public sealed class SubmissionOverviewBuilder(AppDbContext db)
         var allMembers = await db.Memberships.AsNoTracking().Where(m => m.HoldId == holdId).ToListAsync(ct);
         var members = allMembers.Where(m => m.UserSub == null || m.UserSub != owner).ToList();
         var holdMemberIds = allMembers.Select(m => m.Id).ToHashSet();
-        var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId);
+        var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && (q.ProjectRequirement == null || q.Published));
+        query = ProjectLogQuests.Current(db, query, today);
         if (courseId is Guid course)
             query = query.Where(q => db.TeachingCourseResources.Any(r => r.CourseId == course
                 && r.Kind == "quest" && r.ResourceId == q.Id));
@@ -26,12 +27,15 @@ public sealed class SubmissionOverviewBuilder(AppDbContext db)
             .Include(g => g.Members).ToListAsync(ct);
         var sets = await db.LearningGroupSets.AsNoTracking().Where(s => s.HoldId == holdId).ToListAsync(ct);
         var activeSetIds = sets.Where(s => !s.Archived).Select(s => s.Id).ToHashSet();
+        var projects = quests.Any(q => q.ProjectRequirement != null)
+            ? (await ProjectAccess.Active(db).Where(p => p.HoldId == holdId).Select(p => p.Id).ToArrayAsync(ct)).ToHashSet()
+            : [];
         var questIds = quests.Select(q => q.Id).ToArray();
         var audienceMembers = await db.QuestAudienceMemberships.AsNoTracking().Where(a => questIds.Contains(a.QuestId))
             .Select(a => new { a.QuestId, a.MembershipId }).ToArrayAsync(ct);
         var audienceGroups = await db.QuestAudienceGroups.AsNoTracking().Where(a => questIds.Contains(a.QuestId))
             .Select(a => new { a.QuestId, a.GroupId }).ToArrayAsync(ct);
-        var submissions = await db.QuestSubmissions.AsNoTracking().Where(s => s.Quest.HoldId == holdId)
+        var submissions = await db.QuestSubmissions.AsNoTracking().Where(s => s.Quest.HoldId == holdId && questIds.Contains(s.QuestId))
             .Include(s => s.Revisions).ThenInclude(r => r.Participants)
             .Include(s => s.Revisions).ThenInclude(r => r.Feedback).AsSplitQuery().ToListAsync(ct);
         var views = new List<QuestSubmissionOverview>();
@@ -47,16 +51,21 @@ public sealed class SubmissionOverviewBuilder(AppDbContext db)
             }).Where(holdMemberIds.Contains).ToHashSet();
             // A membership alone does not make a group usable: the complete group must be in the
             // audience, its set must be active, and a groups audience names the exact allowed groups.
-            var eligibleGroupIds = groups.Where(g => (quest.GroupSetId == null || g.GroupSetId == quest.GroupSetId)
+            var eligibleGroupIds = groups.Where(g => (quest.LogbookProjectId == null || quest.LogbookProjectId == g.Id)
+                && (quest.ProjectRequirement == null || projects.Contains(g.Id))
+                && (quest.GroupSetId == null || g.GroupSetId == quest.GroupSetId)
                 && (g.GroupSetId is not Guid setId || activeSetIds.Contains(setId))
                 && g.Members.Count > 0 && g.Members.All(m => expectedIds.Contains(m.MembershipId))
                 && (quest.AudienceMode != "groups" || targetGroupIds.Contains(g.Id)))
                 .Select(g => g.Id).ToHashSet();
+            if (quest.ProjectRequirement != null)
+                expectedIds.IntersectWith(groups.Where(g => eligibleGroupIds.Contains(g.Id))
+                    .SelectMany(g => g.Members.Select(m => m.MembershipId)));
             var questSubmissions = submissions.Where(s => s.QuestId == quest.Id).ToArray();
             // A targeted group may change during conversion. Keep its original contributors in the
             // teacher's totals without treating them as current recipients of a different group's work.
             expectedIds.UnionWith(questSubmissions.SelectMany(s => s.Revisions)
-                .Where(r => r.Feedback.Any(f => f.AutomaticProjectVideo))
+                .Where(r => r.Feedback.Any(f => f.AutomaticProjectVideo || f.AutomaticProjectQuest))
                 .SelectMany(r => r.Participants.Select(p => p.MembershipId)));
             var rows = quest.Published ? members.Where(m => expectedIds.Contains(m.Id)).OrderBy(m => m.DisplayName).ThenBy(m => m.Id)
                 .Select(member => Row(quest, member, groups, eligibleGroupIds, questSubmissions, now)).ToArray() : [];

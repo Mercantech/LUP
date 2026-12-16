@@ -13,7 +13,7 @@ using SkiaSharp;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class ProjectMediaTests : IAsyncLifetime
+public sealed partial class ProjectMediaTests : IAsyncLifetime
 {
     private readonly SqliteConnection connection = new("DataSource=:memory:");
     private AppDbContext db = null!;
@@ -124,7 +124,7 @@ public sealed class ProjectMediaTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task InvalidCancelledImagesAndMismatchedCoursesNeverSolveQuests()
+    public async Task InvalidCancelledAndMismatchedVideosNeverSolveQuestsAndTheCoverOnlyApprovesTheImageQuest()
     {
         Assert.IsType<NotFoundResult>(await Media(bo).List(project, default));
         Assert.IsType<NotFoundResult>(await Media(bo).Upload(project, Guid.NewGuid(), "video", "Falsk", quest, Video(), default));
@@ -167,8 +167,14 @@ public sealed class ProjectMediaTests : IAsyncLifetime
         Assert.Equal("rule_changed", Value<ProjectMediaStatus>(await Upload(valid)).State);
         Assert.Equal("image", Assert.Single(await db.ProjectMedia.ToArrayAsync()).Kind);
         Assert.False(await new FileAuthorization(db).CanReadAsync(await db.FileAssets.SingleAsync(f => f.ContentType == "image/webp"), User(bo), default));
-        Assert.Empty(await db.SubmissionRevisions.ToArrayAsync());
-        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+        var imageQuest = await db.LearningQuests.SingleAsync(q => q.ProjectRequirement == "image");
+        var revision = await db.SubmissionRevisions.Include(r => r.Submission).Include(r => r.Feedback).SingleAsync();
+        Assert.Equal(imageQuest.Id, revision.Submission.QuestId);
+        Assert.True(Assert.Single(revision.Feedback).AutomaticProjectQuest);
+        Assert.False(revision.Feedback.Single().AutomaticProjectVideo);
+        var awards = await db.QuestGoldAwards.ToArrayAsync();
+        Assert.Equal(2, awards.Length);
+        Assert.All(awards, a => Assert.Equal(imageQuest.Id, a.QuestId));
     }
 
     [Fact]

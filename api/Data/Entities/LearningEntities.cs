@@ -36,6 +36,13 @@ public sealed class LearningQuest
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
     public bool ProjectVideo { get; set; }
+    // Set only on system-managed project quests. Keep the teacher's choice while a
+    // custom video quest takes precedence over the built-in video requirement.
+    public string? ProjectRequirement { get; set; }
+    public Guid? LogbookProjectId { get; set; }
+    public int? ProjectMinWords { get; set; }
+    public int? ProjectRuleVersion { get; set; }
+    public bool? ProjectRuleEnabled { get; set; }
     public string SubmissionMode { get; set; } = "individual";
     public string Kind { get; set; } = "main";
     public string AudienceMode { get; set; } = "hold";
@@ -134,6 +141,7 @@ public sealed class SubmissionFeedback
     public Guid RevisionId { get; set; }
     public SubmissionRevision Revision { get; set; } = null!;
     public bool AutomaticProjectVideo { get; set; }
+    public bool AutomaticProjectQuest { get; set; }
     public Guid TeacherSub { get; set; }
     public Guid? FileAssetId { get; set; }
     public string Text { get; set; } = "";

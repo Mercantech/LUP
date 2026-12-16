@@ -23,7 +23,7 @@
             {
                 <div class="attention">@board.MissingProjects grupper mangler et projekt. <button class="secondary" @onclick="() => _settings = true">Gennemgå eksisterende grupper</button></div>
             }
-            @if (board.AutomationPaused) { <p class="attention">Automatisk Git-oprettelse og videobelønninger er sat på pause.</p> }
+            @if (board.AutomationPaused) { <p class="attention">Automatisk Git-oprettelse og godkendelse af projektquests er sat på pause.</p> }
             @if (_settings)
             {
                 <section class="config">
@@ -60,10 +60,10 @@
                         }
                     </details>
                     <ProjectGitSettings @key="(HoldId, board.AutomationPaused)" HoldId="HoldId" />
-                    <ProjectVideoSettings @key="(HoldId, board.SettingsVersion, true)" HoldId="HoldId" />
+                    <ProjectQuestSettingsPanel @key="(HoldId, board.AutomationPaused, true)" HoldId="HoldId" OnChanged="Load" />
                 </section>
             }
-            var videos = board.Projects.SelectMany(p => p.Quests).Where(q => q.Video && q.Published).ToArray();
+            var videos = board.Projects.SelectMany(p => p.Quests).Where(q => (q.Video || q.ProjectRequirement == "video") && q.Published).ToArray();
             var submissions = videos.Where(v => v.SubmissionId.HasValue).DistinctBy(v => v.SubmissionId).Count();
             var completed = videos.SelectMany(v => v.ApprovedMembers).Distinct().Count();
             <div class="totals">
@@ -79,6 +79,10 @@
                     <option value="git">Mangler repo</option><option value="access">Mangler Git-adgang</option>
                     <option value="video">Mangler video</option><option value="sync">Git- eller README-fejl</option>
                     <option value="done">Løst videoquest</option><option value="course">Mangler forløb</option>
+                    <option value="readme">Mangler README-quest</option>
+                    <option value="description">Mangler beskrivelsesquest</option>
+                    <option value="image">Mangler billedquest</option>
+                    <option value="open">Har uløste projektquests</option>
                 </select></label>
             </div>
             @if (board.Ungrouped.Length > 0 && _filter is "" or "missing")
@@ -113,7 +117,20 @@
                         <a href="@(path + "/video")" class="@(p.VideoCount > 0 ? "complete" : p.Processing ? "waiting" : "")"><strong>Video</strong><span>@(p.Processing ? "Behandler fil" : p.VideoCount == 0 ? "Ingen video" : $"Version {p.VideoCount}")</span></a>
                     </div>
                     @if (p.MissingAccess && p.GitStatus is "ready" or "access") { <a href="@(path + "/git")">Tjek manglende Git-adgang</a> }
-                    @foreach (var q in p.Quests.Where(q => q.Video))
+                    @if (ProjectQuestLinks.Published(p) is { Length: > 0 } goals)
+                    {
+                        <div class="quest-progress">
+                            <strong>Projektquests · @goals.Count(q => q.Completed) af @goals.Length løst</strong>
+                            @foreach (var goal in goals)
+                            {
+                                <a class="@(goal.Completed ? "met" : null)" href="@WorkspaceNavigation.Quest(goal.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: goal.SubmissionId)">
+                                    <span>@goal.Title</span>
+                                    <span>@ProjectQuestLinks.Progress(goal)</span>
+                                </a>
+                            }
+                        </div>
+                    }
+                    @foreach (var q in p.Quests.Where(q => q.Video && q.ProjectRequirement == null))
                     {
                         <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
                             <strong>@q.Title</strong> · @(!q.Published ? "Kladde" : q.Revision > 0 ? $"v{q.Revision} · {q.ApprovedMembers.Length} godkendt" : "Afventer video")
@@ -188,7 +205,10 @@
     {
         "missing" => false, "git" => p.GitStatus != "ready", "access" => p.MissingAccess,
         "video" => p.VideoCount == 0, "sync" => p.GitStatus == "error" || p.ReadmeStatus is "error" or "access" or "removed" or "blocked" or "conflict" or "declined",
-        "done" => p.Quests.Any(q => q.Video && q.ApprovedMembers.Length > 0), "course" => !p.Courses.Any(c => c.Selected), _ => true
+        "done" => p.Quests.Any(q => q.Published && (q.Video && q.ApprovedMembers.Length > 0 || q.ProjectRequirement == "video" && q.Completed)),
+        "open" => ProjectQuestLinks.Published(p).Any(q => !q.Completed),
+        "readme" or "image" or "description" => ProjectQuestLinks.Published(p).Any(q => q.ProjectRequirement == _filter && !q.Completed),
+        "course" => !p.Courses.Any(c => c.Selected), _ => true
     };
     public void Dispose() { _life.Cancel(); _life.Dispose(); }
 }

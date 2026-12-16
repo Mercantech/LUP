@@ -12,7 +12,7 @@ internal sealed class ProjectVideoRules(AppDbContext db)
     internal IQueryable<LearningQuest> Candidates(Guid holdId, Guid projectId)
     {
         var projects = ProjectAccess.Active(db);
-        return db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && q.ProjectVideo && q.Published
+        return db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && q.ProjectRequirement == null && q.ProjectVideo && q.Published
             && q.SubmissionMode == "group" && !db.ProjectHoldSettings.Any(s => s.HoldId == holdId && s.AutomationPaused)
             && projects.Any(p => p.Id == projectId && p.HoldId == holdId && !p.Archived)
             && !db.TeachingCourseResources.Any(r => r.Kind == "quest" && r.ResourceId == q.Id &&

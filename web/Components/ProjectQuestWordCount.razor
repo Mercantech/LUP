@@ -1,0 +1,43 @@
+@if (Quest is { Published: true, ProjectMinWords: int min })
+{
+    var count = Editing ? ProjectQuestWords.Count(Draft) : Quest.WordCount ?? 0;
+    <div class="word-goal" role="status">
+        <strong>@(Editing ? "Kladde" : Quest.Title) · @count af @min ord</strong>
+        @if (Quest.Completed)
+        {
+            <span class="done"><UiIcon Name="check" /> Quest løst</span>
+        }
+        else if (Paused)
+        {
+            <span>Automatisk godkendelse er sat på pause.</span>
+        }
+        else if (Teacher && Editing)
+        {
+            <span>En elev i gruppen skal gemme en ændring for at løse questen.</span>
+        }
+        else if (Quest.TemplateReadme && !Editing)
+        {
+            <span>Erstat skabelonens tekst med jeres egen.</span>
+        }
+        else if (count < min)
+        {
+            <span>I mangler @(min - count) ord.</span>
+        }
+        else if (Editing)
+        {
+            <span>@(Quest.ProjectRequirement == "readme" ? "Gem README på GitHubs standardgren for at løse questen." : "Gem beskrivelsen for at løse questen.")</span>
+        }
+        else
+        {
+            <span>LUP tjekker teksten igen ved næste ændring.</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public ProjectQuestSummary? Quest { get; set; }
+    [Parameter] public bool Paused { get; set; }
+    [Parameter] public bool Editing { get; set; }
+    [Parameter] public bool Teacher { get; set; }
+    [Parameter] public string? Draft { get; set; }
+}

@@ -91,7 +91,7 @@
                 </section>
 
                 <aside class="roulette-side" aria-label="Deltagere, indstillinger og grupper">
-                    <div class="roulette-panel-actions"><button type="button" class="roulette-secondary" disabled="@(_spinning || _speaking || _cheering || _saving || _autoSpin || _testingVoice)" @onclick="NewRound">↻ Ny runde</button><button type="button" class="roulette-secondary" disabled="@(_spinning || _speaking || _cheering || _autoSpin || !_rounds.Any(r => r.Revealed > 0))" @onclick="OpenOverview">▦ Overblik</button></div>
+                    <div class="roulette-panel-actions"><button type="button" class="roulette-secondary" disabled="@(_spinning || _speaking || _cheering || _saving || _autoSpin || _testingVoice)" @onclick="NewRound">↻ Ny runde</button><button type="button" class="roulette-secondary" disabled="@(_spinning || _speaking || _cheering || _saving || _autoSpin || !_rounds.Any(r => r.Revealed > 0))" @onclick="OpenOverview">▦ Overblik</button></div>
                     <details class="roulette-settings roulette-presentation-settings">
                         <summary>Lyd, stemme og tempo <span aria-hidden="true">⌄</span></summary>
                         <div class="roulette-settings-body">
@@ -144,21 +144,46 @@
                         @if (_current is null || _current.Revealed == 0) { <p class="roulette-empty">Første spin starter historien. Grupperne lander her.</p> }
                         else { @foreach (var group in _current.Groups.Take(_current.Revealed).Reverse()) { @GroupCard(_current, group, false) } }
                     }
-                    @if (_current is not null && _current.Revealed > 0)
+                    @if (_current is { Revealed: > 0 } current)
                     {
-                        <div class="roulette-save-round"><span>@(_current.Saved ? $"Gemt i {_current.SetName}" : _current.Complete ? "Runden er klar til at blive gemt" : "Afslør resten af grupperne før du gemmer")</span>@if (!_current.Saved) { @RoundSaveSettings(_current) }<button type="button" class="roulette-primary" disabled="@(_saving || _spinning || _speaking || _cheering || !_current.Complete || _current.Saved)" @onclick="() => SaveRound(_current)">@(_saving ? "Gemmer…" : _current.Saved ? "✓ Runden er gemt" : "Gem runden på holdet")</button></div>
+                        @if (!current.Complete) { <p class="roulette-help">Afslør resten af grupperne før du gemmer.</p> }
+                        else if (!current.Saved)
+                        {
+                            <button type="button" class="roulette-secondary roulette-jump" @onclick="FocusSavePanel" disabled="@_saving">
+                                @(current.SaveAttempted ? "Gå til gemning" : "Vælg reposkabelon og gem")
+                            </button>
+                        }
                     }
                 </aside>
+                @if (!_overview && _current is { Complete: true } ready)
+                {
+                    <section class="roulette-round-panel" @ref="_savePanel" tabindex="-1" aria-labelledby="roulette-save-title">
+                        <h2 id="roulette-save-title">@(ready.Saved ? $"Runde {ready.Number}" : $"Gem runde {ready.Number}")</h2>
+                        @RoundSaveSettings(ready, ready.Picker)
+                    </section>
+                }
             </main>
             <footer class="roulette-footer"><span>LUP Grupperoulette</span><span>Inspireret af <a href="https://github.com/Mercantech/GruppeRoulette" target="_blank" rel="noopener">Mercantech/GruppeRoulette</a></span><span>Ingen elever bliver efterladt på perronen.</span></footer>
         }
     </div>
     @if (_overview)
     {
-        <section class="roulette-overview" role="dialog" aria-modal="true" aria-label="Komplet gruppeoverblik" tabindex="-1"><header><div><span class="roulette-brand-small">Grupperoulette</span><h2>Hele klassen. Alle holdene.</h2></div><div><button type="button" class="roulette-secondary" @onclick="CopyAll">Kopiér alle runder</button><button type="button" class="roulette-overview-close" @onclick="CloseOverview">Luk <span aria-hidden="true">×</span></button></div></header>
+        <section class="roulette-overview" role="dialog" aria-modal="true" aria-label="Komplet gruppeoverblik" tabindex="-1"><header><div><span class="roulette-brand-small">Grupperoulette</span><h2>Hele klassen. Alle holdene.</h2></div><div><button type="button" class="roulette-secondary" @onclick="CopyAll">Kopiér alle runder</button><button type="button" class="roulette-overview-close" disabled="@_saving" @onclick="CloseOverview">Luk <span aria-hidden="true">×</span></button></div></header>
             @foreach (var round in _rounds.Where(r => r.Revealed > 0).Reverse())
             {
-                <section class="roulette-overview-round"><div class="roulette-overview-round-heading"><div><h3>Runde @round.Number</h3><p>@round.Revealed af @round.Groups.Length grupper afsløret @if (round.Saved) { <span> · Gemt i @round.SetName</span> }</p></div><div><button type="button" class="roulette-quiet" @onclick="() => CopyRound(round)">Kopiér runden</button>@if (!round.Saved && round.Complete) { <button type="button" class="roulette-secondary" disabled="@_saving" @onclick="() => SaveRound(round)">Gem runden på holdet</button> }</div></div>@if (!round.Saved) { @RoundSaveSettings(round) }<div class="roulette-overview-grid">@foreach (var group in round.Groups.Take(round.Revealed)) { @GroupCard(round, group, true) }</div></section>
+                <section @key="round" class="roulette-overview-round">
+                    <div class="roulette-overview-round-heading">
+                        <div>
+                            <h3>Runde @round.Number</h3>
+                            <p>@round.Revealed af @round.Groups.Length grupper afsløret @if (round.Saved) { <span> · Gemt i @round.SetName</span> }</p>
+                        </div>
+                        <button type="button" class="roulette-quiet" @onclick="() => CopyRound(round)">Kopiér runden</button>
+                    </div>
+                    @if (!round.Saved && round.Complete) { @RoundSaveSettings(round, round.Picker) }
+                    <div class="roulette-overview-grid">
+                        @foreach (var group in round.Groups.Take(round.Revealed)) { @GroupCard(round, group, true) }
+                    </div>
+                </section>
             }
         </section>
     }
@@ -168,5 +193,50 @@
 
 @code {
     private RenderFragment GroupCard(ShowRound round, ShowGroup group, bool large) => @<article class="roulette-group-card @(large ? "large" : null)" style="--group-color:@GroupColor(group.Number)"><div class="roulette-group-card-top"><span>Gruppe @group.Number</span><button type="button" class="roulette-reroll" disabled="@(round.Saved || round.SaveAttempted || _saving || _spinning || _speaking || _cheering)" aria-label="@($"Giv {group.Name} et nyt gruppenavn")" title="@(round.Saved ? "Navnet er gemt. Redigér det fra holdets grupper." : round.SaveAttempted ? "Gentag gemningen før du ændrer navnet." : "Nyt fjollet gruppenavn")" @onclick="() => Reroll(round, group)">↻ Nyt navn</button></div><h3>@group.Name</h3><ul>@foreach (var id in group.MemberIds) { <li><span aria-hidden="true">◆</span> @MemberName(id)</li> }</ul></article>;
-    private RenderFragment RoundSaveSettings(ShowRound round) => @<div class="roulette-destination"><p class="roulette-help">Gruppenavne bruges i offentlige GitHub-adresser. Undgå elevnavne.</p>@if (round.SaveAttempted) { <p class="roulette-help">Gemningen er startet i <strong>@round.SetName</strong>. Prøv Gem igen for at kontrollere resultatet uden at oprette dubletter.</p> } else { <label>Gem runden i<select value="@(round.TargetSetId?.ToString() ?? "")" @onchange="e => ChangeDestination(round, e)" disabled="@_saving"><option value="">Et nyt gruppesæt</option>@foreach (var set in _sets.Where(s => !s.Archived)) { <option value="@set.Id">@set.Name</option> }</select></label>@if (round.TargetSetId is null) { <label>Navn til det nye gruppesæt<input @bind="round.SetName" maxlength="120" disabled="@_saving" /></label> } }</div>;
+    private RenderFragment RoundSaveSettings(ShowRound round, int picker) => @<div class="roulette-save-round">
+        @if (round.Saved)
+        {
+            <p class="roulette-saved" role="status">Gemt i <strong>@round.SetName</strong></p>
+            <button type="button" class="roulette-primary" disabled>✓ Runden er gemt</button>
+        }
+        else if (round.SaveAttempted && round.Repository is { } sent)
+        {
+            <p class="roulette-retry">Gemningen er startet i <strong>@round.SetName</strong> med
+                <strong>@(sent.Template ?? "Standardrepo")</strong>. Prøv igen for at kontrollere resultatet uden at oprette dubletter.</p>
+            @SaveButton(round)
+        }
+        else
+        {
+            <GroupRepositoryPicker @key="(round, picker)" HoldId="HoldId" Batch="true" Disabled="_saving"
+                                   InitialSelection="round.Repository"
+                                   SelectionChanged="(ChooseProjectRepository? value) => SelectRepository(round, picker, value)">
+                <ChildContent>
+                    <div class="roulette-destination">
+                        <label>Gem runden i
+                            <select value="@(round.TargetSetId?.ToString() ?? "")" @onchange="e => ChangeDestination(round, e)" disabled="@_saving">
+                                <option value="">Et nyt gruppesæt</option>
+                                @foreach (var set in _sets.Where(s => !s.Archived))
+                                {
+                                    <option value="@set.Id">@set.Name</option>
+                                }
+                            </select>
+                        </label>
+                        @if (round.TargetSetId == null)
+                        {
+                            <label>Navn til det nye gruppesæt<input @bind="round.SetName" maxlength="120" disabled="@_saving" /></label>
+                        }
+                    </div>
+                    <p class="roulette-public-names">Gruppenavnene bliver en del af de offentlige GitHub-adresser. Undgå elevnavne.</p>
+                </ChildContent>
+                <Actions>@SaveButton(round)</Actions>
+            </GroupRepositoryPicker>
+        }
+    </div>;
+
+    private RenderFragment SaveButton(ShowRound round) => @<div class="roulette-save-action">
+        @if (round.SaveError is { } error) { <p class="roulette-save-error" role="alert">@error</p> }
+        <button type="button" class="roulette-primary" disabled="@(!CanSaveRound(round))" @onclick="() => SaveRound(round)">
+            @(_savingRound == round ? "Gemmer…" : "Gem runden på holdet")
+        </button>
+    </div>;
 }

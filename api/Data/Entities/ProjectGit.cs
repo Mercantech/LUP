@@ -32,6 +32,7 @@ public sealed class ProjectRepository
     public int Version { get; set; }
     public string ReadmeStatus { get; set; } = "pending";
     public string? ReadmeSha { get; set; }
+    public string? ReadmeBaselineSha { get; set; }
     public string? ReadmeText { get; set; }
     public string? ReadmeAuthor { get; set; }
     public DateTimeOffset? ReadmeChangedUtc { get; set; }

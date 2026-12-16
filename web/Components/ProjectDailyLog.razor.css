@@ -1,0 +1,73 @@
+.daily-log { color:var(--ink); margin:0 0 2.25rem; min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+.daily-log h2, .daily-log h3, .daily-log p { margin:0; }
+.log-heading, .entry-heading, .save-line, .choices, .problem, .other-drafts { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .9rem; }
+.log-heading { align-items:baseline; }
+.log-heading h2 { font-size:1.35rem; letter-spacing:-.02em; }
+.log-heading span, .entry-heading p, .save-line span, .log-page .empty { color:var(--muted); font-size:.86rem; }
+.daily-log .sharing { color:var(--muted); font-size:.94rem; margin:.25rem 0 1rem; }
+.daily-log ::deep .ui-icon { width:1.1rem; height:1.1rem; flex-shrink:0; }
+.authors { display:flex; align-items:stretch; flex-wrap:wrap; gap:.45rem; margin:0 0 .75rem; }
+.authors button {
+    display:inline-flex; gap:.5rem; align-items:center; border-radius:.6rem; padding:.55rem .85rem;
+    color:var(--ink); background:var(--paper); border:1px solid var(--rule); font-size:.9rem; font-weight:600;
+    max-width:100%; min-height:2.7rem; text-align:left; overflow-wrap:anywhere;
+}
+.authors button[aria-pressed="true"] { color:var(--blue); background:var(--tint); border-color:var(--blue); }
+.authors button:hover:enabled { border-color:var(--blue); }
+.authors span { display:inline-flex; color:var(--green); }
+.authors small { font-size:.78rem; font-weight:400; }
+.daily-log :is(button,textarea):focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.daily-log button:disabled { opacity:.58; cursor:default; }
+.spread {
+    display:grid; grid-template-columns:clamp(20rem,31%,24rem) minmax(0,1fr); min-width:0;
+    border-radius:1rem; background:var(--paper); border:1px solid var(--rule);
+}
+.calendar-side { min-width:0; border-right:1px solid var(--rule); padding:1.1rem; }
+.log-page { padding:clamp(1.2rem,2.4vw,2rem); min-width:0; }
+.entry-heading { justify-content:space-between; }
+.entry-heading h3 { font-weight:700; font-size:clamp(1.18rem,2vw,1.52rem); letter-spacing:-.025em; line-height:1.25; }
+.entry-heading h3::first-letter { text-transform:uppercase; }
+.entry-heading p { margin-top:.3rem; }
+.entry-heading .today { color:var(--blue); font-size:.93rem; }
+.quest-info, .read-info {
+    display:flex; gap:.5rem; align-items:flex-start; margin:1.05rem 0;
+    color:var(--blue); font-weight:500; line-height:1.55; font-size:.92rem;
+}
+.quest-info ::deep svg, .read-info ::deep svg { margin-top:.14rem; }
+.quest-info.solved, .save-status { color:var(--green); }
+.read-info { color:var(--muted); }
+.log-page .prompt { font-weight:650; font-size:.97rem; }
+.log-page textarea, .read-text {
+    display:block; font:inherit; font-size:1rem; line-height:1.9rem; width:100%; box-sizing:border-box;
+    background:repeating-linear-gradient(transparent 0 calc(1.9rem - 1px),var(--rule) calc(1.9rem - 1px) 1.9rem);
+    background-origin:content-box; background-clip:content-box; background-attachment:local;
+    color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.log-page textarea {
+    resize:vertical; margin:.5rem 0 .85rem; padding:.6rem .85rem .8rem; border:1px solid var(--rule);
+    border-radius:.6rem; min-height:10rem; max-height:65vh; caret-color:var(--blue);
+}
+.log-page textarea::placeholder { color:var(--muted); opacity:1; }
+.log-page textarea[aria-invalid="true"] { border-color:var(--orange); }
+.save-line .length { margin-left:auto; font-variant-numeric:tabular-nums; }
+.save-status:not(:empty) { font-weight:600; margin-top:.8rem; }
+.problem, .comparison { background:var(--peach); padding:.9rem; border-radius:.65rem; margin:.75rem 0; font-size:.93rem; }
+.comparison p { font-weight:650; margin:.65rem 0 .2rem; }
+.comparison .read-text { padding:.65rem; border-radius:.4rem; overflow:auto; max-height:12rem; background:var(--paper); }
+.choices, .other-drafts { margin-top:.75rem; }
+.other-drafts { font-size:.9rem; }
+@media (max-width:780px) {
+    .spread { display:flex; flex-direction:column; }
+    .log-page { order:-1; padding:1rem; }
+    .calendar-side { border:0; border-top:1px solid var(--rule); padding:1rem max(.7rem, (100% - 23rem) / 2); }
+    .authors { gap:.4rem; }
+    .authors button { padding:.5rem .7rem; }
+    .log-page textarea { padding:.5rem .65rem; }
+    .save-line { gap:.5rem; }
+    .save-line .length { font-size:.78rem; }
+}
+@media (max-width:420px) {
+    .save-line .save-log { width:100%; }
+    .entry-heading { gap:.25rem; }
+    .log-page { padding:.85rem; }
+}

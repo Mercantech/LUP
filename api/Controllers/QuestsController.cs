@@ -38,7 +38,8 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         if (!await access.CanAccessAsync(holdId, User, ct)) return NotFound();
         if (asUser is Guid pupil && !await db.Memberships.AnyAsync(m => m.HoldId == holdId && m.UserSub == pupil, ct)) return NotFound();
         var manage = !asUser.HasValue && await access.CanManageAsync(holdId, User, ct);
-        var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId);
+        var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && (q.ProjectRequirement == null || q.Published));
+        query = ProjectLogQuests.Current(db, query, Notebooks.NotebookPeriods.LocalDay(DateTimeOffset.UtcNow));
         if (manage && sharedOnly)
         {
             query = QuestAudienceAccess.SharedWithHold(query);
@@ -54,7 +55,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         var quest = await db.LearningQuests.AsNoTracking().SingleOrDefaultAsync(q => q.Id == id, ct);
-        if (quest is null || !await access.CanAccessAsync(quest.HoldId, User, ct)) return NotFound();
+        if (quest is null || quest.ProjectRequirement != null && !quest.Published || !await access.CanAccessAsync(quest.HoldId, User, ct)) return NotFound();
         var manage = await access.CanManageAsync(quest.HoldId, User, ct);
         if (!manage && !await new QuestAudienceAccess(db).CanReadAsync(quest, sub, ct)) return NotFound();
         return Ok((await Views([quest], manage, ct))[0]);
@@ -134,6 +135,7 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         var quest = await db.LearningQuests.SingleAsync(q => q.Id == id, ct);
         // Existing contexts may already track this entity; the authorization snapshot predates the lock.
         await db.Entry(quest).ReloadAsync(ct);
+        if (quest.ProjectRequirement != null) return Conflict(new { error = "automatic_project_quest" });
         if (request.HoldId != quest.HoldId || !Valid(request)) return BadRequest(new { error = "invalid_quest" });
         if (!await ValidGroupSet(request, quest.GroupSetId, ct)) return BadRequest(new { error = "invalid_group_set" });
         var oldAudience = await Settings(quest, ct);
@@ -223,8 +225,16 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         var ownGroups = !manage && sub is Guid subject ? await db.LearningGroups.AsNoTracking().Include(g => g.Members)
             .Where(g => holdIds.Contains(g.HoldId) && g.Members.Any(m => m.Membership.UserSub == subject)
                 && (g.GroupSetId == null || db.LearningGroupSets.Any(s => s.Id == g.GroupSetId && !s.Archived))).ToArrayAsync(ct) : [];
+        var hasProjectQuests = quests.Any(q => q.ProjectRequirement != null);
+        HashSet<Guid> paused = hasProjectQuests
+            ? await db.ProjectHoldSettings.Where(x => holdIds.Contains(x.HoldId) && x.AutomationPaused).Select(x => x.HoldId).ToHashSetAsync(ct)
+            : [];
+        var projectIds = ownGroups.Select(g => g.Id).ToArray();
+        HashSet<Guid> active = projectIds.Length > 0 && hasProjectQuests
+            ? await ProjectAccess.Active(db).Where(p => projectIds.Contains(p.Id)).Select(p => p.Id).ToHashSetAsync(ct)
+            : [];
         var videoQuests = new Dictionary<Guid, HashSet<Guid>>();
-        if (!manage && quests.Any(q => q.ProjectVideo))
+        if (!manage && quests.Any(q => q.ProjectVideo && q.ProjectRequirement == null))
         {
             var rules = new ProjectVideoRules(db);
             foreach (var group in ownGroups)
@@ -240,11 +250,13 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         return quests.Select(q => new QuestView(q.Id, q.HoldId, q.Title, q.Description, q.SubmissionMode, q.Published, q.DeadlineUtc, manage,
             q.Kind, q.GroupSetId, q.Required, new(q.AudienceMode, manage ? members.Where(a => a.QuestId == q.Id).Select(a => a.MembershipId).ToArray() : [],
                 manage ? groups.Where(a => a.QuestId == q.Id).Select(a => a.GroupId).ToArray() : []), q.SeriesId, q.OccurrenceDate,
-                manage ? null : ownGroups.Where(g => q.SubmissionMode != "individual" && g.HoldId == q.HoldId
+                manage ? null : ownGroups.Where(g => (q.LogbookProjectId == g.Id || q.SubmissionMode != "individual") && g.HoldId == q.HoldId
+                    && (q.ProjectRequirement == null || active.Contains(g.Id))
                     && (q.GroupSetId == null || g.GroupSetId == q.GroupSetId)
                     && (q.AudienceMode == "hold" || q.AudienceMode == "groups" && groups.Any(a => a.QuestId == q.Id && a.GroupId == g.Id)
                         || q.AudienceMode == "students" && g.Members.All(m => members.Any(a => a.QuestId == q.Id && a.MembershipId == m.MembershipId))))
                     .Select(g => g.Id).ToArray(), RewardXp: q.RewardXp, RewardGold: q.RewardGold, ProjectVideo: q.ProjectVideo,
-                VideoGroupIds: videoQuests.GetValueOrDefault(q.Id)?.ToArray() ?? [])).ToArray();
+                VideoGroupIds: videoQuests.GetValueOrDefault(q.Id)?.ToArray() ?? [], ProjectRequirement: q.ProjectRequirement,
+                ProjectAutomationPaused: q.ProjectRequirement != null && paused.Contains(q.HoldId))).ToArray();
     }
 }

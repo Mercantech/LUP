@@ -107,6 +107,40 @@ public sealed class ProjectGuideUiTests
     }
 
     [Fact]
+    public async Task AutomaticQuestsCanBeConfiguredBeforeGroupsExistAndOwnVideoReplacesTheDefault()
+    {
+        var draft = new ProjectHoldGuide { Name = "Spil", Lectio = true, LectioKey = "new", Step = 5 };
+        using var api = new GuideApi { Options = new([], [], draft, true) };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<HoldCreationGuide>();
+        page.WaitForElement(".message .action").Click();
+        void Next() => page.Find(".footer .action").Click();
+        Assert.Equal("100", page.WaitForElement(".readme-words").GetAttribute("value"));
+        Assert.Equal(4, page.FindAll(".goal-choice input[checked]").Count);
+        page.Find(".readme-words").Input("9");
+        Next();
+        Assert.Contains("10 og 2000", page.Find(".word-error").TextContent);
+        Assert.Empty(page.FindAll(".automatic-review"));
+
+        page.Find(".readme-words").Input("180");
+        page.Find(".use-image").Change(false);
+        page.Find(".step .choice input").Change(true);
+        Assert.True(page.Find(".use-video").HasAttribute("disabled"));
+        Assert.False(page.Find(".use-video").HasAttribute("checked"));
+        Assert.Contains("erstatter", page.Find(".own-video").TextContent);
+        Next();
+        var summary = page.WaitForElement(".automatic-review").TextContent;
+        Assert.Contains("README på 180 ord", summary);
+        Assert.Contains("Beskrivelse på 30 ord", summary);
+        Assert.DoesNotContain("Demovideo", summary);
+        Assert.DoesNotContain("Projektbillede", summary);
+        Next();
+        page.WaitForAssertion(() => Assert.NotNull(api.Confirmed));
+        Assert.True(api.Confirmed!.Video);
+        Assert.Equal(new ProjectQuestOptions(ReadmeWords: 180, Image: false), api.Confirmed.ProjectQuests);
+    }
+
+    [Fact]
     public async Task GuideOnlyOffersApprovedTemplatesWithManagedAccess()
     {
         var binding = Guid.NewGuid();

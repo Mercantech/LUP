@@ -1,0 +1,138 @@
+@using Mercantec.Tech.Web.Learning
+
+@if (_drafts.Count > 0)
+{
+    <NavigationLock ConfirmExternalNavigation="true" OnBeforeInternalNavigation="BeforeNavigation" />
+}
+<section class="daily-log" aria-label="Projektlogbog" aria-busy="@(_busy ? "true" : "false")">
+    <div class="log-heading">
+        <h2>Projektlogbog</h2>
+        @if (_book is { } period)
+        {
+            <span>@period.StartsOn.ToString("d. MMM yyyy", Danish) – @period.EndsOn.ToString("d. MMM yyyy", Danish)</span>
+        }
+    </div>
+    <p class="sharing">Gruppen og holdets undervisere kan læse logbøgerne. Kun eleven selv kan skrive i sin logbog.</p>
+    @if (_error != null && (_book == null || _retry != null))
+    {
+        <div class="problem" role="alert">
+            @_error
+            <button type="button" class="secondary" disabled="@_busy" @onclick="Retry">Prøv igen</button>
+        </div>
+    }
+    @if (_book is not { } book)
+    {
+        @if (_busy) { <p role="status">Henter logbogen…</p> }
+    }
+    else if (book.Members.Length == 0)
+    {
+        <p>Her får hver elev sin logbog, når der er medlemmer i gruppen.</p>
+    }
+    else
+    {
+        <div class="authors" role="group" aria-label="Vælg gruppemedlem">
+            @foreach (var person in book.Members)
+            {
+                <button type="button" @key="person.Id" data-member="@person.Id" disabled="@_busy" aria-pressed="@(person.Id == book.MemberId ? "true" : "false")"
+                        @onclick="() => PickMember(person.Id)">
+                    @(person.IsMe && !CanManage ? "Min logbog" : person.Name)
+                    @if (person.Former) { <small>Tidligere medlem</small> }
+                    else if (person.WrittenToday) { <span aria-label="Skrevet i dag" title="Skrevet i dag"><UiIcon Name="check" /></span> }
+                </button>
+            }
+        </div>
+        @if (Member is { } selected)
+        {
+            <div class="spread">
+                <div class="calendar-side">
+                    <ProjectLogCalendar Book="book" DraftDays="DraftDays" Busy="_busy" Select="PickDay" />
+                </div>
+                <div class="log-page" @key="Key">
+                    <div class="entry-heading">
+                        <div>
+                            <h3>@book.Date.ToString("dddd 'den' d. MMMM yyyy", Danish)</h3>
+                            <p>@selected.Name @if (book.UpdatedAtUtc is { } saved) { <span> · Gemt @HoldTime.Display(saved)</span> }</p>
+                        </div>
+                        @if (book.Date == book.Today) { <strong class="today">I dag</strong> }
+                    </div>
+                    @if (CanEdit)
+                    {
+                        <div class="quest-info @(book.CompletedDays.Contains(book.Date) ? "solved" : "")">
+                            @if (book.CompletedDays.Contains(book.Date))
+                            {
+                                <UiIcon Name="check" />
+                                <span>@(book.Date == book.Today ? "Dagens quest er løst." : "Du løste dagens quest.")</span>
+                            }
+                            else if (book.Date != book.Today)
+                            {
+                                <span>Du kan rette tidligere dage. Du får kun XP og guld for at skrive på selve dagen.</span>
+                            }
+                            else if (book.AutomationPaused)
+                            {
+                                <span>Questen er på pause. Du kan stadig gemme dagens log.</span>
+                            }
+                            else
+                            {
+                                <UiIcon Name="star" />
+                                <span>Gem dagens log, og få <strong>@book.RewardXp XP og @book.RewardGold guld</strong> til dig selv.</span>
+                            }
+                        </div>
+                        <label class="prompt" for="log-text-@ProjectId">Hvad har du arbejdet med?</label>
+                        <textarea id="log-text-@ProjectId" rows="6" disabled="@_busy" @bind="Text" @bind:event="oninput"
+                                  maxlength="@SaveProjectLog.MaxLength" aria-invalid="@(Pending != null && !Valid ? "true" : "false")"
+                                  placeholder="Skriv om dit bidrag, hvad du lærte og dit næste skridt." />
+                        @if (Conflict)
+                        {
+                            <div class="comparison" role="alert">
+                                <strong>Der er gemt en nyere version.</strong> Din kladde står stadig i skrivefeltet.
+                                <p>Senest gemt</p>
+                                <div class="read-text">@book.Text</div>
+                                <div class="choices">
+                                    <button type="button" class="secondary" disabled="@_busy" @onclick="KeepDraft">Fortsæt med min kladde</button>
+                                    <button type="button" class="secondary" disabled="@_busy" @onclick="Discard">Brug gemt tekst</button>
+                                </div>
+                            </div>
+                        }
+                        @if (_error != null && _retry == null) { <div class="problem" role="alert">@_error</div> }
+                        <div class="save-line">
+                            <button type="button" class="action save-log" disabled="@(_busy || Pending == null || !Valid || Conflict)" @onclick="Save">
+                                @(_saving ? "Gemmer…" : book.Date == book.Today ? "Gem dagens log" : "Gem log")
+                            </button>
+                            @if (Pending != null) { <span>@(Valid ? "Ugemt kladde" : "Skriv mindst ét ord.")</span> }
+                            <span class="length">@Text.Length / @SaveProjectLog.MaxLength tegn</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="read-info">
+                            <UiIcon Name="lock" />
+                            @if (book.Date < book.StartsOn || book.Date > book.EndsOn) { <span>Indlægget ligger uden for forløbets nuværende periode.</span> }
+                            else if (Own && book.Date > book.Today) { <span>Du kan skrive her fra @book.Date.ToString("d. MMMM", Danish).</span> }
+                            else { <span>Du kan kun læse denne logbog.</span> }
+                        </div>
+                        @if (book.Text.Length != 0) { <div class="read-text">@book.Text</div> }
+                        else if (book.Date <= book.Today) { <p class="empty">Der er ikke skrevet noget denne dag.</p> }
+                        @if (Pending != null && Own)
+                        {
+                            <p>Du kan kopiere din ugemte kladde herfra.</p>
+                            <div class="read-text">@Pending.Text</div>
+                        }
+                    }
+                    <div class="save-status" role="status">@(_busy && !_saving ? "Henter loggen…" : _notice)</div>
+                </div>
+            </div>
+        }
+        @if (_drafts.Keys.Any(d => d.Member != book.MemberId || d.Date != book.Date))
+        {
+            <div class="other-drafts">
+                <strong>Dine ugemte kladder</strong>
+                @foreach (var draft in _drafts.Keys.Where(d => d.Member != book.MemberId || d.Date != book.Date).OrderByDescending(d => d.Date))
+                {
+                    <button class="secondary" type="button" disabled="@_busy" @onclick="() => Load(draft.Member, draft.Date)">
+                        @draft.Date.ToString("d. MMM yyyy", Danish)
+                    </button>
+                }
+            </div>
+        }
+    }
+</section>

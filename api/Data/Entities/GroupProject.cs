@@ -15,6 +15,8 @@ public sealed class GroupProject
     public bool Imported { get; set; }
     // Legacy projects are never silently enrolled in organization-wide provisioning.
     public bool AutomaticGit { get; set; }
+    // An explicit choice made before a GitHub connection was available.
+    public bool DeferredStandardRepository { get; set; }
     public bool GitPaused { get; set; }
     public bool Archived { get; set; }
     public int Version { get; set; }

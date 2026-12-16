@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
@@ -29,7 +30,11 @@ public partial class Roulette
     private WorkspaceRouteContext? _returnContext;
     private string? _navigationKey;
     private string NavigationKey => $"{HoldId}:{WorkspaceQuery}:{CourseQuery}:{Auth.Subject}:{ViewAs.IsActive}:{Auth.IsAuthenticated}";
-    private ElementReference _root;
+    private ElementReference _root, _savePanel;
+    private async Task FocusSavePanel()
+    {
+        if (!_overview && !_saving && _current is { Complete: true, Saved: false }) await _savePanel.FocusAsync();
+    }
     private IJSObjectReference? _module;
     private DotNetObjectReference<Roulette>? _callbacks;
     private CancellationTokenSource _scope = new();
@@ -47,13 +52,14 @@ public partial class Roulette
     private GroupSetView[] _sets = [];
     private readonly HashSet<Guid> _selected = [], _historySets = [];
     private readonly List<ShowRound> _rounds = [];
-    private ShowRound? _current;
+    private ShowRound? _current, _savingRound;
+    private bool _saving => _savingRound != null;
     private ShowGroup? _lastWinner;
     private string[] _stageNames = ["Klar?", "Klar?", "Klar?"];
     private string _holdName = "", _distribution = "size", _selectedSet = "", _newSetName = "Makkerpar · Runde 1", _celebration = "", _storageKey = "";
     private string? _error, _notice, _copyFallback;
     private int _amount = 3, _generation;
-    private bool _loading = true, _canManage, _spinning, _saving, _sound = true, _showGroups, _overview, _confirmNewRound, _avoidPairs = true, _includeLegacy, _disposed, _restorePending, _leaving;
+    private bool _loading = true, _canManage, _spinning, _sound = true, _showGroups, _overview, _confirmNewRound, _avoidPairs = true, _includeLegacy, _disposed, _restorePending, _leaving;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static readonly RouletteAnnouncementCue[] CelebrationCues = RouletteAnnouncementCatalog.All.Where(cue => cue.Id.StartsWith("celebration-", StringComparison.Ordinal)).ToArray();
     private static readonly string[] Celebrations = CelebrationCues.Select(cue => cue.Text).ToArray();
@@ -146,7 +152,7 @@ public partial class Roulette
         StopAuto(); CancelVoicePreparation();
         _context = next; _scope.Cancel(); _scope.Dispose(); _scope = new(); var generation = ++_generation;
         _speaking = _testingVoice = _checkingVoice = _reelsRolling = _cheering = _announcementsAvailable = false;
-        _loading = true; _canManage = _spinning = _saving = _overview = false; _members = []; _groups = []; _sets = [];
+        _loading = true; _savingRound = null; _canManage = _spinning = _overview = false; _members = []; _groups = []; _sets = [];
         _selected.Clear(); _historySets.Clear(); _rounds.Clear(); _current = null; _lastWinner = null; _stageNames = ["Klar?", "Klar?", "Klar?"]; _holdName = _storageKey = ""; _error = _notice = null;
         if (_module is not null) { try { await _module.InvokeVoidAsync("cancel", _root); } catch (JSException) { } }
         if (!Auth.IsAuthenticated || ViewAs.IsActive) { _loading = false; return; }
@@ -325,41 +331,89 @@ public partial class Roulette
         else { round.TargetSetId = null; round.SetName = $"Makkerpar · Runde {round.Number}"; }
         await Persist();
     }
+    private bool CanSaveRound(ShowRound round) => MayManage && _rounds.Contains(round) && !_saving && !_spinning &&
+        !_speaking && !_cheering && round.Complete && !round.Saved && round.Repository != null &&
+        (round.SaveAttempted || round.RepositoryReady);
+
+    private void SelectRepository(ShowRound round, int picker, ChooseProjectRepository? selection)
+    {
+        if (!_rounds.Contains(round) || round.Picker != picker || round.SaveAttempted || round.Saved) return;
+        round.Repository = selection;
+        round.RepositoryReady = selection != null;
+        if (selection != null) round.SaveError = null;
+    }
+
+    private static void ResetRepository(ShowRound round)
+    {
+        round.SaveAttempted = false;
+        round.Repository = null;
+        round.RepositoryReady = false;
+        round.Picker++;
+    }
+
     private async Task SaveRound(ShowRound? round)
     {
-        if (round is null || !MayManage || _saving || _spinning || _speaking || _cheering || !round.Complete || round.Saved) return;
-        if (string.IsNullOrWhiteSpace(round.SetName) || round.SetName.Length > 120) { _error = "Giv gruppesættet et navn på højst 120 tegn."; return; }
-        var generation = _generation; var ct = _scope.Token; _saving = true; _error = null;
+        if (round == null || !CanSaveRound(round) || round.Repository is not { } repository) return;
+        if (string.IsNullOrWhiteSpace(round.SetName) || round.SetName.Length > 120)
+        {
+            round.SaveError = "Giv gruppesættet et navn på højst 120 tegn.";
+            return;
+        }
+        var generation = _generation;
+        var ct = _scope.Token;
+        var hold = HoldId;
+        _savingRound = round;
+        _error = _notice = round.SaveError = null;
         try
         {
             if (round.TargetSetId is null)
             {
-                var created = await Sets.Create(HoldId, round.SetName, ct);
+                // Check the offer before creating a separate set. The batch validates it again under lock.
+                var offer = await Notion.GroupRepositories(hold, ct);
                 if (!CurrentContext(generation)) return;
-                round.TargetSetId = created.Id; _sets = [.. _sets, created];
+                if (offer.Version != repository.Version || !(repository.Template == null ? offer.AllowEmpty :
+                    offer.Templates?.Any(t => t.FullName == repository.Template) == true))
+                    throw new NotionException("Holdets Git-indstillinger er ændret. Vælg et Git-repo igen.", "repository_options_changed");
+
+                var created = await Sets.Create(hold, round.SetName, ct);
+                if (!CurrentContext(generation)) return;
+                round.TargetSetId = created.Id;
+                _sets = [.. _sets, created];
             }
+
+            // After a lost response the server may already have committed this request.
+            // Persist the exact choice and keep it immutable until we know the outcome.
             round.SaveAttempted = true;
             await Persist();
-            var saved = await Notion.CreateGroupBatch(HoldId, round.Groups.Select(g => new SaveNotionGroup(g.Name, g.MemberIds)).ToArray(), ct, round.TargetSetId, round.RequestId);
             if (!CurrentContext(generation)) return;
-            round.Saved = true; round.SavedGroupIds = saved.Select(g => g.Id).ToArray(); _groups = [.. _groups, .. saved];
-            _notice = $"Runde {round.Number} er gemt som {round.Groups.Length} grupper i {round.SetName}."; await Persist();
-            await PlayCue("round-saved", generation);
+            var saved = await Notion.CreateGroupBatch(hold, round.Groups.Select(g => new SaveNotionGroup(g.Name, g.MemberIds)).ToArray(),
+                ct, round.TargetSetId, round.RequestId, repository);
+            if (!CurrentContext(generation)) return;
+            round.Saved = true;
+            round.SavedGroupIds = saved.Select(g => g.Id).ToArray();
+            _groups = [.. _groups, .. saved];
+            _notice = $"Runde {round.Number} er gemt som {round.Groups.Length} grupper i {round.SetName}.";
+            await Persist();
+            if (CurrentContext(generation)) await PlayCue("round-saved", generation);
         }
-        catch (Exception ex) when (ex is NotionException or LearningException or HttpRequestException or OperationCanceledException)
+        catch (Exception ex) when (ex is NotionException or LearningException or HttpRequestException or OperationCanceledException or JsonException)
         {
-            if (CurrentContext(generation))
+            if (!CurrentContext(generation)) return;
+            round.SaveError = ex is NotionException or LearningException ? ex.Message
+                : "Runden kunne ikke gemmes. Dit forslag er bevaret. Prøv at gemme igen.";
+            if (ex is NotionException { ErrorCode: "invalid_group_set" or "invalid_group_batch" or
+                "repository_required" or "invalid_repository" or "repository_options_changed" } rejected)
             {
-                if (ex is NotionException { ErrorCode: "invalid_group_set" or "invalid_group_batch" })
+                ResetRepository(round);
+                if (rejected.ErrorCode == "invalid_group_set")
                 {
-                    round.SaveAttempted = false;
-                    if (ex is NotionException { ErrorCode: "invalid_group_set" }) { round.TargetSetId = null; round.SetName = $"Makkerpar · Runde {round.Number}"; }
-                    await Persist();
+                    round.TargetSetId = null;
+                    round.SetName = $"Makkerpar · Runde {round.Number}";
                 }
-                _error = ex is NotionException or LearningException ? ex.Message : "Runden kunne ikke gemmes. Forslaget er bevaret. Prøv Gem igen; samme runde oprettes ikke to gange.";
+                await Persist();
             }
         }
-        finally { if (CurrentContext(generation)) _saving = false; }
+        finally { if (CurrentContext(generation)) _savingRound = null; }
     }
     private async Task CheckVoice()
     {
@@ -474,8 +528,21 @@ public partial class Roulette
     }
     private async Task Fullscreen() { if (_module is not null) { try { await _module.InvokeVoidAsync("toggleFullscreen", _root); return; } catch (JSException) { } } _notice = "Browseren kunne ikke åbne fuld skærm. Brug evt. browserens fuldskærmsknap."; }
     private async Task CloseWindow() { if (HasUnsavedRounds && !await Js.InvokeAsync<bool>("confirm", "Der er grupper, som endnu ikke er gemt på holdet. Luk alligevel?")) return; _leaving = true; await InvokeAsync(StateHasChanged); if (_module is not null) await _module.InvokeVoidAsync("closeOrReturn", BackHref); else Nav.NavigateTo(BackHref); }
-    private async Task OpenOverview() { _overview = true; await InvokeAsync(StateHasChanged); if (_module is not null) await _module.InvokeVoidAsync("setOverview", _root, true); }
-    [JSInvokable] public async Task CloseOverview() { _overview = false; if (_module is not null) await _module.InvokeVoidAsync("setOverview", _root, false); await InvokeAsync(StateHasChanged); }
+    private Task OpenOverview() => ChangeOverview(true);
+    [JSInvokable] public Task CloseOverview() => ChangeOverview(false);
+    private async Task ChangeOverview(bool open)
+    {
+        if (_saving || _overview == open) return;
+        // A newly mounted picker must confirm the same version and load its own preview.
+        foreach (var round in _rounds)
+        {
+            round.RepositoryReady = false;
+            round.Picker++;
+        }
+        _overview = open;
+        await InvokeAsync(StateHasChanged);
+        if (_module is not null) await _module.InvokeVoidAsync("setOverview", _root, open);
+    }
     private Task CopyCurrent() => _current is null ? Task.CompletedTask : CopyRound(_current);
     private Task CopyRound(ShowRound round) => CopyText(RoundText(round));
     private Task CopyAll() => CopyText(string.Join("\n\n", _rounds.Where(r => r.Revealed > 0).Select(RoundText)));
@@ -506,6 +573,9 @@ public partial class Roulette
                 || round.Groups.SelectMany(g => g.MemberIds).Order().SequenceEqual(round.ParticipantIds.Order()) == false) continue;
             round.SetName = _sets.FirstOrDefault(s => s.Id == round.TargetSetId)?.Name ?? (string.IsNullOrWhiteSpace(round.SetName) ? $"Makkerpar · Runde {round.Number}" : round.SetName);
             round.Saved = round.Saved && round.SavedGroupIds is { Length: > 0 } && round.SavedGroupIds.Length == round.Groups.Length && round.SavedGroupIds.All(id => _groups.Any(g => g.Id == id));
+            // Older sessions did not include a repository. Never infer a default on restore.
+            if (round.Repository == null || round.TargetSetId == null || round.RequestId == Guid.Empty)
+                ResetRepository(round);
             if (!round.Saved && !round.SaveAttempted && round.TargetSetId is Guid target && !_sets.Any(s => s.Id == target && !s.Archived)) round.TargetSetId = null;
             if (round.RequestId == Guid.Empty) round.RequestId = Guid.NewGuid();
             _rounds.Add(round);
@@ -534,6 +604,10 @@ public partial class Roulette
     {
         public Guid RequestId { get; set; } = Guid.NewGuid(); public int Number { get; set; } public Guid[] ParticipantIds { get; set; } = []; public ShowGroup[] Groups { get; set; } = []; public int Revealed { get; set; }
         public Guid? TargetSetId { get; set; } public string SetName { get; set; } = ""; public bool Saved { get; set; } public bool SaveAttempted { get; set; } public Guid[] SavedGroupIds { get; set; } = [];
+        public ChooseProjectRepository? Repository { get; set; }
+        [JsonIgnore] public bool RepositoryReady { get; set; }
+        [JsonIgnore] public int Picker { get; set; }
+        [JsonIgnore] public string? SaveError { get; set; }
         public bool Complete => Revealed == Groups.Length;
     }
     public sealed class ShowSession

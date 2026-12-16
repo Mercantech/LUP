@@ -61,6 +61,7 @@ public sealed partial class ActionCenterTests
     [Fact]
     public async Task Feedback_uses_the_personal_revision_snapshot_after_group_changes_and_never_another_participants_feedback()
     {
+        PauseProjectAutomation();
         var quest = Quest("Gruppeopgave"); var group = Group(_member, _peerMember);
         var submission = Submission(quest, "approved", [_member], group);
         var own = Feedback(submission.Revisions.Single(), _teacher, "approved");

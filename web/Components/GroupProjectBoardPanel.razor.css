@@ -19,5 +19,9 @@ small,.members,.links span,.empty{color:var(--muted);font-size:.85rem}.links{dis
 .config summary{cursor:pointer;font-weight:600}.config details p{margin:12px 0;line-height:1.55}
 a:hover{text-decoration:underline}.quest{font-size:.85rem;padding:10px 0;border-top:1px solid var(--rule);text-decoration:none}
 .attention,[role=alert]{padding:14px;background:var(--peach);border-radius:10px;margin-bottom:12px}
+.quest-progress { border-top: 1px solid var(--rule); padding-top: .75rem; font-size: .85rem; }
+.quest-progress a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .55rem; margin-top: .55rem; }
+.quest-progress a span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.quest-progress a.met span:last-child { color: var(--green); font-weight: 650; }
 .open{display:flex;align-items:center;gap:12px;font-weight:600;margin-top:auto}.empty{padding:20px 0}
 @media(max-width:720px){.totals{grid-template-columns:repeat(2,1fr)}.config{padding-left:8px}.cards article{padding:15px}}

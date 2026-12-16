@@ -12,7 +12,7 @@ public sealed partial class GroupProjectFlowTests
     {
         var key = Guid.NewGuid();
         var api = As(new GroupsController(db, new(db)), teacher);
-        var request = new SaveLearningGroup(hold, null, [noorId], RequestId: key);
+        var request = new SaveLearningGroup(hold, null, [noorId], RequestId: key, Repository: new(null, 0));
         var solo = Value<LearningGroupView>(await api.Create(request, default));
         Assert.Equal(ProjectNames.Group(key), solo.Name);
         var project = await db.GroupProjects.AsNoTracking().SingleAsync(p => p.Id == solo.Id);
@@ -21,7 +21,7 @@ public sealed partial class GroupProjectFlowTests
         Assert.Single(await db.Notebooks.Where(n => n.ProjectId == solo.Id).ToArrayAsync());
         db.ChangeTracker.Clear();
 
-        var replay = Value<NotionGroupView>(await Groups().Create(hold, new("  ", [noorId], RequestId: key), default));
+        var replay = Value<NotionGroupView>(await Groups().Create(hold, new("  ", [noorId], RequestId: key, Repository: new(null, 0)), default));
         Assert.Equal(solo.Id, replay.Id);
         Assert.Equal(solo.Name, replay.Name);
         Assert.IsType<BadRequestObjectResult>(await Groups().Update(hold, solo.Id, new(null, [noorId], solo.Version), default));
@@ -40,7 +40,7 @@ public sealed partial class GroupProjectFlowTests
     [Fact]
     public async Task Group_rename_respects_the_pattern_and_preserves_a_custom_project_title()
     {
-        db.ProjectHoldSettings.Add(new() { HoldId = hold, TitlePattern = "Projekt · {gruppe}", TeacherSub = teacher });
+        db.ProjectHoldSettings.Add(new() { HoldId = hold, TitlePattern = "Projekt · {gruppe}", AllowEmpty = true, TeacherSub = teacher });
         await db.SaveChangesAsync();
         var group = await Create("Første", aliId);
         var renamed = Value<NotionGroupView>(await Groups().Update(hold, group.Id, new("Andet", [aliId], group.Version), default));
@@ -63,7 +63,7 @@ public sealed partial class GroupProjectFlowTests
         await Create(ProjectNames.Group(key), noorId);
         var chosen = ProjectNames.Group(key, 1).ToUpperInvariant();
         var batch = new SaveNotionGroupBatch(
-            [new(null, [aliId]), new(" ", [majaId]), new(chosen, [noorId])], RequestId: key);
+            [new(null, [aliId]), new(" ", [majaId]), new(chosen, [noorId])], RequestId: key, Repository: new(null, 0));
         var groups = Value<NotionGroupView[]>(await Groups().CreateBatch(hold, batch, default));
         Assert.Equal([ProjectNames.Group(key, 2), ProjectNames.Group(key, 3), chosen], groups.Select(g => g.Name));
         db.ChangeTracker.Clear();

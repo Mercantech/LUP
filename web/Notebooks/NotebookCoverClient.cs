@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace Mercantec.Tech.Web.Notebooks;
 
-public sealed class NotebookCoverClient(HttpClient http, AuthService auth)
+public sealed partial class NotebookCoverClient(HttpClient http, AuthService auth)
 {
     private SavedPreview? _savedPreview;
 

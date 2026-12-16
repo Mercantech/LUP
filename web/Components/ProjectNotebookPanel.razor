@@ -2,6 +2,8 @@
 @inject NotebookClient Client
 @implements IDisposable
 
+<ProjectDailyLog @key="ProjectId" ProjectId="ProjectId" CanManage="CanManage" />
+
 <section class="project-book" aria-label="Projektnotesbog">
     <div class="book-heading">
         <h2>Fælles notesbog</h2>
@@ -26,7 +28,7 @@
     else
     {
         <p>Alle i gruppen kan læse og redigere alle sider. Holdets undervisere kan læse og kommentere.
-            Din personlige notesbog og logbog er adskilt fra projektet.</p>
+            Disse sider er til fælles arbejde. Din egen notesbog ligger stadig under Notesbog.</p>
         <nav aria-label="Sider i gruppens notesbog" aria-busy="@(_searching ? "true" : "false")">
             @if (_searching) { <p role="status">Søger i gruppens noter…</p> }
             else if (_results != null)

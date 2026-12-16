@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-16",
+  "title": "Løs quests direkte i gruppens projekt",
+  "description": "Vælg Åbn projekt under Mine projekter. På Overblik kan I se, hvor mange ord I mangler i projektbeskrivelsen og README, og om I har uploadet et billede og en demovideo. Har I skrevet på GitHub, så vælg Åbn README for at hente ændringerne. Hele gruppen får godkendelsen, og hver elev får kun belønningen én gang pr. quest. Som underviser kan du vælge holdets Projekter og åbne Projektindstillinger. Under Automatiske projektquests kan du ændre ordkravet til README og slå hver quest til eller fra.",
+  "link": { "path": "/projects/mine", "label": "Åbn Mine projekter" },
+  "after": {
+    "id": "automatiske-projektquests",
+    "alt": "Projektets fire quests med 11 af 30 ord i beskrivelsen, 72 af 100 ord i README, et godkendt projektbillede og en manglende demovideo."
+  }
+}

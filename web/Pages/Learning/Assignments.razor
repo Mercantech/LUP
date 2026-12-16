@@ -24,7 +24,7 @@ else
             @if (_holdId != Guid.Empty) { <span>/</span><a href="@WorkspaceHref()">@HoldName</a><span>/</span><a href="@WorkspaceHref("quests")">Quests og afleveringer</a> }
         </nav>
         <header class="assignment-header">
-            <div><h1>@(_quest?.Title ?? "Quests og afleveringer")</h1><p>@(_quest is null ? "Find din opgave, fortsæt en kladde, og læs feedback fra din underviser." : CanManage ? "Se elevernes afleveringer, og giv feedback." : "Læs opgaven, og arbejd med din aflevering her.")</p></div>
+            <div><h1>@(_quest?.Title ?? "Quests og afleveringer")</h1><p>@(_quest is null ? "Find din opgave, fortsæt en kladde, og læs feedback fra din underviser." : CanManage ? "Se elevernes afleveringer, og giv feedback." : LogbookQuest ? "Se din personlige godkendelse og feedback på din logbog." : AutomaticQuest ? "Løs questen på gruppens projekt, og se godkendelse og feedback her." : "Læs opgaven, og arbejd med din aflevering her.")</p></div>
             <button type="button" class="secondary" disabled="@_busy" @onclick="Refresh">Opdatér</button>
             @if (!ViewAs.IsActive && QuestId == Guid.Empty) { <a class="secondary" href="/github/repos">Mine GitHub-repositories</a> }
         </header>
@@ -53,8 +53,8 @@ else
                 @foreach (var quest in _quests.OrderBy(q => q.DeadlineUtc ?? DateTimeOffset.MaxValue))
                 {
                     <article class="assignment-quest">
-                        <div><div class="assignment-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (!quest.Published) { <span>Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="assignment-description-preview">@quest.Description</p><p class="assignment-help">@ModeLabel(quest.SubmissionMode) @if (quest.VideoGroupIds is [var projectId] && !ViewAs.IsActive) { <a href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span>· Frist @HoldTime.Display(deadline)</span> }</p></div>
-                        <a class="secondary" href="@QuestHref(quest.Id)">@(CanManage ? "Se afleveringer" : "Åbn quest og aflevering")</a>
+                        <div><div class="assignment-meta"><span>@HoldTime.QuestKind(quest.Kind)</span><span>@(quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (quest.ProjectRequirement != null) { <span>@(quest.ProjectAutomationPaused ? "Projektquest på pause" : "Automatisk projektquest")</span> }@if (!quest.Published) { <span>Kladde</span> }</div><h3><a href="@QuestHref(quest.Id)">@quest.Title</a></h3><p class="assignment-description-preview">@quest.Description</p><p class="assignment-help">@ModeLabel(quest.SubmissionMode) @if (!CanManage && !ViewAs.IsActive && quest.ProjectRequirement is { } requirement && quest.AllowedGroupIds is [var groupId]) { <a href="@ProjectQuestLinks.Open(groupId, requirement)">@(requirement == "logbook" ? "Åbn logbog" : "Åbn i projektet")</a> } else if (quest.VideoGroupIds is [var projectId] && !ViewAs.IsActive) { <a href="@($"/projects/group/{projectId}/video?quest={quest.Id}")">Åbn demovideo</a> } @if (quest.DeadlineUtc is DateTimeOffset deadline) { <span>· Frist @HoldTime.Display(deadline)</span> }</p></div>
+                        <a class="secondary" href="@QuestHref(quest.Id)">@(CanManage ? "Se afleveringer" : quest.ProjectRequirement != null ? "Åbn quest" : "Åbn quest og aflevering")</a>
                     </article>
                 }
             </section>
@@ -74,21 +74,60 @@ else
         else
         {
             <section class="assignment-panel assignment-brief" aria-labelledby="quest-title">
-                <div class="assignment-meta"><span>@HoldTime.QuestKind(_quest.Kind)</span><span>@(_quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (!_quest.Published) { <span>Kladde</span> }</div>
+                <div class="assignment-meta"><span>@HoldTime.QuestKind(_quest.Kind)</span><span>@(_quest.Required ? "Obligatorisk" : "Valgfri")</span>@if (AutomaticQuest) { <span>Automatisk projektquest</span> }@if (!_quest.Published) { <span>Kladde</span> }</div>
                 <h2 id="quest-title">Opgaven</h2><p class="assignment-description">@_quest.Description</p>
                 <div class="assignment-facts"><span>@ModeLabel(_quest.SubmissionMode)</span><span>@(_quest.DeadlineUtc is DateTimeOffset deadline ? $"Frist {HoldTime.Display(deadline)} (dansk tid)" : "Ingen afleveringsfrist")</span></div>
                 @if (_quest.Published)
                 {
-                    <p class="assignment-help">@_quest.RewardXp XP og @_quest.RewardGold guld pr. deltager ved første godkendelse.</p>
+                    <p class="assignment-help">@_quest.RewardXp XP og @_quest.RewardGold guld @(LogbookQuest ? "til den elev, der skriver på dagen." : "pr. deltager ved første godkendelse.")</p>
                 }
-                <div class="assignment-related"><a href="@WorkspaceHref("content")">Se holdets forløb</a><a href="@WorkspaceHref("groups")">Se mine grupper</a>@if (CanManage) { <a href="@WorkspaceHref("quests")">Redigér quest i holdcentralen</a> }</div>
+                @if (AutomaticQuest && _quest.ProjectAutomationPaused)
+                {
+                    <p class="assignment-guidance" role="status">Automatisk godkendelse er sat på pause. Kun nye ændringer efter pausen tæller.</p>
+                }
+                <div class="assignment-related"><a href="@WorkspaceHref("content")">Se holdets forløb</a><a href="@WorkspaceHref("groups")">Se mine grupper</a>@if (CanManage && !AutomaticQuest) { <a href="@WorkspaceHref("quests")">Redigér quest i holdcentralen</a> }</div>
             </section>
             @if (!ViewAs.IsActive)
             {
-                <ClassroomQuest @key="(_quest.Id, Auth.Subject, CanManage)" Quest="_quest" Groups="SubmissionGroups.ToArray()" CanManage="CanManage" HoldHref="@WorkspaceHref("github")" SubmissionHref="@(id => WorkspaceNavigation.Quest(_quest.Id, _returnContext?.WorkspaceId, _returnContext?.CourseId, _holdId, id))" />
+                @if (!AutomaticQuest)
+                {
+                    <ClassroomQuest @key="(_quest.Id, Auth.Subject, CanManage)" Quest="_quest" Groups="SubmissionGroups.ToArray()" CanManage="CanManage" HoldHref="@WorkspaceHref("github")" SubmissionHref="@(id => WorkspaceNavigation.Quest(_quest.Id, _returnContext?.WorkspaceId, _returnContext?.CourseId, _holdId, id))" />
+                }
                 <section class="assignment-panel assignment-work" aria-labelledby="submission-title">
                     <h2 id="submission-title">@(CanManage ? "Afleveringer" : "Din aflevering")</h2>
-                    @if (!CanManage && _quest.Published)
+                    @if (!CanManage && _quest.Published && _quest.ProjectRequirement is { } requirement)
+                    {
+                        <div class="assignment-guidance">
+                            @if (SubmissionGroups.Any())
+                            {
+                                @if (HistoricalLogbook)
+                                {
+                                    <strong>Dagen er slut. Du kan stadig læse din kvittering og feedback her.</strong>
+                                }
+                                else if (!_quest.ProjectAutomationPaused)
+                                {
+                                    @if (requirement == "logbook")
+                                    {
+                                        <strong>Du løser din egen dagsquest ved at gemme et indlæg på dagens dato i projektets logbog.</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong>LUP godkender automatisk questen for hele gruppen, når I opfylder kravet i projektet.</strong>
+                                    }
+                                }
+                                @foreach (var group in SubmissionGroups)
+                                {
+                                    <p><a href="@ProjectQuestLinks.Open(group.Id, requirement)">@(requirement == "logbook" ? "Åbn logbog for" : "Åbn projekt for") @group.Name</a></p>
+                                }
+                            }
+                            else
+                            {
+                                <strong>Du har ingen aktive projekter til denne quest.</strong>
+                                <p>Din underviser kan tilføje dig til en gruppe. Tidligere afleveringer og feedback kan stadig læses her.</p>
+                            }
+                        </div>
+                    }
+                    else if (!CanManage && _quest.Published)
                     {
                         @if (_quest.ProjectVideo && _quest.VideoGroupIds is { Length: > 0 })
                         {
@@ -122,7 +161,7 @@ else
                             </details>
                         }
                     }
-                    @if (_submissions.Length == 0) { <p>@(CanManage ? "Der er endnu ingen afleveringer." : "Du har endnu ikke afleveret denne opgave.")</p> }
+                    @if (_submissions.Length == 0) { <p>@(CanManage ? "Der er endnu ingen afleveringer." : AutomaticQuest ? "Her kan du se din kvittering, når questen er løst." : "Du har endnu ikke afleveret denne opgave.")</p> }
                     @if (CanManage || _submissions.Length > 1)
                     {
                         <div class="assignment-submissions" aria-label="Vælg aflevering">@foreach (var submission in _submissions) { <button type="button" class="secondary @(submission.Id == _submission?.Id ? "selected" : null)" aria-pressed="@(submission.Id == _submission?.Id)" disabled="@_busy" @onclick="() => OpenSubmission(submission.Id)">@SubmissionLabel(submission) · @StateLabel(submission.State)</button> }</div>
@@ -138,7 +177,7 @@ else
                             </p>
                         }
                         @if (_submission.State == "changes-requested") { <p class="assignment-guidance">Din underviser har bedt om rettelser. Læs feedbacken nedenfor, ret kladden, og aflevér en ny version.</p> }
-                        @if (_submission.CanEdit)
+                        @if (_submission.CanEdit && !AutomaticQuest)
                         {
                             <fieldset class="assignment-draft" disabled="@_busy">
                                 @if (_submission.GroupId is Guid currentGroup && _groups.FirstOrDefault(g => g.Id == currentGroup) is { } editingGroup) { <p class="assignment-help">Fælles kladde for @editingGroup.Name: @string.Join(", ", editingGroup.Members.Select(m => m.DisplayName)). Én elev afleverer for gruppen.</p> }
@@ -164,19 +203,30 @@ else
                                       <p class="assignment-help">@(revision.GitHubCaptureStatus == "empty" ? "Der var ingen commits i repositoryet ved aflevering." : "GitHub kunne ikke bekræfte et commit ved aflevering.")</p>
                                   }
                                   @foreach (var file in revision.Files) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }
-                                @if (revision.Feedback.Length > 0) { <h4>@(revision.Feedback.Any(f => f.AutomaticProjectVideo) ? "Godkendelse og feedback" : "Feedback fra din underviser")</h4> }
+                                @if (revision.Feedback.Length > 0) { <h4>@(revision.Feedback.Any(f => f.AutomaticProjectVideo || f.AutomaticProjectQuest) ? "Godkendelse og feedback" : "Feedback fra din underviser")</h4> }
                                 @foreach (var feedback in revision.Feedback.OrderBy(f => f.CreatedAtUtc))
                                 {
                                     var targeted = FeedbackNoticeId == feedback.Id;
                                     <blockquote @key="feedback.Id" id="feedback-@feedback.Id" class="@(targeted ? "feedback-target" : null)">
                                         @if (targeted) { <strong class="feedback-label">Valgt feedback</strong> }
-                                        <p>@HoldTime.Display(feedback.CreatedAtUtc) @if (feedback.Decision is not null) { <strong>· @StateLabel(feedback.Decision)</strong> }</p>@if (feedback.FileAssetId is Guid fileId) { <p>Vedrører @revision.Files.FirstOrDefault(f => f.Id == fileId)?.OriginalName</p> }<p class="emoji-prose"><EmojiText Text="@feedback.Text" /></p>@foreach (var file in feedback.Attachments) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }</blockquote>
+                                        <p>@HoldTime.Display(feedback.CreatedAtUtc) @if (feedback.AutomaticProjectQuest) { <span>· Automatisk</span> } @if (feedback.Decision is not null) { <strong>· @StateLabel(feedback.Decision)</strong> }</p>@if (feedback.FileAssetId is Guid fileId) { <p>Vedrører @revision.Files.FirstOrDefault(f => f.Id == fileId)?.OriginalName</p> }<p class="emoji-prose"><EmojiText Text="@feedback.Text" /></p>@foreach (var file in feedback.Attachments) { <p><button type="button" class="secondary" @onclick="() => OpenFile(file.Id)">@file.OriginalName</button></p> }</blockquote>
                                 }
                             </details>
                         }
                         @if (_submission.CanReview && _submission.Revisions.Length > 0)
                         {
-                            <fieldset class="assignment-review" disabled="@_busy"><legend>Feedback og vurdering</legend><label class="field">Version<select value="@_reviewRevision" @onchange="ChangeReviewRevision"><option value="">Vælg version</option>@foreach (var revision in _submission.Revisions.OrderByDescending(r => r.Number)) { <option value="@revision.Id">Version @revision.Number</option> }</select></label><label class="field">Feedback på<select @bind="_reviewFile"><option value="">Hele afleveringen</option>@foreach (var file in ReviewFiles) { <option value="@file.Id">@file.OriginalName</option> }</select></label><label class="field">Feedback<textarea @bind="_reviewText" @bind:event="oninput" maxlength="10000"></textarea></label><EmojiPicker Disabled="_busy" OnPick="InsertReviewEmoji" /><label class="field">Vedhæft feedbackfiler<InputFile OnChange="UploadFeedbackFiles" multiple /></label>@foreach (var file in _feedbackFiles) { <p>@file.OriginalName <button type="button" class="secondary" @onclick="() => RemoveFeedbackFile(file.Id)">Fjern</button></p> }<label class="field">Vurdering<select @bind="_reviewDecision" disabled="@(!ReviewIsLatest)"><option value="">Kun kommentar</option><option value="changes-requested">Kræver rettelser</option><option value="approved">Godkendt</option></select></label><p class="assignment-help">Vurdering gælder den seneste indsendte version. Gruppens deltagere kan alle se feedbacken.</p><button type="button" class="action" disabled="@(_reviewRevision.Length == 0)" @onclick="Review">Gem feedback</button></fieldset>
+                            <fieldset class="assignment-review" disabled="@_busy"><legend>@(AutomaticQuest ? "Giv feedback" : "Feedback og vurdering")</legend><label class="field">Version<select value="@_reviewRevision" @onchange="ChangeReviewRevision"><option value="">Vælg version</option>@foreach (var revision in _submission.Revisions.OrderByDescending(r => r.Number)) { <option value="@revision.Id">Version @revision.Number</option> }</select></label><label class="field">Feedback på<select @bind="_reviewFile"><option value="">Hele afleveringen</option>@foreach (var file in ReviewFiles) { <option value="@file.Id">@file.OriginalName</option> }</select></label><label class="field">Feedback<textarea @bind="_reviewText" @bind:event="oninput" maxlength="10000"></textarea></label><EmojiPicker Disabled="_busy" OnPick="InsertReviewEmoji" /><label class="field">Vedhæft feedbackfiler<InputFile OnChange="UploadFeedbackFiles" multiple /></label>@foreach (var file in _feedbackFiles) { <p>@file.OriginalName <button type="button" class="secondary" @onclick="() => RemoveFeedbackFile(file.Id)">Fjern</button></p> }
+                                @if (AutomaticQuest)
+                                {
+                                    <p class="assignment-help">@(LogbookQuest ? "Eleven får din kommentar personligt." : "Gruppen kan læse din kommentar.") Den automatiske godkendelse ændres ikke.</p>
+                                }
+                                else
+                                {
+                                    <label class="field">Vurdering<select @bind="_reviewDecision" disabled="@(!ReviewIsLatest)"><option value="">Kun kommentar</option><option value="changes-requested">Kræver rettelser</option><option value="approved">Godkendt</option></select></label>
+                                    <p class="assignment-help">Vurdering gælder den seneste indsendte version. Gruppens deltagere kan alle se feedbacken.</p>
+                                }
+                                <button type="button" class="action" disabled="@(_reviewRevision.Length == 0 || AutomaticQuest && string.IsNullOrWhiteSpace(_reviewText) && _feedbackFiles.Count == 0)" @onclick="Review">Gem feedback</button>
+                            </fieldset>
                         }
                     }
                 </section>

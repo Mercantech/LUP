@@ -2426,6 +2426,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("DeferredStandardRepository")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -3049,8 +3052,25 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("character varying(12)")
                         .HasDefaultValue("main");
 
+                    b.Property<Guid?>("LogbookProjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateOnly?>("OccurrenceDate")
                         .HasColumnType("date");
+
+                    b.Property<int?>("ProjectMinWords")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProjectRequirement")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool?>("ProjectRuleEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ProjectRuleVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
 
                     b.Property<bool>("ProjectVideo")
                         .HasColumnType("boolean");
@@ -3096,9 +3116,17 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.HasIndex("HoldId", "GameDesignSlot")
                         .IsUnique();
 
+                    b.HasIndex("HoldId", "ProjectRequirement")
+                        .IsUnique()
+                        .HasFilter("\"ProjectRequirement\" IS NOT NULL AND \"LogbookProjectId\" IS NULL");
+
                     b.HasIndex("HoldId", "StandardQuestId")
                         .IsUnique()
                         .HasFilter("\"StandardQuestId\" IS NOT NULL");
+
+                    b.HasIndex("LogbookProjectId", "OccurrenceDate")
+                        .IsUnique()
+                        .HasFilter("\"LogbookProjectId\" IS NOT NULL");
 
                     b.HasIndex("SeriesId", "OccurrenceDate")
                         .IsUnique();
@@ -4659,6 +4687,41 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("project_import_log", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectLogEntry", b =>
+                {
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("AuthorSub")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("character varying(10000)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("PageId", "Day");
+
+                    b.HasIndex("AuthorSub");
+
+                    b.HasIndex("QuestId");
+
+                    b.ToTable("project_log_entries", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaReceipt", b =>
                 {
                     b.Property<Guid>("ProjectId")
@@ -4837,6 +4900,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ReadmeAuthor")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReadmeBaselineSha")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("ReadmeChangedUtc")
@@ -5280,6 +5346,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("AutomaticProjectQuest")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("AutomaticProjectVideo")
                         .HasColumnType("boolean");
@@ -6342,6 +6411,11 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasForeignKey("HoldId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("LogbookProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.LiveCourseEntry", b =>
@@ -6667,6 +6741,20 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasForeignKey("HoldId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectLogEntry", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.NotebookDocument", null)
+                        .WithMany()
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.LearningQuest", null)
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectMediaReceipt", b =>

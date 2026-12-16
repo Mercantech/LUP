@@ -45,6 +45,10 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
     private static T Value<T>(IActionResult result) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(result).Value);
     private SaveQuest Request(QuestAudienceSettings? audience = null, string mode = "either") => new(holdId, "Undersøg løsningen", "Aflevér en forklaring", mode, true, null, "daily", mode == "individual" ? null : setId, true, audience);
     private async Task<LearningQuest> Entity(Guid id) => await db.LearningQuests.SingleAsync(q => q.Id == id);
+    // Each of the two holds already has project quests from its seeded groups.
+    private IQueryable<LearningQuest> ManualQuests => db.LearningQuests.Where(q => q.ProjectRequirement == null);
+    private async Task<QuestView[]> ListedManualQuests(Guid user) =>
+        Value<QuestView[]>(await Api(user).List(holdId, default)).Where(q => q.ProjectRequirement == null).ToArray();
 
     [Fact]
     public async Task HoldManagerCanAddSelectedStandardQuestsAsDraftsWithoutDuplicates()
@@ -76,11 +80,11 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         Assert.Empty(catalog.AddedQuestIds);
 
         Assert.IsType<ConflictObjectResult>(await api.Add(holdId, new([elective.Id, Guid.NewGuid()]), default));
-        Assert.Empty(await db.LearningQuests.ToArrayAsync());
+        Assert.Empty(await ManualQuests.ToArrayAsync());
         Assert.Equal(1, Value<AddedStandardQuests>(await api.Add(holdId, new([video.Id, video.Id]), default)).AddedCount);
         Assert.Equal(0, Value<AddedStandardQuests>(await api.Add(holdId, new([video.Id]), default)).AddedCount);
 
-        var copy = await db.LearningQuests.SingleAsync();
+        var copy = await ManualQuests.SingleAsync();
         Assert.Equal(holdId, copy.HoldId);
         Assert.Equal(video.Id, copy.StandardQuestId);
         Assert.True(catalog.Quests.Single(q => q.Id == video.Id).ProjectVideo);
@@ -96,7 +100,7 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         Assert.Equal(150, copy.RewardXp);
         Assert.Equal(40, copy.RewardGold);
         Assert.Equal([video.Id], Value<HoldStandardQuestCatalog>(await api.List(holdId, default)).AddedQuestIds);
-        Assert.Empty(Value<QuestView[]>(await Api(anna).List(holdId, default)));
+        Assert.Empty(await ListedManualQuests(anna));
     }
 
     [Fact]
@@ -108,8 +112,8 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         var own = Value<QuestView>(await Api(anna).Get(quest.Id, default));
         Assert.Empty(own.Audience!.MembershipIds!); Assert.Equal(new[] { groupA }, own.AllowedGroupIds);
         Assert.IsType<NotFoundResult>(await Api(bo).Get(quest.Id, default));
-        Assert.Empty(Value<QuestView[]>(await Api(bo).List(holdId, default)));
-        Assert.Single(Value<QuestView[]>(await Api(anna).List(holdId, default)));
+        Assert.Empty(await ListedManualQuests(bo));
+        Assert.Equal(quest.Id, Assert.Single(await ListedManualQuests(anna)).Id);
         Assert.False(await helper.CanParticipateAsync(entity, anna, mixedGroup, default));
         Assert.True(await helper.CanParticipateAsync(entity, anna, groupA, default));
         Assert.False(await helper.CanParticipateAsync(entity, bo, groupB, default));
@@ -135,7 +139,7 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         var api = Api(teacher, true);
         foreach (var audience in new QuestAudienceSettings[] { new("students", [foreignId]), new("students", []), new("students", [annaId, annaId]), new("groups", GroupIds: [foreignGroup]), new("hold", [annaId]), new("unknown") })
             Assert.IsType<BadRequestObjectResult>(await api.Create(Request(audience), default));
-        Assert.Empty(await db.LearningQuests.ToArrayAsync());
+        Assert.Empty(await ManualQuests.ToArrayAsync());
         Assert.Empty(await db.QuestAudienceMemberships.ToArrayAsync()); Assert.Empty(await db.QuestAudienceGroups.ToArrayAsync());
     }
 
@@ -183,10 +187,11 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         });
         Assert.Equal(3, await db.QuestAudienceMemberships.CountAsync());
         var retry = Value<QuestSeriesView>(await Api(teacher, true).CreateSeries(body, default));
-        Assert.Equal(series.Quests.Select(q => q.Id), retry.Quests.Select(q => q.Id)); Assert.Equal(3, await db.LearningQuests.CountAsync());
+        Assert.Equal(series.Quests.Select(q => q.Id), retry.Quests.Select(q => q.Id)); Assert.Equal(3, await ManualQuests.CountAsync());
         Assert.IsType<ConflictObjectResult>(await Api(teacher, true).CreateSeries(body with { Quest = body.Quest with { RewardXp = 60 } }, default));
         Assert.Empty(await db.QuestSubmissions.ToArrayAsync());
-        Assert.Equal(3, Value<QuestView[]>(await Api(anna).List(holdId, default)).Length); Assert.Empty(Value<QuestView[]>(await Api(bo).List(holdId, default)));
+        Assert.Equal(series.Quests.Select(q => q.Id), (await ListedManualQuests(anna)).Select(q => q.Id));
+        Assert.Empty(await ListedManualQuests(bo));
     }
 
     [Fact]
@@ -199,7 +204,7 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         Assert.IsType<ConflictObjectResult>(await api.CreateSeries(body with { Quest = body.Quest with { Audience = new("students", [boId]) } }, default));
         var retry = Value<QuestSeriesView>(await api.CreateSeries(body, default));
         Assert.Equal(original.Quests.Select(q => q.Id), retry.Quests.Select(q => q.Id));
-        Assert.Equal(2, await db.LearningQuests.CountAsync());
+        Assert.Equal(2, await ManualQuests.CountAsync());
     }
 
     [Fact]
@@ -209,7 +214,7 @@ public sealed class QuestWorkflowTests : IAsyncLifetime
         foreach (var plan in new QuestRepeatPlan[] { new(new(2027, 3, 28), new(2027, 3, 28), "daily", new(2, 30)), new(new(2027, 1, 1), new(2027, 4, 10), "daily", new(15, 0)), new(new(2027, 1, 3), new(2027, 1, 1), "weekly", new(15, 0)), new(new(2027, 1, 1), new(2027, 1, 2), "unknown", new(15, 0)) })
             Assert.IsType<BadRequestObjectResult>(await api.CreateSeries(new(request, plan), default));
         Assert.IsType<ForbidResult>(await Api(anna).CreateSeries(new(request, new(new(2027, 1, 1), new(2027, 1, 2), "daily", new(15, 0))), default));
-        Assert.Empty(await db.LearningQuests.ToArrayAsync());
+        Assert.Empty(await ManualQuests.ToArrayAsync());
     }
 
     [Theory]

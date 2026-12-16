@@ -105,6 +105,59 @@ test('project Git and rename preview share the fictional group, subject and publ
   assert.equal(fixtureResponse(`${path}/name`, 'PUT').status, 404);
 });
 
+test('automatic project quests show one approved upload and two word targets in a group workspace', async () => {
+  const scenario = scenarios.find(s => s.id === 'project-quests');
+  const get = createCaptureFixtures(scenario.id);
+  const { quests, members } = JSON.parse((await get('/api/group-projects/' + ids.group)).body);
+  assert.equal(scenario.route, '/projects/group/' + ids.group);
+  assert.equal(scenario.selector, '.project-goals');
+  assert.equal(scenario.link.path, '/projects/mine');
+  assert.deepEqual(quests.map(q => q.projectRequirement), ['description', 'image', 'readme', 'video']);
+  assert.deepEqual(quests.map(q => q.projectMinWords), [30, null, 100, null]);
+  assert.equal(quests.filter(q => q.completed).length, 1);
+  assert.equal(quests[1].approvedMembers.length, members.length);
+});
+
+test('project logbook has an editable personal day and a separate read-only classmate entry', async () => {
+  const scenario = scenarios.find(s => s.id === 'project-logbook');
+  const get = createCaptureFixtures(scenario.id);
+  const path = '/api/group-projects/' + ids.group + '/logbook';
+  const mine = JSON.parse((await get(path)).body);
+  assert.equal(scenario.route, '/projects/group/' + ids.group + '/notes');
+  assert.equal(mine.canWrite, true);
+  assert.ok(mine.completedDays.includes(mine.today));
+  const other = JSON.parse((await get(path + '?memberId=' + mine.members.find(m => !m.isMe).id)).body);
+  assert.equal(other.canWrite, false);
+  assert.notEqual(other.text, mine.text);
+});
+
+test('project image preview uses a local illustration without calling AI or GitHub', async () => {
+  const scenario = scenarios.find(s => s.id === 'project-image-ai');
+  const get = createCaptureFixtures(scenario.id);
+  const project = JSON.parse((await get('/api/group-projects/' + ids.group)).body);
+  assert.equal(project.coverId, null);
+  assert.ok(project.description.length > 0);
+  const preview = await get('/api/projects/group/' + ids.group + '/cover-preview', 'POST');
+  assert.equal(preview.headers['X-LUP-Project-GitHub'], 'readme');
+  assert.ok(preview.staticPath.startsWith('/images/'));
+});
+
+test('group creation previews nested project files from the chosen template', async () => {
+  const scenario = scenarios.find(s => s.id === 'group-git-template');
+  assert.equal(scenario.selector, '.hold-group-form.with-repository');
+  const get = createCaptureFixtures(scenario.id);
+  const endpoint = `/api/github-classroom/holds/${ids.hold}/group-repositories`;
+  const offer = JSON.parse((await get(endpoint)).body);
+  const template = offer.templates[0].fullName;
+  assert.equal(offer.allowEmpty, true);
+  const params = new URLSearchParams({ template, version: offer.version });
+  const tree = JSON.parse((await get(`${endpoint}/preview?${params}`)).body);
+  assert.equal(tree.fullName, template);
+  assert.ok(tree.paths.includes('sensor/src/main.cpp'));
+  assert.ok(tree.paths.includes('README.md'));
+  assert.equal((await get(`${endpoint}/preview?template=other&version=3`)).status, 404);
+});
+
 test('project Git preview lists a navigable C# project on the README branch', () => {
   const scenario = scenarios.find(s => s.id === 'project-git');
   assert.equal(scenario.selector, '.project-git');
@@ -346,7 +399,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 75);
+  assert.equal(scenarios.length, 79);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

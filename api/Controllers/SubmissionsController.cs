@@ -20,7 +20,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         var quest = await db.LearningQuests.FindAsync([questId], ct);
         if (quest is null || !await access.CanAccessAsync(quest.HoldId, User, ct)) return NotFound();
         var manage = await access.CanManageAsync(quest.HoldId, User, ct);
-        if (!manage && !quest.Published) return NotFound();
+        if ((!manage || quest.ProjectRequirement != null) && !quest.Published) return NotFound();
         if (!manage && !await new QuestAudienceAccess(db).CanReadAsync(quest, sub, ct)) return NotFound();
         var submissions = await Query().Where(s => s.QuestId == questId).ToListAsync(ct);
         var memberIds = await db.Memberships.Where(m => m.UserSub == sub).Select(m => m.Id).ToListAsync(ct);
@@ -43,7 +43,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         var manage = await access.CanManageAsync(submission.Quest.HoldId, User, ct);
         var edit = await CanEdit(submission, sub, ct);
         var memberIds = await db.Memberships.Where(m => m.UserSub == sub).Select(m => m.Id).ToListAsync(ct);
-        if (!manage && !submission.Quest.Published) return NotFound();
+        if ((!manage || submission.Quest.ProjectRequirement != null) && !submission.Quest.Published) return NotFound();
         if (!manage && !await new QuestAudienceAccess(db).CanReadAsync(submission.Quest, sub, ct)) return NotFound();
         if (!manage && !edit && !IsParticipant(submission, sub, memberIds)) return NotFound();
         return Ok(View(submission, sub, memberIds, edit, manage));
@@ -57,7 +57,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         if (await QuestWriteLock.AcquireAsync(db, request.QuestId, ct) == 0) return NotFound();
         var quest = await db.LearningQuests.AsNoTracking().SingleOrDefaultAsync(q => q.Id == request.QuestId && q.Published, ct);
-        if (quest is null || !await IsMember(quest.HoldId, sub, ct)) return NotFound();
+        if (quest is null || quest.ProjectRequirement != null || !await IsMember(quest.HoldId, sub, ct)) return NotFound();
         if (request.GroupId.HasValue ? quest.SubmissionMode == "individual" : quest.SubmissionMode == "group")
             return BadRequest(new { error = "invalid_submission_mode" });
         if (request.GroupId is Guid groupId && !await db.LearningGroupMembers.AnyAsync(g =>
@@ -219,6 +219,12 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         var submission = await Query().SingleOrDefaultAsync(s => s.Id == id, ct);
         if (submission is null || !await access.CanManageAsync(submission.Quest.HoldId, User, ct)) return NotFound();
+        // Automated quests accept teacher comments, but only verified project work can decide the outcome.
+        if (submission.Quest.ProjectRequirement != null)
+        {
+            if (!submission.Quest.Published) return NotFound();
+            if (request.Decision != null) return Conflict(new { error = "automatic_project_quest" });
+        }
         var revision = submission.Revisions.FirstOrDefault(r => r.Id == request.RevisionId);
         if (revision is null) return NotFound();
         if (request.Text is null || request.Text.Length > 10000
@@ -277,7 +283,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
 
     private async Task<bool> CanEdit(QuestSubmission s, Guid sub, CancellationToken ct)
     {
-        if (UserClaims.IsTeacher(User) || !s.Quest.Published || s.State is not ("draft" or "changes-requested")
+        if (UserClaims.IsTeacher(User) || !s.Quest.Published || s.Quest.ProjectRequirement != null || s.State is not ("draft" or "changes-requested")
             || !await IsMember(s.Quest.HoldId, sub, ct)) return false;
         if (!await new QuestAudienceAccess(db).CanParticipateAsync(s.Quest, sub, s.GroupId, ct)) return false;
         if (s.GroupId is Guid groupId)
@@ -316,7 +322,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
                     r.SubmittedAtUtc, r.Files.Select(f => FileView(f.FileAsset)).ToArray(),
                     r.Participants.Select(p => new SubmissionParticipantView(p.MembershipId, p.UserSub, p.DisplayName)).ToArray(),
                     r.Feedback.OrderBy(f => f.CreatedAtUtc).Select(f => new SubmissionFeedbackView(f.Id, f.TeacherSub,
-                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray(), f.AutomaticProjectVideo)).ToArray(),
+                        f.FileAssetId, f.Text, f.Decision, f.CreatedAtUtc, f.Attachments.Select(a => FileView(a.FileAsset)).ToArray(), f.AutomaticProjectVideo, f.AutomaticProjectQuest)).ToArray(),
                     r.GitHubCommitUrl, r.GitHubCaptureStatus)).ToArray(),
-            edit, manage && s.Revisions.Count != 0);
+            edit, manage && s.Revisions.Count != 0, s.Quest.ProjectRequirement);
 }

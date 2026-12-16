@@ -291,6 +291,9 @@ public sealed class NotebookUiTests
             object? body = path switch
             {
                 "/api/notebooks/profile" => null,
+                var p when ProjectId is Guid id && p == $"/api/group-projects/{id}/logbook" =>
+                    new ProjectLogbook(id, new(2026, 12, 16), new(2026, 12, 1), new(2026, 12, 31), false,
+                        [], null, new(2026, 12, 16), false, "", 0, null, [], [], false, 20, 10),
                 var p when ProjectId is Guid project && p == $"/api/notebooks/projects/{project}" =>
                     new ProjectNotebookInfo(notebook, project, HoldId, "Projektgruppen", true, true, false,
                     [new(page.Id, page.Title, null, false, false, DateTimeOffset.UtcNow, 1, "Maja"),
