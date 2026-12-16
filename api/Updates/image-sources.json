@@ -120,14 +120,14 @@
     "note": "Lokal Blazor-app med fiktive elever. Scenariet group-git-template viser en åben mappestruktur inden Gem gruppe. Ekstern trafik er blokeret."
   },
   "projektlogbog": {
-    "source": "tmp/lup-logbook-1216/project-logbook.png",
+    "source": "tmp/lup-claims-1216/project-logbook.png",
     "crop": null,
-    "size": [1221, 596],
-    "bytes": 50566,
+    "size": [1171, 552],
+    "bytes": 52220,
     "captureDate": "2026-12-16",
-    "sourceRevision": "843e187a + Projektlogbog og projektbilleder",
-    "sourceSha256": "e01b72e0948064c487a99c6ea453e55245ad964b79c14f3216bc33a7f1a6c894",
-    "note": "Lokal optagelse af project-logbook i LUP med fiktive testdata og blokeret ekstern trafik."
+    "sourceRevision": "3b71ed52 + personlige questbelønninger",
+    "sourceSha256": "5b17455ad6012925e977fdbf7d9227b88bb6ffbf8876ef07dfc4f23fa4d90103",
+    "note": "Projektlogbog med gemte dage og elevens indlæg i et lokalt LUP-build med fiktive svar og blokeret ekstern trafik."
   },
   "projektbillede-med-ai": {
     "source": "tmp/lup-logbook-1216/project-image-ai.png",
@@ -140,14 +140,14 @@
     "note": "Lokal optagelse af project-image-ai i LUP med fiktive testdata og blokeret ekstern trafik."
   },
   "automatiske-projektquests": {
-    "source": "tmp/lup-quests-1216/project-quests.png",
+    "source": "tmp/lup-claims-1216/notification.png",
     "crop": null,
-    "size": [1221, 408],
-    "bytes": 35586,
+    "size": [1440, 1100],
+    "bytes": 98970,
     "captureDate": "2026-12-16",
-    "sourceRevision": "1fdffef8 + Automatiske projektquests",
-    "sourceSha256": "7dd694c3b788d16850f3dcdbd9f418f70cd275bfedc5aa266ef084e9b0aafec8",
-    "note": "Projektets overblik i LUP med fiktive gruppemedlemmer og eksempler på ordkrav, godkendt projektbillede og manglende video. Scenariet project-quests kører uden ekstern trafik."
+    "sourceRevision": "3b71ed52 + personlige questbelønninger",
+    "sourceSha256": "895681a7e9d965e75e6f123f816784c448d890388f1ea69152e23b0e1bbd2ade",
+    "note": "Mine quests med elevens egne belønninger, status og notifikation med Indløs i det lokale LUP-build. Alle svar er fiktive, og ekstern trafik er blokeret."
   },
   "projektbannere": {
     "source": ".tools/project-banners/qa/catalog-desktop.png",

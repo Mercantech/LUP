@@ -57,26 +57,6 @@
                     </div>
                     @if (CanEdit)
                     {
-                        <div class="quest-info @(book.CompletedDays.Contains(book.Date) ? "solved" : "")">
-                            @if (book.CompletedDays.Contains(book.Date))
-                            {
-                                <UiIcon Name="check" />
-                                <span>@(book.Date == book.Today ? "Dagens quest er løst." : "Du løste dagens quest.")</span>
-                            }
-                            else if (book.Date != book.Today)
-                            {
-                                <span>Du kan rette tidligere dage. Du får kun XP og guld for at skrive på selve dagen.</span>
-                            }
-                            else if (book.AutomationPaused)
-                            {
-                                <span>Questen er på pause. Du kan stadig gemme dagens log.</span>
-                            }
-                            else
-                            {
-                                <UiIcon Name="star" />
-                                <span>Gem dagens log, og få <strong>@book.RewardXp XP og @book.RewardGold guld</strong> til dig selv.</span>
-                            }
-                        </div>
                         <label class="prompt" for="log-text-@ProjectId">Hvad har du arbejdet med?</label>
                         <textarea id="log-text-@ProjectId" rows="6" disabled="@_busy" @bind="Text" @bind:event="oninput"
                                   maxlength="@SaveProjectLog.MaxLength" aria-invalid="@(Pending != null && !Valid ? "true" : "false")"

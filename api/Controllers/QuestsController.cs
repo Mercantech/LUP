@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/quests")]
-public sealed class QuestsController(AppDbContext db, CourseAccess access) : ControllerBase
+public sealed class QuestsController(AppDbContext db, CourseAccess access, TimeProvider? clock = null) : ControllerBase
 {
     [HttpGet("holds")]
     public async Task<IActionResult> Holds(CancellationToken ct)
@@ -38,8 +38,16 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access) : Con
         if (!await access.CanAccessAsync(holdId, User, ct)) return NotFound();
         if (asUser is Guid pupil && !await db.Memberships.AnyAsync(m => m.HoldId == holdId && m.UserSub == pupil, ct)) return NotFound();
         var manage = !asUser.HasValue && await access.CanManageAsync(holdId, User, ct);
+        var today = Notebooks.NotebookPeriods.LocalDay((clock ?? TimeProvider.System).GetUtcNow());
+        if (!manage && !asUser.HasValue && !sharedOnly)
+        {
+            // Include today's work before the first notebook visit, including
+            // open-ended or newly created groups not yet covered by the worker.
+            var projects = new ProjectAccess(db).EditableProjects(User).Where(p => p.HoldId == holdId);
+            await ProjectLogQuests.ProvisionAsync(db, today, ct, projects);
+        }
         var query = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && (q.ProjectRequirement == null || q.Published));
-        query = ProjectLogQuests.Current(db, query, Notebooks.NotebookPeriods.LocalDay(DateTimeOffset.UtcNow));
+        query = ProjectLogQuests.Current(db, query, today);
         if (manage && sharedOnly)
         {
             query = QuestAudienceAccess.SharedWithHold(query);

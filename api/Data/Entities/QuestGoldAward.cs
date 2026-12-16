@@ -8,4 +8,7 @@ public sealed class QuestGoldAward
     public int Gold { get; set; }
     public int Xp { get; set; }
     public DateTimeOffset AwardedAtUtc { get; set; }
+    // Snapshot when the quest was solved. Older, automatically paid awards have no title.
+    public string? Title { get; set; }
+    public DateTimeOffset? ClaimedAtUtc { get; set; }
 }

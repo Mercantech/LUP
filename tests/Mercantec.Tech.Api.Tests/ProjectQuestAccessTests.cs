@@ -17,7 +17,7 @@ public sealed partial class GitHubClassroomWorkflowTests
         var project = await SoloAsync();
         var quests = Read<QuestView[]>(await RequirementQuests(alice).List(hold, default))
             .Where(q => q.ProjectRequirement != null).ToArray();
-        Assert.Equal(new[] { "description", "image", "readme", "video" }, quests.Select(q => q.ProjectRequirement).Order());
+        Assert.Equal(new[] { "description", "image", "logbook", "readme", "video" }, quests.Select(q => q.ProjectRequirement).Order());
         foreach (var q in quests)
         {
             Assert.Equal(project, Assert.Single(q.AllowedGroupIds!));

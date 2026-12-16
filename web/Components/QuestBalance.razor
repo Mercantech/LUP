@@ -1,0 +1,73 @@
+@implements IDisposable
+@inject QuestRewardState Rewards
+@inject NavigationManager Nav
+
+<a href="/afleveringer" class="quest-balance" data-quest-balance
+   title="@BalanceLabel" aria-label="@BalanceLabel">
+    <span class="balance-heading">Mine quests</span>
+    @if (Rewards.Overview is { } current)
+    {
+        <QuestRewardAmounts Compact="true" Gold="current.Gold" Xp="current.Xp" />
+    }
+    else
+    {
+        <span class="balance-fallback">@(Rewards.Unavailable ? "Mine quests" : "Henter guld og XP…")</span>
+    }
+</a>
+<span class="visually-hidden" role="status" aria-atomic="true">@Rewards.Announcement</span>
+@if (Rewards.Notice is { } reward && !OnNotifications)
+{
+    <aside class="quest-toast" aria-label="Ny questbelønning" @key="reward.QuestId">
+        <span class="visually-hidden" role="status">Quest klaret. @reward.Title. Du kan indløse @reward.Gold guld og @reward.Xp XP.</span>
+        <button type="button" class="close-rewards" aria-label="Luk og behold belønninger i notifikationer" title="Luk" @onclick="Rewards.DismissNotices">×</button>
+        <QuestRewardNotice Reward="reward" />
+        @if (Rewards.Overview!.Pending.Length > 1)
+        {
+            <a class="other-rewards" href="/notifications">Se alle @Rewards.Overview.Pending.Length belønninger</a>
+        }
+    </aside>
+}
+
+@code {
+    [Parameter] public EventCallback BalanceChanged { get; set; }
+    private QuestRewardOverviewDto? _lastBalance;
+    private readonly PeriodicTimer _poll = new(TimeSpan.FromSeconds(30));
+    private bool OnNotifications => Nav.ToAbsoluteUri(Nav.Uri).AbsolutePath.TrimEnd('/') == "/notifications";
+    private string BalanceLabel => Rewards.Overview is { } totals
+        ? $"Mine quests · {totals.Gold} guld og {totals.Xp} XP" + (Rewards.Unavailable ? " · Kan ikke opdatere lige nu" : "")
+        : "Mine quests";
+
+    protected override void OnInitialized()
+    {
+        _lastBalance = Rewards.Overview;
+        Rewards.Changed += Update;
+        Nav.LocationChanged += Navigated;
+        _ = PollAsync();
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Rewards.RefreshAsync() : Task.CompletedTask;
+    private void Update() => _ = InvokeAsync(async () =>
+    {
+        var before = _lastBalance;
+        _lastBalance = Rewards.Overview;
+        StateHasChanged();
+        // Keep level progress, shop and profile in step with claims made anywhere, including in another tab.
+        if (before is not null && _lastBalance is { } current && before.UserSub == current.UserSub &&
+            (before.Gold != current.Gold || before.Xp != current.Xp))
+            await BalanceChanged.InvokeAsync();
+    });
+    private void Navigated(object? sender, LocationChangedEventArgs args) => Update();
+
+    private async Task PollAsync()
+    {
+        // Also pick up approvals by a teacher or project work done by a teammate.
+        while (await _poll.WaitForNextTickAsync()) await InvokeAsync(Rewards.RefreshAsync);
+    }
+
+    public void Dispose()
+    {
+        Rewards.Changed -= Update;
+        Nav.LocationChanged -= Navigated;
+        _poll.Dispose();
+    }
+}

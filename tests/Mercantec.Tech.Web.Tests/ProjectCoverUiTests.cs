@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Bunit;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Activity;
 using Mercantec.Tech.Web.Pages;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Mercantec.Tech.Web.Tests;
 
@@ -25,11 +27,13 @@ public sealed class ProjectCoverUiTests
     }
 
     [Fact]
-    public async Task APreviewNeedsExplicitAcceptanceAndAltTextBeforeNormalUploadAwardsTheImageQuest()
+    public async Task APreviewNeedsExplicitAcceptanceAndAltTextAndDoesNotShowRewards()
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project).Add(c => c.Section, "video"));
+        var refreshes = 0;
+        context.Services.GetRequiredService<ActionCenterChanges>().Changed += () => refreshes++;
         page.WaitForElement(".image-row .generate-cover").Click();
         var preview = page.WaitForElement(".cover-proposal img");
         Assert.StartsWith("data:image/webp;base64,", preview.GetAttribute("src"));
@@ -37,17 +41,20 @@ public sealed class ProjectCoverUiTests
         Assert.Equal(LearningUiTestContext.AccountId.ToString(), api.Subject);
         Assert.Equal("?version=4", api.Query);
         Assert.Null(api.Upload);
+        Assert.Equal(0, refreshes);
         Assert.Equal("Gammelt billede", page.Find(".intro .cover img").GetAttribute("alt"));
-        Assert.DoesNotContain("Quest løst", page.Find(".image-row .reward").TextContent);
+        Assert.Empty(page.FindAll(".image-row .reward"));
         page.Find(".image-row .field input").Input("  ");
         Assert.True(page.Find(".image-row .buttons .action").HasAttribute("disabled"));
         page.Find(".image-row .field input").Input("  En blå portal mellem to øer  ");
         var accept = page.Find(".image-row .buttons .action");
         Assert.Equal("Brug projektbilledet", accept.TextContent.Trim());
         accept.Click();
-        page.WaitForAssertion(() => Assert.Contains("Quest løst", page.Find(".image-row .reward").TextContent));
+        page.WaitForAssertion(() => Assert.Equal("En blå portal mellem to øer", page.Find(".intro .cover img").GetAttribute("alt")));
         Assert.Equal(Fixture.WebP, api.Upload);
-        Assert.Equal("En blå portal mellem to øer", page.Find(".intro .cover img").GetAttribute("alt"));
+        Assert.Equal(1, refreshes);
+        Assert.Empty(page.FindAll(".image-row .reward"));
+        Assert.DoesNotContain("Vis et billede", page.Markup);
         Assert.Empty(page.FindAll(".cover-proposal"));
     }
 
@@ -143,6 +150,7 @@ public sealed class ProjectCoverUiTests
         {
             static HttpResponseMessage Result<T>(T value) => new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };
             var path = request.RequestUri!.AbsolutePath;
+            if (path == "/api/me/actions") return new(HttpStatusCode.NoContent);
             if (path == $"/api/group-projects/{Project}")
                 return Result(new ProjectCard(Project, _hold, _hold, "H2", "", "H2", "Atlas", "Projektgrupper",
                     "Atlas", Description, "", null, null, 4, Teacher, !Teacher, ["Ali", "Maja"], [], [], _cover, 0, 3,

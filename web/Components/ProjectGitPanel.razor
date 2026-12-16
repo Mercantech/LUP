@@ -121,7 +121,7 @@
                                         <span><strong>@template.FullName</strong><small>@template.Description</small><code>@string.Join(" · ", template.Files)</code></span>
                                     </label>
                                 }
-                                <p>Første bekræftelse gælder alle gruppens quests. I får jeres egen kopi, og valget kan ikke ændres her bagefter.</p>
+                                <p>Valget gælder hele gruppen. I får jeres egen kopi og kan ikke skifte skabelon her bagefter.</p>
                                 <button type="button" class="action" disabled="@(_choice == null)" @onclick="Choose">@(git.IsPublic ? "Bekræft og opret offentligt repo" : "Bekræft gruppens valg")</button>
                             </fieldset>
                         }
@@ -138,7 +138,7 @@
                         <p class="panel">Filerne er private. Bekræft din GitHub-konto under Gruppens adgang for at se dem.</p>
                     }
                     <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="git.CanEdit" IsPublic="git.IsPublic"
-                        RepositoryUrl="@url" Quest="ReadmeQuest" AutomationPaused="AutomationPaused" OnChanged="OnReadmeChanged" />
+                        RepositoryUrl="@url" />
                 }
             </div>
             @if (url != null)
@@ -249,9 +249,6 @@
     [Parameter, EditorRequired] public Guid ProjectId { get; set; }
     [Parameter] public bool CanManage { get; set; }
     [Parameter] public string? GroupName { get; set; }
-    [Parameter] public ProjectQuestSummary? ReadmeQuest { get; set; }
-    [Parameter] public bool AutomationPaused { get; set; }
-    [Parameter] public EventCallback OnReadmeChanged { get; set; }
 
     private string? _copiedUrl, _manualUrl;
     private static string Initials(string name) =>

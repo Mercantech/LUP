@@ -17,13 +17,13 @@ public sealed class ProjectLogbookUiTests
     private static readonly DateOnly Tomorrow = Today.AddDays(1);
 
     [Fact]
-    public async Task Todays_personal_quest_rewards_the_first_saved_entry_only()
+    public async Task CalendarShowsSavedEntriesWithoutPersonalQuestDetails()
     {
         using var api = new LogApi();
         await using var context = await LearningUiTestContext.CreateAsync(api);
         var page = Render(context, api);
         Assert.Contains("Kun eleven selv", page.WaitForElement(".sharing").TextContent);
-        Assert.Contains("20 XP og 10 guld", page.WaitForElement(".quest-info").TextContent);
+        Assert.DoesNotContain("quest", page.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("2028-02-29", page.Find(".day[aria-current=date]").GetAttribute("data-date"));
         Assert.True(page.Find(".save-log").HasAttribute("disabled"));
         page.Find("textarea").Input("  !!! ");
@@ -32,9 +32,11 @@ public sealed class ProjectLogbookUiTests
         Assert.True(page.Find(".save-log").HasAttribute("disabled"));
         page.Find("textarea").Input("Jeg afprøvede løsningen");
         page.Find(".save-log").Click();
-        page.WaitForAssertion(() => Assert.Contains("Du fik 20 XP og 10 guld", page.Find(".save-status").TextContent));
+        page.WaitForAssertion(() => Assert.Equal("Din log er gemt.", page.Find(".save-status").TextContent));
+        Assert.DoesNotContain("quest", page.Markup, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("XP", page.Markup);
         Assert.Equal(new SaveProjectLog(api.Owner, Today, "Jeg afprøvede løsningen", 0), Assert.Single(api.Saves));
-        Assert.NotEmpty(page.FindAll(".day.done[aria-current=date]"));
+        Assert.Contains("log gemt", page.Find(".day.written[aria-current=date]").GetAttribute("aria-label"));
         Assert.True(page.Find(".save-log").HasAttribute("disabled"));
 
         page.Find("textarea").Input("Jeg afprøvede løsningen og rettede en fejl");
@@ -137,21 +139,21 @@ public sealed class ProjectLogbookUiTests
         using var api = new LogApi { Paused = true, NextFailure = HttpStatusCode.ServiceUnavailable };
         await using var context = await LearningUiTestContext.CreateAsync(api);
         var page = Render(context, api);
-        Assert.Contains("på pause", page.WaitForElement(".quest-info").TextContent);
-        page.Find("textarea").Input("Min test");
+        page.WaitForElement("textarea").Input("Min test");
+        Assert.DoesNotContain("quest", page.Markup, StringComparison.OrdinalIgnoreCase);
         page.Find(".save-log").Click();
         Assert.Contains("bevaret", page.WaitForElement("[role=alert]").TextContent);
         Assert.Equal("Min test", Text(page));
         page.Find(".save-log").Click();
         page.WaitForAssertion(() => Assert.Equal("Din log er gemt.", page.Find(".save-status").TextContent));
         Assert.DoesNotContain("XP", page.Markup);
-        Assert.Empty(page.FindAll(".day.done"));
+        Assert.Contains("log gemt", page.Find(".day.written[aria-current=date]").GetAttribute("aria-label"));
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Overview_links_to_the_notebook_and_reflects_todays_quest_status(bool completed)
+    public async Task Overview_links_to_the_notebook_and_reflects_actual_written_status(bool completed)
     {
         using var api = new LogApi { Completed = completed };
         await using var context = await LearningUiTestContext.CreateAsync(api);
@@ -159,7 +161,9 @@ public sealed class ProjectLogbookUiTests
         var link = page.WaitForElement("a.today-log");
         Assert.Equal($"/projects/group/{api.Id}/notes", link.GetAttribute("href"));
         Assert.Contains(completed ? "Læs dagens log" : "Skriv dagens log", link.TextContent);
-        Assert.Contains(completed ? "løst" : "20 XP", link.TextContent);
+        Assert.Contains(completed ? "Dagens log er gemt." : "Hvad har du arbejdet med i dag?", link.TextContent);
+        Assert.DoesNotContain("quest", link.TextContent, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("XP", link.TextContent);
     }
 
     [Fact]

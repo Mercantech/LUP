@@ -1,4 +1,3 @@
-using Mercantec.Tech.Api.Avatars;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +6,7 @@ namespace Mercantec.Tech.Api.Learning;
 
 internal static class QuestApprovalRewards
 {
-    internal static async Task<bool> TryAward(AppDbContext db, LearningQuest quest,
+    internal static async Task RegisterAsync(AppDbContext db, LearningQuest quest,
         SubmissionRevision revision, SubmissionFeedback feedback, CancellationToken ct,
         ProjectMediaVersion? media = null)
     {
@@ -38,13 +37,13 @@ internal static class QuestApprovalRewards
 
         foreach (var subject in accounts.Order())
         {
-            var inserted = await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "Xp", "AwardedAtUtc")
-                VALUES ({quest.Id}, {subject}, {feedback.Id}, {gold}, {xp}, {feedback.CreatedAtUtc})
+            // The unique receipt belongs to the original participant, regardless
+            // of later group, quest or membership changes. Only a claim pays it.
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "Xp", "AwardedAtUtc", "Title", "ClaimedAtUtc")
+                VALUES ({quest.Id}, {subject}, {feedback.Id}, {gold}, {xp}, {feedback.CreatedAtUtc}, {quest.Title}, NULL)
                 ON CONFLICT ("QuestId", "UserSub") DO NOTHING
                 """, ct);
-            if (inserted > 0 && !await AvatarWallet.TryAdjustGold(db, subject, gold, ct))
-                return false;
             if (project)
             {
                 // The normal Postgres trigger awards the uploader. The unique key
@@ -61,6 +60,5 @@ internal static class QuestApprovalRewards
         }
 
         if (project) await db.SaveChangesAsync(ct);
-        return true;
     }
 }

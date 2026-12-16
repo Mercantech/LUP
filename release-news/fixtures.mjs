@@ -343,6 +343,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
   };
   const studentProject = ['project-quests', 'project-logbook', 'project-image-ai'].includes(scenarioId);
   const imagePreview = scenarioId === 'project-image-ai';
+  let imageClaimed = false;
   const startsOn = '2026-11-02';
   const today = FIXED_TIME.slice(0, 10);
   return async (url, method = 'GET', body = null) => {
@@ -379,19 +380,51 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
           'sensor/', 'sensor/src/', 'sensor/src/main.cpp', 'sensor/platformio.ini', '.gitignore', 'README.md'
         ] });
     }
-    if (studentProject && pathname === `/api/group-projects/${G}` && method === 'GET') {
+    const personal = scenarioId === 'project-quests';
+    if (!personal && pathname === '/api/quest-rewards/me' && method === 'GET')
+      return json({ userSub: U, gold: 325, xp: 1250, pending: [], claimedQuestIds: [] });
+    if (personal && pathname === '/api/quests/holds') return json([{ id: H, name: workspace.name, canManage: false }]);
+    if (personal && pathname.startsWith('/api/quest-rewards/')) {
+      const reward = { questId: fixtureId(841), title: 'Giv projektet et billede', gold: 25, xp: 100, awardedAtUtc: FIXED_TIME };
+      const overview = () => ({ userSub: U, gold: imageClaimed ? 350 : 325, xp: imageClaimed ? 1350 : 1250,
+        pending: imageClaimed ? [] : [reward], claimedQuestIds: [fixtureId(840), ...(imageClaimed ? [reward.questId] : [])] });
+      if (pathname === '/api/quest-rewards/me' && method === 'GET') return json(overview());
+      if (pathname === '/api/quest-rewards/' + reward.questId + '/claim' && method === 'POST') {
+        const claimed = !imageClaimed;
+        imageClaimed = true;
+        return json({ claimed, overview: overview() });
+      }
+    }
+    if (personal && pathname === '/api/quests' && method === 'GET') {
+      const task = (n, projectRequirement, title, description, daily = false) => ({
+        id: fixtureId(n), holdId: H, title, description, projectRequirement, published: true,
+        required: true, canManage: false, allowedGroupIds: [G], kind: daily ? 'daily' : 'main',
+        occurrenceDate: daily ? today : null, submissionMode: daily ? 'individual' : 'group',
+        rewardGold: daily ? 10 : 25, rewardXp: daily ? 20 : 100
+      });
+      return json([
+        task(840, 'description', 'Præsentér jeres projekt', 'Forklar, hvem I bygger løsningen til.'),
+        task(841, 'image', 'Giv projektet et billede', 'Vis, hvad I arbejder med.'),
+        task(842, 'readme', 'Dokumentér projektet i README', 'Beskriv, hvordan andre kan installere og køre jeres løsning.'),
+        task(843, 'video', 'Vis jeres projekt i en video', 'Optag en kort demo af projektet.'),
+        task(844, 'logbook', 'Skriv i dagens logbog', 'Fortæl, hvad du har lavet, og hvad du vil arbejde videre med.', true)
+      ]);
+    }
+    if (studentProject && (pathname === `/api/group-projects/${G}` || (personal && pathname === '/api/group-projects')) && method === 'GET') {
       const goal = (n, projectRequirement, title, wordCount, projectMinWords, completed = false) => ({
         id: fixtureId(n), title, projectRequirement, wordCount, projectMinWords, completed,
         published: true, video: false, submissionId: completed ? fixtureId(n + 10) : null,
         revision: completed ? 1 : 0, approvedMembers: completed ? groups[0].members.map(m => m.id) : [], feedbackCount: 0
       });
-      return json({ ...project, startsOn, coverId: imagePreview ? null : project.coverId,
+      const card = { ...project, startsOn, coverId: imagePreview ? null : project.coverId,
         canManage: false, canEdit: true, automationPaused: false, quests: [
-        goal(840, 'description', 'Præsentér jeres projekt', 11, 30),
+        goal(840, 'description', 'Præsentér jeres projekt', personal ? 36 : 11, 30, personal),
         goal(841, 'image', 'Giv projektet et billede', null, null, !imagePreview),
         goal(842, 'readme', 'Dokumentér projektet i README', 72, 100),
         goal(843, 'video', 'Vis jeres projekt i en video', null, null)
-      ] });
+      ] };
+      return json(pathname === '/api/group-projects' ? { projects: [card], canManage: false, ungrouped: [],
+        automationPaused: false, settingsVersion: 1, missingProjects: 0 } : card);
     }
     if ((studentProject || scenarioId === 'project-notebook') && pathname === `/api/group-projects/${G}/logbook` && method === 'GET') {
       const authors = groups[0].members.map(({ id, displayName }, index) => ({

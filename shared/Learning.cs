@@ -3,6 +3,10 @@ namespace Mercantec.Tech.Contracts;
 public sealed record LearningHold(Guid Id, string Name, bool CanManage);
 public sealed record LearningMember(Guid Id, Guid? UserSub, string DisplayName);
 
+public sealed record QuestRewardDto(Guid QuestId, string Title, int Gold, int Xp, DateTimeOffset AwardedAtUtc);
+public sealed record QuestRewardOverviewDto(Guid UserSub, int Gold, long Xp, QuestRewardDto[] Pending, Guid[] ClaimedQuestIds);
+public sealed record QuestRewardClaimDto(bool Claimed, QuestRewardOverviewDto Overview);
+
 public static class QuestRewards
 {
     // The fallback values for quests created before rewards could be configured.

@@ -113,7 +113,10 @@ public sealed class StudentLearningJourneyTests : IAsyncLifetime
         var available = Value<QuestView[]>(await Quests(anna).List(holdId, default));
         Assert.All(available, q => Assert.False(q.CanManage));
         Assert.Equal(new[] { shared.Id, own.Id, team.Id }.Order(), available.Where(q => q.ProjectRequirement == null).Select(q => q.Id).Order());
-        var automatic = available.Where(q => q.ProjectRequirement != null).ToArray();
+        var daily = available.Where(q => q.ProjectRequirement == "logbook").ToArray();
+        Assert.Equal(new[] { groupId, pairId }.Order(), daily.Select(q => Assert.Single(q.AllowedGroupIds!)).Order());
+        Assert.All(daily, q => Assert.Equal("daily", q.Kind));
+        var automatic = available.Where(q => q.ProjectRequirement is not null and not "logbook").ToArray();
         Assert.Equal(new[] { "description", "image", "readme", "video" }, automatic.Select(q => q.ProjectRequirement).Order());
         Assert.All(automatic, q => Assert.Equal(new[] { groupId, pairId }.Order(), q.AllowedGroupIds!.Order()));
         Assert.Equal(new[] { groupId }, available.Single(q => q.Id == team.Id).AllowedGroupIds);

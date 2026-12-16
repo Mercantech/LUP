@@ -40,7 +40,8 @@ public sealed class StandardQuestsUiTests
         page.WaitForAssertion(() => Assert.Equal(["h2", "machine-learning"], api.Saved?.PlanSlugs ?? []));
         Assert.Equal(150, api.Saved?.RewardXp);
         Assert.Equal(40, api.Saved?.RewardGold);
-        Assert.Contains("150 XP · 40 guld", page.Find(".standard-quest-item").TextContent);
+        Assert.Contains("150 XP", page.Find(".standard-quest-item [data-reward=xp]").TextContent);
+        Assert.Contains("40 guld", page.Find(".standard-quest-item [data-reward=gold]").TextContent);
         Assert.Contains("H2 · Machine Learning", page.Find(".standard-quest-plan-list").TextContent);
         page.Find(".standard-quest-tools select").Change("machine-learning");
         Assert.Single(page.FindAll(".standard-quest-item"));

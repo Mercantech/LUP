@@ -141,7 +141,6 @@ internal static class ProjectQuestAwards
         revision.Feedback.Add(approval);
         db.SubmissionRevisions.Add(revision);
         await db.SaveChangesAsync(ct);
-        if (!await QuestApprovalRewards.TryAward(db, quest, revision, approval, ct, media))
-            throw new InvalidOperationException("The project quest reward could not be credited.");
+        await QuestApprovalRewards.RegisterAsync(db, quest, revision, approval, ct, media);
     }
 }

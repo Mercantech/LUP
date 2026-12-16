@@ -90,6 +90,10 @@ public partial class AppDbContext
                 table.HasCheckConstraint("CK_quest_gold_awards_xp", "\"Xp\" >= 0");
             });
             e.Property(award => award.Xp).HasDefaultValue(0);
+            e.Property(award => award.Title).HasMaxLength(200);
+            // Older API replicas credit immediately and omit this column. New receipts
+            // explicitly write NULL until the student claims them.
+            e.Property(award => award.ClaimedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
             e.HasKey(award => new { award.QuestId, award.UserSub });
             e.HasIndex(award => award.UserSub);
         });

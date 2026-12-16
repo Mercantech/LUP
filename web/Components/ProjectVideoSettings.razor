@@ -30,7 +30,7 @@
                 <span>@(rule.Published ? "Udgivet" : "Kladde")</span>
                 <span>@(rule.CourseTitle ?? "Hele holdets forløb")</span>
                 <span>@(rule.DeadlineUtc is DateTimeOffset deadline ? $"Frist {HoldTime.Display(deadline)}" : "Ingen frist")</span>
-                <span>@rule.RewardXp XP og @rule.RewardGold guld</span>
+                <QuestRewardAmounts Gold="rule.RewardGold" Xp="rule.RewardXp" />
             </div>
             @if (rule.Enabled && !setting.Paused)
             {

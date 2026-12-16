@@ -13,6 +13,8 @@ namespace Mercantec.Tech.Web.Pages.Learning;
 
 public partial class Assignments
 {
+    [Inject] private AuthRedirect Redirect { get; set; } = null!;
+    [Inject] private QuestRewardState Rewards { get; set; } = null!;
     [Inject] private LearningClient Client { get; set; } = null!;
     [Inject] private ActionCenterService Actions { get; set; } = null!;
     [Inject] private HttpClient Http { get; set; } = null!;
@@ -62,6 +64,12 @@ public partial class Assignments
     private string _reviewRevision = "", _reviewFile = "", _reviewText = "", _reviewDecision = "";
     private readonly List<SubmissionFileView> _feedbackFiles = [];
 
+    private bool Personal => !ViewAs.IsActive && !Redirect.ShowsTeacherChrome && !CanManage;
+    private bool AcrossHolds => Personal && QuestId == Guid.Empty && _holdId == Guid.Empty;
+    private bool HasSeveralHolds => _holds.Count(h => !h.CanManage) > 1;
+    private string PageHeading => _quest?.Title ?? (Personal ? "Mine quests" : "Quests og afleveringer");
+    private string PersonalQuestHref(QuestView quest) => AcrossHolds
+        ? WorkspaceNavigation.Quest(quest.Id, holdId: quest.HoldId) : QuestHref(quest.Id);
     private bool CanManage => !ViewAs.IsActive && _holds.FirstOrDefault(h => h.Id == _holdId)?.CanManage == true;
     private bool LogbookQuest => _quest?.ProjectRequirement == "logbook";
     private bool HistoricalLogbook => LogbookQuest && _quest?.OccurrenceDate is { } day
@@ -95,6 +103,7 @@ public partial class Assignments
     protected override void OnInitialized()
     {
         Auth.AuthStateChanged += AccountChanged;
+        Rewards.Changed += RewardChanged;
         ViewAs.Changed += AccountChanged;
     }
 
@@ -113,6 +122,11 @@ public partial class Assignments
     {
         if (_accountLoaded && Auth.IsAuthenticated && _loadedRoute != CurrentRoute)
             await Reload();
+    }
+
+    private void RewardChanged()
+    {
+        if (!_disposed && _quest != null && Personal) _ = InvokeAsync(StateHasChanged);
     }
 
     private void AccountChanged() => _ = InvokeAsync(SyncAccount);
@@ -157,8 +171,18 @@ public partial class Assignments
             }
             if (route != CurrentRoute) return;
             var requested = routeQuest?.HoldId ?? route.Hold;
-            if (requested is Guid requestedId && _holds.Any(h => h.Id == requestedId)) _holdId = requestedId;
-            if (!_holds.Any(h => h.Id == _holdId)) _holdId = _holds.FirstOrDefault()?.Id ?? Guid.Empty;
+            if (requested is Guid requestedId && _holds.Any(h => h.Id == requestedId))
+                _holdId = requestedId;
+            else if (!ViewAs.IsActive && !Redirect.ShowsTeacherChrome && routeQuest is null && HasSeveralHolds)
+            {
+                _holdId = Guid.Empty;
+                var lists = await Task.WhenAll(holds.Where(h => !h.CanManage).Select(h => Client.Quests(h.Id, ct)));
+                ct.ThrowIfCancellationRequested();
+                if (route != CurrentRoute) return;
+                _quests = lists.SelectMany(q => q).Where(q => q.Published && !q.CanManage).ToArray();
+            }
+            else
+                _holdId = _holds.FirstOrDefault()?.Id ?? Guid.Empty;
             if (_holdId != Guid.Empty)
             {
                 await LoadHold(ct);
@@ -193,7 +217,7 @@ public partial class Assignments
     private async Task ChangeHold(ChangeEventArgs e)
     {
         if (!Guid.TryParse(e.Value?.ToString(), out var id) || id == _holdId || !await DiscardDraft()) return;
-        Nav.NavigateTo($"/afleveringer?hold={id}");
+        Nav.NavigateTo(id == Guid.Empty ? "/afleveringer" : $"/afleveringer?hold={id}");
     }
 
     private async Task LoadHold(CancellationToken ct)
@@ -428,7 +452,9 @@ public partial class Assignments
     private async Task<bool> DiscardDraft() => !DraftDirty || await Js.InvokeAsync<bool>("confirm", "Du har ugemte ændringer i afleveringen. Kassér dem, og fortsæt?");
     private async Task Refresh()
     {
-        if (await DiscardDraft()) await Reload();
+        if (!await DiscardDraft()) return;
+        await Reload();
+        if (Personal && _quest != null) await Rewards.RefreshAsync();
     }
     private async Task BeforeNavigation(LocationChangingContext context)
     {
@@ -487,6 +513,7 @@ public partial class Assignments
     {
         _disposed = true;
         Auth.AuthStateChanged -= AccountChanged;
+        Rewards.Changed -= RewardChanged;
         ViewAs.Changed -= AccountChanged;
         _account.Cancel();
         _account.Dispose();

@@ -30,8 +30,8 @@ h1{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em;margin:4px 0}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,32%);gap:24px}.body,aside{min-width:0}
 .description{white-space:pre-wrap;line-height:1.65;margin-bottom:18px}
 aside section,.edit{background:var(--paper);border:1px solid var(--rule);padding:20px;border-radius:16px;margin-bottom:16px}
-h2{font-size:1.15rem;margin:0 0 12px}.quest{display:grid;gap:4px;border-top:1px solid var(--rule);text-decoration:none;padding:12px 0}.quest:last-child{padding-bottom:0}
-.quest span,aside p,.identity p{font-size:.88rem;color:var(--muted);line-height:1.55}.quest:hover strong{text-decoration:underline}
+h2{font-size:1.15rem;margin:0 0 12px}.workspace-link{display:grid;gap:4px;border-top:1px solid var(--rule);text-decoration:none;padding:12px 0}.workspace-link:last-child{padding-bottom:0}
+.workspace-link span,aside p,.identity p{font-size:.88rem;color:var(--muted);line-height:1.55}.workspace-link:hover strong{text-decoration:underline}
 .project-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;gap:14px}
 .project-names small{color:var(--muted);font-weight:400;line-height:1.45}
 .edit{margin-top:16px;display:grid;gap:12px}summary{cursor:pointer;font-weight:600}details{margin-top:14px}

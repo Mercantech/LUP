@@ -173,6 +173,10 @@ async function prepare(page, id) {
     await dashboard.locator('.spotlight .release-title').filter({ hasText: 'Klimastation' }).waitFor({ state: 'visible' });
     await dashboard.locator('.attempt').filter({ hasText: 'Værktøjsudlån' }).first().waitFor({ state: 'visible' });
   }
+  if (id === 'project-quests') {
+    await page.locator('.quest-toast .close-rewards').click();
+    await page.locator('.my-quests .my-row.ready .claim-button').waitFor();
+  }
   if (id === 'hold-setup') {
     await page.getByRole('button', { name: 'Nyt hold', exact: true }).click();
     const guide = page.locator('#hold-guide');

@@ -126,8 +126,8 @@ public sealed class ProjectMediaPublication(AppDbContext db)
             var revision = await db.SubmissionRevisions.Include(r => r.Participants).Include(r => r.Feedback)
                 .AsSplitQuery().SingleAsync(r => r.Id == item.RevisionId, ct);
             var approval = revision.Feedback.Single(f => f.Id == item.Id);
-            if (await QuestApprovalRewards.TryAward(db, quest, revision, approval, ct))
-                await tx.CommitAsync(ct);
+            await QuestApprovalRewards.RegisterAsync(db, quest, revision, approval, ct);
+            await tx.CommitAsync(ct);
             db.ChangeTracker.Clear();
         }
     }

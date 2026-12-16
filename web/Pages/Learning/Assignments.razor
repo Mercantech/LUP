@@ -5,7 +5,7 @@
 @using Mercantec.Tech.Web.Navigation
 @implements IDisposable
 
-<PageTitle>@(_quest?.Title ?? "Quests og afleveringer") · LUP</PageTitle>
+<PageTitle>@PageHeading · LUP</PageTitle>
 <NavigationLock ConfirmExternalNavigation="DraftDirty" OnBeforeInternalNavigation="BeforeNavigation" />
 
 @if (!Auth.IsInitialized)
@@ -20,18 +20,19 @@ else
 {
     <div class="assignments">
         <nav class="assignment-breadcrumbs" aria-label="Brødkrummer">
-            <a href="/courses">Mine hold</a>
+            @if (Personal && QuestId != Guid.Empty) { <a href="/afleveringer">Mine quests</a> }
+            else { <a href="/courses">Mine hold</a> }
             @if (_holdId != Guid.Empty) { <span>/</span><a href="@WorkspaceHref()">@HoldName</a><span>/</span><a href="@WorkspaceHref("quests")">Quests og afleveringer</a> }
         </nav>
         <header class="assignment-header">
-            <div><h1>@(_quest?.Title ?? "Quests og afleveringer")</h1><p>@(_quest is null ? "Find din opgave, fortsæt en kladde, og læs feedback fra din underviser." : CanManage ? "Se elevernes afleveringer, og giv feedback." : LogbookQuest ? "Se din personlige godkendelse og feedback på din logbog." : AutomaticQuest ? "Løs questen på gruppens projekt, og se godkendelse og feedback her." : "Læs opgaven, og arbejd med din aflevering her.")</p></div>
+            <div><h1>@PageHeading</h1><p>@(_quest is null && Personal ? "Løs opgaver alene eller i din gruppe. Når en quest er godkendt, kan du indløse dit guld og din XP." : _quest is null ? "Find din opgave, fortsæt en kladde, og læs feedback fra din underviser." : CanManage ? "Se elevernes afleveringer, og giv feedback." : LogbookQuest ? "Se din personlige godkendelse og feedback på din logbog." : AutomaticQuest ? "Løs questen på gruppens projekt, og se godkendelse og feedback her." : "Læs opgaven, og arbejd med din aflevering her.")</p></div>
             <button type="button" class="secondary" disabled="@_busy" @onclick="Refresh">Opdatér</button>
-            @if (!ViewAs.IsActive && QuestId == Guid.Empty) { <a class="secondary" href="/github/repos">Mine GitHub-repositories</a> }
+            @if (!ViewAs.IsActive && !Personal && QuestId == Guid.Empty) { <a class="secondary" href="/github/repos">Mine GitHub-repositories</a> }
         </header>
         @if (_error is not null) { <div class="assignment-error" role="alert">@_error</div> }
         @if (_notice is not null) { <p class="assignment-notice" role="status">@_notice</p> }
         @if (ViewAs.IsActive) { <p class="assignment-preview" role="note">Elev-preview viser holdets udgivne opgaver. Aflevering og personlig feedback kræver elevens egen konto.</p> }
-        @if (_loading)
+        @if (!_accountLoaded || _loading)
         {
             <p role="status">Henter opgaven…</p>
         }
@@ -42,11 +43,34 @@ else
         else if (_holds.Length == 0)
         {
             <p>Din konto er endnu ikke tilknyttet et hold. Bed din underviser om at tilføje dig.</p>
+            @if (Personal && _error == null)
+            {
+                <StudentQuestList Quests="_quests" IncludePastRewards="true" />
+            }
         }
         else if (_quest is null)
         {
-            <label class="field assignment-hold">Hold<select value="@_holdId" @onchange="ChangeHold" disabled="@_busy">@foreach (var hold in _holds) { <option value="@hold.Id">@hold.Name</option> }</select></label>
+            @if (!Personal || _holds.Length > 1)
+            {
+                <label class="field assignment-hold">Hold
+                    <select value="@_holdId" @onchange="ChangeHold" disabled="@_busy">
+                        @if (Personal && HasSeveralHolds) { <option value="@Guid.Empty">Alle mine hold</option> }
+                        @foreach (var hold in _holds) { <option value="@hold.Id">@hold.Name</option> }
+                    </select>
+                </label>
+            }
             @if (CanManage) { <div class="actions"><a class="action" href="@WorkspaceHref("quests", true)">Opret quest</a><a class="secondary" href="@WorkspaceHref("submissions")">Åbn afleveringsoverblik</a><a class="secondary" href="@WorkspaceHref("groups")">Administrér gruppesæt</a></div> }
+            @if (Personal)
+            {
+                @if (_error is null)
+                {
+                    <StudentQuestList @key="(_holdId, _subject, _quests)" Quests="_quests" Holds="_holds"
+                                      Details="PersonalQuestHref" IncludePastRewards="@(AcrossHolds || !HasSeveralHolds)" />
+                }
+                <a class="assignment-github" href="/github/repos"><UiIcon Name="branch" /> Mine GitHub-repositories</a>
+            }
+            else
+            {
             <section class="assignment-panel" aria-labelledby="quests-title">
                 <h2 id="quests-title">@(_quests.Length == 0 ? "Ingen quests endnu" : "Holdets quests")</h2>
                 @if (_quests.Length == 0) { <p>Her vises opgaverne, når din underviser udgiver dem.</p> }
@@ -58,9 +82,19 @@ else
                     </article>
                 }
             </section>
+            }
             <section class="assignment-panel" aria-labelledby="materials-title">
                 <h2 id="materials-title">Materialer</h2>
-                @if (_materials.Length == 0) { <p>Der er endnu ingen materialer tilgængelige.</p> }
+                @if (AcrossHolds)
+                {
+                    <div class="assignment-related">
+                        @foreach (var hold in _holds.Where(h => !h.CanManage))
+                        {
+                            <a href="@($"/afleveringer?hold={hold.Id}#materials-title")">Materialer til @hold.Name</a>
+                        }
+                    </div>
+                }
+                else if (_materials.Length == 0) { <p>Der er endnu ingen materialer tilgængelige.</p> }
                 @foreach (var material in _materials)
                 {
                     <article class="assignment-material"><h3>@material.Title @if (!material.Published) { <small>· Kladde</small> }</h3>@if (!string.IsNullOrWhiteSpace(material.Description)) { <p>@material.Description</p> }<button type="button" class="secondary" @onclick="() => OpenFile(material.FileAssetId)">Åbn fil</button>@if (CanManage) { <button type="button" class="secondary" disabled="@_busy" @onclick="() => ToggleMaterial(material)">@(material.Published ? "Skjul for elever" : "Udgiv til elever")</button> }</article>
@@ -79,7 +113,23 @@ else
                 <div class="assignment-facts"><span>@ModeLabel(_quest.SubmissionMode)</span><span>@(_quest.DeadlineUtc is DateTimeOffset deadline ? $"Frist {HoldTime.Display(deadline)} (dansk tid)" : "Ingen afleveringsfrist")</span></div>
                 @if (_quest.Published)
                 {
-                    <p class="assignment-help">@_quest.RewardXp XP og @_quest.RewardGold guld @(LogbookQuest ? "til den elev, der skriver på dagen." : "pr. deltager ved første godkendelse.")</p>
+                    var reward = Personal ? Rewards.Overview?.Pending.FirstOrDefault(r => r.QuestId == _quest.Id) : null;
+                    <div class="assignment-reward">
+                        <QuestRewardAmounts Gold="@(reward?.Gold ?? _quest.RewardGold)" Xp="@(reward?.Xp ?? _quest.RewardXp)" />
+                        @if (reward != null)
+                        {
+                            <strong>Quest løst</strong>
+                            <QuestClaimButton QuestId="_quest.Id" />
+                        }
+                        else if (Personal && Rewards.Overview?.ClaimedQuestIds.Contains(_quest.Id) == true)
+                        {
+                            <strong><UiIcon Name="check" /> Indløst</strong>
+                        }
+                        else
+                        {
+                            <span>@(LogbookQuest ? "Til den elev, der skriver i logbogen på dagen." : "Hver deltager kan indløse belønningen én gang efter godkendelse.")</span>
+                        }
+                    </div>
                 }
                 @if (AutomaticQuest && _quest.ProjectAutomationPaused)
                 {
@@ -133,7 +183,7 @@ else
                         {
                             <div class="assignment-guidance">
                                 <strong>En godkendt videofil løser denne quest for hele gruppen</strong>
-                                <p>Vælg demovideo på projektet. Ved flere videoquests skal du vælge »@_quest.Title« (@_quest.Id.ToString("N")[..8]).</p>
+                                <p>Åbn demovideo på projektet. Ved flere afleveringer skal du vælge »@_quest.Title« (@_quest.Id.ToString("N")[..8]).</p>
                                 @foreach (var group in SubmissionGroups.Where(g => _quest.VideoGroupIds.Contains(g.Id)))
                                 {
                                     <p><a href="@($"/projects/group/{group.Id}/video?quest={_quest.Id}")">Åbn demovideo for @group.Name</a></p>

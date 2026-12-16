@@ -1,0 +1,8 @@
+.reward-amounts,.reward-amount { display:inline-flex; align-items:center; vertical-align:middle; }
+.reward-amounts { gap:8px 14px; flex-wrap:wrap; font:700 14px/1.3 'DM Sans',sans-serif; font-variant-numeric:tabular-nums; }
+.reward-amount { gap:5px; color:var(--ink); white-space:nowrap; }
+.reward-amount svg { flex:none; filter:drop-shadow(0 1px 1px #17243b1f); }
+.compact { flex-wrap:nowrap; gap:11px; font-size:13px; }
+.compact .gold-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.compact .xp { padding-left:10px; border-left:1px solid var(--rule); }
+@media(max-width:400px) { .compact { font-size:12px; gap:6px; } .compact .xp { padding-left:5px; } .compact svg { width:18px; height:18px; } }

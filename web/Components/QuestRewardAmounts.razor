@@ -1,0 +1,37 @@
+@using System.Globalization
+
+<span class="reward-amounts @(Compact ? "compact" : null)">
+    @if (Compact || Gold > 0)
+    {
+        <span class="reward-amount gold" data-reward="gold" title="@($"{Number(Gold)} guld")">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+                <circle cx="16" cy="17" r="14" fill="#b55d09" stroke="#84420c" stroke-width="1.5"/>
+                <circle cx="16" cy="15" r="13.5" fill="#ffc733" stroke="#b8690b" stroke-width="1.3"/>
+                <path d="M4.6 14A11.5 11.5 0 0 1 24 6.7" fill="none" stroke="#fff5a8" stroke-linecap="round" stroke-width="2.4"/>
+                <circle cx="16" cy="15" r="9.5" fill="#e89512" stroke="#ffed87" stroke-width="1.3"/>
+                <path d="m16 7 2.45 5.3 5.55.65-4.1 3.95 1 5.7-4.9-2.8-4.9 2.8 1-5.7L8 12.95l5.55-.65Z" fill="#fff49e" stroke="#bd690c" stroke-width=".8" stroke-linejoin="round"/>
+            </svg>
+            <span>@Number(Gold)<span class="gold-label"> guld</span></span>
+        </span>
+    }
+    @if (Compact || Xp > 0)
+    {
+        <span class="reward-amount xp" data-reward="xp" title="@($"{Number(Xp)} XP")">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+                <path d="M16 1 28 10 26 21 16 31 6 21 4 10Z" fill="#6367ea" stroke="#3b409c" stroke-linejoin="round" stroke-width="1.5"/>
+                <path d="M16 2 5 10 11 12Z" fill="#bdf7ff"/><path d="M16 2 27 10 21 12Z" fill="#59b9ff"/>
+                <path d="M16 2 11 12H21Z" fill="#f3ffff"/><path d="m5 10 6 2 5 18-9.5-9.5Z" fill="#4d97ff"/>
+                <path d="m27 10-6 2-5 18 9.5-9.5Z" fill="#5941ca"/><path d="m11 12 5 18 5-18Z" fill="#80dfff"/>
+                <path d="m7 6 1.3 3.6L12 11l-3.7 1.3L7 16l-1.3-3.7L2 11l3.7-1.4Z" fill="white"/>
+            </svg>
+            <span>@Number(Xp) XP</span>
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter] public int Gold { get; set; }
+    [Parameter] public long Xp { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    private static string Number(long value) => value.ToString("N0", CultureInfo.GetCultureInfo("da-DK"));
+}

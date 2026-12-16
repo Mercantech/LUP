@@ -29,14 +29,13 @@
 .entry-heading h3::first-letter { text-transform:uppercase; }
 .entry-heading p { margin-top:.3rem; }
 .entry-heading .today { color:var(--blue); font-size:.93rem; }
-.quest-info, .read-info {
+.read-info {
     display:flex; gap:.5rem; align-items:flex-start; margin:1.05rem 0;
-    color:var(--blue); font-weight:500; line-height:1.55; font-size:.92rem;
+    color:var(--muted); font-weight:500; line-height:1.55; font-size:.92rem;
 }
-.quest-info ::deep svg, .read-info ::deep svg { margin-top:.14rem; }
-.quest-info.solved, .save-status { color:var(--green); }
-.read-info { color:var(--muted); }
-.log-page .prompt { font-weight:650; font-size:.97rem; }
+.read-info ::deep svg { margin-top:.14rem; }
+.save-status { color:var(--green); }
+.log-page .prompt { display:block; margin-top:1.05rem; font-weight:650; font-size:.97rem; }
 .log-page textarea, .read-text {
     display:block; font:inherit; font-size:1rem; line-height:1.9rem; width:100%; box-sizing:border-box;
     background:repeating-linear-gradient(transparent 0 calc(1.9rem - 1px),var(--rule) calc(1.9rem - 1px) 1.9rem);

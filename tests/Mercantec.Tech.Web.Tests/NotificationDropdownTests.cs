@@ -212,6 +212,9 @@ public sealed class NotificationDropdownTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.PathAndQuery["/api/".Length..];
+            if (request.Method == HttpMethod.Get && path == "quest-rewards/me")
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(
+                    new QuestRewardOverviewDto(LearningUiTestContext.AccountId, 0, 0, [], [])) };
             if (request.Method != HttpMethod.Get || !path.StartsWith("me/actions", StringComparison.Ordinal))
                 throw new InvalidOperationException($"Unexpected request {request.Method} {path}");
             LastPath = path;

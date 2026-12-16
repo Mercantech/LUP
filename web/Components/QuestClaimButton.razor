@@ -1,0 +1,41 @@
+@inject QuestRewardState Rewards
+@inject IJSRuntime Js
+@implements IDisposable
+
+@if (Rewards.Overview?.Pending.FirstOrDefault(x => x.QuestId == QuestId) is { } reward)
+{
+    <div class="reward-claim">
+        <button type="button" class="action claim-button" @ref="_button" @onclick="Claim"
+                aria-label="@($"Indløs {reward.Title}")" disabled="@Rewards.Claiming.HasValue">
+            @(Rewards.Claiming == QuestId ? "Indløser…" : "Indløs")
+        </button>
+        @if (Rewards.FailedClaim == QuestId)
+        {
+            <small role="alert">@Rewards.ClaimError</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid QuestId { get; set; }
+    private ElementReference _button;
+    protected override void OnInitialized() => Rewards.Changed += Update;
+    private void Update() => _ = InvokeAsync(StateHasChanged);
+    private Task Claim() => Rewards.ClaimAsync(QuestId, Animate);
+
+    private async Task Animate(QuestRewardDto reward)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            await using var animation = await Js.InvokeAsync<IJSObjectReference>("import", timeout.Token, "./js/quest-rewards.js");
+            if (animation is null) return;
+            await animation.InvokeVoidAsync("fly", timeout.Token, _button, reward.Gold, reward.Xp);
+        }
+        catch (Exception ex) when (ex is JSException or OperationCanceledException or ObjectDisposedException)
+        {
+            // The payment has already succeeded, even if navigation removed the source button.
+        }
+    }
+    public void Dispose() => Rewards.Changed -= Update;
+}

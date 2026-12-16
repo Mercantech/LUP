@@ -98,9 +98,7 @@ public partial class ProjectDailyLog : IDisposable
             if (ct.IsCancellationRequested) return;
             _book = updated;
             _drafts.Remove(key);
-            _notice = updated.AwardedNow && updated.Date == updated.Today && updated.CompletedToday
-                ? $"Dagens quest er løst. Du fik {updated.RewardXp} XP og {updated.RewardGold} guld."
-                : "Din log er gemt.";
+            _notice = "Din log er gemt.";
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
         {

@@ -7,8 +7,17 @@ else if (!Auth.IsAuthenticated) { <header class="page-title"><div><h1>Notifikati
 else
 {
     <div class="action-center">
-        <header class="page-title"><div><h1>Notifikationer</h1><p>Dine opgaver, afstemninger, gaver og beskeder.</p></div><button type="button" class="secondary" disabled="@Actions.IsLoading" @onclick="Refresh"><UiIcon Name="loop" />Opdatér</button></header>
+        <header class="page-title"><div><h1>Notifikationer</h1><p>Dine questbelønninger, opgaver, afstemninger, gaver og beskeder.</p></div><button type="button" class="secondary" disabled="@Actions.IsLoading" @onclick="Refresh"><UiIcon Name="loop" />Opdatér</button></header>
         @if (ViewAs.IsActive) { <p class="notification-note">Viser status for @ViewAs.DisplayName på de hold, du underviser.</p> }
+        @if (Actions.Rewards?.Overview?.Pending is { Length: > 0 } rewards)
+        {
+            <section class="notification-rewards" aria-label="Klar til indløsning">
+                @foreach (var reward in rewards)
+                {
+                    <QuestRewardNotice @key="reward.QuestId" Reward="reward" />
+                }
+            </section>
+        }
         @if (Actions.Error is not null)
         {
             <section class="notification-error" role="alert"><UiIcon Name="shield" /><div><h2>Status kunne ikke hentes</h2><p>@Actions.Error</p></div><button class="secondary" disabled="@Actions.IsLoading" @onclick="Refresh">Prøv igen</button></section>
@@ -21,7 +30,7 @@ else
         {
             <section class="notification-summary @Actions.Status.ToString().ToLowerInvariant()" aria-label="Din samlede status">
                 <span class="summary-symbol" aria-hidden="true"><UiIcon Name="@(Actions.Status == ActionCenterStatus.Clear ? "check" : "target")" /></span>
-                <div><h2>@Actions.Label</h2><p>@(Actions.Status == ActionCenterStatus.Clear ? "Du har ingen handlinger, der venter på dig." : "Åbn en handling for at svare, aflevere eller give feedback.")</p></div>
+                <div><h2>@Actions.Label</h2><p>@(Actions.Status == ActionCenterStatus.Clear ? "Du har ingen handlinger, der venter på dig." : Actions.RewardCount > 0 ? "Vælg Indløs for at få guld og XP for en klaret quest." : "Åbn en handling for at svare, aflevere eller give feedback.")</p></div>
             </section>
             @foreach (var severity in new[] { "important", "optional" })
             {

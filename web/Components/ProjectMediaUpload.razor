@@ -6,32 +6,13 @@
 @implements IDisposable
 
 <div class="upload">
-    @if (AutomaticQuest is { Published: true } goal && (!IsVideo || Rules.Length == 0))
-    {
-        <div class="reward" role="status">
-            <a href="@($"/quests/{goal.Id}")">@goal.Title</a>
-            @if (goal.Completed)
-            {
-                <p>Quest løst. I kan stadig uploade en ny version.</p>
-            }
-            else if (AutomationPaused)
-            {
-                <p>Automatisk godkendelse er sat på pause. Filen gemmes kun på projektet.</p>
-            }
-            else
-            {
-                <p>@(IsVideo ? "En gyldig demovideo" : "Et gyldigt projektbillede") løser questen for hele gruppen.</p>
-                <small>Hver elev får kun belønningen én gang.</small>
-            }
-        </div>
-    }
-    else if (IsVideo)
+    @if (IsVideo)
     {
         @if (Rules.Length > 1 || NeedsSelection)
         {
-            <label class="field">Quest, der skal løses
+            <label class="field">Aflevering
                 <select @bind="_quest" @bind:after="NewRequest" disabled="@_busy">
-                    <option value="">Vælg en videoquest</option>
+                    <option value="">Vælg aflevering</option>
                     @foreach (var rule in Rules)
                     {
                         <option value="@rule.QuestId">@rule.Title (@rule.QuestId.ToString("N")[..8]) @(rule.CourseTitle) @(rule.DeadlineUtc is DateTimeOffset date ? HoldTime.Display(date) : "")</option>
@@ -39,22 +20,18 @@
                 </select>
             </label>
         }
-        @if (Chosen is { } target)
+        @if (NeedsSelection)
         {
-            <div class="reward">
-                <a href="@($"/quests/{target.QuestId}")">@target.Title</a>
-                <p>En godkendt videofil løser denne quest for hele gruppen</p>
-                <small>@target.RewardXp XP og @target.RewardGold guld til hver ved første godkendelse</small>
-                @if (target.DeadlineUtc is DateTimeOffset deadline)
-                {
-                    <small>@(deadline < DateTimeOffset.UtcNow ? "Fristen er passeret. Sen aflevering registreres." : "Frist") @HoldTime.Display(deadline)</small>
-                }
-                else { <small>Ingen frist</small> }
-            </div>
+            <p role="status">Afleveringen fra linket er ikke længere tilgængelig. Vælg en anden aflevering.</p>
         }
-        else if (AutomationPaused) { <p>Automatisk godkendelse er sat på pause. Videoen gemmes kun på projektet.</p> }
-        else if (NeedsSelection) { <p>Questen fra linket er ikke tilgængelig. Kontrollér, hvilken quest du vil løse.</p> }
-        else if (Rules.Length == 0) { <p>Videoen gemmes på projektet. Ingen udgivet videoquest gælder for gruppen lige nu.</p> }
+        else if (Chosen?.DeadlineUtc is DateTimeOffset deadline)
+        {
+            <small class="deadline">@(deadline < DateTimeOffset.UtcNow ? "Fristen er passeret. Sen aflevering registreres." : "Frist") @HoldTime.Display(deadline)</small>
+        }
+        else if (AutomationPaused)
+        {
+            <p>Automatisk godkendelse er sat på pause. Videoen gemmes kun på projektet.</p>
+        }
     }
     @if (_file is ProjectCoverProposal proposal)
     {
@@ -130,7 +107,6 @@
     private CancellationTokenSource? _generation;
     private bool _generating;
     [Parameter] public bool AutomationPaused { get; set; }
-    [Parameter] public ProjectQuestSummary? AutomaticQuest { get; set; }
     [Parameter] public ProjectVideoRule[] Rules { get; set; } = [];
     [Parameter] public EventCallback OnReceived { get; set; }
     private IBrowserFile? _file;
