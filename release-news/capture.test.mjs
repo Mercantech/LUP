@@ -457,8 +457,21 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
   }
 });
 
+test('teacher tools preview the character tour without opening it on other visits or saving a dismissal', () => {
+  const scenario = scenarios.find(s => s.id === 'velkommen-til-lup');
+  assert.equal(scenario.route, '/teacher/tools');
+  assert.equal(scenario.link.path, scenario.route);
+  assert.equal(scenario.selector, 'dialog.home-onboarding[open]');
+  const path = '/api/me/onboarding';
+  const steps = JSON.parse(fixtureResponse(path + '?preview=teacher').body);
+  assert.deepEqual(steps.map(step => step.stop), ['welcome', 'courses', 'notes', 'notifications', 'tools']);
+  assert.match(steps[0].text, /LUPP/);
+  assert.deepEqual(JSON.parse(fixtureResponse(path).body), []);
+  assert.equal(fixtureResponse(path, 'PUT').status, 404);
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 83);
+  assert.equal(scenarios.length, 84);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

@@ -28,7 +28,13 @@ else if (PathKey == "badges")
 }
 else if (PathKey == "help")
 {
-    <header class="page-title"><div><h1>Hjælp</h1><p>Find det, du skal bruge i LUP.</p></div></header>
+    <header class="page-title" data-onboarding="help">
+        <div><h1>Hjælp</h1><p>Find det, du skal bruge i LUP.</p></div>
+        @if (Auth.IsAuthenticated && !ViewAs.IsActive && Guid.TryParse(Auth.Subject, out _))
+        {
+            <OnboardingButton Audience="self" Label="Start rundvisningen" />
+        }
+    </header>
     <article class="article">
         @if (Auth.IsAuthenticated)
         {

@@ -110,3 +110,15 @@ main { flex:1; }
 .lup-account-section:last-child {
     padding-bottom: 0;
 }
+
+/* Let the highlight follow the real control, including when mobile navigation wraps. */
+.lup ::deep .app:has(.home-onboarding[open][data-stop="courses"]) [data-onboarding="courses"],
+.lup ::deep .app:has(.home-onboarding[open][data-stop="notes"]) [data-onboarding="notes"],
+.lup ::deep .app:has(.home-onboarding[open][data-stop="notifications"]) [data-onboarding="notifications"],
+.lup ::deep .app:has(.home-onboarding[open][data-stop="help"]) [data-onboarding="help"],
+.lup ::deep .app:has(.home-onboarding[open][data-stop="tools"]) [data-onboarding="tools"] {
+    border-radius: .65rem;
+    outline: 3px solid var(--blue);
+    outline-offset: 6px;
+    box-shadow: 0 0 0 10px var(--tint);
+}

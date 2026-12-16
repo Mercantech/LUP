@@ -19,20 +19,23 @@ public sealed class OnboardingController(AppDbContext db) : ControllerBase
     {
         if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty) return Unauthorized();
 
-        if (preview is not null && !UserClaims.IsTeacher(User)) return Forbid();
-        if (preview is not null && preview != OnboardingStep.Student && preview != OnboardingStep.Teacher)
-            return BadRequest();
+        var teacher = UserClaims.IsTeacher(User);
+        var audience = teacher ? OnboardingStep.Teacher : OnboardingStep.Student;
+        if (preview is not null and not "self")
+        {
+            if (!teacher) return Forbid();
+            if (preview is not (OnboardingStep.Student or OnboardingStep.Teacher)) return BadRequest();
+            audience = preview;
+        }
 
         if (preview is null && await db.OnboardingDismissals.AnyAsync(x => x.UserSub == sub, ct))
             return Array.Empty<OnboardingStepDto>();
 
-        var audience = UserClaims.IsTeacher(User) ? OnboardingStep.Teacher : OnboardingStep.Student;
-        audience = preview ?? audience;
         return await db.OnboardingSteps
             .Where(x => x.Audience == audience)
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.Id)
-            .Select(x => new OnboardingStepDto(x.Title, x.Text))
+            .Select(x => new OnboardingStepDto(x.Title, x.Text, x.Stop))
             .ToArrayAsync(ct);
     }
 

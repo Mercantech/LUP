@@ -20,7 +20,7 @@ else if (!Auth.IsAuthenticated) { <section class="panel"><h2>Åbn dine notesbøg
 else
 {
     @if (_error is not null) { <div class="panel" role="alert">@_error <button class="secondary" @onclick="Load">Prøv igen</button></div> }
-    <nav class="books-tabs" aria-label="Notesbogstyper">
+    <nav class="books-tabs" aria-label="Notesbogstyper" data-onboarding="notes">
         @foreach (var tab in Tabs) { <button class="secondary @(tab.Key == _type ? "is-selected" : "")" aria-pressed="@(tab.Key == _type)" @onclick="() => SelectType(tab.Key)">@tab.Label</button> }
     </nav>
     <div class="books-filters">

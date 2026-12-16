@@ -138,16 +138,26 @@
         <main class="body" id="main-content">
             <CascadingValue Name="LupTheme" Value="@_theme">
                 <CascadingValue Name="LupThemeChanged" Value="@(EventCallback.Factory.Create<string>(this, SetTheme))">
-                    @Body
+                    <CascadingValue Name="StartOnboarding" Value="@((Func<string, Task<bool>>)StartOnboarding)" IsFixed="true">
+                        @Body
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
         </main>
+        @if (Auth.IsAuthenticated && !ViewAs.IsActive && Guid.TryParse(Auth.Subject, out var subject))
+        {
+            <HomeOnboarding @ref="_onboarding" @key="(subject, HomeHref)" Subject="subject" HomePath="@HomeHref" />
+        }
         <footer class="footer"><span class="footer-brand" title="@($"LUP · {_footerName}")">LUP · @_footerName</span><div class="footer-links"><a href="/courses/template">Undervisningsplaner</a><a href="/characters">Karakterer</a><a href="/info">Praktisk information</a><a href="/help">Hjælp</a><a href="/privacy">Privatliv</a><a href="/sources">Om LUP</a></div></footer>
     </div>
 </div>
 
 @code {
     [CascadingParameter(Name = "LupRoutedPage")] public Type? RoutedPage { get; set; }
+
+    private HomeOnboarding? _onboarding;
+    private Task<bool> StartOnboarding(string audience) =>
+        _onboarding?.PreviewAsync(audience) ?? Task.FromResult(false);
 
     private string? FavoriteHref => Auth.IsAuthenticated && !ViewAs.IsActive && RoutedPage is not null
         && RoutedPage != typeof(Pages.NotFound) && RoutedPage != typeof(Pages.LegacyRedirect)

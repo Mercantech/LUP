@@ -1,4 +1,14 @@
 {
+  "rundvisning-med-lupp": {
+    "source": ".tools/onboarding-qa/velkommen-til-lup.png",
+    "crop": null,
+    "size": [513, 484],
+    "bytes": 31526,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "7fca5124 + karakterernes rundvisning",
+    "sourceSha256": "d4dd99e86fe33f7311120e8bcc5b0f9c80a755a08956893efbbfd2187f459512",
+    "note": "Første trin i den lokale underviservejledning med fiktiv konto og blokeret ekstern trafik, optaget med release-news-scenariet velkommen-til-lup."
+  },
   "citatpulje": {
     "source": "tmp/olc3-pool-main.png",
     "crop": null,

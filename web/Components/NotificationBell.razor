@@ -6,7 +6,7 @@
 @inject IJSRuntime Js
 @implements IAsyncDisposable
 
-<div class="notification-control" @ref="_root" @onkeydown="KeyDown">
+<div class="notification-control" data-onboarding="notifications" @ref="_root" @onkeydown="KeyDown">
     <button type="button" class="notification-bell" @ref="_trigger" @onclick="Toggle" aria-label="@($"Notifikationer: {Actions.Label}")" title="@Actions.Label" aria-expanded="@_open.ToString().ToLowerInvariant()" aria-controls="notification-preview" aria-busy="@Actions.IsLoading.ToString().ToLowerInvariant()" data-status="@Actions.Status.ToString().ToLowerInvariant()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M12 2v1" /></svg>
         <span class="notification-indicator" aria-hidden="true"></span>

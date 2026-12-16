@@ -225,6 +225,12 @@ async function prepare(page, id) {
     await page.locator('.history pre').waitFor({ state: 'visible' });
     await page.locator('.nb-editor-root .bn-editor').first().waitFor({ state: 'visible' });
   }
+  if (id === 'velkommen-til-lup') {
+    await page.getByRole('button', { name: 'Se onboarding for undervisere', exact: true }).click();
+    const dialog = page.locator('dialog.home-onboarding[open]');
+    await dialog.getByRole('heading', { name: 'Velkommen til LUP' }).waitFor({ state: 'visible' });
+    await dialog.locator('img.speaker').waitFor({ state: 'visible' });
+  }
   if (id === 'teacher-updates-more') {
     const footer = page.locator('.updates-more');
     await footer.scrollIntoViewIfNeeded();

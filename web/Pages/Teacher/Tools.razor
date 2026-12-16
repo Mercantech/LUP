@@ -33,14 +33,14 @@ else
         <a href="/teacher/tools#opsaetning">Opsætning</a>
     </nav>
     <div class="teacher-tools-sections">
-        @if (Guid.TryParse(Auth.Subject, out var subject))
+        @if (Guid.TryParse(Auth.Subject, out _))
         {
-            <section aria-labelledby="onboarding-tools-title">
-                <h2 id="onboarding-tools-title">Onboarding</h2>
-                <p>Gennemgå velkomsten til LUP, eller vis eleverne, hvordan de kommer i gang.</p>
+            <section aria-labelledby="onboarding-tools-title" data-onboarding="tools">
+                <h2 id="onboarding-tools-title">Rundvisning i LUP</h2>
+                <p>Tag turen med LUPP og vennerne. Elevguiden viser elevens forklaringer på dine egne sider.</p>
                 <div class="actions">
-                    <HomeOnboarding @key="(subject, true)" Subject="subject" PreviewAudience="teacher" TriggerLabel="Se onboarding for undervisere" />
-                    <HomeOnboarding @key="(subject, false)" Subject="subject" PreviewAudience="student" TriggerLabel="Se onboarding for elever" />
+                    <OnboardingButton Audience="teacher" Label="Se onboarding for undervisere" />
+                    <OnboardingButton Audience="student" Label="Se onboarding for elever" />
                 </div>
             </section>
         }

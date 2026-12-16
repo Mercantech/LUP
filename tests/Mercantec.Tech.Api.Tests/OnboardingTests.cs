@@ -2,10 +2,14 @@ using System.Security.Claims;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Data.Migrations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
 namespace Mercantec.Tech.Api.Tests;
 
@@ -23,19 +27,22 @@ public sealed class OnboardingTests : IAsyncLifetime
     public async Task DisposeAsync() => await _connection.DisposeAsync();
 
     [Theory]
-    [InlineData("Student", "Mine handlinger")]
-    [InlineData("Teacher", "Til opfølgning")]
-    public async Task Seeded_welcome_and_dismissal_follow_the_account(string role, string expectedText)
+    [InlineData("Student", "help", "Start rundvisningen")]
+    [InlineData("Teacher", "tools", "Se onboarding for elever")]
+    public async Task Seeded_welcome_and_dismissal_follow_the_account(string role, string lastStop, string replayLabel)
     {
         var account = Guid.NewGuid();
         await using (var db = OpenDatabase())
         {
             var firstSession = For(db, account, role);
             var steps = (await firstSession.Get(default)).Value!;
-            Assert.Equal(4, steps.Length);
-            var step = steps[0];
-            Assert.Equal("Velkommen til LUP", step.Title);
-            Assert.Contains(expectedText, step.Text);
+            Assert.Equal(new[] { "welcome", "courses", "notes", "notifications", lastStop },
+                steps.Select(step => step.Stop));
+            Assert.Equal("Velkommen til LUP", steps[0].Title);
+            Assert.Contains("LUPP", steps[0].Text);
+            Assert.Contains(replayLabel, steps[^1].Text);
+            Assert.Equal(steps, (await firstSession.Get(default, "self")).Value);
+            Assert.Empty(await db.OnboardingDismissals.ToListAsync());
             Assert.IsType<NoContentResult>(await firstSession.Dismiss(new(account), default));
             Assert.IsType<NoContentResult>(await firstSession.Dismiss(new(account), default));
         }
@@ -43,7 +50,10 @@ public sealed class OnboardingTests : IAsyncLifetime
         await using var nextDatabase = OpenDatabase();
         Assert.Empty((await For(nextDatabase, account, role).Get(default)).Value!);
         Assert.Empty((await For(nextDatabase, account, "Admin").Get(default)).Value!);
-        Assert.Equal(4, (await For(nextDatabase, Guid.NewGuid(), role).Get(default)).Value!.Length);
+        var repeat = For(nextDatabase, account, role);
+        Assert.Equal(lastStop, (await repeat.Get(default, "self")).Value![^1].Stop);
+        Assert.Empty((await repeat.Get(default)).Value!);
+        Assert.Equal(5, (await For(nextDatabase, Guid.NewGuid(), role).Get(default)).Value!.Length);
         Assert.Equal(1, await nextDatabase.OnboardingDismissals.CountAsync());
     }
 
@@ -62,8 +72,10 @@ public sealed class OnboardingTests : IAsyncLifetime
 
         var student = For(db, Guid.NewGuid(), "Student");
         Assert.IsType<ConflictResult>(await student.Dismiss(new(Guid.NewGuid()), default));
-        Assert.Equal(new[] { "Find rundt i LUP", "Velkommen til LUP" },
-            (await student.Get(default)).Value!.Take(2).Select(step => step.Title));
+        var steps = (await student.Get(default)).Value!;
+        Assert.Equal(new[] { "Find rundt i LUP", "Velkommen til LUP" }, steps.Take(2).Select(step => step.Title));
+        Assert.Null(steps[0].Stop);
+        Assert.Equal("welcome", steps[1].Stop);
         Assert.Empty(await db.OnboardingDismissals.ToListAsync());
     }
 
@@ -73,15 +85,45 @@ public sealed class OnboardingTests : IAsyncLifetime
         await using var db = OpenDatabase();
         var account = Guid.NewGuid();
         var teacher = For(db, account, "Teacher");
-        Assert.Equal(4, (await teacher.Get(default, "student")).Value!.Length);
+        Assert.Equal(5, (await teacher.Get(default, "student")).Value!.Length);
         Assert.Empty(await db.OnboardingDismissals.ToListAsync());
         await teacher.Dismiss(new(account), default);
         Assert.Empty((await teacher.Get(default)).Value!);
-        Assert.Contains("Mine handlinger", (await teacher.Get(default, "student")).Value![0].Text);
-        Assert.Contains("Til opfølgning", (await teacher.Get(default, "teacher")).Value![0].Text);
+        Assert.Equal("help", (await teacher.Get(default, "student")).Value![^1].Stop);
+        Assert.Equal("tools", (await teacher.Get(default, "teacher")).Value![^1].Stop);
         Assert.Single(await db.OnboardingDismissals.ToListAsync());
-        Assert.IsType<ForbidResult>((await For(db, Guid.NewGuid(), "Student").Get(default, "teacher")).Result);
+        var student = For(db, Guid.NewGuid(), "Student");
+        Assert.IsType<ForbidResult>((await student.Get(default, "teacher")).Result);
+        Assert.IsType<ForbidResult>((await student.Get(default, "student")).Result);
         Assert.IsType<BadRequestResult>((await teacher.Get(default, "unknown")).Result);
+    }
+
+    [Fact]
+    public async Task Migration_updates_original_guides_but_keeps_local_edits_and_dismissals()
+    {
+        await using var db = OpenDatabase();
+        var account = Guid.NewGuid();
+        await For(db, account, "Student").Dismiss(new(account), default);
+        await db.OnboardingSteps.ExecuteDeleteAsync();
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE onboarding_steps DROP COLUMN Stop");
+
+        var generator = db.GetService<IMigrationsSqlGenerator>();
+        var legacySeeds = new HomeOnboarding().UpOperations.Concat(new OnboardingGuideSteps().UpOperations)
+            .OfType<InsertDataOperation>().ToArray();
+        foreach (var command in generator.Generate(legacySeeds, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        await db.Database.ExecuteSqlRawAsync("UPDATE onboarding_steps SET Text = 'Lokalt indhold' WHERE Id = -3");
+
+        foreach (var command in generator.Generate(new OnboardingTourStops().UpOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+
+        var steps = await db.OnboardingSteps.ToListAsync();
+        Assert.Equal(10, steps.Count);
+        var custom = Assert.Single(steps, s => s.Id == -3);
+        Assert.Equal("Lokalt indhold", custom.Text);
+        Assert.Null(custom.Stop);
+        Assert.All(steps.Where(s => s.Id != -3), s => Assert.NotNull(s.Stop));
+        Assert.Empty((await For(db, account, "Student").Get(default)).Value!);
     }
 
     private AppDbContext OpenDatabase() => new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);

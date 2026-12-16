@@ -1,43 +1,150 @@
 .home-onboarding {
-    box-sizing: border-box;
-    width: min(28rem, calc(100% - 2rem));
-    max-height: calc(100dvh - 2rem);
+    --pad: clamp(1.1rem, 3.6vw, 2rem);
+    width: min(32rem, calc(100% - 1.5rem));
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
     margin: auto;
-    padding: clamp(1rem, 5vw, 1.75rem);
+    padding: 0;
+    background: var(--paper);
     color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 1.35rem;
+    box-shadow: 0 16px 70px #08163040, 0 3px 12px #08163012;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+
+.home-onboarding::backdrop { background: #07162b99; }
+.home-onboarding.tour::backdrop { background: #07162b26; }
+.home-onboarding.tour {
+    width: min(39rem, calc(100% - 1.5rem));
+    margin-bottom: max(1rem, env(safe-area-inset-bottom), 5dvh);
+    max-height: calc(100dvh - 3rem);
+}
+
+.guide-head, .guide-actions, .guide-progress {
+    display: flex;
+    align-items: center;
+}
+
+.guide-head {
+    justify-content: space-between;
+    padding: .5rem var(--pad) .25rem;
+    gap: .75rem;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.guide-progress { margin-right: auto; gap: .25rem; width: min(7rem, 25%); }
+.guide-progress span { height: .3125rem; border-radius: .25rem; flex: 1; background: var(--rule); }
+.guide-progress .visited { background: var(--blue); }
+
+.home-onboarding button { min-height: 44px; font-size: .9375rem; border-radius: .65rem; }
+.home-onboarding .skip {
+    font-size: .875rem;
+    font-weight: 500;
+    padding: 0 .4rem;
+    margin-right: -.4rem;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    text-decoration-color: var(--muted);
+}
+.home-onboarding .skip:hover { color: var(--blue); }
+.home-onboarding button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.welcome { text-align: center; }
+.welcome .guide-head { background: var(--tint); }
+.guide-portraits {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.welcome .guide-portraits {
+    position: relative;
+    isolation: isolate;
+    padding: .75rem 0 1.35rem;
+    overflow: clip;
+    background: var(--tint);
+}
+.welcome .guide-portraits::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 56% -15% -40%;
+    border-radius: 50%;
+    background: var(--paper);
+}
+.guide-portraits img { object-fit: contain; aspect-ratio: 1; animation: greet .35s ease-out; }
+.speaker { width: 100%; }
+.welcome .speaker { width: min(40%, 12rem, 25dvh); z-index: 1; }
+.friend { width: min(29%, 8.5rem, 18dvh); margin: 0 -3% .4rem; }
+.friend:first-child { rotate: -8deg; }
+.friend:last-child { rotate: 8deg; }
+.welcome .guide-copy { padding: 0 var(--pad); }
+.guide-copy { min-width: 0; }
+.home-onboarding h2 {
+    margin: 0 0 .5rem;
+    font-size: clamp(1.3rem, 4vw, 1.65rem);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+.welcome h2 { font-size: clamp(1.6rem, 6vw, 2.125rem); }
+.home-onboarding p { margin: 0; line-height: 1.55; font-size: 1rem; text-wrap: pretty; }
+.home-onboarding .guide-name { color: var(--blue); margin-bottom: .15rem; font-size: .875rem; font-weight: 700; }
+.tour .guide-scene {
+    display: grid;
+    align-items: center;
+    grid-template-columns: min(28%, 9rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: .35rem var(--pad) 0;
+}
+.guide-actions { gap: .65rem; justify-content: flex-end; padding: 1.3rem var(--pad) var(--pad); }
+.guide-actions .action { padding-inline: 1.25rem; }
+.welcome .guide-actions { justify-content: center; }
+.welcome .action { min-height: 48px; }
+.home-onboarding ::deep .ui-icon { width: 1.15rem; height: 1.15rem; }
+.onboarding-save {
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem;
+    max-width: calc(100% - 2rem);
+    border-radius: .75rem;
     background: var(--paper);
     border: 1px solid var(--rule);
-    border-radius: 12px;
-    box-shadow: 0 18px 60px #0004;
 }
-
-.home-onboarding::backdrop { background: #09141da6; }
-
-.onboarding-mark {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 1rem;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: var(--bg);
-}
-
-.home-onboarding h2 { margin: 0; font-size: 1.5rem; }
-.home-onboarding p { margin: .5rem 0 0; line-height: 1.55; }
-.home-onboarding .onboarding-progress { color: var(--muted); margin: 0 0 .5rem; font-size: .875rem; }
-
-.home-onboarding form,
-.onboarding-save {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem;
-}
-
-.home-onboarding form { justify-content: flex-end; margin: 1.25rem 0 0; }
-.home-onboarding button { min-height: 44px; }
-.home-onboarding button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.onboarding-save { margin-block: .75rem; }
 .onboarding-save p { margin: 0; }
+
+@keyframes greet {
+    from { opacity: 0; transform: translateY(.5rem) scale(.94); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .guide-portraits img { animation: none; }
+}
+@media (max-width: 540px) {
+    .home-onboarding.tour { margin-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+    .tour .guide-scene { display: block; }
+    .tour .guide-portraits { float: left; width: 4.5rem; margin: -.4rem .8rem 0 0; }
+    .tour h2 { min-height: 1.9rem; }
+    .tour #onboarding-text { padding-top: .55rem; clear: left; }
+    .guide-actions { padding-top: 1rem; }
+    .tour .guide-actions > * { flex: 1; }
+    .home-onboarding h2 { hyphens: auto; }
+}
+@media (max-height: 480px) {
+    .home-onboarding.tour { margin-bottom: .65rem; max-height: 65dvh; }
+    .guide-head { padding-block: 0; }
+    .guide-actions { padding-block: .5rem .75rem; }
+    .tour .guide-portraits { width: 4.5rem; }
+    .tour .guide-scene { grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .home-onboarding p { font-size: .9rem; }
+}

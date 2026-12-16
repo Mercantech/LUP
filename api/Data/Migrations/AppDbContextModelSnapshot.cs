@@ -4522,6 +4522,10 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Stop")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -4542,7 +4546,8 @@ namespace Mercantec.Tech.Api.Data.Migrations
                             Id = -1,
                             Audience = "student",
                             SortOrder = 1,
-                            Text = "Start i Mine hold. Her finder du dine forløb, quests og afleveringer. Under Mine handlinger kan du se, hvad der venter på dig.",
+                            Stop = "welcome",
+                            Text = "Hej! Jeg er LUPP. Mine venner og jeg viser dig, hvor du finder dine opgaver, skriver noter og ser feedback.",
                             Title = "Velkommen til LUP"
                         },
                         new
@@ -4550,7 +4555,8 @@ namespace Mercantec.Tech.Api.Data.Migrations
                             Id = -2,
                             Audience = "teacher",
                             SortOrder = 1,
-                            Text = "Start i Mine hold for at åbne undervisning, quests og afstemninger. Under Til opfølgning finder du afleveringer, der venter på feedback.",
+                            Stop = "welcome",
+                            Text = "Hej! Jeg er LUPP. Mine venner og jeg viser dig, hvor du opretter hold, deler noter og følger op på afleveringer.",
                             Title = "Velkommen til LUP"
                         },
                         new
@@ -4558,48 +4564,72 @@ namespace Mercantec.Tech.Api.Data.Migrations
                             Id = -3,
                             Audience = "student",
                             SortOrder = 2,
-                            Text = "Åbn et hold og vælg Quests og afleveringer. Her kan du læse opgaven og aflevere dit arbejde. Kig i Mine handlinger for at følge op på feedback.",
-                            Title = "Find dine opgaver"
+                            Stop = "courses",
+                            Text = "Her dukker dit hold op, når din underviser har tilføjet dig. Vælg »Quests og afleveringer« på holdet for at se dine opgaver.",
+                            Title = "Mine hold"
                         },
                         new
                         {
                             Id = -4,
                             Audience = "student",
                             SortOrder = 3,
-                            Text = "Åbn Din notesbog fra forsiden for at samle faglige noter. Brug Skriv logbog til at fortælle, hvad du har arbejdet med, og hvad du har lært.",
-                            Title = "Saml dine noter"
+                            Stop = "notes",
+                            Text = "Jeg skriver mine idéer ned, mens jeg husker dem. Vælg »Mine og delte«, og åbn »Min notesbog« for at skrive noter og logbog.",
+                            Title = "Notesbøger"
+                        },
+                        new
+                        {
+                            Id = -9,
+                            Audience = "student",
+                            SortOrder = 4,
+                            Stop = "notifications",
+                            Text = "Har du fået feedback? Tryk på klokken, og vælg »Se alle notifikationer«. Her finder du også nye opgaver og frister.",
+                            Title = "Notifikationer"
                         },
                         new
                         {
                             Id = -5,
                             Audience = "student",
-                            SortOrder = 4,
-                            Text = "Brug Favoritter på forsiden til dine vigtigste sider. I avatarmenuen finder du din profil og Hjælp, når du har brug for at finde vej igen.",
-                            Title = "Gør LUP til dit eget"
+                            SortOrder = 5,
+                            Stop = "help",
+                            Text = "Tak for turen! Du finder os igen i avatarmenuen under »Hjælp«. Vælg »Start rundvisningen«, hvis du vil med en gang til.",
+                            Title = "Hjælp"
                         },
                         new
                         {
                             Id = -6,
                             Audience = "teacher",
                             SortOrder = 2,
-                            Text = "Åbn et hold for at finde forløb, quests, materialer og kalender. I Notesbøger og forløbseditor kan du skrive og udgive undervisningssider.",
-                            Title = "Planlæg og del undervisning"
+                            Stop = "courses",
+                            Text = "Vælg »Nyt hold« for at komme i gang. Har du allerede et hold? Brug genvejen »Forløb« på holdet til at åbne undervisningen.",
+                            Title = "Mine hold"
+                        },
+                        new
+                        {
+                            Id = -10,
+                            Audience = "teacher",
+                            SortOrder = 3,
+                            Stop = "notes",
+                            Text = "Jeg samler teorien ét sted. Vælg »Ny notesbog« for at skrive og udgive sider, eller åbn »Elevnotesbøger« for at læse elevernes noter.",
+                            Title = "Notesbøger"
                         },
                         new
                         {
                             Id = -7,
                             Audience = "teacher",
-                            SortOrder = 3,
-                            Text = "Brug Til opfølgning til at finde afleveringer, der venter på feedback. I Elevnotesbøger kan du læse og kommentere elevernes noter og logbøger.",
-                            Title = "Følg elevernes arbejde"
+                            SortOrder = 4,
+                            Stop = "notifications",
+                            Text = "Mangler en aflevering feedback? Tryk på klokken, og vælg »Se alle notifikationer«. Her kan du gå direkte til elevens arbejde.",
+                            Title = "Notifikationer"
                         },
                         new
                         {
                             Id = -8,
                             Audience = "teacher",
-                            SortOrder = 4,
-                            Text = "Åbn Underviserværktøjer fra avatarmenuen for at finde kalender, afstemninger og videnstjek. Her kan du også genåbne denne guide og se elevernes onboarding.",
-                            Title = "Find værktøjerne igen"
+                            SortOrder = 5,
+                            Stop = "tools",
+                            Text = "Skal klassen også med på tur? Åbn »Underviserværktøjer« i avatarmenuen, og vælg »Se onboarding for elever«.",
+                            Title = "Underviserværktøjer"
                         });
                 });
 

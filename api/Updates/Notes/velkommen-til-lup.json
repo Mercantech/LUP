@@ -1,5 +1,7 @@
 {
-  "date": "2026-11-27",
-  "title": "En kort velkomst på forsiden",
-  "description": "Elever og undervisere får en guide i fire korte trin med Tilbage og Næste. LUP husker, når du afslutter eller springer over. I Underviserværktøjer kan du åbne både elevens og underviserens onboarding igen."
+  "date": "2026-12-16",
+  "title": "LUPP og vennerne viser nye brugere rundt",
+  "description": "Første gang du åbner forsiden, kan du følge karaktererne til Mine hold, Notesbøger og Notifikationer. Vælg Næste eller Tilbage for at skifte side. LUP husker, når du afslutter eller springer over. Åbn Hjælp og vælg Start rundvisningen for at tage turen igen. I Underviserværktøjer kan du også vælge Se onboarding for elever.",
+  "link": { "path": "/help", "label": "Åbn rundvisningen under Hjælp" },
+  "after": { "id": "rundvisning-med-lupp", "alt": "LUPP vinker mellem Gitmejsen og Raymond over knappen Start rundvisningen." }
 }

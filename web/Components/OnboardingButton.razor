@@ -1,0 +1,23 @@
+<button type="button" class="secondary" disabled="@_loading" aria-haspopup="dialog" @onclick="Start">
+    @(_loading ? "Henter rundvisning…" : Label)
+</button>
+@if (_failed)
+{
+    <p role="alert">Rundvisningen kunne ikke åbnes. Prøv igen.</p>
+}
+
+@code {
+    [CascadingParameter(Name = "StartOnboarding")] public Func<string, Task<bool>>? StartOnboarding { get; set; }
+    [Parameter, EditorRequired] public string Audience { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    private bool _loading, _failed;
+
+    private async Task Start()
+    {
+        _loading = true;
+        _failed = false;
+        try { _failed = StartOnboarding is null || !await StartOnboarding(Audience); }
+        finally { _loading = false; }
+    }
+}

@@ -15,6 +15,7 @@ public partial class AppDbContext
             step.ToTable("onboarding_steps");
             step.HasKey(x => x.Id);
             step.Property(x => x.Audience).HasMaxLength(12).IsRequired();
+            step.Property(x => x.Stop).HasMaxLength(32);
             step.Property(x => x.Title).HasMaxLength(120).IsRequired();
             step.Property(x => x.Text).HasMaxLength(1000).IsRequired();
             step.HasData(
@@ -23,64 +24,90 @@ public partial class AppDbContext
                     Id = -1,
                     Audience = OnboardingStep.Student,
                     SortOrder = 1,
+                    Stop = "welcome",
                     Title = "Velkommen til LUP",
-                    Text = "Start i Mine hold. Her finder du dine forløb, quests og afleveringer. Under Mine handlinger kan du se, hvad der venter på dig."
+                    Text = "Hej! Jeg er LUPP. Mine venner og jeg viser dig, hvor du finder dine opgaver, skriver noter og ser feedback."
                 },
                 new OnboardingStep
                 {
                     Id = -2,
                     Audience = OnboardingStep.Teacher,
                     SortOrder = 1,
+                    Stop = "welcome",
                     Title = "Velkommen til LUP",
-                    Text = "Start i Mine hold for at åbne undervisning, quests og afstemninger. Under Til opfølgning finder du afleveringer, der venter på feedback."
+                    Text = "Hej! Jeg er LUPP. Mine venner og jeg viser dig, hvor du opretter hold, deler noter og følger op på afleveringer."
                 },
                 new OnboardingStep
                 {
                     Id = -3,
                     Audience = OnboardingStep.Student,
                     SortOrder = 2,
-                    Title = "Find dine opgaver",
-                    Text = "Åbn et hold og vælg Quests og afleveringer. Her kan du læse opgaven og aflevere dit arbejde. Kig i Mine handlinger for at følge op på feedback."
+                    Stop = "courses",
+                    Title = "Mine hold",
+                    Text = "Her dukker dit hold op, når din underviser har tilføjet dig. Vælg »Quests og afleveringer« på holdet for at se dine opgaver."
                 },
                 new OnboardingStep
                 {
                     Id = -4,
                     Audience = OnboardingStep.Student,
                     SortOrder = 3,
-                    Title = "Saml dine noter",
-                    Text = "Åbn Din notesbog fra forsiden for at samle faglige noter. Brug Skriv logbog til at fortælle, hvad du har arbejdet med, og hvad du har lært."
+                    Stop = "notes",
+                    Title = "Notesbøger",
+                    Text = "Jeg skriver mine idéer ned, mens jeg husker dem. Vælg »Mine og delte«, og åbn »Min notesbog« for at skrive noter og logbog."
+                },
+                new OnboardingStep
+                {
+                    Id = -9,
+                    Audience = OnboardingStep.Student,
+                    SortOrder = 4,
+                    Stop = "notifications",
+                    Title = "Notifikationer",
+                    Text = "Har du fået feedback? Tryk på klokken, og vælg »Se alle notifikationer«. Her finder du også nye opgaver og frister."
                 },
                 new OnboardingStep
                 {
                     Id = -5,
                     Audience = OnboardingStep.Student,
-                    SortOrder = 4,
-                    Title = "Gør LUP til dit eget",
-                    Text = "Brug Favoritter på forsiden til dine vigtigste sider. I avatarmenuen finder du din profil og Hjælp, når du har brug for at finde vej igen."
+                    SortOrder = 5,
+                    Stop = "help",
+                    Title = "Hjælp",
+                    Text = "Tak for turen! Du finder os igen i avatarmenuen under »Hjælp«. Vælg »Start rundvisningen«, hvis du vil med en gang til."
                 },
                 new OnboardingStep
                 {
                     Id = -6,
                     Audience = OnboardingStep.Teacher,
                     SortOrder = 2,
-                    Title = "Planlæg og del undervisning",
-                    Text = "Åbn et hold for at finde forløb, quests, materialer og kalender. I Notesbøger og forløbseditor kan du skrive og udgive undervisningssider."
+                    Stop = "courses",
+                    Title = "Mine hold",
+                    Text = "Vælg »Nyt hold« for at komme i gang. Har du allerede et hold? Brug genvejen »Forløb« på holdet til at åbne undervisningen."
+                },
+                new OnboardingStep
+                {
+                    Id = -10,
+                    Audience = OnboardingStep.Teacher,
+                    SortOrder = 3,
+                    Stop = "notes",
+                    Title = "Notesbøger",
+                    Text = "Jeg samler teorien ét sted. Vælg »Ny notesbog« for at skrive og udgive sider, eller åbn »Elevnotesbøger« for at læse elevernes noter."
                 },
                 new OnboardingStep
                 {
                     Id = -7,
                     Audience = OnboardingStep.Teacher,
-                    SortOrder = 3,
-                    Title = "Følg elevernes arbejde",
-                    Text = "Brug Til opfølgning til at finde afleveringer, der venter på feedback. I Elevnotesbøger kan du læse og kommentere elevernes noter og logbøger."
+                    SortOrder = 4,
+                    Stop = "notifications",
+                    Title = "Notifikationer",
+                    Text = "Mangler en aflevering feedback? Tryk på klokken, og vælg »Se alle notifikationer«. Her kan du gå direkte til elevens arbejde."
                 },
                 new OnboardingStep
                 {
                     Id = -8,
                     Audience = OnboardingStep.Teacher,
-                    SortOrder = 4,
-                    Title = "Find værktøjerne igen",
-                    Text = "Åbn Underviserværktøjer fra avatarmenuen for at finde kalender, afstemninger og videnstjek. Her kan du også genåbne denne guide og se elevernes onboarding."
+                    SortOrder = 5,
+                    Stop = "tools",
+                    Title = "Underviserværktøjer",
+                    Text = "Skal klassen også med på tur? Åbn »Underviserværktøjer« i avatarmenuen, og vælg »Se onboarding for elever«."
                 });
         });
 

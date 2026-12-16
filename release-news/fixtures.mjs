@@ -477,6 +477,13 @@ export function fixtureResponse(urlLike, method = 'GET') {
   }
   if (p === 'me') return json({ sub: T, name: 'Underviser QA', email: 'underviser@example.test', roles: ['Teacher'] });
   if (p === 'me/profile') return json({ displayName: 'Underviser QA' });
+  if (p === 'me/onboarding') return json(url.searchParams.get('preview') === 'teacher' ? [
+    { stop: 'welcome', title: 'Velkommen til LUP', text: 'Hej! Jeg er LUPP. Mine venner og jeg viser dig, hvor du opretter hold, deler noter og følger op på afleveringer.' },
+    { stop: 'courses', title: 'Mine hold', text: 'Vælg »Nyt hold« for at komme i gang. Har du allerede et hold? Brug genvejen »Forløb« på holdet til at åbne undervisningen.' },
+    { stop: 'notes', title: 'Notesbøger', text: 'Jeg samler teorien ét sted. Vælg »Ny notesbog« for at skrive og udgive sider, eller åbn »Elevnotesbøger« for at læse elevernes noter.' },
+    { stop: 'notifications', title: 'Notifikationer', text: 'Mangler en aflevering feedback? Tryk på klokken, og vælg »Se alle notifikationer«. Her kan du gå direkte til elevens arbejde.' },
+    { stop: 'tools', title: 'Underviserværktøjer', text: 'Skal klassen også med på tur? Åbn »Underviserværktøjer« i avatarmenuen, og vælg »Se onboarding for elever«.' }
+  ] : []);
   if (p === 'me/samspil') return json({ subject: T, result: { code: 'ISTP', length: 60, createdAt: stamp } });
   if (p === 'me/cv') return json({
     subject: T, version: fixtureId(941),
