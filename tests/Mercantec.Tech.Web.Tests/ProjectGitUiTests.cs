@@ -52,11 +52,13 @@ public sealed class ProjectGitUiTests
         Assert.True(page.FindAll("button").Single(b => b.TextContent.Trim() == "Gem på GitHub").HasAttribute("disabled"));
     }
 
-    [Fact]
-    public async Task Public_repo_can_be_read_while_the_student_waits_for_write_access()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("GitHub gav ikke adgang.")]
+    public async Task Public_repo_can_be_read_while_the_student_waits_for_write_access(string? issue)
     {
         const string url = "https://github.com/Mercantec-GHC/spil-ravne";
-        var state = new ProjectGitState("access", null, "Mercantec-GHC/spil-ravne", url, "main", null,
+        var state = new ProjectGitState("access", issue, "Mercantec-GHC/spil-ravne", url, "main", null,
             true, [], 1, [new("Elev", "unlinked", true)], true, IsPublic: true);
         using var api = new Transport(req =>
         {
@@ -70,7 +72,13 @@ public sealed class ProjectGitUiTests
         });
         await using var ctx = await LearningUiTestContext.CreateAsync(api);
         var page = ctx.Render<ProjectGitPanel>(p => p.Add(x => x.ProjectId, Guid.NewGuid()));
-        page.WaitForAssertion(() => Assert.Contains("Tjek skriveadgang", page.Markup));
+        if (issue == null) page.WaitForAssertion(() => Assert.Contains("Tjek skriveadgang", page.Markup));
+        else
+        {
+            Assert.Contains(issue, page.WaitForElement(".access details").TextContent);
+            Assert.Single(page.FindAll(".access button"), b => b.TextContent == "Prøv GitHub igen");
+            Assert.Empty(page.FindAll(".project-git > [role=alert]"));
+        }
         Assert.Contains("Afventer skriveadgang", page.Markup);
         Assert.NotEmpty(page.FindAll($"a[href='{url}']"));
         Assert.Contains("Spil.csproj", page.WaitForElement(".git-files button.entry").TextContent);

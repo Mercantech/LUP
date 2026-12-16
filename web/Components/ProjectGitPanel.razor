@@ -53,6 +53,7 @@
     @if (Error != null) { <p class="feedback" role="alert">@Error</p> }
     @if (_git is { } git)
     {
+        var accessIssue = url != null && git.Status == "access" && git.Error != null;
         var canRename = git.CanRenameRepository && (git.CanEdit || CanManage) && git.FullName != null;
         @if (canRename && _expectedName != null && git.FullName is { } fullName)
         {
@@ -73,8 +74,8 @@
                 </div>
             </form>
         }
-        @if (git.Status != "setup" && git.Error != null) { <p class="feedback" role="alert">@git.Error</p> }
-        @if ((git.CanEdit || CanManage) && (git.Status == "pending" || git.Error != null && git.Status is not ("setup" or "paused" or "choice")))
+        @if (!accessIssue && git.Status != "setup" && git.Error != null) { <p class="feedback" role="alert">@git.Error</p> }
+        @if (!accessIssue && (git.CanEdit || CanManage) && (git.Status == "pending" || git.Error != null && git.Status is not ("setup" or "paused" or "choice")))
         {
             <button type="button" class="secondary" disabled="@Busy" @onclick="Retry">@(git.Error != null ? "Prøv GitHub igen" : "Opret repository nu")</button>
         }
@@ -147,9 +148,9 @@
                             <h3><UiIcon Name="people" />Gruppens adgang</h3>
                             <button type="button" class="refresh" title="Opdatér status" aria-label="Opdatér status" disabled="@Busy" @onclick="Load"><UiIcon Name="loop" /></button>
                         </div>
-                        @if (git.Status is not ("ready" or "setup" or "choice" or "paused"))
+                        @if (!accessIssue && git.Status is not ("ready" or "setup" or "choice" or "paused"))
                         {
-                            <strong role="status">@(git is { IsPublic: true, Status: "access", Error: null } ? "Tjek skriveadgang" : Label(git.Status))</strong>
+                            <strong role="status">@(git is { IsPublic: true, Status: "access" } ? "Tjek skriveadgang" : Label(git.Status))</strong>
                         }
                         <ul class="members">
                             @foreach (var member in git.Members)
@@ -168,6 +169,19 @@
                                 </li>
                             }
                         </ul>
+                        @if (accessIssue)
+                        {
+                            <div class="access-issue">
+                                <details>
+                                    <summary>@(git.IsPublic ? "Skriveadgang er ikke bekræftet" : "Adgang er ikke bekræftet")</summary>
+                                    <p>@git.Error</p>
+                                </details>
+                                @if (git.CanEdit || CanManage)
+                                {
+                                    <button type="button" class="secondary" disabled="@Busy" @onclick="Retry">Prøv GitHub igen</button>
+                                }
+                            </div>
+                        }
                         @if (git.CanEdit && git.Members.Any(m => m.IsMe))
                         {
                             @if (git.Members.Any(m => m.IsMe && m.Status == "invited"))

@@ -162,6 +162,17 @@
 .granted ::deep svg { width: 16px; height: 16px; stroke-width: 2.4; }
 .waiting, .access [role=status] { color: var(--orange); }
 .access p { font-size: .9rem; margin-top: 14px; }
+.access-issue {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+}
+.access-issue summary { font-size: .86rem; font-weight: 600; color: var(--orange); cursor: pointer; }
+.access-issue summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.access-issue p { font-size: .83rem; margin-top: 6px; }
+.project-git > .secondary { justify-self: start; }
 .access .actions > * { width: 100%; min-width: 0; }
 .access .field select { width: 100%; }
 .repo-aside .details ::deep .repo-visibility {
