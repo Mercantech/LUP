@@ -15,6 +15,15 @@ const COURSE_LINK = { path: '/courses', label: 'Åbn dine hold' };
 const SCENARIOS = [{ id: 'page', title: 'Forløb', link: COURSE_LINK }, { id: 'new-page', title: 'Ny side' }];
 const ENTRY = { id: 'better-course', title: 'Et tydeligere forløb', description: 'Find den næste opgave direkte fra forløbet.', scenarioId: 'page', link: COURSE_LINK };
 
+test('the observer starts with the shipped screenshot inventory and enforces the API limit', async () => {
+  const scenarios = JSON.parse(await fs.readFile(new URL('./scenarios.json', import.meta.url), 'utf8'));
+  const worker = new ReleaseNewsWorker({ dataDir: '.', scenarios });
+  assert.equal(worker.scenarioIds.size, scenarios.length);
+  const inventory = Array.from({ length: 129 }, (_, i) => ({ id: 'page-' + i, title: 'Side ' + i }));
+  assert.doesNotThrow(() => new ReleaseNewsWorker({ dataDir: '.', scenarios: inventory.slice(0, 128) }));
+  assert.throws(() => new ReleaseNewsWorker({ dataDir: '.', scenarios: inventory }), /Invalid screenshot scenario inventory/);
+});
+
 async function temporary(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'lup-release-worker-'));
   t.after(async () => { await fs.rm(directory, { recursive: true, force: true }); });

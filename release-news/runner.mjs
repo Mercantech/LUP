@@ -14,6 +14,7 @@ import {
 const exec = promisify(execFile);
 const REPOSITORY = 'https://github.com/Mercantech/Mercantec.tech.git';
 const REVIEWED_COPY = 'api/Updates/reviewed.json';
+const MAX_SCENARIOS = 128; // Same bound as PlatformUpdatesAutomationValidation.MaxScenarios.
 
 /** One durable cursor per worker volume. Dependencies are injected by tests. */
 export class ReleaseNewsWorker {
@@ -23,7 +24,7 @@ export class ReleaseNewsWorker {
     this.deps = dependencies;
     this.scenarios = scenarios.map(({ id, title, link }) => ({ id, title, ...(link ? { link } : {}) }));
     this.scenarioIds = new Set(this.scenarios.map(item => item.id));
-    if (!this.scenarios.length || this.scenarios.length > 80 || this.scenarioIds.size !== this.scenarios.length
+    if (!this.scenarios.length || this.scenarios.length > MAX_SCENARIOS || this.scenarioIds.size !== this.scenarios.length
         || this.scenarios.some(item => !/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id) || typeof item.title !== 'string'
           || !item.title.trim() || (item.link && !validFeatureLink(item.link)))) {
       throw new Error('Invalid screenshot scenario inventory.');

@@ -371,6 +371,20 @@ public sealed class PlatformUpdatesAutomationTests
     private static PlatformUpdatesAnalyzeRequest AnalysisRequest() => new(Previous, Commit,
         "diff --git a/web/Pages/Test.razor b/web/Pages/Test.razor\n+<button>Find noter</button>",
         ["web/Pages/Test.razor"], [new("notesbog", "Notesbogens søgning")], ["Kasper"]);
+    [Fact]
+    public void Scenario_inventory_limit_matches_the_observer_for_analysis_and_capture_state()
+    {
+        var scenarios = Enumerable.Range(1, 128).Select(i => new PlatformUpdatesScenario($"page-{i}", $"Side {i}")).ToArray();
+        var request = AnalysisRequest() with { Scenarios = scenarios };
+        var state = ReadyState() with { ScenarioCount = scenarios.Length };
+        PlatformUpdatesAutomationValidation.Analyze(request);
+        PlatformUpdatesAutomationValidation.State(state);
+        Assert.Throws<PlatformUpdatesAutomationException>(() =>
+            PlatformUpdatesAutomationValidation.Analyze(request with { Scenarios = [.. scenarios, new("more", "Mere")] }));
+        Assert.Throws<PlatformUpdatesAutomationException>(() =>
+            PlatformUpdatesAutomationValidation.State(state with { ScenarioCount = scenarios.Length + 1 }));
+    }
+
     private static PlatformUpdatesAutomationState ReadyState() => new(Commit, Revision,
         new DateTimeOffset(2026, 11, 9, 12, 0, 0, TimeSpan.Zero), "ready", true, Commit, Revision, 2, 3);
     private static PlatformUpdatesPublishRequest Publication() => new(Previous, Commit, Revision,

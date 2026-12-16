@@ -40,6 +40,8 @@ public sealed class PlatformUpdatesAutomationException(string code, int status =
 
 internal static class PlatformUpdatesAutomationValidation
 {
+    // Keep in sync with MAX_SCENARIOS in the release-news observer.
+    private const int MaxScenarios = 128;
     private static readonly Regex CommitPattern = new("\\A[0-9a-f]{40}\\z", RegexOptions.CultureInvariant);
     private static readonly Regex RevisionPattern = new("\\A[0-9a-f]{64}\\z", RegexOptions.CultureInvariant);
     private static readonly Regex SlugPattern = new("\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant);
@@ -63,7 +65,7 @@ internal static class PlatformUpdatesAutomationValidation
             || request.Diff is null || request.Diff.Length > 160_000
             || request.ChangedFiles is null || request.ChangedFiles.Length > 500
             || request.ChangedFiles.Any(file => !IsText(file, 400))
-            || request.Scenarios is null || request.Scenarios.Length > 80
+            || request.Scenarios is null || request.Scenarios.Length > MaxScenarios
             || request.Scenarios.Any(scenario => scenario is null || !IsId(scenario.Id) || !IsText(scenario.Title, 200) || !IsLink(scenario.Link))
             || request.Scenarios.Select(scenario => scenario.Id).Distinct(StringComparer.Ordinal).Count() != request.Scenarios.Length)
             throw new PlatformUpdatesAutomationException("invalid_analysis_request");
@@ -74,7 +76,7 @@ internal static class PlatformUpdatesAutomationValidation
         if (state is null || !IsCommit(state.Commit) || !IsRevision(state.Revision)
             || state.CapturedAtUtc is null || state.CapturedAtUtc == default(DateTimeOffset)
             || state.Status is not ("ready" or "empty")
-            || state.CaptureSuccessCount < 0 || state.ScenarioCount < state.CaptureSuccessCount || state.ScenarioCount > 80
+            || state.CaptureSuccessCount < 0 || state.ScenarioCount < state.CaptureSuccessCount || state.ScenarioCount > MaxScenarios
             || state.BaselineRecorded && state.CaptureSuccessCount < 1
             || state.LastProcessedCommit is not null && !IsCommit(state.LastProcessedCommit)
             || state.LastProcessedRevision is not null && !IsRevision(state.LastProcessedRevision))
