@@ -41,6 +41,10 @@ function isAuthRuntimeAsset(url) {
     return url.origin === baseUrl.origin && url.pathname === '/js/auth-storage.js';
 }
 
+function isScopedStylesheet(url) {
+    return url.origin === baseUrl.origin && url.pathname === '/Mercantec.Tech.Web.styles.css';
+}
+
 function isAvatarRuntimeAsset(url) {
     return url.origin === baseUrl.origin && url.pathname.startsWith('/assets/avatars/');
 }
@@ -83,11 +87,11 @@ async function onInstall(event) {
         // Character galleries and downloadable originals load only when opened.
         // Do not download the entire PNG/GIF collection during app installation.
         .filter(asset => !isCharacterMediaAsset(new URL(asset.url, baseUrl)))
-        // Runtime modules must follow the deployed app rather than race a
-        // previous worker's unversioned startup cache.
+        // Runtime modules and scoped CSS must follow the deployed app. The
+        // manifest's bare CSS URL cannot substitute for a versioned stylesheet.
         .filter(asset => {
             const url = new URL(asset.url, baseUrl);
-            return !isRouletteRuntimeAsset(url) && !isAuthRuntimeAsset(url) && !isAvatarRuntimeModule(url);
+            return !isRouletteRuntimeAsset(url) && !isAuthRuntimeAsset(url) && !isAvatarRuntimeModule(url) && !isScopedStylesheet(url);
         });
     const cache = await caches.open(cacheName);
     // Keep the fallback complete before activating this version of the worker.
@@ -121,7 +125,7 @@ async function onActivate(event) {
 async function onFetch(event) {
     const url = new URL(event.request.url);
 
-    if (event.request.method === 'GET' && (isRouletteRuntimeAsset(url) || isAuthRuntimeAsset(url) || isEditorRuntimeAsset(url) || isAvatarRuntimeModule(url))) {
+    if (event.request.method === 'GET' && (isRouletteRuntimeAsset(url) || isAuthRuntimeAsset(url) || isEditorRuntimeAsset(url) || isAvatarRuntimeModule(url) || isScopedStylesheet(url))) {
         let cache;
         try { cache = await caches.open(cacheName); } catch { }
         try {
@@ -131,8 +135,7 @@ async function onFetch(event) {
             }
             return response;
         } catch {
-            // Preserve the complete versioned URL: an older module or voice
-            // manifest is not a compatible fallback for a new app version.
+            // Only a copy with the exact requested URL matches this app version.
             try {
                 const cached = await cache?.match(event.request);
                 if (cached) return cached;
