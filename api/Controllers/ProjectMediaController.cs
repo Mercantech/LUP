@@ -25,8 +25,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         if (UserClaims.GetSub(User) is not Guid sub || !await access.CanReadAsync(projectId, User, ct)) return NotFound();
         var holdId = await db.GroupProjects.Where(p => p.Id == projectId).Select(p => p.HoldId).SingleAsync(ct);
         var manage = await access.CanManageAsync(projectId, User, ct);
-        var canUpload = !UserClaims.IsTeacher(User) && await access.CanEditAsync(projectId, User, ct)
-            && await db.LearningGroupMembers.AnyAsync(m => m.GroupId == projectId && m.Membership.UserSub == sub, ct);
+        var canUpload = !UserClaims.IsTeacher(User) && await access.CanEditAsync(projectId, User, ct);
         var applicable = await rules.View(rules.ForGroup(holdId, projectId)).ToArrayAsync(ct);
         var receipts = await db.ProjectMediaReceipts.AsNoTracking().Where(m => m.ProjectId == projectId)
             .ToDictionaryAsync(m => m.UploadId, ct);
@@ -42,8 +41,9 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         foreach (var media in versions)
         {
             var receipt = receipts[media.UploadId];
-            var uploader = JsonSerializer.Deserialize<LearningMember[]>(receipt.ParticipantsJson)!
-                .FirstOrDefault(m => m.UserSub == receipt.UploadedBySub)?.DisplayName ?? "Gruppemedlem";
+            var roster = JsonSerializer.Deserialize<LearningMember[]>(receipt.ParticipantsJson)!;
+            var uploader = media.Kind == "image" && roster.Length == 0 ? "Underviser"
+                : roster.FirstOrDefault(m => m.UserSub == receipt.UploadedBySub)?.DisplayName ?? "Gruppemedlem";
             var revision = revisions.GetValueOrDefault(media.RevisionId ?? Guid.Empty);
             if (!manage && revision != null && !revision.Participants.Any(p => p.UserSub == sub ||
                 (p.UserSub == null && memberships.Contains(p.MembershipId)))) revision = null;
@@ -72,7 +72,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
             .Select(m => new ProjectMediaStatus(m.UploadId, m.Title, processing.Contains(m.FileAssetId) ? "processing" : m.State,
                 m.ReceivedAtUtc, m.State == "received" && (manage || m.UploadedBySub == sub))).ToArray();
         var paused = await db.ProjectHoldSettings.AnyAsync(s => s.HoldId == holdId && s.AutomationPaused, ct);
-        return Ok(new ProjectMediaView(canUpload, applicable, result.ToArray(), statuses, paused));
+        return Ok(new ProjectMediaView(canUpload, applicable, result.ToArray(), statuses, paused, CanUploadImage: manage || canUpload));
     }
 
     [HttpPost]
@@ -82,8 +82,12 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         [FromForm] string title, [FromForm] Guid? questId, IFormFile? file, CancellationToken ct)
     {
         var received = DateTimeOffset.UtcNow;
-        if (UserClaims.GetSub(User) is not Guid sub || UserClaims.IsTeacher(User) ||
-            !await access.CanEditAsync(projectId, User, ct)) return NotFound();
+        var teacher = UserClaims.IsTeacher(User);
+        if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty ||
+            teacher && (kind != "image" || questId.HasValue)) return NotFound();
+        var allowed = kind == "image" ? access.CoverProjects(User) : access.EditableProjects(User);
+        var projects = allowed.Where(p => p.Id == projectId);
+        if (!await projects.AnyAsync(ct)) return NotFound();
         if (!storage.IsConfigured) return StatusCode(503, new { error = "object_storage_disabled" });
         if (file == null || file.Length is <= 0 or > FilesController.MaxUploadBytes || uploadId == Guid.Empty
             || kind is not ("image" or "video") || kind == "image" && questId.HasValue ||
@@ -95,7 +99,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         if (type?.Kind != kind) return BadRequest(new { error = "invalid_project_media" });
 
         var hold = await db.GroupProjects.Where(p => p.Id == projectId).Select(p => p.HoldId).SingleAsync(ct);
-        if (questId == null) await ProjectQuestDefaults.EnsureAsync(db, hold, ct);
+        if (!teacher && questId == null) await ProjectQuestDefaults.EnsureAsync(db, hold, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (questId is Guid target)
         {
@@ -106,10 +110,11 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         }
         await db.LearningGroups.Where(g => g.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(g => g.Version, g => g.Version), ct);
         await db.GroupProjects.Where(p => p.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version), ct);
-        if (!await access.CanEditAsync(projectId, User, ct)) return NotFound();
-        var members = await db.LearningGroupMembers.Where(m => m.GroupId == projectId && m.Membership.HoldId == hold)
+        if (!await projects.AnyAsync(p => p.HoldId == hold, ct)) return NotFound();
+        // A teacher cover is an editorial change with no pupil submission or reward.
+        LearningMember[] members = teacher ? [] : await db.LearningGroupMembers.Where(m => m.GroupId == projectId && m.Membership.HoldId == hold)
             .Select(m => new LearningMember(m.MembershipId, m.Membership.UserSub, m.Membership.DisplayName ?? "Elev")).ToArrayAsync(ct);
-        if (!members.Any(m => m.UserSub == sub)) return NotFound();
+        if (!teacher && !members.Any(m => m.UserSub == sub)) return NotFound();
         var existing = await db.ProjectMediaReceipts.AsNoTracking()
             .SingleOrDefaultAsync(m => m.ProjectId == projectId && m.UploadId == uploadId, ct);
         ProjectVideoRule? rule = null;
@@ -127,7 +132,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         }
         // Freeze the automatic rule beside the participant list. Keep QuestId as supplied
         // by the client so that repeating the same upload never turns into a different request.
-        if (existing == null && questId == null && await ProjectQuestAwards.MediaQuestAsync(db, hold, kind, ct) is { } automatic)
+        if (!teacher && existing == null && questId == null && await ProjectQuestAwards.MediaQuestAsync(db, hold, kind, ct) is { } automatic)
             rule = ProjectQuestAwards.MediaRule(automatic);
         // Freeze the roster immediately after the multipart body arrives. No row locks during decoding or storage I/O.
         await tx.CommitAsync(ct);

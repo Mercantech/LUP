@@ -4,6 +4,7 @@ using Bunit;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Activity;
 using Mercantec.Tech.Web.Pages;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Mercantec.Tech.Web.Tests;
@@ -26,15 +27,20 @@ public sealed class ProjectCoverUiTests
         Assert.Empty(page.FindAll("form.edit"));
     }
 
-    [Fact]
-    public async Task APreviewNeedsExplicitAcceptanceAndAltTextAndDoesNotShowRewards()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task APreviewNeedsExplicitAcceptanceAndAltTextAndDoesNotShowRewards(bool teacher)
     {
-        using var api = new Fixture();
-        await using var context = await LearningUiTestContext.CreateAsync(api);
+        using var api = new Fixture { Teacher = teacher };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: teacher);
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project).Add(c => c.Section, "video"));
         var refreshes = 0;
         context.Services.GetRequiredService<ActionCenterChanges>().Changed += () => refreshes++;
+        Assert.Equal("Skift billede", page.WaitForElement(".intro .cover-label").TextContent);
         page.WaitForElement(".image-row .generate-cover").Click();
+        if (teacher) Assert.Empty(page.FindAll(".presentation .upload"));
+        else Assert.Single(page.FindAll(".presentation .upload"));
         var preview = page.WaitForElement(".cover-proposal img");
         Assert.StartsWith("data:image/webp;base64,", preview.GetAttribute("src"));
         Assert.Contains("offentlig README", page.Find(".cover-proposal").TextContent);
@@ -92,6 +98,7 @@ public sealed class ProjectCoverUiTests
     }
 
     [Theory]
+    [InlineData(403, "ikke adgang")]
     [InlineData(409, "Genindlæs")]
     [InlineData(429, "Grænsen")]
     [InlineData(503, "stadig vælge en fil")]
@@ -121,13 +128,36 @@ public sealed class ProjectCoverUiTests
     }
 
     [Fact]
-    public async Task TeachersCanReadTheDescriptionAndSeeTheCoverWithoutGeneratingOrSubmittingForStudents()
+    public async Task ManagingTeacherCanAddAnImageWithoutADescriptionOrVideoAccess()
     {
-        using var api = new Fixture { Teacher = true };
+        using var api = new Fixture { Teacher = true, Cover = null, Description = "" };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project).Add(c => c.Section, "video"));
+        Assert.Equal("Tilføj billede", page.WaitForElement(".intro .cover-label").TextContent);
+        Assert.Equal($"/projects/group/{api.Project}/video?image=true", page.Find(".intro .cover").GetAttribute("href"));
+        page.WaitForElement(".image-row .edit-description");
+        Assert.Empty(page.FindAll(".presentation .upload, .generate-cover"));
+        var picker = Assert.Single(page.FindComponents<InputFile>());
+        picker.UploadFiles(InputFileContent.CreateFromBinary(Fixture.WebP, "projektbillede.webp", null, "image/webp"));
+        page.WaitForElement(".image-row .field input").Input("En blå portal");
+        var save = page.Find(".image-row .buttons .action");
+        Assert.Equal("Gem projektbillede", save.TextContent.Trim());
+        save.Click();
+        page.WaitForAssertion(() => Assert.Equal("En blå portal", page.Find(".intro .cover img").GetAttribute("alt")));
+        Assert.Equal("Skift billede", page.Find(".intro .cover-label").TextContent);
+        Assert.Equal(Fixture.WebP, api.Upload);
+        Assert.Null(api.Query);
+    }
+
+    [Fact]
+    public async Task ReadOnlyTeacherCanSeeTheCoverWithoutImageActions()
+    {
+        using var api = new Fixture { Teacher = true, ReadOnly = true };
         await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project).Add(c => c.Section, "video"));
         Assert.Equal(api.Description, page.WaitForElement(".intro .description").TextContent);
         Assert.Equal("Gammelt billede", page.WaitForElement(".image-row img").GetAttribute("alt"));
+        Assert.Equal("Projektbillede og medier", page.Find(".intro .cover").GetAttribute("aria-label"));
         Assert.Empty(page.FindAll(".generate-cover, .upload"));
     }
 
@@ -135,6 +165,9 @@ public sealed class ProjectCoverUiTests
     {
         public Guid Project { get; } = Guid.NewGuid();
         public bool Teacher { get; init; }
+        public bool ReadOnly { get; init; }
+        private bool CanManage => Teacher && !ReadOnly;
+        private bool CanEdit => !Teacher && !ReadOnly;
         public string Description { get; init; } = "Vi bygger en portal for elever.";
         public string Source { get; init; } = "readme";
         public string? Subject { get; private set; }
@@ -143,7 +176,7 @@ public sealed class ProjectCoverUiTests
         public static readonly byte[] WebP = Convert.FromBase64String("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA");
         public byte[]? Upload { get; private set; }
         private string _alt = "Gammelt billede";
-        private Guid _cover = Guid.NewGuid();
+        public Guid? Cover { get; set; } = Guid.NewGuid();
         private readonly Guid _hold = Guid.NewGuid(), _quest = Guid.NewGuid();
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -153,9 +186,9 @@ public sealed class ProjectCoverUiTests
             if (path == "/api/me/actions") return new(HttpStatusCode.NoContent);
             if (path == $"/api/group-projects/{Project}")
                 return Result(new ProjectCard(Project, _hold, _hold, "H2", "", "H2", "Atlas", "Projektgrupper",
-                    "Atlas", Description, "", null, null, 4, Teacher, !Teacher, ["Ali", "Maja"], [], [], _cover, 0, 3,
+                    "Atlas", Description, "", null, null, 4, CanManage, CanEdit, ["Ali", "Maja"], [], [], Cover, 0, 3,
                     "ready", "synced", false, [new(_quest, "Vis et billede", null, false, true, null, 0, [], 0,
-                        "image", Completed: Upload != null)], false, false, false, CoverAlt: _alt));
+                        "image", Completed: !Teacher && Upload != null)], false, false, false, CoverAlt: _alt));
             if (path == $"/api/projects/group/{Project}/cover-preview")
             {
                 Assert.Equal(HttpMethod.Post, request.Method);
@@ -178,14 +211,15 @@ public sealed class ProjectCoverUiTests
                     Assert.Equal("projektbillede.webp", fields["file"].Headers.ContentDisposition!.FileName!.Trim('"'));
                     _alt = await fields["title"].ReadAsStringAsync(ct);
                     Upload = await fields["file"].ReadAsByteArrayAsync(ct);
-                    _cover = Guid.NewGuid();
+                    Cover = Guid.NewGuid();
                     return Result(new ProjectMediaStatus(Guid.NewGuid(), _alt, "ready", DateTimeOffset.UtcNow, false));
                 }
-                return Result(new ProjectMediaView(!Teacher, [],
-                    [new(_cover, "image", _alt, 1, "Ali", DateTimeOffset.UtcNow, null, null, null, null, null, [], [])], []));
+                return Result(new ProjectMediaView(CanEdit, [], Cover is Guid cover
+                    ? [new(cover, "image", _alt, 1, "Ali", DateTimeOffset.UtcNow, null, null, null, null, null, [], [])]
+                    : [], [], CanUploadImage: CanManage || CanEdit));
             }
-            if (path == $"/api/files/{_cover}/preview")
-                return Result(new FilePreview(_cover, "projekt.webp", "image/webp", 100, "image", "/projekt.webp",
+            if (Cover is Guid id && path == $"/api/files/{id}/preview")
+                return Result(new FilePreview(id, "projekt.webp", "image/webp", 100, "image", "/projekt.webp",
                     "/download", null, DateTimeOffset.UtcNow.AddMinutes(5)));
             throw new InvalidOperationException(path);
         }

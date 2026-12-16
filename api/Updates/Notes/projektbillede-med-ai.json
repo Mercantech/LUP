@@ -1,13 +1,13 @@
 {
   "date": "2026-12-16",
-  "title": "Lav et projektbillede ud fra beskrivelsen og GitHub",
-  "description": "Projektbeskrivelsen står nu lige under titlen. Vælg Tilføj billede eller Skift billede. Du kan uploade en fil eller vælge Generér med AI. Forslaget bygger på beskrivelsen og kan også bruge projektets offentlige GitHub-repo og synkroniserede README. Se forslaget, tilføj en alternativ tekst og vælg Brug projektbilledet. Først når billedet er gemt, kan gruppen få billedquesten godkendt.",
+  "title": "Skift projektbilledet som underviser eller elev",
+  "description": "Åbn et gruppeprojekt under Mine projekter. Både holdets undervisere og gruppens elever kan vælge Tilføj billede eller Skift billede på banneret. Vælg en fil, skriv en alternativ tekst, og vælg Gem projektbillede. Har projektet en gemt beskrivelse, kan du også vælge Generér med AI. Forslaget kan inddrage projektets offentlige README fra GitHub. Skriv en alternativ tekst, og vælg Brug projektbilledet. Kun elevernes egne uploads og godkendte AI-forslag tæller til billedquesten.",
   "link": {
     "path": "/projects/mine",
     "label": "Åbn Mine projekter"
   },
   "after": {
     "id": "projektbillede-med-ai",
-    "alt": "Valget mellem egen billedfil og Generér med AI samt en forklaring af, hvilke projektoplysninger AI får."
+    "alt": "Underviserens valg af projektbillede med filvælger og knappen Generér med AI under Video og billede."
   }
 }

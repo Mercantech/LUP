@@ -23,15 +23,15 @@ public sealed class ProjectCoverController(AppDbContext db, IObjectStorage stora
     private const string SourceHeader = "X-LUP-Project-GitHub";
 
     // Inputs come from the server. An accepted preview goes through the normal
-    // media upload, validation, participant snapshot and image quest exactly once.
+    // media upload and validation. Only pupil uploads can trigger a quest.
     [HttpPost, RequestSizeLimit(1024)]
     [EnableRateLimiting(NotebookCoverGenerator.RateLimitPolicy)]
     public async Task<IActionResult> Preview(Guid projectId, [FromQuery] int? version, CancellationToken ct)
     {
-        if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty || UserClaims.IsTeacher(User)) return NotFound();
+        if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty) return NotFound();
         if (!Guid.TryParse(Request.Headers[NotebookCoverRules.SubjectHeader].ToString(), out var expected) || expected != sub)
             return Conflict(new { error = "account_changed" });
-        var projects = new ProjectAccess(db).EditableProjects(User).Where(p => p.Id == projectId);
+        var projects = new ProjectAccess(db).CoverProjects(User).Where(p => p.Id == projectId);
         var project = await projects.Select(p => new { p.Version, p.Description, p.HoldId, p.GitPaused }).SingleOrDefaultAsync(ct);
         if (project == null) return NotFound();
         if (project.Version != version) return Conflict(new { error = "project_changed" });

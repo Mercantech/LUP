@@ -242,7 +242,7 @@
             }
             else { <p>Billedet vises også i projektoversigten.</p> }
         </div>
-        @if (_view?.CanUpload == true)
+        @if (_view is { CanUpload: true } or { CanUploadImage: true })
         {
             <div class="image-options">
                 <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId"

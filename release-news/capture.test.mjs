@@ -199,11 +199,16 @@ test('project logbook has an editable personal day and a separate read-only clas
   assert.notEqual(other.text, mine.text);
 });
 
-test('project image preview uses a local illustration without calling AI or GitHub', async () => {
+test('a managing teacher can preview a project image without video rights or external calls', async () => {
   const scenario = scenarios.find(s => s.id === 'project-image-ai');
   const get = createCaptureFixtures(scenario.id);
   const project = JSON.parse((await get('/api/group-projects/' + ids.group)).body);
   assert.equal(project.coverId, null);
+  assert.equal(project.canManage, true);
+  assert.equal(project.canEdit, false);
+  const permissions = JSON.parse((await get('/api/projects/group/' + ids.group + '/media')).body);
+  assert.equal(permissions.canUploadImage, true);
+  assert.equal(permissions.canUpload, false);
   assert.ok(project.description.length > 0);
   const preview = await get('/api/projects/group/' + ids.group + '/cover-preview', 'POST');
   assert.equal(preview.headers['X-LUP-Project-GitHub'], 'readme');

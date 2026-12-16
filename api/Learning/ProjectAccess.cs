@@ -26,6 +26,10 @@ public sealed class ProjectAccess(AppDbContext db)
         return Active(db).Where(p => holds.Any(h => h.Id == p.HoldId));
     }
 
+    // A group member may submit their own work. A teacher manages only covers on their own holds.
+    public IQueryable<GroupProject> CoverProjects(ClaimsPrincipal user) =>
+        UserClaims.IsTeacher(user) ? ManageableProjects(user) : EditableProjects(user);
+
     public IQueryable<GroupProject> ReadableProjects(ClaimsPrincipal user)
     {
         if (UserClaims.GetSub(user) is not Guid sub) return db.GroupProjects.Where(_ => false);

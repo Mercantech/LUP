@@ -52,7 +52,7 @@
             <small>@(IsVideo ? "MP4 eller WebM op til 100 MiB" : "JPG, PNG eller WebP op til 12 MiB og 20 megapixel")</small>
         </label>
     }
-    @if (!IsVideo && CoverProject is { CanEdit: true, CanManage: false } project && project.Id == ProjectId && _file == null)
+    @if (ImageProject is { } project && _file == null)
     {
         <div class="cover-generation">
             @if (_generating)
@@ -103,6 +103,9 @@
     [Parameter] public ProjectCard? CoverProject { get; set; }
     [Parameter] public bool DescriptionChanged { get; set; }
     [Parameter] public EventCallback OnDescribe { get; set; }
+    private ProjectCard? ImageProject => !IsVideo && CoverProject is { } project && project.Id == ProjectId &&
+        (project.CanEdit || project.CanManage) ? project : null;
+
     private readonly string _aiHint = $"project-cover-hint-{Guid.NewGuid():N}";
     private CancellationTokenSource? _generation;
     private bool _generating;
@@ -137,8 +140,8 @@
 
     private async Task Generate()
     {
-        if (_busy || _generating || _file != null || IsVideo || CoverProject is not { CanEdit: true, CanManage: false } project ||
-            project.Id != ProjectId || DescriptionChanged || !ProjectQuestWords.HasEnough(project.Description, 1)) return;
+        if (_busy || _generating || _file != null || ImageProject is not { } project ||
+            DescriptionChanged || !ProjectQuestWords.HasEnough(project.Description, 1)) return;
 
         using var request = _generation = new CancellationTokenSource();
         _error = null;
@@ -147,7 +150,7 @@
         {
             var proposal = await Covers.PreviewProjectAsync(project.Id, project.Version, request.Token);
             if (_disposed || request.IsCancellationRequested) return;
-            if (CoverProject?.Id != project.Id || CoverProject.Version != project.Version || DescriptionChanged)
+            if (ImageProject is not { } current || current.Id != project.Id || current.Version != project.Version || DescriptionChanged)
             {
                 _error = "Projektet er ændret. Lav et nyt forslag ud fra den gemte beskrivelse.";
                 return;

@@ -18,7 +18,7 @@ public sealed partial class NotebookCoverClient
             {
                 HttpStatusCode.BadRequest => "Skriv og gem projektbeskrivelsen, før du genererer et billede.",
                 HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound =>
-                    "Kun elever i den aktive projektgruppe kan generere et billede.",
+                    "Du har ikke adgang til at generere et billede til dette projekt.",
                 HttpStatusCode.Conflict => "Projektet eller kontoen er ændret. Genindlæs siden, og prøv igen.",
                 HttpStatusCode.TooManyRequests => "Grænsen for AI-billeder er nået. Prøv igen senere, eller vælg en fil.",
                 HttpStatusCode.ServiceUnavailable => "AI-billeder er ikke tilgængelige lige nu. Du kan stadig vælge en fil.",
