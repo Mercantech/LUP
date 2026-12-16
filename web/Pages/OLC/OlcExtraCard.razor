@@ -44,7 +44,7 @@
                 <div class="qr-content">
                     <ShareQr Address="@Extras.QrUrl" Alt="@($"QR-kode til {domain}")" />
                     <div class="qr-label">
-                        <h2><UiIcon Name="external" />Scan koden</h2>
+                        <h2 class="olc-sr">Scan koden</h2>
                         <strong class="extra-title">@Extras.QrTitle</strong>
                         <span title="@domain">@domain</span>
                     </div>
@@ -57,17 +57,12 @@
             break;
         case OlcPanel.Tip:
             var tip = Tips[Math.Abs(Now.ToUnixTimeSeconds() / 60) % Tips.Length];
-            <div class="extra-head">
-                <h2><UiIcon Name="code" />Kodetip</h2>
-                <span class="extra-label">@tip.Topic</span>
-            </div>
+            <h2 class="tip-topic"><UiIcon Name="code" /><span class="olc-sr">Kodetip i </span>@tip.Topic</h2>
             <strong class="extra-title">@tip.Advice</strong>
             <code>@tip.Code</code>
             break;
         case OlcPanel.Quote:
-            <div class="extra-head">
-                <h2><UiIcon Name="message" />Dagens citat</h2>
-            </div>
+            <h2 class="olc-sr">Dagens citat</h2>
             @if (Quote is { } quote && quote.Day == DateOnly.FromDateTime(HoldTime.Local(Now)))
             {
                 <div class="quote-body">

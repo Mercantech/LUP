@@ -13,15 +13,13 @@
 .extra-head {
     justify-content: space-between;
     font-size: var(--headline);
+    gap: .42em;
 }
 .extra-head .extra-label {
     flex: none;
     color: var(--accent);
-    background-color: var(--tint);
-    font-size: .9em;
+    font-size: 1em;
     font-weight: 900;
-    border-radius: .6em;
-    padding: .3em .65em;
     white-space: nowrap;
 }
 .extra-title {
@@ -65,11 +63,12 @@
 .timer-bar::-webkit-progress-bar { background-color: var(--edge); }
 .timer-bar::-webkit-progress-value { background: var(--accent); }
 .timer-bar::-moz-progress-bar { background: var(--accent); }
+.olc-tip .tip-topic { color: var(--accent); }
 .olc-tip code {
     color: var(--accent);
     background: var(--tint);
     font: 700 1em/1.26 ui-monospace, Consolas, monospace;
-    padding: .45em .6em;
+    padding: .34em .5em;
     border-radius: .54em;
     overflow-wrap: anywhere;
 }
@@ -83,7 +82,6 @@
     border-radius: .5em;
 }
 .qr-label { display: grid; gap: .55em; }
-.qr-label h2 { font-size: var(--headline); }
 .qr-label span { font-size: var(--caption); }
 .quote-body { display: flex; align-items: center; }
 .quote-body blockquote {
@@ -103,12 +101,14 @@
 
 @media (aspect-ratio > 6/5) {
     .olc-extra {
-        --headline: min(1.46em, 4.65cqi, 15cqb);
+        --headline: min(1.15em, 4.65cqi, 12cqb);
         --caption: min(1.62em, 5cqi, 16cqb);
         --title: min(2.42em, 6cqi, 17.5cqb);
         gap: .12em;
     }
-    .olc-next .extra-head { font-size: min(var(--headline), 4.35cqi); }
+    .olc-next .extra-head { font-size: min(var(--headline), 4.6cqi); }
+    .olc-next .extra-title { -webkit-line-clamp: 3; }
+    .olc-timer .extra-head h2 { font-size: 1em; }
     .olc-tip code { font-size: min(1.9em, 4.85cqi, 15.5cqb); }
     .quote-source { font-size: min(1.5em, 4.3cqi, 12cqb); }
     .quote-body { flex: 1; min-height: 0; container-type: size; }
@@ -119,10 +119,10 @@
     .quote-body blockquote[data-size="dense"] { font-size: min(5.5cqi, 14cqb, 1.2cqi + 5cqb); word-break: break-all; }
     .timer-clock { font-size: min(20.8cqi, 57cqb); }
     .timer-bar { height: min(.7em, 6cqb); }
-    .qr-content ::deep img { width: min(100cqb, 43cqi); }
+    .qr-content ::deep img { width: min(100cqb, 44cqi); }
     .qr-label {
-        --title: min(2em, 5.3cqi, 17cqb);
-        gap: min(.65em, 4cqb);
+        --title: min(2em, 5.9cqi, 16cqb);
+        gap: min(.4em, 3cqb);
     }
     .qr-label .extra-title { -webkit-line-clamp: 3; }
 }
@@ -134,7 +134,7 @@
     .olc-next .extra-title, .olc-tip .extra-title { -webkit-line-clamp: 4; }
 }
 @media (max-aspect-ratio: 6/5) {
-    .olc-extra { gap: .75em; }
+    .olc-extra { gap: .48em; }
     .extra-head { flex-wrap: wrap; }
     .timer-clock { font-size: min(15vw, 5em); }
 }

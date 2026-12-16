@@ -47,9 +47,9 @@
     --accent: var(--blue);
     display: flex;
     flex-direction: column;
-    gap: .59em;
+    gap: .43em;
     border-radius: 1em;
-    padding: .85em;
+    padding: .45em .65em .65em;
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
@@ -75,13 +75,13 @@
 [data-palette=easter] { --surface:#fffdf6; --card:#fff; --text:#293d31; --accent:#356d49; }
 [data-palette=newyear] { --lup-logo-l: #f7d89a; --lup-logo-u: #ba8bea; --lup-logo-p: #9ae1ed; }
 [data-palette=arcade] { --lup-logo-u: #63e3db; --lup-logo-p: #ffce75; }
-.preview-top { display: flex; align-items: center; gap: .6em; }
+.preview-top { display: flex; align-items: center; gap: .55em; font-size: .82em; }
 .preview-top ::deep .olc-scene { font-size: .73em; }
 .preview-top img { width: 1.7em; background: #fff; padding: .18em; border-radius: .4em; }
 .preview-top b { margin-left: auto; font-size: 1.45em; }
 .preview-message {
-    padding: .5em .8em;
-    font-size: .93em;
+    padding: .32em .7em;
+    font-size: .85em;
     overflow-wrap: anywhere;
     border-radius: .6em;
     background: var(--accent);
@@ -89,15 +89,16 @@
 }
 
 .preview-content {
+    --grid-gap: .42em;
     position: relative;
     flex: 1;
     min-height: 0;
-    gap: .52em;
+    gap: var(--grid-gap);
     user-select: none;
     -webkit-user-select: none;
     background: radial-gradient(circle, color-mix(in srgb, var(--text) 20%, transparent) 1px, transparent 1.4px) center / 2.8% 5%;
 }
-.preview-content[data-dragging] { background-size: calc((100% + .52em) / 12) calc((100% + .52em) / 12); }
+.preview-content[data-dragging] { background-size: calc((100% + var(--grid-gap)) / 12) calc((100% + var(--grid-gap)) / 12); }
 .preview-empty { grid-area: 1/1/-1/-1; margin: auto; }
 .designer-tile {
     position: relative;
@@ -122,7 +123,7 @@
 }
 .move {
     flex-direction: column;
-    padding: .67em .8em;
+    padding: .42em .68em;
     height: 100%;
     width: 100%;
     color: var(--text);
@@ -152,30 +153,47 @@
 }
 .resize:hover, .resize:focus-visible { background: var(--accent); }
 .resize:is(:hover,:focus-visible)::after { color: var(--card); }
-.tile-title { display: flex; align-items: center; gap: .4em; width: 100%; font-weight: 850; font-size: 1.06em; }
+.tile-title {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: .4em;
+    width: 100%;
+    font-weight: 750;
+    font-size: min(.88em, 4.7cqw, 14cqh);
+    white-space: nowrap;
+}
+.tile-title > span { overflow: hidden; text-overflow: ellipsis; }
 .tile-title i {
+    flex: none;
     width: .57em; height: .88em;
     background: radial-gradient(circle, currentColor 1px, transparent 1.25px) 0 0 / 50% 33.333%;
     opacity: .62;
 }
-.tile-title small { font: inherit; margin-left: auto; font-size: .74em; opacity: .8; }
-.preview-lupp { position: absolute; right: .6em; top: -.1em; width: 2.55em; }
-.sample-list { display: grid; flex: 1; width: 100%; margin-top: .5em; grid-auto-rows: minmax(0,1fr); min-height: 0; }
+.tile-title small { font: inherit; margin-left: auto; color: var(--accent); }
+.preview-lupp { position: absolute; right: .6em; top: 0; width: 1.6em; }
+.sample-list { display: grid; flex: 1; width: 100%; margin-top: .25em; grid-auto-rows: minmax(0,1fr); min-height: 0; }
 .designer-tile[data-panel="Deployments"] .move { font-size: min(1.1em, 5.3cqw, 14cqh); }
 .sample-deployments {
+    container-type: size;
     grid-template-columns: repeat(var(--columns), minmax(0,1fr));
     grid-template-rows: repeat(var(--rows),minmax(0,1fr));
     grid-auto-flow: column;
     gap: 0 .85em;
-    font-size: min(1em, calc(25cqh / var(--rows)));
 }
-.sample-deployments:not(:has(small)) { font-size: min(1em, calc(46cqh / var(--rows))); }
 .sample-row, .sample-teachers, .sample-teachers > span { display: flex; align-items: center; gap: .48em; min-width: 0; }
 .sample-row { border-top: 1px solid color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; }
 .sample-row > span, .sample-row small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sample-row strong, .sample-teachers strong { color: var(--accent); }
 .sample-row time, .sample-deployments strong { margin-left: auto; font-size: .84em; white-space: nowrap; }
-.sample-deployments .sample-row { font-size: .92em; padding-right: .25em; }
+/* Size each example against the actual height below the title and message. */
+.sample-deployments .sample-row {
+    font-size: min(1em, (100cqh / var(--rows) - 1px) / 2.2);
+    line-height: 1.1;
+    padding-right: .25em;
+}
+.sample-deployments .sample-row:not(:has(small)) { font-size: min(1em, (100cqh / var(--rows) - 1px) / 1.25); }
+.sample-deployments .sample-row:last-child { padding-right: 1.5em; }
 .sample-row small, .sample-teachers strong { display: block; opacity: .84; font-size: .8em; }
 .sample-teachers { flex: 1; width: 100%; justify-content: space-evenly; gap: .35em; }
 .sample-teachers[data-tall] { flex-direction: column; align-items: start; padding-left: .5em; font-size: 1.18em; }
@@ -189,7 +207,7 @@
     width: 100%;
     align-items: center;
     justify-content: center;
-    font-size: min(6.6cqw, 12cqh);
+    font-size: min(6.6cqw, 15cqh);
     gap: .28em;
 }
 .sample-extra { flex-direction: column; align-items: start; }
@@ -197,17 +215,17 @@
 .sample-extra code { background-color: var(--surface); padding: .18em .5em; border-radius: .26em; }
 .sample-extra b { font-size: 1.15em; }
 .sample-timer { align-items: center; }
-.sample-timer b { font-size: min(14cqw, 25cqh); font-variant-numeric: tabular-nums; }
+.sample-timer b { font-size: min(19cqw, 45cqh); line-height: 1; font-variant-numeric: tabular-nums; }
 .sample-timer i { width: 84%; height: .3em; border-radius: .2em; background: var(--accent); opacity: .68; }
 .sample-qr { gap: .75em; font-size: min(5.5cqw, 13cqh); }
 .sample-qr ::deep img {
-    width: min(36cqw, 56cqh);
+    width: min(38cqw, 66cqh);
     height: auto;
     flex: none;
     image-rendering: pixelated;
 }
 .sample-qr small { display: block; color: var(--accent); }
-.sample-timer span, .sample-qr b, .sample-qr small {
+.sample-qr b, .sample-qr small {
     min-width: 0;
     max-width: 100%;
     white-space: nowrap;
@@ -243,5 +261,4 @@
 }
 @container (max-width: 160px) {
     .sample-teachers img { display:none; }
-    .preview-lupp { width: 1.8em; }
 }

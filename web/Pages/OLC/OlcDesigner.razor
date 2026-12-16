@@ -57,10 +57,25 @@
                         aria-pressed="@(selected == panel ? "true" : "false")" title="Flyt @Label(panel) med træk eller piletaster"
                         @onfocus="() => _selected = panel" @onclick="() => _selected = panel"
                         @onkeydown="e => OnArrow(e, panel, false)">
-                    <span class="tile-title"><i></i>@(panel == OlcPanel.Schedule ? "Hold i dag" : Label(panel))
+                    <span class="tile-title">
+                        <i></i>
+                        <span>@(panel switch
+                        {
+                            OlcPanel.Schedule => "Hold i dag",
+                            OlcPanel.Timer when !string.IsNullOrWhiteSpace(extras.TimerTitle) => extras.TimerTitle,
+                            _ => Label(panel)
+                        })</span>
                         @if (panel == OlcPanel.Deployments && pages > 1)
                         {
                             <small>1 / @pages</small>
+                        }
+                        else if (panel == OlcPanel.Next)
+                        {
+                            <small>Om 15 min.</small>
+                        }
+                        else if (panel == OlcPanel.Tip)
+                        {
+                            <small>Git</small>
                         }
                     </span>
                     @if (panel == OlcPanel.Schedule)
@@ -83,7 +98,6 @@
                     else if (panel == OlcPanel.Next)
                     {
                         <span class="sample-extra">
-                            <small>Om 15 min.</small>
                             <b>Databaser</b>
                             <span>GF2 · kl. 10.15</span>
                         </span>
@@ -91,7 +105,6 @@
                     else if (panel == OlcPanel.Timer)
                     {
                         <span class="sample-extra sample-timer">
-                            <span>@extras.TimerTitle</span>
                             <b>@OlcExtraSettings.FormatTime(extras)</b>
                             <i></i>
                         </span>
@@ -113,7 +126,6 @@
                     else if (panel == OlcPanel.Tip)
                     {
                         <span class="sample-extra">
-                            <small>Git</small>
                             <b>Se dine ændringer</b>
                             <code>git diff</code>
                         </span>

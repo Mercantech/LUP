@@ -9,11 +9,18 @@ public sealed record OlcBox(int X, int Y, int W, int H)
     public bool Overlaps(OlcBox other) =>
         X < other.X + other.W && X + W > other.X && Y < other.Y + other.H && Y + H > other.Y;
 
-    public int ScheduleCapacity(int count) => Math.Min(count, Math.Max(1, (H - 1) / 2 + (H == 12 ? 1 : 0)));
+    public int ScheduleCapacity(int count) => Math.Min(count, Math.Max(1, H / 2));
+    // Wide cards split into columns. Keep one more line for wrapping on narrow cards.
+    private int DeploymentRows(bool commits)
+    {
+        var columnWidth = W >= 8 ? W / 2 : W;
+        return Math.Max(1, commits ? H * 3 / 4 + (columnWidth >= 5 ? 1 : 0) : H);
+    }
+
     public int DeploymentCapacity(int count, bool showCommitMessages) =>
-        Math.Min(count, (W >= 8 ? 2 : 1) * Math.Max(1, showCommitMessages ? H / 2 : H - 1));
+        Math.Min(count, (W >= 8 ? 2 : 1) * DeploymentRows(showCommitMessages));
     public int DeploymentColumns(int pageSize, bool showCommitMessages) =>
-        W >= 8 && pageSize > (showCommitMessages ? H / 2 : H - 1) ? 2 : 1;
+        W >= 8 && pageSize > DeploymentRows(showCommitMessages) ? 2 : 1;
 }
 
 public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployments)
@@ -98,8 +105,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
             return result;
         }
 
-        // Give the largest slot to the schedule or the selected focus. Keep teachers
-        // in the short slot in the original three-card view.
+        // Give the largest slot to the schedule or the selected focus. Keep teachers in the short slot.
         var focus = preset == "Dokploy i fokus" && panels.Contains(OlcPanel.Deployments);
         var order = panels.OrderBy(p => p switch
         {
@@ -133,6 +139,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
             2 => [new(0, 0, width, 12), new(width, 0, side, 12)],
             3 when focus => [new(0, 0, 8, 12), new(8, 0, 4, 8), new(8, 8, 4, 4)],
             3 => [new(0, 0, width, 12), new(width, strip, side, 12 - strip), new(width, 0, side, strip)],
+            4 when teachers && !focus => [new(0, 0, width, 12), new(width, 3, side, 5), new(width, 8, side, 4), new(width, 0, side, 3)],
             4 => [new(0, 0, width, 12), new(width, 4, side, 4), new(width, 8, side, 4), new(width, 0, side, 4)],
             5 => [new(0, 0, 8, 8), new(8, 0, 4, 8), new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
             6 when focus => [new(0, 0, 8, 8), new(8, 0, 4, 4), new(8, 4, 4, 4),

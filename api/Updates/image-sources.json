@@ -50,14 +50,14 @@
     "note": "Styringen i den lokale Blazor-app med fiktive skærme, alle syv kort, fokusuret valgt og et QR-link til materialet. Ekstern trafik er blokeret."
   },
   "olc-dashboard": {
-    "source": "tmp/olc3-cards-screen.png",
+    "source": "tmp/olc3-compact-b.png",
     "crop": null,
     "size": [1280, 720],
-    "bytes": 107540,
+    "bytes": 121430,
     "captureDate": "2026-12-16",
-    "sourceRevision": "2a627a73 + fire OLC-komponenter",
-    "sourceSha256": "05d3231f6f5d9aedf3c276b2ee73090584193595993436fb5a0c7b2842155196",
-    "note": "Alle syv kort i den lokale Blazor-app med fiktive hold, undervisere og deployments samt et kørende fokusur. Ekstern trafik er blokeret."
+    "sourceRevision": "10f7f57c + kompakte OLC-kort",
+    "sourceSha256": "e77c8c01717690f23b5c85caebcd1532af1467775a771311ce0d9ecc62176ac7",
+    "note": "Alle otte kort i den lokale Blazor-app med fiktive hold, undervisere og deployments, dagens citat og et kørende fokusur. Ekstern trafik er blokeret."
   },
   "projekt-deployments": {
     "source": "tmp/lup-deployments-1216/project-deployments.png",

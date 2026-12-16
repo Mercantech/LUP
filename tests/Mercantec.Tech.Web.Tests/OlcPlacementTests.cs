@@ -8,6 +8,36 @@ public sealed class OlcPlacementTests
     private static readonly OlcDisplaySettings Default = OlcDisplaySettings.Default;
 
     [Fact]
+    public void Compact_schedule_and_deployments_respect_the_configured_maximum()
+    {
+        var small = new OlcBox(0, 0, 4, 4);
+        Assert.Equal(2, small.ScheduleCapacity(6));
+        Assert.Equal(1, small.ScheduleCapacity(1));
+        Assert.Equal(3, small.DeploymentCapacity(12, true));
+        Assert.Equal(4, small.DeploymentCapacity(12, false));
+        Assert.Equal(2, small.DeploymentCapacity(2, true));
+
+        var wide = new OlcBox(0, 0, 8, 4);
+        Assert.Equal(6, wide.DeploymentCapacity(12, true));
+        Assert.Equal(1, wide.DeploymentColumns(3, true));
+        Assert.Equal(2, wide.DeploymentColumns(4, true));
+    }
+
+    [Fact]
+    public void Four_card_view_prioritizes_deployments_and_respects_custom_boxes()
+    {
+        var settings = Default with { Extras = new(ShowQuote: true), DeploymentCount = 4 };
+        var layout = OlcLayout.Resolve(settings);
+        Assert.True(layout.IsValid(settings));
+        Assert.Equal(3, layout.Teachers.H);
+        Assert.Equal(5, layout.Deployments.H);
+        Assert.Equal(4, layout.Deployments.DeploymentCapacity(settings.DeploymentCount, true));
+        var custom = layout with { Teachers = new(7, 0, 5, 4), Deployments = new(7, 4, 5, 4) };
+        Assert.Equal(custom, OlcLayout.Resolve(settings with { Layout = custom }));
+        Assert.Equal(4, custom.Deployments.DeploymentCapacity(4, true));
+    }
+
+    [Fact]
     public void Dragging_schedule_across_the_screen_swaps_columns_without_changing_card_sizes()
     {
         var right = OlcPlacement.Adjust(Default, OlcPanel.Schedule, 5, 0, resize: false);
