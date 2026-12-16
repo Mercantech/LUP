@@ -19,6 +19,7 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
     private AppDbContext db = null!;
     private readonly MemoryStorage storage = new();
     private readonly Guid teacher = Guid.NewGuid(), maja = Guid.NewGuid(), ali = Guid.NewGuid(), bo = Guid.NewGuid();
+    private readonly Guid otherTeacher = Guid.NewGuid();
     private readonly Guid hold = Guid.NewGuid(), quest = Guid.NewGuid(), project = Guid.NewGuid();
     private readonly Guid first = Guid.NewGuid(), second = Guid.NewGuid(), third = Guid.NewGuid();
 
@@ -46,7 +47,7 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
     private ClaimsPrincipal User(Guid sub)
     {
         List<Claim> claims = [new("sub", sub.ToString())];
-        if (sub == teacher) claims.Add(new(ClaimTypes.Role, "Underviser"));
+        if (sub == teacher || sub == otherTeacher) claims.Add(new(ClaimTypes.Role, "Underviser"));
         return new(new ClaimsIdentity(claims, "test"));
     }
 
@@ -72,6 +73,18 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
             StorageKey = $"previews/{file:N}/verified-video.mp4", SizeBytes = 200 });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
+    }
+
+    [Fact]
+    public async Task Teacher_cover_rights_are_scoped_to_the_hold_and_never_grant_student_video_or_quest_uploads()
+    {
+        Assert.IsType<NotFoundResult>(await Media(otherTeacher).List(project, default));
+        Assert.IsType<NotFoundResult>(await Media(otherTeacher).Upload(project, Guid.NewGuid(), "image", "Foto", null, File("a.png", [1]), default));
+        Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "video", "Demo", null, Video(), default));
+        Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "video", "Demo", quest, Video(), default));
+        Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "image", "Foto", quest, File("a.png", [1]), default));
+        Assert.IsType<BadRequestObjectResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "image", "Foto", null, File("a.png", [1]), default));
+        Assert.Empty(await db.ProjectMediaReceipts.ToArrayAsync());
     }
 
     [Fact]

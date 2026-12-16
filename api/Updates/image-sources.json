@@ -140,14 +140,14 @@
     "note": "Projektlogbog med gemte dage og elevens indlæg i et lokalt LUP-build med fiktive svar og blokeret ekstern trafik."
   },
   "projektbillede-med-ai": {
-    "source": "tmp/lup-logbook-1216/project-image-ai.png",
+    "source": "tmp/teacher-cover-local/teacher-1280.png",
     "crop": null,
-    "size": [753, 354],
-    "bytes": 26618,
+    "size": [746, 252],
+    "bytes": 38112,
     "captureDate": "2026-12-16",
-    "sourceRevision": "843e187a + Projektlogbog og projektbilleder",
-    "sourceSha256": "c8ba3d63322165ad1d6cd90d413ee7f77876b9e7dbdefb9babf7c02d3e353760",
-    "note": "Lokal optagelse af project-image-ai i LUP med fiktive testdata og blokeret ekstern trafik."
+    "sourceRevision": "cd7558e4 + projektbilleder for undervisere",
+    "sourceSha256": "f74990a55f60f2c7682ecf1b2e9acf20aa85f00f5f289fb522a4177db512de95",
+    "note": "Underviserens billedvalg med filupload og Generér med AI i LUP. Fiktive testdata uden eksterne kald."
   },
   "automatiske-projektquests": {
     "source": "tmp/lup-claims-1216/notification.png",

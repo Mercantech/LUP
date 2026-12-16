@@ -157,7 +157,7 @@ public sealed partial class ProjectMediaTests
     }
 
     [Fact]
-    public async Task Preview_requires_a_current_member_saved_description_and_matching_account_and_version()
+    public async Task Preview_requires_cover_access_saved_description_and_matching_account_and_version()
     {
         var ai = new CoverAi();
         var github = new CoverGitHub("public");
@@ -166,7 +166,7 @@ public sealed partial class ProjectMediaTests
         Assert.IsType<BadRequestObjectResult>(await controller.Preview(project, version, default));
         version = await PrepareCoverAsync("public");
         Assert.IsType<NotFoundResult>(await CoverPreview(bo, ai, github).Preview(project, version, default));
-        Assert.IsType<NotFoundResult>(await CoverPreview(teacher, ai, github).Preview(project, version, default));
+        Assert.IsType<NotFoundResult>(await CoverPreview(otherTeacher, ai, github).Preview(project, version, default));
         Assert.IsType<ConflictObjectResult>(await controller.Preview(project, version + 1, default));
         controller.Request.Headers[NotebookCoverRules.SubjectHeader] = ali.ToString();
         Assert.IsType<ConflictObjectResult>(await controller.Preview(project, version, default));
@@ -175,6 +175,56 @@ public sealed partial class ProjectMediaTests
         ai.AfterGeneration = () => db.LearningGroupMembers.Where(m => m.MembershipId == first).ExecuteDeleteAsync();
         Assert.IsType<ConflictObjectResult>(await CoverPreview(maja, ai, github).Preview(project, version, default));
         Assert.Empty(await db.ProjectMedia.ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task Managing_teacher_can_preview_and_publish_a_cover_without_submitting_work_for_the_group()
+    {
+        var version = await PrepareCoverAsync("public");
+        var ai = new CoverAi();
+        var preview = CoverPreview(teacher, ai, new CoverGitHub("public"));
+        var result = Assert.IsType<FileContentResult>(await preview.Preview(project, version, default));
+        Assert.Contains("Magnetarme", ai.Input);
+        Assert.Empty(await db.ProjectMediaReceipts.ToArrayAsync());
+
+        var id = Guid.NewGuid();
+        var media = Media(teacher);
+        var permissions = Value<ProjectMediaView>(await media.List(project, default));
+        Assert.True(permissions.CanUploadImage);
+        Assert.False(permissions.CanUpload);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var status = Value<ProjectMediaStatus>(await media.Upload(project, id, "image", "Robotter", null,
+                File("projekt.webp", result.FileContents), default));
+            Assert.Equal("ready", status.State);
+        }
+        var student = Value<ProjectMediaView>(await Media(maja).List(project, default));
+        Assert.True(student.CanUploadImage);
+        Assert.True(student.CanUpload);
+        var cover = Assert.Single(student.Versions);
+        Assert.Equal("Underviser", cover.Uploader);
+        Assert.Null(cover.RevisionId);
+        Assert.Null(cover.Quest);
+        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+        Assert.Empty(await db.SubmissionRevisions.ToArrayAsync());
+        Assert.True(await new FileAuthorization(db).CanReadAsync(await db.FileAssets.SingleAsync(), User(ali), default));
+
+        Value<ProjectMediaStatus>(await Media(maja).Upload(project, Guid.NewGuid(), "image",
+            "Gruppens robot", null, File("robot.webp", result.FileContents), default));
+        Assert.Equal(2, await db.ProjectMedia.CountAsync());
+        Assert.Equal(2, await db.QuestGoldAwards.CountAsync());
+    }
+
+    [Fact]
+    public async Task Teacher_losing_access_during_generation_cannot_receive_or_publish_the_image()
+    {
+        var version = await PrepareCoverAsync("public");
+        var ai = new CoverAi { AfterGeneration = () => db.Hold.ExecuteUpdateAsync(s => s.SetProperty(h => h.Archived, true)) };
+        var controller = CoverPreview(teacher, ai, new CoverGitHub("public"));
+        Assert.IsType<ConflictObjectResult>(await controller.Preview(project, version, default));
+        Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "image",
+            "Robot", null, File("robot.png", [1]), default));
+        Assert.Empty(await db.ProjectMediaReceipts.ToArrayAsync());
     }
 
     [Fact]

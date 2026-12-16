@@ -26,7 +26,7 @@ else if (_project is { } p)
         </nav>
         @{
             var art = p.CoverId.HasValue ? null : ProjectNames.Cover(p.GroupName);
-            var coverAction = p.CanEdit && !p.CanManage ? p.CoverId.HasValue ? "Skift billede" : "Tilføj billede" : null;
+            var coverAction = p.CanEdit || p.CanManage ? p.CoverId.HasValue ? "Skift billede" : "Tilføj billede" : null;
         }
         <header class="intro @(art.HasValue ? "illustrated" : null)">
             <a class="cover" href="@ProjectQuestLinks.Open(p.Id, "image")" aria-label="@(coverAction ?? "Projektbillede og medier")">

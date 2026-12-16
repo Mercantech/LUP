@@ -9,4 +9,5 @@ public sealed record ProjectMediaParticipant(string DisplayName, bool PendingAcc
 public sealed record ProjectMediaItem(Guid FileAssetId, string Kind, string Title, int Version, string Uploader, DateTimeOffset ReceivedAtUtc,
     Guid? SubmissionId, Guid? RevisionId, ProjectVideoRule? Quest, string? Decision, DateTimeOffset? ApprovedAtUtc,
     ProjectMediaParticipant[] Participants, string[] Comments, Guid? ApprovalId = null, bool SubmittedByOthers = false);
-public sealed record ProjectMediaView(bool CanUpload, ProjectVideoRule[] Rules, ProjectMediaItem[] Versions, ProjectMediaStatus[] Uploads, bool AutomationPaused = false);
+public sealed record ProjectMediaView(bool CanUpload, ProjectVideoRule[] Rules, ProjectMediaItem[] Versions, ProjectMediaStatus[] Uploads, bool AutomationPaused = false,
+    bool CanUploadImage = false);

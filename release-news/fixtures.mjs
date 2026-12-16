@@ -341,7 +341,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       globalEggs: globalEggCounts.reduce((total, { count }) => total + count, 0),
       previousMonthLabel: 'oktober 2026', previousWinners: [easterEntry(1, 'Loop-Liva', false, [37, 5, 2, 3])] };
   };
-  const studentProject = ['project-quests', 'project-logbook', 'project-image-ai'].includes(scenarioId);
+  const studentProject = ['project-quests', 'project-logbook'].includes(scenarioId);
   const imagePreview = scenarioId === 'project-image-ai';
   let imageClaimed = false;
   const startsOn = '2026-11-02';
@@ -410,16 +410,18 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
         task(844, 'logbook', 'Skriv i dagens logbog', 'Fortæl, hvad du har lavet, og hvad du vil arbejde videre med.', true)
       ]);
     }
+    if (imagePreview && pathname === `/api/group-projects/${G}` && method === 'GET')
+      return json({ ...project, coverId: null });
     if (studentProject && (pathname === `/api/group-projects/${G}` || (personal && pathname === '/api/group-projects')) && method === 'GET') {
       const goal = (n, projectRequirement, title, wordCount, projectMinWords, completed = false) => ({
         id: fixtureId(n), title, projectRequirement, wordCount, projectMinWords, completed,
         published: true, video: false, submissionId: completed ? fixtureId(n + 10) : null,
         revision: completed ? 1 : 0, approvedMembers: completed ? groups[0].members.map(m => m.id) : [], feedbackCount: 0
       });
-      const card = { ...project, startsOn, coverId: imagePreview ? null : project.coverId,
+      const card = { ...project, startsOn,
         canManage: false, canEdit: true, automationPaused: false, quests: [
         goal(840, 'description', 'Præsentér jeres projekt', personal ? 36 : 11, 30, personal),
-        goal(841, 'image', 'Giv projektet et billede', null, null, !imagePreview),
+        goal(841, 'image', 'Giv projektet et billede', null, null, true),
         goal(842, 'readme', 'Dokumentér projektet i README', 72, 100),
         goal(843, 'video', 'Vis jeres projekt i en video', null, null)
       ] };
@@ -452,7 +454,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       return { status: 200, contentType: 'image/webp', headers: { 'X-LUP-Project-GitHub': 'readme' },
         staticPath: characterArtwork[1].staticPath };
     if (imagePreview && pathname === `/api/projects/group/${G}/media` && method === 'GET')
-      return json({ canUpload: true, rules: [], uploads: [], versions: [], automationPaused: false });
+      return json({ canUpload: false, canUploadImage: true, rules: [], uploads: [], versions: [], automationPaused: false });
     if (pathname === `/api/projects/hold/${H}/automatic-quests` && method === 'GET')
       return json({ options: { readme: true, readmeWords: 100, image: true, video: true, description: true },
         version: 1, customVideo: true });
