@@ -1,0 +1,28 @@
+1
+00:00:00,086 --> 00:00:01,013
+Jeg er professor Codd,
+
+2
+00:00:01,033 --> 00:00:02,679
+men du må gerne kalde mig Raymond.
+
+3
+00:00:02,725 --> 00:00:05,111
+En lille fejl er bare
+et godt sted at blive klogere.
+
+4
+00:00:05,182 --> 00:00:06,413
+Lad os finde forbindelsen,
+
+5
+00:00:06,433 --> 00:00:07,820
+én række ad gangen.
+
+6
+00:00:07,962 --> 00:00:08,425
+Sådan!
+
+7
+00:00:08,445 --> 00:00:09,995
+Nu hænger tabellerne sammen.
