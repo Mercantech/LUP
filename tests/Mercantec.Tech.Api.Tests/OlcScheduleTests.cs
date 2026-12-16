@@ -119,6 +119,10 @@ public sealed class OlcScheduleTests : IAsyncLifetime
         Assert.Equal("H3", item.Name);
         Assert.Null(item.Current);
         Assert.Equal("Velkomst", item.Next?.Title);
+        var later = Assert.Single(day.Later!);
+        Assert.Equal("H2", later.ClassName);
+        Assert.Equal("Følgende dag", later.Title);
+        Assert.Equal(8, later.Start.Hour);
         Assert.Equal("Databaser", item.Following?.Title);
         Assert.NotNull(item.Lessons);
         Assert.Equal(new[] { item.Next, item.Following }, item.Lessons);

@@ -1,11 +1,12 @@
 @page "/OLC/Dashboard"
 @layout SlidesLayout
+@using System.Globalization
 @using Mercantec.Tech.Web.Learning
 @inject IJSRuntime Js
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=3" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=4" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -38,29 +39,40 @@
 else
 {
     var today = DateOnly.FromDateTime(LocalNow);
-    var day = Visible(feed.Schedule);
+    var day = settings.ShowSchedule ? Visible(feed.Schedule) : null;
     var groups = day?.Classes ?? [];
     var pageCount = Math.Max(1, (groups.Length + 5) / 6);
     var pageSize = (groups.Length + pageCount - 1) / pageCount;
     var page = (int)(pageTick % pageCount);
     var upcoming = day is not null && day.Date > today;
     var single = upcoming && groups.All(g => g.Following is null);
-    var deployments = Visible(feed.Deployments);
-    <main class="olc-screen body" aria-label="OLC-dashboard" data-olc-ready="@(activeTheme.Length > 0 && !offline ? "true" : null)">
+    var deployments = settings.ShowDeployments ? Visible(feed.Deployments) : null;
+    var message = settings.MessageUntil is null || settings.MessageUntil > now ? settings.Message : null;
+    var later = FurtherActivities(day, upcoming);
+    <main class="olc-screen body" aria-label="OLC-dashboard" data-revision="@settings.Revision"
+          data-olc-ready="@(settingsReady && appliedTheme == settings.Revision && activeTheme.Length > 0 && !offline ? "true" : null)">
         <header class="olc-top">
             <img src="images/branding/pixel-lup.svg" alt="LUP" />
             <h1>OLC</h1>
             <span>@DayLabel(today)</span>
-            <div class="olc-sparkles" aria-hidden="true">
-                @for (var i = 0; i < 10; i++)
+            <small>Uge @ISOWeek.GetWeekOfYear(LocalNow)</small>
+            <span class="olc-focus">@Highlight(day, deployments, today)</span>
+            <time>@LocalNow.ToString("HH.mm")<small>@LocalNow.ToString("ss")</small></time>
+        </header>
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="olc-message" role="status" data-long="@(message.Length > 85 ? "yes" : null)">
+                <UiIcon Name="message" />
+                <b>@message</b>
+                @if (settings.MessageUntil is { } until)
                 {
-                    <i style="--offset:@(Math.Min(i, 9 - i));--i:@i">✦</i>
+                    <small>Til @Stamp(until)</small>
                 }
             </div>
-            <time>@LocalNow.ToString("HH.mm")</time>
-        </header>
-
+        }
         <div class="olc-panels">
+            @if (settings.ShowSchedule)
+            {
             <section class="olc-classes" data-single="@(single ? "yes" : null)">
                 <h2>@(upcoming ? DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
                 <img class="olc-lupp" alt="" src="@($"images/characters/lupp/reactions/{Lupp}.webp")" />
@@ -70,7 +82,6 @@ else
                 }
                 else
                 {
-                    <p class="olc-hint">@(upcoming ? "Næste dag med aktiviteter. Vælg et hold for at se programmet." : "Vælg et hold for at se hele dagens program.")</p>
                     <div class="olc-columns" aria-hidden="true">
                         <span>Hold</span><span>@(single ? "Aktivitet" : upcoming ? "Første aktivitet" : "Lige nu")</span><span>@(single ? "Tid og varighed" : "Det næste")</span>
                     </div>
@@ -82,7 +93,7 @@ else
                             var current = group.Lessons?.LastOrDefault(l => l.Start <= now && now < l.End);
                             var next = group.Lessons?.FirstOrDefault(l => l.Start > now);
                             if (group.Lessons is null) { current = group.Current; next = group.Next; }
-                            <button type="button" class="olc-class-row" aria-haspopup="dialog"
+                            <button type="button" class="olc-class-row" aria-haspopup="dialog" title="Se hele programmet for @group.Name"
                                     @onclick="() => OpenPlan(day.Date, row, group.Name)">
                                 <b class="olc-class-name" data-long="@(group.Name.Length > 6 ? "yes" : "no")">@group.Name</b>
                                 @if (single && next is not null)
@@ -110,8 +121,26 @@ else
                             </button>
                         }
                     </div>
+                    @if (later.Length > 0)
+                    {
+                        <div class="olc-later">
+                            <h3>Senere i kalenderen</h3>
+                            @foreach (var entry in later)
+                            {
+                                <div>
+                                    <time>@HoldTime.Local(entry.Start).ToString("ddd d/M", Danish)</time>
+                                    <time>@Interval(entry.Start, entry.End)</time>
+                                    <b>@entry.ClassName</b>
+                                    <span>@entry.Title</span>
+                                </div>
+                            }
+                        </div>
+                    }
                 }
             </section>
+            }
+            @if (settings.ShowTeachers)
+            {
             <section class="olc-people">
                 <h2>Undervisere</h2>
                 <div class="olc-teachers">
@@ -119,6 +148,9 @@ else
                     @Teacher("Mathias", feed.Mathias)
                 </div>
             </section>
+            }
+            @if (settings.ShowDeployments)
+            {
             <section class="olc-deploy">
                 <h2>Dokploy</h2>
                 <img class="olc-bird" alt="" src="@($"images/characters/gitmejsen/reactions/{Bird(deployments)}.webp")" />
@@ -146,9 +178,13 @@ else
                     </div>
                 }
             </section>
+            }
         </div>
         <footer class="olc-foot">
-            <span>@Danish.TextInfo.ToTitleCase(LocalNow.ToString("MMMM", Danish)) i OLC</span>
+            @if (groups.Length > 0)
+            {
+                <span>Vælg et hold for at se dagens program</span>
+            }
             @if (pageCount > 1)
             {
                 <span>Holdside @(page + 1) af @pageCount</span>
@@ -196,6 +232,10 @@ else
             <b>@lesson.Title</b>
             <time>@Interval(lesson)</time>
             <small class="olc-progress" data-live="@(lesson.Start <= now && now < lesson.End ? "yes" : null)">@(upcoming ? ActivityLabel(lesson) : Progress(lesson))</small>
+            @if (lesson.Start <= now && now < lesson.End)
+            {
+                <progress aria-label="Tid gået" value="@((int)(now - lesson.Start).TotalSeconds)" max="@Math.Max(1, (int)(lesson.End - lesson.Start).TotalSeconds)"></progress>
+            }
             @if (!upcoming)
             {
                 <small class="olc-mode">@ActivityLabel(lesson)</small>

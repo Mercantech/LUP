@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-15",
-  "title": "Vælg tema og se hele dagens program på OLC-skærmen",
-  "description": "Åbn OLC-dashboardet, indtast skærmens kode og vælg Åbn dashboard. Tryk på et hold for at se hele dagens program med tider og deltagelsesform. Vælg Tema nederst til højre for at skifte LUP-tema eller lade skærmen følge måneden. Ved en opdatering bliver oversigten stående, mens den nye version hentes. Har du åbnet et dagsprogram eller temavælgeren, venter skiftet, til du har lukket det.",
-  "link": { "path": "/OLC/Dashboard", "label": "Åbn OLC-dashboardet" },
-  "after": { "id": "olc-dashboard", "alt": "Fire fiktive hold med nedtællinger til næste aktivitet og knappen Tema nederst til højre på OLC-skærmen." },
+  "date": "2026-12-16",
+  "title": "Styr OLC-skærmene fra din computer",
+  "description": "Åbn Underviserværktøjer og vælg OLC-infoskærm under Opsætning. Vælg tema og indhold, eller skriv en fællesbesked med udløbstid. Tjek forhåndsvisningen og vælg Vis på skærmen. Alle tilsluttede OLC-skærme henter ændringerne automatisk. På skærmen kan eleverne følge tiden i lektionen og trykke på et hold for at se dagens program.",
+  "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
+  "after": { "id": "olc-control", "alt": "Fjernbetjeningen til OLC-skærmene med temaer, valg af indhold og en forhåndsvisning med fiktive data." },
   "authors": ["Mathias"]
 }

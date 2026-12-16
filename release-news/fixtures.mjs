@@ -406,6 +406,13 @@ export function fixtureResponse(urlLike, method = 'GET') {
     if (p === 'lectio/auth-links/resolve') return json({ links: [{ lectioId: student.lectioId, authSub: U }] });
     return json({ error: 'capture_fixture_mutation_blocked' }, 404);
   }
+  if (p === 'olc/control' || p === 'olc/dashboard/settings') {
+    return json({
+      theme: 'christmas', showSchedule: true, showTeachers: true, showDeployments: true,
+      message: 'Fælles opstart kl. 10.15 ved tavlen. Husk din computer.',
+      messageUntil: null, pageSeconds: 15, revision: 1
+    });
+  }
   if (p === 'olc/dashboard') {
     const at = minutes => new Date(Date.parse(stamp) + minutes * 60_000).toISOString();
     const source = data => ({ data, updatedAt: stamp, stale: false });

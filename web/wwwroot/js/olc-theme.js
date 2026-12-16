@@ -3,14 +3,16 @@ export function mount(month, callbacks) {
     const theme = window.lupTheme;
     const seasonal = { 1: "newyear", 2: "valentine", 4: "easter", 12: "christmas" };
     const monthKey = "lup-olc-month";
+    const manualKey = "lup-olc-manual-revision";
     const controller = new AbortController();
     const { signal } = controller;
     const menu = () => document.querySelector(".olc-foot .theme-picker[open]");
-    let choice, plan, timer;
+    let choice, plan, timer, remote = 'local', revision = 0;
     function savedChoice() {
         try {
+            if (remote !== 'local' && localStorage.getItem(manualKey) !== String(revision)) return remote;
             if (localStorage.getItem(monthKey) || !localStorage.getItem("lup-theme")) return "month";
-        } catch { return "month"; }
+        } catch { return remote === 'local' ? "month" : remote; }
         return theme.get();
     }
     function sync() {
@@ -37,7 +39,7 @@ export function mount(month, callbacks) {
     theme.mount();
     sync();
     window.addEventListener("storage", event => {
-        if (event.key === "lup-theme" || event.key === monthKey || event.key === null) {
+        if (event.key === "lup-theme" || event.key === monthKey || event.key === manualKey || event.key === null) {
             choice = savedChoice();
             sync();
         }
@@ -56,9 +58,16 @@ export function mount(month, callbacks) {
 
     return {
         monthChanged(value) { month = value; return sync(); },
+        remote(value, version) {
+            remote = value;
+            revision = version;
+            choice = savedChoice();
+            return sync();
+        },
         select(value) {
             choice = value;
             try {
+                localStorage.setItem(manualKey, String(revision));
                 if (choice === "month") localStorage.setItem(monthKey, "1");
                 else localStorage.removeItem(monthKey);
             } catch { /* The choice still works for this session. */ }

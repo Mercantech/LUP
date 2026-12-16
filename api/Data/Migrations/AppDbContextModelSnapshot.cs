@@ -4329,6 +4329,59 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("notion_pages", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.OlcDisplay", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)");
+
+                    b.Property<DateTimeOffset?>("MessageUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PageSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("ShowDeployments")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowSchedule")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowTeachers")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("olc_display", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_olc_display_singleton", "\"Id\" = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PageSeconds = 15,
+                            Revision = 0L,
+                            ShowDeployments = true,
+                            ShowSchedule = true,
+                            ShowTeachers = true,
+                            Theme = "local"
+                        });
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.OnboardingDismissal", b =>
                 {
                     b.Property<Guid>("UserSub")

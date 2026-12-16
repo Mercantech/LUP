@@ -51,7 +51,14 @@ public sealed class OlcSchedule(AppDbContext db)
                     lessons.FirstOrDefault(e => e.Start > utc),
                     date > today ? lessons.ElementAtOrDefault(1) : null, lessons);
             }).ToArray();
-        return new(date, classes);
+        // On quiet days there is room for the next entries beyond this day.
+        // Reuse the public activity filter and keep this query bounded.
+        if (classes.Length > 2) return new(date, classes);
+        var later = testRows is null
+            ? await events.Where(e => e.StartUtc >= end).OrderBy(e => e.StartUtc).ThenBy(e => e.Id).Take(3).ToArrayAsync(ct)
+            : testRows.Where(e => e.StartUtc >= end).OrderBy(e => e.StartUtc).ThenBy(e => e.Id).Take(3).ToArray();
+        return new(date, classes, later.Select(e => new OlcUpcoming(e.Name, e.Title,
+            TimeZoneInfo.ConvertTime(e.StartUtc, Denmark), TimeZoneInfo.ConvertTime(e.EndUtc, Denmark))).ToArray());
     }
 
     private static DateOnly LocalDate(DateTimeOffset time) =>

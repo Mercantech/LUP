@@ -65,6 +65,7 @@ foreach (var name in new[] { DokployReader.ClientName, DeploymentGitHub.ClientNa
     }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
         .RemoveAllLoggers();
 builder.Services.AddSingleton<IOlcFeed, OlcFeed>();
+builder.Services.AddScoped<OlcDisplayStore>();
 builder.Services.AddScoped<OlcTeachers>();
 builder.Services.AddScoped<OlcSchedule>();
 builder.Services.AddHttpClient<OlcDeployments>(client => client.Timeout = TimeSpan.FromSeconds(10))

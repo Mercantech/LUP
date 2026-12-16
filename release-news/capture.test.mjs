@@ -27,6 +27,11 @@ test('OLC displays a complete fictional day without credentials or live connecti
     assert.equal(screen.schedule.data.classes[0].lessons[3].attendanceMode, 'online');
   assert.deepEqual(screen.deployments.data.map(d => d.status), ['running', 'done', 'done']);
   assert.equal((await fixture('/api/olc/dashboard', 'POST')).status, 404);
+  const control = scenarios.find(s => s.id === 'olc-control');
+  assert.equal(control.route, '/OLC/Styring');
+  const settings = JSON.parse((await fixture('/api/olc/control')).body);
+  assert.deepEqual(settings, JSON.parse((await fixture('/api/olc/dashboard/settings')).body));
+  assert.equal((await fixture('/api/olc/control', 'PUT')).status, 404);
 });
 
 test('project catalog has searchable projects, working covers and a repository-only guest view', () => {
@@ -411,7 +416,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 80);
+  assert.equal(scenarios.length, 81);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

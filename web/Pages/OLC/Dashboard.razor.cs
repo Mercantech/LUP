@@ -35,6 +35,10 @@ public partial class Dashboard
     private bool ready, busy, offline, retry;
     private long pageTick;
     private DateTimeOffset nextRefresh, nextPage;
+    private OlcDisplaySettings settings = OlcDisplaySettings.Default;
+    private DateTimeOffset nextSettings;
+    private bool fetchingSettings, settingsReady;
+    private long appliedTheme = -1;
     private DateTimeOffset celebrateUntil, waveUntil;
 
     protected override async Task OnInitializedAsync()
@@ -57,8 +61,9 @@ public partial class Dashboard
                     if (plan is null && utc >= nextPage)
                     {
                         pageTick++;
-                        nextPage = utc.AddSeconds(15);
+                        nextPage = utc.AddSeconds(settings.PageSeconds);
                     }
+                    if (!fetchingSettings && utc >= nextSettings) _ = PollSettingsAsync();
                     StateHasChanged();
                 }
                 if ((feed is not null || retry) && !busy && utc >= nextRefresh)
@@ -72,6 +77,44 @@ public partial class Dashboard
     {
         await Refresh(false);
         if (!stop.IsCancellationRequested) StateHasChanged();
+    }
+
+    // Keep the five-second control loop independent from Graph and Dokploy.
+    // A temporary settings outage must not reset the running display.
+    private async Task PollSettingsAsync()
+    {
+        fetchingSettings = true;
+        nextSettings = DateTimeOffset.UtcNow.AddSeconds(5);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(4));
+        try
+        {
+            using var response = await Http.GetAsync(Endpoint + "/settings", timeout.Token);
+            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+            {
+                feed = null;
+                settingsReady = false;
+                if (!stop.IsCancellationRequested) StateHasChanged();
+                return;
+            }
+            response.EnsureSuccessStatusCode();
+            var fresh = await response.Content.ReadFromJsonAsync<OlcDisplaySettings>(timeout.Token);
+            if (fresh is null || stop.IsCancellationRequested || feed is null || (settingsReady && fresh == settings)) return;
+            if (fresh.PageSeconds != settings.PageSeconds || fresh.ShowSchedule != settings.ShowSchedule)
+            {
+                pageTick = 0;
+                nextPage = DateTimeOffset.UtcNow.AddSeconds(fresh.PageSeconds);
+            }
+            settings = fresh;
+            settingsReady = true;
+            if (!settings.ShowSchedule) plan = null;
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            // Retry on the next tick. A timed announcement still expires locally.
+        }
+        finally { fetchingSettings = false; }
     }
 
     private Task Unlock() => Refresh(true);
@@ -112,7 +155,7 @@ public partial class Dashboard
     public void PlanClosed()
     {
         plan = null;
-        nextPage = DateTimeOffset.UtcNow.AddSeconds(15);
+        nextPage = DateTimeOffset.UtcNow.AddSeconds(settings.PageSeconds);
         StateHasChanged();
     }
 
@@ -123,10 +166,39 @@ public partial class Dashboard
     private static IEnumerable<OlcLesson> Activities(OlcClass row) =>
         row.Lessons ?? new[] { row.Current, row.Next, row.Following }.OfType<OlcLesson>();
 
-    private static string Interval(OlcLesson lesson)
+    private OlcUpcoming[] FurtherActivities(OlcDay? day, bool upcoming)
     {
-        var start = HoldTime.Local(lesson.Start);
-        var end = HoldTime.Local(lesson.End);
+        if (day is null || day.Classes.Length > 2) return [];
+        // The large rows already show the next one or two activities per hold.
+        // Fill spare space with later entries, including the next teaching days.
+        return day.Classes.SelectMany(row => Activities(row).Where(l => l.Start > now)
+                .Skip(upcoming ? 2 : 1).Select(l => new OlcUpcoming(row.Name, l.Title, l.Start, l.End)))
+            .Concat(day.Later ?? []).OrderBy(e => e.Start).Take(3).ToArray();
+    }
+
+    private string Highlight(OlcDay? day, OlcDeployment[]? deployments, DateOnly today)
+    {
+        if (day is { Classes.Length: > 0 })
+        {
+            var days = day.Date.DayNumber - today.DayNumber;
+            if (days > 0) return days == 1 ? "Næste aktiviteter i morgen" : $"Næste aktiviteter om {days} dage";
+            var count = day.Classes.Count(row => Activities(row).Any(l => l.Start <= now && now < l.End));
+            var next = day.Classes.SelectMany(Activities).Where(l => l.Start > now).Min(l => (DateTimeOffset?)l.Start);
+            if (next is { } time && (count == 0 || LocalNow.Second % 20 < 10))
+                return $"Næste start kl. {HoldTime.Local(time):HH.mm}";
+            if (count > 0) return $"{count} hold i gang";
+        }
+        if (deployments?.FirstOrDefault() is { } change)
+            return change.Status == "running" ? $"{change.Service} opdateres" : $"Seneste deployment {Stamp(change.CreatedAt)}";
+        return "";
+    }
+
+    private static string Interval(OlcLesson lesson) => Interval(lesson.Start, lesson.End);
+
+    private static string Interval(DateTimeOffset from, DateTimeOffset to)
+    {
+        var start = HoldTime.Local(from);
+        var end = HoldTime.Local(to);
         return start.Date == end.Date ? $"{start:HH.mm}–{end:HH.mm}"
             : $"{start:d/M HH.mm}–{end:d/M HH.mm}";
     }
@@ -192,7 +264,7 @@ public partial class Dashboard
             if (feed?.Schedule.Data is not { } previous || previous.Date != fresh.Schedule.Data?.Date)
             {
                 pageTick = 0;
-                nextPage = DateTimeOffset.UtcNow.AddSeconds(15);
+                nextPage = DateTimeOffset.UtcNow.AddSeconds(settings.PageSeconds);
             }
             else if (fresh.Schedule.Data is { } updated &&
                      !previous.Classes.Select(c => c.Current).SequenceEqual(updated.Classes.Select(c => c.Current)))
@@ -202,6 +274,7 @@ public partial class Dashboard
             now = fresh.Now;
             received = DateTimeOffset.UtcNow;
             offline = false;
+            if (!settingsReady && !fetchingSettings) await PollSettingsAsync();
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
         {
@@ -227,10 +300,13 @@ public partial class Dashboard
             if (source.Expired(now)) messages.Add($"{label} utilgængelig");
             else if (offline || source.Stale) messages.Add($"{label} sidst opdateret {Stamp(source.UpdatedAt)}");
         }
-        Check("Holdplan", snapshot.Schedule);
-        Check("Kasper", snapshot.Kasper);
-        Check("Mathias", snapshot.Mathias);
-        Check("Dokploy", snapshot.Deployments);
+        if (settings.ShowSchedule) Check("Holdplan", snapshot.Schedule);
+        if (settings.ShowTeachers)
+        {
+            Check("Kasper", snapshot.Kasper);
+            Check("Mathias", snapshot.Mathias);
+        }
+        if (settings.ShowDeployments) Check("Dokploy", snapshot.Deployments);
         return messages.Count == 0 ? "" : string.Join("  •  ", messages);
     }
 
@@ -254,10 +330,12 @@ public partial class Dashboard
     private string Stamp(DateTimeOffset? time) => time is not { } at ? "—"
         : HoldTime.Local(at).ToString(HoldTime.Local(at).Date == LocalNow.Date ? "HH.mm" : "dd/MM HH.mm", Danish);
 
-    private static string Duration(OlcDeployment item)
+    private string Duration(OlcDeployment item)
     {
-        if (item.FinishedAt is not { } end || item.StartedAt is not { } start || end < start) return "";
+        var ended = item.Status == "running" ? now : item.FinishedAt;
+        if (ended is not { } end || item.StartedAt is not { } start || end < start) return "";
         var length = end - start;
+        if (item.Status == "running") return $"{(int)length.TotalMinutes}:{length.Seconds:00}";
         return length.TotalMinutes >= 1 ? $"{(int)length.TotalMinutes} min." : $"{length.Seconds} sek.";
     }
 
@@ -282,9 +360,16 @@ public partial class Dashboard
             if (themeWatcher is null)
             {
                 callbacks ??= DotNetObjectReference.Create(this);
-                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=2");
+                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=3");
                 themeWatcher = await themeModule.InvokeAsync<IJSObjectReference>("mount", LocalNow.Month, callbacks);
                 themeMonth = LocalNow.Month;
+            }
+            if (settingsReady && settings.Revision != appliedTheme)
+            {
+                var target = settings;
+                await themeWatcher.InvokeVoidAsync("remote", target.Theme, target.Revision);
+                appliedTheme = target.Revision;
+                StateHasChanged();
             }
             if (themeMonth != LocalNow.Month)
             {

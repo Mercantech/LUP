@@ -66,6 +66,24 @@ test('month selection uses LUP themes, survives a reload, and preserves the main
     next.dispose();
 });
 
+test('remote choices apply to this display without overwriting LUP, local overrides last until the next command', () => {
+    const s = screen('light');
+    let control = s.mountAt(12);
+    control.remote('arcade', 1);
+    assert.equal(s.active(), 'arcade');
+    assert.equal(s.saved.get('lup-theme'), 'light');
+    control.select('dark');
+    control.dispose();
+    control = s.mountAt(12);
+    control.remote('arcade', 1);
+    assert.equal(s.active(), 'dark');
+    control.remote('month', 2);
+    assert.equal(s.active(), 'christmas');
+    control.remote('local', 3);
+    assert.equal(s.active(), 'dark');
+    control.dispose();
+});
+
 test('an unattended menu or schedule closes after one minute', () => {
     const s = screen();
     const control = s.mountAt(12);

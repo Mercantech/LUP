@@ -22,9 +22,23 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
     public DbSet<ProfileName> ProfileNames => Set<ProfileName>();
     public DbSet<GitHubAccountProfile> GitHubAccountProfiles => Set<GitHubAccountProfile>();
     public DbSet<FavoriteShortcutList> FavoriteShortcutLists => Set<FavoriteShortcutList>();
+    public DbSet<OlcDisplay> OlcDisplays => Set<OlcDisplay>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<OlcDisplay>(e =>
+        {
+            e.ToTable("olc_display", t => t.HasCheckConstraint("ck_olc_display_singleton", "\"Id\" = 1"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Theme).HasMaxLength(16);
+            e.Property(x => x.Message).HasMaxLength(140);
+            e.Property(x => x.Revision).IsConcurrencyToken();
+            e.HasData(new OlcDisplay
+            {
+                Id = 1, Theme = "local", ShowSchedule = true, ShowTeachers = true, ShowDeployments = true, PageSeconds = 15
+            });
+        });
         modelBuilder.Entity<StudentCvDraft>(e =>
         {
             e.ToTable("student_cv_drafts");

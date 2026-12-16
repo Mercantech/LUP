@@ -10,7 +10,8 @@ public sealed record OlcSource<T>(T? Data, DateTimeOffset? UpdatedAt, bool Stale
     public bool Expired(DateTimeOffset now) => Data is null || UpdatedAt is null || now - UpdatedAt >= MaxAge;
 }
 
-public sealed record OlcDay(DateOnly Date, OlcClass[] Classes);
+public sealed record OlcDay(DateOnly Date, OlcClass[] Classes, OlcUpcoming[]? Later = null);
+public sealed record OlcUpcoming(string ClassName, string Title, DateTimeOffset Start, DateTimeOffset End);
 public sealed record OlcClass(string Name, OlcLesson? Current, OlcLesson? Next, OlcLesson? Following = null,
     OlcLesson[]? Lessons = null);
 public sealed record OlcLesson(string Title, DateTimeOffset Start, DateTimeOffset End,
@@ -18,3 +19,9 @@ public sealed record OlcLesson(string Title, DateTimeOffset Start, DateTimeOffse
 public sealed record OlcTeacher(string Name, string? AvatarId, string Status, DateTimeOffset? ReturnsAt);
 public sealed record OlcDeployment(string Service, string Title, string Status,
     DateTimeOffset? CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
+
+public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool ShowTeachers, bool ShowDeployments,
+    string? Message, DateTimeOffset? MessageUntil, int PageSeconds, long Revision)
+{
+    public static OlcDisplaySettings Default { get; } = new("local", true, true, true, null, null, 15, 0);
+}

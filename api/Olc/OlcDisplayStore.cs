@@ -1,0 +1,33 @@
+using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mercantec.Tech.Api.Olc;
+
+public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
+{
+    public async Task<OlcDisplaySettings> ReadAsync(CancellationToken ct)
+    {
+        var row = await db.OlcDisplays.AsNoTracking().SingleAsync(ct);
+        var expired = row.MessageUntil <= clock.GetUtcNow();
+        return new(row.Theme, row.ShowSchedule, row.ShowTeachers, row.ShowDeployments,
+            expired ? null : row.Message, expired ? null : row.MessageUntil, row.PageSeconds, row.Revision);
+    }
+
+    public async Task<OlcDisplaySettings?> TrySaveAsync(OlcDisplaySettings settings, CancellationToken ct)
+    {
+        // A single compare-and-swap also handles concurrent saves from two different computers.
+        var next = settings with { Revision = checked(settings.Revision + 1) };
+        var changed = await db.OlcDisplays.Where(row => row.Id == 1 && row.Revision == settings.Revision)
+            .ExecuteUpdateAsync(update => update
+                .SetProperty(row => row.Theme, next.Theme)
+                .SetProperty(row => row.ShowSchedule, next.ShowSchedule)
+                .SetProperty(row => row.ShowTeachers, next.ShowTeachers)
+                .SetProperty(row => row.ShowDeployments, next.ShowDeployments)
+                .SetProperty(row => row.PageSeconds, next.PageSeconds)
+                .SetProperty(row => row.Message, next.Message)
+                .SetProperty(row => row.MessageUntil, next.MessageUntil)
+                .SetProperty(row => row.Revision, next.Revision), ct);
+        return changed == 1 ? next : null;
+    }
+}

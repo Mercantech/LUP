@@ -22,6 +22,19 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     [HttpGet]
     public async Task<IActionResult> Get([FromServices] IOlcFeed feed, CancellationToken ct)
     {
+        if (CheckAccess() is { } denied) return denied;
+        return new JsonResult(await feed.ReadAsync(ct));
+    }
+
+    [HttpGet("settings")]
+    public async Task<IActionResult> Settings([FromServices] OlcDisplayStore store, CancellationToken ct)
+    {
+        if (CheckAccess() is { } denied) return denied;
+        return new JsonResult(await store.ReadAsync(ct));
+    }
+
+    private StatusCodeResult? CheckAccess()
+    {
         if (string.IsNullOrWhiteSpace(code)) return StatusCode(503);
         if (!Request.Cookies.TryGetValue(Cookie, out var ticket)) return ForbidAccess();
         try
@@ -33,7 +46,7 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
         {
             return ForbidAccess();
         }
-        return new JsonResult(await feed.ReadAsync(ct));
+        return null;
     }
 
     private StatusCodeResult ForbidAccess() => StatusCode(StatusCodes.Status403Forbidden);

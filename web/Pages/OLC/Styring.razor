@@ -1,0 +1,203 @@
+@page "/OLC/Styring"
+@using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Theming
+
+<PageTitle>Styr OLC-skærmene · LUP</PageTitle>
+
+<div class="olc-control">
+    <header class="control-heading">
+        <h1>Styr OLC-skærmene</h1>
+        <a href="/OLC/Dashboard" target="_blank" rel="noopener">Åbn dashboard <UiIcon Name="external" /></a>
+    </header>
+
+    @if (!Auth.IsInitialized || _loading)
+    {
+        <p role="status">Henter skærmens indstillinger…</p>
+    }
+    else if (!Auth.IsAuthenticated)
+    {
+        <a class="action" href="@Auth.LoginPath()">Log ind</a>
+    }
+    else if (!Redirect.ShowsTeacherChrome)
+    {
+        <p>Kun undervisere og administratorer kan styre skærmene.</p>
+        <a href="@Redirect.PostLoginPath()">Til dit overblik</a>
+    }
+    else if (_saved is null)
+    {
+        <p role="alert">@_error</p>
+        <button type="button" class="secondary" @onclick="Load">Prøv igen</button>
+    }
+    else
+    {
+        <div class="control-grid">
+            <fieldset class="control-settings" disabled="@_saving">
+                <legend>Indstillinger for alle OLC-skærme</legend>
+                <div class="control-group">
+                    <h2>Indhold</h2>
+                    <div class="control-panels">
+                        <label>
+                            <input id="olc-show-schedule" type="checkbox" @bind:get="_draft.ShowSchedule" @bind:set="value => Change(_draft with { ShowSchedule = value })" />
+                            Holdplan
+                        </label>
+                        <label>
+                            <input id="olc-show-teachers" type="checkbox" @bind:get="_draft.ShowTeachers" @bind:set="value => Change(_draft with { ShowTeachers = value })" />
+                            Undervisere
+                        </label>
+                        <label>
+                            <input id="olc-show-deployments" type="checkbox" @bind:get="_draft.ShowDeployments" @bind:set="value => Change(_draft with { ShowDeployments = value })" />
+                            Dokploy
+                        </label>
+                    </div>
+                    @if (!HasPanel)
+                    {
+                        <p role="alert">Vælg mindst ét område.</p>
+                    }
+                    <div class="control-line">
+                        <label for="olc-seconds">Skift side ved mange hold</label>
+                        <select id="olc-seconds" disabled="@(!_draft.ShowSchedule)" @bind:get="_draft.PageSeconds" @bind:set="value => Change(_draft with { PageSeconds = value })">
+                            @foreach (var seconds in new[] { 10, 15, 30, 60 })
+                            {
+                                <option value="@seconds">@seconds sekunder</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h2>Tema</h2>
+                    <div id="olc-theme-choices" role="group" aria-label="Tema på infoskærmene">
+                        @foreach (var theme in Themes)
+                        {
+                            <button type="button" aria-pressed="@(_draft.Theme == theme.Id ? "true" : "false")"
+                                    aria-label="@theme.Name" @onclick="() => Change(_draft with { Theme = theme.Id })">
+                                <UiIcon Name="@theme.Icon" />
+                                @theme.Name
+                                @if (_draft.Theme == theme.Id)
+                                {
+                                    <UiIcon Name="check" />
+                                }
+                            </button>
+                        }
+                    </div>
+                    <p class="theme-hint">@ThemeHint</p>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-line">
+                        <label for="olc-message" class="message-label">Fællesbesked</label>
+                        @if (!string.IsNullOrEmpty(_draft.Message))
+                        {
+                            <button type="button" class="text-button" @onclick="RemoveMessage">Fjern besked</button>
+                        }
+                    </div>
+                    <input id="olc-message" type="text" maxlength="140" placeholder="Fx Fælles opstart kl. 10.15 ved tavlen"
+                           aria-describedby="olc-message-help" @bind:event="oninput" @bind:get="_draft.Message" @bind:set="SetMessage" />
+                    <div id="olc-message-help" class="control-line">
+                        <span>Vises for alle. Undgå personoplysninger.</span><span>@(_draft.Message?.Length ?? 0)/140</span>
+                    </div>
+                    @if (!ValidMessage)
+                    {
+                        <p role="alert">Brug én linje uden tegnene &lt; og &gt;.</p>
+                    }
+                    <div class="control-line">
+                        <label for="olc-duration">Vis beskeden</label>
+                        <select id="olc-duration" disabled="@(!HasMessage)" @bind:get="_duration" @bind:set="SetDuration">
+                            @if (_draft.MessageUntil is { } end)
+                            {
+                                <option value="-1">Til @HoldTime.Display(end)</option>
+                            }
+                            <option value="15">I 15 minutter</option>
+                            <option value="30">I 30 minutter</option>
+                            <option value="60">I 1 time</option>
+                            <option value="120">I 2 timer</option>
+                            <option value="0">Indtil den fjernes</option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <aside class="control-preview" aria-label="Eksempel og udgivelse">
+                <div class="control-line">
+                    <h2>Forhåndsvisning</h2>
+                    <small>Eksempeldata</small>
+                </div>
+                <div class="olc-preview" data-palette="@PreviewPalette" aria-hidden="true">
+                    <div class="preview-top">
+                        <img src="images/branding/pixel-lup.svg" alt="" />
+                        <strong>OLC</strong>
+                        <span>Tirsdag</span>
+                        <b>10.00</b>
+                    </div>
+                    @if (HasMessage)
+                    {
+                        <div class="preview-message">@_draft.Message</div>
+                    }
+                    <div class="preview-content">
+                        @if (_draft.ShowSchedule)
+                        {
+                            <div class="preview-plan">
+                                <b>Hold i dag</b>
+                                <img src="images/characters/lupp/reactions/encouragement.webp" alt="" />
+                                <div><strong>GF2</strong> Programmering <span>10.15</span></div>
+                                <div><strong>H1</strong> Databaser <span>11.30</span></div>
+                                <div><strong>H2</strong> Workshop <span>12.00</span></div>
+                            </div>
+                        }
+                        @if (_draft.ShowTeachers || _draft.ShowDeployments)
+                        {
+                            <div class="preview-side">
+                                @if (_draft.ShowTeachers)
+                                {
+                                    <div class="preview-teachers">
+                                        <b>Undervisere</b>
+                                        <div><span>Alma</span> I huset</div>
+                                    </div>
+                                }
+                                @if (_draft.ShowDeployments)
+                                {
+                                    <div class="preview-deployments">
+                                        <b>Dokploy</b>
+                                        <div>Atlas <span>I gang</span></div>
+                                        <div>Nova <span>Færdig</span></div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (!HasPanel)
+                        {
+                            <span class="preview-empty">Vælg indhold til skærmen</span>
+                        }
+                    </div>
+                </div>
+                <div class="control-actions">
+                    <button class="text-button" type="button" @onclick="Reset" disabled="@(_saving || _latest is not null)">Nulstil</button>
+                    <button class="text-button" type="button" @onclick="Undo" disabled="@(_saving || _latest is not null || !Dirty)">Fortryd</button>
+                    <button class="action" type="button" @onclick="Save" disabled="@(!CanSave)">
+                        <UiIcon Name="screen" /> @(_saving ? "Gemmer…" : "Vis på skærmen")
+                    </button>
+                </div>
+                @if (_latest is not null)
+                {
+                    <div class="conflict">
+                        <p role="alert">En anden har ændret indstillingerne. Din kladde er bevaret. Vælg, hvad du vil arbejde videre med.</p>
+                        <button type="button" class="text-button" @onclick="() => ResolveConflict(true)">Behold min kladde</button>
+                        <button type="button" class="text-button" @onclick="() => ResolveConflict(false)">Brug de nyeste valg</button>
+                    </div>
+                }
+                else if (_error is not null)
+                {
+                    <p role="alert">@_error</p>
+                }
+                else
+                {
+                    <p class="control-status" role="status">
+                        @if (_sent) { <strong>Indstillingerne er gemt.</strong> }
+                        else if (Dirty) { <strong>Du har ændringer, der ikke er sendt.</strong> }
+                        Alle tilsluttede OLC-skærme henter normalt ændringerne inden for 5 sekunder.
+                    </p>
+                }
+            </aside>
+        </div>
+    }
+</div>
