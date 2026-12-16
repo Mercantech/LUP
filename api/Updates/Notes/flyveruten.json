@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Flyv med LUPP gennem alle seks hovedforløb og tre valgfag",
+  "description": "Vælg Flyveruten på forsiden eller under Undervisningsplaner. Rul gennem de ni stop, eller vælg Rutekort for at hoppe direkte til et hovedforløb eller valgfag. Klik på figurens navn, eller vælg Se undervisningsplanen uden at logge ind. På H6 kan du øve fremlæggelsen med Gummianden og vælge Nyt spørgsmål.",
+  "link": { "path": "/flyveruten", "label": "Åbn Flyveruten" },
+  "after": {
+    "id": "flyveruten",
+    "alt": "LUPP på sit gule papirfly ved starten af Flyveruten med overskriften Læring, uden panik og knappen Rutekort."
+  },
+  "authors": ["Mathias"]
+}

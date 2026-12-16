@@ -10,6 +10,8 @@ public sealed class PublicContentTests
     [InlineData("/")]
     [InlineData("/oplev")]
     [InlineData("/oplev#historier")]
+    [InlineData("/flyveruten")]
+    [InlineData("/flyveruten#machine-learning")]
     [InlineData("/uden-panik")]
     [InlineData("/uden-panik#oevelser")]
     [InlineData("/search?q=Arduino")]
@@ -39,6 +41,7 @@ public sealed class PublicContentTests
     [Theory]
     [InlineData("/student")]
     [InlineData("/oplev/private")]
+    [InlineData("/flyveruten/private")]
     [InlineData("/uden-panik/private")]
     [InlineData("/universe")]
     [InlineData("/settings")]
@@ -67,6 +70,23 @@ public sealed class PublicContentTests
     [InlineData("/courses/template-private/123")]
     [InlineData("/characters/lupp/private")]
     public void PrivateRoutesRemainProtectedEvenWithPublicLookingQueries(string path) => Assert.False(PublicPageAccess.Allows(path));
+
+    [Fact]
+    public void FlightVisitsEveryPublishedPlanOnceAndEndsWithTheExam()
+    {
+        var stops = FlightStop.All;
+        Assert.Equal(Web.Courses.CourseTemplateCatalog.All.Select(plan => plan.Slug).Order(),
+            stops.Select(stop => stop.Slug).Order());
+        Assert.All(stops, stop => Assert.True(PublicPageAccess.Allows(stop.Plan.Path)));
+        Assert.Equal("h6", stops[^1].Slug);
+        Assert.Equal(new[] { "iben", "bilbo", "bat", "karla", "knud", "whale", "lupp", "chameleon", "gummianden" },
+            stops.Select(stop => stop.Guide.Slug));
+        Assert.All(stops, stop =>
+        {
+            Assert.NotNull(stop.Guide.DisplayPortrait);
+            Assert.True(PublicPageAccess.Allows(stop.Guide.Path));
+        });
+    }
 
     [Theory]
     [InlineData("praktisk information")]

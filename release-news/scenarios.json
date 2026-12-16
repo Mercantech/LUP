@@ -2,6 +2,7 @@
   {"id":"public-home","title":"Den offentlige forside","route":"/","selector":".public-home","ready":".public-course-preview img","link":{"path":"/","label":"Åbn forsiden"}},
   {"id":"oplev-lup","title":"Oplev LUP","route":"/oplev","selector":".experience .intro","ready":".experience .mascot","link":{"path":"/oplev","label":"Oplev LUP"}},
   {"id":"flyv-med-lupp","title":"Flyv med LUPP","route":"/uden-panik","selector":".journey .opening","ready":".journey .plane","link":{"path":"/uden-panik","label":"Flyv med LUPP"}},
+  {"id":"flyveruten","title":"Flyveruten gennem hovedforløb og valgfag","route":"/flyveruten","selector":".atlas .intro","ready":".atlas .pilot img","link":{"path":"/flyveruten","label":"Åbn Flyveruten"}},
   {"id":"sql-joins-lab","title":"Udforsk SQL JOINs","route":"/sql/joins.html","selector":".page main","ready":".ec-stage-node[data-id='o13']","link":{"path":"/sql/joins.html","label":"Udforsk JOINs"}},
   {"id":"olc-dashboard","title":"OLC med fokusur, QR-link og kodetip","route":"/OLC/Dashboard","selector":"main.olc-screen","ready":".olc-qr img","link":{"path":"/OLC/Dashboard","label":"Åbn OLC-dashboardet"}},
   {"id":"olc-control","title":"Fjernstyr OLC-infoskærmen","route":"/OLC/Styring","selector":".olc-control","ready":".olc-control .screen-row","link":{"path":"/OLC/Styring","label":"Styr OLC-skærmene"}},

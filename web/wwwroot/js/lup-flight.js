@@ -1,0 +1,261 @@
+// Distances are in stops, not pixels. The camera holds for half a stop,
+// then banks through the clouds to the next island on the same timeline.
+const clamp = t => Math.max(0, Math.min(1, t));
+const mix = (a,b,t) => a + (b-a)*t;
+const ramp = (t,a,b) => {
+    const k = clamp((t-a)/(b-a));
+    return k*k*(3-2*k);
+};
+const position = (el,x,y,size,angle = 0) => {
+    el.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${size}) rotate(${angle}deg)`;
+};
+
+export function attach(root) {
+    const one = selector => root.querySelector(selector);
+    const all = selector => Array.from(root.querySelectorAll(selector));
+    const stage = one(".stage"), runway = one(".runway"), pilot = one(".pilot");
+    const trail = one(".trail path"), controls = one(".controls"), route = one("dialog");
+    const sky = one(".horizon"), sunset = one(".sunset"), night = one(".night");
+    const stars = one(".stars"), sun = one(".sun"), peak = one(".peak"), beacon = one(".beacon");
+    const clouds = all(".cloud"), front = all(".foreground img");
+    const waypoints = all(".waypoints a, dialog a"), arrows = all("[data-step]");
+    const line = one(".line"), map = one(".map-open");
+    const scenes = all(".scene").map((el,i) => {
+        const flip = i > 0 && i % 2 === 0;
+        el.classList.toggle("flip",flip);
+        return {el, copy:el.querySelector(".copy"), island:el.querySelector(".island"), flip};
+    });
+    const last = scenes.length-1;
+    const game = scenes.findIndex(s => s.el.id === "game-design");
+    const player = one("#game-design .host");
+    const motion = matchMedia("(prefers-reduced-motion:no-preference) and (min-width:350px) and (min-height:630px)");
+    const portrait = matchMedia("(max-width:900px),(max-aspect-ratio:1/1)");
+    const events = new AbortController();
+    const options = {signal:events.signal};
+    let frame = 0, seek = 0, active = -1, initialized = false;
+    let width, height, distance, planeWidth, small;
+    let mx = 0, my = 0, dx = 0, dy = 0;
+
+    function select(index) {
+        if (active === index) return;
+        active = index;
+        for (const a of waypoints) {
+            if (a.dataset.go === scenes[index].el.id) a.setAttribute("aria-current","step");
+            else a.removeAttribute("aria-current");
+        }
+        for (const button of arrows)
+            button.setAttribute("aria-disabled", String(!scenes[index+Number(button.dataset.step)]));
+    }
+
+    function skyAt(t, rush) {
+        const dusk = ramp(t,1.3,4) * (1-ramp(t,8,10));
+        const dark = ramp(t,5,6) * (1-ramp(t,8,9));
+        root.classList.toggle("dark",dark > .55);
+        sunset.style.opacity = dusk;
+        night.style.opacity = dark;
+        stars.style.opacity = dark;
+        stars.style.transform = `translateY(${-t*3}%)`;
+        const roll = Math.sin(t*Math.PI*.5);
+        sky.style.transform = `scale(1.09) translate(${3*roll-mx}%,${rush*3-my}%)`;
+        sun.style.transform = `translate(${-t*6}vw,${dusk*45 + 4*roll}svh)`;
+        sun.style.opacity = .85*(1-dark);
+        for (const [i,el] of [peak,beacon].entries()) {
+            const x = small ? [.075,.915] : [.495,.908];
+            const y = small ? [.65,.57] : [.207,.69];
+            position(el,width*(x[i] + Math.sin(t*2)*.055)-mx*12,
+                height*(y[i]+.11*Math.sin(t*1.6)+.09*rush)-my*8,1-.42*ramp(t,0,1));
+            el.style.opacity = (.93-.75*ramp(t,0,1))*(1-dark);
+        }
+        clouds.forEach((cloud,i) => {
+            const x = [40,98,-2][i] + Math.cos(t*1.9+i)*10 - mx*1.1;
+            const y = [27,67,76][i] + Math.sin(t*2.7+i)*16 - my;
+            position(cloud,width*x/100,height*y/100,1+.28*rush);
+            cloud.style.opacity = (i ? .9 : .65)*(1-.9*dark);
+        });
+        front.forEach((img,i) => {
+            const dir = i ? -1 : 1;
+            img.style.transform = `translate(${dir*rush*21+mx*3}%,${-rush*(52+dir*roll*17)+my*2}%) scale(${1+.38*rush})`;
+            img.style.opacity = 1-.7*dark;
+        });
+    }
+
+    function fly(t,index,rush) {
+        const a = scenes[index].plane, b = scenes[index+1].plane;
+        const k = t-index;
+        const sway = index%2 ? 1 : -1;
+        const x = mix(a.x,b.x,k) + mx*16 + width*rush*(small ? .09 : .055)*sway;
+        const y = mix(a.y,b.y,k) + my*11 + height*rush*(small ? .055 : .13);
+        const size = mix(a.size,b.size,k) + rush*.22;
+        // At Game Design the pilot steps off the plane to play.
+        const onboard = ramp(Math.abs(t-game),.09,.29);
+        player.style.opacity = 1-onboard;
+        pilot.style.opacity = onboard;
+        trail.style.opacity = onboard;
+        position(pilot,x,y,size,sway*(rush*24 + 3) + mx*3);
+        // Draw the looping wake from the moving tail, even when scrolling in reverse.
+        const left = x + planeWidth*size*.29, top = y - planeWidth*size*.086;
+        const r = Math.min(height*.115,width*.16)*(1+.22*rush);
+        const bank = small ? 0 : -41*(1+Math.cos(t*Math.PI))*.5*ramp(t,0,1);
+        trail.setAttribute("transform",`rotate(${bank} ${left} ${top})`);
+        trail.setAttribute("d",`M${left} ${top} c${r} ${-.24*r} ${1.08*r} ${1.1*r} ${1.51*r} ${.68*r}
+            c${.42*r} ${-.4*r} ${-.32*r} ${-.81*r} ${-.34*r} ${-.27*r}
+            s${1.03*r} ${.32*r} ${1.27*r} ${-.27*r}`);
+        trail.style.strokeDashoffset = -t*300;
+    }
+
+    function paint() {
+        frame = 0;
+        if (!motion.matches) {
+            select(Math.max(0,scenes.findLastIndex(s => s.el.getBoundingClientRect().top < innerHeight*.42)));
+            return;
+        }
+        const u = clamp(-runway.getBoundingClientRect().top/distance)*last;
+        const index = Math.min(last-1,Math.floor(u));
+        const t = index+ramp(u-index,.22,.78);
+        const rush = Math.sin((t-index)*Math.PI);
+        mx = mix(mx,dx,.12); my = mix(my,dy,.12);
+        select(Math.round(u));
+        line.style.setProperty("--at",clamp((u-1)/(last-2))*100+"%");
+        skyAt(t,rush);
+        fly(t,index,rush);
+
+        scenes.forEach(({copy,island,flip,center},i) => {
+            const d = t-i;
+            const side = flip ? 1 : -1;
+            const visible = 1-ramp(Math.abs(u-i),.26,.49);
+            copy.inert = visible < .72;
+            copy.style.visibility = visible ? "" : "hidden";
+            if (visible) {
+                copy.style.opacity = visible;
+                copy.style.transform = small
+                    ? `translateY(${(1-visible)*64}px)`
+                    : `translateX(${side*(1-visible)*34}%)`;
+            }
+            if (!island) return;
+            const away = Math.abs(d);
+            island.style.visibility = away < 1 ? "" : "hidden";
+            if (away >= 1) return;
+            // Each island enters from the distance, then slips beneath the camera.
+            const x = center.x + d*width*(small ? .56 : .20) - mx*9;
+            const y = center.y + d*height*(small ? .14 : .39) - my*6;
+            position(island,x,y,center.size*(1-.79*away),side*d*14);
+            island.style.opacity = 1-ramp(away,.49,.98);
+        });
+        if (Math.abs(mx-dx)+Math.abs(my-dy)>.002) schedule();
+    }
+
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    function go(index,instant = false) {
+        if (!scenes[index]) return;
+        if (!motion.matches) {
+            scenes[index].el.scrollIntoView({behavior:"instant"});
+            return;
+        }
+        const top = scrollY+runway.getBoundingClientRect().top+index/last*distance;
+        window.scrollTo({top,behavior:instant ? "instant" : "smooth"});
+    }
+
+    function measure() {
+        const flying = root.classList.contains("flying");
+        const restore = initialized && (flying !== motion.matches || (flying && stage.clientWidth !== width));
+        initialized = true;
+        root.classList.toggle("flying",motion.matches);
+        if (!motion.matches) {
+            if (flying) {
+                root.classList.remove("dark");
+                all("[style]").forEach(el => el.removeAttribute("style"));
+                scenes.forEach(s => s.copy.inert = false);
+            }
+        } else {
+            width = stage.clientWidth;
+            height = stage.clientHeight;
+            planeWidth = pilot.offsetWidth;
+            distance = Math.max(1,runway.offsetHeight-height);
+            small = portrait.matches;
+            const top = one("header").offsetHeight + 10;
+            const bottom = controls.offsetTop - 8;
+            scenes.forEach((s,i) => {
+                if (!i) {
+                    const start = s.copy.offsetTop+s.copy.offsetHeight+12;
+                    s.plane = small
+                        ? {x:width*.5,y:(start+bottom)*.5,size:clamp((bottom-start)*1.45/planeWidth)}
+                        : {x:width*.753,y:height*.47,size:1};
+                    return;
+                }
+                const room = s.copy.offsetTop-top-10;
+                const span = small ? Math.max(1,Math.min(s.island.offsetWidth,room*.89)) : s.island.offsetWidth;
+                const x = width*(small ? .5 : s.flip ? .26 : .74);
+                const y = small ? top+room*.56 : height*.505;
+                s.center = {x,y,size:span/s.island.offsetWidth};
+                const delta = s.flip ? 1 : -1;
+                s.plane = {
+                    x:x+delta*Math.min(width*(small ? .295 : .137),span*.54),
+                    y:y-span*.455,
+                    size:Math.min(span*.51,width*(small ? .329 : .149))/planeWidth
+                };
+            });
+        }
+        cancelAnimationFrame(frame);
+        if (restore) go(active,true);
+        paint();
+    }
+
+    const find = id => scenes.findIndex(s => s.el.id === id);
+    function seekHash() {
+        const index = find(location.hash.slice(1));
+        if (index < 0) return;
+        cancelAnimationFrame(seek);
+        go(index,true);
+        seek = requestAnimationFrame(() => go(index,true));
+    }
+
+    map.hidden = false;
+    map.addEventListener("click",() => route.showModal(),options);
+    one(".close").addEventListener("click",() => route.close(),options);
+    root.addEventListener("click",event => {
+        if (event.target === route) {
+            const box = route.getBoundingClientRect();
+            if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+                route.close();
+        }
+        const link = event.target.closest("[data-go],[data-step]");
+        if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        const index = link.dataset.go ? find(link.dataset.go) : active+Number(link.dataset.step);
+        if (!scenes[index]) return;
+        if (route.open) route.close();
+        go(index);
+    },options);
+    window.addEventListener("keydown",event => {
+        if (!motion.matches || route.open || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+        if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
+        event.preventDefault();
+        go(active+(event.key === "ArrowRight" ? 1 : -1));
+    },options);
+    stage.addEventListener("pointermove",e => {
+        if (e.pointerType !== "mouse" || !motion.matches) return;
+        dx = e.clientX/width*2-1;
+        dy = e.clientY/height*2-1;
+        schedule();
+    },options);
+    stage.addEventListener("pointerleave",() => { dx = dy = 0; schedule(); },options);
+    motion.addEventListener("change",measure,options);
+    window.addEventListener("resize",measure,options);
+    window.addEventListener("scroll",schedule,{...options,passive:true});
+    window.addEventListener("hashchange",seekHash,options);
+    const observer = new ResizeObserver(measure);
+    scenes.forEach(s => observer.observe(s.copy));
+    measure();
+    seekHash();
+    return {
+        dispose() {
+            events.abort();
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+            cancelAnimationFrame(seek);
+        }
+    };
+}
