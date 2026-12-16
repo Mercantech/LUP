@@ -1,4 +1,14 @@
 {
+  "projektbannere": {
+    "source": ".tools/project-banners/qa/catalog-desktop.png",
+    "crop": null,
+    "size": [1321, 350],
+    "bytes": 142952,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "da943840 + automatiske projektbannere",
+    "sourceSha256": "c4b515336523abf854798594340d458e788bd8b04eebf6b03dd132ac4ec3b73f",
+    "note": "Første række i den lokale Blazor-app med tre fiktive grupper fra project-catalog uden uploadede billeder og med ekstern trafik blokeret."
+  },
   "projekt-git-filer": {
     "source": ".tools/project-git-qa/project-git.png",
     "crop": null,

@@ -62,11 +62,70 @@ public static class ProjectNames
     public static string Repository(string subject, string group, Guid id) =>
         $"{RepositoryPrefix(subject, group)}-{id.ToString("N")[..8]}";
 
+    // Cover assets use the vocabulary order, starting at 0 for projects and 32 for roulette.
+    private const int RouletteOffset = 32;
+    private static readonly string[] AdjectiveSlugs = Slugs(Adjectives);
+    private static readonly string[] AnimalSlugs = Slugs(Animals);
+    private static readonly string[] StartSlugs = Slugs(RouletteNameCatalog.Starts);
+    private static readonly string[] EndSlugs = Slugs(RouletteNameCatalog.Ends);
+    private static string[] Slugs(IEnumerable<string> words) => words.Select(x => Slug(x, "")).ToArray();
+
+    public static (int Scene, int Mascot)? Cover(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        return FindCover(name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries), fromRepository: false);
+    }
+
+    // Guest cards have only the public repository name. Require a subject and an eight-digit hex suffix.
+    public static (int Scene, int Mascot)? PublicCover(string? repositoryName)
+    {
+        if (repositoryName is null or { Length: > 100 } ||
+            repositoryName.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-')) return null;
+        var parts = repositoryName.Split('-');
+        if (parts.Length < 3 || parts.Any(string.IsNullOrEmpty) ||
+            parts[^1].Length != 8 || !parts[^1].All(char.IsAsciiHexDigit)) return null;
+        return FindCover(parts.AsSpan(1, parts.Length - 2), fromRepository: true);
+    }
+
+    private static (int Scene, int Mascot)? FindCover(ReadOnlySpan<string> parts, bool fromRepository)
+    {
+        var last = parts[^1];
+        if (parts.Length == 1 || fromRepository)
+        {
+            var starts = fromRepository ? StartSlugs : RouletteNameCatalog.Starts;
+            var ends = fromRepository ? EndSlugs : RouletteNameCatalog.Ends;
+            for (var i = 0; i < starts.Count; i++)
+            {
+                if (!last.StartsWith(starts[i], StringComparison.OrdinalIgnoreCase)) continue;
+                var j = WordIndex(ends, last.AsSpan(starts[i].Length));
+                if (j >= 0) return (RouletteOffset + i, RouletteOffset + j);
+            }
+        }
+        if (parts.Length < 2) return null;
+
+        // The roulette falls back to "Stjernehold abcde" if it cannot find an unused name.
+        if ((parts.Length == 2 || fromRepository) && parts[^2].Equals("Stjernehold", StringComparison.OrdinalIgnoreCase)
+            && last.Length == 5 && int.TryParse(last, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var seed))
+            return (RouletteOffset + seed % RouletteNameCatalog.Starts.Count, RouletteOffset + 12); // Stjerneskuddene
+
+        // HoldGroups may prepend a teacher's prefix. Group() numbers repeats starting at 2.
+        if (parts.Length > 2 && last[0] != '0' &&
+            int.TryParse(last, NumberStyles.None, CultureInfo.InvariantCulture, out var copy) && copy >= 2)
+            parts = parts[..^1];
+        var scene = WordIndex(fromRepository ? AdjectiveSlugs : Adjectives, parts[^2]);
+        var mascot = WordIndex(fromRepository ? AnimalSlugs : Animals, parts[^1]);
+        return scene >= 0 && mascot >= 0 ? (scene, mascot) : null;
+    }
+
+    private static int WordIndex(IReadOnlyList<string> words, ReadOnlySpan<char> word)
+    {
+        for (var i = 0; i < words.Count; i++)
+            if (word.Equals(words[i], StringComparison.OrdinalIgnoreCase)) return i;
+        return -1;
+    }
+
     // Only use words already public in the repo name. Recognise both generated words
     // before treating the leading part as a subject. Custom names are ambiguous.
-    private static readonly HashSet<string> AdjectiveSlugs = Adjectives.Select(x => Slug(x, "")).ToHashSet();
-    private static readonly HashSet<string> AnimalSlugs = Animals.Select(x => Slug(x, "")).ToHashSet();
-
     public static string? PublicSubject(string name, Guid projectId)
     {
         var parts = name.Split('-');

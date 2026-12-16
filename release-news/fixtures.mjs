@@ -413,6 +413,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
   const selectedProject = projectBoard.find(item => p === `group-projects/${item.id}`);
   if (selectedProject) return json(selectedProject);
   if (catalogCovers.has(p)) return json(catalogCovers.get(p));
+  if (p === `projects/group/${fixtureId(80)}/media`) return json({ canUpload: false, rules: [], uploads: [], versions: [] });
   if (p === `projects/group/${G}/media`) return json({ canUpload: false, rules: [], uploads: [],
     versions: [{ fileAssetId: project.coverId, kind: 'image', title: 'Klima i klasselokalet', version: 1,
       uploader: project.members[0], receivedAtUtc: stamp, participants: [], comments: [] }] });

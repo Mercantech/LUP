@@ -71,7 +71,10 @@
                                 <article class="hold-group-card" @key="draft">
                                     <label class="field">Gruppenavn<input @bind="draft.Name" maxlength="120" disabled="@_busy" /></label>
                                     <ul>@foreach (var member in draft.Members) { <li>@member.DisplayName</li> }</ul>
-                                    <button type="button" class="secondary" disabled="@_busy" aria-label="@($"Nyt navn til {draft.Name}")" @onclick="() => RenameDraft(draft)"><UiIcon Name="shuffle" /> Nyt navn</button>
+                                    <div class="hold-group-name">
+                                        <button type="button" class="secondary" disabled="@_busy" aria-label="@($"Nyt navn til {draft.Name}")" @onclick="() => RenameDraft(draft)"><UiIcon Name="shuffle" /> Nyt navn</button>
+                                        <ProjectArt Art="ProjectNames.Cover(draft.Name)" Preview />
+                                    </div>
                                 </article>
                             }
                         </div>
@@ -88,6 +91,7 @@
                         @if (_editing == null)
                         {
                             <button type="button" class="secondary" disabled="@_busy" @onclick="SuggestName"><UiIcon Name="shuffle" /> Nyt navn</button>
+                            <ProjectArt Art="ProjectNames.Cover(_name)" Preview />
                         }
                     </div>
                     @if (_editing == null)

@@ -1,0 +1,33 @@
+.project-art {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+.project-art.preview {
+    display: inline-block;
+    width: 80px;
+    height: 42px;
+    border-radius: 8px;
+    vertical-align: middle;
+}
+.project-art img {
+    position: absolute;
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.project-art .mascot {
+    inset: 5% auto auto var(--mascot-center, 50%);
+    transform: translateX(-50%);
+    height: 116%;
+    width: var(--mascot-width, 125%);
+    max-width: none;
+    object-fit: contain;
+    object-position: center top;
+    filter: drop-shadow(0 3px 5px #14234055);
+}

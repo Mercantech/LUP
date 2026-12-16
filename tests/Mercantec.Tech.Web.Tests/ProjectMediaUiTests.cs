@@ -14,12 +14,14 @@ public sealed class ProjectMediaUiTests
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
-        var page = context.Render<ProjectMediaPanel>(p => p.Add(v => v.ProjectId, api.Project).Add(v => v.HoldId, api.Hold));
+        var page = context.Render<ProjectMediaPanel>(p => p.Add(v => v.ProjectId, api.Project).Add(v => v.HoldId, api.Hold)
+            .Add(v => v.GroupName, "Modige ugler"));
         page.WaitForAssertion(() => Assert.Contains("tidligere.mp4", page.Find("video").GetAttribute("src")));
         Assert.Equal("Løst · Vis spillet", page.Find(".receipt h4").TextContent.Trim());
         Assert.Contains("Afventer kontotilknytning", page.Find(".receipt").TextContent);
         Assert.Contains("85 XP og 30 guld", page.Find(".receipt").TextContent);
         Assert.Equal("Spillet starter", page.Find("img").GetAttribute("alt"));
+        Assert.Empty(page.FindAll(".project-art"));
 
         var input = page.FindComponents<InputFile>()[0];
         input.UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "demo.mp4", null, "video/mp4"));

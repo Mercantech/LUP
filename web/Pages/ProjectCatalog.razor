@@ -141,6 +141,12 @@
                             {
                                 <img src="@item.CoverUrl" alt="" loading="lazy" decoding="async" />
                             }
+                            else if (item.Kind == "group" && (external
+                                ? ProjectNames.PublicCover(item.Title)
+                                : ProjectNames.Cover(item.GroupName)) is { } art)
+                            {
+                                <ProjectArt Art="art" />
+                            }
                             else
                             {
                                 <svg class="catalog-art" viewBox="0 0 360 128" focusable="false">

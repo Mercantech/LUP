@@ -83,8 +83,14 @@ public sealed class StudentGroupNavigationTests
         var page = context.Render<HoldGroups>(parameters => parameters.Add(p => p.HoldId, hold));
         var name = page.WaitForElement(".hold-group-name input").GetAttribute("value");
         Assert.False(string.IsNullOrWhiteSpace(name));
+        string[] Images() => page.FindAll(".hold-group-name .project-art img").Select(i => i.GetAttribute("src")!).ToArray();
+        var firstArt = Images();
+        Assert.Equal(2, firstArt.Length);
         page.Find(".hold-group-name button").Click();
         Assert.NotEqual(name, page.Find(".hold-group-name input").GetAttribute("value"));
+        Assert.NotEqual(firstArt, Images());
+        page.Find(".hold-group-name input").Change("Kodeklubben");
+        Assert.Empty(Images());
         page.FindAll(".hold-group-modes button")[1].Click();
         page.Find(".hold-roulette-form input[type=number]").Change("1");
         page.Find(".hold-roulette-form input[maxlength]").Change("H2");
@@ -93,6 +99,7 @@ public sealed class StudentGroupNavigationTests
         var names = Names();
         Assert.Equal(2, names.Distinct().Count());
         Assert.All(names, value => Assert.StartsWith("H2 ", value));
+        Assert.Equal(4, Images().Length);
         page.Find(".hold-group-preview .hold-group-card button").Click();
         Assert.NotEqual(names[0], Names()[0]);
         Assert.Equal(names[1], Names()[1]);

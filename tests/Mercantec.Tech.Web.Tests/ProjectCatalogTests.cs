@@ -48,6 +48,23 @@ public sealed class ProjectCatalogTests
     }
 
     [Fact]
+    public async Task Group_art_uses_the_group_even_with_a_custom_title_and_matches_the_public_slug()
+    {
+        var api = new CatalogApi(
+            Item("Spil", 9) with { GroupName = "Modige ugler" },
+            Item("spil-modige-ugler-0123abcd", 8) with { GroupName = null, Path = null },
+            Item("Modige ugler", 7) with { GroupName = "Eget navn" });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/projects?type=group");
+        var page = ctx.Render<ProjectCatalog>();
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".project-art").Count));
+        Assert.All(page.FindAll(".project-art"), art => Assert.Equal(
+            ["/images/project-covers/scene-02.webp", "/images/project-covers/mascot-02.webp"],
+            art.QuerySelectorAll("img").Select(x => x.GetAttribute("src")!).ToArray()));
+        Assert.Single(page.FindAll(".catalog-art"));
+    }
+
+    [Fact]
     public async Task Paging_clamps_bad_links_and_new_search_starts_on_page_one()
     {
         var api = new CatalogApi(Enumerable.Range(1, 25).Select(n => Item($"Titel {n}", n)).ToArray());

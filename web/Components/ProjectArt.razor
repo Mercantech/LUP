@@ -1,0 +1,13 @@
+@if (Art is { } art)
+{
+    var folder = Preview ? "/images/project-covers/small" : "/images/project-covers";
+    <span class="project-art @(Preview ? "preview" : null)" aria-hidden="true">
+        <img class="scene" src="@($"{folder}/scene-{art.Scene:D2}.webp")" alt="" loading="lazy" decoding="async" />
+        <img class="mascot" src="@($"{folder}/mascot-{art.Mascot:D2}.webp")" alt="" loading="lazy" decoding="async" />
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public (int Scene, int Mascot)? Art { get; set; }
+    [Parameter] public bool Preview { get; set; }
+}

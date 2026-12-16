@@ -113,9 +113,14 @@
             }
         </div>
         <div class="image-row">
+            @{ var art = Cover == null ? ProjectNames.Cover(GroupName) : null; }
             @if (Cover != null)
             {
                 <div class="cover"><ProjectCover FileAssetId="Cover.FileAssetId" Alt="@Cover.Title" /></div>
+            }
+            else if (art.HasValue)
+            {
+                <div class="cover"><ProjectArt Art="art" /></div>
             }
             <div>
                 <h3>Projektbillede</h3>
@@ -123,6 +128,10 @@
                 {
                     <p>@Cover.Title</p>
                     <small class="meta">Version @Cover.Version fra @HoldTime.Display(Cover.ReceivedAtUtc) af @Cover.Uploader</small>
+                }
+                else if (art.HasValue)
+                {
+                    <p>Banneret følger gruppenavnet @GroupName. Et uploadet billede erstatter det.</p>
                 }
                 else { <p>Billedet vises også i projektoversigten.</p> }
             </div>
@@ -136,6 +145,7 @@
 
 @code {
     [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public string? GroupName { get; set; }
     [Parameter] public Guid HoldId { get; set; }
     [Parameter] public bool CanManage { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }

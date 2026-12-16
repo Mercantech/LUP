@@ -62,6 +62,14 @@ test('project catalog has searchable projects, working covers and a repository-o
   assert.equal(fixtureResponse(path, 'POST').status, 404);
 });
 
+test('the project banner capture uses a named group with no uploaded cover', () => {
+  const scenario = scenarios.find(s => s.id === 'project-banner');
+  const project = JSON.parse(fixtureResponse('/api/group-projects/' + scenario.route.split('/').at(-1)).body);
+  assert.equal(project.groupName, 'Modige ugler');
+  assert.equal(project.coverId, null);
+  assert.deepEqual(JSON.parse(fixtureResponse('/api' + scenario.route + '/media').body).versions, []);
+});
+
 test('only the project name preview resumes a fictional hold draft at step four', async () => {
   const scenario = scenarios.find(s => s.id === 'hold-project-names');
   assert.equal(scenario.route, '/courses');
@@ -338,7 +346,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 74);
+  assert.equal(scenarios.length, 75);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

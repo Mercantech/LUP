@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-16",
+  "title": "Gruppens navn giver projektet et banner",
+  "description": "Vælg Nyt navn, når du opretter en gruppe, og se billedet ved navneforslaget. Åbn gruppens projekt under Mine projekter for at se hele banneret. Under Video og billede kan gruppen uploade sit eget billede. Har I allerede valgt et billede, beholder I det.",
+  "link": { "path": "/projects/mine", "label": "Åbn Mine projekter" },
+  "after": {
+    "id": "projektbannere",
+    "alt": "Projektkort for Glade geparder, Gyldne bævere og Modige ugler med hver sit illustrerede banner."
+  }
+}

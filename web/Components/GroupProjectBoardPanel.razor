@@ -99,6 +99,7 @@
                     <header>
                         <div class="thumb">
                             @if (p.CoverId != null) { <ProjectCover FileAssetId="p.CoverId" Alt="@(p.CoverAlt ?? p.Title)" /> }
+                            else if (ProjectNames.Cover(p.GroupName) is { } art) { <ProjectArt Art="art" Preview /> }
                             else { <UiIcon Name="screen" /> }
                         </div>
                         <div><small>@p.HoldName · @p.Plan</small><h3><a href="@path">@p.Title</a></h3><small>@p.SetName · @p.GroupName</small></div>

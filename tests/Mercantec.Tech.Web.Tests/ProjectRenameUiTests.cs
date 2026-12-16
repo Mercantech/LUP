@@ -53,6 +53,31 @@ public sealed class ProjectRenameUiTests
     }
 
     [Fact]
+    public async Task Banner_follows_the_saved_group_name_independently_of_the_project_title()
+    {
+        using var api = new Fixture();
+        await using var context = await LearningUiTestContext.CreateAsync(api);
+        var page = context.Render<GroupProjectPage>(p => p.Add(x => x.Id, api.Id).Add(x => x.Section, "git"));
+        void Rename(string name)
+        {
+            page.Find(".intro button").Click();
+            page.FindAll(".project-names input")[1].Input("Arkaden");
+            page.Find(".project-names input").Input(name);
+            page.Find("form.edit").Submit();
+            page.WaitForAssertion(() => Assert.Contains(name, page.Find(".crumbs").TextContent));
+            Assert.Equal("Arkaden", page.Find("h1").TextContent);
+        }
+
+        page.WaitForElement(".intro button");
+        Rename("Modige ugler");
+        Assert.EndsWith("/mascot-02.webp", page.Find(".intro .mascot").GetAttribute("src"));
+        Rename("DiscoRobotterne");
+        Assert.EndsWith("/mascot-33.webp", page.Find(".intro .mascot").GetAttribute("src"));
+        Rename("Kodeklubben");
+        Assert.Empty(page.FindAll(".intro .project-art"));
+    }
+
+    [Fact]
     public async Task Imported_repositories_have_no_rename_action()
     {
         using var api = new Fixture { CanRename = false };

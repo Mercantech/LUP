@@ -147,6 +147,7 @@
                             <button type="button" class="secondary suggest-name" aria-label="@($"Nyt navn til gruppen for {pupil.Name}")" @onclick="() => SuggestGroup(pupil)">
                                 <UiIcon Name="shuffle" /> Nyt navn
                             </button>
+                            <ProjectArt Art="ProjectNames.Cover(pupil.Group)" Preview />
                         }
                         @if (!D.Lectio) { <button class="secondary" @onclick="() => D.Pupils.Remove(pupil)">Fjern</button> }
                     </div>
