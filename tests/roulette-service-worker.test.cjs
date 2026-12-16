@@ -4,6 +4,8 @@ const { readFile } = require('node:fs/promises');
 const { resolve } = require('node:path');
 const vm = require('node:vm');
 
+const scopedCss = '/Mercantec.Tech.Web.styles.css';
+
 // Execute the published worker itself against a small CacheStorage/network
 // adapter, including old unversioned entries left by the preceding deployment.
 async function worker() {
@@ -22,7 +24,7 @@ async function worker() {
     }
   };
   const assets = ['js/group-roulette-show.js', 'audio/roulette/announcer-v1/manifest.json',
-    'audio/roulette/cues-v1/manifest.json',
+    'audio/roulette/cues-v1/manifest.json', scopedCss.slice(1),
     '_framework/app.abcd.wasm', 'js/unrelated.js', 'css/app.css'];
   const sandbox = {
     URL, Request, Response, console: { info() {}, warn() {} },
@@ -77,12 +79,49 @@ for (const path of ['/js/group-roulette-show.js', '/audio/roulette/announcer-v1/
   });
 }
 
-test('installation does not precache the roulette runtime or voice manifest and keeps other app assets', async () => {
+test('scoped styles refresh online and only the exact requested URL works offline', async () => {
+  const app = await worker();
+  const current = scopedCss + '?v=' + 'a'.repeat(64);
+  const next = scopedCss + '?v=' + 'b'.repeat(64);
+  for (const path of [scopedCss, current]) {
+    app.seed(path, 'old stylesheet');
+    const response = await app.fetch(path);
+    assert.equal(await response.text(), `deployed:https://platform.test${path}`);
+    assert.equal(app.requests.at(-1).cache, 'no-cache');
+    assert.equal(app.puts.at(-1), 'https://platform.test' + path);
+  }
+
+  app.state.failNetwork = true;
+  assert.equal(await (await app.fetch(current)).text(), 'deployed:https://platform.test' + current);
+  assert.equal((await app.fetch(next)).status, 504);
+});
+
+test('a missing scoped stylesheet cannot be hidden behind a cached copy', async () => {
+  const app = await worker();
+  const current = scopedCss + '?v=' + 'a'.repeat(64);
+  app.seed(current, 'cached stylesheet');
+  app.state.status = 404;
+
+  assert.equal((await app.fetch(current)).status, 404);
+  assert.equal(app.puts.length, 0);
+});
+
+test('the scoped stylesheet rule leaves other styles and cross-origin requests alone', async () => {
+  const app = await worker();
+  for (const path of ['/css/app.css', '/offline/offline.css', 'https://other.test' + scopedCss]) {
+    app.seed(path, 'cached ' + path);
+    assert.equal(await (await app.fetch(path)).text(), 'cached ' + path);
+  }
+  assert.equal(app.requests.length, 0);
+});
+
+test('installation skips roulette assets and unversioned scoped CSS and keeps other app assets', async () => {
   const app = await worker();
 
   await app.install();
 
   assert.equal(app.state.skipped, 1);
+  assert.ok(!app.requests.includes(scopedCss.slice(1)));
   assert.deepEqual(app.requests.filter(path => /^(?:_framework|js|css|audio)\//.test(path)),
     ['_framework/app.abcd.wasm', 'js/unrelated.js', 'css/app.css']);
 });

@@ -8,7 +8,9 @@ COPY image-tools/ image-tools/
 COPY extensions/ extensions/
 COPY collaboration/ collaboration/
 COPY release-news/ release-news/
-RUN node release-news/fingerprint.mjs /src /release.json
+# Version the stylesheet before Blazor generates the HTML, compressed files and offline manifest.
+RUN node release-news/fingerprint.mjs /src /release.json \
+    && node web/version-styles.mjs web/wwwroot/index.html /release.json /index.html
 
 FROM node:22-alpine AS editor-build
 WORKDIR /src/editor
@@ -32,6 +34,7 @@ COPY web/Mercantec.Tech.Web.csproj web/
 RUN dotnet restore web/Mercantec.Tech.Web.csproj
 COPY shared/ shared/
 COPY web/ web/
+COPY --from=release-info /index.html web/wwwroot/index.html
 COPY api/Arena/ArenaSimulation.cs api/Arena/
 COPY --from=editor-build /src/web/wwwroot/notion-editor/ web/wwwroot/notion-editor/
 COPY --from=image-tools-build /src/web/wwwroot/image-tools/ web/wwwroot/image-tools/
