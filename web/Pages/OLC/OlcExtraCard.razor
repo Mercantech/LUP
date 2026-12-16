@@ -64,5 +64,25 @@
             <strong class="extra-title">@tip.Advice</strong>
             <code>@tip.Code</code>
             break;
+        case OlcPanel.Quote:
+            <div class="extra-head">
+                <h2><UiIcon Name="message" />Dagens citat</h2>
+            </div>
+            @if (Quote is { } quote && quote.Day == DateOnly.FromDateTime(HoldTime.Local(Now)))
+            {
+                <div class="quote-body">
+                    <blockquote data-size="@QuoteSize(quote.Text)" dir="auto">@quote.Text</blockquote>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(quote.Source))
+                {
+                    <div class="quote-source" dir="auto">@quote.Source</div>
+                }
+            }
+            else
+            {
+                <strong class="extra-title">Har du et citat til holdet?</strong>
+                <div class="quote-link">lup.dk/dagens-citat</div>
+            }
+            break;
     }
 </section>

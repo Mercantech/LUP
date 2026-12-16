@@ -69,6 +69,10 @@ public static class FavoriteShortcutNavigation
     public static FavoriteShortcut Describe(string href, string pageTitle, bool teacher)
     {
         if (Matches(href, "/projects")) return new("/projects", "Projekter", "Udforsk offentlige projekter og deres kode.", "code");
+        if (Matches(href, "/dagens-citat"))
+            return new("/dagens-citat", "Dagens citat", teacher
+                ? "Læs forslagene og vælg, hvad der skal stå på OLC-skærmen."
+                : "Læs dagens citat eller foreslå en motiverende besked.", "message");
         var known = Defaults(teacher).FirstOrDefault(item => Matches(item.Href, href));
         if (known is not null) return known;
 

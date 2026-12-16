@@ -24,9 +24,21 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
     public DbSet<FavoriteShortcutList> FavoriteShortcutLists => Set<FavoriteShortcutList>();
     public DbSet<OlcDisplay> OlcDisplays => Set<OlcDisplay>();
     public DbSet<OlcScreenState> OlcScreens => Set<OlcScreenState>();
+    public DbSet<DailyQuote> DailyQuotes => Set<DailyQuote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<DailyQuote>(e =>
+        {
+            e.ToTable("daily_quotes", t => t.HasCheckConstraint("ck_daily_quote_visible", "NOT \"Dismissed\" OR \"Day\" IS NULL"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.SubmittedByName).HasMaxLength(200);
+            e.Property(x => x.Text).HasMaxLength(DailyQuoteInput.TextLimit);
+            e.Property(x => x.Source).HasMaxLength(DailyQuoteInput.SourceLimit);
+            e.HasIndex(x => x.SubmittedBySub);
+            e.HasIndex(x => x.Day).IsUnique();
+        });
         modelBuilder.Entity<OlcScreenState>(e =>
         {
             e.ToTable("olc_screens");

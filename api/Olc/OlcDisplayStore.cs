@@ -1,11 +1,12 @@
 using System.Text.Json;
 using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Services;
 using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Olc;
 
-public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
+public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock, ILogger<OlcDisplayStore>? log = null)
 {
     internal static bool SupportsTheme(string? theme) => theme is "local" or "month" or "system" or "light"
         or "dark" or "christmas" or "newyear" or "hacker" or "arcade" or "birthday" or "valentine" or "easter";
@@ -21,10 +22,29 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
             row.ExtrasJson is null ? null : JsonSerializer.Deserialize<OlcExtras>(row.ExtrasJson));
     }
 
+    public async Task<OlcDisplaySettings> ReadForScreenAsync(CancellationToken ct)
+    {
+        var settings = await ReadAsync(ct);
+        if (settings.Extras?.ShowQuote != true) return settings;
+
+        // A teacher can change today's selection without publishing a new OLC layout revision.
+        try
+        {
+            var today = DailyQuoteCalendar.Today(clock);
+            var quote = await DailyQuoteCalendar.CurrentAsync(db, today, ct);
+            return settings with { Quote = quote };
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            log?.LogWarning("OLC daily quote unavailable ({Error})", ex.GetType().Name);
+            return settings with { QuoteUnavailable = true };
+        }
+    }
+
     public async Task<OlcDisplaySettings?> TrySaveAsync(OlcDisplaySettings settings, CancellationToken ct)
     {
         // A single compare-and-swap also handles concurrent saves from two different computers.
-        var next = settings with { Revision = checked(settings.Revision + 1) };
+        var next = settings with { Revision = checked(settings.Revision + 1), Quote = null, QuoteUnavailable = false };
         var layout = next.Layout is null ? null : JsonSerializer.Serialize(next.Layout);
         var extras = next.Extras is null ? null : JsonSerializer.Serialize(next.Extras);
         var changed = await db.OlcDisplays.Where(row => row.Id == 1 && row.Revision == settings.Revision)

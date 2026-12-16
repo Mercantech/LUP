@@ -23,7 +23,7 @@ public sealed record OlcDeployment(string Service, string Title, string Status,
 public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool ShowTeachers, bool ShowDeployments,
     string? Message, DateTimeOffset? MessageUntil, int PageSeconds, long Revision,
     OlcLayout? Layout = null, int DeploymentCount = 3, bool ShowCommitMessages = true, int ScheduleCount = 6,
-    OlcExtras? Extras = null)
+    OlcExtras? Extras = null, DailyQuoteToday? Quote = null, bool QuoteUnavailable = false)
 {
     public static OlcDisplaySettings Default { get; } = new("local", true, true, true, null, null, 15, 0);
 
@@ -36,13 +36,14 @@ public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool Sh
         OlcPanel.Timer => Extras?.ShowTimer == true,
         OlcPanel.Qr => Extras?.ShowQr == true,
         OlcPanel.Tip => Extras?.ShowTip == true,
+        OlcPanel.Quote => Extras?.ShowQuote == true,
         _ => false
     };
 }
 
 public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bool ShowQr = false, bool ShowTip = false,
     string QrTitle = "Åbn LUP", string QrUrl = "https://lup.dk/", string TimerTitle = "Fokus", int TimerMinutes = 25,
-    DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null)
+    DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null, bool ShowQuote = false)
 {
     public static bool ValidTitle(string? title) => !string.IsNullOrWhiteSpace(title) && title.Length <= 40 &&
         !title.Any(c => char.IsControl(c) || c is '<' or '>');

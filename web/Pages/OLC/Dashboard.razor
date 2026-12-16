@@ -193,6 +193,7 @@ else
                     if (settings.Visible(panel))
                     {
                         <OlcExtraCard @key="panel" Panel="@panel" Box="@(layout[panel])" Extras="@extras" Now="@now"
+                                      Quote="@(panel == OlcPanel.Quote && now < quoteValidUntil ? settings.Quote : null)"
                                       Schedule="@(panel == OlcPanel.Next ? Visible(feed.Schedule) : null)" />
                     }
                 }

@@ -40,6 +40,7 @@ public partial class OlcDesigner
     {
         OlcPanel.Schedule => "Holdplan", OlcPanel.Teachers => "Undervisere", OlcPanel.Deployments => "Dokploy",
         OlcPanel.Next => "Næste aktivitet", OlcPanel.Timer => "Fokusur", OlcPanel.Qr => "QR-link", OlcPanel.Tip => "Kodetip",
+        OlcPanel.Quote => "Dagens citat",
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 

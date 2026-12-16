@@ -420,14 +420,25 @@ export function fixtureResponse(urlLike, method = 'GET') {
     if (p === 'lectio/auth-links/resolve') return json({ links: [{ lectioId: student.lectioId, authSub: U }] });
     return json({ error: 'capture_fixture_mutation_blocked' }, 404);
   }
+  const quote = { day: stamp.slice(0, 10), text: 'Den fejl, du finder i dag, kan du hjælpe en anden med i morgen.', source: 'Kodeværkstedet' };
+  if (p === 'daily-quotes' && method === 'GET') {
+    const proposal = { createdAt: stamp, day: null, source: null, dismissed: false, mine: false };
+    return json({ today: quote.day, canChoose: true, current: quote, entries: [
+      { ...proposal, id: fixtureId(983), submittedBy: 'Ida', text: 'Spørg sidemakkeren, hvad de har lært i dag.' },
+      { ...proposal, id: fixtureId(982), submittedBy: 'Milo', text: 'Et lille skridt tæller også, når du går i den rigtige retning.' },
+      { ...proposal, id: fixtureId(981), submittedBy: 'Alma', text: 'Prøv at forklare koden højt. Måske hører du selv løsningen.' },
+      { ...proposal, id: fixtureId(980), submittedBy: 'Bo', ...quote }
+    ] });
+  }
   if (p === 'olc/control' || p === 'olc/dashboard/settings') {
     return json({
+      quote: p === 'olc/dashboard/settings' ? quote : null,
       theme: 'christmas', showSchedule: true, showTeachers: true, showDeployments: true,
       message: 'Byt roller, når tiden er gået. Husk at gemme jeres arbejde.',
       messageUntil: null, pageSeconds: 15, revision: 1,
       layout: null, deploymentCount: 3, showCommitMessages: true, scheduleCount: 6,
       extras: {
-        showNext: true, showQr: true, showTimer: true, showTip: true,
+        showNext: true, showQr: true, showTimer: true, showTip: true, showQuote: true,
         qrTitle: 'Åbn materialet', qrUrl: 'https://lup.dk/library',
         timerTitle: 'Parprogrammering', timerMinutes: 20,
         timerEnd: new Date(Date.parse(stamp) + 1155000).toISOString()

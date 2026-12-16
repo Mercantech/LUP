@@ -64,12 +64,13 @@ public sealed class OlcPlacementTests
     [InlineData("Spejlvendt")]
     [InlineData("Kolonner")]
     [InlineData("Dokploy i fokus")]
-    public void Every_preset_tiles_the_entire_screen_for_all_127_nonempty_selections(string preset)
+    public void Every_preset_tiles_the_entire_screen_for_all_255_nonempty_selections(string preset)
     {
-        for (var mask = 1; mask < 128; mask++)
+        for (var mask = 1; mask < 256; mask++)
         {
             var settings = Selection(mask);
             var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();
+            Assert.Equal(System.Numerics.BitOperations.PopCount((uint)mask), active.Length);
             var layout = OlcLayout.Arrange(active, preset);
             Assert.True(layout.IsValid(settings));
             Assert.Equal(144, active.Sum(p => layout[p].W * layout[p].H));
@@ -121,17 +122,28 @@ public sealed class OlcPlacementTests
         Assert.Equal(4, layout.Teachers.W);
     }
 
+    [Fact]
+    public void A_quote_can_swap_places_with_the_schedule_in_an_eight_card_layout()
+    {
+        var settings = Selection(255);
+        var original = OlcLayout.Resolve(settings);
+        var moved = OlcPlacement.Adjust(settings, OlcPanel.Quote,
+            original.Schedule.X - original.Quote.X, original.Schedule.Y - original.Quote.Y, resize: false);
+        Assert.Equal(original with { Quote = original.Schedule, Schedule = original.Quote }, moved);
+        Assert.True(moved.IsValid(settings));
+    }
+
     private static OlcDisplaySettings Selection(int mask) => Default with
     {
         ShowSchedule = (mask & 1) != 0, ShowTeachers = (mask & 2) != 0, ShowDeployments = (mask & 4) != 0,
-        Extras = new((mask & 8) != 0, (mask & 16) != 0, (mask & 32) != 0, (mask & 64) != 0)
+        Extras = new((mask & 8) != 0, (mask & 16) != 0, (mask & 32) != 0, (mask & 64) != 0, ShowQuote: (mask & 128) != 0)
     };
 
     [Fact]
     public void Sequences_of_moves_and_resizes_keep_every_combination_within_the_grid()
     {
         var rng = new Random(143);
-        for (var mask = 1; mask < 128; mask++)
+        for (var mask = 1; mask < 256; mask++)
         {
             var settings = Selection(mask);
             var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();

@@ -33,7 +33,7 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     public async Task<IActionResult> Settings([FromServices] OlcDisplayStore store, CancellationToken ct)
     {
         if (CheckAccess() is { } denied) return denied;
-        var settings = await store.ReadAsync(ct);
+        var settings = await store.ReadForScreenAsync(ct);
         if (settings.Extras is not { } extras) return new JsonResult(settings);
 
         // The teacher can keep a URL or label for later without sharing it with a code-authorized screen.

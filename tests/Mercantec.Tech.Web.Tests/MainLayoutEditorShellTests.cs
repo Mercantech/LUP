@@ -103,9 +103,31 @@ public sealed class MainLayoutEditorShellTests
         Assert.Equal("/", layout.Find("a.brand").GetAttribute("href"));
         Assert.Equal("LUP – Lokal UndervisningsPlatform", layout.Find("a.brand").GetAttribute("aria-label"));
         Assert.Equal(2, layout.FindAll("header nav a[href='/library']").Count);
+        Assert.Empty(layout.FindAll("a[href='/dagens-citat']"));
         Assert.All(layout.FindAll("header nav a[href='/library']"), link => Assert.Equal("Oversigt", link.TextContent));
         Assert.DoesNotContain(layout.FindAll("header nav a"), link => link.TextContent.Trim() == "Undervisning");
         Assert.Single(layout.FindComponents<Stub<ThemePicker>>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Members_can_find_the_daily_quote_and_pin_it_to_their_own_home(bool teacher)
+    {
+        using var api = new LayoutApi();
+        using var context = await CreateContext(api, teacher);
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/dagens-citat");
+        var layout = context.Render<MainLayout>();
+
+        var link = Assert.Single(layout.FindAll(".lup-account [aria-label='Genveje'] a[href='/dagens-citat']"));
+        Assert.Equal("Dagens citat", link.TextContent.Trim());
+        Assert.Equal("page", link.GetAttribute("aria-current"));
+        var href = Assert.IsType<string>(FavoriteShortcutNavigation.Destination(new Uri(navigation.Uri)));
+        Assert.Equal("/dagens-citat", href);
+        var shortcut = FavoriteShortcutNavigation.Describe(href, "", teacher);
+        Assert.Equal("Dagens citat", shortcut.Title);
+        Assert.True(FavoriteShortcutRules.IsValidList([shortcut]));
     }
 
     [Theory]
@@ -200,6 +222,7 @@ public sealed class MainLayoutEditorShellTests
         Assert.Equal("page", layout.Find("a.brand").GetAttribute("aria-current"));
         Assert.NotNull(layout.Find(".lup-account a[href='/student/calendar']"));
         Assert.Empty(layout.FindAll(".lup-account a[href='/teacher/planner']"));
+        Assert.Empty(layout.FindAll(".lup-account a[href='/dagens-citat']"));
         Assert.Equal("Elev", layout.Find(".lup-account-name").TextContent.Trim());
         Assert.Equal("E", layout.Find(".lup-account .avatar").TextContent.Trim());
         Assert.Empty(layout.FindAll(".lup-account a[href='/profile'], .lup-account a[href='/universe'], .lup-account a[href='/settings']"));

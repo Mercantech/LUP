@@ -14,7 +14,7 @@ public partial class Dashboard
 {
     [Inject(Key = "olc-display")] private HttpClient Http { get; set; } = default!;
     private const string Endpoint = "olc/dashboard";
-    private static readonly OlcPanel[] ExtraPanels = [OlcPanel.Next, OlcPanel.Timer, OlcPanel.Qr, OlcPanel.Tip];
+    private static readonly OlcPanel[] ExtraPanels = [OlcPanel.Next, OlcPanel.Timer, OlcPanel.Qr, OlcPanel.Tip, OlcPanel.Quote];
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private IJSObjectReference? releaseModule, releaseWatcher, themeModule, themeWatcher;
     private int themeMonth;
@@ -40,7 +40,7 @@ public partial class Dashboard
     private long pageTick;
     private DateTimeOffset nextRefresh, nextPage;
     private OlcDisplaySettings settings = OlcDisplaySettings.Default;
-    private DateTimeOffset nextSettings;
+    private DateTimeOffset nextSettings, quoteValidUntil;
     private bool fetchingSettings, settingsReady;
     private long appliedTheme = -1;
     private DateTimeOffset celebrateUntil, waveUntil;
@@ -130,7 +130,14 @@ public partial class Dashboard
             }
             response.EnsureSuccessStatusCode();
             var fresh = await response.Content.ReadFromJsonAsync<OlcDisplaySettings>(timeout.Token);
-            if (fresh is null || stop.IsCancellationRequested || feed is null || (settingsReady && fresh == settings)) return;
+            if (fresh is null || stop.IsCancellationRequested || feed is null) return;
+            // Today's selection is independent of the layout revision. Even an
+            // unchanged response confirms that the quote is still published.
+            if (fresh.QuoteUnavailable && fresh.Visible(OlcPanel.Quote))
+                fresh = fresh with { Quote = settings.Quote };
+            else
+                quoteValidUntil = now + OlcSource<DailyQuoteToday>.MaxAge;
+            if (settingsReady && fresh == settings) return;
             // The API trims the deployment feed to the published selection. Fetch it
             // immediately when that selection changes, even if a refresh is in flight.
             var reload = settingsReady && (fresh.ShowDeployments != settings.ShowDeployments ||

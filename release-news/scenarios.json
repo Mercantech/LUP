@@ -2,6 +2,7 @@
   {"id":"public-home","title":"Den offentlige forside","route":"/","selector":".public-home","ready":".public-course-preview img","link":{"path":"/","label":"Åbn forsiden"}},
   {"id":"olc-dashboard","title":"OLC med fokusur, QR-link og kodetip","route":"/OLC/Dashboard","selector":"main.olc-screen","ready":".olc-qr img","link":{"path":"/OLC/Dashboard","label":"Åbn OLC-dashboardet"}},
   {"id":"olc-control","title":"Fjernstyr OLC-infoskærmen","route":"/OLC/Styring","selector":".olc-control","ready":".olc-control .screen-row","link":{"path":"/OLC/Styring","label":"Styr OLC-skærmene"}},
+  {"id":"dagens-citat","title":"Vælg dagens citat fra elevernes forslag","route":"/dagens-citat","selector":".quote-board","ready":".quote-board .proposal .choose","link":{"path":"/dagens-citat","label":"Åbn Dagens citat"}},
   {"id":"library","title":"Biblioteket","route":"/library","selector":".library","ready":".library-content","link":{"path":"/library","label":"Åbn biblioteket"}},
   {"id":"slides","title":"Slides til undervisningen","route":"/slides","selector":".slide-library","ready":".slide-grid .slide-preview img","link":{"path":"/slides","label":"Åbn Slides"}},
   {"id":"karakter-slides","title":"Slides med Bilbo Backend","route":"/characters/bilbo#slides","selector":".character-slides","ready":".character-slides .slide-preview img","link":{"path":"/characters/bilbo#slides","label":"Se Bilbos slides"}},

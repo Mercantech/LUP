@@ -1,4 +1,14 @@
 {
+  "dagens-citat": {
+    "source": "tmp/olc3-quote-main.png",
+    "crop": null,
+    "size": [1153, 729],
+    "bytes": 75986,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "5a423a5b + dagens citat i LUP og på OLC",
+    "sourceSha256": "469f2271a7610cf0743b1cf7c2b905a043d5928b6e766211f88062f11c6a91b9",
+    "note": "Underviserens side i den lokale Blazor-app med dagens fiktive citat og tre forslag. Ekstern trafik er blokeret."
+  },
   "projekt-deployments-dashboard": {
     "source": "tmp/lup-dashboard-1216/project-deployments.png",
     "crop": null,

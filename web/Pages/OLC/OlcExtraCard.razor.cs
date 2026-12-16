@@ -12,6 +12,7 @@ public partial class OlcExtraCard
     [Parameter, EditorRequired] public OlcExtras Extras { get; set; } = default!;
     [Parameter, EditorRequired] public DateTimeOffset Now { get; set; }
     [Parameter] public OlcDay? Schedule { get; set; }
+    [Parameter] public DailyQuoteToday? Quote { get; set; }
 
     private string PanelClass => Panel switch
     {
@@ -19,6 +20,7 @@ public partial class OlcExtraCard
         OlcPanel.Timer => "olc-timer",
         OlcPanel.Qr => "olc-qr",
         OlcPanel.Tip => "olc-tip",
+        OlcPanel.Quote => "olc-quote",
         _ => ""
     };
 
@@ -37,6 +39,22 @@ public partial class OlcExtraCard
         ("Python", "Få både indeks og værdi i en løkke.", "for i, x in enumerate(data):"),
         ("CSS", "Giv både rækker og kolonner luft i et grid.", "gap: 1rem;")
     ];
+
+    // Reserve room for wide glyphs and for the gaps left by long words.
+    // The card itself scales each range to its available width and height.
+    private static string QuoteSize(string text)
+    {
+        var width = text.Length + text.Count(c => char.IsUpper(c) || c == 'w' || c >= '\u0300')
+            + 6 * text.Split(' ').Count(word => word.Length > 12);
+        return width switch
+        {
+            < 44 => "short",
+            < 92 => "medium",
+            < 154 => "long",
+            < 222 => "wide",
+            _ => "dense"
+        };
+    }
 
     private OlcUpcoming? NextActivity()
     {

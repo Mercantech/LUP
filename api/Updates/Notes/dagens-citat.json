@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-16",
+  "title": "Vælg dagens citat fra elevernes forslag",
+  "description": "Åbn Dagens citat under Genveje i kontomenuen. Elever kan sende et citat eller en opmuntring. Som underviser kan du trykke på Vælg og sætte en dato. Slå kortet Dagens citat til under Styr OLC-skærmene, og tryk på Vis på skærmen. Kun dagens tekst og en eventuel kilde vises.",
+  "link": { "path": "/dagens-citat", "label": "Åbn Dagens citat" },
+  "after": { "id": "dagens-citat", "alt": "Dagens valgte citat, tre fiktive elevforslag med knapperne Vælg og Afvis og en formular til nye forslag." },
+  "authors": ["Mathias"]
+}

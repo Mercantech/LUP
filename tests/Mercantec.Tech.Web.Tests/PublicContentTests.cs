@@ -40,6 +40,7 @@ public sealed class PublicContentTests
     [InlineData("/teacher")]
     [InlineData("/teacher/view-as/123?published=true")]
     [InlineData("/profile")]
+    [InlineData("/dagens-citat")]
     [InlineData("/rights")]
     [InlineData("/lectio")]
     [InlineData("/notion/30000000-0000-0000-0000-000000000001?published=true")]
@@ -72,6 +73,14 @@ public sealed class PublicContentTests
         Assert.Single(PublicGlobalSearch.Search(query), hit => hit.Href == "/info");
     }
 
+
+    [Fact]
+    public void Daily_quote_is_searchable_only_in_the_member_catalog()
+    {
+        var page = Assert.Single(PublicGlobalSearch.MemberPages(), hit => hit.Href == "/dagens-citat");
+        Assert.True(PublicGlobalSearch.Matches(page, "motiverende besked"));
+        Assert.DoesNotContain(PublicGlobalSearch.Search("Dagens citat"), hit => hit.Href == page.Href);
+    }
 
     [Fact]
     public void Public_search_links_to_the_catalog_and_keeps_personal_projects_separate()

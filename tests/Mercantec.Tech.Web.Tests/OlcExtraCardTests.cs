@@ -83,6 +83,42 @@ public sealed class OlcExtraCardTests
     }
 
     [Fact]
+    public async Task Quote_card_escapes_text_and_tracks_selection_changes_without_reopening()
+    {
+        await using var context = new BunitContext();
+        var card = Render(context, OlcPanel.Quote, new(ShowQuote: true));
+        Assert.Equal("lup.dk/dagens-citat", card.Find(".quote-link").TextContent);
+        var today = new DailyQuoteToday(new(2026, 12, 16), "Du kan <b>godt</b>!", "<img src=x>");
+        card.Render(p => p.Add(c => c.Quote, today));
+        Assert.Equal(today.Text, card.Find("blockquote").TextContent);
+        Assert.Equal(today.Source, card.Find(".quote-source").TextContent);
+        Assert.Empty(card.FindAll("img, b"));
+        card.Render(p => p.Add(c => c.Quote, today with { Text = "Nyt valg", Source = null }));
+        Assert.Equal("Nyt valg", card.Find("blockquote").TextContent);
+        Assert.Empty(card.FindAll(".quote-source"));
+        card.Render(p => p.Add(c => c.Quote, (DailyQuoteToday?)null));
+        Assert.Empty(card.FindAll("blockquote"));
+        Assert.Single(card.FindAll(".quote-link"));
+    }
+
+    [Theory]
+    [InlineData(12, 23)]
+    [InlineData(6, 22)]
+    public async Task Only_show_the_quote_for_the_current_day_in_Denmark(int month, int utcHour)
+    {
+        await using var context = new BunitContext();
+        var card = Render(context, OlcPanel.Quote, new(ShowQuote: true));
+        var midnight = new DateTimeOffset(2026, month, 16, utcHour, 0, 0, TimeSpan.Zero);
+        var quote = new DailyQuoteToday(new(2026, month, 16), "Dagens tekst", null);
+        card.Render(p => p.Add(c => c.Now, midnight.AddSeconds(-1)).Add(c => c.Quote, quote));
+        Assert.Equal(quote.Text, card.Find("blockquote").TextContent);
+        card.Render(p => p.Add(c => c.Now, midnight));
+        Assert.Empty(card.FindAll("blockquote"));
+        card.Render(p => p.Add(c => c.Quote, quote with { Day = quote.Day.AddDays(2) }));
+        Assert.Empty(card.FindAll("blockquote"));
+    }
+
+    [Fact]
     public async Task Code_tips_change_on_the_minute()
     {
         await using var context = new BunitContext();

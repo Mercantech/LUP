@@ -1,0 +1,210 @@
+@page "/dagens-citat"
+@using Mercantec.Tech.Web.Learning
+
+<PageTitle>Dagens citat · LUP</PageTitle>
+
+<div class="quote-board">
+    <header class="quote-heading">
+        <h1>Dagens citat</h1>
+        @if (Teacher)
+        {
+            <a href="/OLC/Styring"><UiIcon Name="screen" /> Styr OLC-skærmene</a>
+        }
+    </header>
+
+    @if (!Auth.IsInitialized || (_board is null && _busy))
+    {
+        <div class="today loading" role="status">Henter dagens citat…</div>
+    }
+    else if (!Auth.IsAuthenticated)
+    {
+        <a href="@Auth.LoginPath()" class="primary">Log ind for at se dagens citat</a>
+    }
+    else if (_board is { } board)
+    {
+        <section class="today" aria-label="Valgt i dag">
+            <time class="tearoff" datetime="@Iso(board.Today)">
+                <span>@board.Today.ToString("dddd", Danish)</span>
+                <strong>@board.Today.Day</strong>
+                <span>@board.Today.ToString("MMMM", Danish)</span>
+            </time>
+            @if (board.Current is { } quote && quote.Day == board.Today)
+            {
+                <figure>
+                    <blockquote>“@quote.Text”</blockquote>
+                    @if (quote.Source is { Length: > 0 })
+                    {
+                        <figcaption>@quote.Source</figcaption>
+                    }
+                </figure>
+            }
+            else
+            {
+                <div>
+                    <h2>Der er ikke valgt et citat til i dag</h2>
+                    <p>@(Teacher ? "Vælg et forslag nedenfor, eller skriv selv en besked." : "Hvilke ord vil du gerne give videre til de andre?")</p>
+                </div>
+            }
+            <img src="images/characters/lupp/reactions/encouragement.webp" alt="" width="128" height="128" />
+        </section>
+
+        @if (ViewAs.IsActive)
+        {
+            <p class="quote-feedback">Du kan se dagens citat som elev. Afslut elevvisningen for at behandle forslag.</p>
+        }
+        else
+        {
+            @if (_notice is not null)
+            {
+                <p class="quote-feedback" role="status"><UiIcon Name="check" /> @_notice</p>
+            }
+            <div class="quote-columns @(Teacher ? "moderator" : null)">
+                <form class="composer" @onsubmit="Submit" @onsubmit:preventDefault>
+                    <h2>Send et forslag</h2>
+                    <label class="count-label" for="quote-text">
+                        Citat eller motiverende besked
+                        <span>@_text.Length/@DailyQuoteInput.TextLimit</span>
+                    </label>
+                    <textarea id="quote-text" rows="4" placeholder="Hvad ville du selv blive glad for at læse?"
+                              @bind="_text" @bind:event="oninput" maxlength="@DailyQuoteInput.TextLimit" required
+                              disabled="@_saving" aria-describedby="quote-hint" />
+                    <label for="quote-source">Kilde <span>(valgfrit)</span></label>
+                    <input type="text" id="quote-source" placeholder="Fx forfatter eller bog" @bind="_source" @bind:event="oninput"
+                           maxlength="@DailyQuoteInput.SourceLimit" disabled="@_saving" />
+                    <p id="quote-hint">Kun teksten og kilden kan komme på infoskærmen. Undgå personlige oplysninger.</p>
+                    @if (!Teacher)
+                    {
+                        <p>Underviserne kan se dit navn og vælger, hvad der vises.</p>
+                    }
+                    @if (AtLimit)
+                    {
+                        <p role="status">Du har fem åbne forslag. Vent på et svar, eller træk et forslag tilbage.</p>
+                    }
+                    <button class="primary" type="submit" disabled="@(!CanSubmit)"><UiIcon Name="message" /> Send forslag</button>
+                    @if (_formError is not null)
+                    {
+                        <p role="alert">@_formError</p>
+                    }
+                </form>
+
+                <section class="queue" aria-label="@(Teacher ? "Fælles forslag" : "Mine forslag")">
+                    <div class="queue-heading">
+                        @if (Teacher)
+                        {
+                            <nav aria-label="Filtrér citater">
+                                @foreach (var (key, label) in Tabs)
+                                {
+                                    <a href="@Href(key)" aria-current="@(Tab == key ? "page" : null)">
+                                        @label
+                                        @if (key == "forslag")
+                                        {
+                                            <span>@board.Entries.Count(Pending)</span>
+                                        }
+                                    </a>
+                                }
+                            </nav>
+                        }
+                        else
+                        {
+                            <h2>Mine forslag</h2>
+                        }
+                        <button class="refresh" type="button" disabled="@(_busy || _action is not null)" @onclick="Refresh"
+                                title="Opdatér" aria-label="Opdatér forslag"><UiIcon Name="loop" /></button>
+                    </div>
+                    @if (Teacher && Tab == "forslag")
+                    {
+                        <p class="queue-help">Vælg et forslag til i dag eller en senere dato. Slå kortet Dagens citat til i OLC-styringen for at vise det på skærmen.</p>
+                    }
+                    @if (_actionError is not null)
+                    {
+                        <p class="quote-feedback" role="alert">@_actionError</p>
+                    }
+                    @{ var rows = Entries; }
+                    @if (rows.Length == 0)
+                    {
+                        <p class="empty">@EmptyText</p>
+                    }
+                    @foreach (var item in rows)
+                    {
+                        <article class="proposal" @key="item.Id">
+                            <div class="proposal-row">
+                                <div class="proposal-copy">
+                                    <p class="proposal-text">@item.Text</p>
+                                    @if (item.Source is { Length: > 0 })
+                                    {
+                                        <p class="source">@item.Source</p>
+                                    }
+                                    <div class="line-meta">
+                                        @if (Teacher && Pending(item))
+                                        {
+                                            <span>@(item.Mine ? "Dig" : item.SubmittedBy ?? "Forslag")</span>
+                                        }
+                                        @if (item.Day.HasValue || item.Dismissed || !Teacher)
+                                        {
+                                            <strong>@Status(item)</strong>
+                                        }
+                                        <time datetime="@item.CreatedAt.ToString("O")">Indsendt @HoldTime.Local(item.CreatedAt).ToString("d. MMM", Danish)</time>
+                                    </div>
+                                </div>
+                                @if (_action?.Id != item.Id)
+                                {
+                                    <div class="actions">
+                                        @if (Teacher && Pending(item))
+                                        {
+                                            <button type="button" class="choose" disabled="@_busy" @onclick="() => Open(item, ActionKind.Select)">
+                                                <UiIcon Name="calendar" /> Vælg
+                                            </button>
+                                            <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Delete)">Afvis</button>
+                                        }
+                                        else if (Teacher && item.Day >= board.Today)
+                                        {
+                                            <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Clear)">Fjern valg</button>
+                                        }
+                                        else if (!Teacher && item.Mine && Pending(item))
+                                        {
+                                            <button type="button" disabled="@_busy" @onclick="() => Open(item, ActionKind.Delete)">Træk tilbage</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            @if (_action is { } action && action.Id == item.Id)
+                            {
+                                <div class="decision">
+                                    @if (action.Kind == ActionKind.Select)
+                                    {
+                                        <label>Vis på dato
+                                            <input id="quote-day" type="date" disabled="@_busy" @bind="_day"
+                                                   min="@Iso(board.Today)" max="@Iso(board.Today.AddDays(DailyQuoteInput.MaxDaysAhead))" />
+                                        </label>
+                                        @if (Occupied is { } other)
+                                        {
+                                            <p>Du erstatter “@other.Text”. Teksten kommer tilbage til forslagene.</p>
+                                        }
+                                        else
+                                        {
+                                            <p>Alle i LUP kan se teksten og kilden på den valgte dag.</p>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p>@ConfirmText(action.Kind)</p>
+                                    }
+                                    <div class="actions">
+                                        <button class="primary confirm" type="button" disabled="@(_busy || action.Kind == ActionKind.Select && !ValidDay)" @onclick="Confirm">
+                                            @ConfirmLabel(action.Kind)
+                                        </button>
+                                        <button type="button" disabled="@_busy" @onclick="CloseAction">Annuller</button>
+                                    </div>
+                                </div>
+                            }
+                        </article>
+                    }
+                </section>
+            </div>
+        }
+    }
+    @if (_loadError is not null)
+    {
+        <div class="quote-feedback" role="alert">@_loadError <button type="button" disabled="@_busy" @onclick="Refresh">Prøv igen</button></div>
+    }
+</div>

@@ -8,6 +8,9 @@
                    checked="@Enabled(panel)" @onchange="e => Toggle(panel, e.Value is true)" />
         </label>
     }
+    <a class="quote-link" href="/dagens-citat" target="_blank" rel="noopener">
+        Vælg dagens citat <UiIcon Name="external" />
+    </a>
 </div>
 
 @if (Value.ShowTimer)
@@ -76,14 +79,16 @@
         (OlcPanel.Next, "calendar", "Næste aktivitet", "Tid til næste start"),
         (OlcPanel.Timer, "target", "Fokusur", "Fælles nedtælling"),
         (OlcPanel.Qr, "external", "QR-link", "Del en opgave"),
-        (OlcPanel.Tip, "code", "Kodetip", "Skiftende eksempler")
+        (OlcPanel.Tip, "code", "Kodetip", "Skiftende eksempler"),
+        (OlcPanel.Quote, "message", "Dagens citat", "Underviserens valg")
     ];
     private static readonly OlcExtras Defaults = new();
 
     private bool Enabled(OlcPanel panel) => panel switch
     {
         OlcPanel.Next => Value.ShowNext, OlcPanel.Timer => Value.ShowTimer,
-        OlcPanel.Qr => Value.ShowQr, _ => Value.ShowTip
+        OlcPanel.Qr => Value.ShowQr, OlcPanel.Tip => Value.ShowTip,
+        OlcPanel.Quote => Value.ShowQuote, _ => false
     };
 
     private Task Update(OlcExtras value) => ValueChanged.InvokeAsync(value);
@@ -93,17 +98,19 @@
     {
         OlcPanel.Next => Value with { ShowNext = show },
         OlcPanel.Tip => Value with { ShowTip = show },
+        OlcPanel.Quote => Value with { ShowQuote = show },
         OlcPanel.Timer => Value with
         {
             ShowTimer = show, TimerAction = show ? "start" : null, TimerEnd = null, PausedSeconds = null,
             TimerTitle = OlcExtras.ValidTitle(Value.TimerTitle) ? Value.TimerTitle : Defaults.TimerTitle,
             TimerMinutes = Value.TimerMinutes is >= 1 and <= 180 ? Value.TimerMinutes : Defaults.TimerMinutes
         },
-        _ => Value with
+        OlcPanel.Qr => Value with
         {
             ShowQr = show, QrTitle = OlcExtras.ValidTitle(Value.QrTitle) ? Value.QrTitle : Defaults.QrTitle,
             QrUrl = OlcExtras.ValidUrl(Value.QrUrl) ? Value.QrUrl : Defaults.QrUrl
-        }
+        },
+        _ => throw new ArgumentOutOfRangeException(nameof(panel))
     });
 
     private Task SetMinutes(ChangeEventArgs e)

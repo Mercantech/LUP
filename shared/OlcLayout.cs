@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts;
 
-public enum OlcPanel { Schedule, Teachers, Deployments, Next, Timer, Qr, Tip }
+public enum OlcPanel { Schedule, Teachers, Deployments, Next, Timer, Qr, Tip, Quote }
 
 // Coordinates in the wire format start at zero. CSS grid lines start at one.
 public sealed record OlcBox(int X, int Y, int W, int H)
@@ -26,6 +26,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
     public OlcBox Timer { get; init; } = Full;
     public OlcBox Qr { get; init; } = Full;
     public OlcBox Tip { get; init; } = Full;
+    public OlcBox Quote { get; init; } = Full;
 
     public static int MinHeight(OlcPanel panel) => panel == OlcPanel.Teachers ? 3 : 4;
 
@@ -38,6 +39,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Timer => Timer,
         OlcPanel.Qr => Qr,
         OlcPanel.Tip => Tip,
+        OlcPanel.Quote => Quote,
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -50,6 +52,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Timer => this with { Timer = box },
         OlcPanel.Qr => this with { Qr = box },
         OlcPanel.Tip => this with { Tip = box },
+        OlcPanel.Quote => this with { Quote = box },
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -119,7 +122,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
     }
 
     // Templates tile the 12 × 12 grid. All but the optional teachers strip
-    // are at least four cells high, including the compact seven-card layout.
+    // are at least four cells high, including the compact eight-card layout.
     private static OlcBox[] Slots(int count, bool focus, bool teachers)
     {
         var width = focus ? 8 : 7;
@@ -138,8 +141,11 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
                 new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
             7 when focus => [new(0, 0, 4, 12), new(4, 0, 4, 4), new(8, 0, 4, 4),
                 new(4, 4, 4, 4), new(8, 4, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
-            _ => [new(0, 0, 4, 8), new(4, 0, 8, 4), new(4, 4, 4, 4), new(8, 4, 4, 4),
-                new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)]
+            7 => [new(0, 0, 4, 8), new(4, 0, 8, 4), new(4, 4, 4, 4), new(8, 4, 4, 4),
+                new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            8 => [new(0, 0, 4, 8), new(4, 0, 4, 4), new(8, 0, 4, 4),
+                new(4, 4, 4, 4), new(8, 4, 4, 4), new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            _ => throw new ArgumentOutOfRangeException(nameof(count))
         };
     }
 }

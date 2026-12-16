@@ -101,9 +101,11 @@ public sealed class OlcControlTests
         var page = context.Render<Styring>();
         page.WaitForElement("#olc-show-next");
         Assert.Equal(3, page.FindAll(".designer-tile").Count);
-        foreach (var id in new[] { "next", "timer", "qr", "tip" })
+        Assert.Equal("_blank", page.Find(".extra-picker a[href='/dagens-citat']").GetAttribute("target"));
+        foreach (var id in new[] { "next", "timer", "qr", "tip", "quote" })
             page.Find("#olc-show-" + id).Change(true);
-        Assert.Equal(7, page.FindAll(".designer-tile").Count);
+        Assert.Equal(8, page.FindAll(".designer-tile").Count);
+        Assert.Contains("Eksempel", page.Find(".designer-tile[data-panel='Quote'] .sample-quote").TextContent);
         page.Find("#olc-timer-title").Input("Parprogrammering");
         page.Find("#olc-timer-minutes").Input("15");
         page.Find("#olc-qr-url").Input("http://example.test");
@@ -121,6 +123,8 @@ public sealed class OlcControlTests
         Assert.Equal("Parprogrammering", saved.Extras.TimerTitle);
         Assert.Equal(15, saved.Extras.TimerMinutes);
         Assert.Equal("https://lup.dk/library", saved.Extras.QrUrl);
+        Assert.True(saved.Extras.ShowQuote);
+        Assert.Null(saved.Quote);
     }
 
     [Fact]
