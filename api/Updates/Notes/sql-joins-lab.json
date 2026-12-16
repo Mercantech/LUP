@@ -1,11 +1,11 @@
 {
   "date": "2026-12-16",
-  "title": "Se hvilke rækker en SQL JOIN giver",
-  "description": "Åbn Slides, og vælg Udforsk JOINs ved SQL JOINs. Skift mellem INNER, LEFT, RIGHT og FULL, og se, hvilke kunder og ordrer der kommer med. Vælg Gennemgang for at få seks trin med en opgave, eller vælg Vis data og Kopiér SQL for at køre eksemplet i PostgreSQL.",
-  "link": { "path": "/sql/joins.html", "label": "Udforsk JOINs" },
+  "title": "Følg en ordre direkte i SQL JOINs",
+  "description": "Åbn slide 13 i SQL JOINs. Vælg FULL, og skift fra Ingen til Clara under Kunde på ordre 13. Følg den nye linje, og se to rækker med NULL blive til ét match. Vælg Vis grupper for at sammenligne rækkerne, eller åbn Udforsk JOINs i bundlinjen for at prøve hele øvelsen i en ny fane.",
+  "link": { "path": "/slides/sql-joins/#join-kort", "label": "Prøv slide 13" },
   "after": {
-    "id": "sql-joins-lab",
-    "alt": "Minicaféens kunder og ordrer er forbundet med streger, og de tre rækker fra INNER JOIN vises ved siden af."
+    "id": "sql-joins-slide",
+    "alt": "Linjer forbinder kunder og ordrer på slide 13. FULL JOIN viser fem rækker, og ordre 13 har endnu ingen kunde."
   },
   "authors": ["Mathias"]
 }

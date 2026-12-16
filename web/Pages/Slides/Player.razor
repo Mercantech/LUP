@@ -22,6 +22,11 @@
         <nav class="player-bar" aria-label="Præsentation">
             <a href="@Gallery" aria-label="Tilbage til Slides"><UiIcon Name="close" /> <span>Slides</span></a>
             <a href="@IndexUrl" aria-label="Vis alle slides"><UiIcon Name="panel" /> <span>Oversigt</span></a>
+            @if (deck.Slug == "sql-joins")
+            {
+                <a class="join-demo" href="/sql/joins.html" target="_blank" rel="noopener"
+                   aria-label="Udforsk JOINs i en ny fane"><span>Udforsk</span> JOINs <span>↗</span></a>
+            }
             <div class="progress-label" aria-live="polite" aria-atomic="true"></div>
             <SlideDownload Deck="deck" Variant="player" />
             <button type="button" data-action="previous" aria-label="Forrige trin" disabled><UiIcon Name="chevron" /></button>

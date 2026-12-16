@@ -18,7 +18,11 @@ Vælg **Vis data** og **Kopiér SQL** for at køre eksemplet i PostgreSQL. [Kild
 | [27–30](https://lup.dk/slides/sql-joins/#to-roller) | Hvordan kan Annas to ordrer give fire par? | Hver ordre møder begge. Kravet `a.id < b.id` udelukker både samme ordre og spejlvendte par. |
 | [31–33](https://lup.dk/slides/sql-joins/#vaelg-join) | Hvad ændrer sig, når Clara køber kaffe? | INNER får et ekstra match. I LEFT skifter Claras ordrefelt fra NULL til 14. |
 
-På [slide 13](https://lup.dk/slides/sql-joins/#join-kort) kan du vælge **INNER**, **LEFT**, **RIGHT** og **FULL** direkte. Bed eleverne forudsige, hvilke af de tre grupper der bidrager til resultatet. Gennemgå også alle fire med klikkeren.
+På [slide 13](https://lup.dk/slides/sql-joins/#join-kort) kan du bruge klikkeren eller vælge **INNER**, **LEFT**, **RIGHT** og **FULL**. Vælg **Vis grupper** for at opdele rækkerne i kunder uden ordre, match og ordrer uden kunde. Vælg **Vis forbindelser** for at se linjerne igen.
+
+Lad klassen forudsige, hvad der sker i **FULL**, når du ændrer **Kunde på ordre 13** fra **Ingen** til **Clara**. De to rækker med NULL bliver til ét match. Resultatet falder fra fem til fire rækker. Valget gælder kun på slide 13. Det bevares, når du går frem og tilbage. Vælg **Ingen** for at genskabe startdata.
+
+Diagrammet virker også i den downloadede HTML-fil. I LUP åbner **Udforsk JOINs ↗** i afspillerens bundlinje hele øvelsen i en ny fane med de oprindelige data.
 
 ## Kør eksemplerne
 

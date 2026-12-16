@@ -1,4 +1,14 @@
 {
+  "sql-joins-slide": {
+    "source": ".tools/join-slide/slide.png",
+    "crop": null,
+    "size": [1600, 900],
+    "bytes": 92402,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "b3b7f3d9 + JOIN-diagram på slide 13",
+    "sourceSha256": "b03175e67cbc4c17cc6b0e155f105c0f3094d9a7bc8f909eda3b2b66a23f5f4a",
+    "note": "Slide 13 i LUPs lokale afspiller i fuldskærm. FULL JOIN er valgt med de oprindelige fiktive data og ingen kunde på ordre 13."
+  },
   "sql-joins-lab": {
     "source": ".tools/join-v/sql-joins-lab.png",
     "crop": null,

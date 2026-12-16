@@ -276,26 +276,89 @@
   }
 
   const modes = ['INNER','LEFT','RIGHT','FULL'];
+  const stage = document.querySelector('#stage');
+  const lab = stage.querySelector('#join-kort');
+  const links = lab.querySelector('.links');
+  const zones = lab.querySelector('.zones');
+  const switchView = lab.querySelector('.view-switch');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let diagram, model, frame, lastTime, owner = 0;
+
+  // Only the active diagram needs a clock. A still frame also works in PDF and previews.
+  function pulse(time) {
+    if (lab.hidden || links.hidden || reducedMotion.matches) return;
+    diagram.update((time - lastTime) / 1000, model);
+    lastTime = time;
+    frame = requestAnimationFrame(pulse);
+  }
+
+  function drawDiagram() {
+    cancelAnimationFrame(frame);
+    if (lab.hidden || links.hidden) return;
+    diagram ??= JoinVisual.mount(links.querySelector('canvas'), { theme:'light' });
+    diagram.resize();
+    diagram.update(0, model);
+    links.setAttribute('aria-label', model.customers.map(c => {
+      const orders = model.orders.filter(o => o.customer_id === c.id).map(o => o.id);
+      return c.name + (orders.length ? ' har ordre ' + orders.join(' og ') : ' har ingen ordrer');
+    }).join('. ') + (model.owner ? '.' : '. Ordre 13 har ingen kunde.'));
+    lastTime = performance.now();
+    if (!reducedMotion.matches) frame = requestAnimationFrame(pulse);
+  }
+  reducedMotion.addEventListener('change', drawDiagram);
+
+  function drawGroups() {
+    const all = JoinVisual.simModel({owner}, 'full').rows;
+    const groups = [
+      all.filter(r => r.order === null).map(r => r.customer),
+      all.filter(r => r.id !== null && r.order !== null).map(r => r.customer + ' · ' + r.order),
+      all.filter(r => r.id === null).map(r => r.order)
+    ];
+    const included = [model.kind === 'left' || model.kind === 'full', true,
+      model.kind === 'right' || model.kind === 'full'];
+    [...zones.children].forEach((group,i) => {
+      group.classList.toggle('missing', !included[i]);
+      group.replaceChildren(group.querySelector('h3'));
+      for (const value of groups[i].length ? groups[i] : ['—']) {
+        const label = document.createElement('span');
+        label.textContent = value;
+        group.append(label);
+      }
+    });
+  }
+
   function explore(type, animate) {
-    const root = document.querySelector('.explorer');
-    const pairs = join(type);
-    const marks = pairs.flatMap((p,i) => p.row.includes(null) ? [i] : []);
-    root.querySelectorAll('button').forEach(button => {
+    model = JoinVisual.simModel({owner}, type.toLowerCase());
+    lab.querySelectorAll('[data-mode]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === type));
     });
-    const zones = root.querySelector('.zones').children;
-    zones[0].classList.toggle('missing', !pairs.some(p => p.orderIndex === undefined));
-    zones[2].classList.toggle('missing', !pairs.some(p => p.customerIndex === undefined));
-    const output = result(root.querySelector('.answer'), type + ' JOIN', pairs, { marks, animateRows:marks, animate });
+    lab.querySelectorAll('[data-owner]').forEach(button => {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.owner) === owner));
+    });
+    if (links.hidden) drawGroups();
+    else drawDiagram();
+    const pairs = model.rows.map(r => ({row:[r.customer, r.order]}));
+    const marks = pairs.flatMap((p,i) => p.row.includes(null) ? [i] : []);
+    const output = result(lab.querySelector('.answer'), type + ' JOIN', pairs, { marks, animateRows:marks, animate });
     for (const tr of output.tBodies[0].rows) {
       tr.classList.add(tr.cells[0].classList.contains('is-null') ? 'only-order' :
         tr.cells[1].classList.contains('is-null') ? 'only-customer' : 'matched');
     }
   }
-  const stage = document.querySelector('#stage');
-  stage.querySelectorAll('.modes button').forEach(button => {
+
+  switchView.addEventListener('click', () => {
+    links.hidden = !links.hidden;
+    zones.hidden = !links.hidden;
+    switchView.textContent = links.hidden ? 'Vis forbindelser' : 'Vis grupper';
+    if (links.hidden) drawGroups();
+    drawDiagram();
+  });
+  lab.querySelectorAll('button').forEach(button => {
     button.addEventListener('click', event => {
-      explore(button.dataset.mode, false);
+      if (button.hasAttribute('data-owner')) {
+        owner = Number(button.dataset.owner);
+        explore(modes[Number(lab.dataset.step)], false);
+      }
       if (event.detail) stage.focus({preventScroll:true});
     });
     // Lad klikkeren virke efter et valg via tabulatortasten.
@@ -359,6 +422,7 @@
   }
   window.renderStep = ({ slide, index, step, animate }) => {
     position(slide,index,step);
+    if (slide !== lab) cancelAnimationFrame(frame);
     const onStep = values => values.split(' ').includes(String(step));
     slide.querySelectorAll('[data-when]').forEach(node => { node.hidden = !onStep(node.dataset.when); });
     slide.querySelectorAll('[data-line]').forEach(node => {

@@ -4,7 +4,7 @@
     "title": "SQL JOINs med Raymond",
     "subject": "Database",
     "level": "H1",
-    "description": "Se alle 12 mulige par i minicaféen. Skift mellem fire JOIN-typer, følg en ordre gennem tre tabeller, og undersøg, hvorfor Clara forsvinder med et filter.",
+    "description": "Se alle 12 mulige par i minicaféen. Skift mellem fire JOIN-typer på slide 13, og prøv at give Clara ordre 13. Følg en ordre gennem tre tabeller, og undersøg, hvorfor Clara forsvinder med et filter.",
     "keywords": [
       "SQL",
       "JOIN",
@@ -33,6 +33,8 @@
       "NOT EXISTS",
       "NOT IN",
       "matchmatrix",
+      "ordre 13",
+      "Udforsk JOINs",
       "ordrepar",
       "dobbeltoptælling"
     ],

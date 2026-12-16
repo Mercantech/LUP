@@ -7,7 +7,7 @@ LUP serverer `web/wwwroot/sql/joins.html` som én selvstændig fil. Visualize St
 Kør fra roden af LUP med Node 24 eller nyere.
 
 ```powershell
-node --test docs/slides/sql-joins/visualize/model.test.mjs
+node --test docs/slides/sql-joins/visualize/model.test.mjs tests/slides-sql-joins.test.mjs
 ```
 
 `cases.json` indeholder resultater kørt i PostgreSQL 16.16 og kontrolleret i SQLite 3.45.1. Brug de fire forespørgsler fra opgave 3, først med de oprindelige data og derefter med henholdsvis 1, 2 og 3 som `customer_id` på ordre 13. Bevar sorteringen i SQL. Facit skal komme fra databasen, så en fejl i modellen ikke også påvirker testen.
@@ -31,3 +31,5 @@ node .tools/join-v/scripts/check-studio.mjs .tools/join-v/dist/sql-joins.html --
 Læs kilderne i `evidence.json` igen ved faglige ændringer. Kildefiler til kontrol ligger lokalt i `.sources` efter Visualizes vejledning. PostgreSQL-uddragene er baseret på dokumentationen med HTML-tags fjernet, HTML-entiteter afkodet og mellemrum samlet. Kilden `cafe.txt` er den oprindelige SQL-fil. Gem kildeudtræk og lokale kontrolrapporter uden for Git.
 
 Kontrollér layout, opgave og de kopierede forespørgsler. Når kontrollen er færdig, kopier den gennemgåede `.tools/join-v/dist/sql-joins.html` til `web/wwwroot/sql/joins.html` uden at ændre linjeskift. HTML-filen indeholder licenser for Visualize, Manrope og IBM Plex Mono.
+
+Samme byg leverer `.tools/join-v/dist/join-visual.js` med modellen og Engine C til slide 13. Kopiér den til `api/Slides/sql-joins/join-visual.js` ved ændringer i diagrammet eller modellen. Selve præsentationen styrer knapper, trin og resultattabel i `demo.js`. Afspillerens isolerede dokument og offlineudgaven kræver ingen eksterne kald. Kør de to testfiler ovenfor, og opdatér miniaturebilledet med `node scripts/slides.mjs thumbnails sql-joins`.

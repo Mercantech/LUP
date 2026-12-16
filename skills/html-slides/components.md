@@ -69,6 +69,8 @@ Afspilleren farver automatisk efter hvert `renderStep`. Ved ændringer mellem tr
 
 Et langt sæt kan bruge en knap som `<button type="button" data-slide-jump="sorting">Sorting</button>` til at gå direkte til et kapitels første trin. Brug et eksisterende slide-id som mål. Afprøv også knappen i offlineudgaven.
 
+En knap med `data-slide-step="2"` vælger trin 2 på det aktuelle slide. Brug et nulbaseret trin inden for slidets `data-steps`. Afspilleren opdaterer tælleren og fortsætter fra valget med klikkeren.
+
 `data-steps` er antal ekstra tryk efter startbilledet. Værdien `1` giver trin 0 og 1. `window.renderStep` modtager det aktive element `slide`, et nulbaseret slideindeks `index`, et nulbaseret trin `step` samt `animate`. Tegn hele trinnets sluttilstand deterministisk, også når man går tilbage. Brug CSS-animationer eller Web Animations API til overgangen, respekter reduceret bevægelse og undgå timere, der kan afsløre næste svar.
 
 ```js
