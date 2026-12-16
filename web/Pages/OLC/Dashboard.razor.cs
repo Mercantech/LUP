@@ -20,7 +20,10 @@ public partial class Dashboard
     private static readonly ThemeDefinition Monthly = new("month", "Følg måneden", "calendar",
         "Brug månedens tema på skærmen og dit LUP-tema resten af året.");
     private DotNetObjectReference<Dashboard>? callbacks;
-    private string selectedTheme = Monthly.Id, activeTheme = "";
+    private string selectedTheme = Monthly.Id, activeTheme = "", activeThemeId = "";
+    private string? screenName;
+    private DateTimeOffset nextHeartbeat;
+    private bool sendingHeartbeat;
     private (DateOnly Date, int Index, string Name)? plan;
     private ElementReference planDialog;
     private bool openDialog;
@@ -64,6 +67,9 @@ public partial class Dashboard
                         nextPage = utc.AddSeconds(settings.PageSeconds);
                     }
                     if (!fetchingSettings && utc >= nextSettings) _ = PollSettingsAsync();
+                    if (!sendingHeartbeat && utc >= nextHeartbeat && themeWatcher is not null &&
+                        settingsReady && appliedTheme == settings.Revision && activeThemeId.Length > 0)
+                        _ = ReportScreenAsync(themeWatcher, ct);
                     StateHasChanged();
                 }
                 if ((feed is not null || retry) && !busy && utc >= nextRefresh)
@@ -71,6 +77,30 @@ public partial class Dashboard
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    // Report the theme and revision actually displayed, including any local override.
+    // A missed report must never interrupt the schedule or the next settings poll.
+    private async Task ReportScreenAsync(IJSObjectReference watcher, CancellationToken ct)
+    {
+        sendingHeartbeat = true;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            var size = await watcher.InvokeAsync<int[]?>("displaySize", timeout.Token);
+            if (size is not [> 0, > 0] || appliedTheme != settings.Revision) return;
+            nextHeartbeat = DateTimeOffset.UtcNow.AddSeconds(15);
+            var ping = new OlcHeartbeat(activeThemeId, appliedTheme, size[0], size[1]);
+            using var response = await Http.PostAsJsonAsync(Endpoint + "/heartbeat", ping, timeout.Token);
+            if (response.IsSuccessStatusCode)
+                screenName = (await response.Content.ReadFromJsonAsync<OlcScreen>(timeout.Token))?.Name;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or JSException or ObjectDisposedException)
+        {
+            // The screen list expires stale sessions independently.
+        }
+        finally { sendingHeartbeat = false; }
     }
 
     private async Task PollAsync()
@@ -136,7 +166,9 @@ public partial class Dashboard
     public void ThemeChanged(string choice, string active)
     {
         selectedTheme = choice;
+        activeThemeId = active;
         activeTheme = ThemeCatalog.Find(active).Name;
+        nextHeartbeat = default;
         StateHasChanged();
     }
 
@@ -339,7 +371,13 @@ public partial class Dashboard
         return length.TotalMinutes >= 1 ? $"{(int)length.TotalMinutes} min." : $"{length.Seconds} sek.";
     }
 
-    private string Lupp => now < waveUntil ? "wave" : LocalNow.Second is >= 51 and < 56 ? "curious" : "encouragement";
+    private string Lupp => now < waveUntil ? "wave" : LocalNow.Second is >= 51 and < 56 ? "curious" : activeThemeId switch
+    {
+        "christmas" => "happy", "newyear" => "newyear", "arcade" => "controller",
+        "hacker" => "fix", "birthday" => "celebration", "valentine" => "thank-you",
+        "easter" => "surprised", _ => "encouragement"
+    };
+    private string? ThemeIcon => activeThemeId is "" or "light" or "system" or "dark" ? null : ThemeCatalog.Find(activeThemeId).Icon;
     private string Bird(OlcDeployment[]? items) => now < celebrateUntil ? "celebration" : items?.FirstOrDefault()?.Status switch
     {
         "running" => "review", "error" => "try-again", _ => "commit-message"
@@ -360,7 +398,7 @@ public partial class Dashboard
             if (themeWatcher is null)
             {
                 callbacks ??= DotNetObjectReference.Create(this);
-                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=3");
+                themeModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-theme.js?v=4");
                 themeWatcher = await themeModule.InvokeAsync<IJSObjectReference>("mount", LocalNow.Month, callbacks);
                 themeMonth = LocalNow.Month;
             }

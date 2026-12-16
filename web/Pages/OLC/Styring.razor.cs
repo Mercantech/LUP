@@ -65,7 +65,9 @@ public partial class Styring : IDisposable
     private void AccountChanged() => _ = InvokeAsync(async () =>
     {
         if (_disposed || (_subject == Auth.Subject && CanEdit == (_session is not null))) return;
-        await Load();
+        var loading = Load();
+        StateHasChanged();
+        await loading;
         StateHasChanged();
     });
 

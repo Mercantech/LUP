@@ -10,23 +10,23 @@
     "note": "Scenariet project-deployments i den lokale Blazor-app viser Klimastation og fem forsøg på tværs af grupper. Optaget med fiktive data, fast tidspunkt og blokeret ekstern trafik."
   },
   "olc-control": {
-    "source": "tmp/olc3-control.png",
+    "source": "tmp/olc3-final-devices.png",
     "crop": null,
-    "size": [1141, 709],
-    "bytes": 74826,
+    "size": [1141, 753],
+    "bytes": 96124,
     "captureDate": "2026-12-16",
-    "sourceRevision": "456f90c1 + fjernstyring af OLC-skærmene",
-    "sourceSha256": "b2363f95cace55cf95f4abed1c98753006a0ca1df2efe390b4f913490aff24e0",
-    "note": "Fjernbetjeningen i den lokale Blazor-app med fiktiv underviser og eksempelbesked. Ekstern trafik er blokeret."
+    "sourceRevision": "ed766d7b + status for OLC-skærmene",
+    "sourceSha256": "03fc23ce27dee0428985bba7bff5e282bb02b2ec3dc144b561d44ead15470e46",
+    "note": "Den lokale Blazor-app viser to fiktive skærme, en fiktiv underviser og en eksempelbesked. Ekstern trafik er blokeret."
   },
   "olc-dashboard": {
-    "source": "tmp/olc3-display.png",
+    "source": "tmp/olc3-final-xmas.png",
     "crop": null,
     "size": [1280, 720],
-    "bytes": 91546,
+    "bytes": 104560,
     "captureDate": "2026-12-16",
-    "sourceRevision": "456f90c1 + fjernstyring af OLC-skærmene",
-    "sourceSha256": "fd3d0ae705926e2a46ff760dcd9d30d43b417630fcde88476781988fe98f7b8d",
+    "sourceRevision": "ed766d7b + temamotiver på OLC-skærmene",
+    "sourceSha256": "f5dd7d61796f7d7c434effee9669c843eb2b9f7ffea967916732dd629f32404c",
     "note": "OLC-skærmen i den lokale Blazor-app med fiktive hold, besked, undervisere og deployments. Ekstern trafik er blokeret."
   },
   "projekt-deployments": {

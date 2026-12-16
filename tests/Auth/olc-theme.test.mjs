@@ -18,17 +18,33 @@ function screen(initial) {
         set(value) { storage.setItem('lup-theme', value); this.apply(value); },
         apply(value) { active = value; }
     };
+    const window = { lupTheme, addEventListener: listen, innerWidth: 1920, innerHeight: 1080 };
+    const document = { addEventListener: listen, querySelector: () => menu?.open ? menu : null };
     const mount = runInNewContext(moduleText.replace('export function mount', 'function mount') + '\nmount', {
         AbortController, localStorage: storage, matchMedia: () => ({ addEventListener: listen }),
-        window: { lupTheme, addEventListener: listen },
-        document: { addEventListener: listen, querySelector: () => menu?.open ? menu : null },
+        window, document,
         clearTimeout: () => { timeout = null; },
         setTimeout(fn, ms) { assert.equal(ms, 60000); timeout = fn; }
     });
     const mountAt = month => mount(month, { invokeMethodAsync(...args) { calls.push(args); } });
-    return { mountAt, events, calls, saved, active: () => active, idle: () => timeout(),
+    return { window, document, mountAt, events, calls, saved, active: () => active, idle: () => timeout(),
         openMenu() { menu = { open: true, contains: () => true }; events.click({}); return menu; } };
 }
+
+test('only the visible display reports its viewport, including after a silent release', () => {
+    const s = screen();
+    const control = s.mountAt(12);
+    assert.deepEqual([...control.displaySize()], [1920, 1080]);
+    s.document.hidden = true;
+    assert.equal(control.displaySize(), null);
+    s.document.hidden = false;
+    s.window.frameElement = { inert: true };
+    assert.equal(control.displaySize(), null);
+    s.window.frameElement.inert = false;
+    assert.deepEqual([...control.displaySize()], [1920, 1080]);
+    control.dispose();
+    assert.equal(control.displaySize(), null);
+});
 
 test('existing LUP setting persists across a dashboard reload and changes in other tabs', () => {
     const s = screen('hacker');

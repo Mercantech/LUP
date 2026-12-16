@@ -74,16 +74,78 @@ public sealed class OlcControlTests
         Assert.Equal("Husk pausen", api.Writes[1].Message);
     }
 
+    [Fact]
+    public async Task Screen_status_reports_the_actual_theme_and_only_received_revisions()
+    {
+        using var api = new ScreenApi
+        {
+            Version = 3,
+            Screens = [Screen("Nord", "christmas", 3), Screen("Syd", "dark", 2), Screen("Vest", "dark", 1, false)]
+        };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".screen-row");
+        Assert.Equal("2 online", page.Find(".online-count").TextContent);
+        Assert.Equal("1 offline", page.Find(".offline-count").TextContent);
+        var rows = page.FindAll(".screen-row");
+        Assert.Contains("Jul", rows[0].TextContent);
+        Assert.Contains("1920 × 1080", rows[0].TextContent);
+        Assert.Contains("andet tema på skærmen", rows[0].TextContent);
+        Assert.Contains("Afventer nye valg", rows[1].TextContent);
+        Assert.Null(rows[2].QuerySelector(".screen-receipt"));
+        api.Unavailable = true;
+        page.Find(".screen-refresh").Click();
+        page.WaitForAssertion(() => Assert.Contains("Ingen forbindelse", page.Find(".olc-screens").TextContent));
+        Assert.Empty(page.FindAll(".online-count, .screen-receipt"));
+    }
+
+    [Fact]
+    public async Task Polling_and_renaming_preserve_both_name_and_unsent_settings()
+    {
+        using var api = new ScreenApi { Screens = [Screen("Ukendt", "light", 0)] };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".screen-edit");
+        page.Find("#olc-message").Input("Fælles opstart");
+        page.Find(".screen-edit").Click();
+        page.Find("#olc-screen-name").Input("Skærm ved døren");
+        api.Screens = [api.Screens[0] with { Name = "Andet navn", Theme = "newyear" }];
+        page.Find(".screen-refresh").Click();
+        page.WaitForAssertion(() => Assert.Contains("Nytår", page.Find(".screen-meta").TextContent));
+        page.Find(".screen-rename").Submit();
+        page.WaitForAssertion(() => Assert.Equal("Skærm ved døren", page.Find(".screen-info strong").TextContent));
+        Assert.Equal("Fælles opstart", page.Find(".preview-message").TextContent);
+        Assert.Empty(api.Writes);
+    }
+
+    private static OlcScreen Screen(string name, string theme, long revision, bool online = true) =>
+        new(Guid.NewGuid(), name, theme, revision, 1920, 1080, DateTimeOffset.UtcNow, online);
+
     private sealed class ScreenApi : HttpMessageHandler
     {
         public int Requests { get; private set; }
+        public OlcScreen[] Screens { get; set; } = [];
+        public bool Unavailable { get; set; }
         public List<OlcDisplaySettings> Writes { get; } = [];
         public long Version { get; set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Requests++;
+            if (request.RequestUri!.AbsolutePath == "/api/olc/control/screens")
+            {
+                Assert.Equal(HttpMethod.Get, request.Method);
+                return Unavailable ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+                    : new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(Screens) };
+            }
+            if (request.RequestUri.AbsolutePath.StartsWith("/api/olc/control/screens/", StringComparison.Ordinal))
+            {
+                Assert.Equal(HttpMethod.Put, request.Method);
+                var name = (await request.Content!.ReadFromJsonAsync<OlcScreenName>(ct))!;
+                var selected = Screens.Single(s => s.Id == Guid.Parse(request.RequestUri.Segments.Last()));
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(selected with { Name = name.Name }) };
+            }
             Assert.Equal("/api/olc/control", request.RequestUri!.AbsolutePath);
-            var settings = OlcDisplaySettings.Default with { Revision = Version };
+            var settings = OlcDisplaySettings.Default with { Revision = Version, Theme = "dark" };
             var status = HttpStatusCode.OK;
             if (request.Method == HttpMethod.Put)
             {

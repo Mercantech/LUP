@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Mercantec.Tech.Api.Olc;
+using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
@@ -13,8 +14,10 @@ namespace Mercantec.Tech.Api.Controllers;
 public sealed class OlcDashboardController(IConfiguration config, IDataProtectionProvider protection) : ControllerBase
 {
     private const string Cookie = "lup-olc";
+    private const string ScreenCookie = "lup-olc-screen";
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
     private readonly ITimeLimitedDataProtector tickets = protection.CreateProtector("LUP.OLC.Dashboard.v1").ToTimeLimitedDataProtector();
+    private readonly ITimeLimitedDataProtector identities = protection.CreateProtector("LUP.OLC.Screen.v1").ToTimeLimitedDataProtector();
     private readonly string? code = config["Olc:DashboardCode"];
 
     private static byte[] Digest(string value) => SHA256.HashData(Encoding.UTF8.GetBytes(value));
@@ -31,6 +34,51 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     {
         if (CheckAccess() is { } denied) return denied;
         return new JsonResult(await store.ReadAsync(ct));
+    }
+
+    [HttpPost("heartbeat"), RequestSizeLimit(1024)]
+    public async Task<IActionResult> Heartbeat(OlcHeartbeat heartbeat, [FromServices] OlcScreenStore screens, CancellationToken ct)
+    {
+        if (CheckAccess() is { } denied) return denied;
+        if (!OlcDisplayStore.SupportsTheme(heartbeat.Theme) || heartbeat.Revision < 0
+            || heartbeat.Width is < 1 or > 32768 || heartbeat.Height is < 1 or > 32768)
+            return BadRequest(new { error = "Ugyldige skærmoplysninger." });
+
+        var id = ScreenId();
+        var screen = await screens.RecordAsync(id, heartbeat, ct);
+        return screen is null ? StatusCode(StatusCodes.Status429TooManyRequests) : Ok(screen);
+    }
+
+    private Guid ScreenId()
+    {
+        var id = Guid.Empty;
+        if (Request.Cookies.TryGetValue(ScreenCookie, out var identity))
+        {
+            try
+            {
+                var bytes = identities.Unprotect(Convert.FromBase64String(identity), out var expiry);
+                if (bytes.Length == 16) id = new Guid(bytes);
+                if (id != Guid.Empty && expiry > DateTimeOffset.UtcNow.Add(OlcScreenStore.Retention).AddDays(-1))
+                    return id;
+            }
+            catch (Exception ex) when (ex is FormatException or CryptographicException) { }
+        }
+
+        // The encrypted server-issued ticket has fresh randomness for every unlock.
+        // Two tabs racing their first heartbeat derive the same opaque ID. Later
+        // unlocks keep that ID via the separate protected cookie, which grants no access.
+        if (id == Guid.Empty)
+        {
+            var seed = SHA256.HashData(Convert.FromBase64String(Request.Cookies[Cookie]!));
+            id = new Guid(seed.AsSpan(0, 16));
+        }
+        Response.Cookies.Append(ScreenCookie, Convert.ToBase64String(identities.Protect(id.ToByteArray(), OlcScreenStore.Retention)),
+            new CookieOptions
+            {
+                HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax,
+                Path = "/api/olc/dashboard/heartbeat", MaxAge = OlcScreenStore.Retention, IsEssential = true
+            });
+        return id;
     }
 
     private StatusCodeResult? CheckAccess()

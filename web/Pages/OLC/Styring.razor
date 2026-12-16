@@ -117,7 +117,7 @@
                 </div>
             </fieldset>
 
-            <aside class="control-preview" aria-label="Eksempel og udgivelse">
+            <aside class="control-preview" aria-label="Eksempel, udgivelse og skærme">
                 <div class="control-line">
                     <h2>Forhåndsvisning</h2>
                     <small>Eksempeldata</small>
@@ -127,6 +127,7 @@
                         <img src="images/branding/pixel-lup.svg" alt="" />
                         <strong>OLC</strong>
                         <span>Tirsdag</span>
+                        <OlcThemeArt Theme="@PreviewPalette" />
                         <b>10.00</b>
                     </div>
                     @if (HasMessage)
@@ -197,6 +198,7 @@
                         Alle tilsluttede OLC-skærme henter normalt ændringerne inden for 5 sekunder.
                     </p>
                 }
+                <OlcScreens @key="_session" Published="@(_latest ?? _saved)" SessionToken="@(_session!.Token)" />
             </aside>
         </div>
     }

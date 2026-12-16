@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Olc;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +22,8 @@ public sealed class OlcControlTests : IAsyncLifetime
     }
 
     private readonly Clock clock = new();
+    private readonly EphemeralDataProtectionProvider protection = new();
+    private readonly OlcHeartbeat ping = new("christmas", 4, 1920, 1080);
     private readonly AppDbContext db = new(new DbContextOptionsBuilder<AppDbContext>()
         .UseSqlite("Data Source=:memory:").Options);
 
@@ -42,13 +45,25 @@ public sealed class OlcControlTests : IAsyncLifetime
         };
     }
 
+    private OlcDashboardController Screen(string code = "example", string? cookie = null)
+    {
+        var screen = new OlcDashboardController(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Olc:DashboardCode"] = code }).Build(), protection)
+            { ControllerContext = new() { HttpContext = new DefaultHttpContext() } };
+        if (cookie != null) screen.Request.Headers.Cookie = cookie;
+        return screen;
+    }
+
+    private string Unlock()
+    {
+        var screen = Screen();
+        screen.Unlock("example");
+        return screen.Response.Headers.SetCookie.ToString().Split(';')[0];
+    }
+
     [Fact]
     public async Task ADisplayTicketOnlyAllowsReadingAndChangingTheCodeRevokesIt()
     {
-        var protection = new EphemeralDataProtectionProvider();
-        OlcDashboardController Screen(string code) => new(new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["Olc:DashboardCode"] = code }).Build(), protection)
-            { ControllerContext = new() { HttpContext = new DefaultHttpContext() } };
         var store = new OlcDisplayStore(db, clock);
         var screen = Screen("example");
         Assert.Equal(403, Assert.IsType<StatusCodeResult>(await screen.Settings(store, default)).StatusCode);
@@ -66,7 +81,105 @@ public sealed class OlcControlTests : IAsyncLifetime
             actor.Request.Headers.Cookie = cookie;
             Assert.IsType<ForbidResult>(await actor.Get(default));
             Assert.IsType<ForbidResult>(await actor.Put(OlcDisplaySettings.Default, default));
+            Assert.IsType<ForbidResult>(await actor.Screens(new(db, clock), default));
+            Assert.IsType<ForbidResult>(await actor.Rename(Guid.NewGuid(), new("Pi"), new(db, clock), default));
         }
+    }
+
+    [Fact]
+    public async Task FirstTabsShareAnIdentityAndReauthorizationKeepsTheName()
+    {
+        var store = new OlcScreenStore(db, clock);
+        var access = Unlock();
+        var browser = Screen(cookie: access);
+        var first = Assert.IsType<OlcScreen>(Assert.IsType<OkObjectResult>(await browser.Heartbeat(ping, store, default)).Value);
+        Assert.True(first.Online);
+        Assert.Equal(clock.Now, first.LastSeen);
+        Assert.Matches("^Skærm [0-9A-F]{4}$", first.Name);
+        var header = browser.Response.Headers.SetCookie.ToString();
+        Assert.Contains("lup-olc-screen=", header);
+        Assert.Contains("httponly", header.ToLowerInvariant());
+        Assert.Contains("secure", header.ToLowerInvariant());
+        Assert.DoesNotContain(first.Id.ToString(), header);
+        var identity = header.Split(';')[0];
+        var secondTab = Screen(cookie: access);
+        Assert.Equal(first, Assert.IsType<OkObjectResult>(await secondTab.Heartbeat(ping, store, default)).Value);
+        Assert.Single(await store.ListAsync(default));
+        var rename = await Control("Admin").Rename(first.Id, new("  Tavlen  "), store, default);
+        Assert.Equal(first with { Name = "Tavlen" }, Assert.IsType<OkObjectResult>(rename).Value);
+
+        clock.Now = clock.Now.AddSeconds(15);
+        var next = Screen(cookie: Unlock() + "; " + identity);
+        var update = new OlcHeartbeat("dark", 8, 1280, 720);
+        Assert.Equal(first with { Name = "Tavlen", LastSeen = clock.Now, Theme = "dark", Width = 1280, Height = 720, Revision = 8 },
+            Assert.IsType<OkObjectResult>(await next.Heartbeat(update, store, default)).Value);
+        Assert.False(next.Response.Headers.ContainsKey("Set-Cookie"));
+
+        var stranger = Screen(cookie: Unlock() + "; lup-olc-screen=" + first.Id);
+        var other = Assert.IsType<OlcScreen>(Assert.IsType<OkObjectResult>(await stranger.Heartbeat(ping, store, default)).Value);
+        Assert.NotEqual(first.Id, other.Id);
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Screen(cookie: identity).Heartbeat(ping, store, default)).StatusCode);
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Screen("changed", access).Heartbeat(ping, store, default)).StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlineScreensComeFirstAndExpiredProfilesCannotBeReadOrRenamed()
+    {
+        var store = new OlcScreenStore(db, clock);
+        var control = Control();
+        var old = Guid.NewGuid();
+        var recent = Guid.NewGuid();
+        await store.RecordAsync(old, ping, default);
+        clock.Now = clock.Now.AddSeconds(44);
+        Assert.True(Assert.Single(await store.ListAsync(default)).Online);
+        await store.RecordAsync(recent, ping, default);
+        clock.Now = clock.Now.AddSeconds(1);
+        var rows = Assert.IsType<OlcScreen[]>(Assert.IsType<OkObjectResult>(await control.Screens(store, default)).Value);
+        Assert.Equal(new[] { recent, old }, rows.Select(r => r.Id));
+        Assert.True(rows[0].Online);
+        Assert.False(rows[1].Online);
+        clock.Now = rows[1].LastSeen.AddDays(30);
+        Assert.Equal(recent, Assert.Single(await store.ListAsync(default)).Id);
+        Assert.IsType<NotFoundResult>(await control.Rename(old, new("OLC"), store, default));
+        Assert.Equal(1, await store.DeleteExpiredAsync(default));
+        Assert.Equal(1, await db.OlcScreens.CountAsync());
+    }
+
+    [Fact]
+    public async Task OnlyValidHeartbeatAndNameCanChangeTheRegistry()
+    {
+        var store = new OlcScreenStore(db, clock);
+        var browser = Screen(cookie: Unlock());
+        foreach (var invalid in new[]
+        {
+            ping with { Theme = "unknown" }, ping with { Revision = -1 },
+            ping with { Width = 0 }, ping with { Height = 32769 }
+        })
+            Assert.IsType<BadRequestObjectResult>(await browser.Heartbeat(invalid, store, default));
+        Assert.Empty(await store.ListAsync(default));
+        Assert.False(browser.Response.Headers.ContainsKey("Set-Cookie"));
+        var screen = await store.RecordAsync(Guid.NewGuid(), ping, default);
+        foreach (var name in new[] { " ", "Skærm\nOLC", "<b>tekst</b>", new string('x', 49) })
+            Assert.IsType<BadRequestObjectResult>(await Control().Rename(screen!.Id, new(name), store, default));
+        Assert.Equal(screen, Assert.Single(await store.ListAsync(default)));
+    }
+
+    [Fact]
+    public async Task AFullRegistryStillAcceptsKnownScreensAndReclaimsExpiredEntries()
+    {
+        var store = new OlcScreenStore(db, clock);
+        var rows = Enumerable.Range(1, OlcScreenStore.MaximumScreens).Select(i => new OlcScreenState
+        {
+            Id = Guid.NewGuid(), Name = $"Pi {i}", Theme = "light", LastSeenUtc = clock.Now.UtcDateTime
+        }).ToArray();
+        db.OlcScreens.AddRange(rows);
+        await db.SaveChangesAsync();
+        Assert.Null(await store.RecordAsync(Guid.NewGuid(), ping, default));
+        clock.Now = clock.Now.AddDays(1);
+        Assert.NotNull(await store.RecordAsync(rows[0].Id, ping, default));
+        clock.Now = clock.Now.AddDays(29);
+        Assert.NotNull(await store.RecordAsync(Guid.NewGuid(), ping, default));
+        Assert.Equal(2, await db.OlcScreens.CountAsync());
     }
 
     [Fact]

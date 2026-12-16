@@ -57,6 +57,11 @@ export function mount(month, callbacks) {
     document.addEventListener("scroll", idle, { signal, capture: true, passive: true });
 
     return {
+        displaySize() {
+            // A staged release has its own document before it replaces the visible view.
+            if (signal.aborted || document.hidden || window.frameElement?.inert) return null;
+            return [window.innerWidth, window.innerHeight];
+        },
         monthChanged(value) { month = value; return sync(); },
         remote(value, version) {
             remote = value;

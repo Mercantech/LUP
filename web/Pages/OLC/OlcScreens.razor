@@ -1,0 +1,83 @@
+@using Mercantec.Tech.Web.Theming
+
+<section class="olc-screens" aria-labelledby="olc-screens-title">
+    <div class="screen-summary">
+        <h2 id="olc-screens-title">Skærme</h2>
+        @if (Connected)
+        {
+            var count = _screens.Count(s => s.Online);
+            <span class="online-count">@count online</span>
+            <span class="offline-count">@(_screens.Length - count) offline</span>
+        }
+        <button type="button" class="screen-refresh" aria-label="Opdatér skærmlisten"
+                title="Opdatér skærmlisten" disabled="@(_fetching || _saving)" @onclick="Refresh">
+            <UiIcon Name="loop" />
+        </button>
+    </div>
+
+    @if (_statusError is not null)
+    {
+        <p role="status">@_statusError</p>
+    }
+    else if (!_loaded)
+    {
+        <p role="status">Henter skærme…</p>
+    }
+    else if (_screens.Length == 0)
+    {
+        <p>Ingen skærme har meldt sig de seneste 30 dage. Åbn dashboardet på skærmen og indtast koden.</p>
+    }
+
+    @if (_screens.Length > 0)
+    {
+        <ul class="screen-list" aria-label="Registrerede OLC-skærme">
+            @foreach (var screen in _screens)
+            {
+                <li class="screen-row" @key="screen.Id">
+                    <div class="screen-info">
+                        <strong>@screen.Name</strong>
+                        <span class="screen-presence" data-online="@(Connected && screen.Online ? "true" : null)">
+                            @(!Connected ? "Ukendt" : screen.Online ? "Online" : "Offline")
+                        </span>
+                        <button type="button" class="screen-edit" disabled="@(_editing is not null)"
+                                aria-label="Omdøb @screen.Name" @onclick="() => Edit(screen)">Omdøb</button>
+                    </div>
+                    <div class="screen-meta">
+                        <span><UiIcon Name="@ThemeIcon(screen)" />@ThemeName(screen)</span>
+                        <span>@screen.Width × @screen.Height</span>
+                        <time datetime="@screen.LastSeen.ToString("O")">Sidst set @LastSeen(screen.LastSeen)</time>
+                    </div>
+                    @if (Connected && screen.Online)
+                    {
+                        <div class="screen-receipt" data-current="@(screen.Revision == Published.Revision ? "true" : null)">
+                            @if (screen.Revision == Published.Revision)
+                            {
+                                <UiIcon Name="check" />
+                                <span>Valg modtaget@(DifferentTheme(screen) ? ", andet tema på skærmen" : "")</span>
+                            }
+                            else
+                            {
+                                <UiIcon Name="loop" />
+                                <span>@(screen.Revision < Published.Revision ? "Afventer nye valg" : "Skærmen har nyere valg end denne side")</span>
+                            }
+                        </div>
+                    }
+                    @if (_editing == screen.Id)
+                    {
+                        <form class="screen-rename" @onsubmit="Rename" @onsubmit:preventDefault>
+                            <input type="text" id="olc-screen-name" maxlength="48" aria-label="Skærmens navn"
+                                   autocomplete="off" disabled="@_saving" @bind="_name" @bind:event="oninput" />
+                            <button type="submit" class="screen-save" disabled="@(_saving || !ValidName)">Gem navn</button>
+                            <button type="button" disabled="@_saving" @onclick="CancelEdit">Annuller</button>
+                            @if (!ValidName || _saveError is not null)
+                            {
+                                <p role="alert">@(!ValidName ? "Brug 1–48 tegn på én linje uden vinkelparenteser." : _saveError)</p>
+                            }
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="screen-help">Synlige faner melder sig hvert 15. sekund. En skærm bliver vist som offline efter 45 sekunder og fjernes efter 30 dage uden kontakt.</p>
+    }
+</section>

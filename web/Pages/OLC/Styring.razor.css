@@ -156,7 +156,10 @@
 [data-palette=birthday] { --surface:#fffaf0; --card:#fff; --text:#362542; --accent:#a32b60; }
 [data-palette=valentine] { --surface:#fff6f8; --card:#fff; --text:#51283d; --accent:#aa2855; }
 [data-palette=easter] { --surface:#fffdf6; --card:#fff; --text:#293d31; --accent:#356d49; }
+[data-palette=newyear] { --lup-logo-l: #f7d89a; --lup-logo-u: #ba8bea; --lup-logo-p: #9ae1ed; }
+[data-palette=arcade] { --lup-logo-u: #63e3db; --lup-logo-p: #ffce75; }
 .preview-top { display: flex; align-items: center; gap: .6em; }
+.preview-top ::deep .olc-scene { font-size: .73em; }
 .preview-top img { width: 1.7em; background: #fff; padding: .18em; border-radius: .4em; }
 .preview-top b { margin-left: auto; font-size: 1.45em; }
 .preview-message {
@@ -196,7 +199,7 @@
     #olc-theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .control-panels label { flex-direction: column; justify-content: center; padding-inline: 5px; font-size: 13px; }
 }
-@media (max-width: 800px), (max-height: 620px) {
+@media (max-width: 800px), (max-height: 875px) {
     .control-preview { position: static; }
 }
 @media (max-width: 800px) {

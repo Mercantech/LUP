@@ -1,0 +1,98 @@
+@* Use the free space in the clock bar. No game controls or extra timers on the kiosk. *@
+<div class="olc-scene" aria-hidden="true">
+    @switch (Theme)
+    {
+        case "christmas":
+            <svg viewBox="0 0 420 66">
+                <defs>
+                    <g id="olc-pine">
+                        <path d="M0 0L-10 18H-6L-16 32H-10L-20 46H20L10 32H16L6 18H10Z" fill="#489579" />
+                        <path d="M0 0L10 18H6L16 32H10L20 46H0Z" fill="#2a6a55"/>
+                        <path d="M-7 12L0 0L7 12L0 9Z M-15 32L-9 23L-6 26L0 23L6 26L9 23L15 32L0 29Z" fill="#d3eee3" />
+                    </g>
+                    <g id="olc-cottage">
+                        <path d="M-19 0V-24L0-39L19-24V0" fill="#be5559"/>
+                        <path d="M8-28V-40H14V-23" fill="#dc9975"/>
+                        <path d="M-23-21L0-40L23-21" fill="none" stroke="#f4f8e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M-5 0V-15H5V0M-15-17H-9V-9H-15ZM9-17H15V-9H9Z" fill="#ffdb83"/>
+                        <circle cy="-24" r="4" fill="#ffdb83"/>
+                    </g>
+                </defs>
+                <path d="M0 66Q85 38 183 55T420 66" fill="#79afa3"/>
+                <use href="#olc-pine" transform="translate(82 16)"/><use href="#olc-pine" transform="translate(110 32) scale(.7)"/>
+                <use href="#olc-cottage" transform="translate(158 62) scale(.8)"/>
+                <use href="#olc-pine" transform="translate(210 9) scale(1.2)"/>
+                <path class="olc-sparkle" d="M210 1L212 7L219 7L214 11L216 17L210 13L204 17L206 11L201 7L208 7Z" fill="#ffd675"/>
+                <use href="#olc-cottage" transform="translate(266 61)"/>
+                <use href="#olc-pine" transform="translate(313 29) scale(.75)"/><use href="#olc-pine" transform="translate(342 19)"/>
+                <path fill="#dcefe9" d="M0 66Q50 51 130 58T280 56Q350 48 420 66Z"/>
+                <g class="olc-sparkle" fill="#ffdb83"><circle cx="207" cy="27" r="2"/><circle cx="218" cy="40" r="2"/><circle cx="204" cy="49" r="2"/></g>
+                <g fill="#e76972"><circle cx="214" cy="32" r="2.4"/><circle cx="202" cy="38" r="2.4"/><circle cx="218" cy="53" r="2.4"/></g>
+            </svg>
+            break;
+        case "newyear":
+            <svg viewBox="0 0 420 66">
+                @for (var i = 0; i < 5; i++)
+                {
+                    <g transform="translate(@(60 + i * 75) @(i % 2 == 0 ? 31 : 43))" stroke="var(--lup-logo-@(i % 3 == 0 ? "u" : i % 3 == 1 ? "l" : "p"))">
+                        <g class="olc-burst" style="--n:@i" stroke-linecap="round">
+                            @for (var ray = 0; ray < 15; ray++)
+                            {
+                                <path transform="rotate(@(ray * 24))" d="M0 5V17 M0 23V25" stroke-width="2"/>
+                            }
+                        </g>
+                    </g>
+                }
+            </svg>
+            break;
+        case "hacker":
+            @for (var i = 0; i < 22; i++)
+            {
+                <i class="olc-bits" style="--n:@(i * 13 % 22)">@((i % 3) switch { 0 => "01101001", 1 => "10010110", _ => "01011001" })</i>
+            }
+            break;
+        case "arcade":
+            <div class="olc-track">
+                @for (var i = 0; i < 14; i++)
+                {
+                    <i></i>
+                }
+                <img alt="" src="images/branding/arcade-lupp.svg" />
+            </div>
+            break;
+        case "birthday":
+        case "valentine":
+        case "easter":
+            <svg viewBox="0 0 420 66">
+                @for (var i = 0; i < 7; i++)
+                {
+                    var color = i switch { 0 or 4 => "#f3a83f", 1 or 5 => "#9a79d5", 2 or 6 => "#e7557b", _ => "#3eae94" };
+                    <g transform="translate(@(51+i*53) @(i % 2 == 0 ? 45 : 32)) rotate(@(i % 2 == 0 ? -12 : 12))">
+                        <g class="olc-float" style="--n:@i" fill="@color">
+                            @if (Theme == "birthday")
+                            {
+                                <path d="M0 11q6 8 0 15t0 19" fill="none" stroke="#a284a4" stroke-width="1.5"/>
+                                <ellipse rx="15" ry="18"/><path d="M0 15L-4 22H4Z"/>
+                                <path d="M-9-3Q-9-10-4-11" stroke="#fff9" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            }
+                            else if (Theme == "valentine")
+                            {
+                                <path fill="@(i % 2 == 0 ? "#ee7997" : "#b53c6e")" d="M0 17C-36-5-9-26 0-10C9-26 36-5 0 17Z"/>
+                                <path d="M0 17C-36-5-9-26 0-10Z" fill="#fff3"/>
+                            }
+                            else
+                            {
+                                <path d="M0 18C-27 18-11-21 0-21C11-21 27 18 0 18Z"/>
+                                <path d="M-13 0L-7-4L0 0L7-4L13 0M-12 9H12" fill="none" stroke="#fffc" stroke-width="3"/>
+                            }
+                        </g>
+                    </g>
+                }
+            </svg>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public string Theme { get; set; } = "";
+}

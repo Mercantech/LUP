@@ -19,12 +19,29 @@ public sealed class OlcControlController(OlcDisplayStore store, TimeProvider clo
         return Ok(await store.ReadAsync(ct));
     }
 
+    [HttpGet("screens")]
+    public async Task<IActionResult> Screens([FromServices] OlcScreenStore screens, CancellationToken ct)
+    {
+        if (!CanControl) return Forbid();
+        return Ok(await screens.ListAsync(ct));
+    }
+
+    [HttpPut("screens/{id:guid}"), RequestSizeLimit(1024)]
+    public async Task<IActionResult> Rename(Guid id, OlcScreenName input, [FromServices] OlcScreenStore screens, CancellationToken ct)
+    {
+        if (!CanControl) return Forbid();
+        if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 48
+            || input.Name.Any(c => char.IsControl(c) || c is '<' or '>'))
+            return BadRequest(new { error = "Skriv et skærmnavn på 1–48 tegn uden linjeskift eller vinkelparenteser." });
+        var saved = await screens.RenameAsync(id, input.Name.Trim(), ct);
+        return saved is null ? NotFound() : Ok(saved);
+    }
+
     [HttpPut, RequestSizeLimit(4096)]
     public async Task<IActionResult> Put(OlcDisplaySettings settings, CancellationToken ct)
     {
         if (!CanControl) return Forbid();
-        if (settings.Theme is not ("local" or "month" or "system" or "light" or "dark" or "christmas"
-            or "newyear" or "hacker" or "arcade" or "birthday" or "valentine" or "easter"))
+        if (!OlcDisplayStore.SupportsTheme(settings.Theme))
             return BadRequest(new { error = "Vælg et tema fra LUP." });
         if (!settings.ShowSchedule && !settings.ShowTeachers && !settings.ShowDeployments)
             return BadRequest(new { error = "Vælg mindst ét panel." });

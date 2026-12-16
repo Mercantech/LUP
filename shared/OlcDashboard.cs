@@ -25,3 +25,8 @@ public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool Sh
 {
     public static OlcDisplaySettings Default { get; } = new("local", true, true, true, null, null, 15, 0);
 }
+
+public sealed record OlcHeartbeat(string Theme, long Revision, int Width, int Height);
+public sealed record OlcScreenName(string Name);
+public sealed record OlcScreen(Guid Id, string Name, string Theme, long Revision, int Width, int Height,
+    DateTimeOffset LastSeen, bool Online);

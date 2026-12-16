@@ -66,6 +66,9 @@ foreach (var name in new[] { DokployReader.ClientName, DeploymentGitHub.ClientNa
         .RemoveAllLoggers();
 builder.Services.AddSingleton<IOlcFeed, OlcFeed>();
 builder.Services.AddScoped<OlcDisplayStore>();
+builder.Services.AddScoped<OlcScreenStore>();
+if (!builder.Configuration.GetValue<bool>("PreviewWorker:Only"))
+    builder.Services.AddHostedService<OlcScreenCleanup>();
 builder.Services.AddScoped<OlcTeachers>();
 builder.Services.AddScoped<OlcSchedule>();
 builder.Services.AddHttpClient<OlcDeployments>(client => client.Timeout = TimeSpan.FromSeconds(10))

@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=4" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=5" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -56,6 +56,7 @@ else
             <h1>OLC</h1>
             <span>@DayLabel(today)</span>
             <small>Uge @ISOWeek.GetWeekOfYear(LocalNow)</small>
+            <OlcThemeArt Theme="@activeThemeId" />
             <span class="olc-focus">@Highlight(day, deployments, today)</span>
             <time>@LocalNow.ToString("HH.mm")<small>@LocalNow.ToString("ss")</small></time>
         </header>
@@ -74,7 +75,7 @@ else
             @if (settings.ShowSchedule)
             {
             <section class="olc-classes" data-single="@(single ? "yes" : null)">
-                <h2>@(upcoming ? DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
+                <h2>@if (ThemeIcon is { } icon) { <UiIcon Name="@icon" /> }@(upcoming ? DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
                 <img class="olc-lupp" alt="" src="@($"images/characters/lupp/reactions/{Lupp}.webp")" />
                 @if (day is null || groups.Length == 0)
                 {
@@ -190,6 +191,10 @@ else
                 <span>Holdside @(page + 1) af @pageCount</span>
             }
             <span class="olc-health" role="status">@Health(feed)</span>
+            @if (!string.IsNullOrEmpty(screenName))
+            {
+                <div class="olc-device"><UiIcon Name="screen" /><span title="@screenName">@screenName</span></div>
+            }
             <ThemePicker Id="olc-theme" Value="@selectedTheme" ValueChanged="ChooseTheme"
                          AutomaticTheme="Monthly" ActiveLabel="@activeTheme" />
         </footer>

@@ -396,6 +396,15 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'slides') return json(slideCatalog);
   if (slideCovers.has(p))
     return { status: 200, contentType: 'image/webp', body: readFileSync(slideCovers.get(p)) };
+  if (p === 'olc/control/screens' || p === 'olc/dashboard/heartbeat') {
+    const screen = { id: fixtureId(971), name: 'Infoskærm ved tavlen', width: 1280, height: 720,
+      theme: 'christmas', revision: 1, online: true, lastSeen: stamp };
+    if (p === 'olc/dashboard/heartbeat' && method === 'POST') return json(screen);
+    if (p === 'olc/control/screens' && method === 'GET') return json([screen, {
+      ...screen, id: fixtureId(972), name: 'Skærm i fællesområdet', theme: 'arcade', online: false,
+      lastSeen: new Date(Date.parse(stamp) - 1200000).toISOString()
+    }]);
+  }
   if (method !== 'GET' && method !== 'HEAD') {
     if (method === 'POST' && p === 'notebooks/mine') return json({ id: N, ownerSub: T, ownerName: 'Underviser QA', canEdit: true, canShare: true });
     if (method === 'POST' && p === 'references/graph') {

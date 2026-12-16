@@ -6,6 +6,9 @@ namespace Mercantec.Tech.Api.Olc;
 
 public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
 {
+    internal static bool SupportsTheme(string? theme) => theme is "local" or "month" or "system" or "light"
+        or "dark" or "christmas" or "newyear" or "hacker" or "arcade" or "birthday" or "valentine" or "easter";
+
     public async Task<OlcDisplaySettings> ReadAsync(CancellationToken ct)
     {
         var row = await db.OlcDisplays.AsNoTracking().SingleAsync(ct);

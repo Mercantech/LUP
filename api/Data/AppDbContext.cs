@@ -23,9 +23,19 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
     public DbSet<GitHubAccountProfile> GitHubAccountProfiles => Set<GitHubAccountProfile>();
     public DbSet<FavoriteShortcutList> FavoriteShortcutLists => Set<FavoriteShortcutList>();
     public DbSet<OlcDisplay> OlcDisplays => Set<OlcDisplay>();
+    public DbSet<OlcScreenState> OlcScreens => Set<OlcScreenState>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<OlcScreenState>(e =>
+        {
+            e.ToTable("olc_screens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Name).HasMaxLength(48);
+            e.Property(x => x.Theme).HasMaxLength(16);
+            e.HasIndex(x => x.LastSeenUtc);
+        });
         modelBuilder.Entity<OlcDisplay>(e =>
         {
             e.ToTable("olc_display", t => t.HasCheckConstraint("ck_olc_display_singleton", "\"Id\" = 1"));

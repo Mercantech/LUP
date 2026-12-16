@@ -324,9 +324,69 @@ html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
 .olc-plan li[aria-current] { background: var(--mint); }
 .olc-plan li[aria-current] strong { color: var(--green); }
 .olc-plan .olc-past { color: var(--soft); }
+.olc-device { display: flex; align-items: center; gap: .45em; max-width: 22vw; }
+.olc-device .ui-icon { flex: none; width: 1.15em; height: 1.15em; }
+.olc-device span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.olc-panels h2 .ui-icon { color: var(--accent); margin-right: .38em; width: 1em; height: 1em; vertical-align: -.1em; }
+
+/* Use the existing LUP palettes. Accents stay at the edges of the reading area. */
 html[data-theme="christmas"] .olc-shell .olc-screen { background: transparent; }
+html[data-theme="christmas"] .olc-panels section {
+    background-image: radial-gradient(ellipse at 95% 0, #90fbc219, transparent 56%);
+    box-shadow: inset 0 2px #c9efda52, 0 .24em var(--shadow);
+}
+html[data-theme="christmas"] .olc-screen .olc-class-name {
+    background: #663338;
+    color: #ffebc5;
+    outline: 1px dashed #eab389;
+    outline-offset: -.18em;
+}
+html[data-theme="christmas"] .olc-lesson progress::-webkit-progress-value {
+    background: repeating-linear-gradient(120deg, #ed7881 0 .45em, #fff4da .45em .85em);
+}
+body:has(.olc-screen) .christmas-lights span { width: .58vw; height: 1.55dvh; }
+@media (prefers-reduced-motion: no-preference) {
+    body:has(.olc-screen) .christmas-lights span:nth-child(odd) { animation: olc-glow 2.4s ease-in-out infinite alternate; }
+    body:has(.olc-screen) .christmas-lights span:nth-child(3n) { animation: olc-glow 3.1s ease-in-out -1s infinite alternate; }
+}
 html[data-theme="newyear"] .olc-shell .olc-screen { background-image: var(--newyear-fireworks); }
-html[data-theme="hacker"] .olc-panels section { border-radius: .25em; }
+html[data-theme="newyear"] .olc-panels section {
+    background-image: radial-gradient(ellipse at top right, #ba8bea29, transparent 54%);
+    box-shadow: inset 0 0 0 .07em #f7d89a78, 0 .24em var(--shadow);
+}
+html[data-theme="newyear"] .olc-lesson progress::-webkit-progress-value { background: linear-gradient(90deg, #ba8bea, #f7d89a); }
+html[data-theme="hacker"] .olc-panels section {
+    border-radius: .25em;
+    background-image: repeating-linear-gradient(transparent 0 3px,#81ff9a08 3px 4px);
+    box-shadow: inset 0 0 0 1px var(--rule), inset .18em 0 var(--green);
+}
+html[data-theme="hacker"] .olc-panels h2::after { content: "_"; color: var(--green); animation: olc-glow 1s steps(2) infinite alternate; }
+html[data-theme="hacker"] .olc-screen :is(h2,.olc-class-name,time) { font-family: Consolas, monospace; }
+html[data-theme="hacker"] .olc-screen .olc-class-name { border-radius: 0; box-shadow: inset 0 0 0 1px var(--green); }
+html[data-theme="arcade"] .olc-screen :is(h1,h2) { font: 400 .86em/1.5 "LUP Pixel", monospace; color: var(--lup-logo-p); }
+html[data-theme="arcade"] .olc-screen :is(section,.olc-class-name,.olc-message) {
+    border-radius: 0;
+    box-shadow: inset 0 0 0 .11em var(--lup-logo-l), .18em .18em var(--rule);
+}
+html[data-theme="arcade"] .olc-screen .olc-people { box-shadow: inset 0 0 0 .11em var(--lup-logo-u), .18em .18em var(--rule); }
+html:is([data-theme="arcade"],[data-theme="hacker"]) .olc-lesson progress::-webkit-progress-value {
+    background: repeating-linear-gradient(90deg, var(--green) 0 .42em, transparent .42em .53em);
+}
+html:is([data-theme="birthday"],[data-theme="valentine"],[data-theme="easter"]) .olc-panels section {
+    background-image: radial-gradient(ellipse at top right, var(--tint), transparent 55%);
+    box-shadow: inset 0 0 0 .07em var(--rule), 0 .22em var(--rule);
+}
+html[data-theme="birthday"] .olc-panels section { box-shadow: inset 0 .18em #df6589, 0 .22em var(--rule); }
+html[data-theme="birthday"] .olc-panels .olc-people { box-shadow: inset 0 .18em #41b69e, 0 .22em var(--rule); }
+html[data-theme="birthday"] .olc-panels .olc-deploy { box-shadow: inset 0 .18em #9c79d0, 0 .22em var(--rule); }
+html:is([data-theme="easter"],[data-theme="birthday"]) .olc-class-row:nth-child(even) .olc-class-name { background: var(--peach); color: var(--orange); }
+html:is([data-theme="easter"],[data-theme="birthday"]) .olc-class-row:nth-child(3n) .olc-class-name { background: var(--mint); color: var(--green); }
+html[data-theme="valentine"] .olc-class-row .olc-class-name { border-radius: 2em; box-shadow: inset 0 0 0 .08em #ebadc1; }
+html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { background: linear-gradient(90deg, #a33668, #f6839c); }
+@media (max-aspect-ratio: 6/5) {
+    .olc-top .olc-scene { display: none; }
+    .olc-foot .olc-device { max-width: 46vw; }
+}
 @media (min-aspect-ratio: 6/5) {
     .olc-panels:not(:has(.olc-classes)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
     .olc-panels:has(section:only-child) { grid-template-columns: minmax(0, 1fr); }

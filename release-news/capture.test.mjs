@@ -32,6 +32,10 @@ test('OLC displays a complete fictional day without credentials or live connecti
   const settings = JSON.parse((await fixture('/api/olc/control')).body);
   assert.deepEqual(settings, JSON.parse((await fixture('/api/olc/dashboard/settings')).body));
   assert.equal((await fixture('/api/olc/control', 'PUT')).status, 404);
+  const screens = JSON.parse((await fixture('/api/olc/control/screens')).body);
+  assert.deepEqual(screens.map(s => s.online), [true, false]);
+  assert.deepEqual(JSON.parse((await fixture('/api/olc/dashboard/heartbeat', 'POST')).body), screens[0]);
+  assert.equal((await fixture('/api/olc/control/screens/' + screens[0].id, 'PUT')).status, 404);
 });
 
 test('project catalog has searchable projects, working covers and a repository-only guest view', () => {
