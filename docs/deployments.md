@@ -2,7 +2,9 @@
 
 Åbn [Deployments i LUP](https://lup.dk/projects/deployments) med Mercantec Auth. Alle med login kan se projekterne på tværs af hold, også arkiverede grupper og private reponavne. Adgangen til kode, arbejdsrum og afleveringer følger fortsat deres egne rettigheder.
 
-Fold projektet ud, og vælg **Historik** for den relevante tjeneste. En fejlet deployment kan efterlade den forrige version online. Sammenlign derfor tidspunkt og status med den seneste måling af den konkrete webadresse. Se også [Fra Git til drift med Dokploy](https://lup.dk/notion/f357faac-317b-4c53-a297-dcb65267ad9c).
+Øverst står den seneste vellykkede deployment i Mercantec-GHC. **Seneste aktivitet** viser de fem senest oprettede forsøg, også når samme tjeneste er blevet deployet flere gange. Begge visninger bruger de hændelser, som Dokploy sender med tjenesterne. Vælg **Storskærm** til klassen og luk med Esc. Siden opdateres hvert minut. Der kan gå længere, før Dokploy leverer nye data.
+
+Vælg **Se detaljer** eller et forsøg i listen for at åbne tjenesten. Vælg derefter **Historik** for at se tidligere deployments. En fejlet deployment kan efterlade den forrige version online. Sammenlign derfor tidspunkt og status med den seneste måling af den konkrete webadresse. Se også [Fra Git til drift med Dokploy](https://lup.dk/notion/f357faac-317b-4c53-a297-dcb65267ad9c).
 
 ## Sådan hænger data sammen
 

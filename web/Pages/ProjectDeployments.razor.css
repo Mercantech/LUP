@@ -44,6 +44,43 @@
 .deployment-title h1 { font-size: 2.15rem; letter-spacing: -.035em; line-height: 1.2; margin: 0; }
 .refresh { font-size: .85rem; color: var(--quiet); }
 .refresh button { min-height: 40px; }
+.project-heading { margin: 1.65rem 0 .85rem; font-size: 1.4rem; letter-spacing: -.025em; }
+.service:focus { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: .4rem; }
+.service { scroll-margin-block: 8rem; }
+.deployments:not(:fullscreen) .screen-toggle span:last-child,
+.deployments:fullscreen .screen-toggle span:first-of-type,
+.deployments:fullscreen .back { display: none; }
+.deployments:fullscreen {
+    overflow: auto;
+    background: var(--paper);
+    padding: 0 2.5%;
+    max-width: none;
+}
+.deployments:fullscreen .deployment-stage {
+    min-height: 100%;
+    box-sizing: border-box;
+    padding-block: 3vh;
+    display: flex;
+    flex-direction: column;
+}
+.deployments:fullscreen ::deep .deployment-dashboard { flex: 1; }
+@media (min-width: 1050px) and (min-height: 700px) {
+    .deployments:fullscreen {
+        --board-size: 1.25rem;
+        --board-whale: 49%;
+        --board-actions: 54%;
+        --board-title: 3em;
+        --board-spacing: 8vh;
+    }
+}
+@media (min-width: 1550px) and (min-height: 890px) {
+    .deployments:fullscreen { --board-size: 1.6rem; }
+}
+@media (max-width: 560px) {
+    .refresh { width: 100%; gap: .55rem; }
+    .refresh > span { flex-basis: 100%; }
+    .refresh button { flex: 1; padding-inline: .5rem; }
+}
 .warning { padding: .8rem 1rem; background: var(--lup-optional-bg); border-radius: .65rem; margin-bottom: .85rem; }
 .loading, .empty { color: var(--quiet); padding: 2rem; background: var(--paper); text-align: center; border-radius: .8rem; }
 .loading::after {

@@ -56,9 +56,14 @@ internal static partial class DokployPayload
         var urls = domains.EnumerateArray().Select(PublicUrl).OfType<string>()
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         // The embedded events are not ordered by Dokploy. Do not infer branch or commit from a title.
+        var history = History(deployments, kind, id);
+        var recent = history.Where(e => e.AttemptTime().HasValue).Take(5).ToArray();
+        // A successful build may have been queued before a newer attempt or predate the five shown.
+        var lastSuccess = history.Where(e => e.Status == "done" && e.ReleaseTime().HasValue)
+            .MaxBy(e => e.ReleaseTime());
         return new(key, Label(row, "name") ?? fullName, fullName,
             Label(row, type == "git" ? "customGitBranch" : "branch"), environment, urls,
-            History(deployments, kind, id).FirstOrDefault());
+            history.FirstOrDefault(), recent, lastSuccess);
     }
 
     private static string? PublicUrl(JsonElement domain)
@@ -93,7 +98,7 @@ internal static partial class DokployPayload
             events[eventId] = new(status, Date(row, "createdAt"), Date(row, "startedAt"), Date(row, "finishedAt"),
                 status == "error" ? FailureReason(row) : null);
         }
-        return events.Values.OrderByDescending(x => x.CreatedAt ?? x.StartedAt ?? x.FinishedAt)
+        return events.Values.OrderByDescending(x => x.AttemptTime())
             .ThenByDescending(x => x.StartedAt).ToArray();
     }
 

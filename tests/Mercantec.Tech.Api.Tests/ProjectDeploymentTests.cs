@@ -17,10 +17,12 @@ public sealed partial class GitHubClassroomWorkflowTests
     private sealed class DeploymentFixture : IDokployReader, IDeploymentGitHub
     {
         public DeploymentEvent Failure { get; } = new("error", DateTimeOffset.UtcNow, null, null, "Projektet kunne ikke kompileres.");
+        public DeploymentEvent Success { get; } = new("done", null, null, DateTimeOffset.UtcNow.AddHours(-1), null);
         public bool Available { get; set; } = true;
         public int Reads { get; private set; }
         public Task<DokployInventory> InventoryAsync(CancellationToken ct) => Task.FromResult(new DokployInventory(
-            [new("web", "Web", "Mercantec-GHC/renamed", "main", "prod", ["https://app.example.org"], Failure),
+            [new("web", "Web", "Mercantec-GHC/renamed", "main", "prod", ["https://app.example.org"], Failure,
+                [Failure, Success], Success),
              new("api", "API", "Mercantec-GHC/renamed", "main", "prod", [], null),
              new("orphan", "Legacy", "Mercantec-GHC/older", "main", "prod", [], null),
              new("foreign", "Other", "not-school/private", "main", null, ["https://out-of-scope.example.org"], null)], Available, DateTimeOffset.UtcNow));
@@ -59,6 +61,10 @@ public sealed partial class GitHubClassroomWorkflowTests
         var repo = Assert.Single(data.Projects.Single(p => p.ProjectId == original).Repositories);
         Assert.Equal("https://github.com/Mercantec-GHC/renamed", repo.Url);
         Assert.Equal(2, repo.Services.Length);
+        var web = Assert.Single(repo.Services, service => service.Key == "web");
+        Assert.Equal(backend.Failure, web.Latest);
+        Assert.Equal([backend.Failure, backend.Success], Assert.IsType<DeploymentEvent[]>(web.Recent));
+        Assert.Equal(backend.Success, web.LastSuccess);
         Assert.Equal("older", data.Projects.Single(p => p.ProjectId == null).Title);
         var json = JsonSerializer.Serialize(data);
         Assert.DoesNotContain("Intern README", json);

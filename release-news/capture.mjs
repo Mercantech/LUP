@@ -169,9 +169,9 @@ function initializeBrowser(seed) {
 
 async function prepare(page, id) {
   if (id === 'project-deployments') {
-    await page.locator('.deployment-row .disclosure').first().click();
-    await page.locator('.service .event .failure').first().waitFor({ state: 'visible' });
-    await page.locator('.service .measurement .good').first().waitFor({ state: 'visible' });
+    const dashboard = page.locator('.deployment-dashboard');
+    await dashboard.locator('.spotlight .release-title').filter({ hasText: 'Klimastation' }).waitFor({ state: 'visible' });
+    await dashboard.locator('.attempt').filter({ hasText: 'Værktøjsudlån' }).first().waitFor({ state: 'visible' });
   }
   if (id === 'hold-setup') {
     await page.getByRole('button', { name: 'Nyt hold', exact: true }).click();

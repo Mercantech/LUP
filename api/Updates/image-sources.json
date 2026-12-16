@@ -1,4 +1,14 @@
 {
+  "projekt-deployments-dashboard": {
+    "source": "tmp/lup-dashboard-1216/project-deployments.png",
+    "crop": null,
+    "size": [1321, 458],
+    "bytes": 227238,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "2122d628 + seneste deployment og aktivitet",
+    "sourceSha256": "9e5deb2ca3796aced03d16c6f37a0d8b14edf11e266abd08d54020bab1a56378",
+    "note": "Scenariet project-deployments i den lokale Blazor-app viser Klimastation og fem forsøg på tværs af grupper. Optaget med fiktive data, fast tidspunkt og blokeret ekstern trafik."
+  },
   "olc-control": {
     "source": "tmp/olc3-control.png",
     "crop": null,

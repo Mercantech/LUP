@@ -4,6 +4,7 @@ using System.Text.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Pages;
 
@@ -14,6 +15,7 @@ public partial class ProjectDeployments : IDisposable
 
     [Inject] private HttpClient Http { get; set; } = default!;
     [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private AuthService Auth { get; set; } = default!;
     [Inject] private ViewAsStudentContext ViewAs { get; set; } = default!;
     [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
@@ -32,6 +34,10 @@ public partial class ProjectDeployments : IDisposable
     private Row[] _rows = [], _visible = [];
     private string[] _holds = [];
     private DeploymentProject[] _choices = [];
+    private ElementReference _screen;
+    private readonly Dictionary<string, ElementReference> _targets = [];
+    private bool _screenError;
+    private string? _focusService;
 
     private bool Manage => _overview?.CanManage == true && !ViewAs.IsActive;
     private bool Filtered => !string.IsNullOrWhiteSpace(Query) || !string.IsNullOrEmpty(Hold) || !string.IsNullOrEmpty(Filter);
@@ -54,6 +60,8 @@ public partial class ProjectDeployments : IDisposable
         _account = Account;
         _request?.Cancel();
         _open.Clear();
+        _targets.Clear();
+        _focusService = null;
         _feedback = null;
         _overview = null;
         _rows = _visible = [];
@@ -157,12 +165,37 @@ public partial class ProjectDeployments : IDisposable
         if (!_open.Remove(key)) _open.Add(key);
     }
 
+    private async Task ToggleScreenAsync()
+    {
+        try { _screenError = !await JS.InvokeAsync<bool>("lupLive.fullscreen", _screen); }
+        catch (JSException) { _screenError = true; }
+    }
+
+    private void ShowService(string key)
+    {
+        var row = _rows.FirstOrDefault(r => r.Services.Any(s => s.Key == key));
+        if (row == null) return;
+        _open.Add(row.Key);
+        _focusService = key;
+        // The dashboard covers all teams. Preserve a matching filter, otherwise allow Back to restore it.
+        if (!_visible.Contains(row)) Nav.NavigateTo("/projects/deployments");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusService is not { } key || !_targets.TryGetValue(key, out var service)
+            || !_visible.Any(row => row.Services.Any(s => s.Key == key))) return;
+        _focusService = null;
+        await service.FocusAsync();
+    }
+
     private static string Normalize(string value) => value.ToLowerInvariant()
         .Replace("æ", "ae").Replace("ø", "oe").Replace("å", "aa");
 
     private sealed record Row(string Key, DeploymentProject Project, DeploymentService[] Services,
         DeploymentAddress[] Addresses, string Text)
     {
+
         public static Row From(DeploymentProject project)
         {
             var repos = project.Repositories;

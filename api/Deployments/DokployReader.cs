@@ -10,7 +10,8 @@ namespace Mercantec.Tech.Api.Deployments;
 public sealed record DokployInventory(DokployService[] Services, bool Complete, DateTimeOffset? FetchedAt);
 
 public sealed record DokployService(string Key, string Name, string Repository, string? Branch,
-    string? Environment, string[] Urls, DeploymentEvent? Latest);
+    string? Environment, string[] Urls, DeploymentEvent? Latest,
+    DeploymentEvent[]? Recent = null, DeploymentEvent? LastSuccess = null);
 
 public interface IDokployReader
 {

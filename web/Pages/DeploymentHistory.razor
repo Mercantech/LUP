@@ -25,7 +25,7 @@
                     @foreach (var entry in _events)
                     {
                         <tr>
-                            <td>@Stamp(entry.StartedAt ?? entry.CreatedAt)</td>
+                            <td>@Stamp(entry.AttemptTime())</td>
                             <td><span class="state @Tone(entry.Status)">@Status(entry.Status)</span></td>
                             <td>@Duration(entry)</td>
                         </tr>
@@ -73,7 +73,8 @@
             result.EnsureSuccessStatusCode();
             var items = await result.Content.ReadFromJsonAsync<DeploymentEvent[]>(read.Token) ?? throw new System.Text.Json.JsonException();
             if (!read.IsCancellationRequested)
-                _events = items.OrderByDescending(item => item.StartedAt ?? item.CreatedAt).ToArray();
+                _events = items.OrderByDescending(item => item.AttemptTime())
+                    .ThenByDescending(item => item.StartedAt).ToArray();
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException or NotSupportedException)
         {

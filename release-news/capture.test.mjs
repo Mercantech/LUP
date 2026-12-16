@@ -123,10 +123,33 @@ test('automatic project quests show one approved upload and two word targets in 
   assert.equal(quests[1].approvedMembers.length, members.length);
 });
 
-test('a failed deployment and an online endpoint stay distinct on the project page', async () => {
+test('deployment dashboard shows a recent successful group release and earlier attempts across projects', async () => {
   const scenario = scenarios.find(s => s.id === 'project-deployments');
   const get = createCaptureFixtures(scenario.id);
   assert.equal(scenario.route, '/projects/deployments');
+  assert.equal(scenario.link.path, scenario.route);
+  assert.equal(scenario.selector, '.deployment-stage');
+  const { projects, fetchedAt } = JSON.parse((await get('/api/projects/deployments')).body);
+  const activity = projects.flatMap(project => project.repositories.flatMap(repo => repo.services.flatMap(service =>
+    service.recent.map(event => ({ project, service, event }))))).sort((a, b) => b.event.createdAt.localeCompare(a.event.createdAt));
+  assert.deepEqual(activity.map(a => a.event.status), ['done', 'running', 'error', 'done', 'cancelled', 'done']);
+  const { project, service, event } = activity[0];
+  assert.deepEqual([project.title, project.holdName, project.groupName], ['Klimastation', 'H3', 'Raske ræve']);
+  assert.equal(service.name, 'Dashboard');
+  assert.equal(service.addresses[0].url, 'https://klima.example.org');
+  assert.equal(service.addresses[0].state, 'online');
+  assert.deepEqual(service.latest, event);
+  assert.deepEqual(service.lastSuccess, event);
+  assert.equal(Date.parse(FIXED_TIME) - Date.parse(event.finishedAt), 60_000);
+  assert.ok(event.finishedAt <= fetchedAt);
+  assert.equal(activity[1].event.finishedAt, null);
+  assert.equal(activity[3].service.addresses[0].state, 'offline');
+  const history = await get('/api/projects/deployments/services/' + service.key + '/history');
+  assert.deepEqual(JSON.parse(history.body), [event, activity[4].event]);
+});
+
+test('a failed deployment and an online endpoint stay distinct on the project page', async () => {
+  const get = createCaptureFixtures('project-deployments');
   const { projects } = JSON.parse((await get('/api/projects/deployments')).body);
   const api = projects[0].repositories[0].services.find(s => s.latest.status === 'error');
   assert.equal(api.addresses[0].state, 'online');

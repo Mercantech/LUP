@@ -213,11 +213,14 @@ const publicCatalog = projectCatalog.filter(item => item.isPublic).map(item => (
 
 function deploymentFixture() {
   const at = seconds => new Date(Date.parse(FIXED_TIME) - seconds * 1000).toISOString();
-  const service = (name, key, status, state, seconds, responseMs) => ({
+  const attempt = (status, secondsAgo, duration) => ({
+    status, createdAt: at(secondsAgo + 4), startedAt: at(secondsAgo),
+    finishedAt: duration == null ? null : at(secondsAgo - duration),
+    error: status === 'error' ? 'Projektet kunne ikke kompileres.' : null
+  });
+  const service = (name, key, state, responseMs, ...recent) => ({
     key, name, branch: 'main', environment: 'Produktion',
-    latest: { status, startedAt: at(seconds), createdAt: at(seconds + 2),
-      finishedAt: status === 'running' ? null : at(seconds - 46),
-      error: status === 'error' ? 'Projektet kunne ikke kompileres.' : null },
+    latest: recent[0], recent, lastSuccess: recent.find(e => e.status === 'done') ?? null,
     addresses: [{ url: 'https://' + key + '.example.org', state, checkedAt: at(22), responseMs }]
   });
   const repo = (name, ...services) => ({
@@ -229,12 +232,14 @@ function deploymentFixture() {
   });
   return { canManage: true, dokployComplete: true, uptimeAvailable: true, fetchedAt: at(10), projects: [
     group(801, 'Klimastation', 'H3', 'Raske ræve', repo('klimastation',
-      service('Dashboard', 'klima', 'done', 'online', 465, 124),
-      service('Sensor-API', 'sensor', 'error', 'online', 710, 86))),
-    group(802, 'Vagtskifte', 'H2', 'Ivrige pandaer', repo('vagtskifte', service('Kalender', 'vagter', 'done', 'offline', 1200, null))),
-    group(803, 'Værktøjsudlån', 'H2', 'Kreative falke', repo('udlaan', service('Web', 'udlaan', 'running', 'online', 15, 157))),
+      service('Dashboard', 'klima', 'online', 124, attempt('done', 102, 42), attempt('cancelled', 1240, 29)),
+      service('Sensor-API', 'sensor', 'online', 86, attempt('error', 445, 27)))),
+    group(802, 'Vagtskifte', 'H2', 'Ivrige pandaer', repo('vagtskifte',
+      service('Vagtplan', 'vagter', 'offline', null, attempt('done', 780, 68)))),
+    group(803, 'Værktøjsudlån', 'H2', 'Kreative falke', repo('udlaan',
+      service('Booking', 'udlaan', 'online', 157, attempt('running', 205)))),
     group(804, 'Grønt lys', 'H1', 'Kvikke oddere'),
-    group(null, 'Nordlys', null, null, repo('nordlys', service('Web', 'nordlys', 'done', 'online', 7200, 95)))
+    group(null, 'Nordlys', null, null, repo('nordlys', service('Kort', 'nordlys', 'online', 95, attempt('done', 3540, 91))))
   ] };
 }
 
@@ -304,7 +309,7 @@ export function createCaptureFixtures(scenarioId) {
       if (history) {
         const services = deploymentFixture().projects.flatMap(p => p.repositories.flatMap(r => r.services));
         const current = services.find(s => s.key === history[1]);
-        return current ? json([current.latest]) : json({}, 404);
+        return current ? json(current.recent) : json({}, 404);
       }
     }
     if (scenarioId === 'group-git-template' && method === 'GET') {

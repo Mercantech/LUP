@@ -92,7 +92,8 @@ public sealed class DeploymentCatalog(AppDbContext db, IDokployReader reader, ID
         var snapshot = monitoring.Snapshot;
         DeploymentAddress Manual(ProjectDeploymentAddress a) => snapshot.For(a.Url, a.Id, a.Version);
         DeploymentService Service(DokployService s) => new(s.Key, s.Name, s.Branch, s.Environment, s.Latest,
-            s.Urls.Select(DeploymentUrls.Normalize).OfType<string>().Distinct().Select(url => snapshot.For(url)).ToArray());
+            s.Urls.Select(DeploymentUrls.Normalize).OfType<string>().Distinct().Select(url => snapshot.For(url)).ToArray(),
+            s.Recent, s.LastSuccess);
         var attached = projects.ToDictionary(p => p.Id, _ => new List<DeploymentRepository>());
         var unassigned = new List<DeploymentProject>();
         foreach (var repo in repos.Values.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase))

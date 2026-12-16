@@ -1,4 +1,12 @@
 {
+  "projekt-deployments": {
+    "date": "2026-12-16",
+    "title": "Følg de seneste deployments på tværs af hold",
+    "description": "Vælg Deployments under Projekter for at se den seneste vellykkede deployment. Vælg Åbn siden for at besøge projektet, eller klik på et forsøg under Seneste aktivitet for at se detaljerne. Vis overblikket i klassen med Storskærm, og tryk på Esc for at vende tilbage. Alle med LUP-login kan se drift og historik. Undervisere kan rette GitHub-koblinger og tilføje webadresser.",
+    "link": { "path": "/projects/deployments", "label": "Åbn Deployments" },
+    "after": { "id": "projekt-deployments-dashboard", "alt": "Klimastation fra Raske ræve på H3 er seneste succes. Til højre ses fem forsøg, herunder en fejlet deployment og en, der stadig er i gang." },
+    "before": { "id": "projekt-deployments", "alt": "Projektlisten med Klimastations to tjenester, en fejlet deployment og to webadresser, der begge er online." }
+  },
   "profil-overblik": {
     "date": "2026-12-15",
     "title": "Se dine fremskridt og genveje på Min profil",

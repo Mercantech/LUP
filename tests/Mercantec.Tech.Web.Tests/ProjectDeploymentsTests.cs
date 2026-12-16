@@ -187,6 +187,89 @@ public sealed class ProjectDeploymentsTests
         Assert.Equal(Path + $"/addresses/{Manual:D}?version=7", api.Requests[4].Path);
     }
 
+    [Fact]
+    public async Task Dashboard_shows_last_completion_even_after_a_failure_and_sorts_attempts_by_creation()
+    {
+        var api = new Api();
+        var success = new DeploymentEvent("done", Now.AddMinutes(-30), Now.AddMinutes(-7), Now.AddMinutes(-6), null);
+        var other = success with { CreatedAt = Now.AddMinutes(-12), StartedAt = Now.AddMinutes(-12), FinishedAt = Now.AddMinutes(-10) };
+        var pending = new DeploymentEvent("queued", Now.AddMinutes(2), null, null, null);
+        var attempts = Enumerable.Range(0, 5).Select(i => Failed with { CreatedAt = Now.AddMinutes(-i) }).ToArray();
+        var group = api.Data.Projects[0] with { Repositories = [GitHub with
+        {
+            Services = [Service with { Recent = attempts, LastSuccess = success }]
+        }] };
+        var repo = api.Data.Projects[1] with { Repositories = [GitHub with
+        {
+            Services = [Service with { Key = "s2", Name = "Web", Recent = [pending, other], Latest = pending }]
+        }] };
+        api.Data = api.Data with { Projects = [repo, group] };
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var page = ctx.Render<ProjectDeployments>();
+        page.WaitForAssertion(() => Assert.Equal("Åben bygård", page.Find(".release-title").TextContent));
+        Assert.Contains("Små oddere", page.Find(".team").TextContent);
+        Assert.Contains("Sensor API udgivet på 1 min. 0 sek.", page.Find(".release-service").TextContent);
+        Assert.Equal("https://sensor.example.org", page.Find(".visit").GetAttribute("href"));
+        Assert.Equal(5, page.FindAll(".attempt").Count);
+        Assert.Contains("I kø", page.Find(".attempt").TextContent);
+        Assert.Contains("Web", page.Find(".attempt").TextContent);
+        Assert.All(page.FindAll(".attempt").Skip(1), el => Assert.Contains("Fejlet", el.TextContent));
+        page.Find(".attempt").Click();
+        Assert.Equal("Web", page.Find(".service-name strong").TextContent);
+        page.Find(".details-button").Click();
+        Assert.Equal(2, page.FindAll(".details").Count);
+        Assert.Single(api.Requests);
+    }
+
+    [Fact]
+    public async Task Dashboard_celebrates_a_new_success_once_and_ignores_late_discovery_or_lost_sources()
+    {
+        var api = new Api();
+        void SetSuccess(int minute, bool available = true)
+        {
+            var service = Service with { Latest = Failed with
+                { Status = "done", Error = null, FinishedAt = Now.AddMinutes(minute) } };
+            api.Data = api.Data with { UptimeAvailable = available, FetchedAt = Now.AddMinutes(3),
+                Projects = [api.Data.Projects.Last() with { Repositories = [GitHub with { Services = [service] }] }] };
+        }
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        SetSuccess(1);
+        var page = ctx.Render<ProjectDeployments>();
+        page.WaitForAssertion(() => Assert.Equal("Sensor", page.Find(".release-title").TextContent));
+        Assert.Empty(page.FindAll(".team,.confetti"));
+        SetSuccess(2, false);
+        page.Find(".refresh button").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".visit,.confetti")));
+        SetSuccess(4);
+        page.Find(".refresh button").Click();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".confetti")));
+        page.Find(".refresh button").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".confetti")));
+        Assert.Equal(4, api.Requests.Count);
+        await page.InvokeAsync(ctx.Auth.LogoutLocalAsync);
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".deployment-dashboard")));
+    }
+
+    [Fact]
+    public async Task Dashboard_has_no_invented_release_and_opens_a_service_outside_the_filters()
+    {
+        var api = new Api();
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var nav = ctx.Services.GetRequiredService<NavigationManager>();
+        nav.NavigateTo("/projects/deployments?hold=H2");
+        var page = ctx.Render<ProjectDeployments>();
+        page.WaitForAssertion(() => Assert.Contains("Hvem bliver først?", page.Find(".spotlight").TextContent));
+        Assert.Empty(page.FindAll(".confetti,.visit"));
+        Assert.Contains("Fejlet", page.Find(".attempt").TextContent);
+        page.Find(".attempt").Click();
+        page.WaitForAssertion(() => Assert.Equal("Sensor API", page.Find(".service-name strong").TextContent));
+        Assert.DoesNotContain("hold=", nav.Uri);
+        api.Data = api.Data with { Projects = [api.Data.Projects.First()], DokployComplete = false };
+        page.Find(".refresh button").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".attempt,.release-time,.visit")));
+        Assert.Contains("henter", page.Find(".spotlight").TextContent);
+    }
+
     private static async Task<T?> Body<T>(Api api, int index) =>
         await new StringContent(api.Requests[index].Body!).ReadFromJsonAsync<T>();
 }

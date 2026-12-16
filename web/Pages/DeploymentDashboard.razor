@@ -1,0 +1,91 @@
+@using static Mercantec.Tech.Web.Pages.ProjectDeployments
+
+<section class="deployment-dashboard" data-scheme="deployments" aria-label="Deployments på tværs af hold">
+    <div class="spotlight">
+        @if (_release is { } release)
+        {
+            <img class="whale" src="/images/characters/whale/reactions/celebration.webp" alt="" />
+            @if (_celebration is { } burst)
+            {
+                <div class="confetti" @key="burst" aria-hidden="true">
+                    @for (var i = 0; i < 24; i++)
+                    {
+                        <i style="@($"--n:{i}")"></i>
+                    }
+                </div>
+            }
+            <h2><UiIcon Name="rocket" /> Seneste succes på serveren</h2>
+            <div class="release-info" role="status" aria-atomic="true">
+                <strong class="release-title">@release.Project.Title</strong>
+                @if (release.Project.GroupName is { Length: > 0 } group)
+                {
+                    <div class="team">
+                        <UiIcon Name="people" /> @group
+                        @if (release.Project.HoldName is { Length: > 0 } hold) { <span>@hold</span> }
+                    </div>
+                }
+                <div class="release-service">@release.Service.Name
+                    @if (release.Event.StartedAt != null && release.Event.FinishedAt >= release.Event.StartedAt)
+                    {
+                        <span>@($" udgivet på {Duration(release.Event)}")</span>
+                    }
+                </div>
+            </div>
+            <div class="release-time">
+                <UiIcon Name="check" />
+                <time datetime="@Iso(release.Time)" title="@Stamp(release.Time)">@When(release.Time)</time>
+            </div>
+            <div class="release-actions">
+                @if (Data.UptimeAvailable && release.OnlineAddress is { } address)
+                {
+                    <a class="visit" href="@address.Url" target="_blank" rel="noopener noreferrer"
+                       title="@address.Url">Åbn siden <UiIcon Name="external" /></a>
+                }
+                <button type="button" class="details-button" @onclick="() => SelectService.InvokeAsync(release.Service.Key)">
+                    Se detaljer <UiIcon Name="chevron" />
+                </button>
+            </div>
+        }
+        else
+        {
+            <img class="whale" src="/images/characters/whale/reactions/deploy.webp" alt="" />
+            <h2><UiIcon Name="rocket" /> Seneste succes på serveren</h2>
+            <div class="release-info">
+                <strong class="release-title">@(Data.DokployComplete ? "Hvem bliver først?" : "Vi henter udgivelser")</strong>
+                <p>Her får jeres projekt plads, når en deployment er gennemført.</p>
+            </div>
+        }
+    </div>
+    <div class="activity">
+        <h2>Seneste aktivitet</h2>
+        @if (_attempts.Length == 0)
+        {
+            <p>@(Data.DokployComplete ? "Her dukker de seneste forsøg op, når I deployer." : "Der er endnu ingen tidspunkter fra Dokploy.")</p>
+        }
+        else
+        {
+            <ol>
+                @foreach (var attempt in _attempts)
+                {
+                    var status = attempt.Event.Status;
+                    var name = attempt.Service.Name;
+                    <li>
+                        <button type="button" class="attempt" @onclick="() => SelectService.InvokeAsync(attempt.Service.Key)"
+                                title="@($"{attempt.Project.Title} / {name} – {Stamp(attempt.Time)}")">
+                            <span class="marker @Tone(status)"><UiIcon Name="@Icon(status)" /></span>
+                            <span class="subject">
+                                <strong>@attempt.Project.Title</strong>
+                                <span>@name</span>
+                            </span>
+                            <span class="outcome">
+                                <strong class="@Tone(status)">@Status(status)</strong>
+                                <time datetime="@Iso(attempt.Time)">@When(attempt.Time)</time>
+                            </span>
+                            <UiIcon Name="chevron" />
+                        </button>
+                    </li>
+                }
+            </ol>
+        }
+    </div>
+</section>

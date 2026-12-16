@@ -2,44 +2,61 @@
 
 <PageTitle>Deployments · LUP</PageTitle>
 
-<div class="deployments">
-    <a class="back" href="/projects"><UiIcon Name="chevron" /> Projekter</a>
-    <header class="deployment-title">
-        <h1>Deployments</h1>
-        <div class="refresh">
-            @if (_overview?.FetchedAt is { } time)
-            {
-                <span>Opdateret @Stamp(time)</span>
-            }
-            <button type="button" class="secondary" disabled="@_busy" @onclick="LoadAsync">
-                <UiIcon Name="loop" /> @(_busy ? "Opdaterer…" : "Opdatér")
-            </button>
-        </div>
-    </header>
-
-    @if (_failed)
-    {
-        <div role="alert" class="warning">
-            @(_overview == null ? "Kunne ikke hente projekterne." : "Opdateringen mislykkedes. Du ser de senest hentede oplysninger.")
-            <button class="text-btn" @onclick="LoadAsync">Prøv igen</button>
-        </div>
-    }
-    @if (_overview is not { } data)
-    {
-        @if (_busy)
+<div class="deployments" @ref="_screen">
+    <div class="deployment-stage">
+        <a class="back" href="/projects"><UiIcon Name="chevron" /> Projekter</a>
+        <header class="deployment-title">
+            <h1>Deployments</h1>
+            <div class="refresh">
+                @if (_overview?.FetchedAt is { } time)
+                {
+                    <span>Opdateret @Stamp(time)</span>
+                }
+                <button type="button" class="secondary" disabled="@_busy" @onclick="LoadAsync">
+                    <UiIcon Name="loop" /> @(_busy ? "Opdaterer…" : "Opdatér")
+                </button>
+                @if (_overview != null)
+                {
+                    <button type="button" class="secondary screen-toggle" @onclick="ToggleScreenAsync">
+                        <UiIcon Name="screen" /><span>Storskærm</span><span>Luk storskærm</span>
+                    </button>
+                }
+            </div>
+        </header>
+        @if (_screenError)
         {
-            <div class="loading" role="status">Henter projekter og tjenester…</div>
+            <p role="alert" class="warning">Browseren kunne ikke skifte til fuld skærm.</p>
         }
-    }
-    else
-    {
-        @if (!data.DokployComplete || !data.UptimeAvailable)
+
+        @if (_failed)
         {
-            <div role="status" class="warning">
-                @if (!data.DokployComplete) { <span>Dokploy mangler data. Listen over tjenester kan være ufuldstændig.</span> }
-                @if (!data.UptimeAvailable) { <span>UptimeDaddy er ikke tilgængelig. Målinger kan mangle eller være forældede.</span> }
+            <div role="alert" class="warning">
+                @(_overview == null ? "Kunne ikke hente projekterne." : "Opdateringen mislykkedes. Du ser de senest hentede oplysninger.")
+                <button class="text-btn" @onclick="LoadAsync">Prøv igen</button>
             </div>
         }
+        @if (_overview is not { } overview)
+        {
+            @if (_busy)
+            {
+                <div class="loading" role="status">Henter projekter og tjenester…</div>
+            }
+        }
+        else
+        {
+            @if (!overview.DokployComplete || !overview.UptimeAvailable)
+            {
+                <div role="status" class="warning">
+                    @if (!overview.DokployComplete) { <span>Dokploy mangler data. Nyere deployments kan mangle.</span> }
+                    @if (!overview.UptimeAvailable) { <span>UptimeDaddy er ikke tilgængelig. Målinger kan mangle eller være forældede.</span> }
+                </div>
+            }
+            <DeploymentDashboard Data="overview" SelectService="ShowService" />
+        }
+    </div>
+    @if (_overview is { } data)
+    {
+        <h2 class="project-heading">Alle projekter</h2>
         <div role="search" aria-label="Find deployments" class="deployment-search">
             <label class="find">
                 Søg
@@ -101,7 +118,7 @@
                 {
                     var item = row.Project;
                     var expanded = _open.Contains(row.Key);
-                    var last = row.Services.Select(s => s.Latest?.StartedAt ?? s.Latest?.CreatedAt).Max();
+                    var last = row.Services.Select(s => s.Latest?.AttemptTime()).Max();
                     <article @key="row.Key" class="deployment-row @(expanded ? "expanded" : null)">
                         <div class="columns summary">
                             <div class="project-name">
@@ -171,7 +188,8 @@
                                         }
                                         @foreach (var service in repo.Services)
                                         {
-                                            <div @key="service.Key" class="service">
+                                            <div @key="service.Key" class="service" tabindex="-1" role="group"
+                                                 aria-label="@service.Name" @ref="_targets[service.Key]">
                                                 <div class="service-grid">
                                                     <div class="service-name">
                                                         <strong>@service.Name</strong>
@@ -185,7 +203,7 @@
                                                         <span class="state @Tone(service.Latest?.Status)">@Status(service.Latest?.Status, data.DokployComplete)</span>
                                                         @if (service.Latest is { } latest)
                                                         {
-                                                            <small>@Stamp(latest.StartedAt ?? latest.CreatedAt)
+                                                            <small>@Stamp(latest.AttemptTime())
                                                                 @if (latest.FinishedAt != null) { <span> · @Duration(latest)</span> }
                                                             </small>
                                                             @if (latest.Error != null) { <span class="failure">@latest.Error</span> }

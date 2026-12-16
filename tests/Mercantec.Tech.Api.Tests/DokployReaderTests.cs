@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Mercantec.Tech.Api.Deployments;
+using Mercantec.Tech.Contracts;
 using Microsoft.Extensions.Configuration;
 
 namespace Mercantec.Tech.Api.Tests;
@@ -30,6 +31,10 @@ public sealed class DokployReaderTests
             Assert.Equal("production", service.Environment);
             Assert.Matches("^(application|compose)-[A-F0-9]+$", service.Key);
             Assert.Equal("error", service.Latest?.Status);
+            Assert.Equal(5, service.Recent?.Length);
+            Assert.Equal(service.Latest, service.Recent![0]);
+            Assert.Equal(service.Recent[1], service.LastSuccess);
+            Assert.Equal("done", service.LastSuccess?.Status);
             Assert.Equal(["https://example.org/", "https://example.org/demo"], service.Urls);
         }
         Assert.DoesNotContain("private-marker", JsonSerializer.Serialize(result));
@@ -39,6 +44,55 @@ public sealed class DokployReaderTests
         Assert.Equal(2, provider.Count("application.one"));
         Assert.Equal(2, provider.Count("compose.one"));
         Assert.Equal(0, provider.Count("deployment."));
+    }
+
+    [Fact]
+    public async Task Dashboard_orders_attempts_by_creation_and_searches_all_successes_by_completion()
+    {
+        static DateTimeOffset At(int minutes) => DateTimeOffset.UnixEpoch.AddMinutes(minutes);
+        var previousSuccess = new DeploymentEvent("done", At(1), At(2), At(14), null);
+        using var provider = new Provider
+        {
+            Timeline = [
+                new("cancelled", null, null, At(6), null),
+                new("done", At(7), At(8), At(11), null),
+                previousSuccess,
+                new("error", At(8), At(12), At(13), null),
+                new("done", null, null, null, null),
+                new("queued", At(10), null, null, null),
+                new("running", null, At(9), null, null)
+            ]
+        };
+        var snapshot = await provider.Reader().InventoryAsync(default);
+        Assert.True(snapshot.Complete);
+        Assert.Equal(2, snapshot.Services.Length);
+        foreach (var service in snapshot.Services)
+        {
+            Assert.Equal("queued", service.Latest?.Status);
+            var recent = Assert.IsType<DeploymentEvent[]>(service.Recent);
+            Assert.Equal(["queued", "running", "error", "done", "cancelled"], recent.Select(e => e.Status));
+            Assert.Equal([At(10), At(9), At(8), At(7), At(6)], recent.Select(e => e.AttemptTime()!.Value));
+            Assert.Equal(previousSuccess, service.LastSuccess);
+            Assert.Equal(At(14), service.LastSuccess?.ReleaseTime());
+            Assert.Equal(At(9), recent[1].ReleaseTime());
+            Assert.Equal(At(10), recent[0].ReleaseTime());
+            Assert.DoesNotContain(previousSuccess, recent);
+        }
+        Assert.DoesNotContain("private-marker", JsonSerializer.Serialize(snapshot));
+        Assert.Equal(0, provider.Count("deployment."));
+    }
+
+    [Fact]
+    public async Task Undated_success_preserves_provider_status_but_is_not_a_dated_release()
+    {
+        using var provider = new Provider { Timeline = [new("done", null, null, null, null)] };
+        var snapshot = await provider.Reader().InventoryAsync(default);
+        Assert.All(snapshot.Services, service =>
+        {
+            Assert.Equal("done", service.Latest?.Status);
+            Assert.Empty(Assert.IsType<DeploymentEvent[]>(service.Recent));
+            Assert.Null(service.LastSuccess);
+        });
     }
 
     [Theory]
@@ -410,6 +464,7 @@ public sealed class DokployReaderTests
         public bool RateLimited { get; set; }
         public bool Running { get; init; }
         public string?[]? Errors { get; init; }
+        public DeploymentEvent[]? Timeline { get; init; }
         public string GitUrl { get; init; } = "https://github.com/mercantec-ghc/school-repo.git";
         public int Count(string prefix) => calls.Count(x => x.StartsWith(prefix, StringComparison.Ordinal));
         public bool Requested(string path) => calls.Contains(path);
@@ -511,6 +566,20 @@ public sealed class DokployReaderTests
 
         private IEnumerable<object> Events(string field)
         {
+            if (Timeline is not null)
+            {
+                for (int i = 0; i < Timeline.Length; i++)
+                {
+                    var e = Timeline[i];
+                    yield return new Dictionary<string, object?>
+                    {
+                        [field] = "private-marker", ["deploymentId"] = "private-marker-" + i, ["status"] = e.Status,
+                        ["createdAt"] = e.CreatedAt, ["startedAt"] = e.StartedAt, ["finishedAt"] = e.FinishedAt,
+                        ["title"] = "private-marker", ["errorMessage"] = "private-marker"
+                    };
+                }
+                yield break;
+            }
             if (Errors is not null)
             {
                 for (var index = 0; index < Errors.Length; index++)
