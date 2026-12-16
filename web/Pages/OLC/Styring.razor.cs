@@ -30,13 +30,16 @@ public partial class Styring : IDisposable
     private int _duration = 30;
     private bool _saving, _loading, _sent, _disposed;
     private string? _error, _subject;
-    private bool HasPanel => _draft.ShowDeployments || _draft.ShowTeachers || _draft.ShowSchedule;
+    private static readonly OlcPanel[] Panels = Enum.GetValues<OlcPanel>();
+    private static readonly OlcExtras Defaults = new();
+    private bool HasPanel => Panels.Any(_draft.Visible);
     private bool HasMessage => !string.IsNullOrWhiteSpace(_draft.Message);
     private bool ValidMessage => _draft.Message is not { } m ||
         (m.Length <= 140 && !m.Any(c => char.IsControl(c) || c is '<' or '>'));
     private bool CanEdit => Auth.IsInitialized && Redirect.ShowsTeacherChrome;
     private bool Dirty => _draft != _saved || (HasMessage && _duration != DurationOf(_saved));
-    private bool CanSave => CanEdit && _saved is not null && _latest is null && !_saving && HasPanel && ValidMessage;
+    private bool CanSave => CanEdit && _saved is not null && _latest is null && !_saving && HasPanel && ValidMessage &&
+        _draft.Extras?.IsValid() != false && _draft.Layout?.IsValid(_draft) != false;
     private static int DurationOf(OlcDisplaySettings? value) =>
         value?.Message is null ? 30 : value.MessageUntil is null ? 0 : -1;
 
@@ -109,11 +112,15 @@ public partial class Styring : IDisposable
 
     private async Task ObserveExpiry(CancellationToken ct)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var wasRunning = false;
         try
         {
             while (await timer.WaitForNextTickAsync(ct))
             {
+                var running = _draft.Extras is { ShowTimer: true, TimerEnd: { } deadline } && deadline > DateTimeOffset.UtcNow;
+                if (running || wasRunning) StateHasChanged();
+                wasRunning = running;
                 if (_saving || _saved?.MessageUntil is not { } end || end > DateTimeOffset.UtcNow) continue;
                 // Keep a newly edited message even if the one on the display just expired.
                 if (_duration == -1 && _draft.Message == _saved.Message) RemoveMessage();
@@ -130,6 +137,13 @@ public partial class Styring : IDisposable
         _sent = false;
         _error = null;
         _draft = value;
+    }
+
+    private void ChangeExtras(OlcExtras extras)
+    {
+        var next = _draft with { Extras = extras == Defaults && _saved?.Extras is null ? null : extras };
+        Change(Panels.Any(panel => next.Visible(panel) != _draft.Visible(panel))
+            ? OlcDesigner.WithVisibility(_draft, next) : next);
     }
 
     private void SetMessage(string? text)
@@ -172,7 +186,17 @@ public partial class Styring : IDisposable
         else
         {
             if (_duration == -1 && _draft.MessageUntil <= DateTimeOffset.UtcNow) _duration = 30;
-            Change(_draft with { Revision = _saved.Revision });
+            // A timer command from a stale draft must not pause a different session.
+            var extras = _draft.Extras;
+            if (extras is { ShowTimer: true } && extras.TimerAction is not "start")
+                extras = extras with
+                {
+                    TimerEnd = _saved.Extras?.TimerEnd,
+                    PausedSeconds = _saved.Extras?.PausedSeconds,
+                    TimerMinutes = _saved.Extras?.TimerMinutes ?? extras.TimerMinutes,
+                    TimerAction = null
+                };
+            Change(_draft with { Revision = _saved.Revision, Extras = extras });
         }
     }
 
@@ -199,7 +223,10 @@ public partial class Styring : IDisposable
             using var response = await Http.PutAsJsonAsync(Endpoint, request, ct);
             if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Conflict)
             {
-                if (!ct.IsCancellationRequested) _error = Failure(response.StatusCode);
+                if (!ct.IsCancellationRequested) _error = response.StatusCode == HttpStatusCode.BadRequest &&
+                    request.Extras?.TimerAction is "pause" or "resume"
+                    ? "Uret har ændret sig. Vælg Fortryd, og tjek om tiden er gået."
+                    : Failure(response.StatusCode);
                 return;
             }
             var result = await ReadSettings(response, ct);

@@ -16,7 +16,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Mercantec.Tech.Api.Tests;
 
-public sealed class OlcControlTests : IAsyncLifetime
+public sealed partial class OlcControlTests : IAsyncLifetime
 {
     private sealed class Clock : TimeProvider
     {

@@ -1,0 +1,68 @@
+@using Mercantec.Tech.Web.Learning
+
+<section class="olc-extra @PanelClass" style="@Box.GridStyle()">
+    @switch (Panel)
+    {
+        case OlcPanel.Next:
+            var next = NextActivity();
+            <div class="extra-head">
+                <h2><UiIcon Name="calendar" />Næste aktivitet</h2>
+                @if (next is not null)
+                {
+                    <span class="extra-label countdown">@Countdown(next.Start - Now)</span>
+                }
+            </div>
+            @if (next is null)
+            {
+                <p class="olc-empty">@(Schedule is null ? "Henter holdplanen igen…" : "Ingen kommende aktiviteter")</p>
+            }
+            else
+            {
+                <strong class="extra-title">@next.Title</strong>
+                <div class="next-details">
+                    <b>@next.ClassName</b>
+                    <time datetime="@next.Start.ToString("O")">@StartLabel(next.Start)</time>
+                </div>
+            }
+            break;
+        case OlcPanel.Timer:
+            var duration = Extras.TimerMinutes * 60;
+            var remaining = SecondsLeft(duration);
+            var finished = remaining == 0;
+            <div class="extra-head">
+                <h2 title="@Extras.TimerTitle"><UiIcon Name="target" />@Extras.TimerTitle</h2>
+                <span class="extra-label">@(finished ? "Tiden er gået" : Extras.PausedSeconds.HasValue ? "På pause"
+                    : Extras.TimerEnd is { } end ? $"Til kl. {HoldTime.Local(end):HH.mm}" : "Klar")</span>
+            </div>
+            <div class="timer-clock" role="timer" data-finished="@(finished ? "yes" : null)">@Clock(remaining)</div>
+            <progress class="timer-bar" aria-label="Tid gået" max="@duration" value="@(duration - remaining)"></progress>
+            break;
+        case OlcPanel.Qr:
+            @if (OlcExtras.ValidUrl(Extras.QrUrl))
+            {
+                var domain = new Uri(Extras.QrUrl).Host;
+                <div class="qr-content">
+                    <ShareQr Address="@Extras.QrUrl" Alt="@($"QR-kode til {domain}")" />
+                    <div class="qr-label">
+                        <h2><UiIcon Name="external" />Scan koden</h2>
+                        <strong class="extra-title">@Extras.QrTitle</strong>
+                        <span title="@domain">@domain</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="olc-empty">QR-linket er ikke tilgængeligt</p>
+            }
+            break;
+        case OlcPanel.Tip:
+            var tip = Tips[Math.Abs(Now.ToUnixTimeSeconds() / 60) % Tips.Length];
+            <div class="extra-head">
+                <h2><UiIcon Name="code" />Kodetip</h2>
+                <span class="extra-label">@tip.Topic</span>
+            </div>
+            <strong class="extra-title">@tip.Advice</strong>
+            <code>@tip.Code</code>
+            break;
+    }
+</section>

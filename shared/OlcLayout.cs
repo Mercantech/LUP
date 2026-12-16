@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts;
 
-public enum OlcPanel { Schedule, Teachers, Deployments }
+public enum OlcPanel { Schedule, Teachers, Deployments, Next, Timer, Qr, Tip }
 
 // Coordinates in the wire format start at zero. CSS grid lines start at one.
 public sealed record OlcBox(int X, int Y, int W, int H)
@@ -18,6 +18,15 @@ public sealed record OlcBox(int X, int Y, int W, int H)
 
 public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployments)
 {
+    private static readonly OlcBox Full = new(0, 0, 12, 12);
+    private static readonly OlcPanel[] Panels = Enum.GetValues<OlcPanel>();
+
+    // Older layouts omit these properties. Their inactive boxes must remain valid.
+    public OlcBox Next { get; init; } = Full;
+    public OlcBox Timer { get; init; } = Full;
+    public OlcBox Qr { get; init; } = Full;
+    public OlcBox Tip { get; init; } = Full;
+
     public static int MinHeight(OlcPanel panel) => panel == OlcPanel.Teachers ? 3 : 4;
 
     public OlcBox this[OlcPanel panel] => panel switch
@@ -25,6 +34,10 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Schedule => Schedule,
         OlcPanel.Teachers => Teachers,
         OlcPanel.Deployments => Deployments,
+        OlcPanel.Next => Next,
+        OlcPanel.Timer => Timer,
+        OlcPanel.Qr => Qr,
+        OlcPanel.Tip => Tip,
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -33,37 +46,100 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Schedule => this with { Schedule = box },
         OlcPanel.Teachers => this with { Teachers = box },
         OlcPanel.Deployments => this with { Deployments = box },
+        OlcPanel.Next => this with { Next = box },
+        OlcPanel.Timer => this with { Timer = box },
+        OlcPanel.Qr => this with { Qr = box },
+        OlcPanel.Tip => this with { Tip = box },
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
     public bool IsValid(OlcDisplaySettings settings)
     {
         // Validate even hidden boxes. Only visible components have to be disjoint.
-        foreach (var panel in Enum.GetValues<OlcPanel>())
+        var any = false;
+        for (var i = 0; i < Panels.Length; i++)
         {
+            var panel = Panels[i];
             var box = this[panel];
             if (box is null || box.W is < 4 or > 12 || box.H < MinHeight(panel) || box.H > 12 ||
                 box.X < 0 || box.X > 12 - box.W || box.Y < 0 || box.Y > 12 - box.H) return false;
+            if (!settings.Visible(panel)) continue;
+            any = true;
+            for (var j = 0; j < i; j++)
+                if (settings.Visible(Panels[j]) && box.Overlaps(this[Panels[j]])) return false;
         }
-        return !(settings.ShowSchedule && settings.ShowTeachers && Schedule.Overlaps(Teachers))
-            && !(settings.ShowSchedule && settings.ShowDeployments && Schedule.Overlaps(Deployments))
-            && !(settings.ShowTeachers && settings.ShowDeployments && Teachers.Overlaps(Deployments));
+        return any;
     }
 
-    // Absent layout keeps the original automatic sizing, including on older displays.
-    public static OlcLayout Resolve(OlcDisplaySettings settings)
+    public static OlcLayout Resolve(OlcDisplaySettings settings) =>
+        settings.Layout is { } layout && layout.IsValid(settings)
+            ? layout : Arrange(Panels.Where(settings.Visible).ToArray(), "Automatisk");
+
+    public static OlcLayout Arrange(OlcPanel[] visible, string preset)
     {
-        if (settings.Layout is { } layout && layout.IsValid(settings)) return layout;
-        var full = new OlcBox(0, 0, 12, 12);
-        var left = new OlcBox(0, 0, 7, 12);
-        var right = new OlcBox(7, 0, 5, 12);
-        return (settings.ShowSchedule, settings.ShowTeachers, settings.ShowDeployments) switch
+        var panels = Panels.Where(p => visible?.Contains(p) == true).ToArray();
+        var result = new OlcLayout(Full, Full, Full);
+        if (panels.Length < 2) return result;
+
+        if (preset == "Kolonner")
         {
-            (true, true, true) => new(left, new(7, 0, 5, 3), new(7, 3, 5, 9)),
-            (true, true, false) => new(left, right, full),
-            (true, false, true) => new(left, full, right),
-            (false, true, true) => new(full, new(0, 0, 5, 12), new(5, 0, 7, 12)),
-            _ => new(full, full, full)
+            var columns = Math.Min(3, panels.Length);
+            for (var i = 0; i < panels.Length; i++)
+            {
+                var column = i % columns;
+                var rows = 1 + (panels.Length - column - 1) / columns;
+                var width = 12 / columns;
+                var height = 12 / rows;
+                result = result.With(panels[i], new(column * width, i / columns * height, width, height));
+            }
+            return result;
+        }
+
+        // Give the largest slot to the schedule or the selected focus. Keep teachers
+        // in the short slot in the original three-card view.
+        var focus = preset == "Dokploy i fokus" && panels.Contains(OlcPanel.Deployments);
+        var order = panels.OrderBy(p => p switch
+        {
+            OlcPanel.Deployments when focus => 0,
+            OlcPanel.Schedule => 1,
+            OlcPanel.Deployments => 2,
+            OlcPanel.Next => 3,
+            OlcPanel.Teachers => 5,
+            _ => 4
+        }).ToArray();
+        var boxes = Slots(order.Length, focus, panels.Contains(OlcPanel.Teachers));
+        var mirror = focus || (panels.Length == 2 && panels[0] == OlcPanel.Teachers && panels[1] == OlcPanel.Deployments);
+        if (preset == "Spejlvendt") mirror = !mirror;
+        for (var i = 0; i < order.Length; i++)
+        {
+            var box = boxes[i];
+            result = result.With(order[i], mirror ? box with { X = 12 - box.X - box.W } : box);
+        }
+        return result;
+    }
+
+    // Templates tile the 12 × 12 grid. All but the optional teachers strip
+    // are at least four cells high, including the compact seven-card layout.
+    private static OlcBox[] Slots(int count, bool focus, bool teachers)
+    {
+        var width = focus ? 8 : 7;
+        var side = 12 - width;
+        var strip = focus ? 4 : teachers ? 3 : 6;
+        return count switch
+        {
+            2 => [new(0, 0, width, 12), new(width, 0, side, 12)],
+            3 when focus => [new(0, 0, 8, 12), new(8, 0, 4, 8), new(8, 8, 4, 4)],
+            3 => [new(0, 0, width, 12), new(width, strip, side, 12 - strip), new(width, 0, side, strip)],
+            4 => [new(0, 0, width, 12), new(width, 4, side, 4), new(width, 8, side, 4), new(width, 0, side, 4)],
+            5 => [new(0, 0, 8, 8), new(8, 0, 4, 8), new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            6 when focus => [new(0, 0, 8, 8), new(8, 0, 4, 4), new(8, 4, 4, 4),
+                new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            6 => [new(0, 0, 4, 8), new(4, 0, 4, 8), new(8, 0, 4, 8),
+                new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            7 when focus => [new(0, 0, 4, 12), new(4, 0, 4, 4), new(8, 0, 4, 4),
+                new(4, 4, 4, 4), new(8, 4, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            _ => [new(0, 0, 4, 8), new(4, 0, 8, 4), new(4, 4, 4, 4), new(8, 4, 4, 4),
+                new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)]
         };
     }
 }

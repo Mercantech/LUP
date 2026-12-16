@@ -4339,6 +4339,9 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(3);
 
+                    b.Property<string>("ExtrasJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("LayoutJson")
                         .HasColumnType("jsonb");
 

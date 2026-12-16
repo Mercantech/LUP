@@ -10,24 +10,24 @@
     "note": "Scenariet project-deployments i den lokale Blazor-app viser Klimastation og fem forsøg på tværs af grupper. Optaget med fiktive data, fast tidspunkt og blokeret ekstern trafik."
   },
   "olc-control": {
-    "source": "tmp/olc3-qa6-focus.png",
+    "source": "tmp/olc3-cards-control.png",
     "crop": null,
-    "size": [1341, 1043],
-    "bytes": 144504,
+    "size": [1341, 1492],
+    "bytes": 176306,
     "captureDate": "2026-12-16",
-    "sourceRevision": "b038ef25 + flytbare kort i OLC-styringen",
-    "sourceSha256": "a77bbaf8a62c834bb50187b4cb1cbe9e8c46206e8b6497173d607f9ab67aa4f4",
-    "note": "Den lokale Blazor-app med fiktive skærme, eksempelbesked, layoutet Dokploy i fokus og ni deployments. Ekstern trafik er blokeret."
+    "sourceRevision": "2a627a73 + fire OLC-komponenter",
+    "sourceSha256": "545daea595c4a2253dce5a8bd616cc8333616f445f23e724c1a20126b6563fcf",
+    "note": "Styringen i den lokale Blazor-app med fiktive skærme, alle syv kort, fokusuret valgt og et QR-link til materialet. Ekstern trafik er blokeret."
   },
   "olc-dashboard": {
-    "source": "tmp/olc3-qa6-live-focus.png",
+    "source": "tmp/olc3-cards-screen.png",
     "crop": null,
     "size": [1280, 720],
-    "bytes": 90934,
+    "bytes": 107540,
     "captureDate": "2026-12-16",
-    "sourceRevision": "b038ef25 + OLC med Dokploy i fokus",
-    "sourceSha256": "f9e4b77112352748e35c4ab1d0fb53e0a40066e1ebcf70911c0d64944481ccfa",
-    "note": "OLC-skærmen i den lokale Blazor-app med fiktive hold, besked, undervisere og deployments. Ekstern trafik er blokeret."
+    "sourceRevision": "2a627a73 + fire OLC-komponenter",
+    "sourceSha256": "05d3231f6f5d9aedf3c276b2ee73090584193595993436fb5a0c7b2842155196",
+    "note": "Alle syv kort i den lokale Blazor-app med fiktive hold, undervisere og deployments samt et kørende fokusur. Ekstern trafik er blokeret."
   },
   "projekt-deployments": {
     "source": "tmp/lup-deployments-1216/project-deployments.png",

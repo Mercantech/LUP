@@ -94,6 +94,54 @@ public sealed class OlcControlTests
     }
 
     [Fact]
+    public async Task Extra_cards_are_opt_in_and_the_timer_only_starts_on_publish()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement("#olc-show-next");
+        Assert.Equal(3, page.FindAll(".designer-tile").Count);
+        foreach (var id in new[] { "next", "timer", "qr", "tip" })
+            page.Find("#olc-show-" + id).Change(true);
+        Assert.Equal(7, page.FindAll(".designer-tile").Count);
+        page.Find("#olc-timer-title").Input("Parprogrammering");
+        page.Find("#olc-timer-minutes").Input("15");
+        page.Find("#olc-qr-url").Input("http://example.test");
+        Assert.True(page.Find(".control-actions .action").HasAttribute("disabled"));
+        Assert.Empty(page.FindAll(".sample-qr img"));
+        page.Find("#olc-qr-url").Input("https://lup.dk/library");
+        Assert.Single(page.FindAll(".sample-qr img"));
+        page.FindAll(".preset").Single(b => b.TextContent.Contains("Kolonner")).Click();
+        Assert.Empty(api.Writes);
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Single(api.Writes));
+        var saved = Assert.Single(api.Writes);
+        Assert.True(saved.Layout!.IsValid(saved));
+        Assert.Equal("start", saved.Extras!.TimerAction);
+        Assert.Equal("Parprogrammering", saved.Extras.TimerTitle);
+        Assert.Equal(15, saved.Extras.TimerMinutes);
+        Assert.Equal("https://lup.dk/library", saved.Extras.QrUrl);
+    }
+
+    [Fact]
+    public async Task Extra_card_can_stand_alone_and_hidden_errors_do_not_block_it()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement("#olc-show-tip");
+        page.Find("#olc-show-tip").Change(true);
+        page.Find("#olc-show-qr").Change(true);
+        page.Find("#olc-qr-url").Input("not a link");
+        foreach (var id in new[] { "schedule", "teachers", "deployments", "qr" })
+            page.Find("#olc-show-" + id).Change(false);
+        Assert.False(page.Find(".control-actions .action").HasAttribute("disabled"));
+        Assert.Equal(new OlcBox(0,0,12,12).GridStyle(), Assert.Single(page.FindAll(".designer-tile")).GetAttribute("style"));
+        page.Find("#olc-show-tip").Change(false);
+        Assert.True(page.Find(".control-actions .action").HasAttribute("disabled"));
+    }
+
+    [Fact]
     public async Task Conflict_preserves_draft_and_requires_an_explicit_resubmission()
     {
         using var api = new ScreenApi();

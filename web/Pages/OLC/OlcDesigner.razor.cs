@@ -38,39 +38,14 @@ public partial class OlcDesigner
 
     private static string Label(OlcPanel panel) => panel switch
     {
-        OlcPanel.Schedule => "Holdplan", OlcPanel.Teachers => "Undervisere", _ => "Dokploy"
+        OlcPanel.Schedule => "Holdplan", OlcPanel.Teachers => "Undervisere", OlcPanel.Deployments => "Dokploy",
+        OlcPanel.Next => "Næste aktivitet", OlcPanel.Timer => "Fokusur", OlcPanel.Qr => "QR-link", OlcPanel.Tip => "Kodetip",
+        _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
-    private static OlcLayout PresetIcon(string preset) =>
-        Arrange(preset, Panels) ?? OlcLayout.Resolve(OlcDisplaySettings.Default);
-
-    private static OlcLayout? Arrange(string preset, OlcPanel[] visible)
-    {
-        if (preset == "Automatisk" || visible.Length < 2) return null;
-        if (preset == "Dokploy i fokus" && !visible.Contains(OlcPanel.Deployments)) return null;
-        var auto = OlcLayout.Resolve(OlcDisplaySettings.Default with
-        {
-            ShowSchedule = visible.Contains(OlcPanel.Schedule),
-            ShowTeachers = visible.Contains(OlcPanel.Teachers),
-            ShowDeployments = visible.Contains(OlcPanel.Deployments)
-        });
-        if (preset == "Dokploy i fokus" && visible.Length == 3)
-            return new(new(0, 0, 4, 8), new(0, 8, 4, 4), new(4, 0, 8, 12));
-        var result = auto;
-        for (var i = 0; i < visible.Length; i++)
-        {
-            var panel = visible[i];
-            var box = auto[panel];
-            var width = 12 / visible.Length;
-            result = result.With(panel, preset switch
-            {
-                "Spejlvendt" => box with { X = 12 - box.X - box.W },
-                "Kolonner" => new(i * width, 0, width, 12),
-                _ => panel == OlcPanel.Deployments ? new(4, 0, 8, 12) : new(0, 0, 4, 12)
-            });
-        }
-        return result;
-    }
+    private static OlcLayout? Arrange(string preset, OlcPanel[] visible) =>
+        preset == "Automatisk" || visible.Length < 2 || (preset == "Dokploy i fokus" && !visible.Contains(OlcPanel.Deployments))
+            ? null : OlcLayout.Arrange(visible, preset);
 
     private static (int Min, int Max, int Current) Limits(string field, OlcPanel panel, OlcBox box) => field switch
     {

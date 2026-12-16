@@ -3,6 +3,7 @@
 
 @{
     var layout = _moving ?? OlcLayout.Resolve(Value);
+    var extras = Value.Extras ?? new OlcExtras();
     var visible = Panels.Where(Value.Visible).ToArray();
     var selected = Value.Visible(_selected) ? _selected : visible.FirstOrDefault();
     var box = layout[selected];
@@ -20,13 +21,14 @@
     @foreach (var preset in Presets)
     {
         var arrangement = Arrange(preset, visible);
+        var icon = arrangement ?? OlcLayout.Arrange(visible, "Automatisk");
         var current = preset == "Automatisk" ? Value.Layout is null : arrangement is not null && arrangement == Value.Layout;
         <button type="button" class="preset" disabled="@(Disabled || (visible.Length < 2 && preset != "Automatisk") || (preset == "Dokploy i fokus" && !Value.ShowDeployments))"
                 aria-pressed="@(current ? "true" : "false")" @onclick="() => Apply(arrangement)">
             <span class="mini-grid" aria-hidden="true">
-                @foreach (var panel in Panels)
+                @foreach (var panel in visible)
                 {
-                    <i data-panel="@panel" style="@(PresetIcon(preset)[panel].GridStyle())"></i>
+                    <i data-panel="@panel" style="@(icon[panel].GridStyle())"></i>
                 }
             </span>
             @preset
@@ -78,6 +80,44 @@
                             <span><img src="@(AvatarCatalog.Find(AvatarCatalog.Bip01Id)?.FaceImage)" alt="" /><b>Alma<strong>Eksternt</strong></b></span>
                         </span>
                     }
+                    else if (panel == OlcPanel.Next)
+                    {
+                        <span class="sample-extra">
+                            <small>Om 15 min.</small>
+                            <b>Databaser</b>
+                            <span>GF2 · kl. 10.15</span>
+                        </span>
+                    }
+                    else if (panel == OlcPanel.Timer)
+                    {
+                        <span class="sample-extra sample-timer">
+                            <span>@extras.TimerTitle</span>
+                            <b>@OlcExtraSettings.FormatTime(extras)</b>
+                            <i></i>
+                        </span>
+                    }
+                    else if (panel == OlcPanel.Qr)
+                    {
+                        <span class="sample-qr">
+                            @if (OlcExtras.ValidUrl(extras.QrUrl))
+                            {
+                                <ShareQr Address="@extras.QrUrl" Alt="QR-kode til det valgte link" />
+                                <b>@extras.QrTitle<small>@(new Uri(extras.QrUrl).Host)</small></b>
+                            }
+                            else
+                            {
+                                <small>Indtast et https-link</small>
+                            }
+                        </span>
+                    }
+                    else if (panel == OlcPanel.Tip)
+                    {
+                        <span class="sample-extra">
+                            <small>Git</small>
+                            <b>Se dine ændringer</b>
+                            <code>git diff</code>
+                        </span>
+                    }
                     else
                     {
                         <span class="sample-list sample-deployments" style="--columns:@columns;--rows:@((deploymentRows + columns - 1) / columns)">
@@ -112,7 +152,8 @@
     <p class="designer-hint">Træk et kort for at flytte det. Træk i nederste højre hjørne for at ændre størrelsen.</p>
     <div class="dimensions" role="group" aria-label="Placering på 12 gange 12 felter">
         <label>Komponent
-            <select id="olc-active-panel" disabled="@Disabled" value="@selected" @onchange="e => _selected = Enum.Parse<OlcPanel>((string)e.Value!)">
+            <select id="olc-active-panel" @key="string.Join(',', visible)" disabled="@Disabled" value="@selected"
+                    @onchange="e => _selected = Enum.Parse<OlcPanel>((string)e.Value!)">
                 @foreach (var panel in visible)
                 {
                     <option value="@panel">@Label(panel)</option>

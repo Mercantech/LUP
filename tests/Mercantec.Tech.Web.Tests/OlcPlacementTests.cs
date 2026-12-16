@@ -59,26 +59,94 @@ public sealed class OlcPlacementTests
         Assert.Equal(small with { Deployments = new(8, 8, 4, 4) }, moved);
     }
 
+    [Theory]
+    [InlineData("Automatisk")]
+    [InlineData("Spejlvendt")]
+    [InlineData("Kolonner")]
+    [InlineData("Dokploy i fokus")]
+    public void Every_preset_tiles_the_entire_screen_for_all_127_nonempty_selections(string preset)
+    {
+        for (var mask = 1; mask < 128; mask++)
+        {
+            var settings = Selection(mask);
+            var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();
+            var layout = OlcLayout.Arrange(active, preset);
+            Assert.True(layout.IsValid(settings));
+            Assert.Equal(144, active.Sum(p => layout[p].W * layout[p].H));
+            if (preset == "Automatisk") Assert.Equal(OlcLayout.Resolve(settings), layout);
+            if (preset == "Dokploy i fokus" && settings.ShowDeployments)
+                Assert.Equal(active.Max(p => layout[p].W * layout[p].H), layout.Deployments.W * layout.Deployments.H);
+        }
+    }
+
+    [Fact]
+    public void Legacy_layout_remains_usable_and_reflows_if_an_extra_card_is_enabled()
+    {
+        var old = OlcLayout.Resolve(Default);
+        var json = System.Text.Json.JsonSerializer.Serialize(new { old.Schedule, old.Teachers, old.Deployments });
+        var legacy = System.Text.Json.JsonSerializer.Deserialize<OlcLayout>(json)!;
+        Assert.Equal(old, legacy);
+        Assert.True(legacy.IsValid(Default));
+
+        var expanded = Default with { Layout = legacy, Extras = new(ShowTimer: true) };
+        Assert.False(legacy.IsValid(expanded));
+        var layout = OlcLayout.Resolve(expanded);
+        Assert.True(layout.IsValid(expanded));
+        Assert.False((layout with { Timer = layout.Schedule }).IsValid(expanded));
+        Assert.False((layout with { Timer = null! }).IsValid(expanded));
+        Assert.False((layout with { Qr = new(0, 0, 4, 3) }).IsValid(expanded));
+        Assert.False(layout.IsValid(Selection(0)));
+    }
+
+    [Fact]
+    public void Dragging_a_timer_on_a_full_board_exchanges_just_the_two_slots()
+    {
+        var settings = Selection(127);
+        var original = OlcLayout.Resolve(settings);
+        var dx = original.Next.X - original.Timer.X;
+        var dy = original.Next.Y - original.Timer.Y;
+        var moved = OlcPlacement.Adjust(settings, OlcPanel.Timer, dx, dy, resize: false);
+        Assert.Equal(original with { Timer = original.Next, Next = original.Timer }, moved);
+    }
+
+    [Fact]
+    public void Growing_a_fourth_card_can_reclaim_space_from_the_adjacent_column()
+    {
+        var settings = Selection(15);
+        var layout = OlcPlacement.Adjust(settings, OlcPanel.Schedule, int.MaxValue, 0, resize: true);
+        Assert.True(layout.IsValid(settings));
+        Assert.Equal(new OlcBox(0, 0, 8, 12), layout.Schedule);
+        Assert.Equal(4, layout.Next.W);
+        Assert.Equal(4, layout.Deployments.W);
+        Assert.Equal(4, layout.Teachers.W);
+    }
+
+    private static OlcDisplaySettings Selection(int mask) => Default with
+    {
+        ShowSchedule = (mask & 1) != 0, ShowTeachers = (mask & 2) != 0, ShowDeployments = (mask & 4) != 0,
+        Extras = new((mask & 8) != 0, (mask & 16) != 0, (mask & 32) != 0, (mask & 64) != 0)
+    };
+
     [Fact]
     public void Sequences_of_moves_and_resizes_keep_every_combination_within_the_grid()
     {
         var rng = new Random(143);
-        for (var mask = 1; mask < 8; mask++)
+        for (var mask = 1; mask < 128; mask++)
         {
-            var settings = Default with
+            var settings = Selection(mask);
+            var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();
+            for (var i = 0; i < 100; i++)
             {
-                ShowSchedule = (mask & 1) != 0, ShowTeachers = (mask & 2) != 0, ShowDeployments = (mask & 4) != 0
-            };
-            for (var i = 0; i < 250; i++)
-            {
-                var panel = (OlcPanel)(i % 3);
-                var before = OlcLayout.Resolve(settings)[panel];
+                var panel = active[rng.Next(active.Length)];
+                var previous = OlcLayout.Resolve(settings);
+                var before = previous[panel];
                 var resize = i % 2 == 0;
                 var layout = OlcPlacement.Adjust(settings, panel, rng.Next(-14, 15), rng.Next(-14, 15), resize);
                 Assert.True(layout.IsValid(settings));
                 var after = layout[panel];
                 if (resize) Assert.Equal((before.X, before.Y), (after.X, after.Y));
-                else Assert.Equal((before.W, before.H), (after.W, after.H));
+                else if (active.Length <= 3) Assert.Equal((before.W, before.H), (after.W, after.H));
+                else Assert.True((before.W, before.H) == (after.W, after.H) || active.Any(p => previous[p] == after));
                 settings = settings with { Layout = layout };
             }
         }

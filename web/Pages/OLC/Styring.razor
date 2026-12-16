@@ -34,7 +34,10 @@
             <fieldset class="control-settings" disabled="@_saving">
                 <legend>Indstillinger for alle OLC-skærme</legend>
                 <div class="control-group">
-                    <h2>Komponenter</h2>
+                    <div class="control-line">
+                        <h2>Komponenter</h2>
+                        <small class="theme-hint">@Panels.Count(_draft.Visible) af @Panels.Length valgt</small>
+                    </div>
                     <div class="control-panels">
                         <label>
                             <input id="olc-show-schedule" type="checkbox" @bind:get="_draft.ShowSchedule" @bind:set="value => Change(OlcDesigner.WithVisibility(_draft, _draft with { ShowSchedule = value }))" />
@@ -49,10 +52,16 @@
                             Dokploy
                         </label>
                     </div>
+                    <OlcExtraSettings @key="_session" Value="@(_draft.Extras ?? Defaults)" ValueChanged="ChangeExtras" />
                     @if (!HasPanel)
                     {
                         <p role="alert">Vælg mindst ét område.</p>
                     }
+                </div>
+                @if (_draft.ShowSchedule || _draft.ShowDeployments)
+                {
+                <div class="control-group">
+                    <h2>Antal og sideskift</h2>
                     @if (_draft.ShowSchedule)
                     {
                         <div class="control-line">
@@ -83,7 +92,7 @@
                     }
                     <div class="control-line">
                         <label for="olc-seconds">Automatisk sideskift</label>
-                        <select id="olc-seconds" disabled="@(!_draft.ShowSchedule && !_draft.ShowDeployments)" @bind:get="_draft.PageSeconds" @bind:set="value => Change(_draft with { PageSeconds = value })">
+                        <select id="olc-seconds" @bind:get="_draft.PageSeconds" @bind:set="value => Change(_draft with { PageSeconds = value })">
                             @foreach (var seconds in new[] { 10, 15, 30, 60 })
                             {
                                 <option value="@seconds">@seconds sekunder</option>
@@ -91,6 +100,7 @@
                         </select>
                     </div>
                 </div>
+                }
 
                 <div class="control-group">
                     <h2>Tema</h2>

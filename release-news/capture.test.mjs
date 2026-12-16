@@ -32,6 +32,9 @@ test('OLC displays a complete fictional day without credentials or live connecti
   const settings = JSON.parse((await fixture('/api/olc/control')).body);
   assert.equal(settings.deploymentCount, screen.deployments.data.length);
   assert.equal(settings.showCommitMessages, true);
+  assert.ok(settings.extras.showQr && settings.extras.showTimer && settings.extras.showTip && settings.extras.showNext);
+  assert.equal(settings.extras.qrUrl, 'https://lup.dk/library');
+  assert.ok(Date.parse(settings.extras.timerEnd) > Date.parse(screen.now));
   assert.deepEqual(settings, JSON.parse((await fixture('/api/olc/dashboard/settings')).body));
   assert.equal((await fixture('/api/olc/control', 'PUT')).status, 404);
   const screens = JSON.parse((await fixture('/api/olc/control/screens')).body);

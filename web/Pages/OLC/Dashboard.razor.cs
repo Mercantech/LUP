@@ -14,6 +14,7 @@ public partial class Dashboard
 {
     [Inject(Key = "olc-display")] private HttpClient Http { get; set; } = default!;
     private const string Endpoint = "olc/dashboard";
+    private static readonly OlcPanel[] ExtraPanels = [OlcPanel.Next, OlcPanel.Timer, OlcPanel.Qr, OlcPanel.Tip];
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private IJSObjectReference? releaseModule, releaseWatcher, themeModule, themeWatcher;
     private int themeMonth;
@@ -206,7 +207,7 @@ public partial class Dashboard
         plan is { } p && day?.Date == p.Date && day.Classes.ElementAtOrDefault(p.Index) is { } row && row.Name == p.Name
             ? row : null;
 
-    private static IEnumerable<OlcLesson> Activities(OlcClass row) =>
+    internal static IEnumerable<OlcLesson> Activities(OlcClass row) =>
         row.Lessons ?? new[] { row.Current, row.Next, row.Following }.OfType<OlcLesson>();
 
     private (int Count, int Size, int Index) Pages(int total, int capacity)
@@ -350,7 +351,7 @@ public partial class Dashboard
             if (source.Expired(now)) messages.Add($"{label} utilgængelig");
             else if (offline || source.Stale) messages.Add($"{label} sidst opdateret {Stamp(source.UpdatedAt)}");
         }
-        if (settings.ShowSchedule) Check("Holdplan", snapshot.Schedule);
+        if (settings.ShowSchedule || settings.Visible(OlcPanel.Next)) Check("Holdplan", snapshot.Schedule);
         if (settings.ShowTeachers)
         {
             Check("Kasper", snapshot.Kasper);

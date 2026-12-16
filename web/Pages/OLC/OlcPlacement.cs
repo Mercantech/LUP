@@ -21,6 +21,7 @@ public static class OlcPlacement
         if (dx == 0 && dy == 0) return original;
 
         var neighbours = Enum.GetValues<OlcPanel>().Where(p => p != panel && settings.Visible(p)).ToArray();
+        if (neighbours.Length > 2) return AdjustGroup(original, panel, neighbours, dx, dy, resize);
         var neededHeight = neighbours.Length == 0 ? 0 : neighbours.Max(OlcLayout.MinHeight);
         OlcBox? Target(int x, int y)
         {
@@ -78,6 +79,71 @@ public static class OlcPlacement
             }
         }
         return best;
+    }
+
+    // On a crowded screen only the touched neighbours should move. Try to slide
+    // them into a gap or trim their shared edge. A long drag exchanges slots.
+    private static OlcLayout AdjustGroup(OlcLayout original, OlcPanel panel, OlcPanel[] neighbours,
+        int dx, int dy, bool resize)
+    {
+        var start = original[panel];
+        if (!resize)
+        {
+            var target = start with { X = start.X + dx, Y = start.Y + dy };
+            var bestArea = 0;
+            OlcLayout? swap = null;
+            foreach (var other in neighbours)
+            {
+                var slot = original[other];
+                if (!target.Overlaps(slot) || slot.H < OlcLayout.MinHeight(panel) || start.H < OlcLayout.MinHeight(other))
+                    continue;
+                var area = (Math.Min(target.X + target.W, slot.X + slot.W) - Math.Max(target.X, slot.X))
+                    * (Math.Min(target.Y + target.H, slot.Y + slot.H) - Math.Max(target.Y, slot.Y));
+                if (area <= bestArea) continue;
+                bestArea = area;
+                swap = original.With(panel, slot).With(other, start);
+            }
+            if (bestArea * 2 >= start.W * start.H && swap is not null) return swap;
+            return Place(target) ?? swap ?? original;
+        }
+
+        // Retreat from oversized requests one cell at a time. Never enlarge a
+        // dimension the user reduced. At most 9 x 10 candidate sizes on this grid.
+        var growX = Math.Max(0, dx);
+        var growY = Math.Max(0, dy);
+        for (var retreat = 0; retreat <= growX + growY; retreat++)
+        for (var x = Math.Max(0, retreat - growY); x <= Math.Min(growX, retreat); x++)
+        {
+            var target = start with { W = start.W + dx - x, H = start.H + dy - (retreat - x) };
+            if (Place(target) is { } placed) return placed;
+        }
+        return original;
+
+        OlcLayout? Place(OlcBox target)
+        {
+            var result = original.With(panel, target);
+            foreach (var other in neighbours)
+            {
+                var old = original[other];
+                if (!old.Overlaps(target)) continue;
+
+                // The old layout is disjoint. Push along the separating axis.
+                var shifted = old.X >= start.X + start.W ? old with { X = target.X + target.W }
+                    : old.X + old.W <= start.X ? old with { X = target.X - old.W }
+                    : old.Y >= start.Y + start.H ? old with { Y = target.Y + target.H }
+                    : old with { Y = target.Y - old.H };
+                if (shifted.X >= 0 && shifted.Y >= 0 && shifted.X + shifted.W <= Size && shifted.Y + shifted.H <= Size
+                    && !neighbours.Any(p => p != other && result[p].Overlaps(shifted)))
+                {
+                    result = result.With(other, shifted);
+                    continue;
+                }
+                var (fit, _) = Fit(old, OlcLayout.MinHeight(other), target, old.X, old.Y, old.X + old.W, old.Y + old.H);
+                if (fit is null) return null;
+                result = result.With(other, fit);
+            }
+            return result;
+        }
     }
 
     private static (OlcBox? Box, int Cost) Fit(OlcBox old, int minHeight, OlcBox obstacle,

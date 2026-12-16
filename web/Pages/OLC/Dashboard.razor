@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=6" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=7" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -185,6 +185,17 @@ else
                     </div>
                 }
             </section>
+            }
+            @if (settings.Extras is { } extras)
+            {
+                @foreach (var panel in ExtraPanels)
+                {
+                    if (settings.Visible(panel))
+                    {
+                        <OlcExtraCard @key="panel" Panel="@panel" Box="@(layout[panel])" Extras="@extras" Now="@now"
+                                      Schedule="@(panel == OlcPanel.Next ? Visible(feed.Schedule) : null)" />
+                    }
+                }
             }
         </div>
         <footer class="olc-foot">

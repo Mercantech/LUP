@@ -137,7 +137,7 @@
     #olc-theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .control-panels label { flex-direction: column; justify-content: center; padding-inline: 5px; font-size: 13px; }
 }
-@media (max-width: 800px), (max-height: 1030px) {
+@media (max-width: 800px), (max-height: 760px) {
     .control-preview { position: static; }
 }
 @media (max-width: 800px) {

@@ -423,9 +423,15 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'olc/control' || p === 'olc/dashboard/settings') {
     return json({
       theme: 'christmas', showSchedule: true, showTeachers: true, showDeployments: true,
-      message: 'Fælles opstart kl. 10.15 ved tavlen. Husk din computer.',
+      message: 'Byt roller, når tiden er gået. Husk at gemme jeres arbejde.',
       messageUntil: null, pageSeconds: 15, revision: 1,
-      layout: null, deploymentCount: 3, showCommitMessages: true, scheduleCount: 6
+      layout: null, deploymentCount: 3, showCommitMessages: true, scheduleCount: 6,
+      extras: {
+        showNext: true, showQr: true, showTimer: true, showTip: true,
+        qrTitle: 'Åbn materialet', qrUrl: 'https://lup.dk/library',
+        timerTitle: 'Parprogrammering', timerMinutes: 20,
+        timerEnd: new Date(Date.parse(stamp) + 1155000).toISOString()
+      }
     });
   }
   if (p === 'olc/dashboard') {

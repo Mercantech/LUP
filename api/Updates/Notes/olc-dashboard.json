@@ -1,8 +1,8 @@
 {
   "date": "2026-12-16",
-  "title": "Byg dit eget layout til OLC-skærmene",
-  "description": "Vælg OLC-infoskærm i Underviserværktøjer. Træk kortene i forhåndsvisningen, og brug nederste højre hjørne til at ændre størrelsen. Prøv Dokploy i fokus, og vælg, hvor mange deployments du vil vise, og om commitbeskeder skal med. Tryk på Vis på skærmen for at sende layoutet til alle skærme. Under Skærme kan du se, hvilke skærme der har modtaget det.",
+  "title": "Fire nye kort til OLC-skærmene",
+  "description": "Vælg OLC-infoskærm i Underviserværktøjer. Tilføj Næste aktivitet, Fokusur, QR-link eller Kodetip under Komponenter. Du kan for eksempel sætte 20 minutter af til en øvelse og dele opgaven med en QR-kode. Træk kortene på plads i forhåndsvisningen, og tryk på Vis på skærmen. Så starter uret på alle skærme.",
   "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
-  "after": { "id": "olc-control", "alt": "OLC-styring med layoutet Dokploy i fokus, ni fiktive deployments og felter til at placere og tilpasse de tre kort." },
+  "after": { "id": "olc-dashboard", "alt": "OLC-skærm med fiktive hold, undervisere og deployments samt nedtælling til næste aktivitet, fokusur, QR-kode og et kodetip." },
   "authors": ["Mathias"]
 }

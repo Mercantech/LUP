@@ -22,7 +22,8 @@ public sealed record OlcDeployment(string Service, string Title, string Status,
 
 public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool ShowTeachers, bool ShowDeployments,
     string? Message, DateTimeOffset? MessageUntil, int PageSeconds, long Revision,
-    OlcLayout? Layout = null, int DeploymentCount = 3, bool ShowCommitMessages = true, int ScheduleCount = 6)
+    OlcLayout? Layout = null, int DeploymentCount = 3, bool ShowCommitMessages = true, int ScheduleCount = 6,
+    OlcExtras? Extras = null)
 {
     public static OlcDisplaySettings Default { get; } = new("local", true, true, true, null, null, 15, 0);
 
@@ -31,8 +32,30 @@ public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool Sh
         OlcPanel.Schedule => ShowSchedule,
         OlcPanel.Teachers => ShowTeachers,
         OlcPanel.Deployments => ShowDeployments,
+        OlcPanel.Next => Extras?.ShowNext == true,
+        OlcPanel.Timer => Extras?.ShowTimer == true,
+        OlcPanel.Qr => Extras?.ShowQr == true,
+        OlcPanel.Tip => Extras?.ShowTip == true,
         _ => false
     };
+}
+
+public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bool ShowQr = false, bool ShowTip = false,
+    string QrTitle = "Åbn LUP", string QrUrl = "https://lup.dk/", string TimerTitle = "Fokus", int TimerMinutes = 25,
+    DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null)
+{
+    public static bool ValidTitle(string? title) => !string.IsNullOrWhiteSpace(title) && title.Length <= 40 &&
+        !title.Any(c => char.IsControl(c) || c is '<' or '>');
+
+    public static bool ValidUrl(string? address) => address is { Length: > 0 and <= 300 } &&
+        !address.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is '<' or '>' or '\\') &&
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
+        uri.Host.Length > 0 && uri.UserInfo.Length == 0;
+
+    public bool IsValid() => ValidTitle(QrTitle) && ValidUrl(QrUrl) && ValidTitle(TimerTitle) &&
+        TimerMinutes is >= 1 and <= 180 && PausedSeconds is null or (>= 1 and <= 10800) &&
+        (TimerEnd is null || PausedSeconds is null) &&
+        TimerAction is null or "start" or "reset" or "pause" or "resume";
 }
 
 public sealed record OlcHeartbeat(string Theme, long Revision, int Width, int Height);

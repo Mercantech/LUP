@@ -1,0 +1,138 @@
+<div class="extra-picker">
+    @foreach (var (panel, icon, name, hint) in Choices)
+    {
+        <label>
+            <UiIcon Name="@icon" />
+            <span>@name<small>@hint</small></span>
+            <input id="@($"olc-show-{panel.ToString().ToLowerInvariant()}")" type="checkbox" aria-label="@name"
+                   checked="@Enabled(panel)" @onchange="e => Toggle(panel, e.Value is true)" />
+        </label>
+    }
+</div>
+
+@if (Value.ShowTimer)
+{
+    <div class="extra-options">
+        <h3>Fokusur <span class="time">@FormatTime(Value)</span></h3>
+        <div class="timer-fields">
+            <label>Overskrift
+                <input id="olc-timer-title" type="text" maxlength="40" @bind:event="oninput"
+                       @bind:get="Value.TimerTitle" @bind:set="text => Update(Value with { TimerTitle = text ?? string.Empty })" />
+            </label>
+            <label>Minutter
+                <input id="olc-timer-minutes" type="number" min="1" max="180" inputmode="numeric"
+                       value="@(Value.TimerMinutes == 0 ? null : Value.TimerMinutes)" @oninput="SetMinutes" />
+            </label>
+        </div>
+        @if (!OlcExtras.ValidTitle(Value.TimerTitle) || Value.TimerMinutes is < 1 or > 180)
+        {
+            <p role="alert">Skriv en overskrift, og vælg 1–180 hele minutter.</p>
+        }
+        <div class="timer-buttons">
+            @if (Running && Value.TimerAction is not ("start" or "reset"))
+            {
+                <button type="button" disabled="@(Value.TimerAction == "pause")" @onclick='() => Stage("pause")'>Sæt på pause</button>
+            }
+            else if (Value.PausedSeconds.HasValue && Value.TimerAction is not ("start" or "reset"))
+            {
+                <button type="button" disabled="@(Value.TimerAction == "resume")" @onclick='() => Stage("resume")'>Fortsæt</button>
+            }
+            <button type="button" disabled="@(Value.TimerAction == "start")" @onclick='() => Stage("start")'>
+                @(Value.TimerEnd is null && Value.PausedSeconds is null ? "Start" : "Start forfra")
+            </button>
+            <button type="button" disabled="@(Value.TimerAction == "reset")" @onclick='() => Stage("reset")'>Nulstil ur</button>
+        </div>
+        <p role="status">@Hint</p>
+    </div>
+}
+@if (Value.ShowQr)
+{
+    <div class="extra-options">
+        <h3>QR-link</h3>
+        <label>Overskrift
+            <input id="olc-qr-title" type="text" maxlength="40" @bind:event="oninput"
+                   @bind:get="Value.QrTitle" @bind:set="text => Update(Value with { QrTitle = text ?? string.Empty })" />
+        </label>
+        <label>Link
+            <input id="olc-qr-url" type="url" autocomplete="off" placeholder="https://lup.dk/" maxlength="300" @bind:event="oninput"
+                   @bind:get="Value.QrUrl" @bind:set="text => Update(Value with { QrUrl = text?.Trim() ?? string.Empty })" />
+        </label>
+        @if (!OlcExtras.ValidTitle(Value.QrTitle) || !OlcExtras.ValidUrl(Value.QrUrl))
+        {
+            <p role="alert">Skriv en overskrift og et gyldigt https-link på højst 300 tegn.</p>
+        }
+        else
+        {
+            <p>Alle i lokalet kan scanne koden. Undgå personlige links og adgangskoder.</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public OlcExtras Value { get; set; } = new();
+    [Parameter] public EventCallback<OlcExtras> ValueChanged { get; set; }
+    private static readonly (OlcPanel Panel, string Icon, string Name, string Hint)[] Choices =
+    [
+        (OlcPanel.Next, "calendar", "Næste aktivitet", "Tid til næste start"),
+        (OlcPanel.Timer, "target", "Fokusur", "Fælles nedtælling"),
+        (OlcPanel.Qr, "external", "QR-link", "Del en opgave"),
+        (OlcPanel.Tip, "code", "Kodetip", "Skiftende eksempler")
+    ];
+    private static readonly OlcExtras Defaults = new();
+
+    private bool Enabled(OlcPanel panel) => panel switch
+    {
+        OlcPanel.Next => Value.ShowNext, OlcPanel.Timer => Value.ShowTimer,
+        OlcPanel.Qr => Value.ShowQr, _ => Value.ShowTip
+    };
+
+    private Task Update(OlcExtras value) => ValueChanged.InvokeAsync(value);
+
+    // Never let an invalid hidden field prevent another card from being published.
+    private Task Toggle(OlcPanel panel, bool show) => Update(panel switch
+    {
+        OlcPanel.Next => Value with { ShowNext = show },
+        OlcPanel.Tip => Value with { ShowTip = show },
+        OlcPanel.Timer => Value with
+        {
+            ShowTimer = show, TimerAction = show ? "start" : null, TimerEnd = null, PausedSeconds = null,
+            TimerTitle = OlcExtras.ValidTitle(Value.TimerTitle) ? Value.TimerTitle : Defaults.TimerTitle,
+            TimerMinutes = Value.TimerMinutes is >= 1 and <= 180 ? Value.TimerMinutes : Defaults.TimerMinutes
+        },
+        _ => Value with
+        {
+            ShowQr = show, QrTitle = OlcExtras.ValidTitle(Value.QrTitle) ? Value.QrTitle : Defaults.QrTitle,
+            QrUrl = OlcExtras.ValidUrl(Value.QrUrl) ? Value.QrUrl : Defaults.QrUrl
+        }
+    });
+
+    private Task SetMinutes(ChangeEventArgs e)
+    {
+        int.TryParse(e.Value?.ToString(), out var minutes);
+        return Update(Value with { TimerMinutes = minutes, TimerAction = "start" });
+    }
+
+    private Task Stage(string action) => Update(Value with { TimerAction = action });
+
+    private bool Running => Value.TimerEnd > DateTimeOffset.UtcNow;
+    private string Hint => Value.TimerAction switch
+    {
+        "start" => "Nedtællingen starter, når du trykker på Vis på skærmen.",
+        "pause" => "Uret sættes på pause, når du trykker på Vis på skærmen.",
+        "resume" => "Uret fortsætter, når du trykker på Vis på skærmen.",
+        "reset" => "Uret nulstilles uden at starte, når du trykker på Vis på skærmen.",
+        _ when Value.PausedSeconds.HasValue => "Uret er sat på pause.",
+        _ when Running => "Uret kører på skærmene.",
+        _ when Value.TimerEnd.HasValue => "Tiden er gået.",
+        _ => "Klar til start."
+    };
+
+    internal static string FormatTime(OlcExtras value)
+    {
+        var seconds = value.TimerAction is "start" or "reset" || (value.TimerEnd is null && value.PausedSeconds is null)
+            ? Math.Clamp(value.TimerMinutes, 0, 180) * 60
+            : value.PausedSeconds ?? Math.Max(0, (int)Math.Ceiling((value.TimerEnd!.Value - DateTimeOffset.UtcNow).TotalSeconds));
+        return seconds >= 3600 ? $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}" : $"{seconds / 60:00}:{seconds % 60:00}";
+    }
+
+}

@@ -17,7 +17,8 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
         return new(row.Theme, row.ShowSchedule, row.ShowTeachers, row.ShowDeployments,
             expired ? null : row.Message, expired ? null : row.MessageUntil, row.PageSeconds, row.Revision,
             row.LayoutJson is null ? null : JsonSerializer.Deserialize<OlcLayout>(row.LayoutJson),
-            row.DeploymentCount, row.ShowCommitMessages, row.ScheduleCount);
+            row.DeploymentCount, row.ShowCommitMessages, row.ScheduleCount,
+            row.ExtrasJson is null ? null : JsonSerializer.Deserialize<OlcExtras>(row.ExtrasJson));
     }
 
     public async Task<OlcDisplaySettings?> TrySaveAsync(OlcDisplaySettings settings, CancellationToken ct)
@@ -25,6 +26,7 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
         // A single compare-and-swap also handles concurrent saves from two different computers.
         var next = settings with { Revision = checked(settings.Revision + 1) };
         var layout = next.Layout is null ? null : JsonSerializer.Serialize(next.Layout);
+        var extras = next.Extras is null ? null : JsonSerializer.Serialize(next.Extras);
         var changed = await db.OlcDisplays.Where(row => row.Id == 1 && row.Revision == settings.Revision)
             .ExecuteUpdateAsync(update => update
                 .SetProperty(row => row.Theme, next.Theme)
@@ -33,6 +35,7 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock)
                 .SetProperty(row => row.ShowDeployments, next.ShowDeployments)
                 .SetProperty(row => row.PageSeconds, next.PageSeconds)
                 .SetProperty(row => row.LayoutJson, layout)
+                .SetProperty(row => row.ExtrasJson, extras)
                 .SetProperty(row => row.DeploymentCount, next.DeploymentCount)
                 .SetProperty(row => row.ShowCommitMessages, next.ShowCommitMessages)
                 .SetProperty(row => row.ScheduleCount, next.ScheduleCount)

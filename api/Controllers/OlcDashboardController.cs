@@ -33,7 +33,20 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     public async Task<IActionResult> Settings([FromServices] OlcDisplayStore store, CancellationToken ct)
     {
         if (CheckAccess() is { } denied) return denied;
-        return new JsonResult(await store.ReadAsync(ct));
+        var settings = await store.ReadAsync(ct);
+        if (settings.Extras is not { } extras) return new JsonResult(settings);
+
+        // The teacher can keep a URL or label for later without sharing it with a code-authorized screen.
+        var defaults = new OlcExtras();
+        if (!extras.ShowQr)
+            extras = extras with { QrUrl = defaults.QrUrl, QrTitle = defaults.QrTitle };
+        if (!extras.ShowTimer)
+            extras = extras with
+            {
+                TimerTitle = defaults.TimerTitle, TimerMinutes = defaults.TimerMinutes,
+                TimerEnd = null, PausedSeconds = null
+            };
+        return new JsonResult(settings with { Extras = extras });
     }
 
     [HttpPost("heartbeat"), RequestSizeLimit(1024)]
