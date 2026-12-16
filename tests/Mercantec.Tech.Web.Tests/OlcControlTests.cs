@@ -53,6 +53,47 @@ public sealed class OlcControlTests
     }
 
     [Fact]
+    public async Task Design_changes_are_local_and_one_save_publishes_all_component_options()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".designer-tile");
+        page.Find("#olc-deployment-count").Change("9");
+        page.Find("#olc-schedule-count").Change("2");
+        page.Find("#olc-show-commits").Change(false);
+        page.FindAll(".preset").Single(b => b.TextContent.Contains("Dokploy i fokus")).Click();
+        Assert.Equal(9, page.FindAll(".sample-deployments .sample-row").Count);
+        Assert.Empty(page.FindAll(".sample-deployments small"));
+        Assert.Empty(api.Writes);
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Contains("gemt", page.Find(".control-status").TextContent));
+        var saved = Assert.Single(api.Writes);
+        Assert.Equal(9, saved.DeploymentCount);
+        Assert.Equal(2, saved.ScheduleCount);
+        Assert.False(saved.ShowCommitMessages);
+        Assert.Equal(new OlcBox(4, 0, 8, 12), saved.Layout!.Deployments);
+        Assert.True(saved.Layout.IsValid(saved));
+    }
+
+    [Fact]
+    public async Task Layout_can_be_edited_by_keyboard_and_undone_without_changing_the_published_screen()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        const string schedule = ".designer-tile[data-panel=Schedule]";
+        page.WaitForElement(schedule);
+        page.Find(schedule + " .resize").KeyDown("ArrowRight");
+        Assert.Contains("--w:8", page.Find(schedule).GetAttribute("style"));
+        page.Find(".dimensions select[aria-label=Højde]").Change("8");
+        Assert.Contains("--h:8", page.Find(schedule).GetAttribute("style"));
+        page.FindAll(".control-actions .text-button").Single(b => b.TextContent == "Fortryd").Click();
+        Assert.Equal(new OlcBox(0, 0, 7, 12).GridStyle(), page.Find(schedule).GetAttribute("style"));
+        Assert.Empty(api.Writes);
+    }
+
+    [Fact]
     public async Task Conflict_preserves_draft_and_requires_an_explicit_resubmission()
     {
         using var api = new ScreenApi();

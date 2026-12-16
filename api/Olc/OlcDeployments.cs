@@ -6,6 +6,8 @@ namespace Mercantec.Tech.Api.Olc;
 
 public sealed class OlcDeployments(HttpClient http, IConfiguration config)
 {
+    internal const int MaximumCount = 12;
+
     public async Task<OlcDeployment[]> ReadAsync(CancellationToken ct)
     {
         var key = config["Olc:DokployApiKey"];
@@ -36,8 +38,8 @@ public sealed class OlcDeployments(HttpClient http, IConfiguration config)
             unique[id] = new(service, Text(row, "title") ?? "Deployment", Status(Text(row, "status")),
                 Date(row, "createdAt"), Date(row, "startedAt"), Date(row, "finishedAt"));
         }
-        // Include every project in the ordering, but only expose the three visible rows.
-        return unique.Values.OrderByDescending(item => item.CreatedAt).Take(3).ToArray();
+        // Cache a bounded set across all projects. The display's selection is applied after the cache.
+        return unique.Values.OrderByDescending(item => item.CreatedAt).Take(MaximumCount).ToArray();
     }
 
     private static string? ServiceName(JsonElement row, string property) =>

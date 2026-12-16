@@ -1,0 +1,144 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@{
+    var layout = _moving ?? OlcLayout.Resolve(Value);
+    var visible = Panels.Where(Value.Visible).ToArray();
+    var selected = Value.Visible(_selected) ? _selected : visible.FirstOrDefault();
+    var box = layout[selected];
+    var deploymentLimit = layout.Deployments.DeploymentCapacity(Value.DeploymentCount, Value.ShowCommitMessages);
+    var pages = (Value.DeploymentCount + deploymentLimit - 1) / deploymentLimit;
+    var deploymentRows = (Value.DeploymentCount + pages - 1) / pages;
+    var columns = layout.Deployments.DeploymentColumns(deploymentRows, Value.ShowCommitMessages);
+    var scheduleLimit = layout.Schedule.ScheduleCapacity(Value.ScheduleCount);
+}
+<div class="designer-heading">
+    <h2>Layout</h2>
+    <span>Forhåndsvisning med eksempeldata</span>
+</div>
+<div class="presets" role="group" aria-label="Vælg layout">
+    @foreach (var preset in Presets)
+    {
+        var arrangement = Arrange(preset, visible);
+        var current = preset == "Automatisk" ? Value.Layout is null : arrangement is not null && arrangement == Value.Layout;
+        <button type="button" class="preset" disabled="@(Disabled || (visible.Length < 2 && preset != "Automatisk") || (preset == "Dokploy i fokus" && !Value.ShowDeployments))"
+                aria-pressed="@(current ? "true" : "false")" @onclick="() => Apply(arrangement)">
+            <span class="mini-grid" aria-hidden="true">
+                @foreach (var panel in Panels)
+                {
+                    <i data-panel="@panel" style="@(PresetIcon(preset)[panel].GridStyle())"></i>
+                }
+            </span>
+            @preset
+        </button>
+    }
+</div>
+<div class="olc-preview" data-palette="@Palette">
+    <div class="preview-top" aria-hidden="true">
+        <img src="images/branding/pixel-lup.svg" alt="" />
+        <strong>OLC</strong>
+        <span>Tirsdag</span>
+        <OlcThemeArt Theme="@Palette" />
+        <b>10.00</b>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Value.Message))
+    {
+        <div class="preview-message">@Value.Message</div>
+    }
+    <div class="preview-content" @ref="_grid" data-dragging="@(_moving is null ? null : "true")">
+        @foreach (var panel in visible)
+        {
+            var tile = layout[panel];
+            <div class="designer-tile" data-panel="@panel" data-active="@(selected == panel ? "true" : null)"
+                 style="@tile.GridStyle()" @key="panel">
+                <button type="button" class="move" disabled="@Disabled" aria-label="Flyt @Label(panel)" data-index="@((int)panel)"
+                        aria-pressed="@(selected == panel ? "true" : "false")" title="Flyt @Label(panel) med træk eller piletaster"
+                        @onfocus="() => _selected = panel" @onclick="() => _selected = panel"
+                        @onkeydown="e => OnArrow(e, panel, false)">
+                    <span class="tile-title"><i></i>@(panel == OlcPanel.Schedule ? "Hold i dag" : Label(panel))
+                        @if (panel == OlcPanel.Deployments && pages > 1)
+                        {
+                            <small>1 / @pages</small>
+                        }
+                    </span>
+                    @if (panel == OlcPanel.Schedule)
+                    {
+                        <img class="preview-lupp" src="images/characters/lupp/reactions/encouragement.webp" alt="" />
+                        <span class="sample-list">
+                            @foreach (var lesson in Lessons.Take(scheduleLimit))
+                            {
+                                <span class="sample-row"><strong>@lesson.Hold</strong><span>@lesson.Title</span><time>@lesson.Time</time></span>
+                            }
+                        </span>
+                    }
+                    else if (panel == OlcPanel.Teachers)
+                    {
+                        <span class="sample-teachers" data-tall="@(tile.H >= 6 ? "true" : null)">
+                            <span><img src="@(AvatarCatalog.Find(AvatarCatalog.RaymondId)?.FaceImage)" alt="" /><b>Tobias<strong>I huset</strong></b></span>
+                            <span><img src="@(AvatarCatalog.Find(AvatarCatalog.Bip01Id)?.FaceImage)" alt="" /><b>Alma<strong>Eksternt</strong></b></span>
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="sample-list sample-deployments" style="--columns:@columns;--rows:@((deploymentRows + columns - 1) / columns)">
+                            @foreach (var deployment in Deployments.Take(deploymentRows))
+                            {
+                                <span class="sample-row">
+                                    <span>@deployment.Name
+                                        @if (Value.ShowCommitMessages)
+                                        {
+                                            <small>@deployment.Title</small>
+                                        }
+                                    </span>
+                                    <strong>@(deployment == Deployments[0] ? "I gang" : "Færdig")</strong>
+                                </span>
+                            }
+                        </span>
+                    }
+                </button>
+                <button type="button" class="resize" disabled="@Disabled" data-index="@((int)panel)"
+                        aria-label="Tilpas størrelse på @Label(panel)" title="Tilpas størrelse med træk eller piletaster"
+                        @onfocus="() => _selected = panel" @onkeydown="e => OnArrow(e, panel, true)"></button>
+            </div>
+        }
+        @if (visible.Length == 0)
+        {
+            <span class="preview-empty">Vælg indhold til skærmen</span>
+        }
+    </div>
+</div>
+@if (visible.Length > 0)
+{
+    <p class="designer-hint">Træk et kort for at flytte det. Træk i nederste højre hjørne for at ændre størrelsen.</p>
+    <div class="dimensions" role="group" aria-label="Placering på 12 gange 12 felter">
+        <label>Komponent
+            <select id="olc-active-panel" disabled="@Disabled" value="@selected" @onchange="e => _selected = Enum.Parse<OlcPanel>((string)e.Value!)">
+                @foreach (var panel in visible)
+                {
+                    <option value="@panel">@Label(panel)</option>
+                }
+            </select>
+        </label>
+        @foreach (var field in Fields)
+        {
+            var (min, max, current) = Limits(field, selected, box);
+            <label>@field
+                <select aria-label="@field" disabled="@(Disabled || max == min)" @bind:get="current"
+                        @bind:set="(int number) => SetNumber(selected, field, number, current)">
+                    @foreach (var n in Enumerable.Range(min, max - min + 1))
+                    {
+                        <option value="@n">@n</option>
+                    }
+                </select>
+            </label>
+        }
+    </div>
+    @if (Value.ShowDeployments && pages > 1)
+    {
+        <p class="designer-hint" role="status">De @Value.DeploymentCount seneste deployments fordeles på @pages sider. Der skiftes hvert @(Value.PageSeconds). sekund.</p>
+    }
+    @if (_notice is not null)
+    {
+        <p class="designer-hint" role="status">@_notice</p>
+    }
+}

@@ -1,8 +1,8 @@
 {
   "date": "2026-12-16",
-  "title": "Se, hvilke OLC-skærme der er online",
-  "description": "Vælg OLC-infoskærm i Underviserværktøjer. Under Skærme kan du give hver skærm et navn og se, hvornår den sidst var online, hvilket tema den viser, og om den har modtaget dine valg. Prøv de nye temamotiver i forhåndsvisningen. Vælg indhold, tema og eventuelt en fællesbesked, og tryk på Vis på skærmen for at opdatere alle skærme.",
+  "title": "Byg dit eget layout til OLC-skærmene",
+  "description": "Vælg OLC-infoskærm i Underviserværktøjer. Træk kortene i forhåndsvisningen, og brug nederste højre hjørne til at ændre størrelsen. Prøv Dokploy i fokus, og vælg, hvor mange deployments du vil vise, og om commitbeskeder skal med. Tryk på Vis på skærmen for at sende layoutet til alle skærme. Under Skærme kan du se, hvilke skærme der har modtaget det.",
   "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
-  "after": { "id": "olc-control", "alt": "OLC-styring med juletema i forhåndsvisningen og to fiktive skærme, hvor den ene er online og har modtaget de seneste valg." },
+  "after": { "id": "olc-control", "alt": "OLC-styring med layoutet Dokploy i fokus, ni fiktive deployments og felter til at placere og tilpasse de tre kort." },
   "authors": ["Mathias"]
 }

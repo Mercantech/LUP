@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=5" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=6" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -39,16 +39,15 @@
 else
 {
     var today = DateOnly.FromDateTime(LocalNow);
+    var layout = OlcLayout.Resolve(settings);
     var day = settings.ShowSchedule ? Visible(feed.Schedule) : null;
     var groups = day?.Classes ?? [];
-    var pageCount = Math.Max(1, (groups.Length + 5) / 6);
-    var pageSize = (groups.Length + pageCount - 1) / pageCount;
-    var page = (int)(pageTick % pageCount);
+    var (pageCount, pageSize, page) = Pages(groups.Length, layout.Schedule.ScheduleCapacity(settings.ScheduleCount));
     var upcoming = day is not null && day.Date > today;
     var single = upcoming && groups.All(g => g.Following is null);
     var deployments = settings.ShowDeployments ? Visible(feed.Deployments) : null;
     var message = settings.MessageUntil is null || settings.MessageUntil > now ? settings.Message : null;
-    var later = FurtherActivities(day, upcoming);
+    var later = FurtherActivities(day, upcoming, layout.Schedule);
     <main class="olc-screen body" aria-label="OLC-dashboard" data-revision="@settings.Revision"
           data-olc-ready="@(settingsReady && appliedTheme == settings.Revision && activeTheme.Length > 0 && !offline ? "true" : null)">
         <header class="olc-top">
@@ -74,8 +73,8 @@ else
         <div class="olc-panels">
             @if (settings.ShowSchedule)
             {
-            <section class="olc-classes" data-single="@(single ? "yes" : null)">
-                <h2>@if (ThemeIcon is { } icon) { <UiIcon Name="@icon" /> }@(upcoming ? DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
+            <section class="olc-classes" style="@(layout.Schedule.GridStyle())" data-single="@(single ? "yes" : null)">
+                <h2>@if (ThemeIcon is { } icon) { <UiIcon Name="@icon" /> }@(upcoming ? layout.Schedule.W < 6 ? day!.Date.ToString("ddd d/M", Danish) : DayLabel(day!.Date, today.Year) : "Hold i dag")</h2>
                 <img class="olc-lupp" alt="" src="@($"images/characters/lupp/reactions/{Lupp}.webp")" />
                 @if (day is null || groups.Length == 0)
                 {
@@ -142,7 +141,7 @@ else
             }
             @if (settings.ShowTeachers)
             {
-            <section class="olc-people">
+            <section class="olc-people" style="@(layout.Teachers.GridStyle())">
                 <h2>Undervisere</h2>
                 <div class="olc-teachers">
                     @Teacher("Kasper", feed.Kasper)
@@ -152,8 +151,12 @@ else
             }
             @if (settings.ShowDeployments)
             {
-            <section class="olc-deploy">
-                <h2>Dokploy</h2>
+            var total = Math.Min(deployments?.Length ?? 0, settings.DeploymentCount);
+            var capacity = layout.Deployments.DeploymentCapacity(settings.DeploymentCount, settings.ShowCommitMessages);
+            var (pages, size, index) = Pages(total, capacity);
+            var columns = layout.Deployments.DeploymentColumns(size, settings.ShowCommitMessages);
+            <section class="olc-deploy" style="@(layout.Deployments.GridStyle())">
+                <h2>Dokploy @if (pages > 1) { <small class="olc-pages">Side @(index + 1) af @pages</small> }</h2>
                 <img class="olc-bird" alt="" src="@($"images/characters/gitmejsen/reactions/{Bird(deployments)}.webp")" />
                 @if (deployments is null || deployments.Length == 0)
                 {
@@ -161,8 +164,8 @@ else
                 }
                 else
                 {
-                    <div class="olc-changes">
-                        @foreach (var change in deployments.Take(3))
+                    <div class="olc-changes" style="--cols:@columns;--rows:@((size + columns - 1) / columns)">
+                        @foreach (var change in deployments.Take(total).Skip(index * size).Take(size))
                         {
                             <div class="olc-change">
                                 <div class="olc-time">
@@ -171,7 +174,10 @@ else
                                 </div>
                                 <div class="olc-commit">
                                     <b>@change.Service</b>
-                                    <span>@change.Title</span>
+                                    @if (settings.ShowCommitMessages)
+                                    {
+                                        <span>@change.Title</span>
+                                    }
                                 </div>
                                 <span class="olc-state" data-state="@change.Status">@Status(change.Status)</span>
                             </div>

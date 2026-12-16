@@ -4334,6 +4334,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
+                    b.Property<int>("DeploymentCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
+
+                    b.Property<string>("LayoutJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("Message")
                         .HasMaxLength(140)
                         .HasColumnType("character varying(140)");
@@ -4347,6 +4355,16 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint");
+
+                    b.Property<int>("ScheduleCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(6);
+
+                    b.Property<bool>("ShowCommitMessages")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("ShowDeployments")
                         .HasColumnType("boolean");
@@ -4373,8 +4391,11 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         new
                         {
                             Id = 1,
+                            DeploymentCount = 3,
                             PageSeconds = 15,
                             Revision = 0L,
+                            ScheduleCount = 6,
+                            ShowCommitMessages = true,
                             ShowDeployments = true,
                             ShowSchedule = true,
                             ShowTeachers = true,

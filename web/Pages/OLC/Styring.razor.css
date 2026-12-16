@@ -1,6 +1,6 @@
 .olc-control {
     margin: 0 auto;
-    max-width: 1140px;
+    max-width: 1340px;
     color: var(--ink);
     font-size: 15px;
 }
@@ -36,7 +36,7 @@
     line-height: 1.3;
 }
 .control-heading a:hover, .text-button:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
-.control-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 56px); }
+.control-grid { display: grid; grid-template-columns: minmax(365px, .75fr) minmax(0, 1.25fr); gap: clamp(24px, 3.4vw, 48px); }
 .control-settings {
     min-width: 0;
     margin: 0;
@@ -44,6 +44,7 @@
     border: 0;
     display: grid;
     gap: 21px;
+    align-content: start;
 }
 .control-settings legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .control-group { display: grid; gap: 11px; min-width: 0; }
@@ -71,7 +72,13 @@
     text-align: left;
     overflow-wrap: anywhere;
 }
-.control-panels label { min-height: 48px; }
+.control-panels label { min-height: 43px; padding-inline: 8px; gap: 6px; justify-content: center; }
+.show-commits { display: flex; align-items: center; justify-content: space-between; cursor: pointer; min-height: 30px; }
+.show-commits input { margin: 0 8px 0 0; order: 1; width: 19px; height: 19px; accent-color: var(--blue); cursor: pointer; }
+@media (min-width: 801px) and (max-width: 1200px) {
+    .control-panels label { flex-direction: column; padding-inline: 4px; font-size: 13px; }
+    #olc-theme-choices button { font-size: 13px; padding-inline: 6px; gap: 4px; }
+}
 .control-panels input { accent-color: var(--blue); margin: 0; width: 18px; height: 18px; flex: none; cursor: pointer; }
 .control-panels label:has(:checked), #olc-theme-choices [aria-pressed=true] {
     border-color: var(--blue);
@@ -92,7 +99,7 @@
     color: var(--ink);
     min-height: 42px;
 }
-.control-settings select { font-size: 14px; }
+.control-settings select { font-size: 14px; min-width: 126px; }
 #olc-message { width: 100%; }
 #olc-message::placeholder { color: var(--muted); }
 #olc-message-help { margin-top: -6px; font-variant-numeric: tabular-nums; }
@@ -107,7 +114,7 @@
     align-self: start;
     min-width: 0;
     display: grid;
-    gap: 14px;
+    gap: 12px;
     container-type: inline-size;
 }
 .control-actions { justify-content: normal; gap: 8px 18px; }
@@ -125,81 +132,12 @@
 .conflict { padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); }
 .conflict button { margin: 6px 12px 0 0; }
 
-/* Sample the LUP palettes only inside the mock display. The operator's theme stays intact. */
-.olc-preview {
-    --surface: var(--bg);
-    --card: var(--paper);
-    --text: var(--ink);
-    --accent: var(--blue);
-    display: flex;
-    flex-direction: column;
-    gap: .68em;
-    border-radius: 1em;
-    padding: 1em;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 0 0 1px var(--rule);
-    font-size: clamp(11px, 3.1cqi, 18px);
-    font-weight: 650;
-    line-height: 1.28;
-    aspect-ratio: 16/9;
-}
-[data-palette=light], [data-palette=system] { --surface:#f3f6fb; --card:#fff; --text:#17243b; --accent:#2452e8; }
-[data-palette=dark] { --surface:#101b2c; --card:#1a2940; --text:#eaf0ff; --accent:#9ab5ff; }
-@media (prefers-color-scheme: dark) {
-    [data-palette=system] { --surface:#101b2c; --card:#1a2940; --text:#eaf0ff; --accent:#9ab5ff; }
-}
-[data-palette=christmas] { --surface:#0c251f; --card:#14342d; --text:#f6f4e9; --accent:#f2cd83; }
-[data-palette=newyear] { --surface:#10152f; --card:#1b203e; --text:#f5f2ff; --accent:#f7d89a; }
-[data-palette=hacker] { --surface:#091713; --card:#10231c; --text:#ddf3e6; --accent:#8aefaa; }
-[data-palette=arcade] { --surface:#121529; --card:#1b203a; --text:#f0efff; --accent:#63e3db; }
-[data-palette=birthday] { --surface:#fffaf0; --card:#fff; --text:#362542; --accent:#a32b60; }
-[data-palette=valentine] { --surface:#fff6f8; --card:#fff; --text:#51283d; --accent:#aa2855; }
-[data-palette=easter] { --surface:#fffdf6; --card:#fff; --text:#293d31; --accent:#356d49; }
-[data-palette=newyear] { --lup-logo-l: #f7d89a; --lup-logo-u: #ba8bea; --lup-logo-p: #9ae1ed; }
-[data-palette=arcade] { --lup-logo-u: #63e3db; --lup-logo-p: #ffce75; }
-.preview-top { display: flex; align-items: center; gap: .6em; }
-.preview-top ::deep .olc-scene { font-size: .73em; }
-.preview-top img { width: 1.7em; background: #fff; padding: .18em; border-radius: .4em; }
-.preview-top b { margin-left: auto; font-size: 1.45em; }
-.preview-message {
-    padding: .5em .8em;
-    font-size: .89em;
-    overflow-wrap: anywhere;
-    border-radius: .6em;
-    background: var(--accent);
-    color: var(--card);
-}
-.preview-content { flex: 1; display: flex; gap: .6em; min-width: 0; font-size: .86em; }
-.preview-content b { font-size: 1.07em; font-weight: 800; }
-.preview-plan, .preview-side > div {
-    display: flex;
-    flex-direction: column;
-    gap: .4em;
-    padding: .8em;
-    border-radius: .8em;
-    background: var(--card);
-    min-width: 0;
-}
-.preview-plan { position: relative; flex: 1.65; }
-.preview-plan img { position: absolute; top: -.5em; right: .6em; width: 2.8em; }
-.preview-side { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: .6em; }
-.preview-side > div { flex: 1; }
-.preview-side .preview-deployments { flex: 1.6; }
-.preview-plan div, .preview-side > div > div { display: flex; align-items: center; flex: 1; gap: .55em; }
-.preview-plan div { border-top: 1px solid color-mix(in srgb, var(--text) 13%, transparent); }
-.preview-content strong, .preview-content div span { color: var(--accent); }
-.preview-content div span { margin-left: auto; }
-.preview-teachers div, .preview-side .preview-teachers div span { margin: 0; }
-.preview-teachers div { justify-content: space-between; }
-.preview-empty { margin: auto; }
-
 @media (max-width: 1040px) {
-    .control-grid { gap: 22px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .control-grid { gap: 22px; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr); }
     #olc-theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .control-panels label { flex-direction: column; justify-content: center; padding-inline: 5px; font-size: 13px; }
 }
-@media (max-width: 800px), (max-height: 875px) {
+@media (max-width: 800px), (max-height: 1030px) {
     .control-preview { position: static; }
 }
 @media (max-width: 800px) {
@@ -212,10 +150,5 @@
     #olc-theme-choices button { font-size: 13px; gap: 5px; padding-inline: 7px; }
     .control-actions .action { width: 100%; order: -1; margin: 0; }
     .control-actions { justify-content: space-evenly; }
-    .preview-content { font-size: .8em; }
-}
-@container (max-width: 320px) {
-    .preview-plan div { flex-wrap: wrap; }
-    .preview-plan img { display: none; }
-    .preview-content { font-size: .75em; }
+
 }

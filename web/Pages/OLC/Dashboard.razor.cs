@@ -130,7 +130,13 @@ public partial class Dashboard
             response.EnsureSuccessStatusCode();
             var fresh = await response.Content.ReadFromJsonAsync<OlcDisplaySettings>(timeout.Token);
             if (fresh is null || stop.IsCancellationRequested || feed is null || (settingsReady && fresh == settings)) return;
-            if (fresh.PageSeconds != settings.PageSeconds || fresh.ShowSchedule != settings.ShowSchedule)
+            // The API trims the deployment feed to the published selection. Fetch it
+            // immediately when that selection changes, even if a refresh is in flight.
+            var reload = settingsReady && (fresh.ShowDeployments != settings.ShowDeployments ||
+                fresh.DeploymentCount != settings.DeploymentCount || fresh.ShowCommitMessages != settings.ShowCommitMessages);
+            if (!settingsReady || reload || fresh.PageSeconds != settings.PageSeconds ||
+                fresh.ScheduleCount != settings.ScheduleCount || fresh.ShowSchedule != settings.ShowSchedule ||
+                OlcLayout.Resolve(fresh) != OlcLayout.Resolve(settings))
             {
                 pageTick = 0;
                 nextPage = DateTimeOffset.UtcNow.AddSeconds(fresh.PageSeconds);
@@ -138,6 +144,11 @@ public partial class Dashboard
             settings = fresh;
             settingsReady = true;
             if (!settings.ShowSchedule) plan = null;
+            if (reload)
+            {
+                nextRefresh = DateTimeOffset.UtcNow;
+                if (!busy) _ = PollAsync();
+            }
             StateHasChanged();
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
@@ -198,14 +209,21 @@ public partial class Dashboard
     private static IEnumerable<OlcLesson> Activities(OlcClass row) =>
         row.Lessons ?? new[] { row.Current, row.Next, row.Following }.OfType<OlcLesson>();
 
-    private OlcUpcoming[] FurtherActivities(OlcDay? day, bool upcoming)
+    private (int Count, int Size, int Index) Pages(int total, int capacity)
     {
-        if (day is null || day.Classes.Length > 2) return [];
+        var count = Math.Max(1, (total + capacity - 1) / capacity);
+        // Spread the items evenly. Seven holds at six per page should show four then three.
+        return (count, (total + count - 1) / count, (int)(pageTick % count));
+    }
+
+    private OlcUpcoming[] FurtherActivities(OlcDay? day, bool upcoming, OlcBox box)
+    {
+        if (day is null || day.Classes.Length > 2 || box.H < 8) return [];
         // The large rows already show the next one or two activities per hold.
         // Fill spare space with later entries, including the next teaching days.
         return day.Classes.SelectMany(row => Activities(row).Where(l => l.Start > now)
                 .Skip(upcoming ? 2 : 1).Select(l => new OlcUpcoming(row.Name, l.Title, l.Start, l.End)))
-            .Concat(day.Later ?? []).OrderBy(e => e.Start).Take(3).ToArray();
+            .Concat(day.Later ?? []).OrderBy(e => e.Start).Take(Math.Min(3, box.H - 7)).ToArray();
     }
 
     private string Highlight(OlcDay? day, OlcDeployment[]? deployments, DateOnly today)
@@ -293,12 +311,12 @@ public partial class Dashboard
             var current = fresh.Deployments.Data?.FirstOrDefault();
             if (feed is not null && current is { Status: "done" } && current != feed.Deployments.Data?.FirstOrDefault())
                 celebrateUntil = fresh.Now.AddSeconds(8);
-            if (feed?.Schedule.Data is not { } previous || previous.Date != fresh.Schedule.Data?.Date)
+            if (feed is null || feed.Schedule.Data?.Date != fresh.Schedule.Data?.Date)
             {
                 pageTick = 0;
                 nextPage = DateTimeOffset.UtcNow.AddSeconds(settings.PageSeconds);
             }
-            else if (fresh.Schedule.Data is { } updated &&
+            else if (feed.Schedule.Data is { } previous && fresh.Schedule.Data is { } updated &&
                      !previous.Classes.Select(c => c.Current).SequenceEqual(updated.Classes.Select(c => c.Current)))
                 waveUntil = fresh.Now.AddSeconds(8);
 

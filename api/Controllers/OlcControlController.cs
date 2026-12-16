@@ -47,6 +47,10 @@ public sealed class OlcControlController(OlcDisplayStore store, TimeProvider clo
             return BadRequest(new { error = "Vælg mindst ét panel." });
         if (settings.PageSeconds is not (10 or 15 or 30 or 60))
             return BadRequest(new { error = "Vælg 10, 15, 30 eller 60 sekunder mellem sideskift." });
+        if (settings.DeploymentCount is < 1 or > OlcDeployments.MaximumCount || settings.ScheduleCount is < 1 or > 6)
+            return BadRequest(new { error = "Vælg mellem 1 og 12 deployments og mellem 1 og 6 hold pr. side." });
+        if (settings.Layout?.IsValid(settings) == false)
+            return BadRequest(new { error = "Placér alle synlige komponenter på skærmen uden overlap." });
         if (settings.Revision is < 0 or long.MaxValue)
             return BadRequest(new { error = "Hent de aktuelle indstillinger igen." });
         if (settings.Message is { } text && (text.Length > 140 || text.Any(c => char.IsControl(c) || c is '<' or '>')))

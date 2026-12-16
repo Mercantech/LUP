@@ -30,6 +30,8 @@ test('OLC displays a complete fictional day without credentials or live connecti
   const control = scenarios.find(s => s.id === 'olc-control');
   assert.equal(control.route, '/OLC/Styring');
   const settings = JSON.parse((await fixture('/api/olc/control')).body);
+  assert.equal(settings.deploymentCount, screen.deployments.data.length);
+  assert.equal(settings.showCommitMessages, true);
   assert.deepEqual(settings, JSON.parse((await fixture('/api/olc/dashboard/settings')).body));
   assert.equal((await fixture('/api/olc/control', 'PUT')).status, 404);
   const screens = JSON.parse((await fixture('/api/olc/control/screens')).body);

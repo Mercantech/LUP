@@ -22,7 +22,34 @@ public sealed class OlcFeed(IServiceScopeFactory scopes, TimeProvider clock, ILo
         var m = Read(mathias, "mathias", (sp, token) => sp.GetRequiredService<OlcTeachers>().ReadAsync("mathias", now, token), ct);
         var d = Read(deployments, "dokploy", (sp, token) => sp.GetRequiredService<OlcDeployments>().ReadAsync(token), ct);
         await Task.WhenAll(day, k, m, d);
-        return new(clock.GetUtcNow(), await day, await k, await m, await d);
+        var visible = await DisplayDeploymentsAsync(await d, ct);
+        return new(clock.GetUtcNow(), await day, await k, await m, visible);
+    }
+
+    // Apply display options to a projection, never to the shared cache. An editor can
+    // immediately show more rows or restore commit titles without a fresh Dokploy call.
+    private async Task<OlcSource<OlcDeployment[]>> DisplayDeploymentsAsync(OlcSource<OlcDeployment[]> source, CancellationToken ct)
+    {
+        if (source.Data is not { Length: > 0 } rows) return source;
+        try
+        {
+            // A cold source can already take 10 seconds of the screen's 16-second request budget.
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(3));
+            await using var scope = scopes.CreateAsyncScope();
+            var settings = await scope.ServiceProvider.GetRequiredService<OlcDisplayStore>().ReadAsync(timeout.Token);
+            var count = settings.ShowDeployments ? Math.Min(settings.DeploymentCount, OlcDeployments.MaximumCount) : 0;
+            return source with
+            {
+                Data = rows.Take(count).Select(row => settings.ShowCommitMessages ? row : row with { Title = "" }).ToArray()
+            };
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            // A settings outage must not disclose hidden commit titles or hide the rest of the board.
+            log.LogWarning("OLC display settings unavailable ({Error})", ex.GetType().Name);
+            return new(null, source.UpdatedAt, true);
+        }
     }
 
     private Task<OlcSource<T>> Read<T>(OlcCache<T> cache, string source,

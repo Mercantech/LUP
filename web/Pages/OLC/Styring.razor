@@ -34,18 +34,18 @@
             <fieldset class="control-settings" disabled="@_saving">
                 <legend>Indstillinger for alle OLC-skærme</legend>
                 <div class="control-group">
-                    <h2>Indhold</h2>
+                    <h2>Komponenter</h2>
                     <div class="control-panels">
                         <label>
-                            <input id="olc-show-schedule" type="checkbox" @bind:get="_draft.ShowSchedule" @bind:set="value => Change(_draft with { ShowSchedule = value })" />
+                            <input id="olc-show-schedule" type="checkbox" @bind:get="_draft.ShowSchedule" @bind:set="value => Change(OlcDesigner.WithVisibility(_draft, _draft with { ShowSchedule = value }))" />
                             Holdplan
                         </label>
                         <label>
-                            <input id="olc-show-teachers" type="checkbox" @bind:get="_draft.ShowTeachers" @bind:set="value => Change(_draft with { ShowTeachers = value })" />
+                            <input id="olc-show-teachers" type="checkbox" @bind:get="_draft.ShowTeachers" @bind:set="value => Change(OlcDesigner.WithVisibility(_draft, _draft with { ShowTeachers = value }))" />
                             Undervisere
                         </label>
                         <label>
-                            <input id="olc-show-deployments" type="checkbox" @bind:get="_draft.ShowDeployments" @bind:set="value => Change(_draft with { ShowDeployments = value })" />
+                            <input id="olc-show-deployments" type="checkbox" @bind:get="_draft.ShowDeployments" @bind:set="value => Change(OlcDesigner.WithVisibility(_draft, _draft with { ShowDeployments = value }))" />
                             Dokploy
                         </label>
                     </div>
@@ -53,9 +53,37 @@
                     {
                         <p role="alert">Vælg mindst ét område.</p>
                     }
+                    @if (_draft.ShowSchedule)
+                    {
+                        <div class="control-line">
+                            <label for="olc-schedule-count">Maks. hold pr. side</label>
+                            <select id="olc-schedule-count" @bind:get="_draft.ScheduleCount" @bind:set="count => Change(_draft with { ScheduleCount = count })">
+                                @foreach (var count in Enumerable.Range(1, 6))
+                                {
+                                    <option value="@count">@count hold</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (_draft.ShowDeployments)
+                    {
+                        <div class="control-line">
+                            <label for="olc-deployment-count">Seneste deployments</label>
+                            <select id="olc-deployment-count" @bind:get="_draft.DeploymentCount" @bind:set="count => Change(_draft with { DeploymentCount = count })">
+                                @foreach (var count in Enumerable.Range(1, 12))
+                                {
+                                    <option value="@count">@count</option>
+                                }
+                            </select>
+                        </div>
+                        <label class="show-commits">
+                            <input id="olc-show-commits" type="checkbox" @bind:get="_draft.ShowCommitMessages" @bind:set="value => Change(_draft with { ShowCommitMessages = value })" />
+                            Vis commitbeskeder
+                        </label>
+                    }
                     <div class="control-line">
-                        <label for="olc-seconds">Skift side ved mange hold</label>
-                        <select id="olc-seconds" disabled="@(!_draft.ShowSchedule)" @bind:get="_draft.PageSeconds" @bind:set="value => Change(_draft with { PageSeconds = value })">
+                        <label for="olc-seconds">Automatisk sideskift</label>
+                        <select id="olc-seconds" disabled="@(!_draft.ShowSchedule && !_draft.ShowDeployments)" @bind:get="_draft.PageSeconds" @bind:set="value => Change(_draft with { PageSeconds = value })">
                             @foreach (var seconds in new[] { 10, 15, 30, 60 })
                             {
                                 <option value="@seconds">@seconds sekunder</option>
@@ -118,59 +146,7 @@
             </fieldset>
 
             <aside class="control-preview" aria-label="Eksempel, udgivelse og skærme">
-                <div class="control-line">
-                    <h2>Forhåndsvisning</h2>
-                    <small>Eksempeldata</small>
-                </div>
-                <div class="olc-preview" data-palette="@PreviewPalette" aria-hidden="true">
-                    <div class="preview-top">
-                        <img src="images/branding/pixel-lup.svg" alt="" />
-                        <strong>OLC</strong>
-                        <span>Tirsdag</span>
-                        <OlcThemeArt Theme="@PreviewPalette" />
-                        <b>10.00</b>
-                    </div>
-                    @if (HasMessage)
-                    {
-                        <div class="preview-message">@_draft.Message</div>
-                    }
-                    <div class="preview-content">
-                        @if (_draft.ShowSchedule)
-                        {
-                            <div class="preview-plan">
-                                <b>Hold i dag</b>
-                                <img src="images/characters/lupp/reactions/encouragement.webp" alt="" />
-                                <div><strong>GF2</strong> Programmering <span>10.15</span></div>
-                                <div><strong>H1</strong> Databaser <span>11.30</span></div>
-                                <div><strong>H2</strong> Workshop <span>12.00</span></div>
-                            </div>
-                        }
-                        @if (_draft.ShowTeachers || _draft.ShowDeployments)
-                        {
-                            <div class="preview-side">
-                                @if (_draft.ShowTeachers)
-                                {
-                                    <div class="preview-teachers">
-                                        <b>Undervisere</b>
-                                        <div><span>Alma</span> I huset</div>
-                                    </div>
-                                }
-                                @if (_draft.ShowDeployments)
-                                {
-                                    <div class="preview-deployments">
-                                        <b>Dokploy</b>
-                                        <div>Atlas <span>I gang</span></div>
-                                        <div>Nova <span>Færdig</span></div>
-                                    </div>
-                                }
-                            </div>
-                        }
-                        @if (!HasPanel)
-                        {
-                            <span class="preview-empty">Vælg indhold til skærmen</span>
-                        }
-                    </div>
-                </div>
+                <OlcDesigner Value="@_draft" ValueChanged="Change" Palette="@PreviewPalette" Disabled="@_saving" />
                 <div class="control-actions">
                     <button class="text-button" type="button" @onclick="Reset" disabled="@(_saving || _latest is not null)">Nulstil</button>
                     <button class="text-button" type="button" @onclick="Undo" disabled="@(_saving || _latest is not null || !Dirty)">Fortryd</button>

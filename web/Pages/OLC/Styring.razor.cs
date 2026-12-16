@@ -227,7 +227,7 @@ public partial class Styring : IDisposable
     {
         HttpStatusCode.Unauthorized => "Din session er udløbet. Log ind igen.",
         HttpStatusCode.Forbidden => "Kun undervisere og administratorer kan styre skærmene.",
-        HttpStatusCode.BadRequest => "Tjek beskeden og vælg en ny varighed, før du prøver igen.",
+        HttpStatusCode.BadRequest => "Tjek layoutet, beskeden og varigheden, før du prøver igen.",
         _ => "Ingen forbindelse til skærmindstillingerne. Prøv igen."
     };
 

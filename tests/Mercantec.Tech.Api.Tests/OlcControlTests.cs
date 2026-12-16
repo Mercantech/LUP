@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Mercantec.Tech.Api.Controllers;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
+using Mercantec.Tech.Api.Data.Migrations;
 using Mercantec.Tech.Api.Olc;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -9,6 +11,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.Extensions.Configuration;
 
 namespace Mercantec.Tech.Api.Tests;
@@ -183,6 +186,47 @@ public sealed class OlcControlTests : IAsyncLifetime
     }
 
     [Fact]
+    public void MigrationOnlyAddsLayoutFieldsAndKeepsExistingDisplayDefaults()
+    {
+        var migration = new OlcPanelLayout();
+        var columns = migration.UpOperations.Select(o => Assert.IsType<AddColumnOperation>(o))
+            .ToDictionary(c => c.Name);
+        Assert.All(columns.Values, c => Assert.Equal("olc_display", c.Table));
+        Assert.Equal(4, columns.Count);
+        Assert.True(columns["LayoutJson"].IsNullable);
+        Assert.Equal(3, columns["DeploymentCount"].DefaultValue);
+        Assert.Equal(true, columns["ShowCommitMessages"].DefaultValue);
+        Assert.Equal(6, columns["ScheduleCount"].DefaultValue);
+        Assert.All(migration.DownOperations, op =>
+            Assert.Contains(Assert.IsType<DropColumnOperation>(op).Name, columns.Keys));
+    }
+
+    [Fact]
+    public async Task LegacySettingsUseAutomaticLayoutAndCanResetAStoredLayout()
+    {
+        var previousClient = JsonSerializer.Deserialize<OlcDisplaySettings>("""
+            {"theme":"local","showSchedule":true,"showTeachers":true,"showDeployments":true,"pageSeconds":15,"revision":0}
+            """, JsonSerializerOptions.Web);
+        Assert.Equal(OlcDisplaySettings.Default, previousClient);
+
+        var controller = Control();
+        var custom = OlcDisplaySettings.Default with
+        {
+            Layout = new(new(6, 0, 6, 12), new(0, 8, 6, 4), new(0, 0, 6, 8)),
+            DeploymentCount = 12, ShowCommitMessages = false, ScheduleCount = 1
+        };
+        var saved = custom with { Revision = 1 };
+        Assert.Equal(saved, Assert.IsType<OkObjectResult>(await controller.Put(custom, default)).Value);
+        var screen = Screen(cookie: Unlock());
+        var store = new OlcDisplayStore(db, clock);
+        Assert.Equal(saved, Assert.IsType<JsonResult>(await screen.Settings(store, default)).Value);
+        Assert.Equal(saved, Assert.IsType<ConflictObjectResult>(await controller.Put(previousClient!, default)).Value);
+        var reset = OlcDisplaySettings.Default with { Revision = 1 };
+        Assert.IsType<OkObjectResult>(await controller.Put(reset, default));
+        Assert.Equal(reset with { Revision = 2 }, await store.ReadAsync(default));
+    }
+
+    [Fact]
     public async Task ChangesPersistAcrossRequestsAndStaleEditorsReceiveTheCurrentRevision()
     {
         var teacher = Control();
@@ -220,10 +264,20 @@ public sealed class OlcControlTests : IAsyncLifetime
     {
         var control = Control();
         var settings = OlcDisplaySettings.Default;
+        var layout = OlcLayout.Resolve(settings);
         foreach (var invalid in new[]
         {
             settings with { Theme = "unknown" },
             settings with { PageSeconds = 3 },
+            settings with { DeploymentCount = 0 },
+            settings with { DeploymentCount = 13 },
+            settings with { ScheduleCount = 0 },
+            settings with { ScheduleCount = 7 },
+            settings with { Layout = layout with { Teachers = null! } },
+            settings with { Layout = layout with { Teachers = new(6, 0, 5, 3) } },
+            settings with { Layout = layout with { Deployments = new(7, 3, 5, 10) } },
+            settings with { Layout = layout with { Schedule = new(int.MaxValue, 0, 7, 12) } },
+            settings with { ShowTeachers = false, Layout = layout with { Teachers = new(0, 0, 3, 3) } },
             settings with { Revision = -1 },
             settings with { ShowSchedule = false, ShowTeachers = false, ShowDeployments = false },
             settings with { Message = "<b>Ny besked</b>" },

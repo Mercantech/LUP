@@ -424,7 +424,8 @@ export function fixtureResponse(urlLike, method = 'GET') {
     return json({
       theme: 'christmas', showSchedule: true, showTeachers: true, showDeployments: true,
       message: 'Fælles opstart kl. 10.15 ved tavlen. Husk din computer.',
-      messageUntil: null, pageSeconds: 15, revision: 1
+      messageUntil: null, pageSeconds: 15, revision: 1,
+      layout: null, deploymentCount: 3, showCommitMessages: true, scheduleCount: 6
     });
   }
   if (p === 'olc/dashboard') {

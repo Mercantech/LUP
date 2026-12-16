@@ -21,9 +21,18 @@ public sealed record OlcDeployment(string Service, string Title, string Status,
     DateTimeOffset? CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
 
 public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool ShowTeachers, bool ShowDeployments,
-    string? Message, DateTimeOffset? MessageUntil, int PageSeconds, long Revision)
+    string? Message, DateTimeOffset? MessageUntil, int PageSeconds, long Revision,
+    OlcLayout? Layout = null, int DeploymentCount = 3, bool ShowCommitMessages = true, int ScheduleCount = 6)
 {
     public static OlcDisplaySettings Default { get; } = new("local", true, true, true, null, null, 15, 0);
+
+    public bool Visible(OlcPanel panel) => panel switch
+    {
+        OlcPanel.Schedule => ShowSchedule,
+        OlcPanel.Teachers => ShowTeachers,
+        OlcPanel.Deployments => ShowDeployments,
+        _ => false
+    };
 }
 
 public sealed record OlcHeartbeat(string Theme, long Revision, int Width, int Height);

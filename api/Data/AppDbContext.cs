@@ -44,6 +44,10 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
             e.Property(x => x.Theme).HasMaxLength(16);
             e.Property(x => x.Message).HasMaxLength(140);
             e.Property(x => x.Revision).IsConcurrencyToken();
+            e.Property(x => x.LayoutJson).HasColumnType("jsonb");
+            e.Property(x => x.DeploymentCount).HasDefaultValue(3);
+            e.Property(x => x.ShowCommitMessages).HasDefaultValue(true);
+            e.Property(x => x.ScheduleCount).HasDefaultValue(6);
             e.HasData(new OlcDisplay
             {
                 Id = 1, Theme = "local", ShowSchedule = true, ShowTeachers = true, ShowDeployments = true, PageSeconds = 15
