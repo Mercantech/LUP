@@ -157,7 +157,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=aba9228a");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);
