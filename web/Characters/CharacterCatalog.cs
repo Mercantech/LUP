@@ -616,6 +616,7 @@ public sealed record CharacterProfile(string Slug, string Name, string Role, str
     public IReadOnlyList<CharacterAnimation> Animations { get; init; } = [];
     public IReadOnlyList<CharacterCollaboration> Collaborations { get; } = CharacterCollaborations.For(Slug);
     public CharacterHome? Residence => CharacterHomes.For(Slug);
+    public CharacterPosters? Posters { get; } = CharacterPosters.For(Slug);
     public string AnimationSubject { get; init; } = "databaser";
     public IEnumerable<CharacterMaterialGroup> Materials
     {
@@ -634,6 +635,8 @@ public sealed record CharacterProfile(string Slug, string Name, string Role, str
                 yield return new("GIF-animationer", Animations.Count, "character-animations-title", animation.Poster, animation.Alt);
             if (Residence is { } home)
                 yield return new("billeder af hjemmet", home.Views.Count, CharacterHome.SectionId, home.Views[0].Preview, home.Views[0].Alt);
+            if (Posters is { } posters)
+                yield return new("plakater", posters.Items.Count, CharacterPosters.SectionId, posters.Thumbnail, posters.Items[0].Alt);
         }
     }
 }

@@ -118,7 +118,7 @@ public static class PublicCatalog
             .Concat(character.Features.Select(feature => $"{feature.Title} {feature.Description}"))
             .Concat(character.Appearances.Select(look => look.Persona ?? ""))
             .Append(character.Residence is { } home ? $"{home.Name} {home.Description}" : "")
-            .Concat(character.Reactions.Concat(character.Scenes).Concat(character.Illustrations)
+            .Concat(character.Reactions.Concat(character.Scenes).Concat(character.Illustrations).Concat(character.Posters?.Items ?? [])
                 .Select(image => image.Title + " " + image.Alt + " " + image.Summary + " " + image.Stage
                     + " " + string.Join(" ", image.Explanation)))
             .Concat(character.Animations.Select(animation => animation.Title + " " + animation.Topic + " " + animation.Alt))

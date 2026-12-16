@@ -1,0 +1,31 @@
+@using Mercantec.Tech.Web.Characters
+
+<section class="character-posters" id="@CharacterPosters.SectionId" aria-labelledby="poster-title" tabindex="-1">
+    <header>
+        <h2 id="poster-title">Plakater med @CharacterName</h2>
+        <p>Vælg en plakat for at se den i fuld størrelse. PDF’en indeholder begge plakater i A3.</p>
+        <a class="secondary" href="@Posters.Pdf" download="@($"LUP-{CharacterSlug}-A3.pdf")">
+            <UiIcon Name="download" /> Hent begge som PDF
+        </a>
+    </header>
+    @foreach (var poster in Posters.Items)
+    {
+        <figure @key="poster.Image">
+            <a class="poster-preview" href="@poster.Image" target="_blank" rel="noopener noreferrer"
+               aria-label="@($"Se {poster.Title} i fuld størrelse (åbner i ny fane)")">
+                <img src="@poster.Preview" alt="@poster.Alt" width="@poster.Width" height="@poster.Height" loading="lazy" decoding="async" />
+            </a>
+            <figcaption>
+                <strong>@poster.Title</strong>
+                <a href="@poster.Image" download="@($"LUP-{CharacterSlug}-plakat-{System.IO.Path.GetFileName(poster.Image)}")"
+                   aria-label="@($"Hent PNG af {poster.Title}")"><UiIcon Name="download" /> Hent PNG</a>
+            </figcaption>
+        </figure>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string CharacterSlug { get; set; } = "";
+    [Parameter, EditorRequired] public string CharacterName { get; set; } = "";
+    [Parameter, EditorRequired] public CharacterPosters Posters { get; set; } = default!;
+}

@@ -241,6 +241,42 @@ public sealed class LibraryCharactersTests
     }
 
     [Fact]
+    public async Task Guests_can_open_each_poster_and_download_the_matching_A3_pair()
+    {
+        using var api = new CharacterQuizTestApi();
+        using var context = await CreateContext(api);
+        var library = RenderCharacters(context);
+        var profile = context.Render<CharacterDetail>(p => p.Add(x => x.Slug, "knud"));
+
+        foreach (var character in CharacterCatalog.All)
+        {
+            var href = $"{character.Path}#plakater";
+            var folder = $"/images/characters/{character.Slug}/posters";
+            var shortcut = library.Find($".character-card-materials a[href='{href}']");
+            Assert.Contains("2 plakater", shortcut.TextContent);
+            Assert.Equal($"{folder}/thumb.webp", shortcut.QuerySelector("img")!.GetAttribute("src"));
+
+            profile.Render(p => p.Add(x => x.Slug, character.Slug));
+            Assert.Contains("Plakater", profile.Find($".character-links a[href='{href}']").TextContent);
+            var section = profile.Find("section#plakater");
+            Assert.Contains(character.Name, section.QuerySelector("h2")!.TextContent);
+            Assert.Equal($"{folder}/a3.pdf", section.QuerySelector("a[download$='.pdf']")!.GetAttribute("href"));
+            var figures = section.QuerySelectorAll("figure");
+            Assert.Equal(2, figures.Length);
+            for (var i = 0; i < figures.Length; i++)
+            {
+                var path = $"{folder}/{i + 1}";
+                var img = figures[i].QuerySelector("img")!;
+                Assert.Equal(path + ".webp", img.GetAttribute("src"));
+                Assert.Equal("lazy", img.GetAttribute("loading"));
+                Assert.False(string.IsNullOrWhiteSpace(img.GetAttribute("alt")));
+                Assert.Equal(path + ".png", figures[i].QuerySelector("a[target='_blank']")!.GetAttribute("href"));
+                Assert.Equal(path + ".png", figures[i].QuerySelector("a[download]")!.GetAttribute("href"));
+            }
+        }
+    }
+
+    [Fact]
     public async Task Each_character_has_two_public_home_views_and_a_library_link()
     {
         using var api = new CharacterQuizTestApi();
@@ -300,6 +336,7 @@ public sealed class LibraryCharactersTests
     [InlineData("fox", "character-reactions-title")]
     [InlineData("lupp", "character-reactions-title")]
     [InlineData("lupp", "character-gallery-title")]
+    [InlineData("knud", "plakater")]
     [InlineData("bee", "character-gallery-title")]
     [InlineData("bilbo", "collaboration-bilbo-raymond")]
     [InlineData("raymond", "character-collaborations-title")]

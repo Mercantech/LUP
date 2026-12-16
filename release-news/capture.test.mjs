@@ -541,7 +541,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 89);
+  assert.equal(scenarios.length, 90);
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');
   assert.equal(scenarios.find(s => s.id === 'oplev-lup').route, '/oplev');
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
@@ -567,6 +567,10 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   assert.equal(knud.route, '/characters/knud');
   assert.equal(knud.link.path, knud.route);
   assert.equal(JSON.parse(fixtureResponse('/api/knowledge-checks/characters/knud').body)[0].questionCount, 6);
+  const posters = scenarios.find(scenario => scenario.id === 'karakter-plakater');
+  assert.equal(posters.route, '/characters/knud#plakater');
+  assert.equal(posters.link.path, posters.route);
+  assert.equal(posters.selector, '.character-posters');
   const uptime = scenarios.find(scenario => scenario.id === 'uptimedaddy');
   assert.equal(uptime.route, '/characters/uptimedaddy');
   assert.equal(uptime.link.path, uptime.route);

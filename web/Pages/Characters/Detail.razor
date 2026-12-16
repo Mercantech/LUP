@@ -63,6 +63,10 @@ else
                             @if (link.External) { <span class="character-link-icon" aria-hidden="true">↗</span><span class="visually-hidden"> (åbner i ny fane)</span> }
                         </a>
                     }
+                    @if (character.Posters is not null)
+                    {
+                        <a class="secondary" href="@($"{character.Path}#{CharacterPosters.SectionId}")"><UiIcon Name="image" /> Plakater</a>
+                    }
                 </div>
                 @if (!Auth.IsAuthenticated && character.Links.Any(link => link.RequiresLogin))
                 {
@@ -139,6 +143,11 @@ else
                     <a class="secondary" href="@ArenaFighters.CollectionPath(fighter.Id)">Min avatarsamling</a>
                 </div>
             </section>
+        }
+
+        @if (character.Posters is { } posters)
+        {
+            <CharacterPosterGallery CharacterSlug="@character.Slug" CharacterName="@character.Name" Posters="@posters" />
         }
 
         <CharacterAnimationGallery CharacterSlug="@character.Slug" CharacterName="@character.Name" Subject="@character.AnimationSubject" Items="@character.Animations" />

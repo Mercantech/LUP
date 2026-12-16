@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Hent to A3-plakater med hver af LUPs karakterer",
+  "description": "Åbn en karakterprofil, og vælg Plakater. Tryk på en plakat for at se den i fuld størrelse. Vælg Hent PNG under den enkelte plakat eller Hent begge som PDF til udskrift i A3.",
+  "link": { "path": "/characters/knud#plakater", "label": "Se Knuds plakater" },
+  "after": {
+    "id": "karakter-plakater",
+    "alt": "Knud Kernals to plakater om Linux og opgaver med knapper til at hente dem som PNG eller PDF."
+  },
+  "authors": ["Mathias"]
+}

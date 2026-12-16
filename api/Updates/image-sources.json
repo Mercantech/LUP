@@ -1,4 +1,14 @@
 {
+  "karakter-plakater": {
+    "source": ".tools/antialgorithm-plakater/serie/kode/karakter-plakater.png",
+    "crop": null,
+    "size": [1101, 596],
+    "bytes": 149090,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "00f36317 + plakater på karakterprofiler",
+    "sourceSha256": "22ef1790902dc72c167414947f7d0510a39d4e730800d5967d682e05d48e26c8",
+    "note": "Knud Kernals to plakater og henteknapper i den lokale Blazor-app. Optaget med release-news-scenariet karakter-plakater med fiktiv konto og blokeret ekstern trafik."
+  },
   "sql-joins-slide": {
     "source": ".tools/join-slide/slide.png",
     "crop": null,

@@ -24,6 +24,7 @@ COPY web/Demo/DemoCatalog.cs web/Demo/
 COPY web/Demo/LearningContent.cs web/Demo/
 COPY web/Characters/CharacterCatalog.cs web/Characters/
 COPY web/Characters/CharacterHomes.cs web/Characters/
+COPY web/Characters/CharacterPosters.cs web/Characters/
 COPY web/Characters/CharacterCollaborations.cs web/Characters/
 COPY web/Characters/VatsonEmojiCatalog.cs web/Characters/
 COPY web/Characters/WhaleMaterials.cs web/Characters/

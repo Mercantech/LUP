@@ -15,6 +15,7 @@
   {"id":"vatson","title":"Vatsons profil","route":"/characters/vatson","selector":".character-hero","link":{"path":"/characters/vatson","label":"Åbn Vatsons profil"}},
   {"id":"raymond","title":"Raymonds profil","route":"/characters/raymond","selector":".character-hero","link":{"path":"/characters/raymond","label":"Åbn Raymonds profil"}},
   {"id":"knud","title":"Knud Kernal i igloen","route":"/characters/knud","selector":".character-hero","ready":".character-knud .character-appearance-picker","link":{"path":"/characters/knud","label":"Mød Knud Kernal"}},
+  {"id":"karakter-plakater","title":"Plakater med Knud Kernal","route":"/characters/knud#plakater","selector":".character-posters","ready":".character-posters figure:nth-of-type(2) .poster-preview img","link":{"path":"/characters/knud#plakater","label":"Se Knuds plakater"}},
   {"id":"uptimedaddy","title":"UptimeDaddy i Driftsslottet","route":"/characters/uptimedaddy","selector":".character-hero","ready":".character-uptimedaddy .character-appearance-picker","link":{"path":"/characters/uptimedaddy","label":"Mød UptimeDaddy"}},
   {"id":"chameleon","title":"Kamæleonens profil","route":"/characters/chameleon","selector":".character-hero","link":{"path":"/characters/chameleon","label":"Åbn Kamæleonens profil"}},
   {"id":"profile","title":"Min profil","route":"/profile","selector":".profile-page","ready":".profile-avatar [data-avatar-icon]","link":{"path":"/profile","label":"Åbn Min profil"}},
