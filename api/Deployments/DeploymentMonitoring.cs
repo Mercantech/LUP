@@ -87,7 +87,9 @@ public sealed class DeploymentWorker(IServiceScopeFactory scopes, IDokployReader
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!monitoring.Enabled && string.IsNullOrWhiteSpace(config["Olc:DokployApiKey"])) return;
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(60));
+        // Leave headroom for the provider's minute window, including network latency.
+        // UptimeDaddy runs its own probes independently of this reconciliation interval.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(65));
         do
         {
             try

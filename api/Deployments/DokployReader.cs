@@ -71,7 +71,7 @@ public sealed class DokployReader(IHttpClientFactory clients, IConfiguration con
             if (now.UtcTicks < Interlocked.Read(ref blockedUntil)) return inventory with { Complete = false };
             if (now < refreshAt) return inventory;
             // Page loads and the minute worker share a single request budget, even on cancellation.
-            refreshAt = now.AddSeconds(55);
+            refreshAt = now.AddMinutes(1);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(25));
             await RefreshAsync(ct, timeout.Token);
@@ -124,22 +124,32 @@ public sealed class DokployReader(IHttpClientFactory clients, IConfiguration con
             }
         }
         var result = found.ToArray();
-        index = complete && all.Count > 0 && all.SetEquals(summaries.Keys)
-            ? new(result, all, now.AddHours(1)) : null;
+        if (complete && all.SetEquals(summaries.Keys))
+            index = new(result, all, now.AddHours(1));
         return (result, complete, calls);
     }
 
     private async Task RefreshAsync(CancellationToken caller, CancellationToken timeout)
     {
         var now = clock.GetUtcNow();
-        bool complete = true;
-        Dictionary<(string Kind, string Id), DokployPayload.Summary> summaries = [];
+        Dictionary<(string Kind, string Id), DokployPayload.Summary> summaries;
         try { summaries = await ReadAsync("overview.services", DokployPayload.Overview, timeout); }
-        catch (HttpRequestException) { complete = false; }
+        catch (HttpRequestException)
+        {
+            caller.ThrowIfCancellationRequested();
+            // A failed overview is not an empty service list. Keep the last confirmed index,
+            // the partially populated entries and the timestamp of the last usable response.
+            inventory = inventory with { Complete = false };
+            var limited = now.UtcTicks < Interlocked.Read(ref blockedUntil);
+            AdjustBudget(limited, 1, 0);
+            log?.LogInformation("Dokploy-oversigten kunne ikke hentes. Beholder {Count} tjenester. Pause {Paused}.",
+                inventory.Services.Length, limited);
+            return;
+        }
 
         var next = new Dictionary<string, Entry>();
         var scan = await SourcesAsync(summaries, next, now, timeout);
-        if (!scan.Complete) complete = false;
+        bool complete = scan.Complete;
         var indexCalls = 1 + scan.Calls;
         var capacity = Math.Max(1, callBudget - indexCalls);
         await restart.LoadAsync(now, caller);
@@ -253,7 +263,8 @@ public sealed class DokployReader(IHttpClientFactory clients, IConfiguration con
         await refresh.WaitAsync(ct);
         try
         {
-            if (!entries.TryGetValue(service.Key, out var current) || current.View?.Repository != service.Repository)
+            if (!entries.TryGetValue(service.Key, out var current) || current.View?.Repository != service.Repository ||
+                clock.GetUtcNow() - current.ReadAt >= TimeSpan.FromHours(1))
                 throw new HttpRequestException("Tjenesten er ikke i den aktuelle oversigt.");
             entry = current;
         }

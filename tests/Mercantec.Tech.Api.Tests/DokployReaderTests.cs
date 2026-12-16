@@ -164,6 +164,72 @@ public sealed class DokployReaderTests
     }
 
     [Fact]
+    public async Task Every_third_overview_throttled_preserves_17_matches_and_eventually_covers_all_113_candidates()
+    {
+        using var provider = new Provider { Extra = 109, ExtraMatches = 15, CompleteOverview = true };
+        var client = provider.Reader();
+        DokployInventory? previous = null;
+        for (int round = 1; round <= 31; round++)
+        {
+            provider.LimitOverview = round % 3 == 0;
+            var before = provider.Count("");
+            var snapshot = await client.InventoryAsync(default);
+            if (provider.LimitOverview)
+            {
+                Assert.False(snapshot.Complete);
+                Assert.Same(previous!.Services, snapshot.Services);
+                Assert.Equal(previous.FetchedAt, snapshot.FetchedAt);
+                if (round == 27)
+                    await Assert.ThrowsAsync<HttpRequestException>(() =>
+                        client.HistoryAsync(snapshot.Services.Single(s => s.Key.StartsWith("compose-")), default));
+                Assert.Equal(1, provider.Count("") - before);
+            }
+            else
+            {
+                Assert.InRange(provider.Count("") - before, 1, 8);
+                Assert.Equal(round >= 25, snapshot.Complete);
+                if (round == 28)
+                    Assert.Equal(12, (await client.HistoryAsync(
+                        snapshot.Services.Single(s => s.Key.StartsWith("compose-")), default)).Length);
+            }
+            if (round >= 25) Assert.Equal(17, snapshot.Services.Length);
+            previous = snapshot;
+            provider.Time.Advance(60);
+        }
+        Assert.Equal(2, provider.Count("application.search"));
+        Assert.Equal(1, provider.Count("compose.search"));
+        Assert.Equal(1, provider.Count("deployment.allByCompose"));
+        for (int i = 0; i < 109; i++)
+            Assert.True(provider.Requested($"application.one?applicationId=extra-{i}"));
+    }
+
+    [Fact]
+    public async Task Failed_overview_does_not_replace_the_index_or_extend_access_to_stale_history()
+    {
+        using var provider = new Provider { CompleteOverview = true };
+        var client = provider.Reader();
+        var known = await client.InventoryAsync(default);
+        Assert.True(known.Complete);
+        provider.Fail = "overview.services";
+        provider.Time.Advance(59);
+        Assert.Same(known, await client.InventoryAsync(default));
+        provider.Time.Advance(1);
+        var stale = await client.InventoryAsync(default);
+        Assert.False(stale.Complete);
+        Assert.Same(known.Services, stale.Services);
+        Assert.Equal(2, provider.Count("overview.services"));
+        provider.Time.Advance(3600);
+        Assert.False((await client.InventoryAsync(default)).Complete);
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.HistoryAsync(known.Services[0], default));
+        Assert.Equal(0, provider.Count("deployment."));
+        Assert.Equal(1, provider.Count("application.search"));
+        Assert.Equal(1, provider.Count("compose.search"));
+        provider.Fail = null;
+        provider.Time.Advance(60);
+        Assert.True((await client.InventoryAsync(default)).Complete);
+    }
+
+    [Fact]
     public async Task Rate_limit_honours_retry_after_across_all_endpoints()
     {
         using var provider = new Provider { RateLimited = true };
@@ -333,6 +399,8 @@ public sealed class DokployReaderTests
         public Clock Time { get; } = new();
         public string? Fail { get; set; }
         public int Extra { get; set; }
+        public int ExtraMatches { get; init; }
+        public bool LimitOverview { get; set; }
         public int LimitAfter { get; set; } = int.MaxValue;
         public bool CompleteOverview { get; init; }
         public bool Paged { get; init; }
@@ -366,6 +434,8 @@ public sealed class DokployReaderTests
             calls.Enqueue(path);
             bool overLimit = calls.Count > LimitAfter;
             await Task.Yield();
+            if (LimitOverview && path == "overview.services")
+                return new(HttpStatusCode.TooManyRequests) { Headers = { RetryAfter = new(TimeSpan.FromSeconds(59)) } };
             if (RateLimited || overLimit)
                 return new(HttpStatusCode.TooManyRequests) { Headers = { RetryAfter = new(TimeSpan.FromSeconds(90)) } };
             if (Fail != null && path.StartsWith(Fail, StringComparison.Ordinal))
@@ -387,13 +457,14 @@ public sealed class DokployReaderTests
                     new Dictionary<string, object> { [field] = id, ["sourceType"] = kind == "compose" ? "git" : "github" });
                 body = new { total = (Paged ? 102 : 2) + extra, items = raw.Concat(candidates).Skip(offset).Take(100) };
             }
-            else if (Running && path.StartsWith("application.one?applicationId=extra-"))
+            else if (path.StartsWith("application.one?applicationId=extra-") &&
+                (Running || int.Parse(path.Split('-')[^1]) < ExtraMatches))
             {
                 var id = path.Split('=')[1];
                 body = new { applicationId = id, sourceType = "github", owner = "Mercantec-GHC", repository = "another",
                     domains = Array.Empty<object>(), deployments = new[] { new
                     {
-                        applicationId = id, deploymentId = "deployment-" + id, status = "running"
+                        applicationId = id, deploymentId = "deployment-" + id, status = Running ? "running" : "done"
                     } } };
             }
             else if (path == $"{kind}.one?{field}=unrelated" || path.StartsWith("application.one?applicationId=extra-"))

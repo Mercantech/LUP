@@ -22,11 +22,11 @@ Konfigurér de to API-servere gennem Dokploy pr. miljø. Se [UptimeDaddys opsæt
 | `LUP_PROJECT_GITHUB_TOKEN` | Den eksisterende GitHub-forbindelse skal kunne læse repoernes metadata, også for private projekter. |
 | `LUP_UPTIME_BASE_URL` | UptimeDaddys HTTPS-origin. |
 | `LUP_UPTIME_KEY` | Samme særskilte nøgle som `LUP_INTEGRATION_KEY` i UptimeDaddy. Mindst 32 tilfældige tegn. |
-| `LUP_UPTIME_MODE` | `off` stopper synkroniseringen. `preview` viser de beregnede handlinger i API-loggen uden at ændre monitorer. `active` afstemmer tjek én gang i minuttet. |
+| `LUP_UPTIME_MODE` | `off` stopper synkroniseringen. `preview` viser de beregnede handlinger i API-loggen uden at ændre monitorer. `active` afstemmer tjek hvert 65. sekund. UptimeDaddy styrer selv intervallet for målingerne. |
 
 Udgiv UptimeDaddy først. Kontrollér arbejdsområdets navn, ejer, alarmvalg og id. Sammenhold planlagte oprettelser, genbrug og pauser med adresserne i LUP. Aktivér derefter synkronisering. Gentag kontrollen og se efter dubletter. Brug `off` og genudrul API’et for at stoppe synkroniseringen. Eksisterende målinger fortsætter i UptimeDaddy.
 
-LUP henter oplysninger i mindre portioner for at holde sig inden for Dokploys kaldsgrænse. En helt ny installation med cirka 110 kandidater kan bruge omkring 17 minutter på første fulde gennemgang. En ufuldstændig liste kan udvides løbende. LUP viser en advarsel og forhindrer automatiske pauser, mens der mangler data. Ved HTTP 429 afventer klienten Dokploys genforsøgsfrist.
+LUP henter oplysninger i mindre portioner for at holde sig inden for Dokploys kaldsgrænse. Ved cirka 110 kandidater kræver en helt ny installation mindst 17 runder, typisk flere hvis andre læser fra samme konto. Listen udvides løbende. LUP viser en advarsel og forhindrer automatiske pauser, mens der mangler data. Ved HTTP 429 bevarer LUP de kendte tjenester og afventer Dokploys genforsøgsfrist.
 
 Docker-volumenet `mercantec_deployment_cache` gemmer kortvarigt to fingeraftryk, et tidspunkt og en markering af, om en tjeneste matchede. Det hjælper ved genstart. Oplysninger om relevante tjenester og hændelser hentes på ny. Ved tab af dette indeks gennemgås hele listen igen.
 
