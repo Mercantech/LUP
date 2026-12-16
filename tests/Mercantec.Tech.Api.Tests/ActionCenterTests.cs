@@ -48,6 +48,9 @@ public sealed partial class ActionCenterTests : IAsyncLifetime
             Description = "Sensitive assignment body", Published = true, Required = true, DeadlineUtc = deadline, AudienceMode = audience };
         _db.LearningQuests.Add(quest); return quest;
     }
+    private void PauseProjectAutomation() =>
+        _db.ProjectHoldSettings.Add(new() { HoldId = _hold.Id, TeacherSub = _teacher, AutomationPaused = true });
+
     private LearningGroup Group(params Membership[] members)
     {
         var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = _hold.Id, Name = "Projektgruppe" };
@@ -339,8 +342,33 @@ public sealed partial class ActionCenterTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Only_current_project_members_get_automatic_actions_including_in_teacher_preview()
+    {
+        var group = Group(_member);
+        await _db.SaveChangesAsync();
+        var ids = await _db.LearningQuests.Where(q => q.HoldId == _hold.Id && q.ProjectRequirement != null)
+            .Select(q => q.Id).ToArrayAsync();
+        Assert.Equal(4, ids.Length);
+        var student = Read(await Api(_student).Get(null, default, 2));
+        Assert.Equal(ids.Order(), student.Items.Select(i => i.ResourceId).Order());
+        Assert.All(student.Items, i => Assert.Equal("optional", i.Severity));
+        var preview = Read(await Api(_teacher, true).Get(_student, default, 2));
+        Assert.Equal(ids.Order(), preview.Items.Select(i => i.ResourceId).Order());
+        Assert.Empty(Read(await Api(_peer).Get(null, default, 2)).Items);
+
+        PauseProjectAutomation();
+        await _db.SaveChangesAsync();
+        Assert.Empty(Read(await Api(_student).Get(null, default, 2)).Items);
+        (await _db.ProjectHoldSettings.SingleAsync()).AutomationPaused = false;
+        (await _db.GroupProjects.SingleAsync(p => p.Id == group.Id)).Archived = true;
+        await _db.SaveChangesAsync();
+        Assert.Empty(Read(await Api(_student).Get(null, default, 2)).Items);
+    }
+
+    [Fact]
     public async Task Submitted_or_approved_optional_quests_are_complete_and_returned_optional_work_stays_orange()
     {
+        PauseProjectAutomation();
         var submitted = Optional("Indsendt"); Submission(submitted, "submitted", [_member]);
         var approved = Optional("Godkendt"); Submission(approved, "approved", [_member]);
         Submission(approved, "draft", [], Group(_member));
@@ -360,6 +388,7 @@ public sealed partial class ActionCenterTests : IAsyncLifetime
     [Fact]
     public async Task Optional_quests_respect_current_personal_and_group_audiences_including_preview_intersection()
     {
+        PauseProjectAutomation();
         var own = Optional("Kun mig", audience: "students");
         var excluded = Optional("Anden elev", audience: "students");
         _db.QuestAudienceMemberships.AddRange(new() { QuestId = own.Id, MembershipId = _member.Id }, new() { QuestId = excluded.Id, MembershipId = _peerMember.Id });

@@ -24,14 +24,15 @@ public sealed class ActionCenterNews(AppDbContext db)
                 && f.Revision.Participants.Any(p => p.UserSub == target || p.UserSub == null && memberIds.Contains(p.MembershipId))
                 && !db.ActionReadReceipts.Any(r => r.UserSub == target && r.Kind == "feedback" && r.ResourceId == f.Id))
                 .Select(f => new { f.Id, f.Revision.SubmissionId, f.Revision.Submission.QuestId,
-                    f.Revision.Submission.Quest.HoldId, f.Revision.Submission.Quest.Title, f.FileAssetId, f.AutomaticProjectVideo,
-                    ProjectId = f.AutomaticProjectVideo && projects.Any(p => p.Id == f.Revision.Submission.GroupId)
+                    f.Revision.Submission.Quest.HoldId, f.Revision.Submission.Quest.Title, f.FileAssetId, f.AutomaticProjectVideo, f.AutomaticProjectQuest, f.Revision.Submission.Quest.LogbookProjectId,
+                    ProjectId = (f.AutomaticProjectVideo || f.AutomaticProjectQuest) && projects.Any(p => p.Id == f.Revision.Submission.GroupId)
                         ? f.Revision.Submission.GroupId : null }).ToArrayAsync(ct);
             foreach (var row in feedback)
             {
                 var hold = holds[row.HoldId];
                 items.Add(new("feedback", "optional", hold.Id, hold.WorkspaceId, null, row.Id, row.SubmissionId,
-                    row.Title, hold.Name, null, State: row.AutomaticProjectVideo ? "video-approved" : "unread", TargetId: row.QuestId,
+                    row.Title, hold.Name, null, State: row.AutomaticProjectVideo ? "video-approved" :
+                        row.LogbookProjectId != null ? "logbook-approved" : row.AutomaticProjectQuest ? "project-approved" : "unread", TargetId: row.QuestId,
                     ProjectId: row.ProjectId, VideoFileId: row.AutomaticProjectVideo ? row.FileAssetId : null));
             }
             if (!teacher)

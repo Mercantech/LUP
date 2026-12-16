@@ -48,7 +48,9 @@ public sealed class ActionCenterBuilder(AppDbContext db)
             var membershipIds = await db.Memberships.AsNoTracking().Where(m => holdIds.Contains(m.HoldId) && m.UserSub == target)
                 .Select(m => m.Id).ToArrayAsync(ct);
             var assigned = new QuestAudienceAccess(db).AssignedTo(db.LearningQuests.AsNoTracking()
-                .Where(q => holdIds.Contains(q.HoldId) && (extended || q.Required)), target);
+                .Where(q => holdIds.Contains(q.HoldId) && (extended || q.Required)
+                    && (q.ProjectRequirement == null || !db.ProjectHoldSettings.Any(s => s.HoldId == q.HoldId && s.AutomationPaused))), target);
+            assigned = ProjectLogQuests.Current(db, assigned, today);
             var available = await assigned.Select(q => new QuestRow(q.Id, q.HoldId, q.Title, q.DeadlineUtc, q.OccurrenceDate, q.Required, q.Kind)).ToListAsync(ct);
             var quests = available.Where(q => q.OccurrenceDate is null || q.OccurrenceDate <= today).ToArray();
             var questIds = quests.Select(q => q.Id).ToArray();

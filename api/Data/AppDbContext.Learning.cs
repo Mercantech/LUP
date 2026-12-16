@@ -41,6 +41,13 @@ public partial class AppDbContext
         model.Entity<LearningQuest>(e =>
         {
             e.HasIndex(x => new { x.HoldId, x.GameDesignSlot }).IsUnique();
+            e.Property(x => x.ProjectRequirement).HasMaxLength(16);
+            e.Property(x => x.ProjectRuleVersion).IsConcurrencyToken();
+            e.HasIndex(x => new { x.HoldId, x.ProjectRequirement }).IsUnique()
+                .HasFilter("\"ProjectRequirement\" IS NOT NULL AND \"LogbookProjectId\" IS NULL");
+            e.HasIndex(x => new { x.LogbookProjectId, x.OccurrenceDate }).IsUnique()
+                .HasFilter("\"LogbookProjectId\" IS NOT NULL");
+            e.HasOne<GroupProject>().WithMany().HasForeignKey(x => x.LogbookProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.HoldId, x.StandardQuestId }).IsUnique().HasFilter("\"StandardQuestId\" IS NOT NULL");
             e.ToTable("learning_quests", table => table.HasCheckConstraint("CK_learning_quests_rewards",
                 """ "RewardXp" > 0 AND "RewardGold" > 0 """));

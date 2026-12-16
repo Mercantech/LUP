@@ -3,6 +3,7 @@ using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Integrations.GitHub;
+using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -151,6 +152,55 @@ public sealed partial class GitHubClassroomWorkflowTests
             var personal = Read<ProjectCatalogItem[]>(await catalog.List(default));
             Assert.Equal(3, personal.Length);
             Assert.All(personal, card => Assert.StartsWith("/projects/group/", card.Path));
+
+            // Three groups share four rules. Two concurrent syncs of one commit must
+            // result in one receipt and one reward per student, including on Postgres.
+            Assert.Equal(4, await context.LearningQuests.CountAsync(q => q.HoldId == newHold && q.ProjectRequirement != null));
+            var teamId = groups[0].Id;
+            var students = new[] { Guid.NewGuid(), Guid.NewGuid() };
+            foreach (var account in students)
+                context.LearningGroupMembers.Add(new()
+                {
+                    GroupId = teamId, Membership = new Membership
+                        { Id = Guid.NewGuid(), HoldId = newHold, UserSub = account, DisplayName = "Elev" }
+                });
+            await context.SaveChangesAsync();
+            var sha = new string('b', 40);
+            var text = ProjectWords(100);
+            await context.ProjectRepositories.Where(r => r.ProjectId == teamId)
+                .ExecuteUpdateAsync(set => set.SetProperty(r => r.ReadmeStatus, "synced")
+                    .SetProperty(r => r.ReadmeText, text).SetProperty(r => r.ReadmeSha, sha));
+            async Task Redeem()
+            {
+                await using var scope = container.CreateAsyncScope();
+                await ProjectQuestAwards.ReadmeAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+                    teamId, null, sha, default);
+            }
+            if (pg != null) await Task.WhenAll(Redeem(), Redeem());
+            else { await Redeem(); await Redeem(); }
+            Assert.Single(await context.SubmissionRevisions.Where(r => r.Submission.GroupId == teamId).ToArrayAsync());
+            Assert.Equal(2, await context.QuestGoldAwards.CountAsync(a => students.Contains(a.UserSub)));
+            Assert.Equal(2, await context.AccountBadges.CountAsync(b => students.Contains(b.UserSub) && b.BadgeId == "first-submission"));
+            Assert.False(await context.AccountBadges.AnyAsync(b => b.UserSub == Guid.Empty));
+
+            // A retry after a network interruption can arrive before the first
+            // response. The logbook entry, receipt and wallet share one transaction.
+            var writer = students[0];
+            var member = await context.Memberships.SingleAsync(m => m.UserSub == writer);
+            var today = Mercantec.Tech.Api.Notebooks.NotebookPeriods.LocalDay(DateTimeOffset.UtcNow);
+            async Task<ProjectLogbook> SaveLog()
+            {
+                await using var scope = container.CreateAsyncScope();
+                var logs = new ProjectLogbookController(scope.ServiceProvider.GetRequiredService<AppDbContext>())
+                    { ControllerContext = As(writer).ControllerContext };
+                return Read<ProjectLogbook>(await logs.Save(teamId, new(member.Id, today, "Jeg har oprettet en database.", 0), default));
+            }
+            var logs = pg != null ? await Task.WhenAll(SaveLog(), SaveLog()) : new[] { await SaveLog(), await SaveLog() };
+            Assert.All(logs, b => Assert.True(b.CompletedToday));
+            Assert.Single(logs, b => b.AwardedNow);
+            Assert.Single(await context.ProjectLogEntries.ToListAsync());
+            var daily = await context.LearningQuests.SingleAsync(q => q.LogbookProjectId == teamId);
+            Assert.Equal(writer, (await context.QuestGoldAwards.SingleAsync(a => a.QuestId == daily.Id)).UserSub);
         }
         finally
         {

@@ -37,6 +37,14 @@ public partial class HoldCreationGuide
     private int Unlinked => D.Pupils.Count(p => p.UserSub == null);
     private int GroupCount => D.Groups().Count();
     private bool Linked => D.LinkCourse && !string.IsNullOrWhiteSpace(D.CourseTitle);
+    private bool CustomVideo => D.Video || D.Standards.Any(q => q.Selected && q.Video);
+    private string[] AutomaticNames => new[]
+    {
+        D.ProjectQuests.Description ? $"Beskrivelse på {ProjectQuestOptions.DescriptionWords} ord" : null,
+        D.ProjectQuests.Readme ? $"README på {D.ProjectQuests.ReadmeWords} ord" : null,
+        D.ProjectQuests.Image ? "Projektbillede" : null,
+        D.ProjectQuests.Video && !CustomVideo ? "Demovideo" : null
+    }.OfType<string>().ToArray();
     private bool HasPublished => D.Video && D.PublishVideo || D.Standards.Any(q => q.Selected && q.Published);
     private int GitChoices => (D.AllowEmpty ? 1 : 0) + D.TemplateNames().Length;
     private Guid? _teacherBinding;
@@ -69,15 +77,18 @@ public partial class HoldCreationGuide
     {
         "elever" => "elev", "grupper" => "gruppe", "projekter" => "projekt", "fælles notesbøger" => "fælles notesbog",
         "repos bestilt ved oprettelse" => "repo bestilt ved oprettelse", "medlemssider" => "medlemsside",
-        "quests" => "quest", "aktive videoregler" => "aktiv videoregel", _ => text
+        "automatiske projektquests" => "automatisk projektquest", "andre quests" => "anden quest",
+        "aktive videoregler" => "aktiv videoregel", _ => text
     };
     private (int Value, string Text)[] Counts =>
     [
         (D.Pupils.Count, "elever"), (GroupCount, "grupper"), (GroupCount, "projekter"),
         (GitConnected && GitChoices == 1 ? GroupCount : 0, "repos bestilt ved oprettelse"),
         (GroupCount, "fælles notesbøger"), (D.Pupils.Count - Unassigned, "medlemssider"),
-        (D.Standards.Count(q => q.Selected) + (D.Video ? 1 : 0), "quests"),
-        (D.Standards.Count(q => q.Selected && q.Published && q.Video) + (D.Video && D.PublishVideo ? 1 : 0), "aktive videoregler")
+        (AutomaticNames.Length, "automatiske projektquests"),
+        (D.Standards.Count(q => q.Selected) + (D.Video ? 1 : 0), "andre quests"),
+        (D.Standards.Count(q => q.Selected && q.Published && q.Video) +
+            (D.Video && D.PublishVideo || D.ProjectQuests.Video && !CustomVideo ? 1 : 0), "aktive videoregler")
     ];
     protected override Task OnInitializedAsync() => Init();
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -268,6 +279,7 @@ public partial class HoldCreationGuide
         4 when D.TitlePattern.Split("{gruppe}").Length != 2 => "Skriv {gruppe} præcis én gang i projektnavnet.",
         4 when HasUnapproved => "Vælg godkendte skabeloner, eller brug din egen GitHub-forbindelse.",
         4 when GitChoices < 1 || D.TemplateNames().Length > 20 || D.TemplateNames().Any(n => n.Split('/').Length != 2 || n.Any(char.IsWhiteSpace)) => "Vælg standardrepo eller op til 20 offentlige skabeloner i formatet organisation/repo.",
+        5 when !ProjectQuestChoices.Valid(D.ProjectQuests) => ProjectQuestChoices.WordError,
         5 when D.Video && (string.IsNullOrWhiteSpace(D.VideoTitle) || D.Xp <= 0 || D.Gold <= 0 || D.LimitToSet && string.IsNullOrWhiteSpace(D.GroupSet)) => "Kontrollér questens navn, gruppesæt og belønning.",
         5 when D.Video && _deadline.Length > 0 && D.DeadlineUtc == null => "Vælg en entydig frist i dansk tid.",
         5 when HasPublished && Linked && !D.PublishCourse => "Udgiv også forløbet, eller gem opgaverne som kladder.",

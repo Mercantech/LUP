@@ -47,7 +47,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
             var revision = revisions.GetValueOrDefault(media.RevisionId ?? Guid.Empty);
             if (!manage && revision != null && !revision.Participants.Any(p => p.UserSub == sub ||
                 (p.UserSub == null && memberships.Contains(p.MembershipId)))) revision = null;
-            var approval = revision?.Feedback.Single(f => f.AutomaticProjectVideo);
+            var approval = revision?.Feedback.Single(f => f.AutomaticProjectVideo || f.AutomaticProjectQuest);
             var outcome = revision?.Feedback.Where(f => f.Decision != null).MaxBy(f => f.CreatedAtUtc)?.Decision;
             var participants = revision?.Participants.OrderBy(p => p.DisplayName).Select(p =>
             {
@@ -57,7 +57,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
             }).ToArray() ?? [];
             result.Add(new(media.FileAssetId, media.Kind, media.Title, media.Version, uploader, media.CreatedAtUtc,
                 revision?.SubmissionId, revision?.Id, revision == null ? null : JsonSerializer.Deserialize<ProjectSubmissionRule>(receipt.RuleJson)?.Rule,
-                outcome, approval?.CreatedAtUtc, participants, revision?.Feedback.Where(f => !f.AutomaticProjectVideo && f.Text.Length > 0)
+                outcome, approval?.CreatedAtUtc, participants, revision?.Feedback.Where(f => !f.AutomaticProjectVideo && !f.AutomaticProjectQuest && f.Text.Length > 0)
                     .OrderBy(f => f.CreatedAtUtc).Select(f => f.Text).ToArray() ?? [], approval?.Id,
                 media.RevisionId != null && revision == null));
         }
@@ -94,6 +94,8 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         var type = FileTypePolicy.Classify(name);
         if (type?.Kind != kind) return BadRequest(new { error = "invalid_project_media" });
 
+        var hold = await db.GroupProjects.Where(p => p.Id == projectId).Select(p => p.HoldId).SingleAsync(ct);
+        if (questId == null) await ProjectQuestDefaults.EnsureAsync(db, hold, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (questId is Guid target)
         {
@@ -105,7 +107,6 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         await db.LearningGroups.Where(g => g.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(g => g.Version, g => g.Version), ct);
         await db.GroupProjects.Where(p => p.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version), ct);
         if (!await access.CanEditAsync(projectId, User, ct)) return NotFound();
-        var hold = await db.GroupProjects.Where(p => p.Id == projectId).Select(p => p.HoldId).SingleAsync(ct);
         var members = await db.LearningGroupMembers.Where(m => m.GroupId == projectId && m.Membership.HoldId == hold)
             .Select(m => new LearningMember(m.MembershipId, m.Membership.UserSub, m.Membership.DisplayName ?? "Elev")).ToArrayAsync(ct);
         if (!members.Any(m => m.UserSub == sub)) return NotFound();
@@ -124,6 +125,10 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
             }
             else if (await candidates.AnyAsync(ct)) return Conflict(new { error = "project_rule_changed" });
         }
+        // Freeze the automatic rule beside the participant list. Keep QuestId as supplied
+        // by the client so that repeating the same upload never turns into a different request.
+        if (existing == null && questId == null && await ProjectQuestAwards.MediaQuestAsync(db, hold, kind, ct) is { } automatic)
+            rule = ProjectQuestAwards.MediaRule(automatic);
         // Freeze the roster immediately after the multipart body arrives. No row locks during decoding or storage I/O.
         await tx.CommitAsync(ct);
         await using var source = file.OpenReadStream();
@@ -141,7 +146,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         {
             // Capture HEAD before queueing conversion. A retry or a later push must not change this revision.
             var capture = new SubmissionRevision();
-            await ProjectGitService.CaptureCommitAsync(db, github, projectId, capture, ct);
+            if (kind == "video") await ProjectGitService.CaptureCommitAsync(db, github, projectId, capture, ct);
             snapshot = new ProjectSubmissionRule(rule, capture.GitHubCommitUrl, capture.GitHubCaptureStatus);
         }
         var receipt = new ProjectMediaReceipt

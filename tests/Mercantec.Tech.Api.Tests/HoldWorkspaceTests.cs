@@ -24,6 +24,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
     private readonly DateTimeOffset now = DateTimeOffset.UtcNow;
     private readonly Guid draftCover = Guid.NewGuid(), publishedCover = Guid.NewGuid();
     private readonly Guid draftIcon = Guid.NewGuid(), publishedIcon = Guid.NewGuid();
+    private const int ProjectQuestCount = 4;
     private Guid courseId, holdId, publishedPageId, draftPageId, questId, pastQuestId, ongoingEventId, nextEventId;
 
     public async Task InitializeAsync()
@@ -119,7 +120,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.Equal(3, view.MemberCount);
         Assert.Equal(3, view.GroupCount);
         Assert.Equal(2, view.MaterialCount);
-        Assert.Equal(3, view.QuestCount);
+        Assert.Equal(3 + ProjectQuestCount, view.QuestCount);
         Assert.Equal(1, view.DraftQuestCount);
         Assert.Equal(3, view.PendingReviews);
         Assert.Equal(new[] { draftPageId, publishedPageId }, view.Pages.Select(p => p.Id).ToArray());
@@ -164,7 +165,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
         Assert.Equal(3, view.MemberCount);
         Assert.Equal(2, view.GroupCount);
         Assert.Equal(1, view.MaterialCount);
-        Assert.Equal(2, view.QuestCount);
+        Assert.Equal(2 + ProjectQuestCount, view.QuestCount);
         Assert.Equal(0, view.DraftQuestCount);
         Assert.Equal(0, view.PendingReviews);
         Assert.Empty(view.Reviews);
@@ -203,7 +204,7 @@ public sealed class HoldWorkspaceTests : IAsyncLifetime
 
         Assert.False(view.CanManage);
         Assert.Equal(1, view.MaterialCount);
-        Assert.Equal(2, view.QuestCount);
+        Assert.Equal(2 + ProjectQuestCount, view.QuestCount);
         Assert.Equal(0, view.DraftQuestCount);
         Assert.Equal(0, view.PendingReviews);
         Assert.Empty(view.Reviews);

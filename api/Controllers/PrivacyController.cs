@@ -98,6 +98,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] gifts = [];
         object? giftProfile = null;
         object? avatarProfile = null;
+        object[] projectLogs = [];
         object[] questGoldAwards = [];
         object? homeGame = null;
         object? profilePhoto = null;
@@ -233,6 +234,9 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                     ownedItemIds = profile.Items.OrderBy(owned => owned.ItemId).Select(owned => owned.ItemId).ToArray(),
                     revision = profile.Revision
                 }).SingleOrDefaultAsync(ct);
+            projectLogs = await db.ProjectLogEntries.AsNoTracking().Where(log => log.AuthorSub == giftSub)
+                .Select(log => (object)new { log.PageId, log.Day, log.Text, log.UpdatedAtUtc, log.QuestId })
+                .ToArrayAsync(ct);
             questGoldAwards = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == giftSub)
                 .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.Xp, award.AwardedAtUtc })
                 .ToArrayAsync(ct);
@@ -287,6 +291,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 gifts,
                 giftProfile,
                 avatarProfile,
+                projectLogs,
                 questGoldAwards,
                 homeGame,
                 profilePhoto,

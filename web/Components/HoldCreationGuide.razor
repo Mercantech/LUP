@@ -222,11 +222,13 @@
                 <p>@GitInfo Du kan oprette offentlige skabeloner med din egen GitHub-forbindelse under Projektindstillinger, når holdet er gemt.</p>
                 break;
             case 5:
+                <ProjectQuestChoices @bind-Value="D.ProjectQuests" CustomVideo="CustomVideo" />
+                <h3>Andre quests</h3>
                 @foreach (var q in D.Standards.Where(q => q.Selected))
                 {
                     <label><input type="checkbox" @bind="q.Published" /> Udgiv @q.Title @(q.Video ? "· Demovideo" : "")</label>
                 }
-                <label class="choice"><input type="checkbox" @bind="D.Video" /> Tilføj en automatisk gruppequest for demovideo</label>
+                <label class="choice"><input type="checkbox" @bind="D.Video" /> Tilpas en egen videoquest med frist og belønning</label>
                 @if (D.Video)
                 {
                     <p>En gyldig demovideo i projektet løser questen for alle deltagere ved upload. Hver elev får kun belønningen én gang.</p>
@@ -240,7 +242,10 @@
                     <label><input type="checkbox" @bind="D.LimitToSet" /> Begræns til gruppesættet @D.GroupSet</label>
                     <label><input type="checkbox" @bind="D.PublishVideo" /> Udgiv videoquesten ved oprettelse</label>
                 }
-                <p>Quests uden flueben ved Udgiv gemmes som kladder.</p>
+                @if (D.Video || D.Standards.Any(q => q.Selected))
+                {
+                    <p>Andre quests uden flueben ved Udgiv gemmes som kladder. Valgte automatiske projektquests udgives med holdet.</p>
+                }
                 @if (HasPublished && Linked && !D.PublishCourse)
                 {
                     <label class="message"><input type="checkbox" @bind="D.PublishCourse" /> Udgiv også det tilknyttede forløb, så eleverne kan åbne opgaverne</label>
@@ -261,6 +266,10 @@
                     <strong>@(Linked ? D.CourseTitle : "Vælg forløb på projekterne senere")</strong>
                     @if (Linked) { <span> · @(D.PublishCourse ? "Udgivet" : "Kladde")</span> }
                     <p>@ProjectGitDefaults.Organization · @D.SubjectForGit(_plan?.Subjects) · @GitInfo</p>
+                    @if (AutomaticNames.Length > 0)
+                    {
+                        <p class="automatic-review"><strong>Automatiske projektquests</strong> · @string.Join(" · ", AutomaticNames)</p>
+                    }
                     @if (D.Video) { <p>@D.VideoTitle · @(D.PublishVideo ? "Udgivet" : "Kladde") · @D.Xp XP og @D.Gold guld · @(D.LimitToSet ? D.GroupSet : "Alle grupper") @(D.DeadlineUtc != null ? "· " + HoldTime.Display(D.DeadlineUtc.Value) : "")</p> }
                     @foreach (var q in D.Standards.Where(q => q.Selected)) { <p>@q.Title · @(q.Published ? "Udgivet" : "Kladde")</p> }
                     @foreach (var group in D.Groups())

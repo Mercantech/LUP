@@ -122,7 +122,9 @@ export function createCaptureRouteHandler({ baseUrl, readStatic, fixtures = fixt
           const source = new URL(value.staticPath, base);
           if (classifyCaptureRequest({ url: source.href, method: 'GET' }, base) !== 'static') return await route.abort('blockedbyclient');
           const asset = await readStatic(source.href);
-          return await route.fulfill({ status: value.status, contentType: value.contentType, body: asset.body });
+          const github = value.headers?.['X-LUP-Project-GitHub'];
+          const basis = ['readme', 'repository', 'none'].includes(github) ? { headers: { 'X-LUP-Project-GitHub': github } } : {};
+          return await route.fulfill({ status: value.status, contentType: value.contentType, body: asset.body, ...basis });
         }
         return await route.fulfill(value || { status: 404, contentType: 'application/json', body: '{"error":"capture_fixture_route_missing"}' });
       }
@@ -182,6 +184,19 @@ async function prepare(page, id) {
     await guide.getByRole('button', { name: 'Fortsæt kladde', exact: true }).click();
     await guide.getByRole('heading', { name: 'Offentlige repos i Mercantec-GHC' }).waitFor({ state: 'visible' });
     await guide.locator('.repo-name').filter({ hasText: 'Mercantec-GHC/programmering-raske-oddere-' }).waitFor({ state: 'visible' });
+  }
+  if (id === 'group-git-template') {
+    await page.getByRole('button', { name: 'Opret manuelt', exact: true }).click();
+    const members = page.locator('.hold-members-table input[type=checkbox]');
+    await members.nth(0).check();
+    await members.nth(1).check();
+    const form = page.locator('.hold-group-form.with-repository');
+    const name = form.locator('.hold-group-name input');
+    await name.fill('Raske ræve');
+    await name.blur();
+    await form.locator('.repository-select').selectOption('Mercantec-GHC/sensor-start');
+    await form.locator('.repository-tree .repository-file').filter({ hasText: 'README.md' }).waitFor({ state: 'visible' });
+    await form.locator('.save-group:enabled').waitFor({ state: 'visible' });
   }
   if (id === 'project-git' || id === 'project-repo-name') {
     await page.locator("main.project [aria-label='Projektets Git-repository'] .repo-visibility.public")

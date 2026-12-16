@@ -129,6 +129,33 @@ public sealed class ProjectHoldGuideTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ProjectQuestChoicesSurviveDraftAndReplayAndValidateBeforeCreatingAnything()
+    {
+        var input = Manual();
+        input.Video = false;
+        input.ProjectQuests = new(ReadmeWords: 2001, Image: false, Description: false);
+        var invalid = await Guide(owner).Create(Body(input), default);
+        Assert.Equal("invalid_readme_words", Error(Assert.IsType<BadRequestObjectResult>(invalid.Result)));
+        Assert.Empty(await db.Hold.ToArrayAsync());
+        Assert.Empty(await db.LearningQuests.ToArrayAsync());
+
+        input.ProjectQuests = input.ProjectQuests with { ReadmeWords = 160 };
+        Assert.Equal(1, Value<int>(await Guide(owner).Draft(input, default)));
+        var restored = Value<GuideOptions>(await Guide(owner).Options(default)).Draft!;
+        Assert.Equal(input.ProjectQuests, restored.ProjectQuests);
+        var created = HoldId(Assert.IsType<CreatedAtActionResult>((await Guide(owner).Create(Body(restored), default)).Result));
+        db.ChangeTracker.Clear();
+        var replay = await Guide(owner).Create(Body(restored), default);
+        Assert.Equal(created, HoldId(Assert.IsType<OkObjectResult>(replay.Result)));
+        var rules = await db.LearningQuests.ToArrayAsync();
+        Assert.Equal(4, rules.Length);
+        Assert.Equal(160, Assert.Single(rules, q => q.ProjectRequirement == "readme").ProjectMinWords);
+        Assert.Equal(["readme", "video"], rules.Where(q => q.Published).Select(q => q.ProjectRequirement).Order());
+        restored.ProjectQuests = restored.ProjectQuests with { Image = true };
+        Assert.IsType<ConflictObjectResult>((await Guide(owner).Create(Body(restored), default)).Result);
+    }
+
+    [Fact]
     public async Task ManualHoldPublishesTwoProjectsOneScopedVideoRuleAndReplaysWithoutDuplicates()
     {
         var input = Manual();
@@ -162,7 +189,11 @@ public sealed class ProjectHoldGuideTests : IAsyncLifetime
         Assert.Equal("Spil – Måne", pair.Title);
         Assert.Equal("Spil – Sol", solo.Title);
         Assert.Equal(input.StartsOn, solo.StartsOn);
-        var video = await db.LearningQuests.SingleAsync();
+        var video = await db.LearningQuests.SingleAsync(q => q.ProjectVideo);
+        var automatic = await db.LearningQuests.Where(q => q.ProjectRequirement != null).ToArrayAsync();
+        Assert.Equal(4, automatic.Length);
+        Assert.False(Assert.Single(automatic, q => q.ProjectRequirement == "video").Published);
+        Assert.Equal(3, automatic.Count(q => q.Published));
         Assert.True(video.ProjectVideo && video.Published);
         Assert.Equal("group", video.SubmissionMode);
         Assert.Equal((await db.LearningGroupSets.SingleAsync()).Id, video.GroupSetId);
@@ -194,13 +225,13 @@ public sealed class ProjectHoldGuideTests : IAsyncLifetime
         var member = await db.Memberships.SingleAsync(m => m.UserSub == maja);
         var set = await db.LearningGroupSets.SingleAsync();
         var group = Value<LearningGroupView>(await As(new GroupsController(db, new(db)), owner)
-            .Create(new(hold, "Senere", [member.Id], GroupSetId: set.Id, RequestId: Guid.NewGuid()), default));
+            .Create(new(hold, "Senere", [member.Id], GroupSetId: set.Id, RequestId: Guid.NewGuid(), Repository: new(null, 0)), default));
         var project = await db.GroupProjects.SingleAsync();
         Assert.Equal(group.Id, project.Id);
         Assert.Equal("Spil – Senere", project.Title);
         Assert.Equal(linkCourse, await db.GroupProjectCourses.AnyAsync(l => l.ProjectId == project.Id));
         Assert.Equal(linkCourse, await db.TeachingCourseResources.AnyAsync(r => r.Kind == "quest"));
-        var quest = await db.LearningQuests.SingleAsync();
+        var quest = await db.LearningQuests.SingleAsync(q => q.ProjectVideo);
         Assert.Equal(group.Id, Assert.Single(Value<QuestView>(
             await As(new QuestsController(db, new(db)), maja).Get(quest.Id, default)).VideoGroupIds!));
     }

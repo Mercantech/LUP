@@ -15,7 +15,8 @@ public sealed class ProjectVideoSettingsController(AppDbContext db, CourseAccess
     {
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
         var rules = new ProjectVideoRules(db);
-        var quests = await rules.View(db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId && q.SubmissionMode == "group")).ToArrayAsync(ct);
+        var quests = await rules.View(db.LearningQuests.AsNoTracking().Where(q => q.HoldId == holdId
+            && q.SubmissionMode == "group" && q.ProjectRequirement == null)).ToArrayAsync(ct);
         var groups = await db.LearningGroups.AsNoTracking().Where(g => g.HoldId == holdId && db.GroupProjects.Any(p => p.Id == g.Id && !p.Archived))
             .OrderBy(g => g.Name).Select(g => new { g.Id, g.Name }).ToArrayAsync(ct);
         var paused = await db.ProjectHoldSettings.AnyAsync(s => s.HoldId == holdId && s.AutomationPaused, ct);
@@ -33,8 +34,17 @@ public sealed class ProjectVideoSettingsController(AppDbContext db, CourseAccess
     public async Task<IActionResult> Set(Guid holdId, Guid questId, SetProjectVideo input, CancellationToken ct)
     {
         if (!await access.CanManageAsync(holdId, User, ct)) return NotFound();
-        var saved = await db.LearningQuests.Where(q => q.Id == questId && q.HoldId == holdId && q.SubmissionMode == "group")
-            .ExecuteUpdateAsync(set => set.SetProperty(q => q.ProjectVideo, input.Enabled), ct);
-        return saved == 1 ? Ok(true) : NotFound();
+        var quest = await db.LearningQuests.SingleOrDefaultAsync(q => q.Id == questId && q.HoldId == holdId
+            && q.SubmissionMode == "group" && q.ProjectRequirement == null, ct);
+        if (quest == null) return NotFound();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        if (await QuestWriteLock.AcquireAsync(db, questId, ct) == 0) return NotFound();
+        await db.Entry(quest).ReloadAsync(ct);
+        if (quest.HoldId != holdId || quest.SubmissionMode != "group" || quest.ProjectRequirement != null) return NotFound();
+        // Keep the hold's automatic video quest in sync in the same SaveChanges.
+        quest.ProjectVideo = input.Enabled;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Ok(true);
     }
 }

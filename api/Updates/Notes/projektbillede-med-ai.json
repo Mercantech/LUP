@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "title": "Lav et projektbillede ud fra beskrivelsen og GitHub",
+  "description": "Projektbeskrivelsen står nu lige under titlen. Vælg Tilføj billede eller Skift billede. Du kan uploade en fil eller vælge Generér med AI. Forslaget bygger på beskrivelsen og kan også bruge projektets offentlige GitHub-repo og synkroniserede README. Se forslaget, tilføj en alternativ tekst og vælg Brug projektbilledet. Først når billedet er gemt, kan gruppen få billedquesten godkendt.",
+  "link": {
+    "path": "/projects/mine",
+    "label": "Åbn Mine projekter"
+  },
+  "after": {
+    "id": "projektbillede-med-ai",
+    "alt": "Valget mellem egen billedfil og Generér med AI samt en forklaring af, hvilke projektoplysninger AI får."
+  }
+}

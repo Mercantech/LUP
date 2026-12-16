@@ -44,7 +44,7 @@ public sealed class GroupSetsTests : IAsyncLifetime
     private async Task<GroupSetView> CreateSet(string name = "Projektgrupper") =>
         Value<GroupSetView>(await Sets(teacher, true).Create(holdId, new(name), default));
     private async Task<NotionGroupView> CreateGroup(Guid? setId, string name = "Gruppe 1", params Guid[] members) =>
-        Value<NotionGroupView>(await Groups(teacher, true).Create(holdId, new(name, members.Length == 0 ? [memberId] : members, GroupSetId: setId), default));
+        Value<NotionGroupView>(await Groups(teacher, true).Create(holdId, new(name, members.Length == 0 ? [memberId] : members, GroupSetId: setId, Repository: new(null, 0)), default));
 
     [Theory]
     [InlineData(true)]
@@ -133,7 +133,7 @@ public sealed class GroupSetsTests : IAsyncLifetime
         var first = await CreateSet("Projekt"); var second = await CreateSet("Makkerpar");
         await CreateGroup(first.Id, "Projekt A", memberId, peerId);
         var created = Value<NotionGroupView[]>(await Groups(teacher, true).CreateBatch(holdId,
-            new([new("Makker 1", [memberId]), new("Makker 2", [peerId])], second.Id), default));
+            new([new("Makker 1", [memberId]), new("Makker 2", [peerId])], second.Id, Repository: new(null, 0)), default));
         Assert.All(created, g => Assert.Equal(second.Id, g.GroupSetId));
         var roster = Value<NotionHoldMember[]>(await Groups(teacher, true).Members(holdId, default));
         Assert.Equal(2, roster.Single(m => m.Id == memberId).GroupIds.Length);
@@ -145,10 +145,10 @@ public sealed class GroupSetsTests : IAsyncLifetime
     public async Task ForeignOrArchivedSetsRejectNewGroupsAndBatchCreatesNothing()
     {
         var foreign = Value<GroupSetView>(await Sets(outsider, true).Create(otherHoldId, new("Fremmed"), default));
-        Assert.IsType<BadRequestObjectResult>(await Groups(teacher, true).Create(holdId, new("Forkert", [memberId], GroupSetId: foreign.Id), default));
+        Assert.IsType<BadRequestObjectResult>(await Groups(teacher, true).Create(holdId, new("Forkert", [memberId], GroupSetId: foreign.Id, Repository: new(null, 0)), default));
         var set = await CreateSet();
         await Sets(teacher, true).Update(holdId, set.Id, new(set.Name, true, set.Version), default);
-        Assert.IsType<BadRequestObjectResult>(await Groups(teacher, true).CreateBatch(holdId, new([new("Arkiv", [memberId])], set.Id), default));
+        Assert.IsType<BadRequestObjectResult>(await Groups(teacher, true).CreateBatch(holdId, new([new("Arkiv", [memberId])], set.Id, Repository: new(null, 0)), default));
         Assert.Empty(await db.LearningGroups.ToListAsync());
     }
 
@@ -181,7 +181,7 @@ public sealed class GroupSetsTests : IAsyncLifetime
     public async Task BatchRequestRetryReturnsOriginalGroupIdsAndChecksAccessBeforeReplay()
     {
         var set = await CreateSet(); var requestId = Guid.NewGuid();
-        var request = new SaveNotionGroupBatch([new("Makker 1", [memberId]), new("Makker 2", [peerId])], set.Id, requestId);
+        var request = new SaveNotionGroupBatch([new("Makker 1", [memberId]), new("Makker 2", [peerId])], set.Id, requestId, Repository: new(null, 0));
         var created = Value<NotionGroupView[]>(await Groups(teacher, true).CreateBatch(holdId, request, default));
         db.ChangeTracker.Clear();
         var replay = Value<NotionGroupView[]>(await Groups(teacher, true).CreateBatch(holdId,
@@ -199,7 +199,7 @@ public sealed class GroupSetsTests : IAsyncLifetime
     public async Task BatchRequestReuseWithChangedPayloadConflictsWithoutDuplicatingGroups()
     {
         var set = await CreateSet();
-        var request = new SaveNotionGroupBatch([new("Gruppe", [memberId, peerId])], set.Id, Guid.NewGuid());
+        var request = new SaveNotionGroupBatch([new("Gruppe", [memberId, peerId])], set.Id, Guid.NewGuid(), Repository: new(null, 0));
         var created = Value<NotionGroupView[]>(await Groups(teacher, true).CreateBatch(holdId, request, default));
         db.ChangeTracker.Clear();
         // Ordering inside a group is not part of its identity.

@@ -18,7 +18,7 @@ public sealed class GameDesignProjectsController(AppDbContext db, CourseAccess a
     {
         if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
         var managed = access.AccessibleHolds(User, true);
-        var visible = new QuestAudienceAccess(db).Readable(db.LearningQuests.Where(q => q.GameDesignSlot != null), sub);
+        var visible = new QuestAudienceAccess(db).Readable(db.LearningQuests.Where(q => q.GameDesignSlot != null && q.ProjectRequirement == null), sub);
         return Ok(await db.Hold.Where(h => managed.Any(m => m.Id == h.Id) || visible.Any(q => q.HoldId == h.Id))
             .OrderBy(h => h.Name).Select(h => new ProjectHold(h.Id, h.Name)).ToArrayAsync(ct));
     }
@@ -31,7 +31,7 @@ public sealed class GameDesignProjectsController(AppDbContext db, CourseAccess a
             .Select(h => new { h.Name, h.ForloebId }).SingleOrDefaultAsync(ct);
         if (hold is null) return NotFound();
         var manage = await access.CanManageAsync(holdId, User, ct);
-        var candidates = db.LearningQuests.Where(q => q.HoldId == holdId);
+        var candidates = db.LearningQuests.Where(q => q.HoldId == holdId && q.ProjectRequirement == null);
         var selected = candidates.Where(q => q.GameDesignSlot != null);
         if (!manage) selected = new QuestAudienceAccess(db).Readable(selected, sub);
         var quests = await selected.OrderBy(q => q.GameDesignSlot)
@@ -65,7 +65,7 @@ public sealed class GameDesignProjectsController(AppDbContext db, CourseAccess a
         try
         {
             await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-            var candidates = db.LearningQuests.Where(q => q.HoldId == holdId);
+            var candidates = db.LearningQuests.Where(q => q.HoldId == holdId && q.ProjectRequirement == null);
             var selected = candidates.Where(q => q.GameDesignSlot != null);
             var previous = await selected.OrderBy(q => q.GameDesignSlot).Select(q => q.Id).ToArrayAsync(ct);
             if (previous.SequenceEqual(request.Selected)) return NoContent();

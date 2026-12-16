@@ -9,6 +9,13 @@
             <button type="button" class="secondary" disabled="@Busy" @onclick="Refresh"><UiIcon Name="loop" />Hent seneste</button>
         </div>
     </div>
+    @if (Quest is { Published: true })
+    {
+        <p class="gh-detail readme-sync-help">
+            LUP henter README.md fra GitHubs standardgren, når I åbner <strong>Git og README</strong>.
+            Hvis I retter filen på GitHub, mens fanen er åben, så vælg <strong>Hent seneste</strong>.
+        </p>
+    }
     @if (_remote is { } remote)
     {
         <div class="readme-status">
@@ -19,10 +26,11 @@
             @if (remote.ChangedUtc != null) { <span>@remote.Author @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
             @if (remote.Branch != null) { <span><UiIcon Name="branch" />@remote.Branch</span> }
         </div>
+        <ProjectQuestWordCount Quest="Quest" Editing="_editing" Draft="@_draft" Paused="AutomationPaused" />
         @if (remote.Message != null) { <p role="alert">@remote.Message</p> }
         @if (RepoUrl(remote.PullRequestUrl) is { } pr && int.TryParse(pr.Split('/').Last(), out var number))
         {
-            <p><a href="@($"{RepositoryUrl}/pull/{number}")" target="_blank" rel="noopener noreferrer">Se ændringsforslag på GitHub ↗</a> · Herunder vises teksten på standardsgrenen.</p>
+            <p><a href="@($"{RepositoryUrl}/pull/{number}")" target="_blank" rel="noopener noreferrer">Se ændringsforslag på GitHub ↗</a> · Herunder vises teksten på standardgrenen.</p>
         }
         @if (_editing)
         {
@@ -104,6 +112,10 @@
     [Parameter, EditorRequired] public string RepositoryUrl { get; set; } = "";
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool IsPublic { get; set; }
+    [Parameter] public ProjectQuestSummary? Quest { get; set; }
+    [Parameter] public bool AutomationPaused { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    private (string Status, string? Sha)? _checkedQuestState;
     private sealed record Draft(string? Sha, string Branch, string Text, string Source);
     private string _source = "";
     private bool Unresolved => _draft.Contains("<<<<<<< GitHub") || _draft.Contains(">>>>>>> Min kladde");
@@ -145,6 +157,7 @@
     {
         _remote = await Request<ProjectReadme>(HttpMethod.Get, Path, ct);
         if (_remote == null) return;
+        await UpdateQuest();
         if (!_restored && CanEdit)
         {
             _restored = true;
@@ -216,5 +229,13 @@
         _conflict = result.Status == "conflict";
         if (result.Status == "synced" && result.Text == _draft || result.Status == "approval" && propose && result.Message == null)
             await Reset();
+        await UpdateQuest();
     });
+
+    private async Task UpdateQuest()
+    {
+        if (Quest == null || _remote == null || _checkedQuestState == (_remote.Status, _remote.Sha)) return;
+        _checkedQuestState = (_remote.Status, _remote.Sha);
+        await OnChanged.InvokeAsync();
+    }
 }

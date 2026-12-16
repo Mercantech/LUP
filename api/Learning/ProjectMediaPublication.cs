@@ -16,7 +16,9 @@ public sealed class ProjectMediaPublication(AppDbContext db)
             m.ProjectId == projectId && m.UploadId == uploadId && m.State == "received", ct);
         if (request == null) return;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        if (request.QuestId is Guid questId)
+        var saved = string.IsNullOrWhiteSpace(request.RuleJson)
+            ? null : JsonSerializer.Deserialize<ProjectSubmissionRule>(request.RuleJson);
+        if ((request.QuestId ?? saved?.Rule.QuestId) is Guid questId)
             await QuestWriteLock.AcquireAsync(db, questId, ct);
         // Keep external I/O outside the critical section. Acquire the same locks in the same order as receipt creation.
         await db.GroupProjects.Where(p => p.Id == projectId)
@@ -51,20 +53,16 @@ public sealed class ProjectMediaPublication(AppDbContext db)
             Version = 1 + (await db.ProjectMedia.Where(m => m.ProjectId == projectId && m.Kind == request.Kind)
                 .MaxAsync(m => (int?)m.Version, ct) ?? 0)
         };
+        LearningQuest? quest = null;
+        var members = JsonSerializer.Deserialize<LearningMember[]>(request.ParticipantsJson) ?? [];
         if (request.QuestId is Guid id)
         {
             var rules = new ProjectVideoRules(db);
             var candidate = rules.Candidates(project.HoldId, projectId).Where(q => q.Id == id);
             var rule = await rules.View(candidate).SingleOrDefaultAsync(ct);
-            var saved = JsonSerializer.Deserialize<ProjectSubmissionRule>(request.RuleJson)!;
-            var revision = new SubmissionRevision
-            {
-                Id = Guid.NewGuid(), GitHubCommitUrl = saved.GitHubCommitUrl, GitHubCaptureStatus = saved.GitHubCaptureStatus
-            };
-            var members = JsonSerializer.Deserialize<LearningMember[]>(request.ParticipantsJson)!;
             // Group members may change during conversion. Check the original audience and the current rule without
             // substituting the current roster for the receipt's snapshot.
-            if (request.Kind != "video" || rule == null || rule != saved.Rule
+            if (request.Kind != "video" || rule == null || rule != saved?.Rule
                 || !members.Any(m => m.UserSub == request.UploadedBySub)
                 || rule.Audience == "groups" && !await db.QuestAudienceGroups.AnyAsync(a => a.QuestId == id && a.GroupId == projectId, ct)
                 || rule.Audience == "students" && !await TargetsAllAsync(id, members, ct))
@@ -73,46 +71,24 @@ public sealed class ProjectMediaPublication(AppDbContext db)
                 await tx.CommitAsync(ct);
                 return;
             }
-            var quest = await candidate.SingleAsync(ct);
-            media.RewardGold = rule.RewardGold;
-            media.RewardXp = rule.RewardXp;
-            var owner = $"g:{projectId:N}";
-            var submission = await db.QuestSubmissions.SingleOrDefaultAsync(s => s.QuestId == id && s.OwnerKey == owner, ct);
-            if (submission == null)
-            {
-                submission = new QuestSubmission
-                {
-                    Id = Guid.NewGuid(), QuestId = id, GroupId = projectId, OwnerKey = owner, CreatedBySub = request.UploadedBySub
-                };
-                db.QuestSubmissions.Add(submission);
-            }
-            var now = DateTimeOffset.UtcNow;
-            submission.Version++;
-            submission.State = "approved";
-            submission.UpdatedAtUtc = now;
-            revision.Submission = submission;
-            revision.SubmissionId = submission.Id;
-            revision.Number = 1 + (await db.SubmissionRevisions.Where(r => r.SubmissionId == submission.Id)
-                .MaxAsync(r => (int?)r.Number, ct) ?? 0);
-            revision.SubmittedAtUtc = request.ReceivedAtUtc;
-            revision.SubmittedBySub = request.UploadedBySub;
-            revision.Text = $"Demovideo · {request.Title} · version {media.Version}";
-            revision.Files.Add(new() { FileAssetId = media.FileAssetId });
-            foreach (var member in members)
-                revision.Participants.Add(new() { MembershipId = member.Id, UserSub = member.UserSub, DisplayName = member.DisplayName });
-            var approval = new SubmissionFeedback
-            {
-                Id = Guid.NewGuid(), FileAssetId = media.FileAssetId, AutomaticProjectVideo = true,
-                Decision = "approved", Text = $"Automatisk godkendt via projektets demovideo til «{rule.Title}».",
-                CreatedAtUtc = now
-            };
-            revision.Feedback.Add(approval);
-            db.SubmissionRevisions.Add(revision);
-            media.RevisionId = revision.Id;
-            db.ProjectMedia.Add(media);
-            await db.SaveChangesAsync(ct);
-            if (!await QuestApprovalRewards.TryAward(db, quest, revision, approval, ct, media))
-                throw new InvalidOperationException("The project video reward could not be credited.");
+            quest = await candidate.SingleAsync(ct);
+        }
+        else if (saved != null && members.Any(m => m.UserSub == request.UploadedBySub))
+        {
+            // An optional automatic goal may have been disabled while the video was
+            // converted. Keep the valid project file but do not grant a changed rule.
+            var automatic = await ProjectQuestAwards.MediaQuestAsync(db, project.HoldId, request.Kind, ct);
+            if (automatic != null && saved.Rule == ProjectQuestAwards.MediaRule(automatic)) quest = automatic;
+        }
+
+        if (quest != null)
+        {
+            var name = media.Kind == "video" ? "Demovideo" : "Projektbillede";
+            var message = media.Kind == "video"
+                ? $"Automatisk godkendt via projektets demovideo til «{quest.Title}»."
+                : $"Automatisk godkendt via projektbilledet til «{quest.Title}».";
+            await ProjectQuestAwards.ApproveAsync(db, quest, projectId, request.UploadedBySub, request.ReceivedAtUtc,
+                members, $"{name} · {request.Title} · version {media.Version}", message, ct, media, saved);
         }
         else
         {
@@ -134,20 +110,23 @@ public sealed class ProjectMediaPublication(AppDbContext db)
 
     public async Task LinkAccountsAsync(CancellationToken ct)
     {
-        var pending = await db.ProjectMedia.AsNoTracking().Where(m => m.RevisionId != null &&
-            db.SubmissionParticipants.Any(p => p.RevisionId == m.RevisionId && p.UserSub == null &&
-                db.Memberships.Any(a => a.Id == p.MembershipId && a.HoldId == p.Revision.Submission.Quest.HoldId && a.UserSub != null)))
-            .OrderBy(m => m.Version).Take(50).ToArrayAsync(ct);
-        foreach (var media in pending)
+        // Both media and text milestones may include students who have not linked their
+        // account yet. Only resolve original membership IDs, never the current group.
+        var pending = await db.SubmissionFeedback.AsNoTracking().Where(f =>
+            (f.AutomaticProjectVideo || f.AutomaticProjectQuest)
+            && f.Revision.Participants.Any(p => p.UserSub == null && db.Memberships.Any(a =>
+                a.Id == p.MembershipId && a.HoldId == p.Revision.Submission.Quest.HoldId && a.UserSub != null)))
+            .OrderBy(f => f.Id).Take(50)
+            .Select(f => new { f.Id, f.RevisionId, f.Revision.Submission.QuestId }).ToArrayAsync(ct);
+        foreach (var item in pending)
         {
             await using var tx = await db.Database.BeginTransactionAsync(ct);
-            var id = media.QuestId!.Value;
-            await QuestWriteLock.AcquireAsync(db, id, ct);
-            var quest = await db.LearningQuests.AsNoTracking().SingleAsync(q => q.Id == id, ct);
+            await QuestWriteLock.AcquireAsync(db, item.QuestId, ct);
+            var quest = await db.LearningQuests.AsNoTracking().SingleAsync(q => q.Id == item.QuestId, ct);
             var revision = await db.SubmissionRevisions.Include(r => r.Participants).Include(r => r.Feedback)
-                .AsSplitQuery().SingleAsync(r => r.Id == media.RevisionId, ct);
-            var approval = revision.Feedback.Single(f => f.AutomaticProjectVideo);
-            if (await QuestApprovalRewards.TryAward(db, quest, revision, approval, ct, media))
+                .AsSplitQuery().SingleAsync(r => r.Id == item.RevisionId, ct);
+            var approval = revision.Feedback.Single(f => f.Id == item.Id);
+            if (await QuestApprovalRewards.TryAward(db, quest, revision, approval, ct))
                 await tx.CommitAsync(ct);
             db.ChangeTracker.Clear();
         }

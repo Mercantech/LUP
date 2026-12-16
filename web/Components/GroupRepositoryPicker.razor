@@ -1,0 +1,115 @@
+@using Mercantec.Tech.Web.Notion
+@inject NotionClient Client
+@implements IDisposable
+
+<div class="repository-picker">
+    <div class="repository-grid">
+        <div class="repository-fields">
+            @ChildContent
+            <div class="repository-choice">
+                <label for="@_selectId">@(Batch ? "Reposkabelon til alle grupper i runden" : "Reposkabelon til gruppen")</label>
+                <select id="@_selectId" class="repository-select" required value="@_key" @onchange="Choose"
+                        disabled="@(Disabled || _offer == null)" aria-describedby="@_hintId">
+                    <option value="">@(_loading ? "Henter muligheder…" : "Vælg en reposkabelon")</option>
+                    @if (_offer?.AllowEmpty == true)
+                    {
+                        <option value="@Standard">Standardrepo · tomt repo</option>
+                    }
+                    @foreach (var template in _offer?.Templates ?? [])
+                    {
+                        <option value="@template.FullName">@template.FullName</option>
+                    }
+                </select>
+                <p id="@_hintId">@(Batch ? "Hver gruppe får sit eget offentlige repo i" : "Gruppen får et offentligt repo i") @ProjectGitDefaults.Organization.</p>
+                @if (_offer?.Paused == true)
+                {
+                    <p class="repository-notice">Git-oprettelse er på pause. Valget gemmes, og repoet afventer genoptagelse.</p>
+                }
+                else if (_offer?.NeedsSetup == true)
+                {
+                    <p class="repository-notice">Valget gemmes. Repoet oprettes, når holdet er forbundet til GitHub.</p>
+                }
+            </div>
+        </div>
+        <section class="repository-preview" aria-label="Forhåndsvisning af repo" aria-busy="@(_loading || _previewing ? "true" : "false")">
+            <div class="repository-heading">
+                <h4><UiIcon Name="folder" /> Filer og mapper</h4>
+                @if (_directories.Count > 0)
+                {
+                    <button class="repository-expand" type="button" @onclick="ToggleAll" disabled="@Disabled">
+                        @(_closed.Count == 0 ? "Fold alle sammen" : "Fold alle ud")
+                    </button>
+                }
+            </div>
+            @if (_error != null)
+            {
+                <div class="repository-error" role="alert">
+                    <p>@_error</p>
+                    @if (_offer == null)
+                    {
+                        <button class="secondary reload-repositories" type="button" disabled="@Disabled" @onclick="ReloadAsync">Hent muligheder igen</button>
+                    }
+                    else
+                    {
+                        <button class="secondary retry-preview" type="button" disabled="@Disabled" @onclick="RetryPreview">Prøv igen</button>
+                    }
+                </div>
+            }
+            else if (_loading || _previewing)
+            {
+                <p class="repository-empty" role="status">@(_loading ? "Henter holdets reposkabeloner…" : "Henter filer og mapper fra GitHub…")</p>
+            }
+            else if (_key == Standard)
+            {
+                <div class="repository-empty" role="status">
+                    <strong>Standardrepo</strong>
+                    <span>Repoet starter tomt. Gruppen tilføjer selv README og de første filer.</span>
+                </div>
+            }
+            else if (_tree is { } tree)
+            {
+                <div class="repository-info" role="status">
+                    <strong>@tree.FullName</strong>
+                    @if (!string.IsNullOrWhiteSpace(_description)) { <span>@_description</span> }
+                    <span>@_files @(_files == 1 ? "fil" : "filer") · @_directories.Count @(_directories.Count == 1 ? "mappe" : "mapper")</span>
+                    @if (tree.Truncated) { <span class="repository-notice">Kun et udsnit af skabelonen vises.</span> }
+                </div>
+                @if (_root.Children.Count > 0)
+                {
+                    <div class="repository-tree" tabindex="0" role="region" aria-label="Skabelonens indhold">
+                        @Branches(_root)
+                    </div>
+                }
+                else { <p class="repository-empty">@(tree.Truncated ? "Ingen filnavne kan vises i dette udsnit." : "Skabelonen indeholder ingen filer.")</p> }
+            }
+            else
+            {
+                <p class="repository-empty">Vælg en reposkabelon for at se, hvilke filer og mapper gruppen starter med.</p>
+            }
+        </section>
+        @if (Actions != null) { <div class="repository-actions">@Actions</div> }
+    </div>
+</div>
+
+@code {
+    private RenderFragment Branches(TreeNode parent) => @<ul>
+        @foreach (var node in parent.Ordered)
+        {
+            <li @key="node">
+                @if (node.IsFolder)
+                {
+                    var expanded = !_closed.Contains(node);
+                    <button type="button" class="repository-folder" title="@node.Path"
+                        aria-expanded="@(expanded ? "true" : "false")" @onclick="() => Toggle(node)">
+                        <UiIcon Name="chevron" /><UiIcon Name="folder" /><bdi>@node.Name</bdi>
+                    </button>
+                    @if (expanded) { @Branches(node) }
+                }
+                else
+                {
+                    <span class="repository-file" title="@node.Path"><UiIcon Name="file" /><bdi>@node.Name</bdi></span>
+                }
+            </li>
+        }
+    </ul>;
+}

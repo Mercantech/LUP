@@ -11,6 +11,39 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class HoldStandardQuestUiTests
 {
     [Fact]
+    public async Task PersonalDailyQuestTakesTheStudentDirectlyToTheCorrectProjectLogbook()
+    {
+        using var api = new HoldApi { Teacher = false };
+        var project = Guid.NewGuid();
+        api.Automatic = [new(Guid.NewGuid(), api.HoldId, "Min projektlog", "Skriv om dagens arbejde.", "individual",
+            true, null, CanManage: false, Kind: "daily", AllowedGroupIds: [project], ProjectRequirement: "logbook")];
+        await using var context = await LearningUiTestContext.CreateAsync(api, configure: services => services.AddSingleton<GroupSetsClient>());
+
+        var page = context.Render<HoldQuests>(parameters => parameters.Add(p => p.HoldId, api.HoldId));
+
+        var link = page.WaitForElement($".hq-actions a[href='/projects/group/{project}/notes']");
+        Assert.Equal("Åbn logbog", link.TextContent);
+        Assert.Empty(page.FindAll(".hq-actions button"));
+    }
+
+    [Fact]
+    public async Task TeacherCanOpenButNotEditOrCopyAutomaticQuestsOnTheHold()
+    {
+        using var api = new HoldApi();
+        api.Automatic = [new(Guid.NewGuid(), api.HoldId, "Projektbillede", "Tilføj et billede.", "group", true, null,
+            CanManage: true, ProjectRequirement: "image", ProjectAutomationPaused: true)];
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true,
+            configure: services => services.AddSingleton<GroupSetsClient>());
+
+        var page = context.Render<HoldQuests>(parameters => parameters.Add(p => p.HoldId, api.HoldId));
+
+        var row = page.WaitForElement(".hq-quest");
+        Assert.Contains("Projektquest på pause", row.TextContent);
+        Assert.Equal("Se afleveringer", row.QuerySelector(".hq-actions a")!.TextContent);
+        Assert.Empty(row.QuerySelectorAll(".hq-actions button"));
+    }
+
+    [Fact]
     public async Task TeacherCanAddQuestsFromBothCatalogScopesAndSeeTheDraftsOnTheHold()
     {
         using var api = new HoldApi();
@@ -46,24 +79,26 @@ public sealed class HoldStandardQuestUiTests
     private sealed class HoldApi : HttpMessageHandler
     {
         public Guid HoldId { get; } = Guid.NewGuid();
+        public bool Teacher { get; init; } = true;
         public StandardQuestView Video { get; } = new(Guid.NewGuid(), "Video af dit projekt", "Vis projektet.",
             "individual", "side", false, 1, ["h3"], 150, 40);
         public StandardQuestView Elective { get; } = new(Guid.NewGuid(), "Træn en model", "Test resultatet.",
             "individual", "main", true, 1, ["machine-learning"], 125, 25);
         private readonly StandardQuestView _feedback = new(Guid.NewGuid(), "Giv feedback", "", "individual", "side", false, 1, ["h3"], 40, 20);
         public Guid[] Selected { get; private set; } = [];
+        public QuestView[] Automatic { get; set; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             switch (request.RequestUri!.AbsolutePath)
             {
                 case "/api/quests/holds":
-                    return Json(new[] { new LearningHold(HoldId, "H3", CanManage: true) });
+                    return Json(new[] { new LearningHold(HoldId, "H3", CanManage: Teacher) });
                 case "/api/quests":
                     return Json(new[] { Video, Elective }.Where(q => Selected.Contains(q.Id))
                         .Select(q => new QuestView(Guid.NewGuid(), HoldId, q.Title, q.Description, q.SubmissionMode,
                             Published: false, DeadlineUtc: null, CanManage: true, Kind: q.Kind, Required: q.Required,
-                            RewardXp: q.RewardXp, RewardGold: q.RewardGold)).ToArray());
+                            RewardXp: q.RewardXp, RewardGold: q.RewardGold)).Concat(Automatic).ToArray());
             }
 
             if (request.RequestUri.AbsolutePath != $"/api/holds/{HoldId:D}/standard-quests")

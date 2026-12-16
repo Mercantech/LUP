@@ -119,6 +119,8 @@ public sealed class StudentGroupNavigationTests
                 var value when value == $"/api/notion/holds/{holdId}/members" => members,
                 var value when value == $"/api/notion/holds/{holdId}/groups" => groups,
                 var value when value == $"/api/holds/{holdId}/group-sets" => sets,
+                var value when value == $"/api/github-classroom/holds/{holdId}/group-repositories" && canManage =>
+                    new GroupRepositoryOffer(0, true, [], false, true),
                 _ => throw new InvalidOperationException($"Unexpected request: {request.Method} {request.RequestUri}")
             };
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(body, body.GetType()) });

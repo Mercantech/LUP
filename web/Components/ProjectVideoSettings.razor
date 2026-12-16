@@ -3,8 +3,8 @@
 @implements IDisposable
 
 <section class="video-settings" aria-label="Videoquests">
-    <h3>Quests til demovideo</h3>
-    <p>Vælg de gruppequests, som en ny demovideo kan løse. Hvis flere passer til samme projekt, vælger gruppen én før upload.</p>
+    <h3>Egne quests til demovideo</h3>
+    <p>Hvis du vælger en gruppequest her, erstatter den holdets automatiske videoquest. Hvis flere passer til samme projekt, vælger gruppen én før upload.</p>
     @if (_settings?.Any(s => s.Paused) == true)
     {
         <p role="status">Automatisk godkendelse er sat på pause for holdet. Tidligere videoer bliver ikke godkendt, når den startes igen.</p>
@@ -21,7 +21,7 @@
         var rule = setting.Rule;
         <div class="rule">
             <label>
-                <input type="checkbox" checked="@rule.Enabled" disabled="@_saving"
+                <input type="checkbox" checked="@rule.Enabled" disabled="@(_saving || Disabled)"
                     @onchange="args => Set(rule.QuestId, args.Value is true)" />
                 <span>@rule.Title <small>@rule.QuestId.ToString("N")[..8]</small></span>
             </label>
@@ -45,6 +45,8 @@
 
 @code {
     [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
     private Guid _loaded;
     private readonly CancellationTokenSource _stop = new();
     private ProjectVideoSetting[]? _settings;
@@ -71,7 +73,11 @@
             var settings = await Client.VideoSettings(hold, _stop.Token);
             if (hold != HoldId) return;
             _settings = settings;
-            if (quest.HasValue) _notice = "Reglen er gemt. Ændringen gælder nye videoer.";
+            if (quest.HasValue)
+            {
+                _notice = "Reglen er gemt. Ændringen gælder nye videoer.";
+                await OnChanged.InvokeAsync();
+            }
         }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
         catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException)

@@ -1,10 +1,31 @@
 @using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Notebooks
 @inject LearningClient Client
+@inject NotebookCoverClient Covers
 
 @implements IDisposable
 
 <div class="upload">
-    @if (IsVideo)
+    @if (AutomaticQuest is { Published: true } goal && (!IsVideo || Rules.Length == 0))
+    {
+        <div class="reward" role="status">
+            <a href="@($"/quests/{goal.Id}")">@goal.Title</a>
+            @if (goal.Completed)
+            {
+                <p>Quest løst. I kan stadig uploade en ny version.</p>
+            }
+            else if (AutomationPaused)
+            {
+                <p>Automatisk godkendelse er sat på pause. Filen gemmes kun på projektet.</p>
+            }
+            else
+            {
+                <p>@(IsVideo ? "En gyldig demovideo" : "Et gyldigt projektbillede") løser questen for hele gruppen.</p>
+                <small>Hver elev får kun belønningen én gang.</small>
+            }
+        </div>
+    }
+    else if (IsVideo)
     {
         @if (Rules.Length > 1 || NeedsSelection)
         {
@@ -35,16 +56,51 @@
         else if (NeedsSelection) { <p>Questen fra linket er ikke tilgængelig. Kontrollér, hvilken quest du vil løse.</p> }
         else if (Rules.Length == 0) { <p>Videoen gemmes på projektet. Ingen udgivet videoquest gælder for gruppen lige nu.</p> }
     }
-    <label class="picker">
-        <span>@(IsVideo ? "Vælg demovideo" : "Vælg projektbillede")</span>
-        <InputFile @key="_picker" OnChange="Pick" disabled="@_busy"
-            accept="@(IsVideo ? ".mp4,.webm" : ".jpg,.jpeg,.png,.webp")" />
-        <small>@(IsVideo ? "MP4 eller WebM op til 100 MiB" : "JPG, PNG eller WebP op til 12 MiB og 20 megapixel")</small>
-    </label>
+    @if (_file is ProjectCoverProposal proposal)
+    {
+        <figure class="cover-proposal">
+            <img src="@proposal.PreviewUrl" alt="AI-forslag til gruppens projektbillede" @onerror="PreviewError" />
+            <figcaption>
+                <strong>Forslag · Ikke gemt</strong>
+                <small>@proposal.Basis</small>
+            </figcaption>
+        </figure>
+    }
+    else
+    {
+        <label class="picker">
+            <span>@(IsVideo ? "Vælg demovideo" : "Vælg projektbillede")</span>
+            <InputFile @key="_picker" OnChange="Pick" disabled="@(_busy || _generating)"
+                accept="@(IsVideo ? ".mp4,.webm" : ".jpg,.jpeg,.png,.webp")" />
+            <small>@(IsVideo ? "MP4 eller WebM op til 100 MiB" : "JPG, PNG eller WebP op til 12 MiB og 20 megapixel")</small>
+        </label>
+    }
+    @if (!IsVideo && CoverProject is { CanEdit: true, CanManage: false } project && project.Id == ProjectId && _file == null)
+    {
+        <div class="cover-generation">
+            @if (_generating)
+            {
+                <p role="status">AI laver et forslag. Det kan tage op til to minutter.</p>
+                <button type="button" class="secondary" @onclick="CancelGeneration">Annullér generering</button>
+            }
+            else if (DescriptionChanged || !ProjectQuestWords.HasEnough(project.Description, 1))
+            {
+                <small>Gem en projektbeskrivelse for at få AI til at foreslå et billede.</small>
+                <button type="button" class="secondary edit-description" @onclick="OnDescribe">Redigér beskrivelse</button>
+            }
+            else
+            {
+                <button class="secondary generate-cover" type="button" @onclick="Generate"
+                    aria-describedby="@_aiHint"><UiIcon Name="image" />Generér med AI</button>
+                <small id="@_aiHint">AI får et uddrag af den gemte projektbeskrivelse og kan bruge reponavnet og tekst fra README, hvis projektets GitHub-repo er offentligt.
+                    Fjern personlige oplysninger først. I vælger selv, om forslaget skal bruges.</small>
+            }
+        </div>
+    }
     @if (_file != null)
     {
         <label class="field">@(IsVideo ? "Videotitel" : "Alternativ tekst")
-            <input maxlength="160" placeholder="@(IsVideo ? "Hvad viser videoen?" : "Beskriv billedet for en, der ikke ser det")"
+            <input maxlength="160" required placeholder="@(IsVideo ? "Hvad viser videoen?" : "Beskriv billedet for en, der ikke ser det")"
                 @bind="_title" @bind:event="oninput" @bind:after="NewRequest" disabled="@_busy" />
         </label>
         @if (_busy)
@@ -56,9 +112,9 @@
         }
         <div class="buttons">
             <button type="button" class="action" disabled="@(_busy || string.IsNullOrWhiteSpace(_title) || IsVideo && Rules.Length > 0 && Chosen == null)" @onclick="Send">
-                @(_error != null ? "Prøv igen" : IsVideo ? "Upload demovideo" : "Gem projektbillede")
+                @(_error != null ? "Prøv igen" : IsVideo ? "Upload demovideo" : _file is ProjectCoverProposal ? "Brug projektbilledet" : "Gem projektbillede")
             </button>
-            <button type="button" class="secondary" @onclick="Cancel">Annuller</button>
+            <button type="button" class="secondary" @onclick="Cancel">@(_file is ProjectCoverProposal && !_busy ? "Kassér forslag" : "Annuller")</button>
         </div>
     }
     @if (_error != null) { <p role="alert">@_error</p> }
@@ -67,7 +123,14 @@
 @code {
     [Parameter] public Guid ProjectId { get; set; }
     [Parameter] public bool IsVideo { get; set; }
+    [Parameter] public ProjectCard? CoverProject { get; set; }
+    [Parameter] public bool DescriptionChanged { get; set; }
+    [Parameter] public EventCallback OnDescribe { get; set; }
+    private readonly string _aiHint = $"project-cover-hint-{Guid.NewGuid():N}";
+    private CancellationTokenSource? _generation;
+    private bool _generating;
     [Parameter] public bool AutomationPaused { get; set; }
+    [Parameter] public ProjectQuestSummary? AutomaticQuest { get; set; }
     [Parameter] public ProjectVideoRule[] Rules { get; set; } = [];
     [Parameter] public EventCallback OnReceived { get; set; }
     private IBrowserFile? _file;
@@ -85,10 +148,52 @@
     private Guid? _requested;
     protected override void OnParametersSet()
     {
+        if (!_busy && _file is ProjectCoverProposal proposal && (proposal.Version != CoverProject?.Version || DescriptionChanged))
+        {
+            Reset();
+            _error = "Projektet er ændret. Lav et nyt forslag ud fra den gemte beskrivelse.";
+        }
         if (_requested == RequestedQuest) return;
         _requested = RequestedQuest;
         _quest = RequestedQuest?.ToString();
         NewRequest();
+    }
+
+    private async Task Generate()
+    {
+        if (_busy || _generating || _file != null || IsVideo || CoverProject is not { CanEdit: true, CanManage: false } project ||
+            project.Id != ProjectId || DescriptionChanged || !ProjectQuestWords.HasEnough(project.Description, 1)) return;
+
+        using var request = _generation = new CancellationTokenSource();
+        _error = null;
+        _generating = true;
+        try
+        {
+            var proposal = await Covers.PreviewProjectAsync(project.Id, project.Version, request.Token);
+            if (_disposed || request.IsCancellationRequested) return;
+            if (CoverProject?.Id != project.Id || CoverProject.Version != project.Version || DescriptionChanged)
+            {
+                _error = "Projektet er ændret. Lav et nyt forslag ud fra den gemte beskrivelse.";
+                return;
+            }
+            _file = proposal;
+            _title = "";
+            NewRequest();
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (NotebookCoverException ex) { _error = ex.Message; }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
+        {
+            _error = "Billedet kunne ikke hentes. Prøv igen, eller vælg en fil.";
+        }
+        finally { _generating = false; _generation = null; }
+    }
+    private void CancelGeneration() => _generation?.Cancel();
+    private void PreviewError()
+    {
+        if (_file is not ProjectCoverProposal) return;
+        Reset();
+        _error = "Forslaget kunne ikke vises. Prøv igen, eller vælg en fil.";
     }
 
     private void Pick(InputFileChangeEventArgs args)
@@ -105,7 +210,8 @@
 
     private async Task Send()
     {
-        if (_file == null || _busy) return;
+        if (_file == null || _busy || _generating || string.IsNullOrWhiteSpace(_title) ||
+            IsVideo && Rules.Length > 0 && Chosen == null) return;
         _busy = true;
         _percent = 0;
         _error = null;
@@ -143,5 +249,5 @@
         }
         finally { _busy = false; _active = null; }
     }
-    public void Dispose() { _disposed = true; _active?.Cancel(); }
+    public void Dispose() { _disposed = true; CancelGeneration(); _active?.Cancel(); }
 }

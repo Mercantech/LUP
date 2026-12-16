@@ -33,7 +33,8 @@ public sealed class HoldWorkspaceController(AppDbContext db, CourseAccess access
             .Where(p => p.HoldId == hold.Id && (manage || p.PublishedAtUtc != null))
             .Select(p => new { p.Id, p.Title, p.PublishedTitle, p.UpdatedAtUtc, p.PublishedAtUtc,
                 p.PublishedRevision, p.DraftRevision, p.IconEmojiId, p.PublishedIconEmojiId, p.CoverId, p.PublishedCoverId }).ToListAsync(ct);
-        var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == hold.Id && (manage || q.Published));
+        var questQuery = db.LearningQuests.AsNoTracking().Where(q => q.HoldId == hold.Id && (q.Published || manage && q.ProjectRequirement == null));
+        questQuery = ProjectLogQuests.Current(db, questQuery, Notebooks.NotebookPeriods.LocalDay(DateTimeOffset.UtcNow));
         if (!actualManage) questQuery = new QuestAudienceAccess(db).Readable(questQuery, sub);
         else if (coursePreview) questQuery = QuestAudienceAccess.SharedWithHold(questQuery);
         var quests = await questQuery.ToListAsync(ct);

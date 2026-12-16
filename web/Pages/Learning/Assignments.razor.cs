@@ -63,6 +63,10 @@ public partial class Assignments
     private readonly List<SubmissionFileView> _feedbackFiles = [];
 
     private bool CanManage => !ViewAs.IsActive && _holds.FirstOrDefault(h => h.Id == _holdId)?.CanManage == true;
+    private bool LogbookQuest => _quest?.ProjectRequirement == "logbook";
+    private bool HistoricalLogbook => LogbookQuest && _quest?.OccurrenceDate is { } day
+        && day < DateOnly.FromDateTime(HoldTime.Local(DateTimeOffset.UtcNow));
+    private bool AutomaticQuest => _quest?.ProjectRequirement != null || _submission?.ProjectRequirement != null;
     private string HoldName => _holds.FirstOrDefault(h => h.Id == _holdId)?.Name ?? "Holdet";
     private bool DraftDirty => !ViewAs.IsActive && _submission?.CanEdit == true
         && (_draftText != _submission.DraftText || !_draftFiles.Select(f => f.Id).Order().SequenceEqual(_submission.DraftFiles.Select(f => f.Id).Order()));
@@ -167,6 +171,10 @@ public partial class Assignments
             if (routeQuest is not null)
             {
                 _quest = _quests.FirstOrDefault(q => q.Id == routeQuest.Id);
+                // Old daily logs leave the current list. A personal receipt or feedback link still
+                // uses the individually authorized detail response for that day.
+                if (_quest == null && !ViewAs.IsActive && routeQuest.ProjectRequirement == "logbook"
+                    && routeQuest.Published && routeQuest.HoldId == _holdId) _quest = routeQuest;
                 if (_quest is not null && !ViewAs.IsActive)
                 {
                     _submissions = await Client.Submissions(_quest.Id, ct);
@@ -250,7 +258,7 @@ public partial class Assignments
 
     private async Task StartSubmission()
     {
-        if (ViewAs.IsActive || CanManage || _quest is null || !await DiscardDraft()) return;
+        if (ViewAs.IsActive || CanManage || _quest is null || AutomaticQuest || !await DiscardDraft()) return;
         await Run(async ct =>
         {
             Guid? group = Guid.TryParse(_submissionGroup, out var id) ? id : null;
@@ -406,11 +414,11 @@ public partial class Assignments
         if (_submission is null || !Guid.TryParse(_reviewRevision, out var revisionId)) return;
         Guid? fileId = Guid.TryParse(_reviewFile, out var id) ? id : null;
         var updated = await Client.Review(_submission.Id, new(revisionId, _submission.Version,
-            _reviewText, fileId, string.IsNullOrEmpty(_reviewDecision) ? null : _reviewDecision,
+            _reviewText, fileId, AutomaticQuest || string.IsNullOrEmpty(_reviewDecision) ? null : _reviewDecision,
             _feedbackFiles.Select(f => f.Id).ToArray()), ct);
         ct.ThrowIfCancellationRequested();
         SetSubmission(updated);
-        _notice = "Feedback og vurdering er gemt.";
+        _notice = AutomaticQuest ? "Din kommentar er gemt." : "Feedback og vurdering er gemt.";
     });
 
     private void OpenFile(Guid id) => _viewer = id;

@@ -1,0 +1,84 @@
+@using System.Globalization
+
+<div class="log-calendar">
+    <div class="month-nav">
+        <button type="button" class="previous" aria-label="Forrige måned" disabled="@(Busy || First <= Book.StartsOn)" @onclick="() => Step(-1)">
+            <UiIcon Name="chevron" />
+        </button>
+        <strong aria-live="polite">@First.ToString("MMMM yyyy", Danish)</strong>
+        <button type="button" class="next" aria-label="Næste måned" disabled="@(Busy || Last >= Book.EndsOn)" @onclick="() => Step(1)">
+            <UiIcon Name="chevron" />
+        </button>
+    </div>
+    <div class="days" role="group" aria-label="Vælg en dag i logbogen">
+        @foreach (var label in Weekdays) { <span aria-hidden="true">@label</span> }
+        @for (int i = 0; i < ((int)First.DayOfWeek + 6) % 7; i++) { <span aria-hidden="true"></span> }
+        @for (int i = 0; i < Last.Day; i++)
+        {
+            var day = First.AddDays(i);
+            var active = day >= Book.StartsOn && day <= Book.EndsOn;
+            var written = Book.WrittenDays.Contains(day);
+            var completed = Book.CompletedDays.Contains(day);
+            var draft = DraftDays.Contains(day);
+            var status = draft ? "kladde" : completed ? "quest løst" : written ? "log gemt" : day > Book.Today ? "fremtidig dag" : "ingen log";
+            @if (active || written)
+            {
+                <button type="button" data-date="@Iso(day)" class="day @(written ? "written" : "") @(completed ? "done" : "") @(draft ? "draft" : "")"
+                        aria-label="@($"{day.ToString("D", Danish)}, {status}")" aria-pressed="@(day == Book.Date ? "true" : "false")"
+                        aria-current="@(day == Book.Today ? "date" : null)" disabled="@Busy" @onclick="() => Select.InvokeAsync(day)">
+                    @day.Day
+                    @if (completed && !draft) { <UiIcon Name="check" /> }
+                </button>
+            }
+            else { <span class="outside" aria-hidden="true">@day.Day</span> }
+        }
+    </div>
+    <div class="key">
+        <span><i></i>Gemt</span>
+        <span><UiIcon Name="check" />Quest løst</span>
+        @if (DraftDays.Count > 0) { <span><i class="draft"></i>Kladde</span> }
+    </div>
+    <div class="date-tools">
+        <label>Gå til dato
+            <input type="date" disabled="@Busy" min="@Iso(Book.StartsOn)" max="@Iso(Book.EndsOn)"
+                   value="@Iso(Anchor)" @onchange="PickDate" />
+        </label>
+        @if (Book.Today >= Book.StartsOn && Book.Today <= Book.EndsOn)
+        {
+            <button type="button" class="secondary" disabled="@Busy" @onclick="() => Select.InvokeAsync(Book.Today)">I dag</button>
+        }
+    </div>
+    @if (History.Length > 0)
+    {
+        <label class="history">Indlæg uden for perioden
+            <select disabled="@Busy" @onchange="PickDate" value="@Iso(Book.Date)">
+                <option value="">Vælg indlæg</option>
+                @foreach (var date in History) { <option value="@Iso(date)">@date.ToString("d. MMMM yyyy", Danish)</option> }
+            </select>
+        </label>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ProjectLogbook Book { get; set; } = null!;
+    [Parameter, EditorRequired] public EventCallback<DateOnly> Select { get; set; }
+    [Parameter, EditorRequired] public IReadOnlySet<DateOnly> DraftDays { get; set; } = new HashSet<DateOnly>();
+    [Parameter] public bool Busy { get; set; }
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private static readonly string[] Weekdays = ["Ma", "Ti", "On", "To", "Fr", "Lø", "Sø"];
+    private DateOnly Anchor => Clamp(Book.Date);
+    private DateOnly First => new(Anchor.Year, Anchor.Month, 1);
+    private DateOnly Last => new(Anchor.Year, Anchor.Month, DateTime.DaysInMonth(Anchor.Year, Anchor.Month));
+    private DateOnly[] History = [];
+
+    protected override void OnParametersSet() =>
+        History = Book.WrittenDays.Where(d => d < Book.StartsOn || d > Book.EndsOn).OrderDescending().ToArray();
+
+    private DateOnly Clamp(DateOnly day) => day < Book.StartsOn ? Book.StartsOn : day > Book.EndsOn ? Book.EndsOn : day;
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private Task Step(int months) => Select.InvokeAsync(Clamp(Anchor.AddMonths(months)));
+    private Task PickDate(ChangeEventArgs args) =>
+        DateOnly.TryParseExact(args.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+        && (day == Clamp(day) || History.Contains(day)) ? Select.InvokeAsync(day) : Task.CompletedTask;
+}

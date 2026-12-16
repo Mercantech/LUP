@@ -120,7 +120,7 @@ public sealed partial class GitHubClassroomController(AppDbContext db, CourseAcc
     public async Task<IActionResult> Save(Guid id, SaveGitHubClassroomAssignment body, CancellationToken ct)
     {
         var quest = await db.LearningQuests.AsNoTracking().SingleOrDefaultAsync(q => q.Id == id, ct);
-        if (quest is null || !await access.CanManageAsync(quest.HoldId, User, ct)) return NotFound();
+        if (quest is null || quest.ProjectRequirement != null || !await access.CanManageAsync(quest.HoldId, User, ct)) return NotFound();
         var binding = await OwnBinding(quest.HoldId, body.OrganizationId, ct);
         if (binding is null) return NotFound();
         if (body.MaxTeamSize is < 1 or > 100 || (body.Slug is not null && (body.Slug.Length > 60 || Slugify(body.Slug).Length == 0)))

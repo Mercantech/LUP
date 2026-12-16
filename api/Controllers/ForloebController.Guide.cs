@@ -95,6 +95,7 @@ public partial class ForloebController
             (!setup.AllowEmpty && setup.TemplateNames().Length == 0) || setup.CourseTitle is not { Length: <= 200 } ||
             setup.Goals is not { Length: <= 8000 } || setup.GroupSet is not { Length: <= 120 })
             return BadRequest(new { error = "invalid_guide" });
+        if (!ProjectQuestDefaults.Valid(setup.ProjectQuests)) return BadRequest(new { error = "invalid_readme_words" });
         var fingerprint = Fingerprint(setup);
         // Keep the original request unchanged for idempotent retries after a concurrent save.
         if (setup.GroupMode is "solo" or "random")
@@ -229,6 +230,8 @@ public partial class ForloebController
                 setup.PublishVideo, setup.DeadlineUtc, GroupSetId: setup.LimitToSet ? setId : null,
                 RewardXp: setup.Xp, RewardGold: setup.Gold, ProjectVideo: true)));
         }
+        var customVideo = db.LearningQuests.Local.Any(q => q.HoldId == hold.Id && q.ProjectVideo);
+        ProjectQuestDefaults.Apply(db, hold.Id, setup.ProjectQuests, 1, customVideo, []);
         var draft = await db.ProjectHoldDrafts.SingleOrDefaultAsync(d => d.TeacherSub == owner, ct);
         if (draft != null && JsonSerializer.Deserialize<ProjectHoldGuide>(draft.Content)?.RequestId == setup.RequestId)
         {

@@ -67,7 +67,7 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
     }
 
     private async Task<LearningGroupView> Group() =>
-        Value<LearningGroupView>(await Groups().Create(new(holdId, "Hold 1", [studentMember, peerMember]), default));
+        Value<LearningGroupView>(await Groups().Create(new(holdId, "Hold 1", [studentMember, peerMember], Repository: new(null, 0)), default));
 
     private async Task<SubmissionView> Draft(QuestView quest, Guid? group = null)
     {
@@ -342,6 +342,6 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
         var otherMember = new Membership { Id = Guid.NewGuid(), Hold = otherHold, UserSub = Guid.NewGuid() };
         db.Memberships.Add(otherMember);
         await db.SaveChangesAsync();
-        Assert.IsType<BadRequestObjectResult>(await Groups().Create(new(holdId, "Forkert", [studentMember, otherMember.Id]), default));
+        Assert.IsType<BadRequestObjectResult>(await Groups().Create(new(holdId, "Forkert", [studentMember, otherMember.Id], Repository: new(null, 0)), default));
     }
 }

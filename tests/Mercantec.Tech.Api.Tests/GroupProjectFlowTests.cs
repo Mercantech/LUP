@@ -49,18 +49,18 @@ public sealed partial class GroupProjectFlowTests : IAsyncLifetime
     private NotionGroupsController Groups() => As(new NotionGroupsController(db, new(db)), teacher);
     private static T Value<T>(IActionResult result) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(result).Value);
     private async Task<NotionGroupView> Create(string name, params Guid[] members) =>
-        Value<NotionGroupView>(await Groups().Create(hold, new(name, members, RequestId: Guid.NewGuid()), default));
+        Value<NotionGroupView>(await Groups().Create(hold, new(name, members, RequestId: Guid.NewGuid(), Repository: new(null, 0)), default));
 
     [Fact]
     public async Task Both_group_entry_points_reuse_the_same_request_and_solo_project_even_after_a_rename()
     {
         var key = Guid.NewGuid();
-        var request = new SaveNotionGroup("Solo", [noorId], RequestId: key);
+        var request = new SaveNotionGroup("Solo", [noorId], RequestId: key, Repository: new(null, 0));
         var first = Value<NotionGroupView>(await Groups().Create(hold, request, default));
         db.ChangeTracker.Clear();
         var retried = Value<NotionGroupView>(await Groups().Create(hold, request, default));
         var direct = As(new GroupsController(db, new(db)), teacher);
-        var third = Value<LearningGroupView>(await direct.Create(new(hold, "Solo", [noorId], RequestId: key), default));
+        var third = Value<LearningGroupView>(await direct.Create(new(hold, "Solo", [noorId], RequestId: key, Repository: new(null, 0)), default));
         Assert.Equal(first.Id, retried.Id);
         Assert.Equal(first.Id, third.Id);
         Assert.IsType<ConflictObjectResult>(await Groups().Create(hold, request with { Name = "Ændret" }, default));
@@ -82,7 +82,7 @@ public sealed partial class GroupProjectFlowTests : IAsyncLifetime
     [Fact]
     public async Task Batch_persists_all_or_none_and_does_not_duplicate_projects_on_replay()
     {
-        var batch = new SaveNotionGroupBatch([new("Solo", [noorId]), new("Par", [aliId, majaId])], RequestId: Guid.NewGuid());
+        var batch = new SaveNotionGroupBatch([new("Solo", [noorId]), new("Par", [aliId, majaId])], RequestId: Guid.NewGuid(), Repository: new(null, 0));
         var invalid = batch with { Groups = [new("Solo", [noorId]), new("Par", [aliId, Guid.NewGuid()])] };
         Assert.IsType<BadRequestObjectResult>(await Groups().CreateBatch(hold, invalid, default));
         Assert.Empty(await db.LearningGroups.ToArrayAsync());
@@ -157,8 +157,8 @@ public sealed partial class GroupProjectFlowTests : IAsyncLifetime
         var sets = As(new GroupSetsController(db, new(db)), teacher);
         var first = Value<GroupSetView>(await sets.Create(hold, new("Mandag"), default));
         var second = Value<GroupSetView>(await sets.Create(hold, new("Tirsdag"), default));
-        var a = Value<NotionGroupView>(await Groups().Create(hold, new("Gruppe", [aliId], GroupSetId: first.Id), default));
-        var b = Value<NotionGroupView>(await Groups().Create(hold, new("Gruppe", [aliId], GroupSetId: second.Id), default));
+        var a = Value<NotionGroupView>(await Groups().Create(hold, new("Gruppe", [aliId], GroupSetId: first.Id, Repository: new(null, 0)), default));
+        var b = Value<NotionGroupView>(await Groups().Create(hold, new("Gruppe", [aliId], GroupSetId: second.Id, Repository: new(null, 0)), default));
         Assert.Equal(2, Value<GroupProjectBoard>(await Projects(ali).List(null, default)).Projects.Length);
         var archived = Value<GroupSetView>(await sets.Update(hold, first.Id, new(first.Name, true, first.Version), default));
         Assert.IsType<NotFoundResult>(await Projects(ali).Get(a.Id, default));
@@ -184,7 +184,8 @@ public sealed partial class GroupProjectFlowTests : IAsyncLifetime
         var initial = Value<ProjectCard>(await Projects(teacher).Get(group.Id, default));
         Assert.True(initial.CanManage);
         Assert.DoesNotContain(initial.Courses, c => c.Selected || c.Id == foreign.Id);
-        Assert.Empty(initial.Quests);
+        Assert.Equal(4, initial.Quests.Length);
+        Assert.All(initial.Quests, q => Assert.NotNull(q.ProjectRequirement));
         var request = new EditGroupProject("Webprojekt", "CSS", initial.Version, [web.Id, design.Id, draft.Id]);
         Assert.IsType<ForbidResult>(await Projects(maja).Edit(group.Id, request, default));
         Assert.IsType<BadRequestObjectResult>(await Projects(teacher).Edit(group.Id, request with { CourseIds = [foreign.Id] }, default));
@@ -194,7 +195,7 @@ public sealed partial class GroupProjectFlowTests : IAsyncLifetime
         Assert.All(visible.Courses, c => Assert.True(c.Selected));
         Assert.DoesNotContain(visible.Courses, c => c.Id == draft.Id);
         Assert.Equal("CSS", visible.Courses.Single(c => c.Id == web.Id).Goals);
-        Assert.Equal(quest.Id, Assert.Single(visible.Quests).Id);
+        Assert.Equal(quest.Id, Assert.Single(visible.Quests, q => q.ProjectRequirement == null).Id);
         Assert.Equal(["Ali", "Noor"], Value<GroupProjectBoard>(await Projects(teacher).List(hold, default)).Ungrouped);
     }
 

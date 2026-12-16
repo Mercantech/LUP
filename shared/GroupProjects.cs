@@ -8,10 +8,11 @@ public sealed record ProjectCard(Guid Id, Guid HoldId, Guid WorkspaceId, string 
     int Version, bool CanManage, bool CanEdit, string[] Members, string[] Subjects, ProjectCourseOption[] Courses,
     Guid? CoverId, int VideoCount, int PageCount, string GitStatus, string ReadmeStatus, bool MissingAccess,
     ProjectQuestSummary[] Quests, bool Imported, bool GitPaused, bool Processing, string? CoverAlt = null,
-    int GroupVersion = 0, string? GroupTitlePattern = null);
+    int GroupVersion = 0, string? GroupTitlePattern = null, bool AutomationPaused = false);
 public sealed record ProjectCourseOption(Guid Id, string Title, string Goals, bool Selected, bool Published);
 public sealed record ProjectQuestSummary(Guid Id, string Title, DateTimeOffset? DeadlineUtc, bool Video, bool Published,
-    Guid? SubmissionId, int Revision, Guid[] ApprovedMembers, int FeedbackCount);
+    Guid? SubmissionId, int Revision, Guid[] ApprovedMembers, int FeedbackCount, string? ProjectRequirement = null,
+    int? ProjectMinWords = null, int? WordCount = null, bool Completed = false, bool TemplateReadme = false);
 public sealed record EditGroupProject(string Title, string Description, int Version, Guid[]? CourseIds = null,
     DateOnly? StartsOn = null, DateOnly? EndsOn = null, string? GroupName = null, int? GroupVersion = null)
 {

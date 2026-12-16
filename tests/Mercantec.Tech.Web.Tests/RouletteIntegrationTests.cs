@@ -72,12 +72,23 @@ public sealed class RouletteIntegrationTests
             await click.WaitAsync(TimeSpan.FromSeconds(5));
         }
         await FinishRound();
+        page.WaitForElement(".repository-select").Change("standard");
+        Assert.False(Button(page, "Gem runden på holdet").HasAttribute("disabled"));
         await Button(page, "Ny runde").ClickAsync(new MouseEventArgs());
         await FinishRound();
         await Button(page, "Overblik").ClickAsync(new MouseEventArgs());
 
         IElement Round(int number) => page.FindAll(".roulette-overview-round")
             .Single(round => round.QuerySelector("h3")!.TextContent.Trim() == $"Runde {number}");
+        IElement Save(int number) => Round(number).QuerySelector(".roulette-save-action button")!;
+        page.WaitForAssertion(() => Assert.False(Save(1).HasAttribute("disabled")));
+        Assert.True(Save(2).HasAttribute("disabled"));
+        Assert.Empty(api.SetRequests);
+        Assert.Empty(api.GroupBatches);
+        Round(2).QuerySelector(".repository-select")!.Change(RouletteApi.Template);
+        page.WaitForAssertion(() => Assert.Contains("Program.cs", Round(2).QuerySelector(".repository-tree")!.TextContent));
+        Assert.False(Save(2).HasAttribute("disabled"));
+        Assert.DoesNotContain("Program.cs", Round(1).TextContent);
         const string enteredName = "QA · Røst og rulning";
         Round(2).QuerySelector(".roulette-destination input")!.Change(enteredName);
         Assert.Equal(enteredName, Round(2).QuerySelector(".roulette-destination input")!.GetAttribute("value"));
@@ -88,10 +99,114 @@ public sealed class RouletteIntegrationTests
         Assert.Equal(enteredName, Assert.Single(api.SetRequests).Name);
         var batch = Assert.Single(api.GroupBatches);
         Assert.Equal(api.CreatedSetId, batch.GroupSetId);
+        Assert.Equal(new ChooseProjectRepository(RouletteApi.Template, api.OfferVersion), batch.Repository);
+        Assert.All(batch.Groups, group => Assert.Null(group.Repository));
         Assert.All(batch.Groups, group => Assert.False(string.IsNullOrWhiteSpace(group.Name)));
         Assert.Equal(batch.Groups.Length, batch.Groups.Select(group => group.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Contains($"Gemt i {enteredName}", Round(2).TextContent);
         Assert.NotNull(Round(1).QuerySelector(".roulette-destination input"));
+    }
+
+    [Fact]
+    public async Task An_empty_or_outdated_repository_choice_does_not_even_create_the_group_set()
+    {
+        using var api = new RouletteApi { MemberCount = 6 };
+        var module = new ControlledModule();
+        using var context = await CreateContext(api, module);
+        var page = context.Render<Roulette>(p => p.Add(x => x.HoldId, api.HoldId));
+        await SpinOnce(page, module);
+        Assert.Empty(page.FindAll(".repository-select"));
+        await SpinOnce(page, module);
+        var picker = page.WaitForElement(".repository-select");
+        Assert.True(Button(page, "Gem runden på holdet").HasAttribute("disabled"));
+        picker.Change("standard");
+        page.Find(".repository-select").Change("");
+        Assert.True(Button(page, "Gem runden på holdet").HasAttribute("disabled"));
+        page.Find(".repository-select").Change(RouletteApi.Template);
+        page.WaitForElement(".repository-tree");
+        api.OfferVersion++;
+        await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+        page.WaitForAssertion(() => Assert.Contains("ændret", page.Find(".roulette-save-error").TextContent));
+        Assert.Empty(page.FindAll(".repository-tree"));
+        Assert.True(Button(page, "Gem runden på holdet").HasAttribute("disabled"));
+        Assert.Empty(api.SetRequests);
+        Assert.Empty(api.GroupBatches);
+
+        page.Find(".repository-select").Change("standard");
+        await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+        Assert.Single(api.SetRequests);
+        var saved = Assert.Single(api.GroupBatches);
+        Assert.Equal(new ChooseProjectRepository(null, api.OfferVersion), saved.Repository);
+        Assert.Equal(2, saved.Groups.Length);
+        Assert.All(saved.Groups, group => Assert.Null(group.Repository));
+    }
+
+    [Theory]
+    [InlineData("repository_required")]
+    [InlineData("invalid_repository")]
+    [InlineData("repository_options_changed")]
+    public async Task Rejected_batch_requires_a_fresh_choice_and_keeps_the_already_created_set(string error)
+    {
+        using var api = new RouletteApi { MemberCount = 3, RejectBatch = error };
+        var module = new ControlledModule();
+        using var context = await CreateContext(api, module);
+        var page = context.Render<Roulette>(p => p.Add(x => x.HoldId, api.HoldId));
+        await SpinOnce(page, module);
+        page.WaitForElement(".repository-select").Change(RouletteApi.Template);
+        page.WaitForElement(".repository-tree");
+        await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+
+        page.WaitForElement(".roulette-save-error");
+        Assert.Empty(page.FindAll(".repository-tree"));
+        Assert.True(Button(page, "Gem runden på holdet").HasAttribute("disabled"));
+        Assert.Equal(RouletteApi.Template, Assert.Single(api.GroupBatches).Repository!.Template);
+        api.RejectBatch = null;
+        page.Find(".repository-select").Change("standard");
+        await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+        Assert.Single(api.SetRequests);
+        Assert.Equal(2, api.GroupBatches.Count);
+        Assert.Equal(api.CreatedSetId, api.GroupBatches.Last().GroupSetId);
+        Assert.Equal(new ChooseProjectRepository(null, api.OfferVersion), api.GroupBatches.Last().Repository);
+    }
+
+    [Fact]
+    public async Task Restoring_after_a_lost_response_retries_the_original_template_and_request_even_if_offers_changed()
+    {
+        using var api = new RouletteApi { MemberCount = 3, FailGroupBatch = true };
+        var module = new ControlledModule();
+        using var context = await CreateContext(api, module);
+        var page = context.Render<Roulette>(p => p.Add(x => x.HoldId, api.HoldId));
+        await SpinOnce(page, module);
+        page.WaitForElement(".repository-select").Change(RouletteApi.Template);
+        page.WaitForElement(".repository-tree");
+        await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+        var first = Assert.Single(api.GroupBatches);
+        var session = Assert.IsType<string>(module.Calls.Last(c => c.Identifier == "saveSession").Arguments[1]);
+
+        api.FailGroupBatch = false;
+        api.OfferVersion++;
+        var reloaded = new ControlledModule { Session = session };
+        using var restored = await CreateContext(api, reloaded);
+        var retry = restored.Render<Roulette>(p => p.Add(x => x.HoldId, api.HoldId));
+        Assert.Contains(RouletteApi.Template, retry.WaitForElement(".roulette-retry").TextContent);
+        Assert.Empty(retry.FindAll(".repository-select"));
+        await Button(retry, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
+        Assert.Single(api.SetRequests);
+        Assert.Equal(2, api.GroupBatches.Count);
+        Assert.Equal(first.RequestId, api.GroupBatches.Last().RequestId);
+        Assert.Equal(first.Repository, api.GroupBatches.Last().Repository);
+        Assert.Equal(first.GroupSetId, api.GroupBatches.Last().GroupSetId);
+    }
+
+    private static async Task SpinOnce(IRenderedComponent<Roulette> page, ControlledModule module)
+    {
+        page.WaitForAssertion(() => Assert.False(page.Find(".roulette-spin").HasAttribute("disabled")));
+        var click = page.Find(".roulette-spin").ClickAsync(new MouseEventArgs());
+        await module.WaitForSpin();
+        module.CompleteSpin();
+        await module.WaitForSpeech();
+        module.CompleteSpeech();
+        await click.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     [Fact]
@@ -467,19 +582,27 @@ public sealed class RouletteIntegrationTests
         module.CompleteSpeech();
         await spin.WaitAsync(TimeSpan.FromSeconds(5));
 
+        page.WaitForElement(".repository-select").Change("standard");
         api.FailGroupBatch = true;
         await Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
-        Assert.Single(api.GroupBatches);
+        var attempted = Assert.Single(api.GroupBatches);
+        Assert.Equal(new ChooseProjectRepository(null, api.OfferVersion), attempted.Repository);
+        Assert.Empty(page.FindAll(".repository-select"));
+        Assert.Contains("Standardrepo", page.Find(".roulette-retry").TextContent);
         Assert.DoesNotContain(module.Announcements, call => AnnouncementClips(call).Contains(CueUrl("round-saved")));
         api.FailGroupBatch = false;
         var save = Button(page, "Gem runden på holdet").ClickAsync(new MouseEventArgs());
         await module.WaitForSpeech();
         Assert.Equal(2, api.GroupBatches.Count);
+        Assert.Single(api.SetRequests);
+        Assert.Equal(attempted.Repository, api.GroupBatches.Last().Repository);
+        Assert.Equal(attempted.RequestId, api.GroupBatches.Last().RequestId);
         Assert.Equal(new[] { CueUrl("round-saved") }, AnnouncementClips(module, 3));
         Assert.Contains("Gemt i", page.Find(".roulette-save-round").TextContent);
         module.CompleteSpeech();
         await save.WaitAsync(TimeSpan.FromSeconds(5));
-        await Button(page, "Runden er gemt").ClickAsync(new MouseEventArgs());
+        Assert.True(Button(page, "Runden er gemt").HasAttribute("disabled"));
+        Assert.Empty(page.FindAll(".roulette-save-action button"));
         Assert.Equal(2, api.GroupBatches.Count);
         Assert.Single(module.Announcements, call => AnnouncementClips(call).Contains(CueUrl("round-saved")));
     }
@@ -523,6 +646,7 @@ public sealed class RouletteIntegrationTests
         public ConcurrentQueue<JsCall> BrowserCalls { get; } = new();
         public ConcurrentQueue<string> ImportedScripts { get; } = new();
         public string Theme { get; set; } = "system";
+        public string? Session { get; init; }
         public int SpinCount => Calls.Count(c => c.Identifier == "spin");
         public int BrowserSpeechCount => Calls.Count(c => c.Identifier == "playBrowserSpeech");
         public int LocalSpeechCount => Calls.Count(c => c.Identifier == "playSpeechSegments");
@@ -541,6 +665,9 @@ public sealed class RouletteIntegrationTests
             object? result = null;
             switch (identifier)
             {
+                case "loadSession":
+                    result = Session;
+                    break;
                 case "spin":
                     var spin = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     _spins.Enqueue(spin);
@@ -633,6 +760,9 @@ public sealed class RouletteIntegrationTests
         public bool CanManage { get; set; } = true;
         public bool SpeechAvailable { get; set; }
         public bool CueBankAvailable { get; set; }
+        public const string Template = "Mercantec-GHC/spil-starter";
+        public int OfferVersion { get; set; } = 7;
+        public string? RejectBatch { get; set; }
         public bool FailGroupBatch { get; set; }
         public int MemberCount { get; set; } = 9;
         public Guid CreatedSetId { get; } = Guid.NewGuid();
@@ -655,6 +785,14 @@ public sealed class RouletteIntegrationTests
                     return SpeechAvailable ? Response(VoiceManifest()) : new(HttpStatusCode.NotFound);
                 if (path == RouletteAnnouncementCatalog.ManifestPath)
                     return CueBankAvailable ? Response(AnnouncementManifest()) : new(HttpStatusCode.NotFound);
+                if (path == $"github-classroom/holds/{HoldId}/group-repositories" ||
+                    path == $"github-classroom/holds/{OtherHoldId}/group-repositories")
+                    return Response(new GroupRepositoryOffer(OfferVersion, true, [new(Template, "Spil", [])], false, false));
+                if (path == $"github-classroom/holds/{HoldId}/group-repositories/preview")
+                {
+                    Assert.Equal($"?version={OfferVersion}&template={Uri.EscapeDataString(Template)}", request.RequestUri.Query);
+                    return Response(new GroupRepositoryTree(Template, ["src/Program.cs", "README.md"], false));
+                }
                 if (path == "notion/holds") return Response(new[] {
                     new NotionHold(HoldId, "Testholdet", CanManage), new NotionHold(OtherHoldId, "Det nye hold", CanManage) });
                 if (path == $"notion/holds/{HoldId}/members") return Response(_members.Take(MemberCount).ToArray());
@@ -674,6 +812,8 @@ public sealed class RouletteIntegrationTests
             {
                 var body = (await request.Content!.ReadFromJsonAsync<SaveNotionGroupBatch>(cancellationToken))!;
                 GroupBatches.Enqueue(body);
+                if (RejectBatch is { } rejection)
+                    return new(HttpStatusCode.Conflict) { Content = JsonContent.Create(new { error = rejection }) };
                 if (FailGroupBatch) return new(HttpStatusCode.ServiceUnavailable) { Content = JsonContent.Create(new { error = "try_again" }) };
                 return Response(body.Groups.Select((group, index) => new NotionGroupView(Guid.NewGuid(), HoldId,
                     group.Name ?? ProjectNames.Group(body.RequestId ?? Guid.Empty, index), 0,

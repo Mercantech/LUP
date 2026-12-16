@@ -9,6 +9,10 @@ public sealed partial class LearningClient
 {
     public Task<ProjectMediaView> ProjectMedia(Guid id, CancellationToken ct) =>
         Get<ProjectMediaView>($"projects/group/{id}/media", ct);
+    public Task<ProjectQuestSettings> AutomaticQuests(Guid holdId, CancellationToken ct) =>
+        Get<ProjectQuestSettings>($"projects/hold/{holdId}/automatic-quests", ct);
+    public Task<ProjectQuestSettings> SaveAutomaticQuests(Guid holdId, ProjectQuestSettings settings, CancellationToken ct) =>
+        Send<ProjectQuestSettings>(HttpMethod.Put, $"projects/hold/{holdId}/automatic-quests", settings, ct);
     public Task<ProjectVideoSetting[]> VideoSettings(Guid holdId, CancellationToken ct) =>
         Get<ProjectVideoSetting[]>($"holds/{holdId}/project-video", ct);
     public Task<bool> SetVideoRule(Guid holdId, Guid questId, bool enabled, CancellationToken ct) =>

@@ -56,22 +56,22 @@ public sealed class NotionGroupsMediaTests : IAsyncLifetime
     public async Task GroupsPersistShadowMembershipsAndValidateClassroomBoundary()
     {
         var api = Groups(teacher, true);
-        var group = Value<NotionGroupView>(await api.Create(holdId, new("Projekt 1", [studentId, shadowId]), default));
+        var group = Value<NotionGroupView>(await api.Create(holdId, new("Projekt 1", [studentId, shadowId], Repository: new(null, 0)), default));
         Assert.Equal(2, group.Members.Length);
         var read = Assert.Single(Value<NotionGroupView[]>(await api.Groups(holdId, default)));
         Assert.Equal(group.Id, read.Id);
         Assert.Contains(read.Members, m => m.Id == shadowId);
-        Assert.IsType<BadRequestObjectResult>(await api.Create(holdId, new("Forkert hold", [otherStudentId]), default));
-        Assert.IsType<BadRequestObjectResult>(await api.Create(holdId, new("Dublet", [studentId, studentId]), default));
+        Assert.IsType<BadRequestObjectResult>(await api.Create(holdId, new("Forkert hold", [otherStudentId], Repository: new(null, 0)), default));
+        Assert.IsType<BadRequestObjectResult>(await api.Create(holdId, new("Dublet", [studentId, studentId], Repository: new(null, 0)), default));
         Assert.IsType<NotFoundResult>(await Groups(outsider, true).Groups(holdId, default));
-        Assert.IsType<NotFoundResult>(await Groups(student).Create(holdId, new("Elev", [studentId]), default));
+        Assert.IsType<NotFoundResult>(await Groups(student).Create(holdId, new("Elev", [studentId], Repository: new(null, 0)), default));
     }
 
     [Fact]
     public async Task GroupUpdatesRejectStaleVersionsAndRosterShowsSavedGroups()
     {
         var api = Groups(teacher, true);
-        var group = Value<NotionGroupView>(await api.Create(holdId, new("Projekt", [studentId]), default));
+        var group = Value<NotionGroupView>(await api.Create(holdId, new("Projekt", [studentId], Repository: new(null, 0)), default));
         var update = Value<NotionGroupView>(await api.Update(holdId, group.Id, new("Projekt nyt", [studentId, shadowId], group.Version), default));
         Assert.Equal(1, update.Version);
         Assert.Equal(2, update.Members.Length);
@@ -87,8 +87,8 @@ public sealed class NotionGroupsMediaTests : IAsyncLifetime
     public async Task StudentsOnlySeeGroupsTheyBelongTo()
     {
         var api = Groups(teacher, true);
-        var own = Value<NotionGroupView>(await api.Create(holdId, new("Fælles", [studentId, shadowId]), default));
-        await api.Create(holdId, new("Anden gruppe", [shadowId]), default);
+        var own = Value<NotionGroupView>(await api.Create(holdId, new("Fælles", [studentId, shadowId], Repository: new(null, 0)), default));
+        await api.Create(holdId, new("Anden gruppe", [shadowId], Repository: new(null, 0)), default);
         var visible = Value<NotionGroupView[]>(await Groups(student).Groups(holdId, default));
         Assert.Equal(own.Id, Assert.Single(visible).Id);
         var profile = Value<NotionStudentProfile>(await Groups(student).Member(holdId, shadowId, default));
@@ -99,9 +99,9 @@ public sealed class NotionGroupsMediaTests : IAsyncLifetime
     public async Task RouletteBatchPreservesPreviousGroupsAndUsesSameGroupsAsQuests()
     {
         var api = Groups(teacher, true);
-        var original = Value<NotionGroupView>(await api.Create(holdId, new("Tidligere gruppe", [studentId, shadowId]), default));
+        var original = Value<NotionGroupView>(await api.Create(holdId, new("Tidligere gruppe", [studentId, shadowId], Repository: new(null, 0)), default));
         var added = Value<NotionGroupView[]>(await api.CreateBatch(holdId,
-            new([new("Runde 2 A", [studentId]), new("Runde 2 B", [shadowId])]), default));
+            new([new("Runde 2 A", [studentId]), new("Runde 2 B", [shadowId])], Repository: new(null, 0)), default));
         Assert.Equal(2, added.Length);
         var groups = Value<NotionGroupView[]>(await api.Groups(holdId, default));
         Assert.Equal(3, groups.Length);
@@ -117,15 +117,15 @@ public sealed class NotionGroupsMediaTests : IAsyncLifetime
     {
         var api = Groups(teacher, true);
         Assert.IsType<BadRequestObjectResult>(await api.CreateBatch(holdId,
-            new([new("Gyldig", [studentId]), new("Udenfor holdet", [otherStudentId])]), default));
+            new([new("Gyldig", [studentId]), new("Udenfor holdet", [otherStudentId])], Repository: new(null, 0)), default));
         Assert.Empty(await db.LearningGroups.ToArrayAsync());
         Assert.IsType<BadRequestObjectResult>(await api.CreateBatch(holdId,
-            new([new("A", [studentId]), new("B", [studentId])]), default));
+            new([new("A", [studentId]), new("B", [studentId])], Repository: new(null, 0)), default));
         Assert.IsType<BadRequestObjectResult>(await api.CreateBatch(holdId,
-            new([new("Samme", [studentId]), new(" samme ", [shadowId])]), default));
-        Assert.IsType<BadRequestObjectResult>(await api.CreateBatch(holdId, new([]), default));
-        Assert.IsType<NotFoundResult>(await Groups(student).CreateBatch(holdId, new([new("A", [studentId])]), default));
-        Assert.IsType<NotFoundResult>(await Groups(outsider, true).CreateBatch(holdId, new([new("A", [studentId])]), default));
+            new([new("Samme", [studentId]), new(" samme ", [shadowId])], Repository: new(null, 0)), default));
+        Assert.IsType<BadRequestObjectResult>(await api.CreateBatch(holdId, new([], Repository: new(null, 0)), default));
+        Assert.IsType<NotFoundResult>(await Groups(student).CreateBatch(holdId, new([new("A", [studentId])], Repository: new(null, 0)), default));
+        Assert.IsType<NotFoundResult>(await Groups(outsider, true).CreateBatch(holdId, new([new("A", [studentId])], Repository: new(null, 0)), default));
         Assert.Empty(await db.LearningGroups.ToArrayAsync());
     }
 

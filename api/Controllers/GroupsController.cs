@@ -2,6 +2,7 @@ using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Learning;
+using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Mercantec.Tech.Api.Controllers;
 
 [ApiController, Authorize, Route("api/groups")]
-public sealed class GroupsController(AppDbContext db, CourseAccess access) : ControllerBase
+public sealed class GroupsController(AppDbContext db, CourseAccess access, GitHubClassroomClient? github = null) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(Guid holdId, CancellationToken ct)
@@ -27,15 +28,15 @@ public sealed class GroupsController(AppDbContext db, CourseAccess access) : Con
     public async Task<IActionResult> Create(SaveLearningGroup request, CancellationToken ct)
     {
         if (!await access.CanManageAsync(request.HoldId, User, ct)) return NotFound();
-        if (!await ValidSet(request.HoldId, request.GroupSetId, ct)) return BadRequest(new { error = "invalid_group_set" });
         var members = await ValidMembers(request, ct);
         if (members is null) return BadRequest(new { error = "invalid_group" });
         var group = new LearningGroup { Id = Guid.NewGuid(), HoldId = request.HoldId, Name = request.Name?.Trim() ?? "", GroupSetId = request.GroupSetId };
         foreach (var member in members)
             group.Members.Add(new() { MembershipId = member.Id, Membership = member });
         if (request.RequestId == Guid.Empty) return BadRequest(new { error = "invalid_request_id" });
-        var result = await GroupCreation.SaveAsync(db, group, request.RequestId, ct);
-        return result is null ? Conflict(new { error = "batch_request_changed" }) : Ok(View(result));
+        var result = await GroupCreation.SaveAsync(db, [group], request.RequestId, request.Repository, github, ct);
+        if (result.Error is { } error) return result.Conflict ? Conflict(new { error }) : BadRequest(new { error });
+        return Ok(View(result.Groups[0]));
     }
 
     [HttpPut("{id:guid}")]

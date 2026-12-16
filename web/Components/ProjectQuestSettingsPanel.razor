@@ -1,0 +1,88 @@
+@using Mercantec.Tech.Web.Learning
+@inject LearningClient Client
+@implements IDisposable
+
+<section class="quest-settings" aria-label="Automatiske projektquests">
+    @if (_saved != null)
+    {
+        <fieldset disabled="@_busy">
+            <ProjectQuestChoices Value="_draft" ValueChanged="Change" CustomVideo="_saved.CustomVideo" />
+            <p>Nye krav gælder næste gang gruppen gemmer eller uploader. Tidligere godkendelser bevares.</p>
+            <div class="actions">
+                <button type="button" class="action save-quests" @onclick="Save"
+                    disabled="@(_saved.Options == _draft || !ProjectQuestChoices.Valid(_draft))">Gem projektquests</button>
+                @if (_saved.Options != _draft)
+                {
+                    <button type="button" class="secondary" @onclick="() => Change(_saved.Options)">Fortryd ændringer</button>
+                }
+            </div>
+        </fieldset>
+    }
+    else if (_busy) { <p role="status">Henter projektquests…</p> }
+    @if (_notice != null) { <p role="status">@_notice</p> }
+    @if (_error != null)
+    {
+        <p role="alert">@_error <button type="button" class="secondary" disabled="@_busy" @onclick="Reload">Hent igen</button></p>
+    }
+</section>
+<ProjectVideoSettings HoldId="HoldId" OnChanged="VideoChanged" Disabled="_busy" />
+
+@code {
+    [Parameter] public Guid HoldId { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    private readonly CancellationTokenSource _stop = new();
+    private ProjectQuestSettings? _saved;
+    private ProjectQuestOptions _draft = new();
+    private bool _busy;
+    private string? _error, _notice;
+
+    protected override Task OnInitializedAsync() => Reload();
+    private Task Reload() => Request(false);
+    private Task Save() => Request(true);
+    private void Change(ProjectQuestOptions value) { _draft = value; _notice = null; }
+
+    private async Task VideoChanged()
+    {
+        // Changing a custom video may also increment the automatic rules' version.
+        await Request(false, preserveDraft: true);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task Request(bool save, bool preserveDraft = false)
+    {
+        if (_busy || save && (_saved == null || !ProjectQuestChoices.Valid(_draft))) return;
+        _busy = true;
+        _notice = _error = null;
+        try
+        {
+            var result = save
+                ? await Client.SaveAutomaticQuests(HoldId, _saved! with { Options = _draft }, _stop.Token)
+                : await Client.AutomaticQuests(HoldId, _stop.Token);
+            if (_stop.IsCancellationRequested) return;
+            if (preserveDraft && _saved != null && _saved.Options != _draft)
+            {
+                if (_saved.Options != result.Options)
+                {
+                    _error = "En anden har ændret projektquests. Notér dine valg, og hent indstillingerne igen.";
+                    return;
+                }
+            }
+            else _draft = result.Options;
+            _saved = result;
+            if (save)
+            {
+                _notice = "Projektquests er gemt for hele holdet.";
+                await OnChanged.InvokeAsync();
+            }
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
+        catch (LearningException e) { _error = e.Message; }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            _error = "Kontrollér forbindelsen, og hent holdets projektquests igen.";
+        }
+        finally { _busy = false; }
+    }
+
+    public void Dispose() { _stop.Cancel(); _stop.Dispose(); }
+}

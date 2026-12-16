@@ -120,7 +120,7 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
             }
         }
         var status = project.Archived ? "archived" : project.GitPaused || disabled && repo?.RepositoryId == null ? "paused" :
-            repo?.Status ?? (auto || policy?.AutoProvision == true ? "pending" : policy == null ? "setup" : "choice");
+            repo?.Status ?? (auto || (project.DeferredStandardRepository ? policy?.AllowEmpty : policy?.AutoProvision) == true ? "pending" : policy == null ? "setup" : "choice");
         if (status == "ready" && members.Any(m => m.Status != "active")) status = "access";
         var canRename = (canEdit || canManage) && !disabled && !project.GitPaused && !project.Archived &&
             repo is { Status: "ready", RepositoryId: > 0, ProvisionName: not null } &&
@@ -155,7 +155,13 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version), ct);
         var policy = await db.ProjectGitPolicies.AsNoTracking().SingleOrDefaultAsync(p => p.HoldId == project.HoldId, ct);
         if (policy == null && choice == null && !classroom) return await AutomaticReservationAsync(project, ct);
-        if (policy == null || policy.Paused || choice == null && !policy.AutoProvision) return null;
+        if (policy == null || policy.Paused) return null;
+        if (choice == null && project.DeferredStandardRepository && !classroom)
+        {
+            if (!policy.AllowEmpty) return null; // Ask the group again instead of substituting a template.
+            choice = new(null, policy.Version);
+        }
+        if (choice == null && !policy.AutoProvision) return null;
         if (choice != null && choice.Version != policy.Version)
             throw new ClassroomGitHubException(409, "Underviseren har ændret valgmulighederne. Opdatér, og vælg igen.");
         var options = Options(policy);

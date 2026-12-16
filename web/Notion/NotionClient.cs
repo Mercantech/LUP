@@ -62,8 +62,25 @@ public sealed class NotionClient(HttpClient http)
         DrawingPublicationRequest[]? drawings = null, bool updateOnly = false)
         => Post<NotionPageSummary>($"notion/pages/{id}/publish", new PublishNotionPage(expectedRevision, expectedFingerprint, assetIds, drawings, updateOnly), ct);
     public Task<NotionPageSummary> Unpublish(Guid id, CancellationToken ct) => Post<NotionPageSummary>($"notion/pages/{id}/unpublish", new {}, ct);
-    public Task<NotionGroupView> CreateGroup(Guid holdId, string name, Guid[] membershipIds, CancellationToken ct, Guid? groupSetId = null, Guid? requestId = null) => Post<NotionGroupView>($"notion/holds/{holdId}/groups", new SaveNotionGroup(name, membershipIds, GroupSetId: groupSetId, RequestId: requestId), ct);
-    public Task<NotionGroupView[]> CreateGroupBatch(Guid holdId, SaveNotionGroup[] groups, CancellationToken ct, Guid? groupSetId = null, Guid? requestId = null) => Post<NotionGroupView[]>($"notion/holds/{holdId}/groups/batch", new SaveNotionGroupBatch(groups, groupSetId, requestId), ct);
+    public Task<GroupRepositoryOffer> GroupRepositories(Guid holdId, CancellationToken ct) =>
+        Get<GroupRepositoryOffer>($"github-classroom/holds/{holdId}/group-repositories", ct);
+    public async Task<GroupRepositoryTree> GroupRepositoryPreview(Guid holdId, string template, int version, CancellationToken ct)
+    {
+        using var response = await http.GetAsync(
+            $"github-classroom/holds/{holdId}/group-repositories/preview?version={version}&template={Uri.EscapeDataString(template)}", ct);
+        // Classroom errors contain localized messages. The picker uses stable codes to refresh stale offers.
+        if (response.StatusCode is System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.BadRequest)
+            throw new NotionException("Hent holdets valg igen, og vælg en reposkabelon.",
+                response.StatusCode == System.Net.HttpStatusCode.Conflict ? "repository_options_changed" : "invalid_repository");
+        return await Read<GroupRepositoryTree>(response, ct);
+    }
+    public Task<NotionGroupView> CreateGroup(Guid holdId, string name, Guid[] membershipIds, CancellationToken ct,
+        Guid? groupSetId = null, Guid? requestId = null, ChooseProjectRepository? repository = null) =>
+        Post<NotionGroupView>($"notion/holds/{holdId}/groups",
+            new SaveNotionGroup(name, membershipIds, GroupSetId: groupSetId, RequestId: requestId, Repository: repository), ct);
+    public Task<NotionGroupView[]> CreateGroupBatch(Guid holdId, SaveNotionGroup[] groups, CancellationToken ct,
+        Guid? groupSetId = null, Guid? requestId = null, ChooseProjectRepository? repository = null) =>
+        Post<NotionGroupView[]>($"notion/holds/{holdId}/groups/batch", new SaveNotionGroupBatch(groups, groupSetId, requestId, repository), ct);
 
     public async Task DeleteGroup(Guid holdId, Guid id, int version, CancellationToken ct)
     {
@@ -112,13 +129,16 @@ public sealed class NotionClient(HttpClient http)
             var code = error?.Error;
             var message = code switch
             {
+                "repository_required" => "Vælg et Git-repo til projektet, før du gemmer.",
+                "invalid_repository" => "Det valgte Git-repo er ikke tilgængeligt på holdet. Vælg igen.",
+                "repository_options_changed" => "Holdets Git-indstillinger er ændret. Vælg et Git-repo igen.",
                 "invalid_group" => "Giv gruppen et navn, og vælg elever fra dette hold.",
                 "invalid_group_set" => "Vælg et aktivt gruppesæt fra dette hold. Arkiverede sæt skal gendannes først.",
                 "group_set_in_use" => "Gruppen har afleveringer og kan ikke flyttes til et andet gruppesæt.",
                 "invalid_group_batch" => "Giv grupperne forskellige navne, og fordel hver elev én gang i denne runde (højst 250 elever og 100 grupper).",
                 "batch_request_changed" => "Denne runde er allerede gemt med et andet indhold. Start en ny runde for at gemme en ny fordeling.",
                 "group_has_project_content" => "Projektet indeholder arbejde. Arkivér gruppesættet for at bevare historikken.",
-            "group_has_submissions" => "Gruppen har afleveringer og kan derfor ikke slettes.",
+                "group_has_submissions" => "Gruppen har afleveringer og kan derfor ikke slettes.",
                 "group_is_quest_audience" => "Gruppen er valgt som målgruppe for en quest. Skift målgruppen på questen, før du sletter gruppen.",
                 "group_has_workspace" => "Gruppen er knyttet til en GitHub-opgave og kan derfor ikke slettes.",
                 "group_in_use" => "Gruppen er taget i brug. Opdatér gruppelisten for at se ændringerne.",

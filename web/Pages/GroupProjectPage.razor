@@ -23,21 +23,50 @@ else if (_project is { } p)
             <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">@p.HoldName</a><span>/</span>
             <a href="@WorkspaceNavigation.View(p.WorkspaceId, "groups", groupId: p.Id)">@p.GroupName</a>
         </nav>
-        @{ var art = p.CoverId.HasValue ? null : ProjectNames.Cover(p.GroupName); }
+        @{
+            var art = p.CoverId.HasValue ? null : ProjectNames.Cover(p.GroupName);
+            var coverAction = p.CanEdit && !p.CanManage ? p.CoverId.HasValue ? "Skift billede" : "Tilføj billede" : null;
+        }
         <header class="intro @(art.HasValue ? "illustrated" : null)">
-            <a class="cover" href="@Link("video")" aria-label="Projektbillede og medier">
-                @if (p.CoverId.HasValue) { <ProjectCover FileAssetId="p.CoverId" Alt="@(p.CoverAlt ?? p.Title)" /> }
-                else if (art.HasValue) { <ProjectArt Art="art" /> }
-                else { <UiIcon Name="image" /><small>Projektbillede</small> }
+            <a class="cover" href="@ProjectQuestLinks.Open(p.Id, "image")" aria-label="@(coverAction ?? "Projektbillede og medier")">
+                @if (art.HasValue) { <ProjectArt Art="art" /> }
+                else
+                {
+                    <span class="cover-frame">
+                        @if (p.CoverId.HasValue) { <ProjectCover FileAssetId="p.CoverId" Alt="@(p.CoverAlt ?? p.Title)" /> }
+                        else { <UiIcon Name="image" /> }
+                    </span>
+                }
+                @if (!art.HasValue || coverAction != null)
+                {
+                    <span class="cover-label">@(coverAction ?? "Projektbillede")</span>
+                }
             </a>
             <div class="identity">
                 <small>@p.Plan · @p.SetName</small>
                 <h1>@p.Title</h1>
                 <p>@string.Join(" · ", p.Members)</p>
             </div>
+            <div class="project-summary">
+                @if (!string.IsNullOrWhiteSpace(p.Description))
+                {
+                    var end = SummaryEnd(p.Description);
+                    <p class="description" id="project-description">@(_expanded || end == p.Description.Length ? p.Description : p.Description[..end].TrimEnd() + "…")</p>
+                    @if (end < p.Description.Length)
+                    {
+                        <button class="summary-link" type="button" aria-expanded="@(_expanded ? "true" : "false")"
+                            aria-controls="project-description" @onclick="() => _expanded = !_expanded">@(_expanded ? "Vis mindre" : "Læs hele beskrivelsen")</button>
+                    }
+                }
+                else if (!_editing)
+                {
+                    <button class="summary-link" type="button" @onclick="OpenDescription">Tilføj projektbeskrivelse</button>
+                    <p class="summary-hint">Fortæl, hvad I bygger, og hvem det er til.</p>
+                }
+            </div>
             @if (!_editing)
             {
-                <button class="secondary" @onclick="Edit">Redigér projekt</button>
+                <button type="button" class="secondary edit-project" @onclick="Edit">Redigér projekt</button>
             }
         </header>
         @if (_error != null) { <p role="alert">@_error <button class="secondary" @onclick="Reload">Hent igen</button></p> }
@@ -54,7 +83,8 @@ else if (_project is { } p)
                         @if (_titlePattern != null) { <small>Følger gruppenavnet, indtil du selv retter projektnavnet.</small> }
                     </label>
                 </div>
-                <label class="field">Beskrivelse<textarea @bind="_description" maxlength="4000" rows="4"></textarea></label>
+                <label class="field">Beskrivelse<textarea @ref="_descriptionField" @bind="_description" @bind:event="oninput" maxlength="4000" rows="4"></textarea></label>
+                <ProjectQuestWordCount Quest="@Goal("description")" Editing="true" Draft="@_description" Paused="p.AutomationPaused" Teacher="p.CanManage" />
                 @if (p.CanManage)
                 {
                     <div class="actions">
@@ -82,7 +112,8 @@ else if (_project is { } p)
         </nav>
         @if (Tab == "git")
         {
-            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" GroupName="@p.GroupName" />
+            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" GroupName="@p.GroupName"
+                ReadmeQuest="@Goal("readme")" AutomationPaused="p.AutomationPaused" OnReadmeChanged="Refresh" />
             @if (p.CanManage) { <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">Åbn holdets Git-indstillinger</a> }
         }
         else if (Tab == "notes")
@@ -91,25 +122,33 @@ else if (_project is { } p)
         }
         else
         {
+            @if (Tab == "")
+            {
+                <ProjectLogbookToday Project="p" />
+                <ProjectQuestGoals Project="p" OnEdit="OpenDescription" />
+            }
             <div class="layout">
                 <div class="body">
-                    @if (Tab == "" && p.Description.Length > 0) { <p class="description">@p.Description</p> }
-                    <ProjectMediaPanel @key="p.Id" ProjectId="p.Id" HoldId="p.HoldId" GroupName="@p.GroupName" CanManage="p.CanManage" OnChanged="Refresh" />
+                    <ProjectMediaPanel @key="p.Id" ProjectId="p.Id" HoldId="p.HoldId" GroupName="@p.GroupName" CanManage="p.CanManage" OnChanged="Refresh"
+                        CoverProject="p" DescriptionChanged="@(_editing && _description.Trim() != p.Description)" OnDescribe="OpenDescription"
+                        VideoQuest="@Goal("video")" ImageQuest="@Goal("image")" ImageFirst="@(Tab == "video" && Image == "true")" />
                 </div>
                 <aside>
-                    <section>
-                        <h2>Gruppens quests</h2>
-                        @if (p.Quests.Length == 0) { <p>Der er ingen tilknyttede gruppequests endnu.</p> }
-                        @foreach (var q in p.Quests)
-                        {
-                            <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
-                                <strong>@q.Title</strong>
-                                <span>@(q.Published ? q.Revision > 0 ? $"Version {q.Revision} · {q.ApprovedMembers.Length} godkendt" : q.Video ? "Aflever en demovideo" : "Åbn opgaven" : "Kladde")</span>
-                                @if (q.DeadlineUtc.HasValue) { <span>Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
-                                @if (q.FeedbackCount > 0) { <span>Læs feedback (@q.FeedbackCount)</span> }
-                            </a>
-                        }
-                    </section>
+                    @if (p.Quests.Any(q => q.ProjectRequirement == null))
+                    {
+                        <section>
+                            <h2>Gruppens quests</h2>
+                            @foreach (var q in p.Quests.Where(q => q.ProjectRequirement == null))
+                            {
+                                <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
+                                    <strong>@q.Title</strong>
+                                    <span>@(q.Published ? q.Revision > 0 ? $"Version {q.Revision} · {q.ApprovedMembers.Length} godkendt" : q.Video ? "Aflever en demovideo" : "Åbn opgaven" : "Kladde")</span>
+                                    @if (q.DeadlineUtc.HasValue) { <span>Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
+                                    @if (q.FeedbackCount > 0) { <span>Læs feedback (@q.FeedbackCount)</span> }
+                                </a>
+                            }
+                        </section>
+                    }
                     <section>
                         <h2>Arbejdsrum</h2>
                         <a class="quest" href="@Link("git")"><strong>Git og README</strong><span>@ProjectLabels.Git(p.GitStatus)</span></a>
@@ -151,23 +190,55 @@ else { <p role="status">Henter projektet…</p> }
     private static readonly (string Key, string Text)[] Tabs = [("", "Overblik"), ("video", "Video og billede"), ("git", "Git og README"), ("notes", "Notesbog")];
     private string Tab => Tabs.Any(t => t.Key == Section) ? Section! : "";
     private string Link(string key) => $"/projects/group/{Id}" + (key == "" ? "" : "/" + key);
+    [SupplyParameterFromQuery(Name = "image")] public string? Image { get; set; }
+    [SupplyParameterFromQuery(Name = "edit")] public string? EditDescription { get; set; }
     private ProjectCard? _project;
+    private ProjectQuestSummary? Goal(string kind) =>
+        _project?.Quests.FirstOrDefault(q => q.Published && q.ProjectRequirement == kind);
     private string? _error;
     private string _groupName = "", _title = "", _description = "";
     private string? _titlePattern;
     private int _editGroupVersion;
     private DateOnly? _start, _end;
     private HashSet<Guid> _courses = [];
-    private bool _editing, _saving;
+    private bool _editing, _saving, _focusDescription, _expanded;
+    private static int SummaryEnd(string text)
+    {
+        const int limit = 300;
+        var end = Math.Min(text.Length, limit);
+        var lines = 1;
+        for (var i = 0; i < end; i++)
+            if (text[i] == '\n' && ++lines > 4) return i;
+        if (end == text.Length) return end;
+        var boundary = text.LastIndexOf(' ', end);
+        if (boundary > limit * 3 / 4) return boundary;
+        return char.IsLowSurrogate(text[end]) ? end - 1 : end;
+    }
+    private ElementReference _descriptionField;
     private CancellationTokenSource _life = new();
     private int _load;
     protected override void OnInitialized() { Auth.AuthStateChanged += Changed; ViewAs.Changed += Changed; }
     private void Changed() => _ = InvokeAsync(async () => { await Reload(); StateHasChanged(); });
-    protected override Task OnParametersSetAsync() => Reload();
+    protected override async Task OnParametersSetAsync()
+    {
+        await Reload();
+        if (Tab == "" && EditDescription == "true" && _project is { } p && (p.CanEdit || p.CanManage)) OpenDescription();
+    }
+    private void OpenDescription()
+    {
+        if (!_editing) Edit();
+        _focusDescription = true;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusDescription) return;
+        _focusDescription = false;
+        if (_editing) await _descriptionField.FocusAsync();
+    }
     private Task Reload()
     {
         _project = null;
-        _editing = false;
+        _editing = _expanded = false;
         return Refresh();
     }
     private async Task Refresh()

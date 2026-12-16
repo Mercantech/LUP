@@ -1,4 +1,44 @@
 {
+  "gruppevalg-git": {
+    "source": "tmp/lup-group-repo-1216/group-git-template.png",
+    "crop": null,
+    "size": [1371, 556],
+    "bytes": 41544,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "e1ce8d8a + valg af reposkabelon ved gruppeoprettelse",
+    "sourceSha256": "449b84aaed1ce01e70ff90348778257f6f157f98be4bdebe9e214afe90554974",
+    "note": "Lokal Blazor-app med fiktive elever. Scenariet group-git-template viser en åben mappestruktur inden Gem gruppe. Ekstern trafik er blokeret."
+  },
+  "projektlogbog": {
+    "source": "tmp/lup-logbook-1216/project-logbook.png",
+    "crop": null,
+    "size": [1221, 596],
+    "bytes": 50566,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "843e187a + Projektlogbog og projektbilleder",
+    "sourceSha256": "e01b72e0948064c487a99c6ea453e55245ad964b79c14f3216bc33a7f1a6c894",
+    "note": "Lokal optagelse af project-logbook i LUP med fiktive testdata og blokeret ekstern trafik."
+  },
+  "projektbillede-med-ai": {
+    "source": "tmp/lup-logbook-1216/project-image-ai.png",
+    "crop": null,
+    "size": [753, 354],
+    "bytes": 26618,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "843e187a + Projektlogbog og projektbilleder",
+    "sourceSha256": "c8ba3d63322165ad1d6cd90d413ee7f77876b9e7dbdefb9babf7c02d3e353760",
+    "note": "Lokal optagelse af project-image-ai i LUP med fiktive testdata og blokeret ekstern trafik."
+  },
+  "automatiske-projektquests": {
+    "source": "tmp/lup-quests-1216/project-quests.png",
+    "crop": null,
+    "size": [1221, 408],
+    "bytes": 35586,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "1fdffef8 + Automatiske projektquests",
+    "sourceSha256": "7dd694c3b788d16850f3dcdbd9f418f70cd275bfedc5aa266ef084e9b0aafec8",
+    "note": "Projektets overblik i LUP med fiktive gruppemedlemmer og eksempler på ordkrav, godkendt projektbillede og manglende video. Scenariet project-quests kører uden ekstern trafik."
+  },
   "projektbannere": {
     "source": ".tools/project-banners/qa/catalog-desktop.png",
     "crop": null,

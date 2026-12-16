@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "title": "Se startfilerne, før du gemmer gruppen",
+  "description": "Åbn et hold, gå til Grupper, og vælg Opret manuelt. Vælg et tomt standardrepo eller en af holdets GitHub-skabeloner. Under Filer og mapper kan du åbne undermapper og se, hvilke filer gruppen får. Når du bruger Grupperoulette, vælger du én skabelon for hele runden. Hver gruppe får sit eget repo.",
+  "link": {
+    "path": "/courses",
+    "label": "Åbn Mine hold"
+  },
+  "after": {
+    "id": "gruppevalg-git",
+    "alt": "Gruppen Raske ræve har valgt sensor-start. Ved siden af formularen ses mapperne dashboard, docs og sensor samt README.md."
+  }
+}

@@ -1,0 +1,17 @@
+.today-log {
+    display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; margin:0 0 1rem; padding:.9rem 1.15rem;
+    color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:1rem;
+    line-height:1.45; text-decoration:none; font-size:.92rem;
+}
+.today-log > span:first-of-type { display:flex; flex:1 1 17rem; flex-wrap:wrap; gap:.12rem .75rem; align-items:baseline; }
+.today-log > span:first-of-type span { color:var(--muted); }
+.today-log ::deep .ui-icon { width:1.2rem; height:1.2rem; color:var(--blue); }
+.complete > span:first-of-type span, .complete ::deep .ui-icon:first-child { color:var(--green); }
+.today-log .open { display:inline-flex; align-items:center; gap:.45rem; color:var(--blue); font-weight:650; }
+.today-log:hover .open { text-decoration:underline; }
+.today-log:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+@media (max-width:560px) {
+    .today-log { padding:.85rem 1rem; align-items:flex-start; gap:.5rem; }
+    .today-log > span:first-of-type { flex:1 1 70%; }
+    .today-log .open { margin-left:1.7rem; }
+}

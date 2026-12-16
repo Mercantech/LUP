@@ -73,6 +73,22 @@ public sealed class StudentLearningJourneyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyManualQuestsCanBeRestrictedToOneTeachingCourse()
+    {
+        var manual = await Quest("Faglig opgave", "group");
+        var automatic = await db.LearningQuests.Where(q => q.HoldId == holdId && q.ProjectRequirement == "image").Select(q => q.Id).SingleAsync();
+        var courses = Courses(teacher, true);
+        var course = Value<TeachingCourseView>(await courses.Create(holdId, new("Spil", "", "", null, null, true), default));
+        var catalog = Value<TeachingCourseResourceView[]>(await courses.Catalog(holdId, default));
+        Assert.Equal(manual.Id, Assert.Single(catalog, r => r.Kind == "quest").ResourceId);
+        Assert.IsType<BadRequestObjectResult>(await courses.SaveResources(holdId, course.Id,
+            new(course.Version, [new("quest", manual.Id), new("quest", automatic)]), default));
+        var saved = Value<TeachingCourseView>(await courses.SaveResources(holdId, course.Id,
+            new(course.Version, [new("quest", manual.Id)]), default));
+        Assert.Equal(manual.Id, Assert.Single(saved.Resources).ResourceId);
+    }
+
+    [Fact]
     public async Task StudentDiscoversPublishedCoursesOwnQuestsAndOverlappingGroupsButCannotOpenOtherTargets()
     {
         var shared = await Quest("Alle elever");
@@ -95,7 +111,11 @@ public sealed class StudentLearningJourneyTests : IAsyncLifetime
         Assert.Equal(course.Id, Assert.Single(workspace.Courses).Id);
         Assert.Equal(new[] { shared.Id, own.Id, team.Id }.Order(), workspace.Courses[0].Resources.Select(r => r.ResourceId).Order());
         var available = Value<QuestView[]>(await Quests(anna).List(holdId, default));
-        Assert.Equal(3, available.Length); Assert.All(available, q => Assert.False(q.CanManage));
+        Assert.All(available, q => Assert.False(q.CanManage));
+        Assert.Equal(new[] { shared.Id, own.Id, team.Id }.Order(), available.Where(q => q.ProjectRequirement == null).Select(q => q.Id).Order());
+        var automatic = available.Where(q => q.ProjectRequirement != null).ToArray();
+        Assert.Equal(new[] { "description", "image", "readme", "video" }, automatic.Select(q => q.ProjectRequirement).Order());
+        Assert.All(automatic, q => Assert.Equal(new[] { groupId, pairId }.Order(), q.AllowedGroupIds!.Order()));
         Assert.Equal(new[] { groupId }, available.Single(q => q.Id == team.Id).AllowedGroupIds);
         var groups = Value<LearningGroupView[]>(await As(new GroupsController(db, new(db)), anna).List(holdId, default));
         Assert.Equal(new[] { groupId, pairId }.Order(), groups.Select(g => g.Id).Order());

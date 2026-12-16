@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "title": "Skriv dagens log i projektets notesbog",
+  "description": "Vælg Åbn projekt under Mine projekter, og gå til Notesbog. I Min logbog kan du vælge en dato og skrive om dagens arbejde. Vælg Gem dagens log for at løse din personlige quest og få 20 XP og 10 guld én gang pr. dag i projektet. Gruppen og underviserne kan læse med. Du kan rette tidligere indlæg og se en andens logbog ved at vælge navnet over kalenderen.",
+  "link": {
+    "path": "/projects/mine",
+    "label": "Åbn Mine projekter"
+  },
+  "after": {
+    "id": "projektlogbog",
+    "alt": "En elevs projektlogbog med kalender, gruppemedlemmer, et gemt indlæg og dagens løste quest."
+  }
+}

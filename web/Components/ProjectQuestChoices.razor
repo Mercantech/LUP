@@ -1,0 +1,57 @@
+<div class="project-quest-choices">
+    <h3>Automatiske projektquests</h3>
+    <p>LUP godkender gruppens arbejde, når det opfylder kravene. Hver elev får kun belønningen én gang pr. quest på holdet.</p>
+    <div class="goal-choice">
+        <label><input type="checkbox" class="use-description" checked="@Value.Description"
+            @onchange="e => Change(Value with { Description = e.Value is true })" /> Projektbeskrivelse</label>
+        <span>Gem en beskrivelse på mindst @ProjectQuestOptions.DescriptionWords ord.</span>
+    </div>
+    <div class="goal-choice">
+        <label><input type="checkbox" class="use-readme" checked="@Value.Readme"
+            @onchange="e => ToggleReadme(e.Value is true)" /> README på GitHub</label>
+        <div>
+            @if (Value.Readme)
+            {
+                <label class="word-setting">Mindst
+                    <input type="number" class="readme-words" min="@ProjectQuestOptions.MinReadmeWords" max="@ProjectQuestOptions.MaxReadmeWords"
+                        aria-label="Mindste antal ord i README" required aria-invalid="@(!Valid(Value) ? "true" : null)"
+                        value="@(Value.ReadmeWords == 0 ? "" : Value.ReadmeWords.ToString())" @oninput="SetWords" /> ord
+                </label>
+                @if (!Valid(Value)) { <p class="word-error" role="alert">@WordError</p> }
+            }
+            <span>Gruppen skriver sin egen tekst i LUP eller på GitHub. Kode, webadresser og en urørt skabelon tæller ikke.</span>
+        </div>
+    </div>
+    <div class="goal-choice">
+        <label><input type="checkbox" class="use-image" checked="@Value.Image"
+            @onchange="e => Change(Value with { Image = e.Value is true })" /> Projektbillede</label>
+        <span>Upload et billede med alternativ tekst.</span>
+    </div>
+    <div class="goal-choice">
+        <label><input type="checkbox" class="use-video" checked="@(Value.Video && !CustomVideo)" disabled="@CustomVideo"
+            @onchange="e => Change(Value with { Video = e.Value is true })" /> Demovideo</label>
+        @if (CustomVideo)
+        {
+            <span class="own-video">Holdets egne videoquests erstatter denne standardquest. Husk at udgive dem, så eleverne kan aflevere.</span>
+        }
+        else { <span>Upload en demovideo, som LUP kan afspille.</span> }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ProjectQuestOptions Value { get; set; } = new();
+    [Parameter] public EventCallback<ProjectQuestOptions> ValueChanged { get; set; }
+    [Parameter] public bool CustomVideo { get; set; }
+
+    internal static string WordError => $"Vælg mellem {ProjectQuestOptions.MinReadmeWords} og {ProjectQuestOptions.MaxReadmeWords} ord til README.";
+    internal static bool Valid(ProjectQuestOptions options) =>
+        options.ReadmeWords is >= ProjectQuestOptions.MinReadmeWords and <= ProjectQuestOptions.MaxReadmeWords;
+
+    private Task Change(ProjectQuestOptions options) => ValueChanged.InvokeAsync(options);
+    private Task ToggleReadme(bool enabled) => Change(Value with
+    {
+        Readme = enabled, ReadmeWords = Valid(Value) ? Value.ReadmeWords : new ProjectQuestOptions().ReadmeWords
+    });
+    private Task SetWords(ChangeEventArgs args) =>
+        Change(Value with { ReadmeWords = int.TryParse(args.Value as string, out var words) ? words : 0 });
+}

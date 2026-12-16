@@ -8,23 +8,34 @@ namespace Mercantec.Tech.Api.Learning;
 public sealed class QuestAudienceAccess(AppDbContext db)
 {
     public static IQueryable<LearningQuest> SharedWithHold(IQueryable<LearningQuest> quests) =>
-        quests.Where(q => q.Published && q.AudienceMode == "hold");
+        quests.Where(q => q.Published && q.AudienceMode == "hold" && q.LogbookProjectId == null);
 
-    /// <summary>Current assignments only; historical read access is not a new obligation.</summary>
-    public IQueryable<LearningQuest> AssignedTo(IQueryable<LearningQuest> quests, Guid sub) => quests.Where(q => q.Published
-        && db.Memberships.Any(m => m.HoldId == q.HoldId && m.UserSub == sub)
-        && (q.AudienceMode == "hold"
-            || q.AudienceMode == "students" && db.QuestAudienceMemberships.Any(a => a.QuestId == q.Id && a.Membership.UserSub == sub && a.Membership.HoldId == q.HoldId)
-            || q.AudienceMode == "groups" && db.QuestAudienceGroups.Any(a => a.QuestId == q.Id && a.Group.HoldId == q.HoldId && a.Group.Members.Any(m => m.Membership.UserSub == sub && m.Membership.HoldId == q.HoldId))));
+    /// <summary>Current assignments only. A past receipt does not create a new obligation.</summary>
+    public IQueryable<LearningQuest> AssignedTo(IQueryable<LearningQuest> quests, Guid sub) =>
+        VisibleTo(quests, sub, includeReceipts: false);
 
-    public IQueryable<LearningQuest> Readable(IQueryable<LearningQuest> quests, Guid sub) => quests.Where(q => q.Published
-        && db.Memberships.Any(m => m.HoldId == q.HoldId && m.UserSub == sub)
-        && (q.AudienceMode == "hold"
-            || q.AudienceMode == "students" && db.QuestAudienceMemberships.Any(a => a.QuestId == q.Id && a.Membership.UserSub == sub && a.Membership.HoldId == q.HoldId)
-            || q.AudienceMode == "groups" && db.QuestAudienceGroups.Any(a => a.QuestId == q.Id && a.Group.HoldId == q.HoldId && a.Group.Members.Any(m => m.Membership.UserSub == sub && m.Membership.HoldId == q.HoldId))
-            || db.SubmissionParticipants.Any(p => p.Revision.Submission.QuestId == q.Id
-                && (p.UserSub == sub || p.UserSub == null && p.MembershipId != Guid.Empty
-                    && db.Memberships.Any(m => m.Id == p.MembershipId && m.HoldId == q.HoldId && m.UserSub == sub)))));
+    public IQueryable<LearningQuest> Readable(IQueryable<LearningQuest> quests, Guid sub) =>
+        VisibleTo(quests, sub, includeReceipts: true);
+
+    private IQueryable<LearningQuest> VisibleTo(IQueryable<LearningQuest> quests, Guid sub, bool includeReceipts)
+    {
+        // Project requirements apply only while the student can work on a project on this hold.
+        // Former group members retain their own receipts and the associated teacher feedback.
+        var projects = ProjectAccess.Active(db)
+            .Where(p => p.Group.Members.Any(m => m.Membership.HoldId == p.HoldId && m.Membership.UserSub == sub));
+        return quests.Where(q => q.Published
+            && db.Memberships.Any(m => m.HoldId == q.HoldId && m.UserSub == sub)
+            && ((q.ProjectRequirement == null || projects.Any(p => p.HoldId == q.HoldId &&
+                    (q.LogbookProjectId == null || p.Id == q.LogbookProjectId)))
+                && (q.AudienceMode == "hold"
+                    || q.AudienceMode == "students" && db.QuestAudienceMemberships.Any(a => a.QuestId == q.Id
+                        && a.Membership.UserSub == sub && a.Membership.HoldId == q.HoldId)
+                    || q.AudienceMode == "groups" && db.QuestAudienceGroups.Any(a => a.QuestId == q.Id && a.Group.HoldId == q.HoldId
+                        && a.Group.Members.Any(m => m.Membership.UserSub == sub && m.Membership.HoldId == q.HoldId)))
+                || includeReceipts && db.SubmissionParticipants.Any(p => p.Revision.Submission.QuestId == q.Id
+                    && (p.UserSub == sub || p.UserSub == null && p.MembershipId != Guid.Empty
+                        && db.Memberships.Any(m => m.Id == p.MembershipId && m.HoldId == q.HoldId && m.UserSub == sub)))));
+    }
 
     public Task<bool> CanReadAsync(LearningQuest quest, Guid sub, CancellationToken ct) =>
         Readable(db.LearningQuests.Where(q => q.Id == quest.Id && q.HoldId == quest.HoldId), sub).AnyAsync(ct);
@@ -32,6 +43,9 @@ public sealed class QuestAudienceAccess(AppDbContext db)
     public Task<Membership[]> ExpectedMembersAsync(LearningQuest quest, CancellationToken ct)
     {
         var members = db.Memberships.AsNoTracking().Where(m => m.HoldId == quest.HoldId);
+        if (quest.LogbookProjectId is Guid projectId)
+            members = members.Where(m => ProjectAccess.Active(db).Any(p => p.Id == projectId && p.HoldId == m.HoldId &&
+                p.Group.Members.Any(g => g.MembershipId == m.Id)));
         if (quest.AudienceMode == "students")
             members = members.Where(m => db.QuestAudienceMemberships.Any(a => a.QuestId == quest.Id && a.MembershipId == m.Id));
         else if (quest.AudienceMode == "groups")
