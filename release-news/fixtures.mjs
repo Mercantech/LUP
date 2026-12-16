@@ -274,8 +274,49 @@ export function browserSeed({ guest = false, pupil = false, theme = 'light' } = 
   expiresAt: String(expiry), theme: ['arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
 }
 
+// Anchor the timetable, submissions and school periods to the same clock as the browser.
+function pupilOverview(captureTime) {
+  const now = new Date(captureTime).getTime();
+  const at = minutes => new Date(now + minutes * 60_000).toISOString();
+  const day = offset => at(offset * 1440).slice(0, 10);
+  const period = (name, start) => ({ name, startDate: day(start), endDate: day(start + 39) });
+  const current = period('H3', -7);
+  const holds = [
+    { holdId: H, forloebId: W, holdName: workspace.name, description: workspace.description },
+    { holdId: fixtureId(922), forloebId: fixtureId(911), holdName: 'H3 · Databaser', description: 'SQL og datamodellering' }
+  ].map(hold => ({ ...hold, forloebName: hold.holdName, createdAtUtc: at(-7 * 1440), memberCount: 0,
+    unlinkedMemberCount: 0, lectioSources: [], canManage: false, isFavorite: false, templateSlug: 'h3', archived: false }));
+  const actions = [
+    { resourceId: Q, title: quests[0].title, submissionId: S, courseId: C, state: 'changes-requested', severity: 'important', deadlineUtc: at(240) },
+    { resourceId: fixtureId(944), title: 'Skriv SQL til jeres målinger', submissionId: null, courseId: null, state: 'missing', severity: 'optional', deadlineUtc: at(2 * 1440 + 240) }
+  ].map((item, i) => ({ ...item, kind: 'submission', count: 1, holdId: holds[i].holdId, workspaceId: holds[i].forloebId, holdName: holds[i].holdName }));
+  return new Map([
+    ['/api/holds/mine', holds],
+    ['/api/calendar/holds', {
+      holds: holds.map(({ holdId, forloebId, holdName }) => ({ holdId, forloebId, name: holdName, canManage: false })),
+      events: [
+        { ...calendar[0], startUtc: at(-30), endUtc: at(75), attendanceMode: 'physical' },
+        { id: fixtureId(963), holdId: holds[1].holdId, title: 'Fra måling til database', description: 'Vi bygger tabeller til vores målinger.',
+          startUtc: at(120), endUtc: at(210), location: 'Lokale 208', kind: 'teaching', version: 1, attendanceMode: 'physical' }
+      ],
+      deadlines: actions.map(({ resourceId, holdId, title, deadlineUtc }) => ({ questId: resourceId, holdId, title, deadlineUtc })),
+      questChoices: []
+    }],
+    ['/api/me/actions', { generatedAtUtc: at(0), items: actions }],
+    ['/api/me/favorite-shortcuts', { revision: fixtureId(940), items: [
+      { href: '/courses/template/h3', title: 'Hovedforløb 3', description: 'Undervisningsplan og fag på H3.', icon: 'book' },
+      { href: '/slides', title: 'Slides', description: 'Find præsentationer fra undervisningen.', icon: 'screen' }
+    ] }],
+    ['/api/lectio/me/student', { ...student, h6: { ...student.h6, startDate: current.startDate, endDate: current.endDate },
+      forloeb: current, schoolPeriods: [current] }],
+    [`/api/lectio/students/${student.lectioId}/studieplan`, { className: student.className,
+      schoolPeriods: [period('H2', -217), current, period('H4', 112)] }]
+  ]);
+}
+
 /** Every browser context gets its own fictional pending run and leaderboard. */
-export function createCaptureFixtures(scenarioId) {
+export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
+  const dashboard = scenarioId === 'elevoverblik' || scenarioId === 'student-preview' ? pupilOverview(captureTime) : null;
   const arcade = createArcadeFixture();
   const cake = createCakeFixture();
   let eggCollected = false;
@@ -306,9 +347,13 @@ export function createCaptureFixtures(scenarioId) {
   const today = FIXED_TIME.slice(0, 10);
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
-    if (scenarioId === 'lectio-elevprofil' && method === 'GET') {
+    if (method === 'GET' && dashboard?.has(pathname) && (scenarioId === 'elevoverblik' || searchParams.get('asUser') === U))
+      return json(dashboard.get(pathname));
+    if (['lectio-elevprofil', 'elevoverblik'].includes(scenarioId) && method === 'GET') {
       if (pathname === '/api/me') return json({ sub: U, name: student.name, roles: ['Student'], appRole: 'elev' });
       if (pathname === '/api/me/profile') return json({ displayName: student.name });
+    }
+    if (scenarioId === 'lectio-elevprofil' && method === 'GET') {
       if (pathname === '/api/lectio/me') return json({ lectio: null });
       if (pathname === '/api/lectio/me/lectio-candidates') return json({ authName: student.name, candidates: [] });
     }

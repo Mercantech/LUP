@@ -1,0 +1,79 @@
+.date-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(3px, .7cqi, 8px);
+    margin-bottom: 16px;
+}
+
+.weekday {
+    background: var(--bg);
+    color: var(--ink);
+    display: grid;
+    gap: 5px;
+    justify-items: center;
+    font-size: 13px;
+    line-height: 1.15;
+    padding: 8px 0 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+
+.weekday span:first-child::first-letter, h3::first-letter { text-transform: uppercase; }
+.weekday strong { font-size: 18px; font-weight: 650; }
+.weekday span:last-child { height: 5px; width: 5px; border-radius: 50%; }
+.weekday .day-dot { background: var(--blue); }
+.weekday:hover { border-color: var(--blue); }
+.weekday[aria-pressed=true] { background: var(--blue); color: var(--on-blue); }
+.weekday[aria-pressed=true] .day-dot { background: currentColor; }
+#day-agenda h3 { font-size: 16px; letter-spacing: -.025em; margin-bottom: 6px; }
+
+.agenda-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.4;
+    padding-block: 12px;
+}
+
+.agenda-row + .agenda-row { border-top: 1px solid var(--rule); }
+.agenda-row:last-child { padding-bottom: 0; }
+.agenda-time {
+    display: grid;
+    gap: 2px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    border-right: 3px solid var(--rule);
+    padding-right: 13px;
+    min-width: 62px;
+    max-width: 90px;
+}
+
+.current .agenda-time { border-color: var(--green); }
+.agenda-time span, .agenda-title small, .week-note { color: var(--muted); font-size: 14px; }
+.agenda-title small { display: block; margin-top: 3px; }
+.agenda-row ::deep .ui-icon { width: 16px; color: var(--muted); }
+.agenda-row:hover { text-decoration: none; }
+.agenda-row:hover .agenda-title strong { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.live {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--green);
+    background: var(--green-tint);
+    font-weight: 600;
+    padding: 3px 8px;
+    margin-left: 6px;
+    border-radius: 6px;
+    vertical-align: middle;
+}
+
+@container (width < 490px) {
+    .weekday { font-size: 12px; }
+    .weekday strong { font-size: 16px; }
+    .agenda-row { gap: 8px; font-size: 15px; }
+    .agenda-time { font-size: 14px; min-width: 48px; padding-right: 7px; }
+    .agenda-title small { font-size: 13px; }
+    .live { margin: 3px 4px; }
+}

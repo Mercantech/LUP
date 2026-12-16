@@ -1,4 +1,14 @@
 {
+  "elevoverblik": {
+    "source": ".tools/student-check/elevoverblik.png",
+    "crop": null,
+    "size": [1161, 820],
+    "bytes": 75466,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "0896e92b + elevens overblik",
+    "sourceSha256": "7679f588f7ee7253b4c06068df99f91ac920ac4197c4a25cea7c4c10864811df",
+    "note": "Elevens uge, opgaver og hold i den lokale Blazor-app. Optaget med release-news-scenariet elevoverblik med fast dato, fiktive data og blokeret ekstern trafik."
+  },
   "oplev-lup": {
     "source": ".tools/scrolltide-oplev/qa2/desktop-000.png",
     "crop": null,

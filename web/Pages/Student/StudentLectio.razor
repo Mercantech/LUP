@@ -1,0 +1,143 @@
+@using System.Globalization
+@using System.Text.Json
+@using Mercantec.Tech.Web.Lectio
+@inject HttpClient Http
+@implements IDisposable
+
+@if (_loading)
+{
+    <p role="status">Henter din Lectio-profil…</p>
+}
+else if (!_linked && !_profileError)
+{
+    <p>Kobl din Lectio-profil for at se din klasse, VUF og studieplan.</p>
+    <a class="secondary" href="/lectio">Kobl min profil</a>
+}
+else
+{
+    var className = _student?.ClassName ?? _className ?? PreviewClass;
+    @if (!string.IsNullOrWhiteSpace(className))
+    {
+        <strong class="class-name">@className</strong>
+    }
+    @if (!string.IsNullOrWhiteSpace(_student?.ForloebName) &&
+         !string.Equals(className?.Replace(" · ", ": "), _student.ForloebName, StringComparison.OrdinalIgnoreCase))
+    {
+        <p>@_student.ForloebName</p>
+    }
+    @if (_student?.ForloebStart is { } start && _student.ForloebEnd is { } end)
+    {
+        <p>@start.ToString("d. MMM yyyy", Danish) – @end.ToString("d. MMM yyyy", Danish)</p>
+    }
+    @if (_student?.Vuf is { IsMissing: false } vuf)
+    {
+        <div class="vuf">
+            <strong>VUF</strong>
+            @if (vuf.Earned is int earned && vuf.Required is int required)
+            {
+                <span>@earned af @required</span>
+            }
+            else if (vuf.Earned is int total) { <span>@total optjent</span> }
+            else if (vuf.Required is int goal) { <span>Krav på @goal</span> }
+            @if (vuf.Ok.HasValue)
+            {
+                <span class="@(vuf.Ok.Value ? "sufficient" : "missing")">@(vuf.Ok.Value ? "Du har VUF nok" : "Du mangler VUF")</span>
+            }
+        </div>
+        @if (Studieplan.VufWidth(vuf) is double width)
+        {
+            <div class="meter">
+                <progress value="@width.ToString(CultureInfo.InvariantCulture)" max="100" aria-label="VUF-fremgang"></progress>
+                <span>@((vuf.Percent ?? width).ToString("0.#", Danish)) %</span>
+            </div>
+        }
+    }
+    else if (!_profileError)
+    {
+        <p>Lectio viser ingen VUF-oplysninger endnu.</p>
+    }
+
+    @if (_timeline is not null)
+    {
+        <details>
+            <summary>Min studieplan</summary>
+            <ForloebTimeline Timeline="_timeline" />
+        </details>
+    }
+    @if (_profileError || _planError)
+    {
+        <p role="alert">@(_profileError ? "Din Lectio-profil kunne ikke hentes." : "Studieplanen kunne ikke hentes.")</p>
+        <button class="secondary" @onclick="LoadAsync">Prøv igen</button>
+    }
+}
+
+@code {
+    [Parameter] public string? PreviewId { get; set; }
+    [Parameter] public string? PreviewClass { get; set; }
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private readonly CancellationTokenSource _life = new();
+    private StudentSnapshot? _student;
+    private TimelineView? _timeline;
+    private string? _className;
+    private bool _loading, _linked, _profileError, _planError;
+
+    // Dashboard keys the entire student view by account and preview, including this request lifetime.
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _profileError = _planError = _linked = false;
+        _student = null;
+        _className = null;
+        _timeline = null;
+        try
+        {
+            var id = PreviewId;
+            if (id is null)
+            {
+                var response = await Http.GetStringAsync("lectio/me", _life.Token);
+                _life.Token.ThrowIfCancellationRequested();
+                id = Studieplan.ExtractLectioId(response);
+                if (id is null) return;
+            }
+            _linked = true;
+            await Task.WhenAll(LoadProfile(id), LoadPlan(id));
+        }
+        catch (Exception ex) when (IsReadError(ex)) { _profileError = true; }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadProfile(string id)
+    {
+        try
+        {
+            var json = await Http.GetStringAsync(PreviewId is null ? "lectio/me/student" : "lectio/programmeringselever", _life.Token);
+            var student = PreviewId is null ? Studieplan.ParseStudentSnapshot(json) : Studieplan.FindStudentSnapshot(json, id);
+            if (student is null || student.LectioId is not null && student.LectioId != id) _profileError = true;
+            else _student = student;
+        }
+        catch (Exception ex) when (IsReadError(ex)) { _profileError = true; }
+    }
+
+    private async Task LoadPlan(string id)
+    {
+        try
+        {
+            var plan = Studieplan.ParsePlan(await Http.GetStringAsync($"lectio/students/{Uri.EscapeDataString(id)}/studieplan", _life.Token));
+            _className = plan.ClassName;
+            _timeline = Studieplan.BuildTimeline(plan.Periods.Where(p => !string.IsNullOrWhiteSpace(p.Name) && p.Name != "—").ToList());
+        }
+        catch (Exception ex) when (IsReadError(ex)) { _planError = true; }
+    }
+
+    private static bool IsReadError(Exception error) =>
+        error is HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException or ArgumentOutOfRangeException;
+
+    public void Dispose()
+    {
+        _life.Cancel();
+        _life.Dispose();
+    }
+}

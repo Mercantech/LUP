@@ -99,7 +99,7 @@ public sealed class FavoriteShortcutsState : IDisposable
         account.Revision = snapshot.Revision;
         account.Items = snapshot.Revision is null
             ? FavoriteShortcutNavigation.Defaults(account.IsTeacher)
-            : snapshot.Items;
+            : account.IsTeacher ? snapshot.Items : FavoriteShortcutNavigation.StudentItems(snapshot.Items);
         account.IsLoaded = true;
     }
 

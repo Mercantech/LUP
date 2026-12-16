@@ -1,0 +1,13 @@
+.class-name { font-size: 18px; }
+p { font-size: 15px; line-height: 1.5; }
+.secondary { margin-top: 12px; font-size: 14px; min-height: 40px; }
+.vuf, .meter { display: flex; align-items: center; gap: 6px 12px; margin-top: 12px; font-size: 14px; }
+.vuf { flex-wrap: wrap; }
+.sufficient { color: var(--green); }
+.missing { color: var(--orange); }
+.meter { margin-top: 4px; }
+.meter progress { flex: 1; min-width: 0; height: 10px; accent-color: var(--blue); }
+summary { color: var(--blue); cursor: pointer; font-size: 14px; font-weight: 600; padding-block: 10px; }
+details { margin-top: 6px; }
+details[open] summary { margin-bottom: 12px; }
+p[role="alert"] { margin-top: 8px; }

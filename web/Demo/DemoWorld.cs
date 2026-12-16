@@ -48,6 +48,7 @@ public sealed class DemoWorld
     public IReadOnlySet<string> OwnedAvatarIds => _ownedAvatarIds;
     public bool CanUnlockAvatarsForFree { get; private set; }
     public bool AvatarProfileReady { get; private set; }
+    public bool IsAvatarAccount(string? subject) => _avatarSubject is not null && _avatarSubject == subject;
     public bool AvatarBusy { get; private set; }
     public string? AvatarProfileError { get; private set; }
     public int CurrentLevel { get; private set; } = DemoCatalog.Level;

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Se elevens uge, opgaver og hold",
+  "description": "På forsiden kan eleven vælge en dag og åbne undervisning, frister og feedback direkte. I Lectio kan du vælge Se som elev ved elevens navn for at se overblikket for jeres fælles hold.",
+  "link": { "path": "/lectio", "label": "Vælg en elev i Lectio" },
+  "after": {
+    "id": "elevoverblik",
+    "alt": "Elevens overblik med syv dage, aktuelle opgaver og genveje til holdets undervisning og materialer."
+  },
+  "authors": ["Mathias"]
+}

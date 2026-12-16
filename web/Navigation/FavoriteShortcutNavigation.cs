@@ -20,15 +20,27 @@ public static class FavoriteShortcutNavigation
         new("/teacher/notebook-templates", "Logbogsskabeloner", "Fælles skabeloner til logbøger.", "file")
     ];
 
+    private static readonly FavoriteShortcut Assignments = new("/afleveringer", "Quests og afleveringer", "Åbn dine opgaver, kladder og afleveringer.", "target");
     private static readonly FavoriteShortcut[] StudentDefaults =
     [
         new("/courses", "Mine hold", "Din undervisning, dine opgaver og dine grupper.", "people"),
         new("/notifications", "Mine handlinger", "Se opgaver og beskeder, der kræver din opmærksomhed.", "check"),
-        new("/learning", "Min læring", "Forløb, fag og emner.", "book"),
+        Assignments,
         new("/student/calendar", "Min kalender", "Se dit skema og dine aftaler.", "calendar"),
-        new("/projects/mine", "Mine projekter", "Fra idé til løsning.", "code"),
+        new("/projects/mine", "Mine projekter", "Åbn gruppens projekter og dine spil.", "code"),
         new("/notebook", "Min notesbog", "Åbn dine faglige noter og din logbog.", "book")
     ];
+
+    // Older lists can contain the former default even after a pupil reordered their shortcuts.
+    // Preserve custom titles and positions, and do not write to the account on page load.
+    internal static IReadOnlyList<FavoriteShortcut> StudentItems(IReadOnlyList<FavoriteShortcut> items)
+    {
+        var old = new FavoriteShortcut("/learning", "Min læring", "Forløb, fag og emner.", "book");
+        if (!items.Contains(old)) return items;
+        return items.Any(item => Matches(item.Href, Assignments.Href))
+            ? items.Where(item => item != old).ToArray()
+            : items.Select(item => item == old ? Assignments : item).ToArray();
+    }
 
     public static string? Destination(Uri uri)
     {

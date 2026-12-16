@@ -1,0 +1,92 @@
+@using System.Globalization
+@using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Navigation
+
+@if (_days.All(day => day.Entries.Length == 0))
+{
+    <p class="week-note">Der er ingen aktiviteter eller frister i holdkalenderen de næste syv dage.</p>
+}
+else
+{
+    var chosen = _days.First(d => d.Date == _selected);
+    <div class="date-strip" role="group" aria-label="Vælg dag i holdkalenderen">
+        @foreach (var day in _days)
+        {
+            <button type="button" class="weekday" aria-controls="day-agenda"
+                    aria-pressed="@(day == chosen ? "true" : "false")"
+                    aria-label="@($"{day.Date.ToString("dddd d. MMMM", Danish)}, {day.Entries.Length} aftaler og frister")"
+                    @onclick="() => _selected = day.Date">
+                <span>@(day.Date == Today ? "I dag" : day.Date.ToString("ddd", Danish).TrimEnd('.'))</span>
+                <strong>@day.Date.Day</strong>
+                <span class="@(day.Entries.Length == 0 ? "" : "day-dot")"></span>
+            </button>
+        }
+    </div>
+    <div id="day-agenda" aria-live="polite">
+        <h3>@chosen.Date.ToString("dddd d. MMMM", Danish)</h3>
+        @if (chosen.Entries.Length == 0)
+        {
+            <p class="week-note">Ingen aktiviteter eller frister på denne dag.</p>
+        }
+        @foreach (var entry in chosen.Entries)
+        {
+            var active = entry.Start <= Now && entry.End > Now;
+            <a class="agenda-row @(active ? "current" : "")" href="@entry.Href">
+                <span class="agenda-time">
+                    <strong>@Time(entry.Start, chosen.Date)</strong>
+                    @if (entry.End is { } end) { <span>@Time(end, chosen.Date)</span> }
+                    else { <span>Frist</span> }
+                </span>
+                <span class="agenda-title">
+                    <strong>@entry.Title</strong>
+                    @if (active) { <span class="live">I gang</span> }
+                    <small>@entry.Detail</small>
+                </span>
+                <UiIcon Name="chevron" />
+            </a>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public HoldCalendarOverview Plan { get; set; } = null!;
+    [Parameter, EditorRequired] public DateTimeOffset Now { get; set; }
+    [Parameter] public MyHoldCard[]? Holds { get; set; }
+
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+    private sealed record Entry(DateTimeOffset Start, DateTimeOffset? End, string Title, string Detail, string Href);
+    private sealed record Day(DateOnly Date, Entry[] Entries);
+    private Day[] _days = [];
+    private DateOnly _selected;
+    private DateOnly Today => LocalDay(Now);
+    private static DateOnly LocalDay(DateTimeOffset value) => DateOnly.FromDateTime(HoldTime.Local(value));
+    private static string Time(DateTimeOffset value, DateOnly day) =>
+        HoldTime.Local(value).ToString(LocalDay(value) == day ? "HH:mm" : "d. MMM HH:mm", Danish);
+
+    protected override void OnParametersSet()
+    {
+        var sources = Plan.Holds.Where(s => Holds is null || Holds.Any(h => h.HoldId == s.HoldId))
+            .ToDictionary(s => s.HoldId);
+        var entries = new List<Entry>();
+        foreach (var e in Plan.Events)
+        {
+            if (!sources.TryGetValue(e.HoldId, out var hold)) continue;
+            var mode = e.AttendanceMode switch { "online" => "Online", "home" => "Hjemmearbejde", _ => null };
+            var detail = string.Join(" · ", new[] { hold.Name, e.Location, mode }
+                .Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase));
+            entries.Add(new(e.StartUtc, e.EndUtc, e.Title, detail,
+                WorkspaceNavigation.View(hold.ForloebId, "calendar", eventId: e.Id)));
+        }
+        foreach (var d in Plan.Deadlines)
+        {
+            if (sources.TryGetValue(d.HoldId, out var hold))
+                entries.Add(new(d.DeadlineUtc, null, d.Title, hold.Name,
+                    WorkspaceNavigation.Quest(d.QuestId, hold.ForloebId, holdId: d.HoldId)));
+        }
+        _days = Enumerable.Range(0, 7).Select(i => Today.AddDays(i))
+            .Select(day => new Day(day, entries.Where(e => LocalDay(e.Start) <= day &&
+                LocalDay(e.End?.AddTicks(-1) ?? e.Start) >= day).OrderBy(e => e.Start).ToArray())).ToArray();
+        if (!_days.Any(d => d.Date == _selected))
+            _selected = _days.FirstOrDefault(d => d.Entries.Any(e => (e.End ?? e.Start) > Now))?.Date ?? Today;
+    }
+}

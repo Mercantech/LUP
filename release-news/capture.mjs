@@ -8,7 +8,7 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, FIXED_TIME } from 
 export const scenarios = Object.freeze(JSON.parse(readFileSync(new URL('./scenarios.json', import.meta.url), 'utf8'))
   .map(scenario => Object.freeze(scenario)));
 const byId = new Map(scenarios.map(scenario => [scenario.id, scenario]));
-const navigationPaths = new Set([...scenarios.map(scenario => new URL(scenario.route, 'http://fixture.invalid').pathname), '/student']);
+const navigationPaths = new Set(scenarios.map(scenario => new URL(scenario.route, 'http://fixture.invalid').pathname));
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const VIEWPORT = Object.freeze({ width: 1440, height: 1100 });
 const ROUTE_TIMEOUT = 25_000;
@@ -386,7 +386,7 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
     // Ambient decorations are public and need no account/avatar fixture.
     await context.addInitScript(initializeBrowser, browserSeed({
       guest: scenario.id === 'public-home' || scenario.id.endsWith('-atmosphere') || scenario.id === 'easter-hare-roaming',
-      pupil: scenario.id === 'lectio-elevprofil', theme: scenario.theme
+      pupil: scenario.pupil, theme: scenario.theme
     }));
     const page = await context.newPage();
     page.setDefaultTimeout(Math.min(timeout, ROUTE_TIMEOUT));

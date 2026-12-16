@@ -371,7 +371,7 @@ test('rejected static reads never place their URL, headers or error in a browser
 test('Lectio profile capture uses a pupil without a match or teacher links', async () => {
   const scenario = scenarios.find(s => s.id === 'lectio-elevprofil');
   assert.equal(scenario.route, '/lectio');
-  const seed = browserSeed({ pupil: true });
+  const seed = browserSeed(scenario);
   const claims = JSON.parse(Buffer.from(seed.token.split('.')[1], 'base64url'));
   assert.equal(claims.sub, ids.student);
   assert.equal(claims.role, 'Student');
@@ -383,6 +383,45 @@ test('Lectio profile capture uses a pupil without a match or teacher links', asy
     { authName: claims.name, candidates: [] });
   const teacher = await createCaptureFixtures('lectio')('/api/lectio/me');
   assert.equal(teacher.headers['X-LUP-Lectio-Site'], 'https://teacher.example.test');
+});
+
+test('student dashboard aligns pupil, classes, ongoing activity and open assignments with the capture clock', async () => {
+  const scenario = scenarios.find(s => s.id === 'elevoverblik');
+  assert.equal(scenario.route, '/student');
+  assert.equal(scenario.ready, '.student-home[data-ready=true] .student-hold-row');
+  assert.equal(scenario.link.path, '/lectio');
+  const claims = JSON.parse(Buffer.from(browserSeed(scenario).token.split('.')[1], 'base64url'));
+  assert.equal(claims.role, 'Student');
+  const get = createCaptureFixtures(scenario.id);
+  const read = async path => JSON.parse((await get('/api/' + path)).body);
+  assert.equal((await read('me')).sub, claims.sub);
+  assert.equal((await read('me/profile')).displayName, claims.name);
+  const holds = await read('holds/mine');
+  const plan = await read('calendar/holds?from=2026-11-09&to=2026-11-16');
+  assert.equal(holds.length, 2);
+  assert.ok(holds.every(h => !h.canManage && !h.archived));
+  assert.deepEqual(plan.holds.map(h => h.holdId), holds.map(h => h.holdId));
+  assert.ok(plan.events.some(e => e.startUtc <= FIXED_TIME && e.endUtc > FIXED_TIME));
+  assert.ok(plan.events.some(e => e.startUtc > FIXED_TIME));
+  const { items } = await read('me/actions?version=2');
+  assert.deepEqual(items.map(i => i.state), ['changes-requested', 'missing']);
+  for (const item of items) {
+    assert.equal(item.kind, 'submission');
+    assert.ok(holds.some(h => h.forloebId === item.workspaceId && h.holdId === item.holdId));
+    assert.ok(plan.deadlines.some(d => d.questId === item.resourceId && d.deadlineUtc === item.deadlineUtc && d.deadlineUtc > FIXED_TIME));
+  }
+  const { lectioId } = (await read('lectio/me')).lectio;
+  assert.equal((await read('lectio/me/student')).lectioId, lectioId);
+  assert.ok((await read('lectio/students/' + lectioId + '/studieplan')).schoolPeriods.some(p => p.startDate <= FIXED_TIME && p.endDate > FIXED_TIME));
+
+  const preview = createCaptureFixtures('student-preview');
+  assert.equal(JSON.parse((await preview('/api/me')).body).sub, ids.teacher);
+  assert.deepEqual(JSON.parse((await preview('/api/holds/mine?asUser=' + claims.sub)).body), holds);
+  assert.equal(JSON.parse((await preview('/api/holds/mine')).body)[0].canManage, true);
+  const later = new Date('2027-03-16T08:30:00Z');
+  const other = createCaptureFixtures(scenario.id, later);
+  assert.ok(JSON.parse((await other('/api/calendar/holds')).body).events.some(e =>
+    Date.parse(e.startUtc) <= later && Date.parse(e.endUtc) > later));
 });
 
 test('browser state contains only the fixed fake identity and never a worker service key', () => {
@@ -488,7 +527,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 87);
+  assert.equal(scenarios.length, 88);
   assert.equal(scenarios.find(s => s.id === 'oplev-lup').route, '/oplev');
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
