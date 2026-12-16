@@ -1,0 +1,166 @@
+@page "/help"
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject ViewAsStudentContext ViewAs
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+@implements IDisposable
+
+<PageTitle>Hjælp til LUP</PageTitle>
+<HeadContent>
+    <meta name="description" content="Find svar om LUP, fra hold og afleveringer til notesbøger, kalender og Lectio." />
+</HeadContent>
+
+@if (!Auth.IsInitialized)
+{
+    <LupLoading Message="Henter hjælp…" />
+}
+else
+{
+    <div class="help-center">
+        <header class="help-intro" data-onboarding="help">
+            <div class="help-welcome">
+                <h1>Hvad kan vi hjælpe med?</h1>
+                <div class="help-search" role="search" aria-label="Hjælp til LUP">
+                    <UiIcon Name="search" />
+                    <input @ref="_searchField" type="search" value="@_query" autocomplete="off" maxlength="160"
+                           placeholder="@SearchHint" aria-label="Søg i hjælpen" aria-controls="help-results"
+                           @oninput="Search" @onkeydown="SearchKey" />
+                    @if (_query.Length != 0)
+                    {
+                        <button type="button" aria-label="Ryd søgning" @onclick="ClearSearch"><UiIcon Name="close" /></button>
+                    }
+                </div>
+                @if (CanTour)
+                {
+                    <div class="help-tour">
+                        <OnboardingButton Audience="self" Label="Start rundvisningen" />
+                    </div>
+                }
+                else if (_audience == Audience.Guest)
+                {
+                    <p class="help-login"><a href="@Auth.LoginPath()">Log ind</a> for at få hjælp til dine hold og opgaver.</p>
+                }
+            </div>
+            <div class="help-friends" aria-hidden="true">
+                <img class="help-lupp" src="/images/characters/lupp/reactions/question.webp" width="512" height="512" alt="" />
+                <img class="help-duck" src="/images/characters/gummianden/reactions/idea.webp" width="512" height="512" alt="" />
+            </div>
+        </header>
+
+        <div class="help-body">
+            <aside class="help-topics" aria-label="Hjælpeemner">
+                @if (_audience == Audience.Teacher)
+                {
+                    <div class="help-roles" role="group" aria-label="Vis hjælp til">
+                        <button type="button" aria-pressed="@Pressed(!_studentGuides)" @onclick="() => ChangeAudience(false)">Underviser</button>
+                        <button type="button" aria-pressed="@Pressed(_studentGuides)" @onclick="() => ChangeAudience(true)">Elev</button>
+                    </div>
+                }
+                <div class="help-menu" role="group" aria-label="Emner">
+                    @foreach (var topic in _topics)
+                    {
+                        <button type="button" aria-pressed="@Pressed(!Searching && _topic == topic)"
+                                aria-controls="help-results" @onclick="() => SelectTopic(topic)">
+                            <UiIcon Name="@topic.Icon" />@topic.Name
+                        </button>
+                    }
+                </div>
+                <label class="help-picker">
+                    <span class="visually-hidden">Vælg emne</span>
+                    <select value="@(Searching ? "" : _topic.Name)" @onchange="PickTopic" aria-controls="help-results">
+                        @if (Searching) { <option disabled value="">Søgning i alle emner</option> }
+                        @foreach (var topic in _topics)
+                        {
+                            <option value="@topic.Name">@topic.Name</option>
+                        }
+                    </select>
+                </label>
+            </aside>
+
+            <section id="help-results" aria-labelledby="help-title">
+                @if (_unavailable)
+                {
+                    <p class="help-message" role="status">
+                        @if (_audience == Audience.Guest)
+                        {
+                            <text>Svaret er ikke offentligt tilgængeligt. <a href="@Auth.LoginPath()">Log ind</a> for at se hjælpen til din konto.</text>
+                        }
+                        else
+                        {
+                            <text>Vi kunne ikke finde det delte svar i hjælpen til din konto. Vælg et emne, eller søg ovenfor.</text>
+                        }
+                    </p>
+                }
+                <div class="help-results-heading">
+                    <h2 id="help-title">@(Searching ? "Søgeresultater" : _topic.Name)</h2>
+                    <span role="status" aria-live="polite">@_visible.Length spørgsmål</span>
+                </div>
+                @if (_studentGuides)
+                {
+                    <p class="help-student-preview">Du ser elevens svar. Kopiér linket, og del det med eleven, som kan åbne genvejen på sin egen konto.</p>
+                }
+                @if (_visible.Length == 0)
+                {
+                    <div class="help-empty">
+                        <h3>Ingen svar på “@_query.Trim()”</h3>
+                        <p>Prøv et kortere søgeord, eller vælg et andet emne.</p>
+                        <button type="button" class="secondary" @onclick="ClearSearch">Ryd søgning</button>
+                    </div>
+                }
+                <div class="help-list">
+                    @foreach (var item in _visible)
+                    {
+                        var expanded = item == _open;
+                        <article @key="item.Id" class="help-item">
+                            <h3>
+                                <button type="button" id="question-@item.Id" class="help-question"
+                                        aria-expanded="@Pressed(expanded)" aria-controls="answer-@item.Id"
+                                        @onclick="() => Toggle(item)">
+                                    @item.Question
+                                    <UiIcon Name="chevron" />
+                                </button>
+                            </h3>
+                            <div id="answer-@item.Id" class="help-answer" hidden="@(!expanded)">
+                                @if (expanded)
+                                {
+                                    <p>@foreach (var piece in item.Answer.Split('»'))
+                                        {
+                                            var end = piece.IndexOf('«');
+                                            if (end < 0) { @piece }
+                                            else { <strong>@(piece[..end])</strong>@(piece[(end + 1)..]) }
+                                        }</p>
+                                    <div class="help-actions">
+                                        @if (!_studentGuides)
+                                        {
+                                            <a href="@item.Href">@item.Link <UiIcon Name="arrow" /></a>
+                                        }
+                                        <button type="button" @onclick="() => CopyLink(item)">
+                                            <UiIcon Name="@(_copied ? "check" : "copy")" />
+                                            <span aria-live="polite">@(_copied ? "Link kopieret" : _studentGuides ? "Kopiér link til eleven" : "Kopiér link")</span>
+                                        </button>
+                                    </div>
+                                    @if (_manualLink is not null)
+                                    {
+                                        <label class="help-copy">Kopiér linket her
+                                            <input readonly value="@_manualLink" />
+                                        </label>
+                                    }
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                <div class="help-contact">
+                    <UiIcon Name="message" />
+                    <div>
+                        <h3>Stadig i tvivl?</h3>
+                        <p>Se, hvad andre har spurgt om. Spørgsmål og svar er offentlige, så undlad personlige oplysninger.</p>
+                    </div>
+                    <a class="secondary" href="/info#qa">@(_audience == Audience.Student ? "Stil et spørgsmål" : "Spørgsmål og svar")</a>
+                </div>
+            </section>
+        </div>
+    </div>
+}

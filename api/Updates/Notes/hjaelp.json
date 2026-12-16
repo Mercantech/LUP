@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Find og del svar i Hjælp",
+  "description": "Åbn Hjælp i avatarmenuen, og søg efter fx aflevering eller Lectio. Som underviser kan du vælge Elev og derefter Kopiér link til eleven for at dele et bestemt svar.",
+  "link": { "path": "/help", "label": "Åbn Hjælp" },
+  "after": {
+    "id": "hjaelp",
+    "alt": "LUPP og Gummianden ved søgefeltet i Hjælp. Underviseren kan vælge mellem egne svar og elevens hjælp."
+  },
+  "authors": ["Mathias"]
+}

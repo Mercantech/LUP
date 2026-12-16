@@ -1,4 +1,14 @@
 {
+  "hjaelp": {
+    "source": ".tools/help-check/hjaelp.png",
+    "crop": null,
+    "size": [1081, 903],
+    "bytes": 74654,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "2fa6e34f + hjælp til LUP",
+    "sourceSha256": "a4994dc9dc8782d77851378be42d34c19942015de5a3e793a5c3155bd796fd4a",
+    "note": "Underviserens hjælpeside i den lokale Blazor-app med fiktiv konto og blokeret ekstern trafik, optaget med release-news-scenariet hjaelp."
+  },
   "rundvisning-med-lupp": {
     "source": ".tools/onboarding-qa/velkommen-til-lup.png",
     "crop": null,
