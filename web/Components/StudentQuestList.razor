@@ -1,0 +1,258 @@
+@using Mercantec.Tech.Web.Learning
+@using Mercantec.Tech.Web.Navigation
+@inject QuestRewardState Rewards
+@inject HttpClient Http
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+@{
+    var overview = OwnRewards;
+    var rows = Rows(overview);
+    var matches = rows.Where(r => _type == "all" || (_type == "project" ? r.IsProject : r.Quest?.Kind == _type)).ToArray();
+    var visible = matches.Where(r => _filter is null || r.State == _filter).ToArray();
+    var completed = rows.Count(r => r.State is Status.Ready or Status.Claimed);
+}
+<section class="my-quests" aria-label="Personligt questoverblik">
+    @if (rows.Length > 0)
+    {
+        @if (overview is not null)
+        {
+            <div class="my-progress">
+                <strong>@completed af @rows.Length løst</strong>
+                <progress value="@completed" max="@rows.Length" aria-label="Quests løst"></progress>
+            </div>
+        }
+        else
+        {
+            <div class="status-error" role="status">
+                @if (_loading || !Rewards.Unavailable)
+                {
+                    <span>Henter dine belønninger…</span>
+                }
+                else
+                {
+                    <span>Vi kunne ikke hente dine belønninger.</span>
+                    <button class="secondary" type="button" @onclick="Refresh">Prøv igen</button>
+                }
+            </div>
+        }
+        <div class="my-filters">
+            <div role="group" aria-label="Vis quests efter status">
+                @foreach (var item in Filters)
+                {
+                    int count = item.State is null ? matches.Length : matches.Count(r => r.State == item.State);
+                    <button type="button" aria-pressed="@((_filter == item.State).ToString().ToLowerInvariant())"
+                            disabled="@(item.State != null && overview is null)" @onclick="() => _filter = item.State">
+                        @item.Label <span>@count</span>
+                    </button>
+                }
+            </div>
+            <select aria-label="Questtype" @bind="_type">
+                <option value="all">Alle typer</option>
+                <option value="daily">Daglige quests</option>
+                <option value="project">Projektquests</option>
+                <option value="main">Main quests</option>
+                <option value="side">Side quests</option>
+            </select>
+        </div>
+        @if (_projectError)
+        {
+            <p class="status-error" role="status">Projektets fremdrift kunne ikke hentes. Du kan stadig åbne dine quests.</p>
+        }
+        @if (visible.Length == 0)
+        {
+            <div class="my-empty">
+                <p role="status">@(_filter == Status.Ready ? "Du har ingen belønninger at indløse i dette udvalg." : "Der er ingen quests med de valgte filtre.")</p>
+                <button class="secondary" type="button" @onclick="ClearFilters">Vis alle quests</button>
+            </div>
+        }
+        else
+        {
+            <div class="my-rows">
+                @foreach (var row in visible)
+                {
+                    var q = row.Quest;
+                    var project = q?.AllowedGroupIds is [var gid] ? _projects.GetValueOrDefault(gid) : null;
+                    var goal = project?.Quests.FirstOrDefault(g => g.Id == row.Id && g.Published);
+                    var details = q is null ? WorkspaceNavigation.Quest(row.Id) : Details(q);
+                    var action = ActionFor(row, details);
+                    <article @key="row.Id" class="my-row @row.State.ToString().ToLowerInvariant()" data-quest="@row.Id">
+                        <span class="emblem @(row.IsProject ? "project" : q?.Kind)" aria-hidden="true">
+                            <UiIcon Name="@Icon(row)" />
+                        </span>
+                        <div class="my-task">
+                            <div class="my-meta">
+                                @if (row.State == Status.Ready)
+                                {
+                                    <strong><UiIcon Name="check" /> Klar til indløsning</strong>
+                                }
+                                else if (row.State == Status.Claimed)
+                                {
+                                    <strong><UiIcon Name="check" /> Indløst</strong>
+                                }
+                                @if (q != null)
+                                {
+                                    <span>@(q.Kind == "daily" ? "Daglig quest" : row.IsProject ? "Projektquest" : HoldTime.QuestKind(q.Kind))</span>
+                                    @if (Holds.FirstOrDefault(h => h.Id == q.HoldId) is { } hold) { <span>@hold.Name</span> }
+                                    @if (project != null) { <span>@project.Title</span> }
+                                }
+                                else if (row.Reward is { } earlier)
+                                {
+                                    <span>Godkendt @HoldTime.Display(earlier.AwardedAtUtc)</span>
+                                }
+                            </div>
+                            <h3><a href="@details">@row.Title</a></h3>
+                            @if (q != null && row.State is Status.Open or Status.Unknown)
+                            {
+                                <p class="my-description">@q.Description</p>
+                                @if (goal?.ProjectMinWords is int min && min > 0)
+                                {
+                                    <div class="my-words">
+                                        <progress value="@Math.Clamp(goal.WordCount ?? 0, 0, min)" max="@min" aria-label="@q.Title"></progress>
+                                        <span>@(goal.WordCount ?? 0) af @min ord</span>
+                                        @if (goal.TemplateReadme) { <span>Skabelonens ord tæller ikke.</span> }
+                                    </div>
+                                }
+                                <div class="my-facts">
+                                    @if (q.ProjectAutomationPaused) { <span class="late">Automatisk godkendelse er sat på pause</span> }
+                                    @if (q.DeadlineUtc is DateTimeOffset deadline)
+                                    {
+                                        <span class="@(q.Required && deadline < DateTimeOffset.UtcNow ? "late" : null)">Frist @HoldTime.Display(deadline)</span>
+                                    }
+                                    else if (q.OccurrenceDate is DateOnly day)
+                                    {
+                                        <span>@day.ToString("dd.MM.yyyy")</span>
+                                    }
+                                    <span>@(q.Required ? "Obligatorisk" : "Valgfri")</span>
+                                    <span>@(q.SubmissionMode switch { "group" => "Gruppe", "either" => "Alene eller i gruppe", _ => "Individuel" })</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="my-award">
+                            <QuestRewardAmounts Gold="@(row.Reward?.Gold ?? q!.RewardGold)" Xp="@(row.Reward?.Xp ?? q!.RewardXp)" />
+                            @if (row.State == Status.Ready)
+                            {
+                                <QuestClaimButton QuestId="row.Id" />
+                            }
+                            else
+                            {
+                                <a class="secondary" href="@action.Href" aria-label="@($"{action.Label} · {row.Title}")">@action.Label</a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    }
+    else if (!IncludePastRewards || Holds.Length > 0)
+    {
+        <div class="my-empty">
+            <UiIcon Name="target" />
+            <h3>Ingen quests endnu</h3>
+            <p>Her finder du dine opgaver, når din underviser udgiver dem.</p>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public QuestView[] Quests { get; set; } = [];
+    [Parameter] public LearningHold[] Holds { get; set; } = [];
+    [Parameter] public Func<QuestView, string> Details { get; set; } = q => WorkspaceNavigation.Quest(q.Id, holdId: q.HoldId);
+    [Parameter] public bool IncludePastRewards { get; set; }
+
+    private enum Status { Ready, Open, Unknown, Claimed }
+    private sealed record Row(Guid Id, string Title, QuestView? Quest, QuestRewardDto? Reward, Status State)
+    {
+        public bool IsProject => Quest?.ProjectRequirement is not null and not "logbook" || Quest?.ProjectVideo == true;
+    }
+    private static readonly (string Label, Status? State)[] Filters =
+        [("Alle", null), ("Åbne", Status.Open), ("Klar til indløsning", Status.Ready), ("Indløst", Status.Claimed)];
+    private Status? _filter;
+    private string _type = "all";
+    private readonly CancellationTokenSource _life = new();
+    private bool _loading = true, _projectError;
+    private Dictionary<Guid, ProjectCard> _projects = [];
+    private QuestRewardOverviewDto? OwnRewards => !ViewAs.IsActive && Auth.IsAuthenticated &&
+        Guid.TryParse(Auth.Subject, out var sub) && Rewards.Overview?.UserSub == sub ? Rewards.Overview : null;
+
+    private Row[] Rows(QuestRewardOverviewDto? overview)
+    {
+        var pending = overview?.Pending.ToDictionary(r => r.QuestId) ?? [];
+        var claimed = overview?.ClaimedQuestIds.ToHashSet() ?? [];
+        var rows = new List<Row>();
+        foreach (var q in Quests.Where(q => q.Published && !q.CanManage))
+        {
+            pending.Remove(q.Id, out var reward);
+            var state = overview == null ? Status.Unknown : reward != null ? Status.Ready :
+                claimed.Contains(q.Id) ? Status.Claimed : Status.Open;
+            rows.Add(new(q.Id, q.Title, q, reward, state));
+        }
+        // Daily log entries leave the current quest feed at midnight. Their earned
+        // rewards can still be claimed in the personal overview, even after a hold ends.
+        if (IncludePastRewards)
+            rows.AddRange(pending.Values.Select(r => new Row(r.QuestId, r.Title, null, r, Status.Ready)));
+        return rows.OrderBy(r => r.State)
+            .ThenByDescending(r => r.Quest?.ProjectRequirement == "logbook")
+            .ThenBy(r => r.Quest?.DeadlineUtc ?? DateTimeOffset.MaxValue)
+            .ThenByDescending(r => r.Reward?.AwardedAtUtc)
+            .ThenBy(r => r.Title).ToArray();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Rewards.Changed += Changed;
+        if (ViewAs.IsActive || !Auth.IsAuthenticated) return;
+        var projects = Quests.Any(q => q.ProjectRequirement != null) ? LoadProjects(_life.Token) : Task.CompletedTask;
+        await Task.WhenAll(projects, Refresh());
+    }
+
+    private async Task Refresh()
+    {
+        _loading = true;
+        try { await Rewards.RefreshAsync(); }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadProjects(CancellationToken ct)
+    {
+        try
+        {
+            var board = await Http.GetFromJsonAsync<GroupProjectBoard>("group-projects", ct);
+            if (!ct.IsCancellationRequested)
+                _projects = board?.Projects.Where(p => p.CanEdit).ToDictionary(p => p.Id) ?? [];
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (!ct.IsCancellationRequested) _projectError = true;
+        }
+    }
+
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    private void ClearFilters() { _type = "all"; _filter = null; }
+
+    private static string Icon(Row row) => row.State == Status.Ready ? "gift" : row.Quest?.ProjectRequirement switch
+    {
+        "readme" => "code", "image" => "image", "description" => "file", "video" => "screen", "logbook" => "book",
+        _ => row.Quest?.Kind switch { "daily" => "loop", "side" => "star", _ => "target" }
+    };
+
+    private static (string Href, string Label) ActionFor(Row row, string details)
+    {
+        if (row.State == Status.Claimed) return (details, "Se aflevering");
+        if (row.Quest is { ProjectAutomationPaused: false, ProjectRequirement: { } kind, AllowedGroupIds: [var group] })
+            return (ProjectQuestLinks.Open(group, kind), kind switch {
+                "description" => "Skriv beskrivelse", "readme" => "Åbn README", "logbook" => "Åbn logbog",
+                "image" => "Tilføj billede", "video" => "Upload video", _ => "Åbn projekt" });
+        if (row.Quest?.VideoGroupIds is [var project])
+            return ($"/projects/group/{project}/video?quest={row.Id}", "Åbn demovideo");
+        return (details, "Åbn quest");
+    }
+
+    public void Dispose()
+    {
+        Rewards.Changed -= Changed;
+        _life.Cancel();
+        _life.Dispose();
+    }
+}

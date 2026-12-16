@@ -5267,11 +5267,20 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.Property<DateTimeOffset>("AwardedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("ClaimedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
                     b.Property<Guid>("FeedbackId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Gold")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<int>("Xp")
                         .ValueGeneratedOnAdd()

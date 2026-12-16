@@ -34,6 +34,17 @@ main { flex:1; }
 }
 
 .lup-header.member-header .lup-tools { margin-left:auto; }
+.lup-header.member-header:has([data-quest-balance]) { position:sticky; top:0; z-index:40; background:var(--paper); border-bottom:1px solid var(--rule); }
+.lup-header.member-header:has([data-quest-balance]) .lup-tools { margin-left:0; }
+@media(min-width:821px) and (max-width:1180px) {
+    .lup-header.member-header:has([data-quest-balance]) #campus-nav { display:none; }
+    .lup-header.member-header:has([data-quest-balance]) .lup-mobile-nav { display:block; position:static; margin-right:auto; }
+}
+@media(max-width:820px) {
+    .lup-header.member-header:has([data-quest-balance]) { height:auto; flex-wrap:wrap; row-gap:0; padding-top:5px; }
+    .lup-header.member-header:has([data-quest-balance]) .lup-tools { margin-left:auto; }
+}
+@media print { .lup-header.member-header:has([data-quest-balance]) { position:static; } }
 .lup-header .lup-search-link[aria-current="page"] { color:var(--blue); }
 .lup-header.member-header .member-nav ::deep a { white-space:nowrap; }
 .lup-header.member-header .lup-account .v3-menu { min-width:215px; }

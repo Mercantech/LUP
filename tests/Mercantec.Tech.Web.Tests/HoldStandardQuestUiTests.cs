@@ -21,9 +21,10 @@ public sealed class HoldStandardQuestUiTests
 
         var page = context.Render<HoldQuests>(parameters => parameters.Add(p => p.HoldId, api.HoldId));
 
-        var link = page.WaitForElement($".hq-actions a[href='/projects/group/{project}/notes']");
+        var link = page.WaitForElement($".my-row.open a[href='/projects/group/{project}/notes']");
         Assert.Equal("Åbn logbog", link.TextContent);
-        Assert.Empty(page.FindAll(".hq-actions button"));
+        Assert.Empty(page.FindAll(".my-row button"));
+        Assert.Empty(page.FindAll(".status-error"));
     }
 
     [Fact]
@@ -72,7 +73,8 @@ public sealed class HoldStandardQuestUiTests
             Assert.Equal(new[] { api.Video.Id, api.Elective.Id }.Order(), api.Selected.Order());
             var video = page.FindAll(".hq-quest").Single(row => row.TextContent.Contains(api.Video.Title));
             Assert.Equal("Kladde", video.QuerySelector(".pill")!.TextContent);
-            Assert.Contains("150 XP · 40 guld", video.QuerySelector(".hq-detail")!.TextContent);
+            Assert.Equal("150 XP", video.QuerySelector(".hq-detail [data-reward=xp]")!.TextContent.Trim());
+            Assert.Equal("40 guld", video.QuerySelector(".hq-detail [data-reward=gold]")!.TextContent.Trim());
         });
     }
 
@@ -92,6 +94,10 @@ public sealed class HoldStandardQuestUiTests
         {
             switch (request.RequestUri!.AbsolutePath)
             {
+                case "/api/quest-rewards/me":
+                    return Json(new QuestRewardOverviewDto(LearningUiTestContext.AccountId, 0, 0, [], []));
+                case "/api/group-projects":
+                    return Json(new GroupProjectBoard([], false, [], false, 1, 0));
                 case "/api/quests/holds":
                     return Json(new[] { new LearningHold(HoldId, "H3", CanManage: Teacher) });
                 case "/api/quests":

@@ -10,16 +10,19 @@ namespace Mercantec.Tech.Web.Tests;
 public sealed class ProjectMediaUiTests
 {
     [Fact]
-    public async Task StudentChoosesCorrectQuestAndARejectedUploadKeepsThePreviousPlayer()
+    public async Task ChoosingAnAssignmentPreservesThePlayerAndNeverShowsOtherMembersRewards()
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
         var page = context.Render<ProjectMediaPanel>(p => p.Add(v => v.ProjectId, api.Project).Add(v => v.HoldId, api.Hold)
             .Add(v => v.GroupName, "Modige ugler"));
         page.WaitForAssertion(() => Assert.Contains("tidligere.mp4", page.Find("video").GetAttribute("src")));
-        Assert.Equal("Løst · Vis spillet", page.Find(".receipt h4").TextContent.Trim());
+        Assert.Equal("Video godkendt", page.Find(".receipt h4").TextContent.Trim());
         Assert.Contains("Afventer kontotilknytning", page.Find(".receipt").TextContent);
-        Assert.Contains("85 XP og 30 guld", page.Find(".receipt").TextContent);
+        Assert.DoesNotContain("XP", page.Markup);
+        Assert.DoesNotContain("guld", page.Markup);
+        Assert.DoesNotContain("Vis spillet", page.Find(".receipt").TextContent);
+        Assert.Empty(page.FindAll("a[href*='/quests/']"));
         Assert.Equal("Spillet starter", page.Find("img").GetAttribute("alt"));
         Assert.Empty(page.FindAll(".project-art"));
 
@@ -27,8 +30,9 @@ public sealed class ProjectMediaUiTests
         input.UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "demo.mp4", null, "video/mp4"));
         page.WaitForAssertion(() => Assert.True(page.Find(".presentation button.action").HasAttribute("disabled")));
         page.Find(".presentation .upload select").Change(api.Quest.ToString());
-        Assert.Contains("En godkendt videofil løser denne quest for hele gruppen", page.Find(".reward").TextContent);
-        Assert.Contains("Fristen er passeret", page.Find(".reward").TextContent);
+        Assert.Empty(page.FindAll(".reward"));
+        Assert.Contains("Vælg aflevering", page.Find(".presentation .upload select").TextContent);
+        Assert.Contains("Fristen er passeret", page.Find(".deadline").TextContent);
         page.Find(".presentation button.action").Click();
         page.WaitForAssertion(() => Assert.Contains("Kontrollér filtypen", page.Find(".upload [role='alert']").TextContent));
         Assert.Contains("tidligere.mp4", page.Find("video").GetAttribute("src"));

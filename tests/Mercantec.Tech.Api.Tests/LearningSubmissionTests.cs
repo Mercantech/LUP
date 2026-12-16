@@ -94,7 +94,7 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ApprovalPaysFrozenQuestParticipantsOnceThroughTheSharedWallet()
+    public async Task FrozenQuestParticipantsEachClaimOnceThroughTheSharedWallet()
     {
         const int originalGold = 15, rewardXp = 240, rewardGold = 40;
         db.AvatarProfiles.Add(new AvatarProfile { UserSub = student, Gold = originalGold });
@@ -138,12 +138,42 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
         Assert.Equal(new[] { student, peer }.Order(), awards.Select(award => award.UserSub).Order());
         Assert.All(awards, award =>
         {
+            Assert.Null(award.ClaimedAtUtc);
             Assert.Equal(quest.Id, award.QuestId);
             Assert.Equal(rewardGold, award.Gold);
             Assert.Equal(rewardXp, award.Xp);
             Assert.Equal(approved.Revisions.Single().Feedback.Single(feedback => feedback.Decision == "approved").Id,
                 award.FeedbackId);
         });
+        var mine = As(new QuestRewardsController(db), student);
+        var theirs = As(new QuestRewardsController(db), peer);
+        var outsider = As(new QuestRewardsController(db), stranger);
+        Assert.Empty(Value<QuestRewardOverviewDto>(await outsider.Me(default)).Pending);
+        Assert.IsType<NotFoundResult>(await outsider.Claim(quest.Id, default));
+        Assert.IsType<NotFoundResult>(await As(new QuestRewardsController(db), teacher, true).Claim(quest.Id, default));
+
+        var pending = Value<QuestRewardOverviewDto>(await mine.Me(default));
+        Assert.Equal((student, originalGold, 0L), (pending.UserSub, pending.Gold, pending.Xp));
+        Assert.Empty(pending.ClaimedQuestIds);
+        var offered = Assert.Single(pending.Pending);
+        Assert.Equal((quest.Id, quest.Title, rewardGold, rewardXp), (offered.QuestId, offered.Title, offered.Gold, offered.Xp));
+        var notPaid = Value<AvatarProfileDto>((await As(new AvatarsController(db), student).Get(default)).Result!);
+        Assert.Equal(0L, notPaid.Xp);
+        Assert.Equal(originalGold, notPaid.Gold);
+        Assert.Equal(AvatarEconomy.InitialLevel, notPaid.Level);
+
+        mine.Request.Headers["X-LUP-Reward-Subject"] = peer.ToString();
+        Assert.IsType<ConflictObjectResult>(await mine.Claim(quest.Id, default));
+        mine.Request.Headers["X-LUP-Reward-Subject"] = student.ToString();
+        var payment = Value<QuestRewardClaimDto>(await mine.Claim(quest.Id, default));
+        Assert.True(payment.Claimed);
+        Assert.Empty(payment.Overview.Pending);
+        Assert.Equal(quest.Id, Assert.Single(payment.Overview.ClaimedQuestIds));
+        Assert.Equal(originalGold + rewardGold, payment.Overview.Gold);
+        Assert.Equal(rewardXp, payment.Overview.Xp);
+        Assert.False(Value<QuestRewardClaimDto>(await mine.Claim(quest.Id, default)).Claimed);
+        Assert.Equal(quest.Id, Assert.Single(Value<QuestRewardOverviewDto>(await theirs.Me(default)).Pending).QuestId);
+        Assert.True(Value<QuestRewardClaimDto>(await theirs.Claim(quest.Id, default)).Claimed);
         var balances = await db.AvatarProfiles.AsNoTracking().ToDictionaryAsync(profile => profile.UserSub);
         Assert.Equal(originalGold + rewardGold, balances[student].Gold);
         Assert.Equal(AvatarEconomy.InitialGold + rewardGold, balances[peer].Gold);
@@ -161,27 +191,57 @@ public sealed class LearningSubmissionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ApprovalAndAwardRollbackTogetherWhenOneWalletCannotBeCredited()
+    public async Task WalletFailureKeepsOnlyTheAffectedStudentsRewardPending()
     {
         db.AvatarProfiles.AddRange(
             new AvatarProfile { UserSub = student, Gold = 35 },
             new AvatarProfile { UserSub = peer, Gold = int.MaxValue });
         await db.SaveChangesAsync();
         var group = await Group();
-        var draft = await Draft(await Quest("group"), group.Id);
+        var quest = await Quest("group");
+        var draft = await Draft(quest, group.Id);
         var submission = Value<SubmissionView>(await Submissions(student).Submit(draft.Id, new(draft.Version), default));
         var revision = Assert.Single(submission.Revisions);
 
         var response = await Submissions(teacher, true).Feedback(submission.Id,
             new(revision.Id, submission.Version, "Godkendt", null, "approved", []), default);
 
-        Assert.IsType<ConflictObjectResult>(response);
-        db.ChangeTracker.Clear();
-        Assert.Equal("submitted", (await db.QuestSubmissions.SingleAsync()).State);
-        Assert.Empty(await db.SubmissionFeedback.ToListAsync());
-        Assert.Empty(await db.QuestGoldAwards.ToListAsync());
-        Assert.Equal(35, (await db.AvatarProfiles.SingleAsync(profile => profile.UserSub == student)).Gold);
-        Assert.Equal(int.MaxValue, (await db.AvatarProfiles.SingleAsync(profile => profile.UserSub == peer)).Gold);
+        Assert.IsType<OkObjectResult>(response);
+        var peerApi = As(new QuestRewardsController(db), peer);
+        Assert.IsType<ConflictObjectResult>(await peerApi.Claim(quest.Id, default));
+        var unchanged = Value<QuestRewardOverviewDto>(await peerApi.Me(default));
+        Assert.Equal(int.MaxValue, unchanged.Gold);
+        Assert.Equal(0L, unchanged.Xp);
+        Assert.Equal(quest.Id, Assert.Single(unchanged.Pending).QuestId);
+        var mine = Value<QuestRewardClaimDto>(await As(new QuestRewardsController(db), student).Claim(quest.Id, default));
+        Assert.True(mine.Claimed);
+        Assert.Equal(35 + quest.RewardGold, mine.Overview.Gold);
+        Assert.Equal(quest.RewardXp, mine.Overview.Xp);
+        Assert.Equal("approved", (await db.QuestSubmissions.SingleAsync()).State);
+        Assert.Single(await db.SubmissionFeedback.ToListAsync());
+        Assert.Equal(2, await db.QuestGoldAwards.CountAsync());
+        Assert.Null((await db.QuestGoldAwards.SingleAsync(a => a.UserSub == peer)).ClaimedAtUtc);
+    }
+
+    [Fact]
+    public async Task OldAutomaticPaymentsAreNeverOfferedAgain()
+    {
+        var quest = await Quest();
+        var originalGold = AvatarEconomy.InitialGold + quest.RewardGold;
+        db.AvatarProfiles.Add(new AvatarProfile { UserSub = student, Gold = originalGold });
+        await db.SaveChangesAsync();
+        // Simulate the old server inserting a paid award during a rolling update.
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "Xp", "AwardedAtUtc")
+            VALUES ({quest.Id}, {student}, {Guid.NewGuid()}, {quest.RewardGold}, {quest.RewardXp}, {DateTimeOffset.UtcNow})
+            """);
+        var api = As(new QuestRewardsController(db), student);
+        var result = Value<QuestRewardClaimDto>(await api.Claim(quest.Id, default));
+        Assert.False(result.Claimed);
+        Assert.Empty(result.Overview.Pending);
+        Assert.Equal(quest.Id, Assert.Single(result.Overview.ClaimedQuestIds));
+        Assert.Equal(originalGold, result.Overview.Gold);
+        Assert.Equal(quest.RewardXp, result.Overview.Xp);
     }
 
     [Fact]

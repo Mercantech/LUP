@@ -48,6 +48,10 @@
                         @foreach (var link in NotebookLinks) { <NavLink href="@link.Href">@link.Label</NavLink> }
                     </nav>
                 </details>
+                @if (!IsTeacher && !ViewAs.IsActive)
+                {
+                    <QuestBalance BalanceChanged="World.ReloadAvatarProfileAsync" />
+                }
                 <div class="lup-tools">
                     <a class="lup-search-link" href="/search" aria-label="Søg i LUP" aria-current="@(CurrentPath == "/search" ? "page" : null)"><UiIcon Name="search" /><span>Søg</span></a>
                     @if (FavoriteHref is { } favoriteHref)
@@ -78,6 +82,7 @@
                                 <h2>Genveje</h2>
                                 @if (!IsTeacher)
                                 {
+                                    <NavLink href="/afleveringer">Mine quests</NavLink>
                                     <NavLink href="/student/calendar" Match="NavLinkMatch.All">Min kalender</NavLink>
                                     @foreach (var link in NotebookLinks.Skip(1)) { <NavLink href="@link.Href">@link.Label</NavLink> }
                                 }

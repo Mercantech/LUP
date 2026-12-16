@@ -8,11 +8,21 @@ else if (!HoldId.HasValue && _holds is not null) {
 }
 else if (_project is not null) {
     <h2>@_project.HoldName</h2>
-    @if (_project.Quests.Length > 0) {
+    @if (!_project.CanManage) {
+        <a class="secondary" href="@($"/afleveringer?hold={HoldId}")">Se dine opgaver på holdet</a>
+        <h3>Dine afleveringer</h3>
+        @if (!_project.Quests.Any(q => q.Receipts.Length > 0)) { <p>Endnu ingen aflevering.</p> }
+        @foreach (var quest in _project.Quests.Where(q => q.Receipts.Length > 0)) {
+            @foreach (var receipt in quest.Receipts) {
+                <p><a href="@Link(quest.Id, receipt.SubmissionId)">@quest.Title · version @receipt.Revision</a>
+                <time datetime="@receipt.SubmittedAt.ToString("O")"> · @HoldTime.Display(receipt.SubmittedAt)</time></p>
+            }
+        }
+    }
+    else if (_project.Quests.Length > 0) {
         <ol class="project-quests">@foreach (var quest in _project.Quests) {
             <li><a href="@Link(quest.Id)"><strong>@quest.Title</strong></a>
                 @if (!quest.Published) { <span> · Kladde</span> }
-                @if (!_project.CanManage && quest.Receipts.Length == 0) { <p>Endnu ingen aflevering.</p> }
                 @foreach (var receipt in quest.Receipts) {
                     <p><a href="@Link(quest.Id, receipt.SubmissionId)">Se aflevering · version @receipt.Revision</a>
                     <time datetime="@receipt.SubmittedAt.ToString("O")"> · @HoldTime.Display(receipt.SubmittedAt)</time></p>

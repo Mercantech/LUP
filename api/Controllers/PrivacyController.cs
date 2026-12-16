@@ -238,7 +238,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 .Select(log => (object)new { log.PageId, log.Day, log.Text, log.UpdatedAtUtc, log.QuestId })
                 .ToArrayAsync(ct);
             questGoldAwards = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == giftSub)
-                .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.Xp, award.AwardedAtUtc })
+                .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.Xp, award.AwardedAtUtc, award.Title, award.ClaimedAtUtc })
                 .ToArrayAsync(ct);
             actionReadReceipts = await db.ActionReadReceipts.AsNoTracking().Where(r => r.UserSub == giftSub)
                 .Select(r => (object)new { r.UserSub, r.Kind, r.ResourceId, r.ReadAtUtc }).ToArrayAsync(ct);

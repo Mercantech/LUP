@@ -18,24 +18,22 @@
             var day = First.AddDays(i);
             var active = day >= Book.StartsOn && day <= Book.EndsOn;
             var written = Book.WrittenDays.Contains(day);
-            var completed = Book.CompletedDays.Contains(day);
             var draft = DraftDays.Contains(day);
-            var status = draft ? "kladde" : completed ? "quest løst" : written ? "log gemt" : day > Book.Today ? "fremtidig dag" : "ingen log";
+            var status = draft ? "kladde" : written ? "log gemt" : day > Book.Today ? "fremtidig dag" : "ingen log";
             @if (active || written)
             {
-                <button type="button" data-date="@Iso(day)" class="day @(written ? "written" : "") @(completed ? "done" : "") @(draft ? "draft" : "")"
+                <button type="button" data-date="@Iso(day)" class="day @(written ? "written" : "") @(draft ? "draft" : "")"
                         aria-label="@($"{day.ToString("D", Danish)}, {status}")" aria-pressed="@(day == Book.Date ? "true" : "false")"
                         aria-current="@(day == Book.Today ? "date" : null)" disabled="@Busy" @onclick="() => Select.InvokeAsync(day)">
                     @day.Day
-                    @if (completed && !draft) { <UiIcon Name="check" /> }
+                    @if (written && !draft) { <UiIcon Name="check" /> }
                 </button>
             }
             else { <span class="outside" aria-hidden="true">@day.Day</span> }
         }
     </div>
     <div class="key">
-        <span><i></i>Gemt</span>
-        <span><UiIcon Name="check" />Quest løst</span>
+        <span><UiIcon Name="check" />Gemt</span>
         @if (DraftDays.Count > 0) { <span><i class="draft"></i>Kladde</span> }
     </div>
     <div class="date-tools">

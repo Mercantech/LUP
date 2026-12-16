@@ -56,6 +56,8 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
         return controller;
     }
 
+    private QuestRewardsController Rewards(Guid sub) => As(new QuestRewardsController(db), sub);
+
     private ProjectMediaController Media(Guid sub) => As(new ProjectMediaController(db, storage), sub);
     private static T Value<T>(IActionResult result) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(result).Value);
     private static IFormFile File(string name, byte[] bytes) => new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", name);
@@ -118,7 +120,13 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
         Assert.Single(ownEarlierVersion.Revisions);
         Assert.Equal(3, await db.AccountBadges.CountAsync());
         Assert.Equal(3, await db.QuestGoldAwards.CountAsync());
+        Assert.Empty(await db.AvatarProfiles.ToListAsync());
+        var claim = Value<QuestRewardClaimDto>(await Rewards(maja).Claim(quest, default));
+        Assert.True(claim.Claimed);
+        Assert.Equal(85, claim.Overview.Xp);
         Assert.Equal(AvatarEconomy.InitialGold + 30, (await db.AvatarProfiles.SingleAsync(p => p.UserSub == maja)).Gold);
+        Assert.Single(Value<QuestRewardOverviewDto>(await Rewards(ali).Me(default)).Pending);
+        Assert.False(Value<QuestRewardClaimDto>(await Rewards(maja).Claim(quest, default)).Claimed);
         Assert.True(await new FileAuthorization(db).CanReadAsync(await db.FileAssets.SingleAsync(f =>
             f.Id == reviewed.Revisions[0].Files[0].Id), User(ali), default));
     }
@@ -198,22 +206,27 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task FailedWalletRollsBackPublicationAndCanBeRetried()
+    public async Task FullWalletDoesNotBlockVideoPublicationAndCanBeRetried()
     {
         db.AvatarProfiles.Add(new() { UserSub = ali, Gold = int.MaxValue });
         await db.SaveChangesAsync();
         var id = Guid.NewGuid();
         Value<ProjectMediaStatus>(await Upload(id));
         await ConvertAsync(id);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new ProjectMediaPublication(db).PublishAsync(project, id, default));
-        db.ChangeTracker.Clear();
-        Assert.Empty(await db.ProjectMedia.ToArrayAsync());
-        Assert.Empty(await db.AccountBadges.ToArrayAsync());
-        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
-        Assert.Empty(await db.QuestSubmissions.ToArrayAsync());
-        await db.AvatarProfiles.ExecuteUpdateAsync(s => s.SetProperty(a => a.Gold, 0));
         await new ProjectMediaPublication(db).PublishAsync(project, id, default);
+        db.ChangeTracker.Clear();
+        Assert.Single(await db.ProjectMedia.ToArrayAsync());
+        Assert.Equal(2, await db.AccountBadges.CountAsync());
         Assert.Equal(2, await db.QuestGoldAwards.CountAsync());
+        Assert.Single(await db.QuestSubmissions.ToArrayAsync());
+        Assert.IsType<ConflictObjectResult>(await Rewards(ali).Claim(quest, default));
+        Assert.True(Value<QuestRewardClaimDto>(await Rewards(maja).Claim(quest, default)).Claimed);
+        await db.AvatarProfiles.Where(a => a.UserSub == ali).ExecuteUpdateAsync(s => s.SetProperty(a => a.Gold, 0));
+        var retry = Value<QuestRewardClaimDto>(await Rewards(ali).Claim(quest, default));
+        Assert.True(retry.Claimed);
+        Assert.Equal(30, retry.Overview.Gold);
+        Assert.Equal(85, retry.Overview.Xp);
+        Assert.Empty(retry.Overview.Pending);
     }
 
     [Fact]

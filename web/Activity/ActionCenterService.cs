@@ -27,7 +27,9 @@ public sealed class ActionCenterService : IAsyncDisposable
     public event Action? Changed;
     public IReadOnlyList<ActionCenterItem> Items => Snapshot?.Items ?? [];
     public int ImportantCount => Items.Where(i => i.Severity == "important").Sum(i => Math.Max(1, i.Count));
-    public int OptionalCount => Items.Where(i => i.Severity == "optional").Sum(i => Math.Max(1, i.Count));
+    public QuestRewardState? Rewards { get; }
+    public int RewardCount => Rewards?.Overview?.Pending.Length ?? 0;
+    public int OptionalCount => RewardCount + Items.Where(i => i.Severity == "optional").Sum(i => Math.Max(1, i.Count));
     public ActionCenterStatus Status => IsLoading ? ActionCenterStatus.Loading
         : Error is not null || Snapshot is null ? ActionCenterStatus.Unknown
         : ImportantCount > 0 ? ActionCenterStatus.Important
@@ -42,11 +44,17 @@ public sealed class ActionCenterService : IAsyncDisposable
     };
     private string Identity => $"{_auth.Subject}:{_redirect.CurrentAppRole()}:{_viewAs.IsActive}:{_viewAs.AuthSub}";
 
-    public ActionCenterService(HttpClient http, AuthService auth, AuthRedirect redirect, ViewAsStudentContext viewAs, ActionCenterChanges changes)
+    public ActionCenterService(HttpClient http, AuthService auth, AuthRedirect redirect, ViewAsStudentContext viewAs, ActionCenterChanges changes, QuestRewardState? rewards = null)
     {
+        Rewards = rewards;
+        if (Rewards is not null) Rewards.Changed += RewardsChanged;
         _http = http; _auth = auth; _redirect = redirect; _viewAs = viewAs; _changes = changes;
         _auth.AuthStateChanged += AccountChanged; _viewAs.Changed += AccountChanged; _changes.Changed += Invalidate;
     }
+    private void RewardsChanged() => Changed?.Invoke();
+
+    public Task RefreshAllAsync() => Task.WhenAll(RefreshAsync(force: true), Rewards?.RefreshAsync() ?? Task.CompletedTask);
+
     public Task EnsureAsync()
     {
         _polling ??= PollAsync();
@@ -168,6 +176,7 @@ public sealed class ActionCenterService : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
+        if (Rewards is not null) Rewards.Changed -= RewardsChanged;
         _disposed = true; _auth.AuthStateChanged -= AccountChanged; _viewAs.Changed -= AccountChanged; _changes.Changed -= Invalidate;
         _request?.Cancel(); await _life.CancelAsync();
         if (_polling is not null) await _polling;

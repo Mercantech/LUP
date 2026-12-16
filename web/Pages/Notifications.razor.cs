@@ -27,7 +27,7 @@ public partial class Notifications : IDisposable
     private Task Open(ActionCenterItem item) => item.Kind is "calendar-change" or "social-game-invite" ? Actions.MarkReadAsync(item.Kind, item.ResourceId) : Task.CompletedTask;
     protected override void OnInitialized() { Actions.Changed += StatusChanged; }
     protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Actions.EnsureAsync() : Task.CompletedTask;
-    private Task Refresh() => Actions.RefreshAsync(force: true);
+    private Task Refresh() => Actions.RefreshAllAsync();
     private void StatusChanged() => _ = InvokeAsync(StateHasChanged);
     public void Dispose() { Actions.Changed -= StatusChanged; }
 }

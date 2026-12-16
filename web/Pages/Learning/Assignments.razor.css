@@ -74,3 +74,8 @@ blockquote { margin:12px 0; padding:12px 18px; background:var(--bg); border-left
 }
 @keyframes receipt-check-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes feedback-outline { 0%, 28% { opacity: .8; } 100% { opacity: 0; } }
+
+.assignment-github { display:inline-flex; align-items:center; gap:7px; font-size:14px; margin-top:24px; }
+.assignment-reward { display:flex; align-items:center; gap:10px 20px; flex-wrap:wrap; padding:14px 16px; border-radius:8px; margin-bottom:18px; font-size:13px; background:var(--bg); color:var(--muted); }
+.assignment-reward strong { display:inline-flex; gap:6px; align-items:center; color:var(--green); }
+#materials-title { scroll-margin-top:6rem; }

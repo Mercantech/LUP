@@ -86,8 +86,8 @@ else
                     </label>
                 </div>
                 <div class="standard-quest-fields">
-                    <label class="field">XP ved godkendelse<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
-                    <label class="field">Guld ved godkendelse<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
+                    <label class="field">XP ved indløsning<input type="number" min="1" required @bind="_rewardXp" @bind:after="() => { _rewardXpCustomized = true; }" /></label>
+                    <label class="field">Guld ved indløsning<input type="number" min="1" required @bind="_rewardGold" @bind:after="() => { _rewardGoldCustomized = true; }" /></label>
                 </div>
                 @if (_mode == "group")
                 {
@@ -138,7 +138,7 @@ else
                         <div>
                             <h2>@row.Title</h2>
                             <p>@KindLabel(row.Kind) · @ModeLabel(row.SubmissionMode) · @(row.Required ? "Obligatorisk" : "Valgfri")</p>
-                            <p>@row.RewardXp XP · @row.RewardGold guld @(row.ProjectVideo ? "· Demovideo" : "")</p>
+                            <p><QuestRewardAmounts Gold="row.RewardGold" Xp="row.RewardXp" /> @(row.ProjectVideo ? "· Demovideo" : "")</p>
                             <p class="standard-quest-plan-list">@PlanLabels(row)</p>
                         </div>
                         <div class="actions">

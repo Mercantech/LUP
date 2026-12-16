@@ -1,5 +1,6 @@
 @using Mercantec.Tech.Web.Learning
 @inject LearningClient Client
+@inject Mercantec.Tech.Web.Activity.ActionCenterChanges ActionChanges
 @inject Mercantec.Tech.Web.Activity.ActionCenterService Actions
 @implements IDisposable
 
@@ -70,27 +71,23 @@
                     {
                         <p>Denne version er afleveret af andre deltagere. Din konto får først en kvittering på en version, du selv er med i.</p>
                     }
-                    @if (current.Quest is { } quest)
+                    @if (current.SubmissionId is { } submission && current.Quest is { } assignment)
                     {
                         <div class="receipt">
-                            <h4>@(current.Decision == "approved" ? "Løst" : "Kræver rettelser") · @quest.Title</h4>
+                            <h4>@(current.Decision == "approved" ? "Video godkendt" : "Videoen kræver rettelser")</h4>
                             @if (current.ApprovedAtUtc is DateTimeOffset approved)
                             {
-                                <p>Automatisk godkendt @HoldTime.Display(approved)@((current.ReceivedAtUtc > quest.DeadlineUtc) ? " efter sen aflevering." : ".")</p>
+                                <p>Automatisk godkendt @HoldTime.Display(approved)@((current.ReceivedAtUtc > assignment.DeadlineUtc) ? " efter sen aflevering." : ".")</p>
                             }
-                            <ul>
-                                @foreach (var person in current.Participants)
-                                {
-                                    <li><span>@person.DisplayName</span>
-                                        <strong>@(person.PendingAccount ? "Afventer kontotilknytning" :
-                                            $"{person.Xp} XP og {person.Gold} guld{(person.AlreadyRewarded ? " (allerede tildelt)" : "")}")</strong>
-                                    </li>
-                                }
-                            </ul>
+                            @foreach (var person in current.Participants.Where(p => p.PendingAccount))
+                            {
+                                <p>@person.DisplayName · Afventer kontotilknytning</p>
+                            }
                             @foreach (var comment in current.Comments) { <blockquote>@comment</blockquote> }
-                            <a href="@($"/quests/{quest.QuestId}?hold={HoldId}&submission={current.SubmissionId}")">
-                                @(CanManage ? "Åbn aflevering og giv feedback" : "Se aflevering og feedback")
-                            </a>
+                            @if (CanManage)
+                            {
+                                <a href="@($"/quests/{assignment.QuestId}?hold={HoldId}&submission={submission}")">Åbn aflevering og giv feedback</a>
+                            }
                         </div>
                     }
                 }
@@ -109,7 +106,7 @@
             {
                 <div>
                     @if (Video != null) { <h3>Upload ny version</h3><p class="meta">Tidligere afleveringer bevares.</p> }
-                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomaticQuest="VideoQuest" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
+                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
                 </div>
             }
         </div>
@@ -126,8 +123,6 @@
     [Parameter] public ProjectCard? CoverProject { get; set; }
     [Parameter] public bool DescriptionChanged { get; set; }
     [Parameter] public EventCallback OnDescribe { get; set; }
-    [Parameter] public ProjectQuestSummary? VideoQuest { get; set; }
-    [Parameter] public ProjectQuestSummary? ImageQuest { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
     [SupplyParameterFromQuery(Name = "video")] public Guid? RequestedVideo { get; set; }
@@ -168,7 +163,7 @@
         "received" => "Video modtaget og sat i kø til kontrol.",
         "processing" => "Kontrollerer og klargør videoen til afspilning…",
         "retry" => "Behandlingen blev afbrudt. Prøv igen inden for 24 timer for at beholde modtagelsestidspunktet.",
-        "rule_changed" => "Reglen eller projektet er ændret. Kontrollér questen, og upload filen igen.",
+        "rule_changed" => "Projektet eller afleveringen er ændret. Kontrollér afleveringen, og upload filen igen.",
         _ => "Videoen kunne ikke afspilles. Gem den som MP4 eller WebM, og prøv igen."
     };
 
@@ -183,11 +178,15 @@
         {
             var result = await Client.ProjectMedia(ProjectId, ct);
             if (generation != _generation || ct.IsCancellationRequested) return;
-            var changed = _view != null && result.Versions.Length != _view.Versions.Length;
+            var changed = _view != null && !result.Versions.Select(v => v.FileAssetId).SequenceEqual(_view.Versions.Select(v => v.FileAssetId));
             reloadProject |= changed || _view != null &&
                 (_view.AutomationPaused != result.AutomationPaused || !_view.Rules.SequenceEqual(result.Rules));
             _view = result;
-            if (changed) _selected = null;
+            if (changed)
+            {
+                _selected = null;
+                ActionChanges.Notify();
+            }
             if (Pending && !_polling) _ = Poll(ct);
             if (_preview?.Id != Video?.FileAssetId) await LoadPlayer();
             if (Notice is Guid notice && notice != _acknowledged && RequestedVideo == Video?.FileAssetId &&
@@ -246,7 +245,7 @@
         @if (_view?.CanUpload == true)
         {
             <div class="image-options">
-                <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" AutomaticQuest="ImageQuest" AutomationPaused="_view.AutomationPaused"
+                <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId"
                     CoverProject="CoverProject" DescriptionChanged="DescriptionChanged" OnDescribe="OnDescribe" OnReceived="AfterUpload" />
             </div>
         }

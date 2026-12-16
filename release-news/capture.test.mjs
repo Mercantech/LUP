@@ -129,16 +129,25 @@ test('project Git and rename preview share the fictional group, subject and publ
   assert.equal(fixtureResponse(`${path}/name`, 'PUT').status, 404);
 });
 
-test('automatic project quests show one approved upload and two word targets in a group workspace', async () => {
+test('personal quests display group progress with an individually claimable reward', async () => {
   const scenario = scenarios.find(s => s.id === 'project-quests');
   const get = createCaptureFixtures(scenario.id);
   const { quests, members } = JSON.parse((await get('/api/group-projects/' + ids.group)).body);
-  assert.equal(scenario.route, '/projects/group/' + ids.group);
-  assert.equal(scenario.selector, '.project-goals');
-  assert.equal(scenario.link.path, '/projects/mine');
+  assert.equal(scenario.pupil, true);
+  assert.equal(scenario.route, '/afleveringer');
+  assert.equal(scenario.selector, '.assignments');
+  assert.equal(scenario.link.path, '/afleveringer');
+  const before = JSON.parse((await get('/api/quest-rewards/me')).body);
+  assert.equal(before.userSub, ids.student);
+  assert.equal(before.pending[0].questId, quests[1].id);
+  const claim = '/api/quest-rewards/' + quests[1].id + '/claim';
+  const after = JSON.parse((await get(claim, 'POST')).body);
+  assert.equal(after.overview.gold, before.gold + before.pending[0].gold);
+  assert.equal(after.overview.xp, before.xp + before.pending[0].xp);
+  assert.equal(JSON.parse((await get(claim, 'POST')).body).claimed, false);
   assert.deepEqual(quests.map(q => q.projectRequirement), ['description', 'image', 'readme', 'video']);
   assert.deepEqual(quests.map(q => q.projectMinWords), [30, null, 100, null]);
-  assert.equal(quests.filter(q => q.completed).length, 1);
+  assert.equal(quests.filter(q => q.completed).length, 2);
   assert.equal(quests[1].approvedMembers.length, members.length);
 });
 

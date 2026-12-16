@@ -1,5 +1,6 @@
 @inherits ClassroomComponent
 @inject IJSRuntime Js
+@inject Mercantec.Tech.Web.Activity.ActionCenterChanges ActionChanges
 
 <ClassroomSurface Label="Projektets README">
     <div class="gh-head readme-head">
@@ -9,13 +10,10 @@
             <button type="button" class="secondary" disabled="@Busy" @onclick="Refresh"><UiIcon Name="loop" />Hent seneste</button>
         </div>
     </div>
-    @if (Quest is { Published: true })
-    {
-        <p class="gh-detail readme-sync-help">
-            LUP henter README.md fra GitHubs standardgren, når I åbner <strong>Git og README</strong>.
-            Hvis I retter filen på GitHub, mens fanen er åben, så vælg <strong>Hent seneste</strong>.
-        </p>
-    }
+    <p class="gh-detail readme-sync-help">
+        LUP henter README.md fra GitHubs standardgren, når I åbner <strong>Git og README</strong>.
+        Hvis I retter filen på GitHub, mens fanen er åben, så vælg <strong>Hent seneste</strong>.
+    </p>
     @if (_remote is { } remote)
     {
         <div class="readme-status">
@@ -26,7 +24,6 @@
             @if (remote.ChangedUtc != null) { <span>@remote.Author @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
             @if (remote.Branch != null) { <span><UiIcon Name="branch" />@remote.Branch</span> }
         </div>
-        <ProjectQuestWordCount Quest="Quest" Editing="_editing" Draft="@_draft" Paused="AutomationPaused" />
         @if (remote.Message != null) { <p role="alert">@remote.Message</p> }
         @if (RepoUrl(remote.PullRequestUrl) is { } pr && int.TryParse(pr.Split('/').Last(), out var number))
         {
@@ -112,10 +109,6 @@
     [Parameter, EditorRequired] public string RepositoryUrl { get; set; } = "";
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool IsPublic { get; set; }
-    [Parameter] public ProjectQuestSummary? Quest { get; set; }
-    [Parameter] public bool AutomationPaused { get; set; }
-    [Parameter] public EventCallback OnChanged { get; set; }
-    private (string Status, string? Sha)? _checkedQuestState;
     private sealed record Draft(string? Sha, string Branch, string Text, string Source);
     private string _source = "";
     private bool Unresolved => _draft.Contains("<<<<<<< GitHub") || _draft.Contains(">>>>>>> Min kladde");
@@ -123,6 +116,13 @@
     private string _baseBranch = "", _draft = "", _storageKey = "";
     private bool _editing, _conflict, _storageWarning, _restored;
     private ProjectReadme? _remote;
+    private void SetRemote(ProjectReadme? readme)
+    {
+        var previous = _remote;
+        _remote = readme;
+        if (readme is { Status: "synced", Sha: { } sha } && (previous?.Status != "synced" || previous.Sha != sha))
+            ActionChanges.Notify();
+    }
     private string Path => $"projects/{ProjectId}/readme";
     private string ReadmeUrl => _remote?.Sha == null || _remote.Branch == null ? RepositoryUrl :
         $"{RepositoryUrl}/blob/{string.Join('/', _remote.Branch.Split('/').Select(Uri.EscapeDataString))}/README.md";
@@ -155,9 +155,8 @@
     }
     private Task Refresh() => Run(async ct =>
     {
-        _remote = await Request<ProjectReadme>(HttpMethod.Get, Path, ct);
+        SetRemote(await Request<ProjectReadme>(HttpMethod.Get, Path, ct));
         if (_remote == null) return;
-        await UpdateQuest();
         if (!_restored && CanEdit)
         {
             _restored = true;
@@ -225,17 +224,9 @@
         await KeepDraft();
         var result = await Request<ProjectReadme>(HttpMethod.Put, Path, ct, new SaveProjectReadme(_baseSha, _baseBranch, _draft, propose));
         if (result == null) return;
-        _remote = result;
+        SetRemote(result);
         _conflict = result.Status == "conflict";
         if (result.Status == "synced" && result.Text == _draft || result.Status == "approval" && propose && result.Message == null)
             await Reset();
-        await UpdateQuest();
     });
-
-    private async Task UpdateQuest()
-    {
-        if (Quest == null || _remote == null || _checkedQuestState == (_remote.Status, _remote.Sha)) return;
-        _checkedQuestState = (_remote.Status, _remote.Sha);
-        await OnChanged.InvokeAsync();
-    }
 }

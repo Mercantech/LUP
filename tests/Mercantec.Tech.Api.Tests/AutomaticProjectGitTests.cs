@@ -101,7 +101,22 @@ public sealed partial class GitHubClassroomWorkflowTests
         var newHold = Guid.NewGuid();
         try
         {
-            if (pg != null) await context.Database.MigrateAsync();
+            if (pg != null)
+            {
+                // Upgrade an old automatic payout, then verify it is never offered again.
+                await context.Database.MigrateAsync("20261216101930_GroupRepositorySelection");
+                var oldQuest = Guid.NewGuid();
+                var paidAt = new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
+                await context.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO quest_gold_awards ("QuestId", "UserSub", "FeedbackId", "Gold", "Xp", "AwardedAtUtc")
+                    VALUES ({oldQuest}, {alice}, {Guid.NewGuid()}, 25, 125, {paidAt})
+                    """);
+                await context.Database.MigrateAsync();
+                var oldAward = await context.QuestGoldAwards.SingleAsync(a => a.QuestId == oldQuest);
+                Assert.Equal(paidAt, oldAward.ClaimedAtUtc);
+                var oldApi = new QuestRewardsController(context) { ControllerContext = As(alice).ControllerContext };
+                Assert.False(Read<QuestRewardClaimDto>(await oldApi.Claim(oldQuest, default)).Claimed);
+            }
             context.Hold.Add(new Hold
             {
                 Id = newHold, Name = "H4",
@@ -183,9 +198,30 @@ public sealed partial class GitHubClassroomWorkflowTests
             Assert.Equal(2, await context.AccountBadges.CountAsync(b => students.Contains(b.UserSub) && b.BadgeId == "first-submission"));
             Assert.False(await context.AccountBadges.AnyAsync(b => b.UserSub == Guid.Empty));
 
-            // A retry after a network interruption can arrive before the first
-            // response. The logbook entry, receipt and wallet share one transaction.
+            // The same student may click in two tabs. Only one request pays
+            // their wallet. The other group member still has their own claim.
             var writer = students[0];
+            var readme = await context.LearningQuests.SingleAsync(q => q.HoldId == newHold && q.ProjectRequirement == "readme");
+            async Task<QuestRewardClaimDto> ClaimReadme()
+            {
+                await using var scope = container.CreateAsyncScope();
+                var api = new QuestRewardsController(scope.ServiceProvider.GetRequiredService<AppDbContext>())
+                    { ControllerContext = As(writer).ControllerContext };
+                return Read<QuestRewardClaimDto>(await api.Claim(readme.Id, default));
+            }
+            var claims = pg != null ? await Task.WhenAll(ClaimReadme(), ClaimReadme())
+                : new[] { await ClaimReadme(), await ClaimReadme() };
+            Assert.Single(claims, c => c.Claimed);
+            Assert.All(claims, c =>
+            {
+                Assert.Equal(AvatarEconomy.InitialGold + readme.RewardGold, c.Overview.Gold);
+                Assert.Equal(readme.RewardXp, c.Overview.Xp);
+                Assert.Empty(c.Overview.Pending);
+            });
+            Assert.Equal(students[1], (await context.QuestGoldAwards.SingleAsync(a =>
+                a.QuestId == readme.Id && a.ClaimedAtUtc == null)).UserSub);
+
+            // The logbook entry and its personal receipt share one transaction.
             var member = await context.Memberships.SingleAsync(m => m.UserSub == writer);
             var today = Mercantec.Tech.Api.Notebooks.NotebookPeriods.LocalDay(DateTimeOffset.UtcNow);
             async Task<ProjectLogbook> SaveLog()

@@ -106,6 +106,8 @@ public sealed partial class ProjectMediaTests
         Assert.Equal(2, await db.ProjectMedia.CountAsync(m => m.QuestId == imageQuest.Id));
         Assert.Equal(2, await db.QuestGoldAwards.CountAsync(r => r.QuestId == imageQuest.Id));
         Assert.Equal(2, await db.AccountBadges.CountAsync());
+        Assert.Equal(imageQuest.Id, Assert.Single(Value<QuestRewardOverviewDto>(await Rewards(ali).Me(default)).Pending).QuestId);
+        Assert.True(Value<QuestRewardClaimDto>(await Rewards(ali).Claim(imageQuest.Id, default)).Claimed);
         Assert.Equal(AvatarEconomy.InitialGold + imageQuest.RewardGold, (await db.AvatarProfiles.SingleAsync(p => p.UserSub == ali)).Gold);
     }
 

@@ -117,26 +117,29 @@
                         <a href="@(path + "/video")" class="@(p.VideoCount > 0 ? "complete" : p.Processing ? "waiting" : "")"><strong>Video</strong><span>@(p.Processing ? "Behandler fil" : p.VideoCount == 0 ? "Ingen video" : $"Version {p.VideoCount}")</span></a>
                     </div>
                     @if (p.MissingAccess && p.GitStatus is "ready" or "access") { <a href="@(path + "/git")">Tjek manglende Git-adgang</a> }
-                    @if (ProjectQuestLinks.Published(p) is { Length: > 0 } goals)
+                    @if (board.CanManage)
                     {
-                        <div class="quest-progress">
-                            <strong>Projektquests · @goals.Count(q => q.Completed) af @goals.Length løst</strong>
-                            @foreach (var goal in goals)
-                            {
-                                <a class="@(goal.Completed ? "met" : null)" href="@WorkspaceNavigation.Quest(goal.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: goal.SubmissionId)">
-                                    <span>@goal.Title</span>
-                                    <span>@ProjectQuestLinks.Progress(goal)</span>
-                                </a>
-                            }
-                        </div>
-                    }
-                    @foreach (var q in p.Quests.Where(q => q.Video && q.ProjectRequirement == null))
-                    {
-                        <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
-                            <strong>@q.Title</strong> · @(!q.Published ? "Kladde" : q.Revision > 0 ? $"v{q.Revision} · {q.ApprovedMembers.Length} godkendt" : "Afventer video")
-                            @if (q.DeadlineUtc != null) { <span> · Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
-                            @if (q.FeedbackCount > 0) { <span> · Feedback (@q.FeedbackCount)</span> }
-                        </a>
+                        @if (ProjectQuestLinks.Published(p) is { Length: > 0 } goals)
+                        {
+                            <div class="quest-progress">
+                                <strong>Projektquests · @goals.Count(q => q.Completed) af @goals.Length løst</strong>
+                                @foreach (var goal in goals)
+                                {
+                                    <a class="@(goal.Completed ? "met" : null)" href="@WorkspaceNavigation.Quest(goal.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: goal.SubmissionId)">
+                                        <span>@goal.Title</span>
+                                        <span>@ProjectQuestLinks.Progress(goal)</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                        @foreach (var q in p.Quests.Where(q => q.Video && q.ProjectRequirement == null))
+                        {
+                            <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
+                                <strong>@q.Title</strong> · @(!q.Published ? "Kladde" : q.Revision > 0 ? $"v{q.Revision} · {q.ApprovedMembers.Length} godkendt" : "Afventer video")
+                                @if (q.DeadlineUtc != null) { <span> · Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
+                                @if (q.FeedbackCount > 0) { <span> · Feedback (@q.FeedbackCount)</span> }
+                            </a>
+                        }
                     }
                     <a class="open" href="@path">Åbn projekt <UiIcon Name="arrow" /></a>
                 </article>

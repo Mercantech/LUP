@@ -1,0 +1,12 @@
+<div class="reward-notice">
+    <div class="reward-copy">
+        <strong><UiIcon Name="check" />Quest klaret</strong>
+        <a href="@($"/quests/{Reward.QuestId:D}")">@Reward.Title</a>
+        <QuestRewardAmounts Gold="Reward.Gold" Xp="Reward.Xp" />
+    </div>
+    <QuestClaimButton QuestId="Reward.QuestId" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public QuestRewardDto Reward { get; set; } = null!;
+}

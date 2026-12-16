@@ -154,7 +154,8 @@ public sealed class AvatarsController(AppDbContext db) : ControllerBase
                 }
 
                 var progress = await AvatarRequirementEvaluator.EvaluateAsync(db, subject.Value, AvatarEconomy.Avatars, ct);
-                var xp = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == subject.Value)
+                var xp = await db.QuestGoldAwards.AsNoTracking()
+                    .Where(award => award.UserSub == subject.Value && award.ClaimedAtUtc != null)
                     .SumAsync(award => (long)award.Xp, ct);
                 var level = (int)Math.Min(int.MaxValue, profile!.Level + xp / AvatarEconomy.XpPerLevel);
                 var mutation = mutate?.Invoke(profile, progress, level) ?? Mutation.Unchanged;

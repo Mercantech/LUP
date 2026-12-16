@@ -67,6 +67,15 @@ public sealed partial class GroupProjectFlowTests
         Assert.False(Value<ProjectLogbook>(await Book(maja).Get(id, default)).CompletedToday);
         var award = await db.QuestGoldAwards.SingleAsync();
         Assert.Equal((ali, 20, 10), (award.UserSub, award.Xp, award.Gold));
+        Assert.Null(award.ClaimedAtUtc);
+        Assert.IsType<NotFoundResult>(await As(new QuestRewardsController(db), maja).Claim(award.QuestId, default));
+        var rewards = As(new QuestRewardsController(db), ali);
+        var pending = Assert.Single(Value<QuestRewardOverviewDto>(await rewards.Me(default)).Pending);
+        Assert.Equal(award.QuestId, pending.QuestId);
+        Assert.Contains("Skriv logbog", pending.Title);
+        Assert.DoesNotContain(input.Text, pending.Title);
+        var claim = Value<QuestRewardClaimDto>(await rewards.Claim(pending.QuestId, default));
+        Assert.Equal((true, 20L, AvatarEconomy.InitialGold + 10), (claim.Claimed, claim.Overview.Xp, claim.Overview.Gold));
         Assert.Equal(aliId, (await db.SubmissionParticipants.SingleAsync()).MembershipId);
         Assert.Null((await db.QuestSubmissions.SingleAsync()).GroupId);
         Assert.DoesNotContain(input.Text, (await db.SubmissionRevisions.SingleAsync()).Text);
@@ -148,6 +157,37 @@ public sealed partial class GroupProjectFlowTests
         Assert.False(former.CanWrite);
         Assert.True(Value<ProjectLogbook>(await Book(noor).Get(id, default)).CanWrite);
         Assert.IsType<NotFoundResult>(await Book(noor).Save(id, input with { Date = today }, default));
+    }
+
+    [Fact]
+    public async Task Personal_quests_offer_todays_logbook_before_the_first_entry_only_to_current_members()
+    {
+        var mine = await LogProject(aliId);
+        var other = await LogProject(majaId);
+        var later = await LogProject(aliId);
+        var today = logTime.Today;
+        await db.GroupProjects.Where(p => p.Id == later).ExecuteUpdateAsync(set =>
+            set.SetProperty(p => p.StartsOn, today.AddDays(1)));
+        async Task<QuestView[]> List(Guid student)
+        {
+            var api = As(new QuestsController(db, new(db), logTime), student);
+            return Value<QuestView[]>(await api.List(hold, default)).Where(q => q.ProjectRequirement == "logbook").ToArray();
+        }
+        Assert.Empty(await List(noor));
+        Assert.False(await db.LearningQuests.AnyAsync(q => q.LogbookProjectId != null));
+        var daily = Assert.Single(await List(ali));
+        Assert.Equal("daily", daily.Kind);
+        Assert.Equal(today, daily.OccurrenceDate);
+        Assert.Equal(mine, Assert.Single(daily.AllowedGroupIds!));
+        Assert.Equal(daily.Id, Assert.Single(await List(ali)).Id);
+        Assert.Single(await db.LearningQuests.Where(q => q.LogbookProjectId != null).ToListAsync());
+        Assert.Equal(other, Assert.Single(Assert.Single(await List(maja)).AllowedGroupIds!));
+        Assert.IsType<NotFoundResult>(await As(new QuestsController(db, new(db)), maja).Get(daily.Id, default));
+        Assert.False(await db.ProjectLogEntries.AnyAsync());
+        Assert.False(await db.QuestGoldAwards.AnyAsync());
+        Assert.True(Value<ProjectLogbook>(await Book(ali).Save(mine,
+            new(aliId, today, "Jeg har skrevet en test.", 0), default)).AwardedNow);
+        Assert.Equal(daily.Id, (await db.QuestGoldAwards.SingleAsync()).QuestId);
     }
 
     [Fact]

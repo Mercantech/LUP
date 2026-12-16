@@ -5,31 +5,30 @@
 @if (Project.CanEdit && !Project.CanManage && (_failed || _book is { } log && log.Today >= log.StartsOn && log.Today <= log.EndsOn
     && log.Members.Any(m => m.Id == log.MemberId && m.IsMe && !m.Former)))
 {
-    <a class="today-log @(_book?.CompletedToday == true ? "complete" : "")" href="/projects/group/@Project.Id/notes">
-        <UiIcon Name="@(_book?.CompletedToday == true ? "check" : "book")" />
+    var written = _book is { } today && today.WrittenDays.Contains(today.Today);
+    <a class="today-log @(written ? "complete" : "")" href="/projects/group/@Project.Id/notes">
+        <UiIcon Name="@(written ? "check" : "book")" />
         <span>
             <strong>Din projektlogbog</strong>
-            @if (_book is { } book)
+            @if (_book != null)
             {
-                @if (book.CompletedToday) { <span>Dagens quest er løst.</span> }
-                else if (book.AutomationPaused) { <span>Du kan skrive i dag. Questen er sat på pause.</span> }
-                else { <span>Gem dagens log, og få @book.RewardXp XP og @book.RewardGold guld.</span> }
+                <span>@(written ? "Dagens log er gemt." : "Hvad har du arbejdet med i dag?")</span>
             }
         </span>
-        <span class="open">@(_book is { Date: var date } b && b.WrittenDays.Contains(date) ? "Læs dagens log" : _failed ? "Åbn logbogen" : "Skriv dagens log") <UiIcon Name="arrow" /></span>
+        <span class="open">@(written ? "Læs dagens log" : _failed ? "Åbn logbogen" : "Skriv dagens log") <UiIcon Name="arrow" /></span>
     </a>
 }
 
 @code {
     [Parameter, EditorRequired] public ProjectCard Project { get; set; } = null!;
     private CancellationTokenSource? _request;
-    private (Guid, bool, bool, DateOnly?, DateOnly?)? _loaded;
+    private (Guid, bool, DateOnly?, DateOnly?)? _loaded;
     private ProjectLogbook? _book;
     private bool _failed;
 
     protected override async Task OnParametersSetAsync()
     {
-        var key = (Project.Id, Project.CanEdit && !Project.CanManage, Project.AutomationPaused, Project.StartsOn, Project.EndsOn);
+        var key = (Project.Id, Project.CanEdit && !Project.CanManage, Project.StartsOn, Project.EndsOn);
         if (key == _loaded) return;
         _loaded = key;
         Dispose();

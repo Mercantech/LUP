@@ -16,14 +16,13 @@
 .days .outside { opacity:.55; font-size:.9rem; font-weight:400; }
 .day { position:relative; }
 .day[aria-current="date"] { box-shadow:inset 0 0 0 1.5px var(--blue); font-weight:700; color:var(--blue); }
-.day.written { background:var(--tint); }
-.day.done { color:var(--green); background:var(--green-tint); }
+.day.written { color:var(--green); background:var(--green-tint); }
 .month-nav button:hover:enabled, .day:hover:enabled { color:var(--blue); background:var(--tint); box-shadow:inset 0 0 0 1px var(--blue); }
 .day[aria-pressed="true"], .day[aria-pressed="true"]:hover:enabled { background:var(--blue); color:var(--on-blue); font-weight:700; }
-.day.done ::deep svg { position:absolute; bottom:.08rem; right:.08rem; width:.7rem; height:.7rem; stroke-width:3; }
-.day.written:not(.done)::after, .day.draft::after, .key i { content:""; width:.36rem; height:.36rem; background:currentColor; border-radius:50%; }
-.day.written:not(.done)::after, .day.draft::after { position:absolute; bottom:.18rem; }
-.day.draft::after, .day.written.draft::after, .key .draft { background:transparent; border:1.5px solid currentColor; }
+.day.written ::deep svg { position:absolute; bottom:.08rem; right:.08rem; width:.7rem; height:.7rem; stroke-width:3; }
+.day.draft::after, .key i { content:""; width:.36rem; height:.36rem; background:currentColor; border-radius:50%; }
+.day.draft::after { position:absolute; bottom:.18rem; }
+.day.draft::after, .key .draft { background:transparent; border:1.5px solid currentColor; }
 .key, .key span, .date-tools { display:flex; align-items:center; gap:.3rem; }
 .key { margin:.7rem 0 1rem; gap:.45rem .9rem; flex-wrap:wrap; font-size:.78rem; color:var(--muted); }
 .key ::deep svg { color:var(--green); stroke-width:2.5; }

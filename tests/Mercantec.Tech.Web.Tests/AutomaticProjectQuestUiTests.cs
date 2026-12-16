@@ -2,46 +2,69 @@ using System.Net;
 using System.Net.Http.Json;
 using Bunit;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Activity;
 using Mercantec.Tech.Web.Components;
 using Mercantec.Tech.Web.Pages;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Mercantec.Tech.Web.Tests;
 
 public sealed class AutomaticProjectQuestUiTests
 {
     [Fact]
-    public async Task ProjectShowsPublishedGoalsOnceAndCountsDescriptionWordsBeforeTheServerApproves()
+    public async Task ProjectAndEditorShowWorkWithoutGroupOrAutomaticQuestDetails()
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
+        var refreshes = 0;
+        context.Services.GetRequiredService<ActionCenterChanges>().Changed += () => refreshes++;
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project));
-        Assert.Equal("1 af 4 løst", page.WaitForElement(".project-goals .score").TextContent.Trim());
-        Assert.DoesNotContain("Skjult quest", page.Markup);
-        Assert.Contains("Planlæg", page.Find("aside").TextContent);
-        Assert.DoesNotContain("Skriv en README", page.Find("aside").TextContent);
-        Assert.Contains("42 af 100 ord", page.Find(".goal[data-kind=readme]").TextContent);
-        Assert.Contains("hente ændringer fra GitHub", page.Find(".goal[data-kind=readme]").TextContent);
-        Assert.Equal("42", page.Find(".goal[data-kind=readme] progress").GetAttribute("value"));
-        Assert.Equal($"/projects/group/{api.Project}/git", page.Find(".goal[data-kind=readme] .secondary").GetAttribute("href"));
-        Assert.Equal($"/projects/group/{api.Project}/video", page.Find(".goal[data-kind=video] .secondary").GetAttribute("href"));
-        Assert.Contains("Feedback (1)", page.Find(".goal[data-kind=image] .goal-action").TextContent);
-        Assert.Contains("hele gruppen", page.WaitForElement(".presentation .reward").TextContent);
-        Assert.Empty(page.FindAll(".presentation .upload select"));
-        Assert.Contains("Quest løst", page.Find(".image-row .reward").TextContent);
+        page.WaitForElement(".presentation .upload");
+        Assert.Empty(page.FindAll(".project-goals, .word-goal, .reward, .presentation .upload select, a[href*='/quests/']"));
+        Assert.DoesNotMatch(@"(?i)\bquests?\b", page.Markup);
+        Assert.DoesNotContain("Planlæg", page.Markup);
+        Assert.DoesNotContain("Skriv en README", page.Markup);
+        Assert.DoesNotContain("Vis et billede", page.Markup);
+        Assert.Contains("Git og README", page.Find("aside").TextContent);
 
-        page.Find(".goal[data-kind=description] button").Click();
-        page.Find(".edit textarea").Input("Tre klare ord `udeladt kode` https://example.com");
-        Assert.Contains("3 af 30 ord", page.Find(".word-goal").TextContent);
+        page.Find(".project-summary button").Click();
         var text = string.Join(" ", Enumerable.Repeat("et projekt med god dokumentation", 6));
         page.Find(".edit textarea").Input(text);
-        page.Find(".goal[data-kind=description] button").Click();
-        Assert.Contains("30 af 30 ord", page.Find(".word-goal").TextContent);
-        Assert.DoesNotContain("Quest løst", page.Find(".word-goal").TextContent);
+        Assert.Empty(page.FindAll(".word-goal"));
         page.Find("form.edit").Submit();
-        page.WaitForAssertion(() => Assert.Equal("2 af 4 løst", page.Find(".project-goals .score").TextContent.Trim()));
-        Assert.Equal(text, page.Find(".description").TextContent);
-        Assert.NotEmpty(page.FindAll(".goal.solved[data-kind=description]"));
+        Assert.Equal(text, page.WaitForElement(".description").TextContent);
+        Assert.Equal(1, refreshes);
+        Assert.Empty(page.FindAll(".project-goals, .word-goal, .reward"));
+        Assert.DoesNotContain("Fortæl om projektet", page.Markup);
+    }
+
+    [Fact]
+    public async Task StudentsOpenTheirHoldAssignmentsFromGameDesignAndRetainSubmissionHistory()
+    {
+        using var api = new Fixture();
+        await using var context = await LearningUiTestContext.CreateAsync(api);
+        var page = context.Render<GameDesignProjectPanel>(p => p.Add(c => c.HoldId, api.Hold));
+        Assert.Equal($"/afleveringer?hold={api.Hold}", page.WaitForElement("a.secondary").GetAttribute("href"));
+        Assert.Empty(page.FindAll(".project-quests, select"));
+        Assert.DoesNotContain("Skab en figur", page.Markup);
+        var submission = page.Find("p a");
+        Assert.Contains("version 2", submission.TextContent);
+        Assert.Contains($"submission={api.Submission}", submission.GetAttribute("href"));
+    }
+
+    [Fact]
+    public async Task StudentProjectCardsKeepWorkLinksWithoutQuestProgress()
+    {
+        using var api = new Fixture();
+        await using var context = await LearningUiTestContext.CreateAsync(api);
+        var page = context.Render<GroupProjectBoardPanel>();
+        var card = page.WaitForElement("article");
+        Assert.DoesNotMatch(@"(?i)\bquests?\b", page.Markup);
+        Assert.Empty(page.FindAll(".quest-progress, a[href*='/quests/']"));
+        Assert.DoesNotContain("Skriv en README", card.TextContent);
+        Assert.Equal($"/projects/group/{api.Project}", page.Find("article a.open").GetAttribute("href"));
+        Assert.Equal(4, page.FindAll("article .links a").Count);
     }
 
     [Theory]
@@ -51,10 +74,9 @@ public sealed class AutomaticProjectQuestUiTests
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
-        var quest = new ProjectQuestSummary(Guid.NewGuid(), "Vis projektet", null, false, true, null, 0, [], 0, kind);
         var page = context.Render<ProjectMediaUpload>(p => p.Add(c => c.ProjectId, api.Project)
-            .Add(c => c.IsVideo, kind == "video").Add(c => c.AutomaticQuest, quest));
-        Assert.Contains("hele gruppen", page.Find(".reward").TextContent);
+            .Add(c => c.IsVideo, kind == "video"));
+        Assert.Empty(page.FindAll(".reward"));
         Assert.Empty(page.FindAll("select"));
         page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], file, null, mime));
         if (kind == "image")
@@ -68,38 +90,45 @@ public sealed class AutomaticProjectQuestUiTests
     }
 
     [Fact]
-    public async Task ReadmeEditorTracksDraftWordsAndRefreshesTheQuestAfterSync()
+    public async Task ReadmeSyncAndEditingWorkWithoutShowingQuestRequirements()
     {
         using var api = new Fixture();
         await using var context = await LearningUiTestContext.CreateAsync(api);
+        var refreshes = 0;
+        context.Services.GetRequiredService<ActionCenterChanges>().Changed += () => refreshes++;
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project).Add(c => c.Section, "git"));
-        Assert.Contains("42 af 100 ord", page.WaitForElement(".word-goal").TextContent);
+        page.WaitForElement(".markdown");
+        Assert.Equal(1, refreshes);
+        Assert.Empty(page.FindAll(".word-goal"));
         Assert.Contains("README.md", page.WaitForElement(".git-files .entry").TextContent);
         Assert.Contains("GitHubs standardgren", page.Find(".readme-sync-help").TextContent);
         Assert.Contains("Hent seneste", page.Find(".readme-sync-help").TextContent);
-        api.ChangeReadmeOnGitHub(string.Join(" ", Enumerable.Repeat("spil", 62)));
         page.FindAll("button").Single(b => b.TextContent.Trim() == "Hent seneste").Click();
-        page.WaitForAssertion(() => Assert.Contains("62 af 100 ord", page.Find(".word-goal").TextContent));
+        Assert.Equal(1, refreshes);
+        api.ChangeReadmeOnGitHub("Ny version fra GitHub");
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "Hent seneste").Click();
+        page.WaitForAssertion(() => Assert.Contains("Ny version fra GitHub", page.Find(".markdown").TextContent));
+        Assert.Equal(2, refreshes);
         page.FindAll("button").Single(b => b.TextContent.Trim() == "Redigér README").Click();
         var prose = string.Join(" ", Enumerable.Repeat("et projekt med god dokumentation", 20));
         page.Find(".editor textarea").Input($"# {prose}\n\n```\ntrailer code\n```");
-        Assert.Contains("Kladde · 100 af 100 ord", page.Find(".word-goal").TextContent);
-        Assert.DoesNotContain("Quest løst", page.Find(".word-goal").TextContent);
+        Assert.Contains(prose, page.Find(".editor .markdown").TextContent);
+        Assert.Empty(page.FindAll(".word-goal"));
         page.FindAll("button").Single(b => b.TextContent.Trim() == "Udgiv README på GitHub").Click();
-        page.WaitForAssertion(() => Assert.Contains("Quest løst", page.Find(".word-goal").TextContent));
-        Assert.Empty(page.FindAll(".editor textarea"));
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".editor textarea")));
+        Assert.Contains(prose, page.Find(".markdown").TextContent);
+        Assert.Equal(3, refreshes);
+        Assert.DoesNotMatch(@"(?i)\bquests?\b", page.Markup);
     }
 
     [Fact]
-    public async Task PausedProjectExplainsWhyAnUntouchedReadmeAndAVideoDoNotAwardCredit()
+    public async Task PausedProjectOnlyShowsTheVideoStorageNotice()
     {
         using var api = new Fixture { Paused = true, Template = true };
         await using var context = await LearningUiTestContext.CreateAsync(api);
         var page = context.Render<GroupProjectPage>(p => p.Add(c => c.Id, api.Project));
-        Assert.Contains("efter pausen", page.WaitForElement(".goal-paused").TextContent);
-        Assert.Contains("Skabelonen tæller ikke", page.Find(".goal[data-kind=readme]").TextContent);
-        Assert.Empty(page.FindAll(".goal[data-kind=readme] progress"));
-        Assert.Contains("på pause", page.WaitForElement(".presentation .reward").TextContent);
+        Assert.Contains("Videoen gemmes kun på projektet", page.WaitForElement(".presentation .upload").TextContent);
+        Assert.DoesNotMatch(@"(?i)\bquests?\b", page.Markup);
         Assert.Equal($"/projects/group/{api.Project}/video?image=true", ProjectQuestLinks.Open(api.Project, "image"));
     }
 
@@ -175,6 +204,7 @@ public sealed class AutomaticProjectQuestUiTests
     {
         public Guid Project { get; } = Guid.NewGuid();
         public Guid Hold { get; } = Guid.NewGuid();
+        public Guid Submission { get; } = Guid.NewGuid();
         public bool Paused { get; init; }
         public bool Conflict { get; init; }
         public bool Template { get; init; }
@@ -209,6 +239,12 @@ public sealed class AutomaticProjectQuestUiTests
         {
             static HttpResponseMessage Result<T>(T value) => new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };
             var path = request.RequestUri!.AbsolutePath;
+            if (path == $"/api/projects/game-design/{Hold}")
+                return Result(new GameDesignProject(Guid.NewGuid(), "H2", false, [
+                    new(Guid.NewGuid(), "Skab en figur", true, []),
+                    new(Guid.NewGuid(), "Afprøv spillet", true, [new(Submission, 2, DateTimeOffset.UtcNow)])
+                ], []));
+            if (path == "/api/me/actions") return new(HttpStatusCode.NoContent);
             if (path == $"/api/group-projects/{Project}/logbook") return new(HttpStatusCode.NotFound);
             if (path == $"/api/group-projects/{Project}")
             {
@@ -231,7 +267,7 @@ public sealed class AutomaticProjectQuestUiTests
                 return Result(new ProjectReadme("synced", "main", _sha,
                     _readme ?? string.Join(" ", Enumerable.Repeat("spil", 42)), null, null, null, null, null));
             }
-            if (path == "/api/group-projects") return Result(new GroupProjectBoard([Card()], true, [], Paused, 1, 0));
+            if (path == "/api/group-projects") return Result(new GroupProjectBoard([Card()], request.RequestUri.Query.Contains("holdId="), [], Paused, 1, 0));
             if (path == $"/api/projects/group/{Project}/media")
             {
                 if (request.Method != HttpMethod.Post) return Result(new ProjectMediaView(true, [], [], [], Paused));

@@ -14,8 +14,16 @@
     @if (_open)
     {
         <section class="notification-dropdown" id="notification-preview" role="region" aria-label="Notifikationer">
-            <header class="notification-preview-header"><div><h2>Notifikationer</h2>@if (Actions.Items.Count > 0 && Actions.Error is null) { <p>@Actions.Label</p> }</div><button type="button" class="notification-close" aria-label="Luk notifikationer" title="Luk" @onclick="() => Close(true)"><span aria-hidden="true">×</span></button></header>
+            <header class="notification-preview-header"><div><h2>Notifikationer</h2>@if ((Actions.Items.Count > 0 || Actions.RewardCount > 0) && Actions.Error is null) { <p>@Actions.Label</p> }</div><button type="button" class="notification-close" aria-label="Luk notifikationer" title="Luk" @onclick="() => Close(true)"><span aria-hidden="true">×</span></button></header>
             <div class="notification-preview-body">
+                @foreach (var reward in Actions.Rewards?.Overview?.Pending.Take(3) ?? [])
+                {
+                    <QuestRewardNotice @key="reward.QuestId" Reward="reward" />
+                }
+                @if (Actions.RewardCount > 3)
+                {
+                    <a class="rewards-more" href="/notifications" @onclick="FollowLink">Se alle @Actions.RewardCount belønninger</a>
+                }
                 @if (Actions.Error is not null)
                 {
                     <div class="notification-preview-state" role="alert"><strong>Status kunne ikke hentes</strong><p>@Actions.Error</p><button type="button" class="secondary" disabled="@Actions.IsLoading" @onclick="Refresh">Prøv igen</button></div>
@@ -24,7 +32,7 @@
                 {
                     <p class="notification-preview-loading" role="status">Henter dine handlinger…</p>
                 }
-                else if (Actions.Items.Count == 0)
+                else if (Actions.Items.Count == 0 && Actions.RewardCount == 0)
                 {
                     <div class="notification-preview-state notification-preview-clear"><span class="notification-clear-mark"><UiIcon Name="check" /></span><strong>@(Actions.IsLoading ? "Opdaterer…" : "Intet mangler")</strong></div>
                 }
@@ -98,9 +106,14 @@
     private async Task Toggle()
     {
         _open = !_open;
-        if (_open) await Actions.RefreshAsync();
+        if (_open)
+        {
+            Actions.Rewards?.DismissNotices();
+            await Task.WhenAll(Actions.RefreshAsync(), Actions.Rewards?.RefreshAsync() ?? Task.CompletedTask);
+            Actions.Rewards?.DismissNotices();
+        }
     }
-    private Task Refresh() => Actions.RefreshAsync(force: true);
+    private Task Refresh() => Actions.RefreshAllAsync();
     private void FollowLink() => _open = false;
     private async Task FollowLink(ActionCenterItem item)
     {

@@ -263,8 +263,7 @@ public sealed class SubmissionsController(AppDbContext db, CourseAccess access, 
         catch (DbUpdateConcurrencyException) { return Conflict(new { error = "submission_changed" }); }
         if (transaction is not null)
         {
-            if (!await QuestApprovalRewards.TryAward(db, submission.Quest, revision, feedback, ct))
-                return Conflict(new { error = "quest_gold_not_awarded" });
+            await QuestApprovalRewards.RegisterAsync(db, submission.Quest, revision, feedback, ct);
             await transaction.CommitAsync(ct);
         }
         db.ChangeTracker.Clear();

@@ -2,6 +2,7 @@
 @page "/projects/group/{Id:guid}/{Section}"
 @using Mercantec.Tech.Web.Navigation
 @inject HttpClient Http
+@inject Mercantec.Tech.Web.Activity.ActionCenterChanges ActionChanges
 @inject AuthService Auth
 @inject ViewAsStudentContext ViewAs
 @implements IDisposable
@@ -84,7 +85,6 @@ else if (_project is { } p)
                     </label>
                 </div>
                 <label class="field">Beskrivelse<textarea @ref="_descriptionField" @bind="_description" @bind:event="oninput" maxlength="4000" rows="4"></textarea></label>
-                <ProjectQuestWordCount Quest="@Goal("description")" Editing="true" Draft="@_description" Paused="p.AutomationPaused" Teacher="p.CanManage" />
                 @if (p.CanManage)
                 {
                     <div class="actions">
@@ -112,8 +112,7 @@ else if (_project is { } p)
         </nav>
         @if (Tab == "git")
         {
-            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" GroupName="@p.GroupName"
-                ReadmeQuest="@Goal("readme")" AutomationPaused="p.AutomationPaused" OnReadmeChanged="Refresh" />
+            <ProjectGitPanel @key="p.Id" ProjectId="p.Id" CanManage="p.CanManage" GroupName="@p.GroupName" />
             @if (p.CanManage) { <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">Åbn holdets Git-indstillinger</a> }
         }
         else if (Tab == "notes")
@@ -125,34 +124,18 @@ else if (_project is { } p)
             @if (Tab == "")
             {
                 <ProjectLogbookToday Project="p" />
-                <ProjectQuestGoals Project="p" OnEdit="OpenDescription" />
             }
             <div class="layout">
                 <div class="body">
                     <ProjectMediaPanel @key="p.Id" ProjectId="p.Id" HoldId="p.HoldId" GroupName="@p.GroupName" CanManage="p.CanManage" OnChanged="Refresh"
                         CoverProject="p" DescriptionChanged="@(_editing && _description.Trim() != p.Description)" OnDescribe="OpenDescription"
-                        VideoQuest="@Goal("video")" ImageQuest="@Goal("image")" ImageFirst="@(Tab == "video" && Image == "true")" />
+                        ImageFirst="@(Tab == "video" && Image == "true")" />
                 </div>
                 <aside>
-                    @if (p.Quests.Any(q => q.ProjectRequirement == null))
-                    {
-                        <section>
-                            <h2>Gruppens quests</h2>
-                            @foreach (var q in p.Quests.Where(q => q.ProjectRequirement == null))
-                            {
-                                <a class="quest" href="@WorkspaceNavigation.Quest(q.Id, p.WorkspaceId, holdId: p.HoldId, submissionId: q.SubmissionId)">
-                                    <strong>@q.Title</strong>
-                                    <span>@(q.Published ? q.Revision > 0 ? $"Version {q.Revision} · {q.ApprovedMembers.Length} godkendt" : q.Video ? "Aflever en demovideo" : "Åbn opgaven" : "Kladde")</span>
-                                    @if (q.DeadlineUtc.HasValue) { <span>Frist @Mercantec.Tech.Web.Learning.HoldTime.Display(q.DeadlineUtc.Value)</span> }
-                                    @if (q.FeedbackCount > 0) { <span>Læs feedback (@q.FeedbackCount)</span> }
-                                </a>
-                            }
-                        </section>
-                    }
                     <section>
                         <h2>Arbejdsrum</h2>
-                        <a class="quest" href="@Link("git")"><strong>Git og README</strong><span>@ProjectLabels.Git(p.GitStatus)</span></a>
-                        <a class="quest" href="@Link("notes")"><strong>Fælles notesbog</strong><span>@p.PageCount sider</span></a>
+                        <a class="workspace-link" href="@Link("git")"><strong>Git og README</strong><span>@ProjectLabels.Git(p.GitStatus)</span></a>
+                        <a class="workspace-link" href="@Link("notes")"><strong>Fælles notesbog</strong><span>@p.PageCount sider</span></a>
                     </section>
                     <section>
                         <h2>Undervisning</h2>
@@ -193,8 +176,6 @@ else { <p role="status">Henter projektet…</p> }
     [SupplyParameterFromQuery(Name = "image")] public string? Image { get; set; }
     [SupplyParameterFromQuery(Name = "edit")] public string? EditDescription { get; set; }
     private ProjectCard? _project;
-    private ProjectQuestSummary? Goal(string kind) =>
-        _project?.Quests.FirstOrDefault(q => q.Published && q.ProjectRequirement == kind);
     private string? _error;
     private string _groupName = "", _title = "", _description = "";
     private string? _titlePattern;
@@ -295,6 +276,7 @@ else { <p role="status">Henter projektet…</p> }
                 return;
             }
             response.EnsureSuccessStatusCode();
+            if (_description.Trim() != p.Description) ActionChanges.Notify();
             _editing = false;
             await Refresh();
         }

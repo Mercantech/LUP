@@ -17,6 +17,10 @@
 <PageTitle>@Title · LUP</PageTitle>
 @if (!Auth.IsInitialized) { <p>Indlæser…</p> }
 else if (!Auth.IsAuthenticated) { <p>Du skal være logget ind. <a href="@Auth.LoginPath()">Log ind</a></p> }
+else if (PathKey == "quests" && !DemoQuests && string.IsNullOrEmpty(CourseFilter))
+{
+    <Mercantec.Tech.Web.Pages.Learning.Assignments />
+}
 else if (CourseId is null && string.IsNullOrEmpty(CourseContext.CourseId) && PathKey is "calendar" or "quests" or "journal") { <section class="hero-empty"><h1>Dit næste forløb venter</h1><p>Dine aktiviteter og din uge vises, når du er aktiv på et forløb.</p><div class="actions"><a class="action" href="/learning">Udforsk læring</a><a class="secondary" href="/projects/mine">Mine projekter</a></div></section> }
 else if (CourseId is not null && Course is null) { <div class="empty"><h1>Forløbet findes ikke</h1><a href="/learning">Tilbage til min læring</a></div> }
 else if (PathKey == "calendar" || PathKey.EndsWith("/calendar")) {
@@ -84,6 +88,7 @@ else {
     [Parameter] public int? Week { get; set; }
     [Parameter] public string? Date { get; set; }
     [SupplyParameterFromQuery(Name = "course")] public string? CourseFilter { get; set; }
+    [SupplyParameterFromQuery(Name = "demo")] public bool DemoQuests { get; set; }
     private string _filter = "Alle";
     private static readonly System.Globalization.CultureInfo Danish = System.Globalization.CultureInfo.GetCultureInfo("da-DK");
     private string PathKey => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');

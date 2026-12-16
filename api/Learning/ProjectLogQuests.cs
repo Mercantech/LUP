@@ -88,7 +88,7 @@ internal static class ProjectLogQuests
         var existing = await OnDay(db, period.ProjectId, today).SingleOrDefaultAsync(ct);
         if (existing != null) return existing;
         var quest = QuestDefinition.Create(new(period.HoldId, $"Skriv logbog · {period.Name} · {today:dd.MM.yyyy}",
-            "Skriv i din egen logbog under projektets Notesbog. Fortæl, hvad du har lavet, hvad du har lært, og hvad du vil arbejde videre med. Gem på dagens dato for at få dagens belønning.",
+            "Skriv i din egen logbog under projektets Notesbog. Fortæl, hvad du har lavet, hvad du har lært, og hvad du vil arbejde videre med. Gem på dagens dato, og indløs belønningen under Mine quests.",
             "individual", true, Midnight(today.AddDays(1)).AddSeconds(-1), Kind: "daily", Required: false));
         quest.LogbookProjectId = period.ProjectId;
         quest.ProjectRequirement = Requirement;
@@ -114,17 +114,19 @@ internal static class ProjectLogQuests
 
     // A project without an end date gets an open-ended calendar and a daily quest on
     // demand. Do not accumulate unattended daily tasks for undated, dormant projects.
-    internal static async Task<int> ProvisionAsync(AppDbContext db, DateOnly today, CancellationToken ct)
+    internal static async Task<int> ProvisionAsync(AppDbContext db, DateOnly today, CancellationToken ct,
+        IQueryable<GroupProject>? studentProjects = null)
     {
-        var missing = ProjectAccess.Active(db).Where(p => p.Group.Members.Any() &&
+        var onDemand = studentProjects != null;
+        var missing = (studentProjects ?? ProjectAccess.Active(db)).Where(p => p.Group.Members.Any() &&
             !db.LearningQuests.Any(q => q.LogbookProjectId == p.Id && q.OccurrenceDate == today));
-        var periods = await Periods(db, missing).Where(p => !p.Paused && p.End >= today &&
+        var periods = await Periods(db, missing).Where(p => !p.Paused && (p.End >= today || onDemand && p.End == null) &&
             (p.Start == null || p.Start <= today)).Select(p => p.ProjectId).ToArrayAsync(ct);
         int created = 0;
         foreach (var projectId in periods)
         {
             if (await EnsureAsync(db, projectId, today, ct)) created++;
-            db.ChangeTracker.Clear();
+            if (!onDemand) db.ChangeTracker.Clear();
         }
         return created;
     }
