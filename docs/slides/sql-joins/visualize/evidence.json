@@ -1,0 +1,434 @@
+{
+  "version": 2,
+  "sources": [
+    {
+      "id": "queries-table-expressions",
+      "title": "PostgreSQL 16 · Table Expressions",
+      "location": "§7.2.1.1 • Qualified joins",
+      "url": "https://www.postgresql.org/docs/16/queries-table-expressions.html",
+      "accessed": "2026-12-16",
+      "recheckBy": "2027-12-16",
+      "sha256": "9ad226efc0df4cf0891c9f4540020cf69f864cf5eb4f0fbaa45ffc1a69b7a54c"
+    },
+    {
+      "id": "functions-comparison",
+      "title": "PostgreSQL 16 · Comparison Functions and Operators",
+      "location": "§9.2 • NULL",
+      "url": "https://www.postgresql.org/docs/16/functions-comparison.html",
+      "accessed": "2026-12-16",
+      "recheckBy": "2027-12-16",
+      "sha256": "e05296a84413276ade14ae5f51e3efc08eb1da6d9b93e75fea18346be03cfa20"
+    },
+    {
+      "id": "queries-order",
+      "title": "PostgreSQL 16 · Sorting Rows",
+      "location": "§7.5 • NULLS LAST",
+      "url": "https://www.postgresql.org/docs/16/queries-order.html",
+      "accessed": "2026-12-16",
+      "recheckBy": "2027-12-16",
+      "sha256": "6d3387ce14e7fb305f2b18a357862fc75f0282139001aa3dcbe7f588da732e95"
+    },
+    {
+      "id": "cafe",
+      "title": "LUP · Minicaféen",
+      "location": "minicafe.sql • INSERT og opgave 3",
+      "revision": "0896e92b",
+      "sha256": "44ead98a4dde0537f01dda9db0b56371e1c6438dc07ba8af1fcfc4c953185828"
+    }
+  ],
+  "limits": [
+    "Modellen viser et lighedsjoin i PostgreSQL på fire fiktive ordrer. Du kan kun ændre kunden på ordre 13.",
+    "Stregerne viser logiske par. Databasens fysiske rækkefølge og tidsforbrug kan variere.",
+    "Cirklerne på knapperne viser, hvilke sider der bevares. Arealerne angiver ingen antal."
+  ],
+  "claims": [
+    {
+      "id": "data",
+      "kind": "observed",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "Anna har ordre 10 og 12. Bo har 11. I startdata mangler Clara en ordre, og ordre 13 mangler en kunde.",
+      "basis": "Kunderne har id 1, 2 og 3. Ordrernes anden kolonne er kundens id. De fiktive data stammer fra minicaféen.",
+      "sources": [
+        "cafe"
+      ],
+      "passages": {
+        "cafe": "(10, 1, 1, 2), (11, 2, 2, 1), (12, 1, 2, 1), (13, NULL, 1, 1)"
+      }
+    },
+    {
+      "id": "match",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "Et par tæller, når ON-betingelsen er sand. INNER JOIN viser alle disse par.",
+      "basis": "Vi sammenligner kundens id med ordrens customer_id. En kunde kan derfor optræde i flere par.",
+      "sources": [
+        "queries-table-expressions"
+      ],
+      "passages": {
+        "queries-table-expressions": "if the ON expression evaluates to true"
+      }
+    },
+    {
+      "id": "outer",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "LEFT, RIGHT og FULL er de tre former for OUTER JOIN. Ordet OUTER kan udelades.",
+      "basis": "LEFT bevarer venstre sides rækker, RIGHT højre sides og FULL begge siders. For en række uden match får den modsatte tabel NULL i alle sine felter.",
+      "sources": [
+        "queries-table-expressions"
+      ],
+      "passages": {
+        "queries-table-expressions": "LEFT, RIGHT, and FULL imply an outer join"
+      }
+    },
+    {
+      "id": "nulls",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "Hvis en værdi mangler, giver lighedstegnet et ukendt svar. ON kræver et sandt svar.",
+      "basis": "customer_id kan være NULL i en ordre. Det forklarer den manglende forbindelse til en kunde.",
+      "sources": [
+        "functions-comparison",
+        "queries-table-expressions"
+      ],
+      "passages": {
+        "queries-table-expressions": "if the ON expression evaluates to true",
+        "functions-comparison": "Ordinary comparison operators yield null (signifying “unknown”), not true or false, when either input is null."
+      }
+    },
+    {
+      "id": "sort",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "NULLS LAST placerer de manglende værdier sidst i den enkelte sortering.",
+      "basis": "Først sorteres efter kundens id, dernæst efter ordrens id. Rækkefølgen kommer fra ORDER BY.",
+      "sources": [
+        "queries-order"
+      ],
+      "passages": {
+        "queries-order": "NULLS FIRST and NULLS LAST options can be used to determine whether nulls appear before or after non-null values"
+      }
+    },
+    {
+      "id": "counts",
+      "kind": "derived",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "Med startdata får INNER tre rækker, LEFT og RIGHT fire hver, og FULL fem.",
+      "basis": "Anna giver to par og Bo ét. LEFT tilføjer Clara, RIGHT tilføjer ordre 13, og FULL tilføjer begge. LEFT og RIGHT har samme antal, men forskellige rækker."
+    },
+    {
+      "id": "clara",
+      "kind": "derived",
+      "steps": [
+        5
+      ],
+      "when": "success",
+      "text": "Med FULL og Clara på ordre 13 er der fire par og ingen rækker uden match.",
+      "basis": "Ordre 13 forbindes med Clara, der har id 3. De to rækker med manglende værdier bliver til ét par. Hos Anna eller Bo vil Clara stadig mangle en ordre.",
+      "checks": [
+        {
+          "field": "kind",
+          "eq": "full"
+        },
+        {
+          "field": "owner",
+          "eq": 3
+        },
+        {
+          "field": "pairs",
+          "eq": 4
+        },
+        {
+          "field": "missing",
+          "eq": 0
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "title": [
+        "match"
+      ],
+      "narration": [
+        "data",
+        "match"
+      ]
+    },
+    {
+      "title": [
+        "counts",
+        "data"
+      ],
+      "narration": [
+        "data",
+        "counts",
+        "match"
+      ]
+    },
+    {
+      "title": [
+        "data"
+      ],
+      "narration": [
+        "data",
+        "outer"
+      ]
+    },
+    {
+      "title": [
+        "data",
+        "nulls"
+      ],
+      "narration": [
+        "data",
+        "nulls",
+        "outer"
+      ]
+    },
+    {
+      "title": [
+        "outer"
+      ],
+      "narration": [
+        "data",
+        "outer",
+        "counts"
+      ]
+    },
+    {
+      "title": [
+        "data",
+        "clara"
+      ],
+      "narration": [
+        "data",
+        "outer",
+        "clara"
+      ],
+      "prompt": [
+        "clara",
+        "outer"
+      ],
+      "success": [
+        "clara",
+        "counts"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "inner-0",
+      "claim": "counts",
+      "step": 1,
+      "variant": "inner",
+      "params": {
+        "owner": 0
+      },
+      "basis": "Anna giver to par og Bo ét.",
+      "checks": [
+        {
+          "field": "total",
+          "eq": 3
+        },
+        {
+          "field": "pairs",
+          "eq": 3
+        },
+        {
+          "field": "missing",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "left-0",
+      "claim": "counts",
+      "step": 2,
+      "variant": "left",
+      "params": {
+        "owner": 0
+      },
+      "basis": "Clara tilføjes med en manglende ordre.",
+      "checks": [
+        {
+          "field": "total",
+          "eq": 4
+        },
+        {
+          "field": "pairs",
+          "eq": 3
+        },
+        {
+          "field": "missing",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "right-0",
+      "claim": "counts",
+      "step": 3,
+      "variant": "right",
+      "params": {
+        "owner": 0
+      },
+      "basis": "Ordre 13 tilføjes med en manglende kunde.",
+      "checks": [
+        {
+          "field": "total",
+          "eq": 4
+        },
+        {
+          "field": "pairs",
+          "eq": 3
+        },
+        {
+          "field": "missing",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "full-0",
+      "claim": "counts",
+      "step": 4,
+      "variant": "full",
+      "params": {
+        "owner": 0
+      },
+      "basis": "Clara og ordre 13 giver to ekstra rækker.",
+      "checks": [
+        {
+          "field": "total",
+          "eq": 5
+        },
+        {
+          "field": "pairs",
+          "eq": 3
+        },
+        {
+          "field": "missing",
+          "eq": 2
+        }
+      ]
+    },
+    {
+      "id": "full-3",
+      "claim": "clara",
+      "step": 5,
+      "variant": "full",
+      "params": {
+        "owner": 3
+      },
+      "basis": "Anna giver to par, Bo ét og Clara ét.",
+      "accepted": true,
+      "checks": [
+        {
+          "field": "total",
+          "eq": 4
+        },
+        {
+          "field": "pairs",
+          "eq": 4
+        },
+        {
+          "field": "missing",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "full-2",
+      "claim": "clara",
+      "step": 5,
+      "variant": "full",
+      "params": {
+        "owner": 2
+      },
+      "basis": "Bo får en ekstra ordre. Clara mangler stadig en.",
+      "accepted": false,
+      "checks": [
+        {
+          "field": "total",
+          "eq": 5
+        },
+        {
+          "field": "pairs",
+          "eq": 4
+        },
+        {
+          "field": "missing",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "inner-3",
+      "claim": "clara",
+      "step": 5,
+      "variant": "inner",
+      "params": {
+        "owner": 3
+      },
+      "basis": "Alle rækker matcher, men den ønskede type er FULL.",
+      "accepted": false,
+      "checks": [
+        {
+          "field": "total",
+          "eq": 4
+        },
+        {
+          "field": "pairs",
+          "eq": 4
+        },
+        {
+          "field": "missing",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

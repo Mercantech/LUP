@@ -1,0 +1,379 @@
+{
+  "source": "docs/slides/sql-joins/minicafe.sql",
+  "engine": "PostgreSQL 16.16",
+  "verifiedAgainst": "SQLite 3.45.1",
+  "cases": [
+    {
+      "customerId": null,
+      "join": "INNER",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ]
+      ]
+    },
+    {
+      "customerId": null,
+      "join": "LEFT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          null
+        ]
+      ]
+    },
+    {
+      "customerId": null,
+      "join": "RIGHT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": null,
+      "join": "FULL",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          null
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 1,
+      "join": "INNER",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Anna",
+          13
+        ],
+        [
+          "Bo",
+          11
+        ]
+      ]
+    },
+    {
+      "customerId": 1,
+      "join": "LEFT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Anna",
+          13
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          null
+        ]
+      ]
+    },
+    {
+      "customerId": 1,
+      "join": "RIGHT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Anna",
+          13
+        ],
+        [
+          "Bo",
+          11
+        ]
+      ]
+    },
+    {
+      "customerId": 1,
+      "join": "FULL",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Anna",
+          13
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          null
+        ]
+      ]
+    },
+    {
+      "customerId": 2,
+      "join": "INNER",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Bo",
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 2,
+      "join": "LEFT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Bo",
+          13
+        ],
+        [
+          "Clara",
+          null
+        ]
+      ]
+    },
+    {
+      "customerId": 2,
+      "join": "RIGHT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Bo",
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 2,
+      "join": "FULL",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Bo",
+          13
+        ],
+        [
+          "Clara",
+          null
+        ]
+      ]
+    },
+    {
+      "customerId": 3,
+      "join": "INNER",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 3,
+      "join": "LEFT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 3,
+      "join": "RIGHT",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          13
+        ]
+      ]
+    },
+    {
+      "customerId": 3,
+      "join": "FULL",
+      "rows": [
+        [
+          "Anna",
+          10
+        ],
+        [
+          "Anna",
+          12
+        ],
+        [
+          "Bo",
+          11
+        ],
+        [
+          "Clara",
+          13
+        ]
+      ]
+    }
+  ],
+  "counterexample": {
+    "sql": "SELECT c.name AS kunde, o.id AS ordre FROM customers AS c INNER JOIN orders AS o ON c.id = o.id ORDER BY c.id NULLS LAST, o.id NULLS LAST;",
+    "rows": []
+  }
+}

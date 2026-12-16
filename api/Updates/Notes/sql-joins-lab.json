@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-16",
+  "title": "Se hvilke rækker en SQL JOIN giver",
+  "description": "Åbn Slides, og vælg Udforsk JOINs ved SQL JOINs. Skift mellem INNER, LEFT, RIGHT og FULL, og se, hvilke kunder og ordrer der kommer med. Vælg Gennemgang for at få seks trin med en opgave, eller vælg Vis data og Kopiér SQL for at køre eksemplet i PostgreSQL.",
+  "link": { "path": "/sql/joins.html", "label": "Udforsk JOINs" },
+  "after": {
+    "id": "sql-joins-lab",
+    "alt": "Minicaféens kunder og ordrer er forbundet med streger, og de tre rækker fra INNER JOIN vises ved siden af."
+  },
+  "authors": ["Mathias"]
+}

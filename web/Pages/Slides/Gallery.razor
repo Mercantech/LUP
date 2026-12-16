@@ -40,6 +40,10 @@
         {
             <div class="overview-actions">
                 <a class="action" href="@DeckUrl(current)">Start fra begyndelsen</a>
+                @if (current.Slug == "sql-joins")
+                {
+                    <a class="join-demo" href="/sql/joins.html" target="_blank" rel="noopener">Udforsk JOINs ↗</a>
+                }
                 <SlideDownload @key="current.Slug" Deck="current" Variant="overview" />
             </div>
         }
@@ -100,6 +104,10 @@
                             <p>@item.Description</p>
                         </div>
                     </a>
+                    @if (item.Slug == "sql-joins")
+                    {
+                        <a class="join-demo" href="/sql/joins.html" target="_blank" rel="noopener">Udforsk JOINs ↗</a>
+                    }
                     <div class="deck-actions">
                         <a class="open-index" href="@($"/slides/{item.Slug}/oversigt{QueryString}")"
                            aria-label="@($"Vis {item.Slides.Length} slides i {item.Title}")">

@@ -1,0 +1,96 @@
+<div class="page">
+  <header class="sd-top">
+    <a class="brand" href="https://lup.dk/" aria-label="Til LUPs forside"><img src="__LOGO__" alt="" width="31" height="31">LUP</a>
+    <div class="sd-modes" role="group" aria-label="Visning">
+      <button data-mode="interactive">Udforsk</button>
+      <button data-mode="studio">Gennemgang</button>
+    </div>
+    <div class="sd-utils">
+      <button id="sd-evidence-btn" aria-haspopup="dialog" aria-controls="sd-evidence">Kilder</button>
+      <button id="sd-theme-btn" aria-label="Skift farvetema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div><p class="eyebrow">Minicaféen &nbsp; / &nbsp; Databaser</p><h1>SQL JOINs<span>.</span></h1></div>
+      <div class="sd-variants" role="group" aria-label="Vælg JOIN-type">__VARIANTS__</div>
+    </div>
+    <section class="guide" aria-label="Gennemgang">
+      <div class="transport">
+        <nav class="sd-steps" id="sd-steps" aria-label="Trin">__STEPS__</nav>
+        <div class="sd-dock">
+          <button class="sd-btn" id="sd-prev" aria-label="Forrige trin">←</button>
+          <button class="sd-btn" id="sd-play" aria-label="Afspil"><span class="sd-play-label">Afspil</span></button>
+          <button class="sd-btn" id="sd-next" aria-label="Næste trin">→</button>
+        </div>
+      </div>
+      <div class="sd-subtitle-wrap">
+        <button id="sd-subtitle" class="sd-subtitle" title="Vis eller skjul forklaringen">
+          <strong id="step-title"></strong><span id="sd-subtitle-text"></span>
+          <i><b id="sd-sub-progress-fill"></b></i>
+        </button>
+      </div>
+    </section>
+    <aside class="sd-challenge" id="sd-challenge" hidden aria-live="polite">
+      <strong id="sd-challenge-prompt"></strong><span id="sd-challenge-status"></span>
+    </aside>
+    <div class="board">
+      <section class="sources" aria-label="Kilderækker">
+        <div class="tables">
+          <div><h2>customers <span>AS c</span></h2><div class="cols"><span>name</span><b>id</b></div></div>
+          <code>c.id = o.customer_id</code>
+          <div><h2>orders <span>AS o</span></h2><div class="cols"><b>customer_id</b><span>id</span></div></div>
+        </div>
+        <div class="sd-stage"><canvas id="studio-canvas" role="img" aria-label="Relationer mellem kunder og ordrer"></canvas></div>
+        <div class="owner">
+          <span id="owner-label">Kunde på ordre 13</span>
+          <div class="choices" role="group" aria-labelledby="owner-label">
+            <button data-owner="0">Ingen</button><button data-owner="1">Anna</button><button data-owner="2">Bo</button><button data-owner="3">Clara</button>
+          </div>
+        </div>
+        <section id="sd-tune" class="sd-tune" hidden>
+          <input type="range" min="0" max="3" step="1" value="0" data-control="owner" aria-label="Kunde på ordre 13">
+        </section>
+      </section>
+      <section class="result" aria-labelledby="result-title">
+        <div class="result-head"><h2 id="result-title">Resultat</h2><strong id="count" aria-live="polite"></strong></div>
+        <table><thead><tr><th>kunde</th><th>ordre</th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="sd-telemetry" id="sd-telemetry" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="below">
+      <section class="sql" aria-labelledby="query-title">
+        <div class="code-head"><h2 id="query-title">PostgreSQL</h2>
+          <button id="with-data" aria-pressed="false">Vis data</button>
+          <button id="copy"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg><span>Kopiér SQL</span></button>
+        </div>
+        <pre><code id="query"></code></pre>
+      </section>
+      <section class="explain" aria-live="polite">
+        <h2 id="meaning"></h2>
+        <p id="rule"></p><p id="example"></p>
+        <button id="try">Prøv en opgave <span>→</span></button>
+      </section>
+    </div>
+    <details class="faq">
+      <summary>Hvad betyder INNER og OUTER?</summary>
+      <p><b>INNER JOIN</b> viser kun par, der opfylder betingelsen efter <code>ON</code>. Skriver du bare <code>JOIN</code>, får du samme resultat.</p>
+      <p><b>OUTER</b> betyder, at rækker uden match også kan komme med. <code>LEFT</code> bevarer alle rækker fra tabellen til venstre for JOIN, <code>RIGHT</code> alle fra den til højre og <code>FULL</code> alle fra begge. Du kan udelade ordet <code>OUTER</code> i alle tre tilfælde.</p>
+    </details>
+    <details class="faq">
+      <summary>Hvor kommer NULL fra?</summary>
+      <p>I startdata har ordre 13 allerede <code>NULL</code> i <code>customer_id</code>. Et kundenummer sammenlignet med NULL giver et ukendt svar. Derfor finder ON ingen kunde til ordren.</p>
+      <p>En ydre JOIN kan også selv tilføje NULL. Vælg LEFT med kunden på ordre 13 sat til Ingen. Clara har ingen ordre, så SQL sætter NULL i feltet <code>ordre</code> på hendes række.</p>
+    </details>
+    <details class="faq">
+      <summary>Hvordan kan jeg selv køre eksemplet?</summary>
+      <p>Vælg <b>Vis data</b> og derefter <b>Kopiér SQL</b>. Kør hele teksten i PostgreSQL. <code>WITH</code> gør de to tabeller tilgængelige i denne ene forespørgsel. Prøv at ændre <code>ON c.id = o.customer_id</code> til <code>ON c.id = o.id</code>. Med INNER JOIN får du nu nul rækker, fordi kundenumrene 1–3 aldrig er lig med ordrenumrene 10–13.</p>
+    </details>
+  </main>
+  <footer><span>LUP · Minicaféen</span><a href="https://lup.dk/slides/sql-joins" target="_blank" rel="noopener">Åbn SQL-slides i LUP (kræver login) ↗</a></footer>
+</div>
+<dialog id="sd-evidence" aria-labelledby="sd-evidence-title">
+  <form method="dialog"><h2 id="sd-evidence-title">Kilder og beregninger</h2><button autofocus>Luk</button></form>
+  <div id="sd-evidence-body"></div>
+</dialog>
+<div id="sd-callouts" hidden><svg id="sd-callout-svg"></svg></div>

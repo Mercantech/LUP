@@ -26,6 +26,9 @@
 .subject { font-size:13px; color:var(--muted); }
 .subject span { margin:0 4px; }
 .overview-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.join-demo { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; font-size:14px; font-weight:600; color:var(--blue); }
+.deck > .join-demo { border-top:1px solid var(--rule); }
+.join-demo:hover { background:var(--tint); }
 .deck-actions { display:flex; border-top:1px solid var(--rule); }
 .open-index { flex:1; color:var(--blue); padding:12px 16px; font-size:14px; font-weight:600; min-height:46px; }
 .open-index:hover { background:var(--tint); }

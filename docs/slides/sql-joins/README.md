@@ -1,5 +1,9 @@
 # SQL JOINs med Raymond
 
+[Udforsk JOINs i minicaféen](https://lup.dk/sql/joins.html) med samme kunder og ordrer som på slides. Start med LEFT og RIGHT. Begge viser fire rækker, så bed eleverne pege på den række, der bliver skiftet ud. Gå derefter til [opgaven med ordre 13](https://lup.dk/sql/joins.html#mode=studio&step=5). Siden kan åbnes uden login og fungerer også som en [lokal HTML-fil](../../../web/wwwroot/sql/joins.html).
+
+Vælg **Vis data** og **Kopiér SQL** for at køre eksemplet i PostgreSQL. [Kildefiler og kontrol af modellen](visualize/README.md) ligger sammen med undervisningsmaterialet.
+
 Åbn [sættet med 33 slides](https://lup.dk/slides/sql-joins/) eller [oversigten](https://lup.dk/slides/sql-joins/oversigt). Lad klassen tegne et svar, før du trykker frem. Et ekstra tryk under bevægelse afslutter animationen. Brug venstre pil til at genskabe forrige trin.
 
 ## Forslag til en lektion

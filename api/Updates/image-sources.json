@@ -1,4 +1,14 @@
 {
+  "sql-joins-lab": {
+    "source": ".tools/join-v/sql-joins-lab.png",
+    "crop": null,
+    "size": [1160, 1088],
+    "bytes": 75006,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "f2429c0c + SQL JOINs",
+    "sourceSha256": "7b238783ad4282d47662064ee8bd82f4d35fd6f7a71202f22e3dac4e0a401dfe",
+    "note": "Lokal optagelse af Minicaféen med release-news-scenariet sql-joins-lab og fiktive undervisningsdata."
+  },
   "elevoverblik": {
     "source": ".tools/student-check/elevoverblik.png",
     "crop": null,
