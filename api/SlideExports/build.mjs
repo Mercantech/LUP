@@ -14,6 +14,9 @@ const root = resolve(source);
 const catalog = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'));
 const decks = catalog.filter(d => !filter || d.slug === filter);
 assert(decks.length, 'Ingen matchende slidesæt');
+assert.equal(new Set(decks.map(d => d.slug)).size, decks.length, 'Flere slidesæt har samme slug');
+const workers = Number(process.env.SLIDE_EXPORT_WORKERS ?? 1);
+assert(workers === 1 || workers === 2, 'SLIDE_EXPORT_WORKERS skal være 1 eller 2');
 const cache = process.env.SLIDE_EXPORT_CACHE;
 const files = ['final.pdf', 'steps.pdf', 'final.pptx', 'steps.pptx'];
 const viewport = { width: 1600, height: 900 };
@@ -128,7 +131,7 @@ async function capture(page, section, step, variants) {
     }
 }
 
-async function render(page, deck, dir) {
+async function render(page, deck, dir, signal) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('requestfailed', request => errors.push(request.url()));
@@ -151,6 +154,7 @@ async function render(page, deck, dir) {
     for (const section of sections) {
         assert(Number.isInteger(section.steps) && section.steps >= 0);
         for (let step = 0; step <= section.steps; step++) {
+            signal.throwIfAborted();
             if (count) await page.keyboard.press('PageDown');
             await capture(page, section, step, step === section.steps ? [steps, final] : [steps]);
             assert.deepEqual(errors, [], deck.slug);
@@ -163,25 +167,48 @@ async function render(page, deck, dir) {
     console.log(deck.slug + ': ' + sections.length + ' slides, ' + count + ' trin');
 }
 
+async function exportDeck(browser, deck, signal) {
+    assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deck.slug) && deck.slug !== 'shared' && deck.slides.length);
+    const dir = join(target, deck.slug);
+    const saved = cache && await cachePath(browser, deck);
+    if (saved && await stat(join(saved, 'ready')).catch(() => false)) {
+        await copyExports(saved, dir);
+        console.log(deck.slug + ': cache');
+        return true;
+    }
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce', offline: true });
+    try { await render(page, deck, dir, signal); }
+    finally { await page.close(); }
+    if (saved) {
+        await copyExports(dir, saved);
+        await writeFile(join(saved, 'ready'), '');
+    }
+    return false;
+}
+
+const started = performance.now();
+const parallel = Math.min(workers, decks.length);
 const browser = await chromium.launch();
-try {
-    for (const deck of decks) {
-        assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deck.slug) && deck.slug !== 'shared' && deck.slides.length);
-        const dir = join(target, deck.slug);
-        const saved = cache && await cachePath(browser, deck);
-        if (saved && await stat(join(saved, 'ready')).catch(() => false)) {
-            await copyExports(saved, dir);
-            console.log(deck.slug + ': cache');
-            continue;
-        }
-        const page = await browser.newPage({ viewport, reducedMotion: 'reduce', offline: true });
-        try { await render(page, deck, dir); }
-        finally { await page.close(); }
-        if (saved) {
-            await copyExports(dir, saved);
-            await writeFile(join(saved, 'ready'), '');
+const controller = new AbortController();
+let next = 0, hits = 0;
+
+async function worker() {
+    while (!controller.signal.aborted && next < decks.length) {
+        const deck = decks[next++];
+        try {
+            if (await exportDeck(browser, deck, controller.signal)) hits++;
+        } catch (error) {
+            // Stop ved næste trin, så begge sider kan lukke før den fælles browser.
+            controller.abort(error);
         }
     }
+}
+
+try {
+    await Promise.all(Array.from({ length: parallel }, worker));
+    controller.signal.throwIfAborted();
 } finally {
     await browser.close();
 }
+const seconds = ((performance.now() - started) / 1000).toFixed(1);
+console.log(`Slideeksport på ${seconds}s (job=${parallel}, cache=${hits}/${decks.length}, genereret=${decks.length - hits})`);

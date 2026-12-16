@@ -9,6 +9,8 @@ API'ets Docker-build åbner hvert udgivet sæt i Chromium uden internetadgang. A
 
 ## Lokal test uden Docker
 
+Lokalt eksporteres ét sæt ad gangen som standard. Sæt `$env:SLIDE_EXPORT_WORKERS = "2"` for at køre to sæt parallelt som i Docker. Hvert sæt får sin egen side i samme Chromium-browser. Sæt `$env:SLIDE_EXPORT_CACHE = ".tools/slide-cache"` for at genbruge færdige sæt ved næste kørsel. Sidste loglinje viser tiden, antallet af genbrugte sæt og antallet af nye eksporter.
+
 Kør fra repoets rod i PowerShell. Udelad det sidste argument til `build.mjs` for at generere alle sæt. Generer filerne igen efter ændringer i de lokale slides.
 
 ```powershell
