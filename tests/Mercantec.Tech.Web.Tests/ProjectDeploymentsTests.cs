@@ -270,6 +270,21 @@ public sealed class ProjectDeploymentsTests
         Assert.Contains("henter", page.Find(".spotlight").TextContent);
     }
 
+    [Fact]
+    public async Task Dashboard_shows_duration_instead_of_repeating_the_project_name()
+    {
+        var api = new Api();
+        var deployment = Service with { Name = "sensor", Latest = Failed with { Status = "done", Error = null } };
+        api.Data = api.Data with { Projects = [api.Data.Projects[1] with
+            { Repositories = [GitHub with { Services = [deployment] }] }] };
+        await using var ctx = await LearningUiTestContext.CreateAsync(api);
+        var page = ctx.Render<ProjectDeployments>();
+        page.WaitForAssertion(() => Assert.Equal("Sensor", page.Find(".release-title").TextContent));
+        Assert.Equal("Udgivet på 1 min. 19 sek.", page.Find(".release-service").TextContent.Trim());
+        Assert.Equal("Varighed 1 min. 19 sek.", page.Find(".attempt .subject span").TextContent);
+        Assert.DoesNotContain("Sensor / sensor", page.Find(".attempt").GetAttribute("title"));
+    }
+
     private static async Task<T?> Body<T>(Api api, int index) =>
         await new StringContent(api.Requests[index].Body!).ReadFromJsonAsync<T>();
 }

@@ -24,12 +24,16 @@
                         @if (release.Project.HoldName is { Length: > 0 } hold) { <span>@hold</span> }
                     </div>
                 }
-                <div class="release-service">@release.Service.Name
-                    @if (release.Event.StartedAt != null && release.Event.FinishedAt >= release.Event.StartedAt)
-                    {
-                        <span>@($" udgivet på {Duration(release.Event)}")</span>
-                    }
-                </div>
+                @if (release.ServiceLabel != null || release.RunTime != null)
+                {
+                    <div class="release-service">
+                        @release.ServiceLabel
+                        @if (release.RunTime is { } duration)
+                        {
+                            <span>@(release.ServiceLabel == null ? $"Udgivet på {duration}" : $" udgivet på {duration}")</span>
+                        }
+                    </div>
+                }
             </div>
             <div class="release-time">
                 <UiIcon Name="check" />
@@ -68,14 +72,14 @@
                 @foreach (var attempt in _attempts)
                 {
                     var status = attempt.Event.Status;
-                    var name = attempt.Service.Name;
+                    var name = attempt.ServiceLabel is { } service ? $"{attempt.Project.Title} / {service}" : attempt.Project.Title;
                     <li>
                         <button type="button" class="attempt" @onclick="() => SelectService.InvokeAsync(attempt.Service.Key)"
-                                title="@($"{attempt.Project.Title} / {name} – {Stamp(attempt.Time)}")">
+                                title="@($"{name} – {Stamp(attempt.Time)}")">
                             <span class="marker @Tone(status)"><UiIcon Name="@Icon(status)" /></span>
                             <span class="subject">
                                 <strong>@attempt.Project.Title</strong>
-                                <span>@name</span>
+                                @if (attempt.Subtitle is { } subtitle) { <span>@subtitle</span> }
                             </span>
                             <span class="outcome">
                                 <strong class="@Tone(status)">@Status(status)</strong>

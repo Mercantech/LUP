@@ -11,6 +11,11 @@ public partial class DeploymentDashboard
     private sealed record Entry(DeploymentProject Project, DeploymentService Service, DeploymentEvent Event, DateTimeOffset Time)
     {
         public DeploymentAddress? OnlineAddress => Service.Addresses.FirstOrDefault(a => a.State == "online");
+        public string? ServiceLabel => string.Equals(Project.Title.Trim(), Service.Name.Trim(), StringComparison.OrdinalIgnoreCase)
+            ? null : Service.Name;
+        public string? RunTime => Event.StartedAt != null && Event.FinishedAt >= Event.StartedAt
+            ? ProjectDeployments.Duration(Event) : null;
+        public string? Subtitle => ServiceLabel ?? (RunTime is { } duration ? $"Varighed {duration}" : Project.GroupName);
     }
 
     private DeploymentOverview? _previous;
