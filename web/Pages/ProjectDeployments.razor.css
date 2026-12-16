@@ -1,0 +1,213 @@
+.deployments {
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-bottom: 2rem;
+    color: var(--ink);
+    --quiet: color-mix(in srgb, var(--muted) 82%, var(--ink));
+    --wash: color-mix(in srgb, var(--tint) 32%, var(--paper));
+    font-variant-numeric: tabular-nums;
+}
+.deployments ::deep :is(input, select, button, a):focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+.deployments ::deep .ui-icon { flex: none; width: 1.05rem; height: 1.05rem; }
+.deployments ::deep a { color: var(--blue); text-decoration: none; }
+.deployments ::deep a:hover { text-decoration: underline; }
+.deployments ::deep small { display: block; color: var(--quiet); font-size: .82rem; }
+.deployments ::deep small:empty { display: none; }
+.deployments ::deep button:disabled { opacity: .62; cursor: default; }
+.deployments ::deep .text-btn, .back, .refresh button, .feedback, .repo {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+}
+.deployments ::deep .text-btn {
+    color: var(--blue);
+    font-size: .87rem;
+    font-weight: 650;
+    padding: .5rem 0;
+    background: none;
+    border: 0;
+    min-height: 36px;
+}
+.deployments ::deep .text-btn:hover { text-decoration: underline; }
+.back { padding-block: .35rem; font-size: .9rem; font-weight: 650; }
+.back ::deep svg { transform: rotate(180deg); }
+.deployment-title, .refresh, .results, .warning, .states, .repo-heading, .measurement, .address-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .8rem;
+    align-items: center;
+}
+.deployment-title { justify-content: space-between; margin-bottom: 1.15rem; }
+.deployment-title h1 { font-size: 2.15rem; letter-spacing: -.035em; line-height: 1.2; margin: 0; }
+.refresh { font-size: .85rem; color: var(--quiet); }
+.refresh button { min-height: 40px; }
+.warning { padding: .8rem 1rem; background: var(--lup-optional-bg); border-radius: .65rem; margin-bottom: .85rem; }
+.loading, .empty { color: var(--quiet); padding: 2rem; background: var(--paper); text-align: center; border-radius: .8rem; }
+.loading::after {
+    content: "";
+    display: block;
+    height: 8rem;
+    margin-top: 1rem;
+    background: repeating-linear-gradient(transparent 0 1rem, var(--wash) 1rem 2rem);
+}
+.deployment-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; }
+.deployment-search label, .deployments ::deep .editor-body label { display: grid; gap: .35rem; font-size: .85rem; font-weight: 650; min-width: 0; }
+.deployments ::deep :is(input, select) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    border-radius: .6rem;
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 500;
+    padding: 0 .75rem;
+    height: 42px;
+    text-overflow: ellipsis;
+}
+.find span { position: relative; min-width: 0; }
+.find ::deep .ui-icon { position: absolute; top: 50%; left: .85rem; color: var(--quiet); transform: translateY(-50%); pointer-events: none; }
+.deployments .find input { padding-left: 2.4rem; }
+.results { margin-block: .7rem .45rem; min-height: 38px; }
+.results strong, .unassigned { font: 650 1.15rem 'Space Grotesk', sans-serif; letter-spacing: -.015em; }
+.unassigned { margin: 1.5rem 0 .75rem; }
+.feedback { color: var(--green); font-size: .9rem; }
+.project-list { border: 1px solid var(--rule); border-radius: .9rem; background: var(--paper); }
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .9fr);
+    gap: 1rem;
+    align-items: center;
+    padding: .9rem 1.15rem;
+    overflow-wrap: anywhere;
+}
+.heading { border-radius: .9rem .9rem 0 0; padding-block: .75rem; background: var(--wash); color: var(--quiet); font-weight: 650; font-size: .85rem; }
+.heading span:first-child, .project-name small { padding-left: 1.7rem; }
+.deployment-row { border-top: 1px solid var(--rule); }
+.deployment-row:last-child, .deployment-row:last-child > .summary:last-child, .deployment-row:last-child > .details { border-radius: 0 0 .9rem .9rem; }
+.summary { position: relative; min-height: 78px; }
+.summary:hover { background: var(--wash); }
+.expanded .summary { background: var(--tint); }
+.disclosure {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    text-align: left;
+    font: inherit;
+    font-size: 1.04rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.disclosure::after { position: absolute; inset: 0; content: ""; }
+.disclosure[aria-expanded=true] ::deep svg, .deployments ::deep .history-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+.project-name small, .rollup small:not(.mobile-label), .event small, .service-name small { margin-top: .2rem; }
+.repos { display: grid; justify-items: start; gap: .2rem; }
+.repo { position: relative; font-size: .89rem; font-weight: 600; z-index: 1; }
+.repo ::deep svg:last-child, .address-info ::deep svg { width: .87rem; height: .87rem; vertical-align: -.1em; }
+.deployments ::deep .state {
+    display: inline-flex;
+    align-items: center;
+    gap: .43rem;
+    font-weight: 650;
+    font-size: .88rem;
+    line-height: 1.3;
+}
+.deployments ::deep .state::before {
+    content: "";
+    background: currentColor;
+    border-radius: 50%;
+    width: .48rem;
+    height: .48rem;
+    flex: none;
+}
+.deployments ::deep .good { color: var(--green); }
+.deployments ::deep .bad, .failure, .deployments ::deep .history-error, .deployments ::deep .editor [role=alert] { color: var(--lup-danger); }
+.deployments ::deep .waiting { color: var(--lup-optional); }
+.deployments ::deep .neutral { color: var(--quiet); }
+.deployments ::deep .mobile-label { display: none; }
+.states { gap: .35rem .7rem; }
+.details { border-top: 1px solid var(--rule); padding: .85rem 1.2rem .85rem 2.85rem; overflow-wrap: anywhere; min-width: 0; }
+.repo-heading { font-size: .9rem; }
+.repo-heading span { font-size: .82rem; color: var(--quiet); }
+.repo-detail + .repo-detail { margin-top: 1.4rem; }
+.missing { font-size: .92rem; color: var(--quiet); padding-block: .5rem; }
+.service { border-top: 1px solid var(--rule); margin-top: .25rem; padding: .8rem 0 .2rem; }
+.service-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.55fr); gap: 1.2rem; }
+.service-name strong { font-size: .95rem; }
+.service-name small ::deep svg { width: .85rem; height: .85rem; vertical-align: -.11rem; }
+.failure { display: block; margin-top: .28rem; font-size: .86rem; }
+.address { font-size: .88rem; }
+.address + .address { margin-top: .5rem; }
+.details > .address, .repo-detail > .address { border-top: 1px solid var(--rule); padding: .7rem 0; }
+.address-info { gap: .25rem .6rem; }
+.address-info a { font-weight: 600; }
+.measurement { gap: .22rem .6rem; font-size: .83rem; margin-top: .22rem; }
+.deployments ::deep .history-toggle { padding-block: .3rem; min-height: 32px; }
+.deployments ::deep .history {
+    max-height: 18rem;
+    overflow: auto;
+    background: var(--wash);
+    margin-block: .3rem .6rem;
+    padding: .5rem .85rem;
+    border-radius: .55rem;
+}
+.deployments ::deep .history table { width: 100%; font-size: .86rem; text-align: left; border-collapse: collapse; }
+.deployments ::deep .history caption { caption-side: top; font-weight: 650; text-align: left; padding-block: .3rem; }
+.deployments ::deep .history :is(td, th) { padding: .45rem .2rem; text-align: left; }
+.deployments ::deep .history th { color: var(--quiet); white-space: nowrap; }
+.deployments ::deep .history .state { overflow-wrap: normal; }
+.deployments ::deep .history td { border-top: 1px solid var(--rule); }
+.deployments ::deep .history-error td { padding-top: 0; border-top: 0; }
+.deployments ::deep .editor, .deployments ::deep .edit-actions, .deployments ::deep .address-entry {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem;
+}
+.deployments ::deep .editor-body {
+    flex-basis: 100%; min-width: 0; display: grid; gap: .7rem; background: var(--wash); padding: 1rem; border-radius: .6rem; margin-bottom: .55rem;
+}
+.deployments ::deep .editor-body > * { min-width: 0; }
+.deployments ::deep .address-entry { border-bottom: 1px solid var(--rule); font-size: .9rem; }
+.deployments ::deep .address-entry span { margin-right: auto; }
+.deployments ::deep .editor [role=alert] { flex-basis: 100%; padding-bottom: .5rem; }
+@media (max-width: 960px) {
+    .columns { gap: .8rem; padding-inline: .85rem; }
+    .details { padding-left: 1.3rem; }
+    .heading { font-size: .82rem; }
+    .repo ::deep svg:first-child { display: none; }
+}
+@media (max-width: 760px) {
+    .deployment-title h1 { font-size: 1.8rem; }
+    .deployment-search { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .find { grid-column: 1 / -1; }
+    .deployments ::deep :is(input, select) { font-size: 1rem; height: 44px; }
+    .heading { display: none; }
+    .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .55rem 1rem; padding: .95rem; }
+    .deployment-row:first-of-type { border-top: 0; }
+    .deployment-row:first-of-type .summary { border-top-left-radius: .9rem; border-top-right-radius: .9rem; }
+    .project-name, .repos { grid-column: 1 / -1; }
+    .project-name small, .repos { padding-left: 1.7rem; }
+    .repo { padding-block: .2rem; }
+    .rollup { border-top: 1px solid var(--rule); padding-top: .45rem; }
+    .deployments ::deep .mobile-label { display: block; margin-bottom: .15rem; }
+    .details { padding: .9rem; }
+    .service-grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); gap: .55rem .95rem; }
+    .service-grid > :last-child { grid-column: 1 / -1; }
+    .deployments ::deep .text-btn { min-height: 44px; }
+    .deployments ::deep .history { padding: .4rem; }
+    .deployments ::deep .history :is(table, .state) { font-size: .8rem; }
+    .repo-heading { gap: .15rem .65rem; }
+}
+@media (max-width: 460px) {
+    .refresh { width: 100%; justify-content: space-between; }
+    .deployment-title { margin-bottom: .7rem; }
+    .deployments ::deep .editor-body { padding: .7rem; }
+}

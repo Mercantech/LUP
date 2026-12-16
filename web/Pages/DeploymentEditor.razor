@@ -1,0 +1,182 @@
+@using static Mercantec.Tech.Web.Pages.ProjectDeployments
+@using System.Text.Json
+@inject HttpClient Http
+@inject AuthService Auth
+@inject IJSRuntime Js
+@implements IDisposable
+
+<div class="editor">
+    @if (Repository != null)
+    {
+        <button class="text-btn link-toggle" @onclick="EditLink" aria-expanded="@(_mode == Mode.Link ? "true" : "false")" disabled="@_saving">
+            <UiIcon Name="branch" /> @(Project.ProjectId == null ? "Tilknyt projekt" : "Ret kobling")
+        </button>
+    }
+    <button class="text-btn address-toggle" @onclick="EditAddresses" aria-expanded="@(_mode == Mode.Address ? "true" : "false")" disabled="@_saving">
+        <UiIcon Name="@(Addresses.Length == 0 ? "plus" : "sliders")" />
+        @(Addresses.Length == 0 ? "Tilføj adresse til " : "Ret adresser for ")@(Repository == null ? "projekt" : "repo")
+    </button>
+    @if (_mode == Mode.Link && Repository != null)
+    {
+        <div class="editor-body">
+            <label>
+                Projekt i overblikket
+                <select @bind="_target" disabled="@_saving">
+                    <option value="">Vælg projekt…</option>
+                    @foreach (var choice in Choices)
+                    {
+                        <option value="@choice.ProjectId">@choice.HoldName · @choice.Title · @choice.GroupName@(choice.Archived ? " (arkiveret)" : "")</option>
+                    }
+                </select>
+            </label>
+            <div class="edit-actions">
+                <button class="action save-link" disabled="@(_saving || _target == null || _target == Project.ProjectId)" @onclick="() => LinkAsync(_target)">Gem kobling</button>
+                @if (Repository.Manual)
+                {
+                    <button class="secondary reset-link" disabled="@_saving" @onclick="() => LinkAsync(null)">Brug automatisk kobling</button>
+                }
+                <button class="text-btn" @onclick="Close" disabled="@_saving">Annuller</button>
+            </div>
+            <small>Rettelsen gælder kun deploymentoverblikket. GitHub og gruppens adgang ændres ikke.</small>
+        </div>
+    }
+    else if (_mode == Mode.Address)
+    {
+        <div class="editor-body">
+            @foreach (var address in Addresses)
+            {
+                <div class="address-entry" @key="address.ManualId">
+                    <span>@address.Url</span>
+                    <button class="text-btn edit-address" disabled="@_saving" @onclick="() => Edit(address)">Rediger</button>
+                    <button class="text-btn remove-address" disabled="@_saving" @onclick="() => RemoveAsync(address)">Fjern</button>
+                </div>
+            }
+            <label>
+                Offentlig webadresse
+                <input type="url" @bind="_url" @bind:event="oninput" placeholder="https://eksempel.dk" disabled="@_saving" />
+            </label>
+            <small>Brug HTTPS uden login, søgeparametre eller #. Nye adresser overvåges automatisk i UptimeDaddy.</small>
+            <div class="edit-actions">
+                <button class="action save-address" disabled="@(_saving || string.IsNullOrWhiteSpace(_url))" @onclick="SaveAddressAsync">
+                    @(_editing == null ? "Tilføj adresse" : "Gem adresse")
+                </button>
+                <button class="text-btn" @onclick="Close" disabled="@_saving">Annuller</button>
+            </div>
+        </div>
+    }
+    @if (_error != null) { <p role="alert">@_error</p> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DeploymentProject Project { get; set; } = default!;
+    [Parameter] public DeploymentRepository? Repository { get; set; }
+    [Parameter] public DeploymentProject[] Choices { get; set; } = [];
+    [Parameter, EditorRequired] public EventCallback<string> Saved { get; set; }
+    private DeploymentAddress[] Addresses => Repository?.Addresses ?? Project.Addresses;
+    private enum Mode { Closed, Link, Address }
+    private Mode _mode;
+    private int _linkVersion;
+    private DeploymentAddress? _editing;
+    private Guid? _target;
+    private string _url = "";
+    private string? _error;
+    private bool _saving;
+    private readonly CancellationTokenSource _stop = new();
+
+    private void Close()
+    {
+        _mode = Mode.Closed;
+        _editing = null;
+        _url = "";
+        _error = null;
+    }
+
+    private void EditLink()
+    {
+        var open = _mode != Mode.Link;
+        Close();
+        if (!open) return;
+        _mode = Mode.Link;
+        _target = Project.ProjectId;
+        _linkVersion = Repository!.Version;
+    }
+
+    private void EditAddresses()
+    {
+        var open = _mode != Mode.Address;
+        Close();
+        if (open) _mode = Mode.Address;
+    }
+
+    private void Edit(DeploymentAddress address)
+    {
+        _editing = address;
+        _url = address.Url;
+        _error = null;
+    }
+
+    private Task LinkAsync(Guid? target) =>
+        SendAsync(HttpMethod.Put, "links", JsonContent.Create(new SetDeploymentLink(Repository!.FullName, target, _linkVersion)),
+            target.HasValue ? "Kobling gemt." : "Automatisk kobling gendannet.");
+
+    private Task SaveAddressAsync()
+    {
+        var value = _url.Trim();
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            uri.HostNameType != UriHostNameType.Dns || !uri.Host.Contains('.') ||
+            uri.UserInfo != "" || uri.Query != "" || uri.Fragment != "")
+        {
+            _error = "Skriv en offentlig HTTPS-adresse uden login, søgeparametre eller #.";
+            return Task.CompletedTask;
+        }
+        var body = new SaveDeploymentAddress(Repository == null ? Project.ProjectId : null, Repository?.FullName, value, _editing?.Version ?? 0);
+        return _editing?.ManualId is { } id
+            ? SendAsync(HttpMethod.Put, $"addresses/{id:D}", JsonContent.Create(body), "Adressen er opdateret.")
+            : SendAsync(HttpMethod.Post, "addresses", JsonContent.Create(body), "Adressen er tilføjet.");
+    }
+
+    private async Task RemoveAsync(DeploymentAddress address)
+    {
+        if (await Js.InvokeAsync<bool>("confirm", $"Fjern {address.Url} fra overblikket?") && !_stop.IsCancellationRequested)
+            await SendAsync(HttpMethod.Delete, $"addresses/{address.ManualId:D}?version={address.Version}", null, "Adressen er fjernet.");
+    }
+
+    private async Task SendAsync(HttpMethod method, string path, HttpContent? body, string message)
+    {
+        if (_saving || _stop.IsCancellationRequested) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            using var request = Request(method, $"{Api}/{path}", Auth.Subject);
+            request.Content = body;
+            using var result = await Http.SendAsync(request, _stop.Token);
+            if (_stop.IsCancellationRequested) return;
+            if (result.IsSuccessStatusCode)
+            {
+                Close();
+                await Saved.InvokeAsync(message);
+                return;
+            }
+            var failure = result.Content.Headers.ContentType?.MediaType == "application/json"
+                ? await result.Content.ReadFromJsonAsync<Failure>(_stop.Token)
+                : null;
+            _error = failure?.Error ?? (result.StatusCode == System.Net.HttpStatusCode.Conflict
+                ? "Oplysningerne er ændret. Opdatér siden og åbn redigeringen igen."
+                : "Rettelsen kunne ikke gemmes.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException or NotSupportedException)
+        {
+            if (!_stop.IsCancellationRequested) _error = "Kunne ikke bekræfte ændringen. Opdatér siden, før du prøver igen.";
+        }
+        finally { _saving = false; }
+    }
+
+    private sealed record Failure(string Error);
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+}

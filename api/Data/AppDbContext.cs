@@ -85,6 +85,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureGroupProjects(modelBuilder);
         ConfigureProjectNotebook(modelBuilder);
         ConfigureProjectGit(modelBuilder);
+        ConfigureDeployments(modelBuilder);
         ConfigureProjectMedia(modelBuilder);
         ConfigureNotebookCovers(modelBuilder);
         ConfigureCharacterGeneratedArtwork(modelBuilder);

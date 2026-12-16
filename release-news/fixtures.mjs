@@ -211,6 +211,33 @@ const publicCatalog = projectCatalog.filter(item => item.isPublic).map(item => (
   ...catalogRepo(item.repositoryUrl.split('/').at(-1)), createdAtUtc: item.createdAtUtc.slice(0, 10) + 'T00:00:00.000Z'
 }));
 
+function deploymentFixture() {
+  const at = seconds => new Date(Date.parse(FIXED_TIME) - seconds * 1000).toISOString();
+  const service = (name, key, status, state, seconds, responseMs) => ({
+    key, name, branch: 'main', environment: 'Produktion',
+    latest: { status, startedAt: at(seconds), createdAt: at(seconds + 2),
+      finishedAt: status === 'running' ? null : at(seconds - 46),
+      error: status === 'error' ? 'Projektet kunne ikke kompileres.' : null },
+    addresses: [{ url: 'https://' + key + '.example.org', state, checkedAt: at(22), responseMs }]
+  });
+  const repo = (name, ...services) => ({
+    fullName: 'Mercantec-GHC/' + name, url: 'https://github.com/Mercantec-GHC/' + name,
+    manual: false, version: 0, services, addresses: []
+  });
+  const group = (id, title, holdName, groupName, ...repositories) => ({
+    projectId: id ? fixtureId(id) : null, title, holdName, groupName, archived: false, repositories, addresses: []
+  });
+  return { canManage: true, dokployComplete: true, uptimeAvailable: true, fetchedAt: at(10), projects: [
+    group(801, 'Klimastation', 'H3', 'Raske ræve', repo('klimastation',
+      service('Dashboard', 'klima', 'done', 'online', 465, 124),
+      service('Sensor-API', 'sensor', 'error', 'online', 710, 86))),
+    group(802, 'Vagtskifte', 'H2', 'Ivrige pandaer', repo('vagtskifte', service('Kalender', 'vagter', 'done', 'offline', 1200, null))),
+    group(803, 'Værktøjsudlån', 'H2', 'Kreative falke', repo('udlaan', service('Web', 'udlaan', 'running', 'online', 15, 157))),
+    group(804, 'Grønt lys', 'H1', 'Kvikke oddere'),
+    group(null, 'Nordlys', null, null, repo('nordlys', service('Web', 'nordlys', 'done', 'online', 7200, 95)))
+  ] };
+}
+
 const catalogCovers = new Map([
   [project.coverId, ['klasselokale.webp', characterArtwork[0].staticPath]],
   [fixtureId(514), ['værksted.webp', characterArtwork[1].staticPath]],
@@ -271,6 +298,15 @@ export function createCaptureFixtures(scenarioId) {
   const today = FIXED_TIME.slice(0, 10);
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'project-deployments' && method === 'GET') {
+      if (pathname === '/api/projects/deployments') return json(deploymentFixture());
+      const history = pathname.match(/^\/api\/projects\/deployments\/services\/([^/]+)\/history$/);
+      if (history) {
+        const services = deploymentFixture().projects.flatMap(p => p.repositories.flatMap(r => r.services));
+        const current = services.find(s => s.key === history[1]);
+        return current ? json([current.latest]) : json({}, 404);
+      }
+    }
     if (scenarioId === 'group-git-template' && method === 'GET') {
       const offer = `/api/github-classroom/holds/${H}/group-repositories`;
       const fullName = 'Mercantec-GHC/sensor-start';

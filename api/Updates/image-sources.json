@@ -1,4 +1,14 @@
 {
+  "projekt-deployments": {
+    "source": "tmp/lup-deployments-1216/project-deployments.png",
+    "crop": [0, 0, 1321, 972],
+    "size": [1321, 972],
+    "bytes": 26916,
+    "captureDate": "2026-12-16",
+    "sourceRevision": "e22274f6 + overblik over projekternes deployments",
+    "sourceSha256": "45fa13f51234ec9a0457121619f744ef98578c1a4051f6bddd285f1f5cfdba13",
+    "note": "Scenariet project-deployments i den lokale Blazor-app med fiktive grupper, tjenester og målinger. Ekstern trafik er blokeret."
+  },
   "gruppevalg-git": {
     "source": "tmp/lup-group-repo-1216/group-git-template.png",
     "crop": null,

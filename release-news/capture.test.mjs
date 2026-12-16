@@ -118,6 +118,18 @@ test('automatic project quests show one approved upload and two word targets in 
   assert.equal(quests[1].approvedMembers.length, members.length);
 });
 
+test('a failed deployment and an online endpoint stay distinct on the project page', async () => {
+  const scenario = scenarios.find(s => s.id === 'project-deployments');
+  const get = createCaptureFixtures(scenario.id);
+  assert.equal(scenario.route, '/projects/deployments');
+  const { projects } = JSON.parse((await get('/api/projects/deployments')).body);
+  const api = projects[0].repositories[0].services.find(s => s.latest.status === 'error');
+  assert.equal(api.addresses[0].state, 'online');
+  assert.ok(projects.some(p => !p.projectId));
+  assert.ok(projects.some(p => p.repositories.length === 0));
+  assert.deepEqual(JSON.parse((await get('/api/projects/deployments/services/' + api.key + '/history')).body), [api.latest]);
+});
+
 test('project logbook has an editable personal day and a separate read-only classmate entry', async () => {
   const scenario = scenarios.find(s => s.id === 'project-logbook');
   const get = createCaptureFixtures(scenario.id);
@@ -399,7 +411,7 @@ test('slides gallery mirrors the published catalogue but only serves covers', as
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 79);
+  assert.equal(scenarios.length, 80);
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

@@ -1,0 +1,239 @@
+@page "/projects/deployments"
+
+<PageTitle>Deployments · LUP</PageTitle>
+
+<div class="deployments">
+    <a class="back" href="/projects"><UiIcon Name="chevron" /> Projekter</a>
+    <header class="deployment-title">
+        <h1>Deployments</h1>
+        <div class="refresh">
+            @if (_overview?.FetchedAt is { } time)
+            {
+                <span>Opdateret @Stamp(time)</span>
+            }
+            <button type="button" class="secondary" disabled="@_busy" @onclick="LoadAsync">
+                <UiIcon Name="loop" /> @(_busy ? "Opdaterer…" : "Opdatér")
+            </button>
+        </div>
+    </header>
+
+    @if (_failed)
+    {
+        <div role="alert" class="warning">
+            @(_overview == null ? "Kunne ikke hente projekterne." : "Opdateringen mislykkedes. Du ser de senest hentede oplysninger.")
+            <button class="text-btn" @onclick="LoadAsync">Prøv igen</button>
+        </div>
+    }
+    @if (_overview is not { } data)
+    {
+        @if (_busy)
+        {
+            <div class="loading" role="status">Henter projekter og tjenester…</div>
+        }
+    }
+    else
+    {
+        @if (!data.DokployComplete || !data.UptimeAvailable)
+        {
+            <div role="status" class="warning">
+                @if (!data.DokployComplete) { <span>Dokploy mangler data. Listen over tjenester kan være ufuldstændig.</span> }
+                @if (!data.UptimeAvailable) { <span>UptimeDaddy er ikke tilgængelig. Målinger kan mangle eller være forældede.</span> }
+            </div>
+        }
+        <div role="search" aria-label="Find deployments" class="deployment-search">
+            <label class="find">
+                Søg
+                <span><UiIcon Name="search" />
+                    <input type="search" maxlength="160" placeholder="Projekt, gruppe, repo eller adresse…"
+                           value="@Query" @oninput='e => Change("q", e.Value?.ToString())' />
+                </span>
+            </label>
+            <label>
+                Hold
+                <select value="@Hold" @onchange='e => Change("hold", e.Value?.ToString())'>
+                    <option value="">Alle hold</option>
+                    @foreach (var hold in _holds) { <option value="@hold">@hold</option> }
+                </select>
+            </label>
+            <label>
+                Vis
+                <select value="@Filter" @onchange='e => Change("vis", e.Value?.ToString())'>
+                    <option value="">Alle projekter</option>
+                    <option value="fejl">Fejlet deployment</option>
+                    <option value="offline">Offline</option>
+                    <option value="mangler">Ingen deployment</option>
+                    <option value="uden-gruppe">Uden LUP-gruppe (@_unassigned)</option>
+                    <option value="arkiv">Arkiverede projekter</option>
+                </select>
+            </label>
+        </div>
+        <div class="results">
+            <strong role="status">@_visible.Length @(_visible.Length == 1 ? "projekt" : "projekter")</strong>
+            @if (Filtered)
+            {
+                <button class="text-btn" @onclick='() => Nav.NavigateTo("/projects/deployments", replace: true)'>
+                    <UiIcon Name="close" /> Nulstil
+                </button>
+            }
+            @if (_feedback != null)
+            {
+                <span role="status" class="feedback"><UiIcon Name="check" /> @_feedback</span>
+            }
+        </div>
+        @if (_visible.Length == 0)
+        {
+            <div class="empty">
+                @if (_rows.Length == 0) { <p>Der er ingen projekter at vise endnu.</p> }
+                else { <p>Ingen projekter matcher. Prøv en anden søgning, eller nulstil filtrene.</p> }
+            </div>
+        }
+        @foreach (var section in _visible.GroupBy(r => r.Project.ProjectId == null).OrderBy(g => g.Key))
+        {
+            @if (section.Key) { <h2 class="unassigned">Uden LUP-gruppe</h2> }
+            <div class="project-list" @key="section.Key">
+                <div class="columns heading" aria-hidden="true">
+                    <span>Projekt og gruppe</span>
+                    <span>GitHub</span>
+                    <span>Deployment · Dokploy</span>
+                    <span>Drift · UptimeDaddy</span>
+                </div>
+                @foreach (var row in section)
+                {
+                    var item = row.Project;
+                    var expanded = _open.Contains(row.Key);
+                    var last = row.Services.Select(s => s.Latest?.StartedAt ?? s.Latest?.CreatedAt).Max();
+                    <article @key="row.Key" class="deployment-row @(expanded ? "expanded" : null)">
+                        <div class="columns summary">
+                            <div class="project-name">
+                                <button type="button" class="disclosure" aria-expanded="@(expanded ? "true" : "false")" @onclick="() => Toggle(row.Key)">
+                                    <UiIcon Name="chevron" /> @item.Title
+                                </button>
+                                <small>@string.Join(" · ", new[] { item.HoldName, item.GroupName, item.Archived ? "Arkiveret" : null }.Where(x => !string.IsNullOrEmpty(x)))</small>
+                            </div>
+                            <div class="repos">
+                                @foreach (var repo in item.Repositories)
+                                {
+                                    <a class="repo" href="@repo.Url" target="_blank" rel="noopener noreferrer" title="@repo.FullName">
+                                        <UiIcon Name="code" /> <span>@repo.FullName.Split('/').Last()</span><UiIcon Name="external" />
+                                    </a>
+                                }
+                                @if (item.Repositories.Length == 0) { <small>Intet repo tilknyttet</small> }
+                            </div>
+                            <div class="rollup">
+                                <small class="mobile-label">Deployment</small>
+                                @if (row.Services.Length == 0)
+                                {
+                                    <span class="state neutral">@(data.DokployComplete ? "Ingen deployment" : "Status ukendt")</span>
+                                }
+                                else
+                                {
+                                    <div class="states">
+                                        @foreach (var group in row.Services.GroupBy(s => s.Latest?.Status).OrderByDescending(g => g.Key == "error"))
+                                        {
+                                            var state = Status(group.Key, data.DokployComplete);
+                                            <span class="state @Tone(group.Key)">@(row.Services.Length > 1 ? $"{group.Count()} {state.ToLowerInvariant()}" : state)</span>
+                                        }
+                                    </div>
+                                    @if (last != null) { <small>@Stamp(last)</small> }
+                                }
+                            </div>
+                            <div class="rollup">
+                                <small class="mobile-label">Drift</small>
+                                @if (row.Addresses.Length == 0)
+                                {
+                                    <span class="state neutral">@(data.DokployComplete ? "Ingen adresse" : "Status ukendt")</span>
+                                }
+                                else
+                                {
+                                    <div class="states">
+                                        @foreach (var group in row.Addresses.GroupBy(a => a.State).OrderByDescending(g => g.Key == "offline"))
+                                        {
+                                            <span class="state @Tone(group.Key)">@(row.Addresses.Length > 1 ? $"{group.Count()} {Availability(group.Key).ToLowerInvariant()}" : Availability(group.Key))</span>
+                                        }
+                                    </div>
+                                    @if (row.Addresses.Length == 1) { <small>@Response(row.Addresses[0])</small> }
+                                }
+                            </div>
+                        </div>
+                        @if (expanded)
+                        {
+                            <div class="details">
+                                @foreach (var repo in item.Repositories)
+                                {
+                                    <section class="repo-detail" @key="repo.FullName">
+                                        <div class="repo-heading">
+                                            <strong>@repo.FullName</strong>
+                                            <span>@(repo.Manual ? "Manuelt tilknyttet" : section.Key ? "Mangler tilknytning" : "Automatisk tilknyttet")</span>
+                                        </div>
+                                        @if (Manage)
+                                        {
+                                            <DeploymentEditor Project="item" Repository="repo" Choices="_choices" Saved="SavedAsync" />
+                                        }
+                                        @foreach (var service in repo.Services)
+                                        {
+                                            <div @key="service.Key" class="service">
+                                                <div class="service-grid">
+                                                    <div class="service-name">
+                                                        <strong>@service.Name</strong>
+                                                        @if (!string.IsNullOrWhiteSpace(service.Environment)) { <small>@service.Environment</small> }
+                                                        @if (!string.IsNullOrWhiteSpace(service.Branch))
+                                                        {
+                                                            <small title="Aktuel branch i Dokploy"><UiIcon Name="branch" /> @service.Branch</small>
+                                                        }
+                                                    </div>
+                                                    <div class="event">
+                                                        <span class="state @Tone(service.Latest?.Status)">@Status(service.Latest?.Status, data.DokployComplete)</span>
+                                                        @if (service.Latest is { } latest)
+                                                        {
+                                                            <small>@Stamp(latest.StartedAt ?? latest.CreatedAt)
+                                                                @if (latest.FinishedAt != null) { <span> · @Duration(latest)</span> }
+                                                            </small>
+                                                            @if (latest.Error != null) { <span class="failure">@latest.Error</span> }
+                                                        }
+                                                    </div>
+                                                    <div>
+                                                        @if (service.Addresses.Length == 0)
+                                                        {
+                                                            <small>@(data.DokployComplete ? "Ingen offentlig adresse" : "Adresse ukendt")</small>
+                                                        }
+                                                        @foreach (var address in service.Addresses) { @Address(address) }
+                                                    </div>
+                                                </div>
+                                                <DeploymentHistory Service="service" Revision="_revision" />
+                                            </div>
+                                        }
+                                        @if (repo.Services.Length == 0)
+                                        {
+                                            <p class="missing">@(data.DokployComplete ? "Ingen deployment fundet for dette repo." : "Kunne ikke hente alle tjenester fra Dokploy.")</p>
+                                        }
+                                        @foreach (var address in repo.Addresses) { @Address(address) }
+                                    </section>
+                                }
+                                @if (item.ProjectId != null)
+                                {
+                                    @if (item.Repositories.Length == 0) { <p class="missing">Der er endnu ikke knyttet et repo til projektet.</p> }
+                                    @foreach (var address in item.Addresses) { @Address(address) }
+                                    @if (Manage) { <DeploymentEditor Project="item" Saved="SavedAsync" /> }
+                                }
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private static RenderFragment Address(DeploymentAddress address) => @<div class="address">
+        <div class="address-info">
+            <a href="@address.Url" target="_blank" rel="noopener noreferrer">@address.Url.Replace("https://", "") <UiIcon Name="external" /></a>
+            <small>@(address.ManualId == null ? "Dokploy" : "Manuel")</small>
+        </div>
+        <div class="measurement">
+            <span class="state @Tone(address.State)">@Availability(address.State)</span>
+            @if (Response(address) is { } response) { <span>@response</span> }
+            @if (address.CheckedAt is { } time) { <small>Kontrolleret @Stamp(time)</small> }
+        </div>
+    </div>;
+}

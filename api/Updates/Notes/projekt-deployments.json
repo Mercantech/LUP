@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "title": "Se gruppernes deployments og drift",
+  "description": "Vælg Deployments under Projekter for at se, hvilke tjenester der er online, og om den seneste deployment lykkedes. Alle med LUP-login kan søge på tværs af hold. Fold et projekt ud, og vælg Historik for at se tidligere deployments og korte fejlbeskeder. Undervisere kan rette koblingen til GitHub og tilføje webadresser til overvågning i UptimeDaddy.",
+  "link": {
+    "path": "/projects/deployments",
+    "label": "Åbn Deployments"
+  },
+  "after": {
+    "id": "projekt-deployments",
+    "alt": "Projektet Klimastation med to tjenester, en fejlet deployment og to webadresser, der begge er online."
+  }
+}

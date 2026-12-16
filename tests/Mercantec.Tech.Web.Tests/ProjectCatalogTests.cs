@@ -95,10 +95,12 @@ public sealed class ProjectCatalogTests
         page.WaitForAssertion(() => Assert.DoesNotContain("Lukket klasse", page.Markup));
         Assert.Empty(page.FindAll("#project-hold"));
         Assert.Empty(page.FindAll("a[href='/projects/mine']"));
+        Assert.Single(page.FindAll("a[href='/projects/deployments']"));
         await page.InvokeAsync(ctx.ViewAs.Exit);
         page.WaitForAssertion(() => Assert.Contains("Lukket klasse", page.Markup));
         await page.InvokeAsync(ctx.Auth.LogoutLocalAsync);
         page.WaitForAssertion(() => Assert.DoesNotContain("Lukket klasse", page.Markup));
+        Assert.Empty(page.FindAll("a[href='/projects/deployments']"));
         var nav = ctx.Services.GetRequiredService<NavigationManager>();
         nav.NavigateTo("/projects?type=design&hold=H3&vis=mine");
         page.WaitForAssertion(() => Assert.Equal(3, page.FindAll(".project-entry").Count));

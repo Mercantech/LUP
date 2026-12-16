@@ -1435,6 +1435,41 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("daily_game_schedule", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.DeploymentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Repository")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<long?>("RepositoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("Repository")
+                        .IsUnique()
+                        .HasFilter("\"RepositoryId\" IS NULL");
+
+                    b.HasIndex("RepositoryId")
+                        .IsUnique();
+
+                    b.ToTable("project_deployment_links", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Drawing", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4517,6 +4552,49 @@ namespace Mercantec.Tech.Api.Data.Migrations
                     b.ToTable("profile_photos", (string)null);
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectDeploymentAddress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Repository")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<long?>("RepositoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "Url")
+                        .IsUnique();
+
+                    b.HasIndex("Repository", "Url")
+                        .IsUnique()
+                        .HasFilter("\"RepositoryId\" IS NULL");
+
+                    b.HasIndex("RepositoryId", "Url")
+                        .IsUnique();
+
+                    b.ToTable("project_deployment_addresses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_deployment_address_target", "(\"ProjectId\" IS NOT NULL AND \"Repository\" IS NULL AND \"RepositoryId\" IS NULL) OR (\"ProjectId\" IS NULL AND \"Repository\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitGrant", b =>
                 {
                     b.Property<Guid>("ProjectId")
@@ -6067,6 +6145,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.DeploymentLink", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.Drawing", b =>
                 {
                     b.HasOne("Mercantec.Tech.Api.Data.Entities.NotebookDocument", null)
@@ -6699,6 +6785,14 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Hold");
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectDeploymentAddress", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.GroupProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ProjectGitGrant", b =>

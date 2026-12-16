@@ -1,0 +1,89 @@
+@using static Mercantec.Tech.Web.Pages.ProjectDeployments
+@implements IDisposable
+@inject HttpClient Http
+@inject AuthService Auth
+
+<button type="button" class="text-btn history-toggle" aria-expanded="@(_open ? "true" : "false")"
+        aria-label="@($"Historik for {Service.Name}")" @onclick="ToggleAsync">
+    <UiIcon Name="chevron" /> Historik
+</button>
+@if (_open)
+{
+    <div class="history">
+        @if (_failed)
+        {
+            <p role="alert">Historikken kunne ikke hentes. <button class="text-btn" @onclick="LoadAsync">Prøv igen</button></p>
+        }
+        else if (_events == null) { <p role="status">Henter historik…</p> }
+        else if (_events.Length == 0) { <p>Der er ingen deployments i historikken.</p> }
+        else
+        {
+            <table>
+                <caption>Deploymenthistorik for @Service.Name</caption>
+                <thead><tr><th>Tidspunkt</th><th>Status</th><th>Varighed</th></tr></thead>
+                <tbody>
+                    @foreach (var entry in _events)
+                    {
+                        <tr>
+                            <td>@Stamp(entry.StartedAt ?? entry.CreatedAt)</td>
+                            <td><span class="state @Tone(entry.Status)">@Status(entry.Status)</span></td>
+                            <td>@Duration(entry)</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(entry.Error))
+                        {
+                            <tr class="history-error"><td colspan="3">@entry.Error</td></tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public DeploymentService Service { get; set; } = default!;
+    [Parameter] public int Revision { get; set; }
+    private int _revision;
+    private bool _open, _failed;
+    private DeploymentEvent[]? _events;
+    private CancellationTokenSource? _read;
+
+    protected override Task OnParametersSetAsync() =>
+        _open && Revision != _revision ? LoadAsync() : Task.CompletedTask;
+
+    private async Task ToggleAsync()
+    {
+        _open = !_open;
+        if (_open) await LoadAsync();
+        else _read?.Cancel();
+    }
+
+    private async Task LoadAsync()
+    {
+        _read?.Cancel();
+        using var read = new CancellationTokenSource();
+        _read = read;
+        _revision = Revision;
+        _failed = false;
+        try
+        {
+            var key = Uri.EscapeDataString(Service.Key);
+            using var request = Request(HttpMethod.Get, $"{Api}/services/{key}/history", Auth.Subject);
+            using var result = await Http.SendAsync(request, read.Token);
+            result.EnsureSuccessStatusCode();
+            var items = await result.Content.ReadFromJsonAsync<DeploymentEvent[]>(read.Token) ?? throw new System.Text.Json.JsonException();
+            if (!read.IsCancellationRequested)
+                _events = items.OrderByDescending(item => item.StartedAt ?? item.CreatedAt).ToArray();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException or NotSupportedException)
+        {
+            if (!read.IsCancellationRequested) _failed = true;
+        }
+        finally
+        {
+            if (_read == read) _read = null;
+        }
+    }
+
+    public void Dispose() => _read?.Cancel();
+}
