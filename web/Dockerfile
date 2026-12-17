@@ -54,6 +54,7 @@ FROM nginx:1.27-alpine AS final
 COPY --link --chmod=u=rwX,go=rX web/wwwroot/images/characters/ /usr/share/nginx/html/images/characters/
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/publish/wwwroot /usr/share/nginx/html
+COPY --from=editor-build /src/editor/bin/eval/ /usr/share/nginx/html/assets/eval/
 COPY --from=release-info /release.json /usr/share/nginx/html/release.json
 EXPOSE 3000
 CMD ["nginx", "-g", "daemon off;"]

@@ -56,7 +56,7 @@ else
                             <p>@entry.Description</p>
                             @if (entry.Link is { } link)
                             {
-                                <a class="update-link" href="@link.Path">@link.Label</a>
+                                <a class="update-link" href="@link.Path" target="@(link.Path == "/eval" ? "_top" : null)" rel="@(link.Path == "/eval" ? "noreferrer" : null)">@link.Label</a>
                             }
                         </div>
                         @if (entry.After is { } after)

@@ -35,6 +35,8 @@ public static class PublicGlobalSearch
     private static IEnumerable<GlobalSearchHit> PublicPages()
     {
         yield return new(Category.Pages, "Side", "Oversigt", "/library", "LUP");
+        yield return new(Category.Pages, "Side", "Anonym evaluering", "/eval", "Undervisning",
+            "Indtast koden fra din underviser, og giv feedback uden login.");
         yield return new(Category.Pages, "Side", "Projekter", "/projects", "LUP", "Udforsk offentlige projekter og kildekode på GitHub.");
         yield return new(Category.Pages, "Side", "Hjælp", "/help", "LUP", "Søg i spørgsmål og svar om hold, opgaver, afleveringer, notesbøger, kalender og Lectio. Start rundvisningen i LUP.");
         yield return new(Category.Pages, "Vejledning", "MCP-guide til Codex og Claude", "/mcp-guide", "Hjælp",

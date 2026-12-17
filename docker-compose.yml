@@ -139,6 +139,7 @@ services:
       Lectio__BaseUrl: ${LECTIO_BASE_URL:-https://lc.mags.dk/api/}
       Lectio__TeacherWebUrl: ${LECTIO_TEACHER_WEB_URL:-}
       SAMSPIL_ORIGIN: ${SAMSPIL_ORIGIN:-}
+      Eval__ApiUrl: ${EVAL_API_URL:-https://eval.mercantec.tech/api/}
       ObjectStorage__Endpoint: ${OBJECT_STORAGE_ENDPOINT:-http://mercantec-tech-minio:9000}
       ObjectStorage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
       ObjectStorage__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}

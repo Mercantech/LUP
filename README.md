@@ -22,6 +22,16 @@ dotnet run --project web
 
 [Designgennemgangen](obsidian/03-features/Blazor-designgennemgang.md) beskriver, hvad der er genskabt i Blazor, og hvilke datakoblinger der stadig mangler.
 
+## Anonym evaluering
+
+Elever åbner [lup.dk/eval](https://lup.dk/eval) og indtaster holdets kode. Et direkte link har formen `/eval/KODE`. Undervisere finder **Evalueringer** under **Underviserværktøjer**. Oprettelse, deling, adgangskontrol og resultater ligger fortsat i [Evaluering](https://github.com/Mercantech/Evaluering).
+
+Nginx serverer elevsiden som et selvstændigt dokument uden LUPs loginopstart. Den genbruger spørgetyper, skalaer og betingelser fra Evaluering. Formularen holder svarene i hukommelsen, og kun synlige svar sendes. LUPs API videresender kun kodeopslag og svar til Evaluering. Dit navn, din konto, cookies og klientens IP-adresse sendes ikke videre med besvarelsen. Underviseren kan læse den enkelte besvarelse, så undgå personlige oplysninger i fritekst.
+
+Docker bygger siden sammen med web. Ved lokal udvikling uden nginx kører du `npm --prefix editor run dev:eval` og åbner `/eval` på Vites adresse. Angiv eventuelt `EVAL_DEV_API` for LUP-API'ets origin (standard `http://localhost:8080`). LUP-API'et bruger `EVAL_API_URL` i Compose eller `Eval__ApiUrl` ved direkte kørsel. Standardadressen peger på den rigtige evalueringstjeneste. Brug en separat testinstans til prøvesvar.
+
+Med afhængighederne i `release-news` og Playwright Chromium installeret tester `node tests/eval-browser.mjs http://127.0.0.1:5173` hele elevforløbet med fiktive API-svar. Browserkontrollen blokerer rigtige indsendelser.
+
 ## LUP Arena
 
 [LUP Arena](obsidian/03-features/LUP-Arena.md) på `/arena` er et platformskampspil med profilavatarer, tre baner, lokal CPU-træning og serverstyret online multiplayer for 2–4 spillere. Opret et rum, del invitationen, og spil fra hver sin computer. Online bruger det eksisterende login/API; træning kan spilles uden login.

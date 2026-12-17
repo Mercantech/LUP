@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/notices.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/notices.mjs && tsc --noEmit && vite build && npm run build:eval",
+    "build:eval": "vite build --config vite.eval.ts",
+    "dev:eval": "vite --config vite.eval.ts",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {

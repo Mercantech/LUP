@@ -5,6 +5,7 @@ using Mercantec.Tech.Api.Ctf.Labs;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Integrations.Azure;
+using Mercantec.Tech.Api.Integrations.Evaluations;
 using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Api.Integrations.Lectio;
 using Mercantec.Tech.Api.Integrations.OpenAI;
@@ -51,6 +52,7 @@ if (builder.Configuration.GetValue<bool>("PreviewConverter:Only"))
 }
 
 builder.Services.AddControllers();
+builder.Services.AddPublicEvaluations(builder.Configuration["Eval:ApiUrl"]);
 var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environment.IsDevelopment())
     && !builder.Configuration.GetValue<bool>("PreviewWorker:Only");
 builder.Services.AddSingleton(TimeProvider.System);

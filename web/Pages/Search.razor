@@ -65,7 +65,7 @@
                                 <span>@hit.Context</span>
                             }
                         </div>
-                        <h3><a href="@hit.Href">@hit.Title</a></h3>
+                        <h3><a href="@hit.Href" target="@(hit.Href == "/eval" ? "_top" : null)" rel="@(hit.Href == "/eval" ? "noreferrer" : null)">@hit.Title</a></h3>
                         @if (!string.IsNullOrWhiteSpace(hit.Description) && hit.Description != hit.Context)
                         {
                             <p>@hit.Description</p>
