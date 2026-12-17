@@ -70,8 +70,10 @@ try {
     await text('Undervisningen').waitFor();
     await checkWidth();
     await text('Næste').click();
-    assert.match(await page.getByRole('alert').innerText(), /kender målet/);
+    assert.match(await page.locator('#rows-0').getByRole('alert').innerText(), /kender målet/);
     await text('Enig').nth(0).click();
+    await text('Næste').click();
+    assert.match(await page.locator('#rows-1').getByRole('alert').innerText(), /får hjælp/);
     await text('Uenig').nth(1).click();
     await text('Ja').click();
     await page.locator('textarea').fill('Skal ikke med');

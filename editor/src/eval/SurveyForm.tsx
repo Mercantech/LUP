@@ -27,6 +27,7 @@ function Scale({ question: q, answer, onChange, error }: FieldProps) {
       <fieldset key={i} className="scale" id={name} aria-invalid={invalid}
         aria-describedby={invalid ? 'validation' : undefined}>
         <legend className={matrix ? '' : 'sr-only'}>{row}</legend>
+        {invalid && <p id="validation" className="error" role="alert">{error.message}</p>}
         <div className={labelled ? 'ratings labelled' : 'ratings'}>
           {values.map(n => (
             <label key={n}>
@@ -71,7 +72,7 @@ function Field(props: FieldProps) {
         </>
       )}
       {resettable && <button className="reset" type="button" onClick={() => onChange({})}>Ryd valg</button>}
-      {error && <p id="validation" className="error" role="alert">{error.message}</p>}
+      {error && q.type !== 'SCALE' && <p id="validation" className="error" role="alert">{error.message}</p>}
     </fieldset>
   );
 }
@@ -124,7 +125,7 @@ export function SurveyForm({ evaluation, onSent }: { evaluation: Evaluation; onS
       const id = invalid.rowIndex == null ? invalid.questionId : `${invalid.questionId}-${invalid.rowIndex}`;
       const field = document.getElementById(id);
       field?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
-      field?.scrollIntoView({ block: 'center' });
+      requestAnimationFrame(() => field?.scrollIntoView({ block: 'center' }));
       return;
     }
     if (!isLast) return goTo(cursor + 1);

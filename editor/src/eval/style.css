@@ -221,7 +221,9 @@ textarea { min-height: 112px; resize: vertical; }
   gap: 12px;
   overflow-wrap: anywhere;
 }
-.ratings label { justify-content: center; text-align: center; font-size: .95rem; font-weight: 550; line-height: 1.25; padding: 12px 8px; }
+.ratings label { justify-content: center; text-align: center; font-size: .95rem; font-weight: 550; line-height: 1.25; padding: 12px 8px; border-color: var(--edge); }
+.scale[aria-invalid=true] legend { color: var(--error); }
+.scale .error { margin: 0 0 8px; }
 .ratings input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .options input { width: 20px; height: 20px; accent-color: var(--selection); flex-shrink: 0; margin: 0; }
 .ratings label:has(:focus-visible) { outline: 3px solid var(--selection); outline-offset: 2px; }
