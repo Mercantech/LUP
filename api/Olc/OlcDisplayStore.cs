@@ -1,10 +1,13 @@
 using System.Text.Json;
 using Mercantec.Tech.Api.Data;
+using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Services;
 using Mercantec.Tech.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Olc;
+
+internal sealed record OlcMessageEmoji(Guid Id, string Name, string ContentUrl, string AltText);
 
 public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock, ILogger<OlcDisplayStore>? log = null)
 {
@@ -39,6 +42,26 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock, ILogger
             log?.LogWarning("OLC daily quote unavailable ({Error})", ex.GetType().Name);
             return settings with { QuoteUnavailable = true };
         }
+    }
+
+    internal async Task<OlcMessageEmoji[]> ReadMessageEmojisAsync(EmojiContentTickets tickets, CancellationToken ct)
+    {
+        // A display ticket grants access only to images named in the current, unexpired message.
+        var settings = await ReadAsync(ct);
+        if (settings.Message is not { } message) return [];
+        var names = EmojiShortcode.Matches(message).Select(m => m.Groups[1].Value.ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal).ToArray();
+        if (names.Length == 0) return [];
+
+        // Include legacy ID collisions in the availability check, never in the response by ID alone.
+        var characterIds = CharacterEmojiCatalog.All.Where(e => names.Contains(e.Name)).Select(e => e.Id).ToArray();
+        var rows = await db.CustomEmojis.AsNoTracking()
+            .Where(e => names.Contains(e.Name) || characterIds.Contains(e.Id)).ToListAsync(ct);
+        var stored = rows.Where(e => names.Contains(e.Name)).Select(e => new OlcMessageEmoji(
+            e.Id, e.Name, tickets.ContentUrl(e.Id, settings.MessageUntil), EmojiMetadataPolicy.Resolve(e).AltText));
+        var characters = CharacterEmojiPolicy.Available(rows).Where(e => names.Contains(e.Name))
+            .Select(e => new OlcMessageEmoji(e.Id, e.Name, e.Preview, e.Alt));
+        return [.. stored, .. characters];
     }
 
     public async Task<OlcDisplaySettings?> TrySaveAsync(OlcDisplaySettings settings, CancellationToken ct)

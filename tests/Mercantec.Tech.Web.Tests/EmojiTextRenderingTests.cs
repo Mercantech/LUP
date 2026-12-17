@@ -15,6 +15,34 @@ public sealed class EmojiTextRenderingTests
         DateTimeOffset.UtcNow, "/api/emojis/raymond", AltText: "Raymond klapper");
 
     [Fact]
+    public async Task A_screen_uses_only_its_message_images_even_during_slow_loads_and_retries()
+    {
+        using var api = new EmojiApi();
+        using var context = await LearningUiTestContext.CreateAsync(api);
+        var pending = new TaskCompletionSource<IReadOnlyList<CustomEmojiItem>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        Task<IReadOnlyList<CustomEmojiItem>> ScreenImages()
+        {
+            calls++;
+            return pending.Task;
+        }
+        const string text = "👋 :raymond_applause: :ukendt:";
+        var message = context.Render<EmojiText>(p => p.Add(c => c.Text, "Kl. 10:15 👋")
+            .Add(c => c.LoadCatalog, ScreenImages));
+        Assert.Equal(0, calls);
+        for (var tick = 0; tick < 3; tick++)
+            message.Render(p => p.Add(c => c.Text, text).Add(c => c.LoadCatalog, ScreenImages));
+        Assert.Equal(1, calls);
+        pending.SetResult([Raymond]);
+        message.WaitForAssertion(() => Assert.Equal(Raymond.ContentUrl, message.Find("img").GetAttribute("src")));
+        Assert.Contains("👋", message.Markup);
+        Assert.Contains(":ukendt:", message.Markup);
+        message.Find("img").TriggerEvent("onerror", EventArgs.Empty);
+        Assert.Equal(2, calls);
+        Assert.Equal(0, api.Requests);
+    }
+
+    [Fact]
     public async Task Saved_notebook_favorite_renders_the_emoji_in_its_title()
     {
         using var api = new EmojiApi

@@ -1,14 +1,12 @@
 using System.Text.RegularExpressions;
+using Mercantec.Tech.Contracts;
 
 namespace Mercantec.Tech.Web.Emojis;
 
 public readonly record struct EmojiTextPart(string Text, CustomEmojiItem? Emoji);
 
-public static partial class EmojiTextParts
+public static class EmojiTextParts
 {
-    [GeneratedRegex(@"(?<![\p{L}\p{N}_]):([a-zA-Z0-9_-]{2,32}):", RegexOptions.CultureInvariant)]
-    private static partial Regex Shortcode();
-
     public static IReadOnlyList<EmojiTextPart> Split(string? text, IEnumerable<CustomEmojiItem> emojis) =>
         Split(text, Index(emojis));
 
@@ -25,7 +23,7 @@ public static partial class EmojiTextParts
         text ??= "";
         var parts = new List<EmojiTextPart>();
         var index = 0;
-        foreach (Match match in Shortcode().Matches(text))
+        foreach (Match match in EmojiShortcode.Matches(text))
         {
             if (!map.TryGetValue(match.Groups[1].Value.ToLowerInvariant(), out var emoji)) continue;
             if (match.Index > index) parts.Add(new(text[index..match.Index], null));

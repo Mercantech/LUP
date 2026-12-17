@@ -53,6 +53,31 @@ public sealed class OlcControlTests
     }
 
     [Fact]
+    public async Task Message_previews_unicode_and_catalog_images_before_publishing_and_can_be_cleared()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".message-editor button[aria-label='Indsæt emoji']");
+        const string message = "Hej 👋 :vatson: og :ukendt:";
+        page.Find("#olc-message").Input(message);
+        foreach (var preview in new[] { ".message-sample", ".preview-message" })
+        {
+            var image = page.WaitForElement(preview + " img.custom-emoji");
+            Assert.Equal("Vatson vinker", image.GetAttribute("alt"));
+            Assert.Equal("Hej 👋  og :ukendt:", page.Find(preview + " .emoji-text").TextContent);
+        }
+        Assert.Empty(api.Writes);
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Equal(message, Assert.Single(api.Writes).Message));
+        page.Find(".message-settings .text-button").Click();
+        Assert.Empty(page.FindAll(".message-sample, .preview-message"));
+        Assert.True(page.Find("#olc-duration").HasAttribute("disabled"));
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Null(api.Writes.Last().Message));
+    }
+
+    [Fact]
     public async Task Design_changes_are_local_and_one_save_publishes_all_component_options()
     {
         using var api = new ScreenApi();
@@ -224,6 +249,10 @@ public sealed class OlcControlTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Requests++;
+            if (request.RequestUri!.AbsolutePath == "/api/emojis")
+                return new(HttpStatusCode.OK) { Content = JsonContent.Create(new[] {
+                    new { id = Guid.NewGuid(), name = "vatson", contentUrl = "/images/vatson.webp", altText = "Vatson vinker" }
+                }) };
             if (request.RequestUri!.AbsolutePath == "/api/olc/control/screens")
             {
                 Assert.Equal(HttpMethod.Get, request.Method);

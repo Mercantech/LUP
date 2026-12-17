@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
@@ -20,9 +19,8 @@ public sealed class EmojisController(AppDbContext db, IObjectStorage storage, ID
     OpenAiEmojiAnalysisClient? analysis = null) : ControllerBase
 {
     public const int MaxBytes = EmojiName.MaxBytes;
-    private static readonly TimeSpan TicketLifetime = TimeSpan.FromHours(12);
     private static readonly DateTimeOffset CharacterEmojiUpdatedAt = new(2026, 11, 8, 0, 0, 0, TimeSpan.Zero);
-    private readonly IDataProtector tickets = protection.CreateProtector("Mercantec.CustomEmoji.v1");
+    private readonly EmojiContentTickets tickets = new(protection);
 
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct)
@@ -223,9 +221,7 @@ public sealed class EmojisController(AppDbContext db, IObjectStorage storage, ID
 
     private CustomEmojiView ToView(CustomEmoji emoji)
     {
-        var expires = DateTimeOffset.UtcNow.Add(TicketLifetime);
-        var token = tickets.Protect(JsonSerializer.Serialize(new EmojiTicket(emoji.Id, expires)));
-        var url = $"/api/emojis/{emoji.Id}/content?ticket={Uri.EscapeDataString(token)}";
+        var url = tickets.ContentUrl(emoji.Id);
         var standard = StandardEmojiAssets.IsStandard(emoji.Key);
         var metadata = EmojiMetadataPolicy.Resolve(emoji);
         return new CustomEmojiView(emoji.Id, emoji.Name, emoji.ContentType, emoji.SizeBytes, emoji.UpdatedAtUtc, url,
@@ -243,18 +239,8 @@ public sealed class EmojisController(AppDbContext db, IObjectStorage storage, ID
             true, metadata.Category, metadata.Keywords, metadata.AltText, true);
     }
 
-    private bool CanView(Guid id, string? ticket)
-    {
-        if (User.Identity?.IsAuthenticated == true && UserClaims.GetSub(User) is not null) return true;
-        if (string.IsNullOrEmpty(ticket) || ticket.Length > 4096) return false;
-        try
-        {
-            var data = JsonSerializer.Deserialize<EmojiTicket>(tickets.Unprotect(ticket));
-            return data is not null && data.EmojiId == id && data.ExpiresAtUtc > DateTimeOffset.UtcNow
-                && data.ExpiresAtUtc <= DateTimeOffset.UtcNow.Add(TicketLifetime).AddMinutes(2);
-        }
-        catch (Exception ex) when (ex is CryptographicException or JsonException or FormatException) { return false; }
-    }
+    private bool CanView(Guid id, string? ticket) =>
+        (User.Identity?.IsAuthenticated == true && UserClaims.GetSub(User) is not null) || tickets.IsValid(id, ticket);
 
     private static string Extension(string contentType) => contentType switch
     {
@@ -277,5 +263,4 @@ public sealed class EmojisController(AppDbContext db, IObjectStorage storage, ID
     public sealed record RenameEmoji(string? Name, string? AltText = null, string? Category = null, string[]? Keywords = null);
     public sealed record CustomEmojiView(Guid Id, string Name, string ContentType, long SizeBytes, DateTimeOffset UpdatedAtUtc, string ContentUrl,
         bool IsStandard = false, string Category = "custom", string[]? Keywords = null, string AltText = "", bool IsReadOnly = false);
-    private sealed record EmojiTicket(Guid EmojiId, DateTimeOffset ExpiresAtUtc);
 }

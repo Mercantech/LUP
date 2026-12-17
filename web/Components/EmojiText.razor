@@ -15,15 +15,17 @@
 
 @code {
     [Parameter] public string? Text { get; set; }
+    [Parameter] public Func<Task<IReadOnlyList<CustomEmojiItem>>>? LoadCatalog { get; set; }
     private IReadOnlyList<EmojiTextPart> _parts = [];
     private string? _loadedFor;
-    private bool _loaded;
+    private Func<Task<IReadOnlyList<CustomEmojiItem>>>? _source;
+    private DateTimeOffset _retryAt = DateTimeOffset.MaxValue;
     private bool _retried;
     private int _loadVersion;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_loaded && _loadedFor == Text) return;
+        if (_loadedFor == Text && _source == LoadCatalog && DateTimeOffset.UtcNow < _retryAt) return;
         _retried = false;
         await Load();
     }
@@ -32,7 +34,7 @@
     {
         if (_retried) return;
         _retried = true;
-        Emojis.Invalidate();
+        if (LoadCatalog is null) Emojis.Invalidate();
         await Load();
     }
 
@@ -40,20 +42,24 @@
     {
         var text = Text;
         var version = ++_loadVersion;
-        _loaded = false;
+        // A live display can render again while the same request is still in flight.
+        _loadedFor = text;
+        _source = LoadCatalog;
+        _retryAt = DateTimeOffset.MaxValue;
         IReadOnlyList<EmojiTextPart> parts = [new(text ?? "", null)];
         _parts = parts;
         try
         {
-            if (text?.Contains(':') == true) parts = EmojiTextParts.Split(text, await Emojis.List());
+            if (text?.Contains(':') == true && EmojiShortcode.Matches(text).Count > 0)
+                parts = EmojiTextParts.Split(text, await (LoadCatalog?.Invoke() ?? Emojis.List()));
         }
         catch (EmojiException)
         {
-            // Keep the original title readable if the catalog cannot be loaded.
+            // Keep the message readable and let a running display recover on a later render.
+            if (version == _loadVersion && LoadCatalog is not null)
+                _retryAt = DateTimeOffset.UtcNow.AddSeconds(30);
         }
         if (version != _loadVersion || text != Text) return;
         _parts = parts;
-        _loadedFor = text;
-        _loaded = true;
     }
 }

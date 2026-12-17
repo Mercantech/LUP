@@ -121,7 +121,7 @@
                     <p class="theme-hint">@ThemeHint</p>
                 </div>
 
-                <div class="control-group">
+                <div class="control-group message-settings">
                     <div class="control-line">
                         <label for="olc-message" class="message-label">Fællesbesked</label>
                         @if (!string.IsNullOrEmpty(_draft.Message))
@@ -129,14 +129,30 @@
                             <button type="button" class="text-button" @onclick="RemoveMessage">Fjern besked</button>
                         }
                     </div>
-                    <input id="olc-message" type="text" maxlength="140" placeholder="Fx Fælles opstart kl. 10.15 ved tavlen"
-                           aria-describedby="olc-message-help" @bind:event="oninput" @bind:get="_draft.Message" @bind:set="SetMessage" />
+                    <div class="message-editor">
+                        <input @ref="_messageInput" id="olc-message" type="text" maxlength="140" placeholder="Fx Vi mødes kl. 10.15"
+                               aria-describedby="olc-message-help" @bind:event="oninput" @bind:get="_draft.Message" @bind:set="SetMessage" />
+                        <EmojiPicker TriggerLabel="Indsæt emoji" Disabled="@_saving" OnPick="InsertMessageEmoji">
+                            <TriggerContent><span aria-hidden="true">😊</span> Emoji</TriggerContent>
+                        </EmojiPicker>
+                    </div>
                     <div id="olc-message-help" class="control-line">
                         <span>Vises for alle. Undgå personoplysninger.</span><span>@(_draft.Message?.Length ?? 0)/140</span>
                     </div>
+                    @if (_emojiError is not null)
+                    {
+                        <p role="alert">@_emojiError</p>
+                    }
                     @if (!ValidMessage)
                     {
                         <p role="alert">Brug én linje uden tegnene &lt; og &gt;.</p>
+                    }
+                    @if (_draft.Message is { } message && EmojiShortcode.Matches(message).Count > 0)
+                    {
+                        <div class="message-sample" aria-label="Forhåndsvisning af fællesbesked">
+                            <UiIcon Name="message" />
+                            <EmojiText Text="@message" />
+                        </div>
                     }
                     <div class="control-line">
                         <label for="olc-duration">Vis beskeden</label>

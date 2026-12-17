@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Mercantec.Tech.Api.Emojis;
 using Mercantec.Tech.Api.Olc;
 using Mercantec.Tech.Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -18,6 +19,7 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
     private readonly ITimeLimitedDataProtector tickets = protection.CreateProtector("LUP.OLC.Dashboard.v1").ToTimeLimitedDataProtector();
     private readonly ITimeLimitedDataProtector identities = protection.CreateProtector("LUP.OLC.Screen.v1").ToTimeLimitedDataProtector();
+    private readonly EmojiContentTickets emojiTickets = new(protection);
     private readonly string? code = config["Olc:DashboardCode"];
 
     private static byte[] Digest(string value) => SHA256.HashData(Encoding.UTF8.GetBytes(value));
@@ -47,6 +49,13 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
                 TimerEnd = null, PausedSeconds = null
             };
         return new JsonResult(settings with { Extras = extras });
+    }
+
+    [HttpGet("message-emojis")]
+    public async Task<IActionResult> MessageEmojis([FromServices] OlcDisplayStore store, CancellationToken ct)
+    {
+        if (CheckAccess() is { } denied) return denied;
+        return new JsonResult(await store.ReadMessageEmojisAsync(emojiTickets, ct));
     }
 
     [HttpPost("heartbeat"), RequestSizeLimit(1024)]

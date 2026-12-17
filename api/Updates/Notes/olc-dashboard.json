@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-16",
-  "title": "Mere plads til hold og deployments på OLC-skærmen",
-  "description": "Holdplanen har nu én overskriftsrække, så flere hold kan ses på én gang. Tryk på et hold for at se hele dagens program. Vil du ændre antallet af deployments, så vælg OLC-infoskærm i Underviserværktøjer. Justér Seneste deployments under Antal og sideskift, og tryk på Vis på skærmen.",
+  "date": "2026-12-17",
+  "title": "Brug emojis i fællesbeskeden på OLC-skærmene",
+  "description": "Åbn OLC-infoskærm under Underviserværktøjer. Tryk på Emoji ved Fællesbesked for at vælge en almindelig emoji, en LUP-figur eller en af jeres egne emojis. Se beskeden i forhåndsvisningen, vælg hvor længe den skal vises, og tryk på Vis på skærmen.",
   "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
-  "after": { "id": "olc-dashboard", "alt": "OLC-skærmen viser fire hold, tre deployments og dagens citat sammen med undervisernes status, næste aktivitet, fokusur, QR-kode og kodetip." },
+  "after": { "id": "olc-message", "alt": "Fællesbesked med knappen Emoji og en forhåndsvisning, hvor Vatson og en vinkende hånd vises sammen med teksten." },
   "authors": ["Mathias"]
 }

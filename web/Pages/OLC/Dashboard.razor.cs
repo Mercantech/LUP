@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
+using Mercantec.Tech.Web.Emojis;
 using Mercantec.Tech.Web.Learning;
 using Mercantec.Tech.Web.Theming;
 using Microsoft.AspNetCore.Components;
@@ -164,6 +165,21 @@ public partial class Dashboard
             // Retry on the next tick. A timed announcement still expires locally.
         }
         finally { fetchingSettings = false; }
+    }
+
+    // Screens have an OLC cookie, but no account or access to the full emoji library.
+    private async Task<IReadOnlyList<CustomEmojiItem>> LoadMessageEmojis()
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            return await Http.GetFromJsonAsync<CustomEmojiItem[]>(Endpoint + "/message-emojis", timeout.Token) ?? [];
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            throw new EmojiException("Beskedens emojis kunne ikke hentes.");
+        }
     }
 
     private Task Unlock() => Refresh(true);

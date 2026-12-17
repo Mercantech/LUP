@@ -552,7 +552,7 @@ public sealed class EmojisControllerTests : IAsyncLifetime
     private static FormFile Form(string name, byte[] bytes) =>
         new(new MemoryStream(bytes), 0, bytes.Length, "file", name) { Headers = new HeaderDictionary(), ContentType = "application/octet-stream" };
 
-    private sealed class FakeEmojiStorage : IObjectStorage
+    internal sealed class FakeEmojiStorage : IObjectStorage
     {
         public Dictionary<string, (byte[] Bytes, string Mime)> Objects { get; } = new();
         public bool IsConfigured => true;

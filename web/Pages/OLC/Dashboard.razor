@@ -63,7 +63,7 @@ else
         {
             <div class="olc-message" role="status" data-long="@(message.Length > 85 ? "yes" : null)">
                 <UiIcon Name="message" />
-                <b>@message</b>
+                <b><EmojiText @key="settings.Revision" Text="@message" LoadCatalog="LoadMessageEmojis" /></b>
                 @if (settings.MessageUntil is { } until)
                 {
                     <small>Til @Stamp(until)</small>

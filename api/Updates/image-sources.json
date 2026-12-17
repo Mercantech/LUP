@@ -129,6 +129,16 @@
     "sourceSha256": "545daea595c4a2253dce5a8bd616cc8333616f445f23e724c1a20126b6563fcf",
     "note": "Styringen i den lokale Blazor-app med fiktive skærme, alle syv kort, fokusuret valgt og et QR-link til materialet. Ekstern trafik er blokeret."
   },
+  "olc-message": {
+    "source": ".tools/olc-emoji-qa/olc-message.png",
+    "crop": null,
+    "size": [485, 244],
+    "bytes": 13800,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "7f51c591 + emojis i fællesbeskeden",
+    "sourceSha256": "8830428303ec6e916322071a63597924b4057af8b2f6ccebc6ebcadd33ddbb04",
+    "note": "Scenariet olc-message i den lokale Blazor-app viser en fiktiv fællesbesked med Vatson og en vinkende hånd. Ekstern trafik er blokeret."
+  },
   "olc-dashboard": {
     "source": "tmp/olc3-compact-b.png",
     "crop": null,

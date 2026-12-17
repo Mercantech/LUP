@@ -3,9 +3,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
+using Mercantec.Tech.Web.Emojis;
 using Mercantec.Tech.Web.Learning;
 using Mercantec.Tech.Web.Theming;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Pages.OLC;
 
@@ -15,6 +17,9 @@ public partial class Styring : IDisposable
     [Inject] private AuthRedirect Redirect { get; set; } = default!;
     [Inject] private ViewAsStudentContext ViewAs { get; set; } = default!;
     [Inject] private HttpClient Http { get; set; } = default!;
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+    private ElementReference _messageInput;
+    private string? _emojiError;
 
     private const string Endpoint = "olc/control";
     private static readonly ThemeDefinition[] Themes =
@@ -81,6 +86,7 @@ public partial class Styring : IDisposable
         _session = null;
         _subject = Auth.Subject;
         _draft = OlcDisplaySettings.Default;
+        _emojiError = null;
         _saved = _latest = null;
         _loading = _saving = _sent = false;
         _error = null;
@@ -134,6 +140,7 @@ public partial class Styring : IDisposable
 
     private void Change(OlcDisplaySettings value)
     {
+        _emojiError = null;
         _sent = false;
         _error = null;
         _draft = value;
@@ -144,6 +151,20 @@ public partial class Styring : IDisposable
         var next = _draft with { Extras = extras == Defaults && _saved?.Extras is null ? null : extras };
         Change(Panels.Any(panel => next.Visible(panel) != _draft.Visible(panel))
             ? OlcDesigner.WithVisibility(_draft, next) : next);
+    }
+
+    private async Task InsertMessageEmoji(CustomEmojiItem emoji)
+    {
+        if (!CanEdit || _saving || _session is null) return;
+        var ct = _session.Token;
+        try
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", ct, "/js/olc-message.js");
+            if (!await module.InvokeAsync<bool>("insertEmoji", ct, _messageInput, emoji.Name))
+                _emojiError = "Der er ikke plads til hele emojien. Forkort beskeden, og prøv igen.";
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (JSException) { _emojiError = "Emojien kunne ikke indsættes. Prøv igen."; }
     }
 
     private void SetMessage(string? text)

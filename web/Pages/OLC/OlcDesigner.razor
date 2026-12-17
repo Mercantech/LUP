@@ -45,7 +45,7 @@
     </div>
     @if (!string.IsNullOrWhiteSpace(Value.Message))
     {
-        <div class="preview-message">@Value.Message</div>
+        <div class="preview-message"><EmojiText Text="@Value.Message" /></div>
     }
     <div class="preview-content" @ref="_grid" data-dragging="@(_moving is null ? null : "true")">
         @foreach (var panel in visible)

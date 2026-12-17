@@ -531,7 +531,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
     return json({
       quote: p === 'olc/dashboard/settings' ? quote : null,
       theme: 'christmas', showSchedule: true, showTeachers: true, showDeployments: true,
-      message: 'Byt roller, når tiden er gået. Husk at gemme jeres arbejde.',
+      message: ':vatson: Byt roller, når tiden er gået 👋',
       messageUntil: null, pageSeconds: 15, revision: 1,
       layout: null, deploymentCount: 3, showCommitMessages: true, scheduleCount: 6,
       extras: {
@@ -715,6 +715,8 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === 'calendar/mine') return json({ azureUpn: 'underviser@example.test', fromUtc: url.searchParams.get('from'), toUtc: url.searchParams.get('to'), configured: true,
     events: [{ id: 'fixture-outlook-meeting', subject: 'Møde med fagteamet', start: '2026-11-09T08:30:00Z', end: '2026-11-09T09:15:00Z',
       isAllDay: false, location: 'Mødelokale 2', isOnlineMeeting: false, isPrivate: false, isCancelled: false, showAs: 'busy' }] });
+  if (p === 'olc/dashboard/message-emojis') return json([{ id: fixtureId(500), name: 'vatson',
+    contentUrl: '/images/characters/vatson/vatson.webp', altText: 'Vatson – testemoji' }]);
   if (p === 'emojis') return json([{ id: fixtureId(500), name: 'vatson', contentType: 'image/webp', sizeBytes: 1000, updatedAtUtc: stamp,
     contentUrl: '/images/characters/vatson/vatson.webp', category: 'people', keywords: ['lup'], altText: 'Vatson – testemoji' }]);
   if (p === 'knowledge-checks/characters/knud') return json([{
