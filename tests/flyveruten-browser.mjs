@@ -25,6 +25,17 @@ async function checkGaze(page) {
     }
 }
 
+// Measure against the moving island so drift and mobile scaling do not affect the test.
+const gameLanded = page => page.waitForFunction(() => {
+    const visible = node => node?.checkVisibility({opacityProperty:true,visibilityProperty:true});
+    const island = document.querySelector("#game-design .island");
+    const plane = document.querySelector(".pilot img");
+    if (!visible(plane) || !visible(island) || !island.classList.contains("parked") || visible(island.querySelector(".host"))) return false;
+    const p = plane.getBoundingClientRect(), i = island.getBoundingClientRect();
+    const x = (p.x+p.width/2-i.x)/i.width, y = (p.y+p.height/2-i.y)/i.height;
+    return x > .18 && x < .40 && y > .36 && y < .51 && p.bottom > i.y+i.height*.48;
+},null,{timeout:3000});
+
 async function check(width,height) {
     const mobile = width === 390;
     const page = await browser.newPage({
@@ -107,14 +118,52 @@ async function check(width,height) {
             await page.locator(`.waypoints [data-go="${id}"][aria-current]`).waitFor();
             const scene = page.locator(`.atlas #${id}`);
             await scene.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+            if (id === "game-design") {
+                await gameLanded(page);
+                // Follow the same plane from the grass to the previous stop and back.
+                await page.evaluate(() => {
+                    const plane = document.querySelector(".pilot img"), heights = [];
+                    let frame;
+                    function sample() {
+                        const p = plane.getBoundingClientRect();
+                        heights.push(plane.checkVisibility({opacityProperty:true,visibilityProperty:true})
+                            ? p.y+p.height/2 : null);
+                        frame = requestAnimationFrame(sample);
+                    }
+                    sample();
+                    window.routeTest.heights = heights;
+                    window.routeTest.finish = () => { cancelAnimationFrame(frame); return heights; };
+                });
+                await choose("deploy-or-die");
+                await land(6);
+                const turn = await page.evaluate(() => window.routeTest.heights.length-1);
+                await choose("game-design");
+                await land(7);
+                await gameLanded(page);
+                const heights = await page.evaluate(() => window.routeTest.finish());
+                assert.ok(!heights.includes(null),"The pilot disappeared during the flight");
+                const peak = heights[turn], descent = heights.at(-1)-peak;
+                assert.ok(heights[0]-peak > height*.07 && descent > height*.07,"The plane never took off");
+                assert.ok(heights.slice(turn).some(y =>
+                    y > peak+descent*.3 && y < peak+descent*.7),"Missing approach to the grass");
+                continue;
+            }
             const host = await scene.locator(".host").boundingBox();
             const pilot = await page.locator(".pilot").boundingBox();
             assert.ok(host.width > 0 && host.y > 0 && host.y + host.height < height,id);
-            if (id !== "game-design")
-                assert.ok(pilot.y + pilot.height <= host.y,`Plane obscures the host at ${id}`);
+            assert.ok(pilot.y + pilot.height <= host.y,`Plane obscures the host at ${id}`);
         }
+        await page.evaluate(() => window.scrollTo({top:7.32*window.routeTest.unit(),behavior:"instant"}));
+        await land(7);
+        await gameLanded(page);
+        await page.goto("about:blank");
+        await page.goto(url.href+"#game-design");
+        await page.locator(".atlas.flying").waitFor();
+        await gameLanded(page);
         await page.emulateMedia({reducedMotion:"reduce"});
         await page.locator(".atlas:not(.flying)").waitFor();
+        assert.ok(await page.locator("#game-design .host").evaluate(node =>
+            node.checkVisibility({opacityProperty:true,visibilityProperty:true})));
         assert.ok(await page.locator(".pilot img").isVisible());
         assert.ok(await page.locator(".pilot .eye").evaluateAll(eyes =>
             eyes.every(eye => !eye.checkVisibility({opacityProperty:true,visibilityProperty:true}))));

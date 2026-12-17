@@ -80,7 +80,13 @@
                             Se undervisningsplanen <span aria-hidden="true">↗</span>
                         </a>
                     </div>
-                    <div class="island">@Diorama(stop)</div>
+                    <div class="island">
+                        @Diorama(stop)
+                        @if (stop.Slug == "game-design")
+                        {
+                            <span class="star-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                        }
+                    </div>
                 </section>
             }
 
@@ -140,7 +146,14 @@
 @code {
     private static RenderFragment<FlightStop> Diorama => stop => @<span class="model @stop.Guide.Slug">
         <img class="ground" width="620" height="620" src="@stop.Image" alt="@stop.Alt" decoding="async" />
-        <img class="host" src="@stop.Guide.DisplayPortrait?.Image" alt="@stop.Guide.Name" />
+        @if (stop.Slug == "game-design")
+        {
+            <img class="host" src="images/uden-panik/lupp-sm.webp" alt="LUPP er landet med sit papirfly foran borgen." />
+        }
+        else
+        {
+            <img class="host" src="@stop.Guide.DisplayPortrait?.Image" alt="@stop.Guide.Name" />
+        }
     </span>;
 
     private static readonly string[] Questions =
@@ -162,7 +175,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=78501e6e");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=27e12f1d");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);

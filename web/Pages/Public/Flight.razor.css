@@ -108,7 +108,7 @@ em { font: italic 570 1em/.96 "Oplev Fraunces",Georgia,serif; color: var(--purpl
 .model.karla      { --x: 71%; --floor: 57%; --size: 48%; }
 .model.knud       { --x: 28%; --floor: 58%; --size: 48%; }
 .model.whale      { --x: 74%; --floor: 57%; --size: 55%; --lift: -4%; }
-.model.lupp       { --x: 24%; --floor: 58%; --size: 36%; --lift: -3%; }
+.model.lupp       { --x: 32%; --floor: 54%; --size: 55%; }
 .model.chameleon  { --x: 80%; --floor: 56%; --size: 51%; --lift: -2%; }
 .model.gummianden { --x: 72%; --floor: 60%; --size: 51%; --lift: -3%; }
 .model::after {
@@ -127,6 +127,15 @@ em { font: italic 570 1em/.96 "Oplev Fraunces",Georgia,serif; color: var(--purpl
 .mini .host { filter: drop-shadow(0 1px 1px #24102a66); }
 .glider { position: relative; }
 .island { width: min(37vw,58svh,720px); }
+/* The map and the reduced-motion page show the parked plane. In flight
+   the real pilot takes its place, including the interactive eyes. */
+.lupp .host { top: 44%; bottom: auto; translate: -50% -50%; rotate: 12deg; }
+.model.lupp::after { width: 52%; height: 7%; background: radial-gradient(ellipse,#351033a8,transparent 71%); }
+.flying #game-design .host,.star-burst { display: none; }
+.flying #game-design .model::after {
+    opacity: var(--contact,0);
+    transform: translateX(var(--roll,0%)) scale(var(--shadow,1));
+}
 .controls,.trail { display: none; }
 footer {
     background: var(--paper); justify-content: space-between; padding: 18px var(--gutter); gap: 15px;
@@ -210,15 +219,40 @@ dialog a[aria-current] { background: #eee2ff; }
 }
 @media (prefers-reduced-motion:no-preference) {
     .flying .glider { animation: glide 4.4s ease-in-out infinite; }
-    .flying .island { animation: drift 6.5s ease-in-out infinite; }
+    .flying .island,.flying .pilot { animation: drift 6.5s ease-in-out infinite; }
+    .flying .pilot { --drift: calc(-.72svh * (1 - var(--air,1))); }
+    .flying #game-design .island { --drift: -.72svh; }
+    .flying .star-burst {
+        display: block; position: absolute; inset: 0; pointer-events: none;
+    }
+    .star-burst i {
+        position: absolute; top: 53%; left: 49%; width: 6%; aspect-ratio: 1;
+        opacity: 0; background: radial-gradient(circle at 44% 34%,#fffad4 5%,#ffdb4f 35%,#ff8b16 68%);
+        clip-path: polygon(50% 0,66% 33%,100% 39%,75% 64%,81% 100%,50% 82%,19% 100%,25% 64%,0 39%,34% 33%);
+    }
+    .star-burst i:nth-child(1) { left: 13%; --dx: -340%; --dy: -190%; }
+    .star-burst i:nth-child(2) { left: 20%; --dx: -305%; --dy: -465%; animation-delay: 50ms; }
+    .star-burst i:nth-child(3) { --dx: 140%; --dy: -390%; animation-delay: 85ms; }
+    .star-burst i:nth-child(4) { --dx: 250%; --dy: -230%; }
+    .star-burst i:nth-child(5) { --dx: 345%; --dy: -110%; animation-delay: 55ms; }
+    .flying .touchdown .star-burst i { animation-name: collect; animation-duration: .62s; }
     .flying .island .iben .host,.flying .island .bat .host { animation: hover-flight 3.8s ease-in-out infinite; }
     .flying .stars::before {
         position: absolute; content: ""; left: 45%; top: 24%; background: linear-gradient(90deg,ivory,transparent);
         width: 12vw; height: 2px; rotate: -28deg; animation: meteor 5s ease-in infinite both;
     }
 }
-@keyframes glide { 0%,100% { translate: 0 -1.5%; rotate: -1deg; } 50% { translate: 0 1.5%; rotate: 1deg; } }
-@keyframes drift { 0%,100% { translate: 0 0; } 50% { translate: 0 -1.4%; } }
+@keyframes glide {
+    0%,100% { translate: 0 calc(-1.5% * var(--air,1)); rotate: calc(-1deg * var(--air,1)); }
+    50% { translate: 0 calc(1.5% * var(--air,1)); rotate: calc(1deg * var(--air,1)); }
+}
+@keyframes drift { 0%,100% { translate: 0 0; } 50% { translate: 0 var(--drift,-1.4%); } }
+@keyframes collect {
+    0% { opacity: 0; transform: scale(.2); animation-timing-function: ease-out; }
+    22% { opacity: 1; }
+    60% { opacity: 1; transform: translate(var(--dx),var(--dy)) rotate(100deg); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: translate(calc(var(--dx) * 1.22),calc(var(--dy) + 115%)) rotate(180deg) scale(.25); }
+}
 @keyframes hover-flight { 50% { transform: translateY(-4%) rotate(-2deg); } }
 @keyframes meteor {
     0% { opacity: 0; translate: 48vw -26vw; }

@@ -169,8 +169,10 @@ function initializeBrowser(seed) {
 
 async function prepare(page, id) {
   if (id === 'flyveruten') {
-    await page.mouse.move(VIEWPORT.width - 80, 190);
-    await page.locator('.atlas .eyes .pupil').first().waitFor({ state: 'visible' });
+    await page.locator('.atlas .map-open').click();
+    await page.locator('.atlas dialog [data-go="game-design"]').click();
+    await page.mouse.move(VIEWPORT.width - 160, 280);
+    await page.locator('#game-design .island.parked').waitFor({ state: 'visible' });
   }
   if (id === 'project-deployments') {
     const dashboard = page.locator('.deployment-dashboard');

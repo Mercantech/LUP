@@ -33,7 +33,7 @@ export function attach(root) {
     });
     const last = scenes.length-1;
     const game = scenes.findIndex(s => s.el.id === "game-design");
-    const player = one("#game-design .host");
+    const runwayIsland = scenes[game].island;
     const motion = matchMedia("(prefers-reduced-motion:no-preference) and (min-width:350px) and (min-height:630px)");
     const portrait = matchMedia("(max-width:900px),(max-aspect-ratio:1/1)");
     const events = new AbortController();
@@ -42,6 +42,7 @@ export function attach(root) {
     let width, height, distance, planeWidth, small;
     let flight = null, snapTimer = 0, gestureStart = null, touching = false, paintedOffset = 0;
     let mx = 0, my = 0, dx = 0, dy = 0;
+    let approach = 0, lastPaint = 0;
 
     function select(index) {
         if (active === index) return;
@@ -86,19 +87,43 @@ export function attach(root) {
         });
     }
 
-    function fly(t,index,rush) {
+    // The descent has its own clock, so even a short flick, map jump or deep
+    // link plays the full landing. Departure follows the user's scroll again.
+    function fly(t,index,rush,away,elapsed) {
         const a = scenes[index].plane, b = scenes[index+1].plane;
         const k = t-index;
         const sway = index%2 ? 1 : -1;
-        const x = mix(a.x,b.x,k) + mx*16 + width*rush*(small ? .09 : .055)*sway;
-        const y = mix(a.y,b.y,k) + my*11 + height*rush*(small ? .055 : .13);
-        const size = mix(a.size,b.size,k) + rush*.22;
-        // At Game Design the pilot steps off the plane to play.
-        const onboard = ramp(Math.abs(t-game),.09,.29);
-        player.style.opacity = 1-onboard;
-        pilot.style.opacity = onboard;
-        trail.style.opacity = onboard;
-        position(pilot,x,y,size,sway*(rush*24 + 3) + mx*3);
+        let x = mix(a.x,b.x,k) + mx*16 + width*rush*(small ? .09 : .055)*sway;
+        let y = mix(a.y,b.y,k) + my*11 + height*rush*(small ? .055 : .13);
+        let size = mix(a.size,b.size,k) + rush*.22;
+        let angle = sway*(rush*24 + 3) + mx*3;
+        if (away <= .28 || approach) {
+            approach = away >= .55 ? 0 : clamp(approach + elapsed/1180);
+            const lift = ramp(away,.17,.55);
+            const descent = ramp(approach,0,.68);
+            const contact = descent*(1-lift);
+            const {x:cx,y:cy,span} = scenes[game].center;
+            // Flare just before touchdown, roll to a stop on the grass, then
+            // let the paper spring back once. Dimensions are fractions of the island.
+            const roll = 1-ramp(approach,.12,.94);
+            const flare = ramp(approach,.38,.65);
+            const bounce = Math.sin(Math.PI*clamp((approach-.68)/.22));
+            const climb = Math.sin(Math.PI*lift)*descent;
+            x = mix(x,cx-mx*9-span*.18,ramp(approach,.04,.94)*(1-lift)) - span*(small ? .22 : .32)*climb;
+            y = mix(y,cy-my*6-span*(.06+.035*bounce),contact) - span*(small ? .14 : .19)*climb;
+            size = mix(size,span*.55/planeWidth,contact);
+            angle = mix(angle,-12+24*flare+6*flare*roll-4*bounce,
+                ramp(approach,0,.36)*(1-lift)) + climb*14;
+            trail.style.opacity = 1-ramp(contact,.24,.89);
+            pilot.style.setProperty("--air",1-contact);
+            runwayIsland.style.setProperty("--contact",ramp(contact,.4,1)*(1-.35*bounce));
+            runwayIsland.style.setProperty("--roll",roll*92+"%");
+            runwayIsland.style.setProperty("--shadow",1.3-.3*contact+.14*bounce);
+            runwayIsland.classList.toggle("touchdown",approach >= .68 && lift < .05);
+            runwayIsland.classList.toggle("parked",approach === 1 && lift === 0);
+            if (approach > 0 && approach < 1) schedule();
+        }
+        position(pilot,x,y,size,angle);
         // Draw the looping wake from the moving tail, even when scrolling in reverse.
         const left = x + planeWidth*size*.29, top = y - planeWidth*size*.086;
         const r = Math.min(height*.115,width*.16)*(1+.22*rush);
@@ -112,13 +137,19 @@ export function attach(root) {
 
     function paint(now = performance.now()) {
         frame = 0;
+        const elapsed = Math.min(64,Math.max(0,now-lastPaint));
+        lastPaint = now;
         if (!motion.matches) {
             select(Math.max(0,scenes.findLastIndex(s => s.el.getBoundingClientRect().top < innerHeight*.42)));
             return;
         }
         if (flight) {
             // Advance in this same frame loop. A hidden tab must not skip the route on return.
-            flight.elapsed += Math.min(64,Math.max(0,now-flight.time));
+            // Give the pilot time to touch down even on a trip that passes through.
+            const remaining = game - paintedOffset/distance*last;
+            const approaching = remaining*(flight.to-flight.from) > 0;
+            const speed = !flight.snap && Math.abs(remaining) < .28 && approaching ? .34 : 1;
+            flight.elapsed += Math.min(64,Math.max(0,now-flight.time))*speed;
             flight.time = now;
             const fraction = clamp(flight.elapsed/flight.duration);
             const progress = flight.snap ? 1-(1-fraction)**2 : fraction;
@@ -136,7 +167,7 @@ export function attach(root) {
         select(Math.round(u));
         line.style.setProperty("--at",clamp((u-1)/(last-2))*100+"%");
         skyAt(t,rush);
-        fly(t,index,rush);
+        fly(t,index,rush,Math.abs(u-game),elapsed);
 
         scenes.forEach(({copy,island,flip,center},i) => {
             const d = t-i;
@@ -238,6 +269,8 @@ export function attach(root) {
         root.classList.toggle("flying",motion.matches);
         if (!motion.matches) {
             gaze.reset();
+            approach = 0;
+            runwayIsland.classList.remove("touchdown","parked");
             if (flying) {
                 root.classList.remove("dark");
                 all("[style]").forEach(el => el.removeAttribute("style"));
@@ -265,10 +298,10 @@ export function attach(root) {
                 const span = small ? Math.max(1,Math.min(s.island.offsetWidth,room*.77)) : s.island.offsetWidth;
                 const x = width*(small ? .5 : s.flip ? .26 : .74);
                 const y = small ? top+room*.5+span*.12 : height*.532;
-                s.center = {x,y,size:span/s.island.offsetWidth};
+                s.center = {x,y,span,size:span/s.island.offsetWidth};
                 const delta = s.flip ? 1 : -1;
                 s.plane = {
-                    x:x+delta*Math.min(width*(small ? .295 : .137),span*.54),
+                    x:i === game ? x+span*.28 : x+delta*Math.min(width*(small ? .295 : .137),span*.54),
                     y:y-span*.645,
                     size:Math.min(span*.36,width*(small ? .29 : .135))/planeWidth
                 };

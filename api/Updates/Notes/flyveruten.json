@@ -1,11 +1,11 @@
 {
   "date": "2026-12-17",
   "title": "Flyv med LUPP gennem alle seks hovedforløb og tre valgfag",
-  "description": "Vælg Flyveruten på forsiden, og bevæg musen. LUPP følger markøren med øjnene, også på den korte flyvetur. Rul eller vælg en ø nederst for at flyve fra Ibens æblekurv til Gummiandens badekar ved svendeprøven. Vælg Rutekort for at hoppe direkte til et fag.",
+  "description": "Åbn Flyveruten på forsiden, og vælg Game Design i Rutekort. LUPP lander med sit papirfly på græsset foran borgen og følger stadig musen med øjnene. Rul videre eller vælg en anden ø nederst for at se ham lette igen.",
   "link": { "path": "/flyveruten", "label": "Åbn Flyveruten" },
   "after": {
     "id": "flyveruten",
-    "alt": "LUPP kigger op mod højre fra sit gule papirfly ved starten af Flyveruten."
+    "alt": "LUPP er landet med det gule papirfly på græsset foran den lyserøde borg på Game Design-øen."
   },
   "authors": ["Mathias"]
 }

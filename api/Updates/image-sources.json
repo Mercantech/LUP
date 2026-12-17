@@ -1,13 +1,13 @@
 {
   "flyveruten": {
-    "source": ".tools/flyveruten/gaze/news/flyveruten.png",
+    "source": ".tools/flyveruten/touchdown/news/flyveruten.png",
     "crop": null,
     "size": [1440, 1100],
-    "bytes": 104334,
+    "bytes": 102738,
     "captureDate": "2026-12-17",
-    "sourceRevision": "8cec72ad + LUPP følger musen",
-    "sourceSha256": "b931fc498e3a4bf1946462725aa8bcc9a1ba8427e6c9367c12e070960c207766",
-    "note": "LUPP med blikket rettet mod musemarkøren på /flyveruten i den lokale Blazor-app, optaget med release-news-scenariet flyveruten med fiktiv konto og blokeret ekstern trafik."
+    "sourceRevision": "276084fd + landing på Game Design",
+    "sourceSha256": "52f62c6f24e3cbc246e6fa6db6fc142808d036304725bd7eb621847d13aad087",
+    "note": "LUPP på Game Design-øen på /flyveruten i den lokale Blazor-app, optaget med release-news-scenariet flyveruten med fiktiv konto og blokeret ekstern trafik."
   },
   "flyv-med-lupp": {
     "source": ".tools/panik/news/flyv-med-lupp.png",
