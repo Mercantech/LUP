@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
@@ -53,8 +54,6 @@ public sealed class NotebookStorageController(AppDbContext db, NotebookServiceKe
         }
         if (doc.Fingerprint == request.Fingerprint)
             return Ok(new { savedAtUtc = doc.UpdatedAtUtc });
-        var references = new Mercantec.Tech.Api.References.ReferenceService(db);
-        await references.BaselineNotebookAsync(id, ct);
         var updated = request.PreserveEditMetadata ? doc.UpdatedAtUtc : DateTimeOffset.UtcNow;
         var editorName = request.PreserveEditMetadata ? doc.LastEditedByName : UserClaims.CleanEditorName(request.EditorName);
         if (doc.Kind is "project" or "project-member" && !request.PreserveEditMetadata)
@@ -70,19 +69,40 @@ public sealed class NotebookStorageController(AppDbContext db, NotebookServiceKe
                 where n.Id == doc.NotebookId && m.Membership.HoldId == p.HoldId && m.Membership.UserSub != null
                 select new { Sub = m.Membership.UserSub!.Value, m.Membership.DisplayName }).ToArrayAsync(ct);
             var members = roster.DistinctBy(m => m.Sub).ToDictionary(m => m.Sub, m => m.DisplayName);
-            if (actors.Any(a => !members.ContainsKey(a.Sub!.Value)))
-                return Conflict(new { error = "stale_document_session" });
-            var contributors = actors.DistinctBy(a => a.Sub).Select(a => a with
+            var project = await db.Notebooks.Where(n => n.Id == doc.NotebookId).Select(n => n.ProjectId).SingleAsync(ct);
+            if (project == null) return Conflict(new { error = "stale_document_session" });
+            var access = new ProjectAccess(db);
+            var contributors = new List<ProjectNotebookContributor>();
+            foreach (var actor in actors.DistinctBy(a => a.Sub))
             {
-                Name = UserClaims.CleanEditorName(a.Name) ?? UserClaims.CleanEditorName(members[a.Sub!.Value]) ?? "Gruppemedlem"
-            }).ToArray();
-            editorName ??= contributors[^1].Name;
+                var sub = actor.Sub!.Value;
+                var name = UserClaims.CleanEditorName(actor.Name);
+                if (actor.Role is "Underviser" or "Admin")
+                {
+                    // Role and subject come exclusively from the grant checked by the collaboration service.
+                    var principal = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim("sub", sub.ToString()), new Claim(ClaimTypes.Role, actor.Role)], "notebook-grant"));
+                    if (!await access.CanManageAsync(project.Value, principal, ct))
+                        return Conflict(new { error = "stale_document_session" });
+                    name = name == null ? "Underviser" : $"{name} (underviser)";
+                }
+                else
+                {
+                    if (actor.Role != null || !members.TryGetValue(sub, out var member))
+                        return Conflict(new { error = "stale_document_session" });
+                    name ??= UserClaims.CleanEditorName(member) ?? "Gruppemedlem";
+                }
+                contributors.Add(actor with { Name = name });
+            }
+            editorName ??= UserClaims.CleanEditorName(contributors[^1].Name);
             db.ProjectNotebookRevisions.Add(new()
             {
                 PageId = id, Revision = doc.Revision + 1, SavedAtUtc = updated,
                 ContributorsJson = JsonSerializer.Serialize(contributors), Text = request.PlainText
             });
         }
+        var references = new Mercantec.Tech.Api.References.ReferenceService(db);
+        await references.BaselineNotebookAsync(id, ct);
         var manifest = JsonSerializer.Serialize(assets);
         var drawingManifest = JsonSerializer.Serialize(drawingIds);
         // Atomic increments preserve metadata revisions arriving between our read and this write.

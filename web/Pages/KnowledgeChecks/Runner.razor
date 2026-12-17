@@ -17,7 +17,7 @@
     </header>
     @if (ViewAs.IsActive)
     {
-        <p>Åbn Videnstjek fra elevens egen konto for at besvare spørgsmål eller se forsøg.</p>
+        <Trial DistributionId="DistributionId" />
     }
     else if (!Auth.IsAuthenticated)
     {

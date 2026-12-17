@@ -107,7 +107,9 @@ export function createApiClient({ apiBaseUrl, serviceSecret, fetchImpl = fetch, 
         throw new Error('Document access denied');
       }
       return { documentId, expiresAt, canRead: true, canEdit: permission.canEdit, accessVersion: permission.accessVersion,
-        ...(domain === 'notebook' && permission.projectEditorSub ? { projectEditorSub: permission.projectEditorSub } : {}),
+        ...(domain === 'notebook' && permission.projectEditorSub ? {
+          projectEditorSub: permission.projectEditorSub, projectEditorRole: permission.projectEditorRole
+        } : {}),
         editorName: typeof permission.editorName === 'string' ? permission.editorName : undefined,
         ...(permission.lifecycleVersion ? { lifecycleVersion: permission.lifecycleVersion } : {}) };
     },

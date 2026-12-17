@@ -194,7 +194,7 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
                 .Select(n => new CoverTarget(kind, n.Id, n.CoverId, "Min notesbog", 0, n.IconEmojiId, null)).SingleOrDefaultAsync(ct),
             NotebookPage => notebooks.EditableDocuments(User).Where(d => d.Id == id)
                 .Select(d => new CoverTarget(kind, d.Id, d.CoverId, d.Title, d.LifecycleVersion, d.IconEmojiId, d.HoldId,
-                    null, d.NotebookId)).SingleOrDefaultAsync(ct),
+                    null, d.NotebookId, d.Kind == "project" || d.Kind == "project-member")).SingleOrDefaultAsync(ct),
             _ => Task.FromResult<CoverTarget?>(null)
         };
     }
@@ -206,6 +206,25 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var changed = await SetCover(target, coverId, ct);
         if (changed != 1) return Conflict(new { error = "cover_changed" });
+        if (target.ProjectPage)
+        {
+            // The cover update holds the same row lock as the editor. Keep the text
+            // projection at this revision, never the replaced private image itself.
+            var page = await db.NotebookDocuments.AsNoTracking().Where(d => d.Id == target.Id)
+                .Select(d => new { d.Revision, d.UpdatedAtUtc, d.SearchText }).SingleAsync(ct);
+            var teacher = UserClaims.IsTeacher(User);
+            var name = UserClaims.EditorName(User);
+            var activity = coverId == null ? "Fjernede coverbilledet" : artworkSourceId != null
+                ? "Flyttede coverbilledet" : target.CoverId == null ? "Tilføjede et coverbillede" : "Skiftede coverbilledet";
+            var actor = new ProjectNotebookContributor(UserClaims.GetSub(User),
+                teacher ? name == null ? "Underviser" : $"{name} (underviser)" : name ?? "Gruppemedlem",
+                teacher ? "Underviser" : null, activity);
+            db.ProjectNotebookRevisions.Add(new()
+            {
+                PageId = target.Id, Revision = page.Revision, SavedAtUtc = page.UpdatedAtUtc,
+                ContributorsJson = JsonSerializer.Serialize(new[] { actor }), Text = page.SearchText
+            });
+        }
 
         if (image is not null)
         {
@@ -223,8 +242,8 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
             db.NotebookCoverAssets.Add(asset);
             if (character is not null)
                 characterLibrary.RegisterCover(character, target.Kind, target.Id, asset.Id, image);
-            await db.SaveChangesAsync(ct);
         }
+        if (image != null || target.ProjectPage) await db.SaveChangesAsync(ct);
 
         if (target.Kind == NotionPage)
         {
@@ -257,6 +276,7 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
             NotebookPage => notebooks.EditableDocuments(User).Where(d => d.Id == target.Id && d.CoverId == target.CoverId
                 && d.LifecycleVersion == target.LifecycleVersion)
                 .ExecuteUpdateAsync(update => update.SetProperty(d => d.CoverId, newCoverId)
+                    .SetProperty(d => d.Revision, d => d.Revision + (target.ProjectPage ? 1 : 0))
                     .SetProperty(d => d.LastEditedByName, editor).SetProperty(d => d.UpdatedAtUtc, now), ct),
             _ => Task.FromResult(0)
         };
@@ -395,6 +415,6 @@ public sealed partial class NotebookCoversController(AppDbContext db, CourseAcce
     }
 
     private sealed record CoverTarget(string Kind, Guid Id, Guid? CoverId, string Title, long LifecycleVersion,
-        Guid? IconEmojiId, Guid? HoldId, Guid? CollectionId = null, Guid? NotebookId = null);
+        Guid? IconEmojiId, Guid? HoldId, Guid? CollectionId = null, Guid? NotebookId = null, bool ProjectPage = false);
     private sealed record CoverDocument(Guid Id, string Title, Guid? IconEmojiId, string? SearchText, byte[]? State);
 }

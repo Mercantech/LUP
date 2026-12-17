@@ -265,6 +265,6 @@ public sealed class QuestsController(AppDbContext db, CourseAccess access, TimeP
                         || q.AudienceMode == "students" && g.Members.All(m => members.Any(a => a.QuestId == q.Id && a.MembershipId == m.MembershipId))))
                     .Select(g => g.Id).ToArray(), RewardXp: q.RewardXp, RewardGold: q.RewardGold, ProjectVideo: q.ProjectVideo,
                 VideoGroupIds: videoQuests.GetValueOrDefault(q.Id)?.ToArray() ?? [], ProjectRequirement: q.ProjectRequirement,
-                ProjectAutomationPaused: q.ProjectRequirement != null && paused.Contains(q.HoldId))).ToArray();
+                ProjectAutomationPaused: q.ProjectRequirement != null && paused.Contains(q.HoldId), ProjectMinWords: q.ProjectMinWords)).ToArray();
     }
 }

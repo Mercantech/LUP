@@ -99,6 +99,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object? giftProfile = null;
         object? avatarProfile = null;
         object[] projectLogs = [];
+        object[] projectLogFeedback = [];
         object[] questGoldAwards = [];
         object? homeGame = null;
         object? profilePhoto = null;
@@ -237,6 +238,14 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             projectLogs = await db.ProjectLogEntries.AsNoTracking().Where(log => log.AuthorSub == giftSub)
                 .Select(log => (object)new { log.PageId, log.Day, log.Text, log.UpdatedAtUtc, log.QuestId })
                 .ToArrayAsync(ct);
+            projectLogFeedback = await (from feedback in db.ProjectLogFeedback.AsNoTracking()
+                join log in db.ProjectLogEntries on new { feedback.PageId, feedback.Day } equals new { log.PageId, log.Day }
+                where feedback.TeacherSub == giftSub || log.AuthorSub == giftSub
+                select (object)new
+                {
+                    feedback.PageId, feedback.Day, feedback.EntryVersion, feedback.Text, feedback.CreatedAtUtc,
+                    feedback.TeacherName, writtenByMe = feedback.TeacherSub == giftSub
+                }).ToArrayAsync(ct);
             questGoldAwards = await db.QuestGoldAwards.AsNoTracking().Where(award => award.UserSub == giftSub)
                 .Select(award => (object)new { award.QuestId, award.FeedbackId, award.Gold, award.Xp, award.AwardedAtUtc, award.Title, award.ClaimedAtUtc })
                 .ToArrayAsync(ct);
@@ -292,6 +301,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 giftProfile,
                 avatarProfile,
                 projectLogs,
+                projectLogFeedback,
                 questGoldAwards,
                 homeGame,
                 profilePhoto,

@@ -32,7 +32,7 @@ public sealed partial class GitHubClassroomClient
 
     // Reading never writes to Git. Re-fetch the stable repository ID and default branch before every edit.
     public async Task<ProjectReadme> ReadmeAsync(ClassroomGitHubOrganization org, long repositoryId, string author,
-        SaveProjectReadme? edit, int? pendingPull, CancellationToken ct, bool? expectedPublic = null)
+        SaveProjectReadme? edit, int? pendingPull, CancellationToken ct, bool? expectedPublic = null, Func<Task>? beforeWrite = null)
     {
         var token = await GetTokenAsync(org, ct);
         var repo = await OwnedRepositoryAsync(org, repositoryId, token, ct);
@@ -72,9 +72,13 @@ public sealed partial class GitHubClassroomClient
             else if (pendingPull is not null)
                 info = "Færdigbehandl det åbne ændringsforslag på GitHub først.";
             else if (edit.PullRequest)
+            {
+                if (beforeWrite != null) await beforeWrite();
                 pendingPull = await ProposeReadmeAsync(repo, path, branch, edit, author, token, ct);
+            }
             else
             {
+                if (beforeWrite != null) await beforeWrite();
                 try { await PutReadmeAsync(path, branch, edit, author, token, ct); }
                 catch (ClassroomGitHubException e) when (e.StatusCode is 403 or 409)
                 {

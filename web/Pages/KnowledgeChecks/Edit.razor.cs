@@ -33,6 +33,7 @@ public partial class Edit
     private bool _ready;
     private bool _preview;
     private int _previewIndex;
+    private KnowledgeCheckTrial? _trial;
 
     private bool CanManage => !ViewAs.IsActive && Redirect.CurrentAppRole() == AppRole.Underviser;
 
@@ -62,6 +63,7 @@ public partial class Edit
             _description = draft?.Description ?? "";
             _topic = draft?.Topic ?? "";
             _minutes = draft?.EstimatedMinutes;
+            _trial = null;
             _preview = false;
             _previewIndex = 0;
             _draftId = draft?.Id;
@@ -154,6 +156,20 @@ public partial class Edit
             [answer], [], false, explanation, null);
 
     private void AddQuestion() => _questions.Add(NewQuestion());
+
+    private void StartTrial()
+    {
+        if (!CanManage || _busy) return;
+        // Freeze the unsaved draft so trying the questions never changes or publishes it.
+        var questions = _questions.Select(q => q with
+        {
+            Prompt = q.Prompt.Trim(),
+            Options = q.Options.Select(text => text.Trim()).ToArray(),
+            LearnMoreUrl = q.LearnMoreUrl?.Trim()
+        }).ToArray();
+        _trial = new(string.IsNullOrWhiteSpace(_title) ? "Videnstjek" : _title.Trim(), questions,
+            _holdId is not null && _feedbackMode == "manual", _holdId is null);
+    }
 
     private void TogglePreview()
     {

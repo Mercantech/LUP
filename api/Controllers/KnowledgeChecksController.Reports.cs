@@ -32,6 +32,20 @@ public sealed partial class KnowledgeChecksController
         return await GetPublication(id, null, null, ct);
     }
 
+    // Only the manager may read this immutable answer key. Learner endpoints keep returning
+    // redacted questions. Trial answers never leave the browser or create attempt records.
+    [HttpGet("publications/{id:guid}/trial")]
+    public async Task<IActionResult> GetTrial(Guid id, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        if (!UserClaims.IsTeacher(User)) return Forbid();
+        var publication = await GetManagedPublication(id, sub, holdOnly: false, ct);
+        if (publication is null) return NotFound();
+        return Ok(new KnowledgeCheckTrial(publication.Version.Title,
+            Read<KnowledgeCheckQuestion>(publication.Version.QuestionsJson), !CanSeeFeedback(publication),
+            HasImmediateFeedback(publication)));
+    }
+
     [HttpGet("publications/{id:guid}/report")]
     public async Task<IActionResult> GetReport(Guid id, CancellationToken ct)
     {

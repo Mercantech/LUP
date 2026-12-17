@@ -55,6 +55,16 @@
 .comparison .read-text { padding:.65rem; border-radius:.4rem; overflow:auto; max-height:12rem; background:var(--paper); }
 .choices, .other-drafts { margin-top:.75rem; }
 .other-drafts { font-size:.9rem; }
+.log-feedback { margin-top:1.5rem; border-top:1px solid var(--rule); padding-top:1.15rem; }
+.log-feedback h4, .log-feedback article header { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .6rem; }
+.log-feedback h4 { font-size:1.06rem; margin:0 0 .25rem; }
+.log-feedback h4 ::deep svg { color:var(--blue); }
+.log-feedback :is(.feedback-scope, time, small) { color:var(--muted); font-size:.84rem; }
+.log-feedback article { margin-top:.7rem; border-radius:.6rem; padding:.75rem 1rem; background:var(--tint); }
+.log-feedback article header { justify-content:space-between; font-size:.9rem; }
+.log-feedback article p { white-space:pre-wrap; margin:.35rem 0 0; }
+.log-feedback article small { display:block; margin-top:.5rem; }
+.log-feedback textarea { min-height:6rem; line-height:1.5; background:var(--paper); }
 @media (max-width:780px) {
     .spread { display:flex; flex-direction:column; }
     .log-page { order:-1; padding:1rem; }

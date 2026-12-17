@@ -1,4 +1,24 @@
 {
+  "projektvejledning": {
+    "source": "tmp/trial-screens/feedback.png",
+    "crop": null,
+    "size": [835, 667],
+    "bytes": 46890,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "795a539d + testtilstand og projektvejledning",
+    "sourceSha256": "bcb5c27000415969c08720e31f1dd659e2133d908b6d2d4a29fdc3d4c1f5334e",
+    "note": "Underviserens feedback på en dato i en testlogbog med fiktive navne og svar."
+  },
+  "proev-som-elev": {
+    "source": "tmp/trial-screens/trial-1280.png",
+    "crop": null,
+    "size": [1161, 843],
+    "bytes": 127512,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "795a539d + testtilstand og projektvejledning",
+    "sourceSha256": "a9e03fd7bb856b147748ade14a3f8783055da14e1219476bd4cfb04f0ad4c190",
+    "note": "Prøv som elev med to fiktive elever i en isoleret lokal browser."
+  },
   "flyveruten": {
     "source": ".tools/flyveruten/touchdown/news/flyveruten.png",
     "crop": null,

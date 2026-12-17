@@ -102,11 +102,15 @@
                     </div>
                 }
             </div>
-            @if (_view.CanUpload)
+            @if (_view.CanUpload || _view.CanUploadVideo)
             {
                 <div>
                     @if (Video != null) { <h3>Upload ny version</h3><p class="meta">Tidligere afleveringer bevares.</p> }
-                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="_view.Rules" AutomationPaused="_view.AutomationPaused" OnReceived="AfterUpload" />
+                    @if (CanManage)
+                    {
+                        <p class="meta">Din video bliver vist på projektet. Den tæller ikke som elevernes aflevering og giver ingen belønning.</p>
+                    }
+                    <ProjectMediaUpload @key="ProjectId" ProjectId="ProjectId" IsVideo="true" Rules="@(CanManage ? Array.Empty<ProjectVideoRule>() : _view.Rules)" AutomationPaused="@(!CanManage && _view.AutomationPaused)" OnReceived="AfterUpload" />
                 </div>
             }
         </div>

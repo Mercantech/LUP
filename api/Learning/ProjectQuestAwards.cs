@@ -66,7 +66,7 @@ internal static class ProjectQuestAwards
         {
             text = await db.ProjectRepositories.AsNoTracking()
                 .Where(r => r.ProjectId == projectId && r.Status == "ready" && r.ReadmeStatus == "synced"
-                    && r.ReadmeSha == sha && r.ReadmeBaselineSha != sha
+                    && !r.ReadmeByTeacher && r.ReadmeSha == sha && r.ReadmeBaselineSha != sha
                     && active.Any(p => !p.GitPaused && p.HoldId == holdId))
                 .Select(r => r.ReadmeText).SingleOrDefaultAsync(ct);
         }

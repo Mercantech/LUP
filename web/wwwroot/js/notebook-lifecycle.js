@@ -1,3 +1,11 @@
+export function downloadAttachment(url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '';
+  link.referrerPolicy = 'no-referrer';
+  link.click();
+}
+
 let callbacks = null;
 const refresh = () => {
   if (document.visibilityState === 'visible') callbacks?.invokeMethodAsync('OnNotebookFocus').catch(() => {});

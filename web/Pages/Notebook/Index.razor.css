@@ -39,6 +39,12 @@
 .nb-sharing h3{font-size:12px;margin:10px 0}
 .nb-comments form{display:grid;gap:10px;margin-top:16px}
 .nb-comments form>.action{justify-self:start}
+.nb-comments .nb-attachment-field{display:flex;align-items:end;flex-wrap:wrap;gap:.5rem}
+.nb-attachment-field label{min-width:0;flex:1 1 16rem;display:grid;gap:.25rem}
+.nb-attachment-field ::deep input[type=file]{min-width:0;max-width:100%;width:100%;box-sizing:border-box;font:inherit;color:var(--ink)}
+.nb-attachment-field ::deep input::file-selector-button{border:1px solid var(--rule);border-radius:.5rem;color:var(--blue);background:var(--tint);padding:.55rem .7rem;font:inherit;font-weight:600;cursor:pointer}
+.nb-comments .nb-attachment{max-width:100%;overflow-wrap:anywhere;white-space:normal;display:inline-flex;gap:.4rem;align-items:center;text-align:left}
+.nb-attachment ::deep svg{width:1rem;height:1rem;flex-shrink:0}
 .nb-comment{padding:14px 0;border-bottom:1px solid var(--rule)}
 .nb-comment header{display:flex;justify-content:space-between;gap:12px;font-size:12px}
 .nb-comment time{font-size:10px;color:var(--muted);flex:none}

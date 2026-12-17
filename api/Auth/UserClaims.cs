@@ -15,6 +15,10 @@ public static class UserClaims
         return Guid.TryParse(raw, out var sub) ? sub : null;
     }
 
+    public static bool IsAdmin(ClaimsPrincipal user) =>
+        user.Claims.Any(c => (c.Type is "role" or "roles" || c.Type == ClaimTypes.Role)
+            && c.Value.Equals("Admin", StringComparison.OrdinalIgnoreCase));
+
     public static bool IsTeacher(ClaimsPrincipal user) =>
         ToAppRole(RoleValues(user)) == "underviser";
 

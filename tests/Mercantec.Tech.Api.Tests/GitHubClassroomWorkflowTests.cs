@@ -167,7 +167,8 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
         Assert.IsType<NotFoundResult>(await As(alice).RenameOrganization(hold, binding, new("Andet"), default));
     }
 
-    private GitHubClassroomController As(Guid sub, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
+    private GitHubClassroomController As(Guid sub, Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
+        GitHubClassroomClient? clientOverride = null)
     {
         db.ChangeTracker.Clear();
         var http = new DefaultHttpContext();
@@ -187,7 +188,7 @@ public sealed partial class GitHubClassroomWorkflowTests : IAsyncLifetime
             return Json(new { sub, accounts });
         }));
         var client = new HttpClient(new Handler(ServeGitHub)) { BaseAddress = new Uri("https://api.github.com/") };
-        return new(db, new CourseAccess(db), sources, new GitHubClassroomClient(client, protection, configuration)) { ControllerContext = new() { HttpContext = http } };
+        return new(db, new CourseAccess(db), sources, clientOverride ?? new GitHubClassroomClient(client, protection, configuration)) { ControllerContext = new() { HttpContext = http } };
     }
 
     private async Task<HttpResponseMessage> ServeGitHub(HttpRequestMessage request, CancellationToken ct)

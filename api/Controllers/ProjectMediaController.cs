@@ -42,7 +42,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         {
             var receipt = receipts[media.UploadId];
             var roster = JsonSerializer.Deserialize<LearningMember[]>(receipt.ParticipantsJson)!;
-            var uploader = media.Kind == "image" && roster.Length == 0 ? "Underviser"
+            var uploader = roster.Length == 0 ? receipt.TeacherName ?? "Underviser"
                 : roster.FirstOrDefault(m => m.UserSub == receipt.UploadedBySub)?.DisplayName ?? "Gruppemedlem";
             var revision = revisions.GetValueOrDefault(media.RevisionId ?? Guid.Empty);
             if (!manage && revision != null && !revision.Participants.Any(p => p.UserSub == sub ||
@@ -72,7 +72,8 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
             .Select(m => new ProjectMediaStatus(m.UploadId, m.Title, processing.Contains(m.FileAssetId) ? "processing" : m.State,
                 m.ReceivedAtUtc, m.State == "received" && (manage || m.UploadedBySub == sub))).ToArray();
         var paused = await db.ProjectHoldSettings.AnyAsync(s => s.HoldId == holdId && s.AutomationPaused, ct);
-        return Ok(new ProjectMediaView(canUpload, applicable, result.ToArray(), statuses, paused, CanUploadImage: manage || canUpload));
+        return Ok(new ProjectMediaView(canUpload, applicable, result.ToArray(), statuses, paused, CanUploadImage: manage || canUpload,
+            CanUploadVideo: manage || canUpload));
     }
 
     [HttpPost]
@@ -84,8 +85,8 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         var received = DateTimeOffset.UtcNow;
         var teacher = UserClaims.IsTeacher(User);
         if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty ||
-            teacher && (kind != "image" || questId.HasValue)) return NotFound();
-        var allowed = kind == "image" ? access.CoverProjects(User) : access.EditableProjects(User);
+            teacher && (kind is not ("image" or "video") || questId.HasValue)) return NotFound();
+        var allowed = teacher ? access.ManageableProjects(User) : access.EditableProjects(User);
         var projects = allowed.Where(p => p.Id == projectId);
         if (!await projects.AnyAsync(ct)) return NotFound();
         if (!storage.IsConfigured) return StatusCode(503, new { error = "object_storage_disabled" });
@@ -111,14 +112,14 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         await db.LearningGroups.Where(g => g.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(g => g.Version, g => g.Version), ct);
         await db.GroupProjects.Where(p => p.Id == projectId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version), ct);
         if (!await projects.AnyAsync(p => p.HoldId == hold, ct)) return NotFound();
-        // A teacher cover is an editorial change with no pupil submission or reward.
+        // Teacher media has no pupil roster and never gets a submission or reward.
         LearningMember[] members = teacher ? [] : await db.LearningGroupMembers.Where(m => m.GroupId == projectId && m.Membership.HoldId == hold)
             .Select(m => new LearningMember(m.MembershipId, m.Membership.UserSub, m.Membership.DisplayName ?? "Elev")).ToArrayAsync(ct);
         if (!teacher && !members.Any(m => m.UserSub == sub)) return NotFound();
         var existing = await db.ProjectMediaReceipts.AsNoTracking()
             .SingleOrDefaultAsync(m => m.ProjectId == projectId && m.UploadId == uploadId, ct);
         ProjectVideoRule? rule = null;
-        if (existing == null && kind == "video")
+        if (!teacher && existing == null && kind == "video")
         {
             var candidates = rules.ForGroup(hold, projectId);
             if (questId is Guid chosen)
@@ -157,6 +158,7 @@ public sealed class ProjectMediaController(AppDbContext db, IObjectStorage stora
         var receipt = new ProjectMediaReceipt
         {
             ProjectId = projectId, FileAssetId = id, UploadId = uploadId, UploadedBySub = sub, Kind = kind,
+            TeacherName = teacher && UserClaims.EditorName(User) is { } author ? author : null,
             Title = title.Trim(), Hash = hash, ReceivedAtUtc = received, QuestId = questId,
             RuleJson = JsonSerializer.Serialize(snapshot), ParticipantsJson = JsonSerializer.Serialize(members)
         };

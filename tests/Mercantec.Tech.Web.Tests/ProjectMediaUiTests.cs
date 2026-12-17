@@ -41,6 +41,22 @@ public sealed class ProjectMediaUiTests
     }
 
     [Fact]
+    public async Task Teacher_upload_shows_the_consequence_and_omits_even_an_existing_quest()
+    {
+        using var api = new Fixture { Teacher = true };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<ProjectMediaPanel>(p => p.Add(v => v.ProjectId, api.Project)
+            .Add(v => v.HoldId, api.Hold).Add(v => v.CanManage, true));
+        Assert.Contains("ingen belønning", page.WaitForElement(".presentation").TextContent);
+        Assert.Empty(page.FindAll(".presentation .upload select"));
+        var input = Assert.Single(page.FindComponents<InputFile>());
+        input.UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "demo.mp4", null, "video/mp4"));
+        page.WaitForElement(".presentation button.action").Click();
+        page.WaitForAssertion(() => Assert.True(api.Sent));
+        Assert.Null(api.SelectedQuest);
+    }
+
+    [Fact]
     public async Task PreviewSelectsOnlyUnambiguousReposAndGitIsASeparateLaterAction()
     {
         using var api = new Fixture();
@@ -74,6 +90,8 @@ public sealed class ProjectMediaUiTests
         internal readonly Guid Project = Guid.NewGuid(), Quest = Guid.NewGuid(), Hold = Guid.NewGuid();
         internal readonly Guid SecondRepo = Guid.NewGuid(), Pair = Guid.NewGuid(), Solo = Guid.NewGuid();
         internal readonly List<ProjectImportSelection> Imports = [];
+        internal bool Teacher { get; init; }
+        internal bool Sent;
         internal string? SelectedQuest;
         private readonly Guid video = Guid.NewGuid(), cover = Guid.NewGuid(), firstRepo = Guid.NewGuid();
 
@@ -101,17 +119,19 @@ public sealed class ProjectMediaUiTests
                 if (request.Method == HttpMethod.Post)
                 {
                     var form = Assert.IsType<MultipartFormDataContent>(request.Content);
-                    SelectedQuest = await form.Single(part => part.Headers.ContentDisposition!.Name!.Trim('"') == "questId").ReadAsStringAsync(ct);
+                    var quest = form.SingleOrDefault(part => part.Headers.ContentDisposition!.Name!.Trim('"') == "questId");
+                    SelectedQuest = quest == null ? null : await quest.ReadAsStringAsync(ct);
+                    Sent = true;
                     return new(HttpStatusCode.BadRequest) { Content = JsonContent.Create(new { error = "invalid_project_media" }) };
                 }
                 var now = DateTimeOffset.UtcNow;
                 var rule = new ProjectVideoRule(Quest, "Vis spillet", now.AddMinutes(-1), 85, 30, null, null, null, "hold", true, true);
-                return Json(new ProjectMediaView(true, [rule with { QuestId = Guid.NewGuid() }, rule],
+                return Json(new ProjectMediaView(!Teacher, [rule with { QuestId = Guid.NewGuid() }, rule],
                 [
                     new(video, "video", "Spil", 1, "Maja", now, Guid.NewGuid(), Guid.NewGuid(), rule, "approved", now,
                         [new("Maja", false, 85, 30, false), new("Ali", true, 0, 0, false)], []),
                     new(cover, "image", "Spillet starter", 1, "Ali", now, null, null, null, null, null, [], [])
-                ], []));
+                ], [], CanUploadVideo: true));
             }
             if (path == $"/api/files/{video}/preview") return Json(new FilePreview(video, "tidligere.mp4", "video/mp4", 100, "video",
                 "/tidligere.mp4", "/download", null, DateTimeOffset.UtcNow.AddMinutes(5)));

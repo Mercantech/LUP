@@ -203,7 +203,7 @@ public sealed partial class GroupProjectsController(AppDbContext db, GitHubClass
             }).AsSplitQuery().ToArrayAsync(ct);
         var readmes = quests.Any(q => q.ProjectRequirement == "readme")
             ? (await db.ProjectRepositories.AsNoTracking().Where(r => ids.Contains(r.ProjectId) &&
-                r.Status == "ready" && r.ReadmeStatus == "synced" && r.ReadmeSha != null)
+                r.Status == "ready" && r.ReadmeStatus == "synced" && r.ReadmeSha != null && !r.ReadmeByTeacher)
                 .Select(r => new { r.ProjectId, r.ReadmeText, Template = r.ReadmeSha == r.ReadmeBaselineSha })
                 .ToArrayAsync(ct)).ToDictionary(r => r.ProjectId, r => (Words: ProjectQuestWords.Count(r.ReadmeText), r.Template))
             : [];

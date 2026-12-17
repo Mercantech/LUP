@@ -66,6 +66,8 @@ public sealed class NotebookShare
 
 public sealed class NotebookComment
 {
+    public Guid? AttachmentId { get; set; }
+    public NotebookAsset? Attachment { get; set; }
     public Guid Id { get; set; }
     public Guid PageId { get; set; }
     public Guid AuthorSub { get; set; }

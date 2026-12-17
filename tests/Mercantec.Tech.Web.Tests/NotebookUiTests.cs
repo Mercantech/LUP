@@ -6,6 +6,7 @@ using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Notebooks;
 using Mercantec.Tech.Web.Notion;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using NotebookPage = Mercantec.Tech.Web.Pages.Notebook.Index;
@@ -32,7 +33,7 @@ public sealed class NotebookUiTests
         Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() is "Del" or "Ny underside" or "Ny note");
         Assert.DoesNotContain("/api/notebooks/mine", api.Requests);
         Assert.DoesNotContain("/api/notebooks/shared", api.Requests);
-        Assert.Contains("Alle gruppemedlemmer", page.Markup);
+        Assert.Contains("Gruppen og holdets undervisere", page.Markup);
         Assert.Single(page.FindAll(".nb-document-bar a[href='/projects/group/" + api.ProjectId + "/notes']"));
         Button(page, "Historik").Click();
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".history li button")));
@@ -42,6 +43,24 @@ public sealed class NotebookUiTests
         await page.InvokeAsync(page.Instance.OnNotebookFocus);
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(".nb-editor-root, .history")));
         Assert.DoesNotContain("Vi laver en prototype", page.Markup);
+        Assert.Empty(api.Unexpected);
+    }
+
+    [Fact]
+    public async Task Project_teacher_can_attach_a_file_to_a_comment_without_personal_notebook_rights()
+    {
+        using var api = new NotebookApi { ProjectId = Guid.NewGuid() };
+        await using var context = await CreateContext(api, teacher: true);
+        var page = context.Render<NotebookPage>(p => p.Add(x => x.PageId, api.Page.Id));
+        page.WaitForElement(".nb-editor-root");
+        Button(page, "Kommentarer").Click();
+        page.WaitForElement(".nb-attachment-field input");
+        page.Find(".nb-comments textarea").Input("Se mit eksempel");
+        page.FindComponents<InputFile>().Single(f => f.Markup.Contains(".txt", StringComparison.Ordinal))
+            .UploadFiles(InputFileContent.CreateFromBinary("Test"u8.ToArray(), "test.txt", null, "text/plain"));
+        Button(page, "Tilføj kommentar").Click();
+        Assert.Contains("test.txt", page.WaitForElement(".nb-attachment").TextContent);
+        Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() is "Del" or "Ny underside" or "Ny note");
         Assert.Empty(api.Unexpected);
     }
 
@@ -314,12 +333,19 @@ public sealed class NotebookUiTests
                 _ => null
             };
             if (path.EndsWith("/context", StringComparison.Ordinal) && Revoked) return new(HttpStatusCode.NotFound);
+            if (path == $"/api/notebooks/pages/{Page.Id}/assets")
+            {
+                var field = Assert.Single(Assert.IsType<MultipartFormDataContent>(request.Content));
+                Assert.Equal("Test", await field.ReadAsStringAsync(ct));
+                body = new NotionAssetView(Guid.NewGuid(), "test.txt", "text/plain", "download", 4);
+            }
             if (path == $"/api/notebooks/pages/{Page.Id}/comments")
             {
                 if (request.Method == HttpMethod.Post)
                 {
                     var input = await request.Content!.ReadFromJsonAsync<AddNotebookComment>(ct);
-                    var comment = new NotebookCommentView(Guid.NewGuid(), LearningUiTestContext.AccountId, "Testelev", input!.Text, DateTimeOffset.UtcNow);
+                    var comment = new NotebookCommentView(Guid.NewGuid(), LearningUiTestContext.AccountId, "Testelev", input!.Text, DateTimeOffset.UtcNow,
+                        input.AttachmentId, input.AttachmentId == null ? null : "test.txt");
                     _comments.Add(comment); body = comment;
                 }
                 else body = _comments.ToArray();

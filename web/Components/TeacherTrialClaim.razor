@@ -1,0 +1,51 @@
+@using Mercantec.Tech.Web.Learning
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+<button class="action trial-claim" type="button" aria-label="@($"Indløs {Goal.Title}")" @ref="_button" @onclick="Claim">Indløs</button>
+
+@code {
+    [Parameter, EditorRequired] public TeacherTrial.Goal Goal { get; set; } = null!;
+    [Parameter] public EventCallback<TeacherTrial.Goal> OnClaim { get; set; }
+    private ElementReference _button;
+    private bool _busy;
+
+    private async Task Claim()
+    {
+        if (_busy) return;
+        _busy = true;
+        var reward = Goal;
+        // Start the existing animation while the source button is still in the document.
+        var animation = Animate(reward);
+        await OnClaim.InvokeAsync(reward);
+        await animation;
+        _busy = false;
+    }
+
+    private IJSObjectReference? _module;
+    private bool _disposed;
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_module != null) await _module.DisposeAsync();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/quest-rewards.js");
+                if (_disposed && _module != null) await _module.DisposeAsync();
+            }
+            catch (JSException) { }
+        }
+    }
+
+    private async Task Animate(TeacherTrial.Goal reward)
+    {
+        if (_module is null) return;
+        try { await _module.InvokeVoidAsync("fly", _button, reward.Gold, reward.Xp); }
+        catch (Exception ex) when (ex is JSException or OperationCanceledException or ObjectDisposedException) { }
+    }
+}

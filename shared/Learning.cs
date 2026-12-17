@@ -25,7 +25,7 @@ public sealed record QuestView(Guid Id, Guid HoldId, string Title, string Descri
     bool Published, DateTimeOffset? DeadlineUtc, bool CanManage, string Kind = "main", Guid? GroupSetId = null, bool Required = true,
     QuestAudienceSettings? Audience = null, Guid? SeriesId = null, DateOnly? OccurrenceDate = null, Guid[]? AllowedGroupIds = null,
     int RewardXp = QuestRewards.XpOnApproval, int RewardGold = QuestRewards.GoldOnApproval, bool ProjectVideo = false, Guid[]? VideoGroupIds = null,
-    string? ProjectRequirement = null, bool ProjectAutomationPaused = false);
+    string? ProjectRequirement = null, bool ProjectAutomationPaused = false, int? ProjectMinWords = null);
 public sealed record SaveQuest(Guid HoldId, string Title, string Description, string SubmissionMode,
     bool Published, DateTimeOffset? DeadlineUtc, string Kind = "main", Guid? GroupSetId = null, bool Required = true,
     QuestAudienceSettings? Audience = null, int? RewardXp = null, int? RewardGold = null, bool ProjectVideo = false);

@@ -19,6 +19,8 @@ public partial class ProjectDailyLog : IDisposable
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     private sealed record Draft(string Text, int Version);
     private readonly Dictionary<(Guid Member, DateOnly Date), Draft> _drafts = [];
+    private readonly Dictionary<(Guid Member, DateOnly Date), AddProjectLogFeedback> _feedbackDrafts = [];
+    private IEnumerable<(Guid Member, DateOnly Date)> DraftKeys => _drafts.Keys.Concat(_feedbackDrafts.Keys);
     private (Guid Member, DateOnly Date) Key => (_book!.MemberId!.Value, _book.Date);
     private (Guid? Member, DateOnly? Day)? _retry;
     private (Guid Project, bool Teacher)? _loaded;
@@ -30,9 +32,25 @@ public partial class ProjectDailyLog : IDisposable
     private bool Own => !CanManage && Member is { IsMe: true, Former: false };
     private bool CanEdit => Own && _book is { CanWrite: true } b && b.Date >= b.StartsOn && b.Date <= b.EndsOn && b.Date <= b.Today;
     private Draft? Pending => _book?.MemberId == null ? null : _drafts.GetValueOrDefault(Key);
+    private bool CanRespond => CanManage && _book?.CanGiveFeedback == true;
+    private AddProjectLogFeedback? ResponseDraft => _book?.MemberId == null ? null : _feedbackDrafts.GetValueOrDefault(Key);
+    private bool ResponseConflict => ResponseDraft is { } draft && draft.EntryVersion != _book!.Version;
+    private string ResponseText
+    {
+        get => ResponseDraft?.Text ?? "";
+        set
+        {
+            if (_busy || !CanRespond) return;
+            _notice = _error = null;
+            _retry = null;
+            if (value.Length == 0) _feedbackDrafts.Remove(Key);
+            else _feedbackDrafts[Key] = new(Key.Member, Key.Date, ResponseDraft?.EntryVersion ?? _book!.Version, Guid.NewGuid(), value);
+        }
+    }
+
     private bool Conflict => Pending is { } draft && draft.Version != _book!.Version;
     private bool Valid => Text.Length <= SaveProjectLog.MaxLength && !Text.Contains('\0') && ProjectQuestWords.HasEnough(Text, 1);
-    private HashSet<DateOnly> DraftDays => _drafts.Keys.Where(k => k.Member == _book?.MemberId).Select(k => k.Date).ToHashSet();
+    private HashSet<DateOnly> DraftDays => DraftKeys.Where(k => k.Member == _book?.MemberId).Select(k => k.Date).ToHashSet();
     private string Text
     {
         get => Pending?.Text ?? _book?.Text ?? "";
@@ -53,6 +71,7 @@ public partial class ProjectDailyLog : IDisposable
         Cancel();
         _book = null;
         _drafts.Clear();
+        _feedbackDrafts.Clear();
         return Load();
     }
 
@@ -134,6 +153,45 @@ public partial class ProjectDailyLog : IDisposable
         finally { if (!ct.IsCancellationRequested) _busy = _saving = false; }
     }
 
+    private async Task SendFeedback()
+    {
+        if (_busy || !CanRespond || ResponseConflict || ResponseDraft is not { } draft ||
+            string.IsNullOrWhiteSpace(draft.Text) || draft.Text.Length > AddProjectLogFeedback.MaxLength) return;
+        var key = Key;
+        var ct = StartRequest(true);
+        try
+        {
+            var updated = await Client.SendProjectLogFeedback(ProjectId, draft, ct);
+            if (ct.IsCancellationRequested) return;
+            _book = updated;
+            _feedbackDrafts.Remove(key);
+            _notice = "Din feedback er gemt.";
+        }
+        catch (Exception ex) when (IsRequestError(ex))
+        {
+            if (ct.IsCancellationRequested) return;
+            if (NoAccess(ex))
+            {
+                _book = null;
+                _retry = (null, null);
+                _error = "Indlægget er ikke længere tilgængeligt.";
+            }
+            else if (ex is HttpRequestException { StatusCode: HttpStatusCode.Conflict })
+            {
+                _retry = key;
+                _error = "Indlægget er ændret. Hent det igen, og gennemgå din feedback.";
+            }
+            else _error = "Din feedback kunne ikke gemmes. Din kladde er bevaret.";
+        }
+        finally { if (!ct.IsCancellationRequested) _busy = _saving = false; }
+    }
+
+    private void ConfirmVersion()
+    {
+        if (CanRespond && ResponseDraft is { } draft)
+            _feedbackDrafts[Key] = draft with { EntryVersion = _book!.Version, RequestId = Guid.NewGuid() };
+    }
+
     private void KeepDraft()
     {
         if (CanEdit && Conflict) _drafts[Key] = new(Text, _book!.Version);
@@ -149,7 +207,7 @@ public partial class ProjectDailyLog : IDisposable
 
     private async Task BeforeNavigation(LocationChangingContext context)
     {
-        if (_drafts.Count > 0 && !await Js.InvokeAsync<bool>("confirm", "Du har ugemte logbogskladder. Vil du forlade siden og miste dem?"))
+        if (DraftKeys.Any() && !await Js.InvokeAsync<bool>("confirm", "Du har ugemte logbogskladder. Vil du forlade siden og miste dem?"))
             context.PreventNavigation();
     }
 

@@ -1,0 +1,268 @@
+@using Mercantec.Tech.Web.Learning
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+<section class="trial-submission" aria-label="Prøveaflevering">
+    @if (Session.SubmissionMode == "either")
+    {
+        <label class="field">Aflevér som
+            <select class="trial-owner" @bind="_mode" disabled="@_busy">
+                <option value="individual">Mig selv · @Session.Member</option>
+                <option value="group" disabled="@(Session.Group is null)">@(Session.Group ?? "Opret en testgruppe først")</option>
+            </select>
+        </label>
+    }
+    @if (AsGroup && Session.Group is null)
+    {
+        <p role="status">Opret en testgruppe under Projekt for at aflevere denne quest.</p>
+    }
+    else
+    {
+        var submission = Current;
+        var draft = submission.Edit(Session.Member);
+        var latest = submission.Versions.LastOrDefault();
+        <div class="trial-status">
+            <strong>@(AsGroup ? $"Fælles aflevering · {Session.Group}" : $"Individuel aflevering · {Session.Member}")</strong>
+            @if (Quest?.DeadlineUtc is { } deadline)
+            {
+                <small>Frist · @HoldTime.Display(deadline)</small>
+            }
+        </div>
+        @if (AsGroup)
+        {
+            <p class="trial-detail">@string.Join(" og ", Session.Members) deler den gemte kladde. Én elev afleverer for hele gruppen.</p>
+        }
+        @if (latest is not null)
+        {
+            <p class="trial-receipt" role="status">
+                <UiIcon Name="check" />
+                <span>Afleveret af @latest.Sender · @HoldTime.Display(latest.Time) · Version @latest.Number
+                    <strong>@(latest.Approved ? "Godkendt" : latest.Revise ? "Rettelser ønskes" : "Afventer vurdering")</strong>
+                </span>
+            </p>
+        }
+        @if (submission.CanEdit)
+        {
+            <fieldset class="trial-draft" @key="draft" disabled="@_busy">
+                <label class="field">Tekst til afleveringen
+                    <textarea rows="5" maxlength="20000" @bind="draft.Text" @bind:event="oninput"
+                              placeholder="Skriv din besvarelse, eller tilføj en fil."></textarea>
+                </label>
+                @foreach (var file in draft.Files)
+                {
+                    <div class="trial-attachment">
+                        @Attachment(file)
+                        <button type="button" class="secondary" @onclick="() => draft.Files.Remove(file)">Fjern fra kladde</button>
+                    </div>
+                }
+                <label class="field">Tilføj filer
+                    <InputFile @ref="_picker" @key="_version" OnChange="Pick" multiple />
+                </label>
+                <small>Op til 20 filer ad gangen og 100 MiB pr. fil. Alt bliver i denne prøve og forsvinder, når du nulstiller eller forlader den.</small>
+                @if (draft.Error is not null) { <p role="alert">@draft.Error</p> }
+                @if (draft.Base != submission.Saved)
+                {
+                    <p role="status">Din makker har gemt en nyere kladde. Hent den, eller gem din egen for at erstatte den.</p>
+                    <button class="secondary" type="button" @onclick="() => submission.Discard(Session.Member)">Hent fælles kladde</button>
+                }
+                <div class="trial-actions">
+                    <button type="button" class="secondary save-draft" @onclick="() => Save(submission)">Gem kladde</button>
+                    <button type="button" class="action hand-in" disabled="@(!draft.HasContent || draft.Base != submission.Saved)"
+                            @onclick="() => Submit(submission)">@(latest is null ? "Aflevér" : "Aflevér igen")</button>
+                    <span role="status">
+                        @if (_busy) { <text>Gør filer klar…</text> }
+                        else if (draft.Dirty) { <text>Ugemte ændringer</text> }
+                        else if (submission.Saved is { } saved) { <text>Kladde gemt af @saved.Sender · @HoldTime.Display(saved.Time)</text> }
+                    </span>
+                </div>
+            </fieldset>
+        }
+        @foreach (var revision in submission.Versions.AsEnumerable().Reverse())
+        {
+            <details class="trial-revision" @key="revision.Number" open="@(revision == latest)">
+                <summary>Version @revision.Number · @revision.Sender · @HoldTime.Display(revision.Time)</summary>
+                <p class="trial-text">@revision.Text</p>
+                @foreach (var file in revision.Files) { <p>@Attachment(file)</p> }
+                @foreach (var comment in revision.Comments)
+                {
+                    <blockquote><strong>Underviser · @HoldTime.Display(comment.Time)</strong>
+                        <p class="trial-text">@comment.Text</p>
+                    </blockquote>
+                }
+            </details>
+        }
+        @if (latest is { Approved: false, Revise: false })
+        {
+            <section class="trial-review" @key="latest">
+                <h3>Prøv at give feedback som underviser</h3>
+                <label class="field">Feedback
+                    <textarea rows="3" maxlength="10000" @bind="submission.Feedback" @bind:event="oninput"
+                              placeholder="Hvad fungerer, og hvad kan eleven gøre bedre?"></textarea>
+                </label>
+                <div class="trial-actions">
+                    <button class="secondary trial-comment" type="button" disabled="@string.IsNullOrWhiteSpace(submission.Feedback)"
+                            @onclick="() => Review(submission, Decision.Comment)">Send kommentar</button>
+                    <button class="secondary trial-revise" type="button" @onclick="() => Review(submission, Decision.Revise)">Bed om rettelser</button>
+                    <button class="action trial-approve" type="button" @onclick="() => Review(submission, Decision.Approve)">Godkend</button>
+                </div>
+            </section>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TeacherTrial Session { get; set; } = default!;
+    [Parameter] public QuestView? Quest { get; set; }
+    [Parameter] public EventCallback<bool> OnApproved { get; set; }
+
+    private readonly Dictionary<string, Submission> _submissions = [];
+    private readonly List<string> _urls = [];
+    private string _mode = "individual";
+    private bool AsGroup => Session.SubmissionMode == "group" || Session.SubmissionMode == "either" && _mode == "group";
+    private bool _busy, _disposed;
+    private InputFile? _picker;
+    private IJSObjectReference? _js;
+    private int _version;
+
+    private Submission Current
+    {
+        get
+        {
+            var owner = AsGroup ? "group" : Session.Member;
+            if (!_submissions.TryGetValue(owner, out var item))
+                _submissions.Add(owner, item = new Submission());
+            return item;
+        }
+    }
+
+    private sealed record LocalFile(string Name, long Size, string Url);
+    private sealed record Revision(int Number, string Sender, DateTimeOffset Time, string Text, LocalFile[] Files)
+    {
+        public List<(string Text, DateTimeOffset Time)> Comments { get; } = [];
+        public bool Approved { get; set; }
+        public bool Revise { get; set; }
+    }
+
+    private sealed class Draft(Revision? saved)
+    {
+        public Revision? Base { get; } = saved;
+        public string Text { get; set; } = saved?.Text ?? "";
+        public List<LocalFile> Files { get; } = saved?.Files.ToList() ?? [];
+        public string? Error { get; set; }
+        public bool HasContent => !string.IsNullOrWhiteSpace(Text) || Files.Count > 0;
+        public bool Dirty => Text != (Base?.Text ?? "") || !Files.SequenceEqual(Base?.Files ?? []);
+    }
+
+    private sealed class Submission
+    {
+        private readonly Dictionary<string, Draft> _drafts = [];
+        public Revision? Saved { get; private set; }
+        public List<Revision> Versions { get; } = [];
+        public string Feedback { get; set; } = "";
+        public bool CanEdit => Versions.Count == 0 || Versions[^1].Revise;
+
+        public Draft Edit(string member)
+        {
+            if (!_drafts.TryGetValue(member, out var draft) || !draft.Dirty && draft.Base != Saved)
+                _drafts[member] = draft = new Draft(Saved);
+            return draft;
+        }
+
+        public void Discard(string member) => _drafts.Remove(member);
+
+        public void Save(string member, bool submit)
+        {
+            var draft = Edit(member);
+            if (!CanEdit || submit && (!draft.HasContent || draft.Base != Saved)) return;
+            Saved = new(Versions.Count + 1, member, DateTimeOffset.UtcNow, draft.Text, [.. draft.Files]);
+            Discard(member);
+            if (submit)
+            {
+                Versions.Add(Saved);
+                _drafts.Clear();
+            }
+        }
+    }
+
+    private void Save(Submission item)
+    {
+        if (!_busy && Current == item) item.Save(Session.Member, false);
+    }
+
+    private void Submit(Submission item)
+    {
+        if (!_busy && Current == item) item.Save(Session.Member, true);
+    }
+
+    private enum Decision { Comment, Revise, Approve }
+
+    private async Task Review(Submission item, Decision decision)
+    {
+        if (Current != item || item.CanEdit || item.Versions[^1].Approved) return;
+        var version = item.Versions[^1];
+        var message = item.Feedback.Trim();
+        if (message.Length > 0) version.Comments.Add((message, DateTimeOffset.UtcNow));
+        item.Feedback = "";
+        version.Revise = decision == Decision.Revise;
+        version.Approved = decision == Decision.Approve;
+        if (version.Approved) await OnApproved.InvokeAsync(AsGroup);
+    }
+
+    private RenderFragment Attachment(LocalFile file) => @<a href="@file.Url" download="@file.Name">
+        @file.Name · @($"{file.Size:N0} byte")
+    </a>;
+
+    private async Task Pick(InputFileChangeEventArgs selection)
+    {
+        if (_busy || _disposed || !Current.CanEdit) return;
+        var draft = Current.Edit(Session.Member);
+        draft.Error = null;
+        _busy = true;
+        try
+        {
+            if (selection.FileCount > 20 || draft.Files.Count + selection.FileCount > 100)
+            {
+                draft.Error = "Vælg højst 20 filer ad gangen og 100 filer i alt.";
+                return;
+            }
+            var files = selection.GetMultipleFiles(20);
+            if (files.Any(f => f.Size is <= 0 or > 100 * 1024 * 1024))
+            {
+                draft.Error = "Vælg filer med indhold på højst 100 MiB hver.";
+                return;
+            }
+            var input = _picker!.Element;
+            _js ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/trial-files.js");
+            if (_disposed) return;
+            var urls = await _js.InvokeAsync<string[]>("attachments", input);
+            _urls.AddRange(urls);
+            if (_disposed || urls.Length != files.Count) return;
+            for (var i = 0; i < files.Count; i++)
+                draft.Files.Add(new LocalFile(files[i].Name, files[i].Size, urls[i]));
+        }
+        catch (JSException) { draft.Error = "Filen kunne ikke åbnes. Vælg den igen."; }
+        finally
+        {
+            _busy = false;
+            _version++;
+            if (_disposed) await ReleaseFiles();
+        }
+    }
+
+    private async ValueTask ReleaseFiles()
+    {
+        if (_js == null) return;
+        try
+        {
+            foreach (var url in _urls) await _js.InvokeVoidAsync("release", url);
+            await _js.DisposeAsync();
+        }
+        catch (Exception ex) when (ex is JSException or ObjectDisposedException) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (!_busy) await ReleaseFiles();
+    }
+}

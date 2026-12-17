@@ -59,12 +59,83 @@ public sealed class ProjectLogbookController(AppDbContext db, TimeProvider? cloc
         var days = await rows.OrderBy(e => e.Day).Select(e => new { e.Day, Done = e.QuestId != null }).ToListAsync(ct);
         var canWrite = selected?.Mine == true && !UserClaims.IsTeacher(User) &&
             selectedDay <= today && inPeriod && (entry == null || entry.AuthorSub == sub);
+        // The group can read the journal itself. Individual feedback and the dates
+        // carrying feedback are for that author and the project's teachers only.
+        var manager = UserClaims.IsTeacher(User) && await access.CanManageAsync(projectId, User, ct);
+        DateOnly[] feedbackDays = [];
+        ProjectLogFeedbackView[] feedback = [];
+        if (selected != null && (manager || selected.Mine))
+        {
+            var visible = db.ProjectLogFeedback.AsNoTracking().Where(f => f.PageId == selected.Id &&
+                (manager || rows.Any(e => e.Day == f.Day && e.AuthorSub == sub)));
+            feedbackDays = await visible.Select(f => f.Day).Distinct().OrderBy(day => day).ToArrayAsync(ct);
+            if (feedbackDays.Contains(selectedDay))
+            {
+                var messages = await visible.Where(f => f.Day == selectedDay)
+                    .Select(f => new ProjectLogFeedbackView(f.TeacherName, f.CreatedAtUtc, f.Text, f.EntryVersion))
+                    .ToArrayAsync(ct);
+                feedback = messages.OrderBy(m => m.CreatedAtUtc).ToArray();
+            }
+        }
+        var canGiveFeedback = manager && selected is { ProjectMemberLeft: false } && entry != null &&
+            selectedDay <= today && inPeriod && await db.LearningGroupMembers.AnyAsync(m => m.GroupId == projectId &&
+                m.MembershipId == selected.MemberId && m.Membership.UserSub == entry.AuthorSub && m.Membership.HoldId == period.HoldId, ct);
         var rewards = QuestRewards.DefaultsFor("daily");
         return Ok(new ProjectLogbook(projectId, today, start, end, period.Paused,
             pages.Select(p => new ProjectLogMember(p.MemberId, p.Title, p.Mine, p.ProjectMemberLeft, p.Written, p.Done)).ToArray(),
             selected?.MemberId, selectedDay, canWrite, entry?.Text ?? "", entry?.Version ?? 0, entry?.UpdatedAtUtc,
             days.Select(d => d.Day).ToArray(), days.Where(d => d.Done).Select(d => d.Day).ToArray(),
-            selected?.Done ?? false, rewards.Xp, rewards.Gold, awardedNow));
+            selected?.Done ?? false, rewards.Xp, rewards.Gold, awardedNow, feedback, feedbackDays, canGiveFeedback));
+    }
+
+    [HttpPost("feedback")]
+    public async Task<IActionResult> Feedback(Guid projectId, AddProjectLogFeedback input, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub || sub == Guid.Empty || !UserClaims.IsTeacher(User) ||
+            !await access.CanManageAsync(projectId, User, ct)) return NotFound();
+        if (input.RequestId == Guid.Empty || input.EntryVersion <= 0 ||
+            string.IsNullOrWhiteSpace(input.Text) || input.Text.Length > AddProjectLogFeedback.MaxLength ||
+            input.Text.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t')))
+            return BadRequest(new { error = "invalid_log_feedback" });
+
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await ProjectLogQuests.LockAsync(db, projectId, ct);
+        var now = time.GetUtcNow();
+        var today = NotebookPeriods.LocalDay(now);
+        var period = await ProjectLogQuests.Periods(db, access.ManageableProjects(User).Where(p => p.Id == projectId))
+            .SingleOrDefaultAsync(ct);
+        if (period == null) return NotFound();
+        if (input.Date > today || !period.Includes(input.Date, today))
+            return Conflict(new { error = "outside_logbook" });
+        var entry = await (from page in Pages(projectId)
+            join e in db.ProjectLogEntries.AsNoTracking() on page.Id equals e.PageId
+            where !page.ProjectMemberLeft && page.ProjectMembershipId == input.MemberId && e.Day == input.Date &&
+                db.LearningGroupMembers.Any(m => m.GroupId == projectId && m.MembershipId == input.MemberId &&
+                    m.Membership.UserSub == e.AuthorSub && m.Membership.HoldId == period.HoldId)
+            select new { e.PageId, e.Version }).SingleOrDefaultAsync(ct);
+        if (entry == null) return NotFound();
+        var text = input.Text.Trim();
+        var existing = await db.ProjectLogFeedback.AsNoTracking().SingleOrDefaultAsync(f =>
+            f.PageId == entry.PageId && f.Day == input.Date && f.TeacherSub == sub && f.RequestId == input.RequestId, ct);
+        if (existing != null)
+        {
+            if (existing.Text != text || existing.EntryVersion != input.EntryVersion)
+                return Conflict(new { error = "feedback_changed" });
+        }
+        else
+        {
+            if (entry.Version != input.EntryVersion) return Conflict(new { error = "log_changed" });
+            var profile = await db.ProfileNames.Where(p => p.UserSub == sub).Select(p => p.DisplayName).SingleOrDefaultAsync(ct);
+            db.ProjectLogFeedback.Add(new()
+            {
+                PageId = entry.PageId, Day = input.Date, TeacherSub = sub, RequestId = input.RequestId,
+                TeacherName = UserClaims.CleanEditorName(profile) ?? UserClaims.EditorName(User) ?? "Underviser",
+                CreatedAtUtc = now, EntryVersion = entry.Version, Text = text
+            });
+            await db.SaveChangesAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return await ViewDay(period, sub, today, input.MemberId, input.Date, ct);
     }
 
     [HttpPut]

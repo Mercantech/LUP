@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-17",
+  "title": "Afprøv opgaver med en testgruppe",
+  "description": "Vælg Prøv som elev i kontomenuen. Opret et testprojekt, skift mellem to elever, og indløs deres belønninger hver for sig. Under Aflevering kan du gemme en kladde, aflevere og bede om rettelser. Prøv også et videnstjek eller en afstemning. Fra en opgave kan du vælge Prøv som elev med opgavens egne krav. Nulstil fjerner alle testdata. Prøven påvirker hverken elevresultater eller GitHub.",
+  "link": {
+    "path": "/proev-som-elev",
+    "label": "Prøv som elev"
+  },
+  "after": {
+    "id": "proev-som-elev",
+    "alt": "Testgruppe med to fiktive elever, valg af reposkabelon og genveje til prøveaflevering og videnstjek."
+  }
+}

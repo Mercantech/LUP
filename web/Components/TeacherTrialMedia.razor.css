@@ -1,0 +1,8 @@
+.trial-media { display:grid; gap:14px; min-width:0; align-content:start; }
+h3,p { margin:0; }
+h3 { font-size:1.04rem; }
+video,img { width:100%; aspect-ratio:16/9; object-fit:contain; background:var(--tint); border-radius:12px; }
+.field { display:grid; gap:6px; min-width:0; }
+.trial-media ::deep input { width:100%; min-width:0; max-width:100%; }
+.actions { display:flex; flex-wrap:wrap; gap:6px; }
+p { font-size:.86rem; overflow-wrap:anywhere; }

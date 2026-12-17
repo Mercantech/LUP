@@ -149,8 +149,53 @@ public sealed class ProjectGitUiTests
         Assert.Empty(page.FindAll("[role=alert], .entry"));
     }
 
-    [Fact]
-    public async Task Template_selection_requires_confirmation_and_sends_only_the_selected_allowed_option()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Teacher_can_edit_or_propose_readme_without_joining_the_git_team(bool propose)
+    {
+        const string url = "https://github.com/Mercantec-GHC/spil-ravne";
+        var state = new ProjectGitState("ready", null, "Mercantec-GHC/spil-ravne", url, "main", null,
+            true, [], 1, [new("Elev", "active", false)], true, IsPublic: true, TeacherChoiceUtc: DateTimeOffset.UtcNow);
+        var original = new ProjectReadme("synced", "main", "a", "Oprindelig tekst", null, null, null, null, null);
+        SaveProjectReadme? sent = null;
+        using var api = new Transport(req =>
+        {
+            object body;
+            if (req.Method == HttpMethod.Put)
+            {
+                Assert.EndsWith("/readme", req.RequestUri!.AbsolutePath);
+                sent = req.Content!.ReadFromJsonAsync<SaveProjectReadme>().GetAwaiter().GetResult();
+                body = propose
+                    ? original with { Status = "approval", PullRequestUrl = url + "/pull/3", TeacherProposal = true }
+                    : original with { Text = sent!.Text, Sha = "b", TeacherEdit = true, Author = "Underviser", ChangedUtc = DateTimeOffset.UtcNow };
+            }
+            else body = req.RequestUri!.Segments[^1] switch
+            {
+                "readme" => original,
+                "files" => new ProjectGitDirectory("main", "", []),
+                _ => state
+            };
+            return new(HttpStatusCode.OK) { Content = JsonContent.Create(body) };
+        });
+        await using var ctx = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = ctx.Render<ProjectGitPanel>(p => p.Add(x => x.ProjectId, Guid.NewGuid()).Add(x => x.CanManage, true));
+        Assert.Contains("Du skriver som underviser", page.WaitForElement(".teacher-guidance").TextContent);
+        Assert.Contains("Valgt af underviser", page.Find(".repo-meta").TextContent);
+        Assert.DoesNotContain("Vælg min GitHub-konto", page.Markup);
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "Redigér README").Click();
+        page.Find("textarea").Input("Brug en lokal database til test.");
+        var action = propose ? "Opret offentligt ændringsforslag" : "Udgiv README på GitHub";
+        page.FindAll("button").Single(b => b.TextContent.Trim() == action).Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("textarea")));
+        Assert.Equal(new SaveProjectReadme("a", "main", "Brug en lokal database til test.", propose), sent);
+        Assert.Contains(propose ? "Se underviserens ændringsforslag" : "Brug en lokal database til test.", page.Markup);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Template_selection_requires_confirmation_and_sends_only_the_selected_allowed_option(bool teacher)
     {
         ChooseProjectRepository? chosen = null;
         var state = new ProjectGitState("choice", null, null, null, null, null, true,
@@ -165,8 +210,10 @@ public sealed class ProjectGitUiTests
             }
             return new(HttpStatusCode.OK) { Content = JsonContent.Create(state) };
         });
-        await using var ctx = await LearningUiTestContext.CreateAsync(api);
-        var page = ctx.Render<ProjectGitPanel>(p => p.Add(x => x.ProjectId, Guid.NewGuid()));
+        await using var ctx = await LearningUiTestContext.CreateAsync(api, teacher: teacher);
+        var page = ctx.Render<ProjectGitPanel>(p => p.Add(x => x.ProjectId, Guid.NewGuid())
+            .Add(x => x.CanManage, teacher).Add(x => x.GroupName, "Raske oddere"));
+        Assert.Equal(teacher, page.Find("fieldset").TextContent.Contains("på vegne af Raske oddere"));
         Assert.Contains("Standardrepo", page.Markup);
         Assert.Contains("Offentligt repo", page.Find(".repo-visibility").TextContent);
         Assert.Contains("offentligt repo", page.Find("button.action").TextContent);

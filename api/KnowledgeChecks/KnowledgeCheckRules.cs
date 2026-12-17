@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Contracts;
@@ -12,7 +11,6 @@ internal static class KnowledgeCheckRules
     public const string Single = "single", Multiple = "multiple", Boolean = "boolean", Short = "short";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private static readonly char[] UnsafeLinkCharacters = ['\\', '\r', '\n', '\t'];
 
     public static KnowledgeCheckDraft? Pilot()
     {
@@ -66,7 +64,7 @@ internal static class KnowledgeCheckRules
         var optionExplanations = question.Kind == Short ? null : question.OptionExplanations?.Select(Trim).ToArray();
         var sourceTitle = url.Length > 0 ? Trim(question.LearnMoreTitle) : "";
         var sourceDescription = url.Length > 0 ? Trim(question.LearnMoreDescription) : "";
-        if (prompt.Length > 2400 || explanation.Length > 2400 || !IsSafeLink(url) || options.Length > 8
+        if (prompt.Length > 2400 || explanation.Length > 2400 || !KnowledgeCheckScoring.IsSafeLink(url) || options.Length > 8
             || options.Any(option => option.Length > 500) || correct.Any(index => index < 0 || index >= options.Length)
             || accepted.Length > 20 || accepted.Any(option => option.Length > 250)
             || optionExplanations is { Length: > 0 } && (optionExplanations.Length != options.Length
@@ -84,14 +82,7 @@ internal static class KnowledgeCheckRules
         };
     }
 
-    public static bool IsReady(KnowledgeCheckQuestion question)
-    {
-        if (question.Prompt.Length == 0) return false;
-        if (question.Kind == Short) return question.ManualGrading || question.AcceptedAnswers.Length > 0;
-        return question.Options.Length >= 2 && question.Options.All(option => option.Length > 0)
-            && question.Options.Distinct(StringComparer.OrdinalIgnoreCase).Count() == question.Options.Length
-            && (question.Kind == Multiple ? question.CorrectOptions.Length >= 2 : question.CorrectOptions.Length == 1);
-    }
+    public static bool IsReady(KnowledgeCheckQuestion question) => KnowledgeCheckScoring.IsReady(question);
 
     public static KnowledgeCheckAnswer[]? NormalizeAnswers(KnowledgeCheckQuestion[] questions, KnowledgeCheckSave request)
     {
@@ -128,17 +119,8 @@ internal static class KnowledgeCheckRules
         return true;
     }
 
-    public static StoredGrade Grade(KnowledgeCheckQuestion question, KnowledgeCheckAnswer answer)
-    {
-        bool? correct = question.Kind switch
-        {
-            Short when question.ManualGrading => null,
-            Short => question.AcceptedAnswers.Any(value => NormalizeText(value)
-                .Equals(NormalizeText(answer.Text!), StringComparison.OrdinalIgnoreCase)),
-            _ => question.CorrectOptions.SequenceEqual(answer.SelectedOptions)
-        };
-        return new(question.Id, correct, null);
-    }
+    public static StoredGrade Grade(KnowledgeCheckQuestion question, KnowledgeCheckAnswer answer) =>
+        new(question.Id, KnowledgeCheckScoring.IsCorrect(question, answer), null);
 
     public static void SetGrades(KnowledgeCheckAttempt attempt, StoredGrade[] grades)
     {
@@ -151,16 +133,7 @@ internal static class KnowledgeCheckRules
     public static bool CanSeeFeedback(KnowledgeCheckPublication publication) =>
         publication.FeedbackMode == AfterSubmit || publication.FeedbackReleased;
 
-    private static string NormalizeText(string text) =>
-        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Normalize(NormalizationForm.FormC);
-
     private static string Trim(string? value) => value?.Trim() ?? "";
-
-    private static bool IsSafeLink(string url) => url.Length == 0 || url.Length <= 1500
-        && !url.Any(char.IsControl) && url.IndexOfAny(UnsafeLinkCharacters) < 0
-        && (url[0] == '/' && !url.StartsWith("//", StringComparison.Ordinal)
-            || Uri.TryCreate(url, UriKind.Absolute, out var parsed) && parsed.Scheme == Uri.UriSchemeHttps
-                && parsed.Host.Length > 0 && parsed.UserInfo.Length == 0);
 
     internal sealed record StoredGrade(Guid QuestionId, bool? Correct, string? Comment);
 }

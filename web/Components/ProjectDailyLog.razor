@@ -1,6 +1,6 @@
 @using Mercantec.Tech.Web.Learning
 
-@if (_drafts.Count > 0)
+@if (DraftKeys.Any())
 {
     <NavigationLock ConfirmExternalNavigation="true" OnBeforeInternalNavigation="BeforeNavigation" />
 }
@@ -88,6 +88,7 @@
                             <UiIcon Name="lock" />
                             @if (book.Date < book.StartsOn || book.Date > book.EndsOn) { <span>Indlægget ligger uden for forløbets nuværende periode.</span> }
                             else if (Own && book.Date > book.Today) { <span>Du kan skrive her fra @book.Date.ToString("d. MMMM", Danish).</span> }
+                            else if (CanRespond) { <span>Du kan give feedback nedenfor. Kun eleven kan rette indlægget.</span> }
                             else { <span>Du kan kun læse denne logbog.</span> }
                         </div>
                         @if (book.Text.Length != 0) { <div class="read-text">@book.Text</div> }
@@ -98,17 +99,65 @@
                             <div class="read-text">@Pending.Text</div>
                         }
                     }
+                    @if (CanRespond || book.Feedback is { Length: > 0 } || ResponseDraft != null)
+                    {
+                        <section class="log-feedback" aria-label="Feedback på logbogen">
+                            <h4><UiIcon Name="message" /> Feedback på indlægget</h4>
+                            <p class="feedback-scope">Kun eleven og holdets undervisere kan se feedbacken.</p>
+                            @foreach (var message in book.Feedback ?? [])
+                            {
+                                <article>
+                                    <header><strong>@message.TeacherName</strong>
+                                        <time datetime="@message.CreatedAtUtc.ToString("O")">@HoldTime.Display(message.CreatedAtUtc)</time>
+                                    </header>
+                                    <p>@message.Text</p>
+                                    @if (message.EntryVersion != book.Version) { <small>Indlægget er ændret siden denne feedback.</small> }
+                                </article>
+                            }
+                            @if (CanRespond)
+                            {
+                                <label class="prompt" for="log-feedback-@ProjectId">Skriv feedback til @selected.Name</label>
+                                <textarea id="log-feedback-@ProjectId" rows="3" maxlength="@AddProjectLogFeedback.MaxLength"
+                                          @bind="ResponseText" @bind:event="oninput" disabled="@_busy"
+                                          placeholder="Hvad lykkedes, og hvad kan eleven arbejde videre med?" />
+                                @if (ResponseConflict)
+                                {
+                                    <div class="comparison" role="alert">
+                                        Eleven har ændret sit indlæg. Læs det igen, inden du sender din feedback.
+                                        <div class="choices">
+                                            <button type="button" class="secondary" disabled="@_busy" @onclick="ConfirmVersion">Jeg har læst den nye version</button>
+                                            <button type="button" class="secondary" disabled="@_busy" @onclick='() => ResponseText = ""'>Kassér kladde</button>
+                                        </div>
+                                    </div>
+                                }
+                                @if (_error != null && _retry == null) { <div class="problem" role="alert">@_error</div> }
+                                <div class="save-line">
+                                    <button type="button" class="action send-feedback" @onclick="SendFeedback"
+                                            disabled="@(_busy || ResponseConflict || string.IsNullOrWhiteSpace(ResponseText))">
+                                        @(_saving ? "Sender…" : "Send feedback")
+                                    </button>
+                                    <span class="length">@ResponseText.Length / @AddProjectLogFeedback.MaxLength tegn</span>
+                                </div>
+                            }
+                            else if (ResponseDraft != null)
+                            {
+                                <p>Du kan kopiere din usendte feedback herfra.</p>
+                                <div class="read-text">@ResponseText</div>
+                            }
+                        </section>
+                    }
                     <div class="save-status" role="status">@(_busy && !_saving ? "Henter loggen…" : _notice)</div>
                 </div>
             </div>
         }
-        @if (_drafts.Keys.Any(d => d.Member != book.MemberId || d.Date != book.Date))
+        @if (DraftKeys.Any(d => d.Member != book.MemberId || d.Date != book.Date))
         {
             <div class="other-drafts">
                 <strong>Dine ugemte kladder</strong>
-                @foreach (var draft in _drafts.Keys.Where(d => d.Member != book.MemberId || d.Date != book.Date).OrderByDescending(d => d.Date))
+                @foreach (var draft in DraftKeys.Where(d => d.Member != book.MemberId || d.Date != book.Date).OrderByDescending(d => d.Date))
                 {
                     <button class="secondary" type="button" disabled="@_busy" @onclick="() => Load(draft.Member, draft.Date)">
+                        @if (CanManage) { <span>@book.Members.FirstOrDefault(m => m.Id == draft.Member)?.Name · </span> }
                         @draft.Date.ToString("d. MMM yyyy", Danish)
                     </button>
                 }

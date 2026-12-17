@@ -23,8 +23,8 @@ public sealed record GrantNotebookShare(Guid RecipientSub, Guid? PageId = null);
 public sealed record NotebookShareView(Guid Id, Guid RecipientSub, string RecipientName, Guid? PageId,
     DateTimeOffset CreatedAtUtc);
 public sealed record NotebookCommentView(Guid Id, Guid AuthorSub, string AuthorName, string Text,
-    DateTimeOffset CreatedAtUtc);
-public sealed record AddNotebookComment(string Text);
+    DateTimeOffset CreatedAtUtc, Guid? AttachmentId = null, string? AttachmentName = null);
+public sealed record AddNotebookComment(string Text, Guid? AttachmentId = null);
 public sealed record TeacherNotebookView(Guid Id, Guid OwnerSub, string OwnerName, string[] Holds,
     DateOnly? LatestJournalDate, DateTimeOffset UpdatedAtUtc,
     Guid? IconEmojiId = null, string? LastEditedByName = null, bool HasPages = true, Guid? CoverId = null);

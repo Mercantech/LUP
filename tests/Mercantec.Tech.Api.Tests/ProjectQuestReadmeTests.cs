@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Mercantec.Tech.Api.Integrations.GitHub;
 using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mercantec.Tech.Api.Tests;
@@ -14,6 +15,10 @@ public sealed partial class GitHubClassroomWorkflowTests
         public string Sha { get; set; } = new('a', 40);
         public string Text { get; set; } = "# Projekt";
         public bool Merged { get; set; }
+        public bool Deleted { get; set; }
+        public string? Proposal { get; set; }
+        public bool LoseResponse { get; init; }
+        public GitHubClassroomClient Client { get; set; } = null!;
     }
 
     private static string ProjectWords(int count) =>
@@ -39,17 +44,38 @@ public sealed partial class GitHubClassroomWorkflowTests
                     owner = new { id = 147827278, login = "Mercantec-GHC" },
                     @private = false, visibility = "public", default_branch = "main"
                 });
+            if (path.EndsWith("/commits/main")) return Json(new { sha = source.Sha });
+            if (path.Contains("/git/ref/heads/")) return Status(404);
+            if (path.EndsWith("/git/refs")) return Status(201);
+            if (path.EndsWith("/pulls"))
+            {
+                if (request.Method == HttpMethod.Get) return Json(Array.Empty<object>());
+                var proposal = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
+                Assert.Equal("LUP · README", proposal.GetProperty("title").GetString());
+                return Json(new { number = 3 });
+            }
             if (path.EndsWith("/pulls/3"))
                 return Json(new { number = 3, state = source.Merged ? "closed" : "open", merged = source.Merged });
             if (!path.EndsWith("/contents/README.md")) return await ServeGitHub(request, ct);
             if (request.Method == HttpMethod.Put)
             {
                 var body = await request.Content!.ReadFromJsonAsync<JsonElement>(ct);
-                Assert.Equal(source.Sha, body.GetProperty("sha").GetString());
-                source.Text = Encoding.UTF8.GetString(body.GetProperty("content").GetBytesFromBase64());
+                if (source.Deleted) Assert.False(body.TryGetProperty("sha", out _));
+                else Assert.Equal(source.Sha, body.GetProperty("sha").GetString());
+                Assert.Equal("LUP · README", body.GetProperty("message").GetString());
+                var text = Encoding.UTF8.GetString(body.GetProperty("content").GetBytesFromBase64());
+                if (body.GetProperty("branch").GetString() != "main")
+                {
+                    source.Proposal = text;
+                    return Status(200);
+                }
+                source.Deleted = false;
+                source.Text = text;
                 source.Sha = new string('f', 40);
+                if (source.LoseResponse) throw new HttpRequestException("Response lost after writing");
                 return Status(200);
             }
+            if (source.Deleted) return Status(404);
             return Json(new
             {
                 type = "file", path = "README.md", encoding = "base64", sha = source.Sha,
@@ -57,7 +83,86 @@ public sealed partial class GitHubClassroomWorkflowTests
             });
         });
         var http = new HttpClient(handler) { BaseAddress = new Uri("https://fixture.invalid/") };
-        return (id, new ProjectGitService(db, new GitHubClassroomClient(http, protection)));
+        source.Client = new GitHubClassroomClient(http, protection);
+        return (id, new ProjectGitService(db, source.Client));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Teacher_readme_and_merged_proposal_do_not_award_even_on_retry_or_refresh(bool propose, bool loseResponse)
+    {
+        var source = new ReadmeSource { LoseResponse = loseResponse };
+        var (id, git) = await ReadmeProjectAsync(source);
+        await git.SyncReadmeAsync(id, null, null, default);
+        var edit = new SaveProjectReadme(source.Sha, "main", ProjectWords(112), propose);
+        var result = Read<ProjectReadme>(await As(teacher, clientOverride: source.Client).UpdateProjectReadme(id, edit, default));
+        if (propose)
+        {
+            Assert.Equal("approval", result.Status);
+            Assert.True(result.TeacherProposal);
+            Assert.Equal("# Projekt", result.Text);
+            Assert.Equal(edit.Text, source.Proposal);
+            source.Merged = true;
+            source.Sha = new string('b', 40);
+            source.Text = source.Proposal! + "\n";
+        }
+        else Assert.Equal(loseResponse ? "error" : "synced", result.Status);
+
+        var synced = Read<ProjectReadme>(await As(alice, clientOverride: source.Client).ProjectReadme(id, default));
+        Assert.Equal("synced", synced.Status);
+        Assert.True(synced.TeacherEdit);
+        Assert.Equal("Underviser", synced.Author);
+        var log = await db.ProjectGitInterventions.SingleAsync();
+        Assert.Equal(teacher, log.TeacherSub);
+        Assert.Equal(propose ? "proposal" : "readme", log.Action);
+        Assert.NotNull(log.ConfirmedUtc);
+        Assert.Equal(propose ? 3 : (int?)null, log.PullRequestNumber);
+        Assert.True((await db.ProjectRepositories.SingleAsync()).ReadmeByTeacher);
+        await Mercantec.Tech.Api.Learning.ProjectQuestAwards.ReadmeAsync(db, id, null, source.Sha, default);
+        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+        Assert.Empty(await db.SubmissionRevisions.ToArrayAsync());
+
+        source.Sha = new string('d', 40);
+        source.Text = ProjectWords(124);
+        Assert.False((await git.SyncReadmeAsync(id, null, null, default)).TeacherEdit);
+        Assert.Equal(alice, (await db.QuestGoldAwards.SingleAsync()).UserSub);
+    }
+
+    [Fact]
+    public async Task Teacher_can_restore_a_removed_readme_without_awarding_the_students()
+    {
+        var source = new ReadmeSource { Text = ProjectWords(115) };
+        var (id, git) = await ReadmeProjectAsync(source, template: true);
+        await git.SyncReadmeAsync(id, null, null, default);
+        source.Deleted = true;
+        var deleted = Read<ProjectReadme>(await As(teacher, clientOverride: source.Client).ProjectReadme(id, default));
+        Assert.Equal("removed", deleted.Status);
+        Assert.Null(deleted.Sha);
+        Assert.Equal(source.Text, deleted.Text);
+        var restored = Read<ProjectReadme>(await As(teacher, clientOverride: source.Client)
+            .UpdateProjectReadme(id, new(null, "main", deleted.Text!), default));
+        Assert.Equal("synced", restored.Status);
+        Assert.True(restored.TeacherEdit);
+        Assert.False(source.Deleted);
+        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task Only_a_teacher_of_this_active_project_can_intervene_without_group_membership()
+    {
+        var source = new ReadmeSource();
+        var (id, _) = await ReadmeProjectAsync(source);
+        var edit = new SaveProjectReadme(source.Sha, "main", "Lærernoter");
+        var other = As(Guid.NewGuid(), clientOverride: source.Client);
+        ((System.Security.Claims.ClaimsIdentity)other.User.Identity!).AddClaim(new("role", "Teacher"));
+        Assert.IsType<NotFoundResult>(await other.UpdateProjectReadme(id, edit, default));
+        Assert.IsType<NotFoundResult>(await other.ChooseProjectGit(id, new(null), default));
+        await db.GroupProjects.ExecuteUpdateAsync(s => s.SetProperty(p => p.GitPaused, true));
+        Assert.IsType<NotFoundResult>(await As(teacher, clientOverride: source.Client).UpdateProjectReadme(id, edit, default));
+        Assert.Equal("# Projekt", source.Text);
+        Assert.Empty(await db.ProjectGitInterventions.ToArrayAsync());
     }
 
     [Fact]

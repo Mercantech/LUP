@@ -19,7 +19,7 @@
         <div class="poll-studio-actions"><button type="button" class="secondary" disabled="@_saving" @onclick='() => Save("draft")'>Gem kladde</button><button type="button" class="action" disabled="@(_saving || _hold == Guid.Empty)" @onclick='() => Save("open")'>@(_saving ? "Gemmer…" : "Start afstemning")<UiIcon Name="arrow" /></button></div>
         <p class="poll-editor-footnote">Når du starter, kan holdets medlemmer svare fra deres egen computer.</p>
     </section>
-    <aside class="poll-preview"><div class="poll-preview-label"><UiIcon Name="eye" /><span>Det ser eleverne</span><small>Prøv at vælge et svar</small></div><PollSurface Poll="Preview" Preview="true" @key="_kind" /></aside>
+    <aside class="poll-preview"><div class="poll-preview-label"><UiIcon Name="eye" /><span>Det ser eleverne</span></div><TeacherTrialPoll Source="Preview" /></aside>
 </div>
 @code {
     [Parameter] public IReadOnlyList<PollHold> Holds { get; set; } = [];

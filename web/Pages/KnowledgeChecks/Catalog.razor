@@ -136,6 +136,7 @@
                                     <p class="knowledge-row-meta"><span>@(publication.HoldName ?? "Fri øvelse")</span><span>@(publication.IsActive ? "Aktiv" : "Lukket")</span></p>
                                 </div>
                                 <div class="actions">
+                                    <a class="secondary" href="/videnstjek/@publication.Id/proev">Prøv som elev<span class="visually-hidden"> @publication.Title</span></a>
                                     @if (publication.HoldId is not null)
                                     {
                                         <a class="secondary" href="/videnstjek/@publication.Id/resultater">Holdresultater<span class="visually-hidden"> for @publication.Title</span></a>

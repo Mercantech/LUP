@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Mercantec.Tech.Contracts;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace Mercantec.Tech.Web.Notebooks;
 
@@ -57,7 +58,23 @@ public sealed class NotebookClient(HttpClient http)
     }
     public Task<NotebookGraph> Graph(Guid notebook, CancellationToken ct) => Get<NotebookGraph>($"notebooks/{notebook}/graph", ct);
     public Task<NotebookCommentView[]> Comments(Guid page, CancellationToken ct) => Get<NotebookCommentView[]>($"notebooks/pages/{page}/comments", ct);
-    public Task<NotebookCommentView> Comment(Guid page, string text, CancellationToken ct) => Post<NotebookCommentView>($"notebooks/pages/{page}/comments", new AddNotebookComment(text), ct);
+    public Task<NotebookCommentView> Comment(Guid page, string text, CancellationToken ct, Guid? attachmentId = null) =>
+        Post<NotebookCommentView>($"notebooks/pages/{page}/comments", new AddNotebookComment(text, attachmentId), ct);
+
+    public const long MaxCommentBytes = 20 * 1024 * 1024;
+    public async Task<NotionAssetView> UploadCommentFile(Guid page, IBrowserFile file, CancellationToken ct)
+    {
+        if (file.Size is <= 0 or > MaxCommentBytes)
+            throw new NotebookException("Vælg en fil på højst 20 MiB.");
+        using var form = new MultipartFormDataContent();
+        var body = new StreamContent(file.OpenReadStream(MaxCommentBytes, ct));
+        form.Add(body, "file", file.Name);
+        using var response = await http.PostAsync($"notebooks/pages/{page}/assets", form, ct);
+        return await Read<NotionAssetView>(response, ct);
+    }
+
+    public Task<NotionAssetAccess> Attachment(Guid assetId, CancellationToken ct) =>
+        Get<NotionAssetAccess>($"notebooks/assets/{assetId}/access", ct);
     public Task<NotebookShareView[]> Shares(Guid notebook, CancellationToken ct) => Get<NotebookShareView[]>($"notebooks/{notebook}/shares", ct);
     public Task<NotebookShareView> Share(Guid notebook, GrantNotebookShare body, CancellationToken ct) => Post<NotebookShareView>($"notebooks/{notebook}/shares", body, ct);
     public async Task Revoke(Guid notebook, Guid id, CancellationToken ct)
@@ -96,6 +113,7 @@ public sealed class NotebookClient(HttpClient http)
             "trash_expired" => "Fristen på 30 dage er udløbet.",
             "journal_in_trash" => "Der ligger allerede et indlæg for perioden i papirkurven. Du kan gendanne det derfra.",
             "invalid_icon" => "Ikonet er ikke længere tilgængeligt. Vælg et andet.",
+            "unsupported_file_type" or "invalid_file_signature" => "Filtypen understøttes ikke. Vælg for eksempel et billede, en PDF eller en tekstfil.",
             "recipient_unavailable" => "Personen er ikke tilgængelig i LUP. Søg og vælg en modtager igen.",
             _ => response.StatusCode switch
             {
