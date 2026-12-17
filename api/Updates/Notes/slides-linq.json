@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-17",
+  "title": "Prøv LINQ i Bilbo Backends marmeladebod",
+  "description": "Åbn Slides, vælg Backend og derefter LINQ med Bilbo Backend. På slide 17 kan du ændre Idas krav med skyderne og skifte mellem Flest først og Færrest først. Se, hvordan både C#-koden og udvalget af marmelade ændrer sig.",
+  "link": { "path": "/slides/linq/#vaerksted", "label": "Prøv LINQ med Bilbo Backend" },
+  "after": {
+    "id": "slides-linq",
+    "alt": "To skydere styrer LINQ-koden og viser Blueberry og Blackberry som de to smage med flest glas."
+  },
+  "authors": ["Mathias"]
+}

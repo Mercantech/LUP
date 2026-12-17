@@ -3451,5 +3451,201 @@
       }
     ],
     "cover": "previews/linux.webp"
+  },
+  {
+    "slug": "linq",
+    "title": "LINQ med Bilbo Backend",
+    "subject": "Backend",
+    "level": "H1",
+    "description": "Hvilke to smage har Bilbo flest glas af? Byg din første LINQ-forespørgsel i C#, skift lagerkravet, og se hvordan EF Core kan sende opgaven videre til databasen.",
+    "keywords": [
+      "LINQ",
+      "Language Integrated Query",
+      "C#",
+      ".NET",
+      "Bilbo Backend",
+      "lambda",
+      "LINQ to Objects",
+      "Where",
+      "Select",
+      "OrderBy",
+      "Take",
+      "ToList",
+      "udskudt kørsel",
+      "EF Core",
+      "Entity Framework Core",
+      "PostgreSQL"
+    ],
+    "characterSlugs": [
+      "bilbo"
+    ],
+    "slides": [
+      {
+        "id": "linq",
+        "title": "LINQ med Bilbo Backend",
+        "thumbnail": "previews/linq.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Hvad vil du prøve?",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "boden",
+        "title": "Hvilke smage kan Ida købe to glas af?",
+        "thumbnail": "previews/boden.webp"
+      },
+      {
+        "id": "liste",
+        "title": "Hvad gemmer vi om én smag?",
+        "thumbnail": "previews/liste.webp"
+      },
+      {
+        "id": "loekke",
+        "title": "Først med en løkke, vi kender",
+        "thumbnail": "previews/loekke.webp"
+      },
+      {
+        "id": "hvorfor",
+        "title": "Hvad skal resultatet indeholde?",
+        "thumbnail": "previews/hvorfor.webp"
+      },
+      {
+        "id": "laes",
+        "title": "Læs fra venstre mod højre",
+        "thumbnail": "previews/laes.webp"
+      },
+      {
+        "id": "pil",
+        "title": "Hvad betyder pilen?",
+        "thumbnail": "previews/pil.webp"
+      },
+      {
+        "id": "funktion",
+        "title": "Fra en metode til en lambda",
+        "thumbnail": "previews/funktion.webp"
+      },
+      {
+        "id": "filter",
+        "title": "Hvilke varer slipper igennem?",
+        "thumbnail": "previews/filter.webp"
+      },
+      {
+        "id": "skriv",
+        "title": "Skriv selv betingelsen",
+        "thumbnail": "previews/skriv.webp"
+      },
+      {
+        "id": "select",
+        "title": "Skal Ida have hele varen eller kun navnet?",
+        "thumbnail": "previews/select.webp"
+      },
+      {
+        "id": "proev-pilen",
+        "title": "Hvad kommer ud af en lambda?",
+        "thumbnail": "previews/proev-pilen.webp"
+      },
+      {
+        "id": "faelde",
+        "title": "Filtrerer denne kode varerne?",
+        "thumbnail": "previews/faelde.webp"
+      },
+      {
+        "id": "kaede",
+        "title": "Fra fem varer til to navne",
+        "thumbnail": "previews/kaede.webp"
+      },
+      {
+        "id": "byt",
+        "title": "Hvad hvis vi tager to først?",
+        "thumbnail": "previews/byt.webp"
+      },
+      {
+        "id": "vaerksted",
+        "title": "Hvordan ændrer Idas krav svaret?",
+        "thumbnail": "previews/vaerksted.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Hvor blev lageret af?",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "et-svar",
+        "title": "Findes der en udsolgt smag?",
+        "thumbnail": "previews/et-svar.webp"
+      },
+      {
+        "id": "antal",
+        "title": "Hvor mange smage? Hvor mange glas?",
+        "thumbnail": "previews/antal.webp"
+      },
+      {
+        "id": "foerste",
+        "title": "Hvad får vi, når ingen matcher?",
+        "thumbnail": "previews/foerste.webp"
+      },
+      {
+        "id": "tid",
+        "title": "Er forespørgslen allerede kørt?",
+        "thumbnail": "previews/tid.webp"
+      },
+      {
+        "id": "genbrug",
+        "title": "To spørgsmål, én fælles regel",
+        "thumbnail": "previews/genbrug.webp"
+      },
+      {
+        "id": "to-sprog",
+        "title": "To måder at skrive den samme forespørgsel",
+        "thumbnail": "previews/to-sprog.webp"
+      },
+      {
+        "id": "byg",
+        "title": "Saml Idas forespørgsel",
+        "thumbnail": "previews/byg.webp"
+      },
+      {
+        "id": "lavt-lager",
+        "title": "Din tur i boden",
+        "thumbnail": "previews/lavt-lager.webp"
+      },
+      {
+        "id": "ef-core",
+        "title": "EF Core ♥ LINQ",
+        "thumbnail": "previews/ef-core.webp"
+      },
+      {
+        "id": "datakilde",
+        "title": "Samme spørgsmål, en ny datakilde",
+        "thumbnail": "previews/datakilde.webp"
+      },
+      {
+        "id": "sql",
+        "title": "Kan du finde C#-linjerne i SQL?",
+        "thumbnail": "previews/sql.webp"
+      },
+      {
+        "id": "transport",
+        "title": "Hvor meget skal over forbindelsen?",
+        "thumbnail": "previews/transport.webp"
+      },
+      {
+        "id": "oversaet",
+        "title": "Kan EF Core læse alle C#-metoder?",
+        "thumbnail": "previews/oversaet.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Hvornår ville du vælge en løkke?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "slut",
+        "title": "Hvad fortæller hver linje?",
+        "thumbnail": "previews/slut.webp"
+      }
+    ],
+    "cover": "previews/linq.webp"
   }
 ]

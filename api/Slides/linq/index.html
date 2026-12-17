@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LINQ med Bilbo Backend</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="imprint" hidden><img src="assets/lup.png" alt="LUP"><span>Bilbo Backend</span><button type="button" data-slide-jump="overblik">Kapitler</button><b></b><small></small></div>
+<main id="stage">
+  <section data-slide id="linq" data-title="LINQ med Bilbo Backend" data-steps="1" class="cover">
+    <div class="sun"></div><img src="assets/linq.webp" alt="Bilbo Backend sorterer bærrene til sin marmelade.">
+    <div class="title"><p class="eyebrow">C# &nbsp; / &nbsp; Bilbo Backend</p><h1>LINQ</h1>
+      <p class="lead">Fra fem slags marmelade<br>til <em>to gode bud</em></p>
+      <p data-at="0">Hvilke to smage har vi flest glas af?</p><p data-at="1">Kan vi nøjes med navnene på dem?</p>
+      <button type="button" data-slide-jump="boden">Åbn boden →</button> <button type="button" data-slide-jump="overblik">Vælg kapitel</button></div>
+
+  </section>
+
+  <section data-slide id="overblik" data-title="Hvad vil du prøve?" data-steps="0">
+    <h2>Hvad vil du prøve?</h2>
+    <div class="spread contents"><div><nav><button type="button" data-slide-jump="boden"><small>01</small><b>Idas bestilling</b><span>En liste og en løkke</span>↗</button><button type="button" data-slide-jump="laes"><small>02</small><b>Læs din første lambda</b><span>Hvad betyder pilen?</span>↗</button><button type="button" data-slide-jump="kaede"><small>03</small><b>Byg en forespørgsel</b><span>Sortering og top to</span>↗</button><button type="button" data-slide-jump="et-svar"><small>04</small><b>Få ét svar</b><span>Antal, sum eller en enkelt vare</span>↗</button><button type="button" data-slide-jump="tid"><small>05</small><b>Hvornår kører koden?</b><span>En ny smag i boden</span>↗</button><button type="button" data-slide-jump="byg"><small>06</small><b>Prøv selv</b><span>Saml kæden og find lavt lager</span>↗</button><button type="button" data-slide-jump="ef-core"><small>07</small><b>EF Core ♥ LINQ</b><span>Fra en liste til en database</span>↗</button></nav></div><div><img src="assets/jam.webp" alt="Bilbo viser et glas brombærmarmelade."></div></div>
+
+  </section>
+
+  <section data-slide id="boden" data-title="Hvilke smage kan Ida købe to glas af?" data-steps="2">
+    <h2>Hvilke smage kan Ida købe to glas af?</h2>
+    <div class="center"><p class="lead">Hver etiket viser, hvor mange glas der er på lager.</p><div class="shelf" data-mode="intro"></div><p class="readout"><span data-at="0">Vælg alle de smage, du ville tilbyde Ida.</span><span data-at="1">Blackberry &nbsp; · &nbsp; Strawberry &nbsp; · &nbsp; Blueberry</span><span data-at="2">Blueberry &nbsp; · &nbsp; Blackberry</span></p></div>
+    <footer><img src="assets/question.webp" alt=""><div><p data-at="0">»Jeg har fem smage. Peg på dem, hvor jeg kan sælge <b>mindst to glas</b>. Tæller præcis to også med?«</p>
+      <p data-at="1">Ja. Strawberry har lige præcis to. <b>Nu vil Ida kun se to forslag</b>, og den smag med flest glas skal stå først.</p>
+      <p data-at="2">Blueberry har otte glas, og Blackberry har fem. Nu skal vi have <b>C# til at finde navnene</b>, også når lageret ændrer sig.</p></div></footer>
+  </section>
+
+  <section data-slide id="liste" data-title="Hvad gemmer vi om én smag?" data-steps="2" data-preview="1">
+    <h2>Hvad gemmer vi om én smag?</h2>
+    <div class="spread"><div><pre data-syntax="csharp" data-syntax-theme="dark">List&lt;Jam&gt; jams = [
+    new Jam("Blackberry", 5),
+    new Jam("Raspberry", 0),
+    <mark data-lit="1">new Jam("Strawberry", 2),</mark>
+    new Jam("Blueberry", 8),
+    new Jam("Apricot", 1)
+];
+
+record Jam(string Name, int Stock);</pre></div><div><div class="sample"><div class="shelf" data-mode="sample"></div><div><div data-at="0"><strong>1</strong> objekt<br>pr. smag</div><div data-at="1"><code data-syntax="csharp">j.Name</code><br><code data-syntax="csharp">"Strawberry"</code></div><div data-at="2"><code data-syntax="csharp">j.Stock</code><br><code data-syntax="csharp">2</code></div></div></div><p><code data-syntax="csharp">jams</code> er hele listen.<br><code data-syntax="csharp">j</code> er én vare ad gangen.</p></div></div>
+    <footer><img src="assets/jam.webp" alt=""><div><p data-at="0"><code data-syntax="csharp">Jam</code> beskriver én smag med et navn og et heltal. <code data-syntax="csharp">List&lt;Jam&gt;</code> samler de fem varer i hukommelsen. Vi behøver ingen database.</p>
+      <p data-at="1">Når <code data-syntax="csharp">j</code> er Strawberry, giver <code data-syntax="csharp">j.Name</code> teksten <code data-syntax="csharp">"Strawberry"</code>. Punktummet vælger en egenskab på varen.</p>
+      <p data-at="2"><code data-syntax="csharp">j.Stock</code> giver tallet <code data-syntax="csharp">2</code>. Det er dét tal, vi kan sammenligne med Idas ønske. Hvilken linje i listen svarer til nul glas?</p></div></footer>
+  </section>
+
+  <section data-slide id="loekke" data-title="Først med en løkke, vi kender" data-steps="5" data-preview="3">
+    <h2>Først med en løkke, vi kender</h2>
+    <div class="spread"><div><pre data-syntax="csharp" data-syntax-theme="dark">var manual = new List&lt;string&gt;();
+foreach (var j in jams)
+{
+    if (j.Stock &gt;= 2)
+    {
+        manual.Add(j.Name);
+    }
+}</pre></div><div><p class="eyebrow">Aktuel vare</p><div class="loop-row"><div class="shelf" data-mode="loop"></div><div class="condition"></div></div><p class="eyebrow">I listen &nbsp; <code data-syntax="csharp">manual</code></p><p class="receipt"></p></div></div>
+    <footer><img src="assets/focused.webp" alt=""><div><p data-at="0">Vi starter med en tom liste. <code data-syntax="csharp">foreach</code> tager én vare ad gangen. Hvad sker der med den første?</p>
+      <p data-at="1">Fem er mindst to. <code data-syntax="csharp">if</code> lukker os ind i blokken, og <code data-syntax="csharp">Add</code> gemmer navnet Blackberry.</p>
+      <p data-at="2">Nul er for lidt. Raspberry kommer aldrig ned til <code data-syntax="csharp">Add</code>. Listen med navne er uændret.</p>
+      <p data-at="3">To er nok. Med <code data-syntax="csharp">&gt;</code> ville Strawberry blive sorteret fra. Vi bruger <code data-syntax="csharp">&gt;=</code> for at få den med.</p>
+      <p data-at="4">Otte er nok. Blueberry kommer sidst af de tre, fordi løkken følger rækkefølgen i <code data-syntax="csharp">jams</code>.</p>
+      <p data-at="5">Ét glas er for lidt. Vi har nu tre navne. Hvordan kan vi gøre det tydeligt, <b>hvilken regel</b> der udvalgte dem?</p></div></footer>
+  </section>
+
+  <section data-slide id="hvorfor" data-title="Hvad skal resultatet indeholde?" data-steps="3" data-preview="1">
+    <h2>Hvad skal resultatet indeholde?</h2>
+    <div class="spread"><div><h3>Med en løkke</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var manual = new List&lt;string&gt;();
+foreach (var j in jams)
+{
+    <mark data-lit="1">if (j.Stock &gt;= 2)</mark>
+    {
+        <mark data-lit="2">manual.Add(j.Name);</mark>
+    }
+}</pre></div><div><h3>Med LINQ</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var available = jams
+    <mark data-lit="1">.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    <mark data-lit="2">.Select(j =&gt; j.Name)</mark>
+    <mark data-lit="3">.ToList();</mark></pre><p class="readout"><span data-at="0">Kan du genkende reglen?</span><span data-at="1">Hvilke varer?</span><span data-at="2">Hvilken del af varen?</span><span data-at="3">Blackberry, Strawberry, Blueberry</span></p></div></div>
+    <footer><img src="assets/idea.webp" alt=""><div><p data-at="0"><b>LINQ</b> står for <i>Language Integrated Query</i>. Du kan stille spørgsmål til data direkte i C#. Begge løsninger gennemgår stadig varer.</p>
+      <p data-at="1"><code data-syntax="csharp">Where</code> samler filteret ét sted. Skal Ida bruge tre glas, retter vi tallet i betingelsen.</p>
+      <p data-at="2"><code data-syntax="csharp">Select</code> beskriver, hvad vi vil have fra hver vare. Skal vi bruge antal i stedet, kan vi skifte <code data-syntax="csharp">j.Name</code> til <code data-syntax="csharp">j.Stock</code>.</p>
+      <p data-at="3"><code data-syntax="csharp">ToList()</code> samler svarene i en ny liste. Vi kan føje sortering til kæden uden selv at styre en ekstra løkke eller hjælpeliste.</p></div></footer>
+  </section>
+
+  <section data-slide id="laes" data-title="Læs fra venstre mod højre" data-steps="4" data-preview="3">
+    <h2>Læs fra venstre mod højre</h2>
+    <div class="center"><p class="eyebrow">Metodesyntaks</p><pre class="jumbo" data-syntax="csharp" data-syntax-theme="dark"><mark data-lit="1">jams</mark><mark data-lit="2">.Where</mark>(<mark data-lit="3">j =&gt; j.Stock &gt;= 2</mark>)<mark data-lit="4">;</mark></pre><div class="explain"><div data-at="0">Hvor er listen? Hvor er kravet?</div><div data-at="1"><b>jams</b> er kilden. Den indeholder fem varer.</div><div data-at="2"><b>.Where(…)</b> kalder en metode, der filtrerer varer.</div><div data-at="3">Mellem parenteserne ligger reglen for <b>én</b> vare.</div><div data-at="4">Et semikolon afslutter sætningen. Vil vi bruge svaret, gemmer vi det.</div></div><div data-at="4"><pre class="slim" data-syntax="csharp" data-syntax-theme="dark">var query = jams.Where(j =&gt; j.Stock &gt;= 2);</pre></div></div>
+    <footer><img src="assets/linq.webp" alt=""><div><p data-at="0">Læs udtrykket højt. »Tag listen, og behold de varer, der har mindst to glas.« Vi skiller det ad i fire bidder.</p>
+      <p data-at="1">Vi arbejder med <b>LINQ to Objects</b>. C# kan læse elementerne i listen ét ad gangen.</p>
+      <p data-at="2"><code data-syntax="csharp">using System.Linq;</code> giver adgang til udvidelsesmetoder som <code data-syntax="csharp">Where</code>. De kan kaldes på listen. Mange .NET-projekter importerer allerede navnerummet.</p>
+      <p data-at="3">En <b>lambda</b> er en lille funktion uden navn. <code data-syntax="csharp">Where</code> bruger dens ja eller nej til at afgøre, om varen skal med.</p>
+      <p data-at="4"><code data-syntax="csharp">var</code> lader C# finde typen. <code data-syntax="csharp">query</code> er en opskrift på en række af varer. Den oprindelige liste har stadig fem elementer.</p></div></footer>
+  </section>
+
+  <section data-slide id="pil" data-title="Hvad betyder pilen?" data-steps="4" data-preview="2">
+    <h2>Hvad betyder pilen?</h2>
+    <div class="center"><div class="lambda"><pre class="jumbo" data-syntax="csharp" data-syntax-theme="dark"><mark data-lit="1">j</mark>  <mark data-lit="2">=&gt;</mark>  <mark data-lit="3">j.Stock &gt;= 2</mark></pre></div>
+    <div class="lambda-parts"><span>Én vare</span><span>giver</span><span>Et ja eller nej</span></div>
+    <div class="explain"><div data-at="0">Læs den som en funktion. Hvad får den ind, og hvad kommer der ud?</div><div data-at="1"><code data-syntax="csharp">j</code> er det lokale navn på en <code data-syntax="csharp">Jam</code>. Du bestemmer navnet.</div><div data-at="2"><code data-syntax="csharp">=&gt;</code> adskiller parameteren fra det udtryk, funktionen beregner.</div><div data-at="3"><code data-syntax="csharp">&gt;=</code> sammenligner to tal. Svaret er enten <code data-syntax="csharp">true</code> eller <code data-syntax="csharp">false</code>.</div><div data-at="4"><pre class="slim" data-syntax="csharp" data-syntax-theme="dark">jam =&gt; jam.Stock &gt;= 2</pre></div></div></div>
+    <footer><img src="assets/thinking.webp" alt=""><div><p data-at="0">I <code data-syntax="csharp">Where</code> får funktionen én vare og skal give en værdi af typen <code data-syntax="csharp">bool</code>. Lad os læse de tre dele.</p>
+      <p data-at="1">Hver gang funktionen kaldes, står <code data-syntax="csharp">j</code> for den vare, vi lige nu undersøger.</p>
+      <p data-at="2">Pilen <code data-syntax="csharp">=&gt;</code> kan du læse som »giver«. Venstre side er input. Højre side beskriver resultatet.</p>
+      <p data-at="3">Pas på rækkefølgen af tegnene. <code data-syntax="csharp">=&gt;</code> er pilen. <code data-syntax="csharp">&gt;=</code> betyder større end eller lig med.</p>
+      <p data-at="4"><code data-syntax="csharp">jam</code> virker lige så godt som <code data-syntax="csharp">j</code>, når vi retter navnet på <b>begge sider</b>. Lagerkravet og resultatet er uændret.</p></div></footer>
+  </section>
+
+  <section data-slide id="funktion" data-title="Fra en metode til en lambda" data-steps="2" data-preview="2">
+    <h2>Fra en metode til en lambda</h2>
+    <div class="spread method"><div><h3>Med et navn</h3><pre data-syntax="csharp" data-syntax-theme="dark">bool HasEnough(Jam j)
+{
+    return j.Stock &gt;= 2;
+}
+
+var query = jams
+    .Where(HasEnough);</pre></div><div><h3>Inde i kaldet</h3><div data-at="0"><p>Hvilken del af metoden afgør, om varen kommer med?</p><img src="assets/thinking.webp" alt=""></div><div data-at="1"><pre data-syntax="csharp" data-syntax-theme="dark">var query = jams
+    .Where((Jam j) =&gt;
+    {
+        return j.Stock &gt;= 2;
+    });</pre></div><div data-at="2"><pre data-syntax="csharp" data-syntax-theme="dark">var query = jams
+    .Where(j =&gt; j.Stock &gt;= 2);</pre><p>Samme regel, skrevet som ét udtryk.</p></div></div></div>
+    <footer><img src="assets/linq.webp" alt=""><div><p data-at="0">Når vi skriver <code data-syntax="csharp">HasEnough</code> uden parenteser, giver vi funktionen videre. <code data-syntax="csharp">Where</code> kan kalde den med hver vare.</p>
+      <p data-at="1">Nu står parameter og krop direkte inde i <code data-syntax="csharp">Where</code>. Pilen overtager pladsen mellem de to.</p>
+      <p data-at="2">C# kender typen fra listen. Når kroppen er ét udtryk, kan vi udelade både klammer og <code data-syntax="csharp">return</code>.</p></div></footer>
+  </section>
+
+  <section data-slide id="filter" data-title="Hvilke varer slipper igennem?" data-steps="5" data-preview="3">
+    <h2>Hvilke varer slipper igennem?</h2>
+    <div class="center"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">jams.Where(j =&gt; j.Stock &gt;= 2)</pre><div class="shelf" data-mode="filter"></div><p class="readout condition"></p></div>
+    <footer><img src="assets/linq.webp" alt=""><div><p data-at="0">Forestil dig, at vi læser hele resultatet med <code data-syntax="csharp">foreach</code>. Gæt, om den første vare kommer med.</p>
+      <p data-at="1"><code data-syntax="csharp">5 &gt;= 2</code> er <code data-syntax="csharp">true</code>. Blackberry går videre som en hel <code data-syntax="csharp">Jam</code>.</p>
+      <p data-at="2"><code data-syntax="csharp">0 &gt;= 2</code> er <code data-syntax="csharp">false</code>. Raspberry springes over. Der er stadig fem varer i <code data-syntax="csharp">jams</code>.</p>
+      <p data-at="3"><code data-syntax="csharp">2 &gt;= 2</code> er <code data-syntax="csharp">true</code>. Lighedstegnet får Strawberry med.</p>
+      <p data-at="4"><code data-syntax="csharp">8 &gt;= 2</code> er <code data-syntax="csharp">true</code>. Tre varer har nu klaret testen.</p>
+      <p data-at="5"><code data-syntax="csharp">1 &gt;= 2</code> er <code data-syntax="csharp">false</code>. De tre varer står i samme indbyrdes rækkefølge som i kilden.</p></div></footer>
+  </section>
+
+  <section data-slide id="skriv" data-title="Skriv selv betingelsen" data-steps="0">
+    <h2>Skriv selv betingelsen</h2>
+    <div class="spread"><div><h3>Find udsolgte smage</h3><p>Bilbo vil have alle varer med <b>præcis nul glas</b>. Skriv sammenligningen efter pilen.</p>
+    <div class="editor" data-syntax-theme="dark"><code data-syntax="csharp">jams.Where(j =&gt; </code><input id="predicate" aria-label="Betingelse efter pilen" spellcheck="false" autocomplete="off" placeholder="…" maxlength="48"><code data-syntax="csharp">)</code></div>
+    <div class="tools"><button class="primary" type="button" id="check">Tjek svar</button><button type="button" id="hint">Få et tip</button><button type="button" class="reset">Nulstil</button></div></div><div><div class="answer-shelf"><div class="shelf" data-mode="input"></div></div><div role="status" class="feedback">Brug <code data-syntax="csharp">j.Stock</code>, en sammenligning og et heltal.</div></div></div>
+    <footer><img src="assets/debugging.webp" alt=""><div><p data-at="0">Prøv også at finde en betingelse, der virker i dag, men ville give et andet svar ved et negativt lager. Her øver vi én simpel sammenligning.</p></div></footer>
+  </section>
+
+  <section data-slide id="select" data-title="Skal Ida have hele varen eller kun navnet?" data-steps="2" data-preview="1">
+    <h2>Skal Ida have hele varen eller kun navnet?</h2>
+    <div class="center"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">jams.Where(j =&gt; j.Stock &gt;= 2)
+    .Select(j =&gt; <span data-at="0 1">j.Name</span><span data-at="2">j.Stock</span>)</pre><div class="shelf" data-mode="select"></div><p class="readout"><span data-at="0"><code data-syntax="csharp">IEnumerable&lt;Jam&gt;</code></span><span data-at="1"><code data-syntax="csharp">IEnumerable&lt;string&gt;</code></span><span data-at="2"><code data-syntax="csharp">IEnumerable&lt;int&gt;</code></span></p></div>
+    <footer><img src="assets/focused.webp" alt=""><div><p data-at="0">Efter <code data-syntax="csharp">Where</code> har vi en følge af tre <b>varer</b>. <code data-syntax="csharp">IEnumerable&lt;Jam&gt;</code> betyder, at vi kan gå gennem dem én efter én.</p>
+      <p data-at="1"><code data-syntax="csharp">Select</code> beregner én ny værdi pr. vare. <code data-syntax="csharp">j.Name</code> giver en tekst. Tre varer bliver til tre navne. Det kaldes en <b>projektion</b>.</p>
+      <p data-at="2">Skifter vi til <code data-syntax="csharp">j.Stock</code>, får vi tre heltal. Hvorfor kan vi ikke længere læse <code data-syntax="csharp">j.Stock</code> efter at have valgt navnene?</p></div></footer>
+  </section>
+
+  <section data-slide id="proev-pilen" data-title="Hvad kommer ud af en lambda?" data-steps="0">
+    <h2>Hvad kommer ud af en lambda?</h2>
+    <div class="center">
+      <div class="transformer">
+        <div><p class="eyebrow">Én vare</p><div class="shelf" data-mode="argument"></div></div>
+        <div class="function"><pre data-syntax="csharp" data-syntax-theme="dark"></pre><p class="calculation"></p></div>
+        <div><p class="eyebrow">Resultat</p><div class="output" aria-live="polite"></div></div>
+      </div>
+      <div class="tools">
+        <button type="button" class="primary" id="next-jam">Næste vare →</button>
+        <button type="button" data-expression="0">Mindst to?</button>
+        <button type="button" data-expression="1">Navn</button>
+        <button type="button" data-expression="2">Antal glas</button>
+        <button type="button" class="reset">Nulstil</button>
+      </div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><div><p>Skift mellem de tre udtryk. Hvilket kan du bruge som betingelse i <code data-syntax="csharp">Where</code>? Forudsig svaret for Raspberry, før du vælger <b>Næste vare</b>.</p></div></footer>
+  </section>
+
+  <section data-slide id="faelde" data-title="Filtrerer denne kode varerne?" data-steps="0">
+    <h2>Filtrerer denne kode varerne?</h2>
+    <div class="spread"><div><pre data-syntax="csharp" data-syntax-theme="dark">var flags = jams
+    .Select(j =&gt; j.Stock &gt;= 2)
+    .ToList();</pre><p>Hvor mange elementer har <code data-syntax="csharp">flags</code>? Hvilken type har de?</p></div><div><div class="quiz"><button type="button" data-feedback="Det ville Where give. Select beholder en plads til hver af de fem varer.">Tre varer af typen <code data-syntax="csharp">Jam</code></button><button type="button" data-feedback="Ja. Hver vare giver sit eget svar. I rækkefølge får du true, false, true, true, false." data-correct>Fem værdier af typen <code data-syntax="csharp">bool</code></button><button type="button" data-feedback="Navnet indgår slet ikke i udtrykket. Kig på resultatet af sammenligningen.">Tre navne af typen <code data-syntax="csharp">string</code></button><div class="feedback" role="status">Vælg et svar og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/skeptical.webp" alt=""><div><p data-at="0">Vælg først dit bud. Hvis du skifter <code data-syntax="csharp">Select</code> ud med <code data-syntax="csharp">Where</code>, hvad ændrer sig så ved både antallet og typen?</p></div></footer>
+  </section>
+
+  <section data-slide id="kaede" data-title="Fra fem varer til to navne" data-steps="5" data-preview="2">
+    <h2>Fra fem varer til to navne</h2>
+    <div class="spread chain"><div><pre class="chain-code" data-syntax="csharp" data-syntax-theme="dark"><mark data-lit="0">var names = jams</mark>
+    <mark data-lit="1">.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    <mark data-lit="2">.OrderByDescending(j =&gt; j.Stock)</mark>
+    <mark data-lit="3">.Take(2)</mark>
+    <mark data-lit="4">.Select(j =&gt; j.Name)</mark>
+    <mark data-lit="5">.ToList();</mark></pre></div><div><p class="eyebrow">Efter det markerede led</p><div class="chain-view"><div class="shelf" data-mode="chain"></div></div><div class="readout"></div></div></div>
+    <footer><img src="assets/linq.webp" alt=""><div><p data-at="0">Vi følger det <b>logiske</b> resultat efter hvert led. Der opstår først en ny liste til sidst. Hvad betyder det første punktum?</p>
+      <p data-at="1"><code data-syntax="csharp">Where</code> beholder de tre varer med mindst to glas. Vi skal nu finde de to største lagre blandt dem.</p>
+      <p data-at="2"><code data-syntax="csharp">OrderByDescending</code> sorterer fra flest til færrest. <code data-syntax="csharp">j.Stock</code> er den værdi, vi sorterer efter. <code data-syntax="csharp">OrderBy</code> ville vende rækkefølgen her.</p>
+      <p data-at="3"><code data-syntax="csharp">Take(2)</code> tager højst to varer fra starten. Hvis kun én opfylder kravet, får vi kun én.</p>
+      <p data-at="4"><code data-syntax="csharp">Select</code> sender kun navnene videre. Vi har nu en følge af tekster, som endnu ikke er samlet i en liste.</p>
+      <p data-at="5"><code data-syntax="csharp">ToList()</code> læser forespørgslen og gemmer navnene i en <code data-syntax="csharp">List&lt;string&gt;</code>. Idas svar er <b>Blueberry og Blackberry</b>.</p></div></footer>
+  </section>
+
+  <section data-slide id="byt" data-title="Hvad hvis vi tager to først?" data-steps="2" data-preview="1">
+    <h2>Hvad hvis vi tager to først?</h2>
+    <div class="center"><p>Efter filteret står varerne i rækkefølgen <b>Blackberry 5</b>, <b>Strawberry 2</b>, <b>Blueberry 8</b>.</p>
+<div class="lanes"><div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">.Take(2)
+.OrderByDescending(j =&gt; j.Stock)</pre><div class="shelf mini" data-mode="early"></div></div><div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">.OrderByDescending(j =&gt; j.Stock)
+.Take(2)</pre><div class="shelf mini" data-mode="late"></div></div></div>
+<div class="tools"><button type="button" data-slide-step="0">Udgangspunkt</button><button type="button" data-slide-step="1">Første led</button><button type="button" data-slide-step="2">Begge led</button></div></div>
+    <footer><img src="assets/surprised.webp" alt=""><div><p data-at="0">Begge forslag starter efter samme <code data-syntax="csharp">Where</code>. Forudsig, om Blueberry med otte glas får en plads i begge resultater.</p>
+      <p data-at="1">Øverst ryger Blueberry ud, før vi når at sortere. Nederst får alle tre varer lov at konkurrere.</p>
+      <p data-at="2"><code data-syntax="csharp">Take(2)</code> betyder de to <b>første</b>. Vil vi have de to <b>største</b>, skal vi sortere før vi begrænser. Prøv trinnene igen.</p></div></footer>
+  </section>
+
+  <section data-slide id="vaerksted" data-title="Hvordan ændrer Idas krav svaret?" data-steps="0">
+    <h2>Hvordan ændrer Idas krav svaret?</h2>
+    <div class="spread lab"><div><div class="controls"><label for="minimum">Mindst <output for="minimum">2</output> glas</label><input id="minimum" type="range" min="0" max="9" value="2">
+<label for="limit">Højst <output for="limit">2</output> forslag</label><input id="limit" type="range" min="1" max="5" value="2">
+<div class="tools"><button id="order" type="button">Flest først</button><button type="button" class="reset">Nulstil</button></div></div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark" id="live-code">var names = jams
+    .Where(j =&gt; j.Stock &gt;= 2)
+    .OrderByDescending(j =&gt; j.Stock)
+    .Take(2)
+    .Select(j =&gt; j.Name)
+    .ToList();</pre></div><div><p class="eyebrow">Idas udvalg</p><div class="shelf" data-mode="lab"></div><p class="result" aria-live="polite"></p></div></div>
+    <footer><img src="assets/question.webp" alt=""><div><p data-at="0">Træk i skyderne. Kan du få <b>Strawberry til at stå først</b> uden at ændre kravet om mindst to? Prøv derefter et krav på ni glas.</p></div></footer>
+  </section>
+
+  <section data-slide id="fejl" data-title="Hvor blev lageret af?" data-steps="2" data-preview="1">
+    <h2>Hvor blev lageret af?</h2>
+    <div class="spread">
+      <div><h3>Kan koden bygges?</h3>
+        <pre data-syntax="csharp" data-syntax-theme="dark">var names = jams
+    <mark data-lit="1">.Select(j =&gt; j.Name)</mark>
+    .Where(j =&gt; <mark data-lit="1">j.Stock</mark> &gt;= 2)
+    .ToList();</pre>
+      </div>
+      <div>
+        <div data-at="0"><p>Læs linjerne oppefra og ned. Hvilken type har <code data-syntax="csharp">j</code> i hver af de to lambdaer?</p></div>
+        <div data-at="1"><h3>C# finder fejlen før kørsel</h3>
+          <pre class="compact" data-syntax="text" data-syntax-theme="dark">CS1061: 'string' does not contain
+a definition for 'Stock'</pre>
+          <p>Efter <code data-syntax="csharp">Select</code> har vi en tekst som <code data-syntax="csharp">"Blackberry"</code>. En tekst har ingen lagerbeholdning.</p>
+        </div>
+        <div data-at="2"><h3>Filtrér, mens du har varen</h3>
+          <pre data-syntax="csharp" data-syntax-theme="dark">var names = jams
+    <mark data-lit="2">.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    .Select(j =&gt; j.Name)
+    .ToList();</pre>
+        </div>
+      </div>
+    </div>
+    <footer><img src="assets/debugging.webp" alt=""><div>
+      <p data-at="0">Begge funktioner bruger navnet <code data-syntax="csharp">j</code>. Betyder det, at de får den samme slags input?</p>
+      <p data-at="1">C# kender typen efter hvert led. Det er derfor, editoren kan foreslå de rigtige egenskaber og markere en fejl, før programmet starter.</p>
+      <p data-at="2">Nu får begge funktioner en <code data-syntax="csharp">Jam</code>. Først når vi er færdige med at bruge lageret, vælger vi navnet.</p>
+    </div></footer>
+  </section>
+
+  <section data-slide id="et-svar" data-title="Findes der en udsolgt smag?" data-steps="2" data-preview="2">
+    <h2>Findes der en udsolgt smag?</h2>
+    <div class="center"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">bool soldOut = jams.Any(j =&gt; j.Stock == 0);</pre><div class="shelf" data-mode="any"></div><p class="readout condition"></p></div>
+    <footer><img src="assets/listening.webp" alt=""><div><p data-at="0"><code data-syntax="csharp">Any</code> har kun brug for ét eksempel, som opfylder reglen. Hvor langt skal den lede i vores liste?</p>
+      <p data-at="1">Blackberry har fem glas. Det giver <code data-syntax="csharp">false</code> for denne vare. Vi ved endnu ikke, om en af de andre er udsolgt.</p>
+      <p data-at="2">Raspberry har nul. <code data-syntax="csharp">Any</code> returnerer <code data-syntax="csharp">true</code> med det samme. De sidste tre behøver vi slet ikke undersøge.</p></div></footer>
+  </section>
+
+  <section data-slide id="antal" data-title="Hvor mange smage? Hvor mange glas?" data-steps="2" data-preview="2">
+    <h2>Hvor mange smage? Hvor mange glas?</h2>
+    <div class="center"><div class="total-row"><div data-at="0"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">jams.Count(j =&gt; j.Stock &gt;= 2)</pre></div><div data-at="1"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">jams.Count(j =&gt; j.Stock &gt;= 2)</pre></div><div data-at="2"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">jams.Sum(j =&gt; j.Stock)</pre></div></div><div class="shelf" data-mode="sum"></div><p class="readout condition"></p></div>
+    <footer><img src="assets/thinking.webp" alt=""><div><p data-at="0">Ida vil vide, hvor mange smage der har mindst to glas. Skal vi lægge tallene sammen eller tælle varer?</p>
+      <p data-at="1"><code data-syntax="csharp">Count</code> tæller de varer, der opfylder kravet. Skal vi i stedet finde <b>alle glas i hele boden</b>, hvad skal vi så lægge sammen?</p>
+      <p data-at="2"><code data-syntax="csharp">Sum</code> lægger én værdi fra hver vare til totalen. Spørgsmålet afgør, om vi skal bruge <code data-syntax="csharp">Any</code>, <code data-syntax="csharp">Count</code> eller <code data-syntax="csharp">Sum</code>.</p></div></footer>
+  </section>
+
+  <section data-slide id="foerste" data-title="Hvad får vi, når ingen matcher?" data-steps="2" data-preview="1">
+    <h2>Hvad får vi, når ingen matcher?</h2>
+    <div class="spread"><div><h3>Første match</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var match = jams.FirstOrDefault(
+    j =&gt; j.Stock &gt;= 2);
+
+Console.WriteLine(
+    match?.Name ?? "none");</pre><p class="readout"><span data-from="1"><code data-syntax="csharp">"Blackberry"</code></span></p></div><div><h3>Et umuligt krav</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var match = jams.FirstOrDefault(
+    j =&gt; j.Stock &gt;= 9);
+
+Console.WriteLine(
+    match?.Name ?? "none");</pre><p class="readout"><span data-at="2"><code data-syntax="csharp">"none"</code></span></p></div></div>
+    <footer><img src="assets/debugging.webp" alt=""><div><p data-at="0"><code data-syntax="csharp">FirstOrDefault</code> giver den første vare, der passer, eller typens standardværdi. Hvad bliver skrevet i de to eksempler?</p>
+      <p data-at="1">Blackberry står først i listen og har fem. <code data-syntax="csharp">FirstOrDefault</code> søger i den rækkefølge, vi giver den. Den finder ikke selv det største lager.</p>
+      <p data-at="2">Ingen når ni. <code data-syntax="csharp">Jam</code> er her en referencetype, så vi får <code data-syntax="csharp">null</code>. <code data-syntax="csharp">?.</code> tjekker for null, og <code data-syntax="csharp">??</code> vælger reserveværdien. <code data-syntax="csharp">First</code> ville have kastet en undtagelse.</p></div></footer>
+  </section>
+
+  <section data-slide id="tid" data-title="Er forespørgslen allerede kørt?" data-steps="4" data-preview="3">
+    <h2>Er forespørgslen allerede kørt?</h2>
+    <div class="spread"><div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark"><mark data-lit="0">var copy = jams.ToList();</mark>
+<mark data-lit="1">var query = copy.Where(</mark>
+    <mark data-lit="1">j =&gt; j.Stock &gt;= 2);</mark>
+
+<mark data-lit="2">var snapshot = query.ToList();</mark>
+<mark data-lit="3">copy.Add(new Jam("Cherry", 4));</mark>
+
+<mark data-lit="4">Console.WriteLine(query.Count());</mark>
+<mark data-lit="4">Console.WriteLine(snapshot.Count);</mark></pre></div><div><div class="timeline"><div><span>Varer i <code data-syntax="csharp">copy</code></span><b>5</b></div><div><span>Ny optælling<br><code data-syntax="csharp">query.Count()</code></span><b>?</b></div><div><span>Gemt liste<br><code data-syntax="csharp">snapshot.Count</code></span><b>?</b></div></div></div></div>
+    <footer><img src="assets/surprised.webp" alt=""><div><p data-at="0">Vi bruger en kopi af listen, så vi kan tilføje en smag uden at ændre vores oprindelige eksempel.</p>
+      <p data-at="1"><code data-syntax="csharp">Where</code> beskriver reglen. Den tester først varerne, når vi begynder at læse resultatet. Det kaldes <b>udskudt kørsel</b>.</p>
+      <p data-at="2"><code data-syntax="csharp">ToList()</code> læser nu alle match og gemmer tre elementer. Vi har gemt, hvilke varer der var med, uden at kopiere hvert objekt i dybden.</p>
+      <p data-at="3">Bilbo sætter Cherry på listen med fire glas. Gæt de to tal, før du går videre.</p>
+      <p data-at="4"><code data-syntax="csharp">Count()</code> kører filteret igen og finder fire. <code data-syntax="csharp">Count</code> på den gemte liste læser antallet tre. Cherry er kun tilføjet til <code data-syntax="csharp">copy</code>.</p></div></footer>
+  </section>
+
+  <section data-slide id="genbrug" data-title="To spørgsmål, én fælles regel" data-steps="2" data-preview="1">
+    <h2>To spørgsmål, én fælles regel</h2>
+    <div class="center"><div class="fork"><pre class="wide" data-syntax="csharp" data-syntax-theme="dark">var inStock = jams.Where(j =&gt; j.Stock &gt;= 2);</pre><div data-from="1"><div class="branches"><div><h3>Ida vil se navnene</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var labels = inStock
+    .Select(j =&gt; j.Name)
+    .ToList();</pre><p>Blackberry, Strawberry, Blueberry</p></div><div><h3>Bilbo vil tælle glassene</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var jars = inStock
+    .Sum(j =&gt; j.Stock);</pre><p><span data-at="2"><code data-syntax="csharp">5 + 2 + 8</code> giver 15 glas</span></p></div></div></div></div></div>
+    <footer><img src="assets/idea.webp" alt=""><div><p data-at="0">Begge spørgsmål gælder kun smage med mindst to glas. Vi kan navngive filteret og bygge videre på det to steder.</p>
+      <p data-at="1">Ida får navnene. Bilbo lægger antal sammen for de samme smage. Er der stadig 16 glas i dette udsnit?</p>
+      <p data-at="2">Apricot med ét glas mangler. Reglen er skrevet én gang, men køres to gange. Vil du genbruge samme udvalg, kan du gemme det med <code data-syntax="csharp">ToList()</code>.</p></div></footer>
+  </section>
+
+  <section data-slide id="to-sprog" data-title="To måder at skrive den samme forespørgsel" data-steps="3" data-preview="2" class="alternatives">
+    <h2>To måder at skrive den samme forespørgsel</h2>
+    <div class="spread"><div><h3>Metodesyntaks</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var ranked = jams
+    <mark data-lit="1">.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    <mark data-lit="2">.OrderByDescending(j =&gt; j.Stock)</mark>
+    <mark data-lit="3">.Select(j =&gt; j.Name);</mark></pre></div><div><h3>Forespørgselssyntaks</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var ranked =
+    from j in jams
+    <mark data-lit="1">where j.Stock &gt;= 2</mark>
+    <mark data-lit="2">orderby j.Stock descending</mark>
+    <mark data-lit="3">select j.Name;</mark></pre></div></div><div class="under"><div data-at="3"><pre class="slim" data-syntax="csharp" data-syntax-theme="dark">var names = ranked.Take(2).ToList();</pre></div></div>
+    <footer><img src="assets/focused.webp" alt=""><div><p data-at="0">Begge dele er C#. Oversætteren omskriver forespørgselssyntaksen til metodekald. Find de linjer, der passer sammen.</p>
+      <p data-at="1"><code data-syntax="csharp">from j in jams</code> navngiver varen. Det navn bruger vi i <code data-syntax="csharp">where</code> uden at skrive pilen.</p>
+      <p data-at="2"><code data-syntax="csharp">descending</code> betyder faldende. Begge løsninger begynder med den højeste værdi af <code data-syntax="csharp">Stock</code>.</p>
+      <p data-at="3"><code data-syntax="csharp">select j.Name</code> giver navnet. Til <code data-syntax="csharp">Take</code> bruger vi stadig en metode. Her udvælger vi navne før <code data-syntax="csharp">Take</code>, med samme to navne som resultat.</p></div></footer>
+  </section>
+
+  <section data-slide id="byg" data-title="Saml Idas forespørgsel" data-steps="0">
+    <h2>Saml Idas forespørgsel</h2>
+    <div class="spread"><div><p>Mindst to glas. Flest først. Tag to varer, vælg navnene, og gem listen.</p>
+    <div class="puzzle"></div><div class="tools"><button type="button" class="undo">Fortryd</button><button type="button" class="reset">Nulstil</button></div></div><div><div class="slots"><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var names = jams</pre></div><div class="feedback" role="status">Vælg først det led, der tjekker Idas krav til lageret.</div></div></div>
+    <footer><img src="assets/listening.webp" alt=""><div><p data-at="0">Tryk på linjerne i den rækkefølge, du vil bruge dem. Du kan fortryde et valg. Vi øver én bestemt løsning, og der findes andre korrekte kæder.</p></div></footer>
+  </section>
+
+  <section data-slide id="lavt-lager" data-title="Din tur i boden" data-steps="2">
+    <h2>Din tur i boden</h2>
+    <div class="center"><p class="lead">Vis navnene på smage med <b>ét eller to glas</b>. Færrest først.</p><div data-at="0"><div class="shelf" data-mode="all"></div></div>
+    <div data-from="1"><div class="spread"><div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var lowStock = jams
+    .Where(j =&gt; j.Stock &gt; 0 &amp;&amp;
+                j.Stock &lt;= 2)
+    .OrderBy(j =&gt; j.Stock)
+    .Select(j =&gt; j.Name)
+    .ToList();</pre></div><div><div class="shelf" data-mode="low"></div><p class="readout"><span data-at="2">Apricot, Strawberry</span></p></div></div></div></div>
+    <footer><img src="assets/debugging.webp" alt=""><div><p data-at="0">Skriv kæden i <code data-syntax="csharp">Program.cs</code> eller på papir. Gæt de to navne i den rigtige rækkefølge, før du ser Bilbos løsning.</p>
+      <p data-at="1"><code data-syntax="csharp">&amp;&amp;</code> betyder, at begge krav skal være opfyldt. Nul er udsolgt, og tre er for mange. Hvilken metode placerer det mindste lager først?</p>
+      <p data-at="2"><code data-syntax="csharp">OrderBy</code> sorterer stigende. Flyt grænsen fra to til fem i dit eget program. Hvor i resultatet forventer du at finde Blackberry?</p></div></footer>
+  </section>
+
+  <section data-slide id="ef-core" data-title="EF Core ♥ LINQ" data-steps="1" class="cover bridge">
+    <div class="sun"></div><img src="assets/ef-core.webp" alt="Bilbo forbinder sin liste med en database.">
+    <div class="title"><p class="eyebrow">Næste skridt &nbsp; / &nbsp; Databaser</p>
+    <h1>EF Core<br><i>♥</i> LINQ</h1><p data-at="0">Hvad nu, hvis lageret ligger i en database?</p><p data-at="1">Vi kan stadig beskrive Idas spørgsmål i C#.</p></div>
+
+  </section>
+
+  <section data-slide id="datakilde" data-title="Samme spørgsmål, en ny datakilde" data-steps="2" data-preview="1">
+    <h2>Samme spørgsmål, en ny datakilde</h2>
+    <div class="spread"><div><h3>I vores program</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var names = <mark data-lit="1">jams</mark>
+    .Where(j =&gt; j.Stock &gt;= 2)
+    .OrderByDescending(j =&gt; j.Stock)
+    .Take(2)
+    .Select(j =&gt; j.Name)
+    <mark data-lit="2">.ToList();</mark></pre></div><div><h3>Med Entity Framework Core</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var names = await <mark data-lit="1">db.Jams</mark>
+    .Where(j =&gt; j.Stock &gt;= 2)
+    .OrderByDescending(j =&gt; j.Stock)
+    .Take(2)
+    .Select(j =&gt; j.Name)
+    <mark data-lit="2">.ToListAsync();</mark></pre></div></div>
+    <footer><img src="assets/ef-core.webp" alt=""><div><p data-at="0"><b>EF Core</b> er et bibliotek, der forbinder C#-objekter med data i en database. Her er forbindelsen sat op på forhånd. Hvilke linjer kan I genkende?</p>
+      <p data-at="1">Med <code data-syntax="csharp">jams</code> arbejder vi i hukommelsen. <code data-syntax="csharp">db.Jams</code> repræsenterer varer i databasen. EF Core får en beskrivelse af udtrykkene, som det kan undersøge.</p>
+      <p data-at="2"><code data-syntax="csharp">ToListAsync()</code> beder om resultatet. <code data-syntax="csharp">await</code> lader metoden vente uden at blokere en tråd, mens databasen arbejder. Vi får stadig en <code data-syntax="csharp">List&lt;string&gt;</code>.</p></div></footer>
+  </section>
+
+  <section data-slide id="sql" data-title="Kan du finde C#-linjerne i SQL?" data-steps="4" data-preview="2">
+    <h2>Kan du finde C#-linjerne i SQL?</h2>
+    <div class="spread"><div><h3>LINQ i C#</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var query = db.Jams
+    <mark data-lit="1">.Where(j =&gt; j.Stock &gt;= 2)</mark>
+    <mark data-lit="2">.OrderByDescending(j =&gt; j.Stock)</mark>
+    <mark data-lit="3">.Take(2)</mark>
+    <mark data-lit="4">.Select(j =&gt; j.Name);</mark>
+
+var sql = query.ToQueryString();</pre></div><div><h3>SQL til PostgreSQL</h3><pre class="compact" data-syntax="sql" data-syntax-theme="dark">-- @p='2'
+<mark data-lit="4">SELECT j."Name"</mark>
+FROM "Jams" AS j
+<mark data-lit="1">WHERE j."Stock" &gt;= 2</mark>
+<mark data-lit="2">ORDER BY j."Stock" DESC</mark>
+<mark data-lit="3">LIMIT @p</mark></pre></div></div>
+    <footer><img src="assets/linq.webp" alt=""><div><p data-at="0">Her er den SQL, som EF Core med Npgsql laver i vores eksempel. <code data-syntax="csharp">ToQueryString()</code> viser teksten, før vi henter data. Hvilken linje er filteret?</p>
+      <p data-at="1"><code data-syntax="csharp">Where</code> bliver til et krav om mindst to glas. Databasen kan selv vælge de rækker, der lever op til kravet.</p>
+      <p data-at="2"><code data-syntax="csharp">OrderByDescending</code> bliver til sortering efter lager med de største tal først. SQL forkorter faldende til <b>DESC</b>.</p>
+      <p data-at="3"><code data-syntax="csharp">Take(2)</code> sætter et loft. Her gemmer EF Core tallet 2 i en parameter med navnet <b>@p</b>.</p>
+      <p data-at="4"><code data-syntax="csharp">Select</code> står sidst i C#, men navnekolonnen står først i SQL. Kun navnene skal tilbage til programmet.</p></div></footer>
+  </section>
+
+  <section data-slide id="transport" data-title="Hvor meget skal over forbindelsen?" data-steps="2" data-preview="2">
+    <h2>Hvor meget skal over forbindelsen?</h2>
+    <div class="center"><div class="transport"><div><h3>PostgreSQL</h3><div class="rows"></div></div><div><div class="traffic"></div><p class="readout"></p></div><div><h3>C#</h3><div class="received"></div></div></div>
+    <div class="tools"><button type="button" data-slide-step="0">Gæt først</button><button type="button" data-slide-step="1">Hent alt først</button><button type="button" data-slide-step="2">Filtrér i databasen</button></div></div>
+    <footer><img src="assets/ef-core.webp" alt=""><div><p data-at="0">Ida skal kun bruge to navne. Hvad kommer over forbindelsen, hvis vi kalder <code data-syntax="csharp">ToListAsync()</code> direkte på <code data-syntax="csharp">db.Jams</code>?</p>
+      <p data-at="1">Vi får fem hele varer med id, navn og antal. Nu filtrerer vi i C#, efter at alle fem rækker er hentet. Hvad hvis der var en million varer?</p>
+      <p data-at="2">Læg <code data-syntax="csharp">Where</code>, sortering, <code data-syntax="csharp">Take</code> og <code data-syntax="csharp">Select</code> før <code data-syntax="csharp">ToListAsync()</code>. Her sender databasen kun to navne. Den kan stadig skulle undersøge mange rækker.</p></div></footer>
+  </section>
+
+  <section data-slide id="oversaet" data-title="Kan EF Core læse alle C#-metoder?" data-steps="2" data-preview="2">
+    <h2>Kan EF Core læse alle C#-metoder?</h2>
+    <div class="spread method"><div><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">static bool IsPopular(Jam j)
+    =&gt; j.Stock &gt;= 2;</pre><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">db.Jams.Where(j =&gt; IsPopular(j))</pre><p>Vores egen metode virker på listen. Kan den samme regel oversættes til SQL?</p></div><div><div data-at="0"><img src="assets/skeptical.webp" alt="Bilbo er i tvivl."></div><div data-at="1"><h3>Her stopper oversættelsen</h3><p>EF Core ser et kald til vores metode. Metoden har ingen kendt SQL-oversættelse.</p></div><div data-at="2"><h3>Giv EF Core selve udtrykket</h3><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">db.Jams.Where(j =&gt; j.Stock &gt;= 2)</pre><p>Nu kan den se feltet, tallet og sammenligningen.</p></div></div></div>
+    <footer><img src="assets/debugging.webp" alt=""><div><p data-at="0">Med en almindelig liste kan C# kalde funktionen. Ved en databaseforespørgsel får EF Core et <b>udtrykstræ</b>, der beskriver det, vi har skrevet.</p>
+      <p data-at="1">Når EF Core ikke kan oversætte en metode i <code data-syntax="csharp">Where</code>, fejler forespørgslen ved oversættelsen. Den henter ikke automatisk hele tabellen.</p>
+      <p data-at="2">Det enkle filter kan oversættes. Se den genererede SQL i tvivlstilfælde. Selve opsætningen af databasen kommer i næste lektion.</p></div></footer>
+  </section>
+
+  <section data-slide id="valg" data-title="Hvornår ville du vælge en løkke?" data-steps="0">
+    <h2>Hvornår ville du vælge en løkke?</h2>
+    <div class="spread"><div><h3>To forskellige opgaver</h3><p><b>A</b> &nbsp; Vis de to navne med flest glas, når der er mindst to.</p><p><b>B</b> &nbsp; Udskriv en særlig besked for hver vare, og stop straks, hvis printeren fejler.</p></div><div><div class="quiz"><button type="button" data-feedback="En udskrift er en handling. Gemmer vi den i Select, kan den udeblive eller gentage sig, når resultatet læses.">LINQ til begge dele</button><button type="button" data-feedback="Ja. LINQ beskriver udvalget. I en løkke kan du styre udskrift, fejl og stop direkte." data-correct>LINQ til A, en løkke til B</button><button type="button" data-feedback="Hastigheden afhænger af data og opgave. Vælg først en klar løsning og mål, hvis det er vigtigt.">Løkker er altid hurtigere</button><div class="feedback" role="status">Vælg et svar og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/question.webp" alt=""><div><p data-at="0">Vi kan også kombinere de to. Lad LINQ finde varerne, og brug <code data-syntax="csharp">foreach</code> til at gøre noget med hver af dem.</p></div></footer>
+  </section>
+
+  <section data-slide id="slut" data-title="Hvad fortæller hver linje?" data-steps="1" class="ending">
+    <div class="last-art"><img src="assets/outside.webp" alt="Bilbo byder velkommen ved boden."></div><div class="recap"><h2>Tilbage i boden</h2>
+    <div data-at="0"><p>Hvordan finder du de to smage med flest glas, hvis Ida vil have <b>mindst tre</b> af hver?</p></div>
+    <div data-at="1"><pre class="compact" data-syntax="csharp" data-syntax-theme="dark">var names = jams
+    .Where(j =&gt; j.Stock &gt;= 3)
+    .OrderByDescending(j =&gt; j.Stock)
+    .Take(2)
+    .Select(j =&gt; j.Name)
+    .ToList();</pre><p>Blueberry og Blackberry. Denne gang ryger Strawberry ud allerede i filteret.</p></div>
+    <div data-at="0"><p>Forklar hvert led til sidemanden.<br>Hvad kan databasen gøre for dig?</p></div><div class="tools"><button type="button" data-slide-jump="vaerksted">Prøv på lageret</button><button type="button" data-slide-jump="overblik">Kapitler</button></div></div>
+
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

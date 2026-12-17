@@ -1,0 +1,4 @@
+services:
+  lab:
+    build: .
+    network_mode: none
