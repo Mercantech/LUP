@@ -18,6 +18,7 @@
 <a class="skip-link" href="@SkipToContentHref">Spring til indhold</a>
 <div class="lup @(!Auth.IsAuthenticated ? "public-shell" : null) @(IsNotebookWorkspace ? "notion-ide-shell" : null)">
     <div class="app">
+        <ViewportThemeArt />
         <ViewAsStudentBanner />
         <header class="lup-header @(Auth.IsAuthenticated ? "member-header" : "public-header")">
             <a class="brand @(HomeIsCurrent ? "is-current" : null)" href="@HomeHref" aria-label="LUP – Lokal UndervisningsPlatform" aria-current="@(HomeIsCurrent ? "page" : null)">

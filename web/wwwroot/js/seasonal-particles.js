@@ -1,10 +1,22 @@
 const instances = new WeakMap();
 const controlSelector = 'a,button,input,textarea,select,summary,label,canvas,iframe,video,audio,[contenteditable]:not([contenteditable="false"]),[role="button"],[role="link"],[role="textbox"],[role="slider"],[role="combobox"],[tabindex]:not([tabindex="-1"])';
-const heartSvg = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="seasonal-shape" d="M20 34S4 24.7 4 14.3C4 5.2 15 3.2 20 11c5-7.8 16-5.8 16 3.3C36 24.7 20 34 20 34Z"/><path class="seasonal-shine" d="M9 15c0-3.1 2.4-5.1 5.1-4.1"/></svg>';
-const balloonSvg = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="seasonal-string" d="M20 28c6 4-5 5 0 10"/><path class="seasonal-shape" d="M32 13c0 8-7 14-12 15C15 27 8 21 8 13a12 12 0 0 1 24 0Z"/><path class="seasonal-shape" d="m20 27-3 4h6Z"/><path class="seasonal-shine" d="M13 13c0-4 2-6 5-6"/></svg>';
+const heartSvg = `
+    <svg viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">
+        <path class="seasonal-shape" d="M0 17C-36-5-9-26 0-10C9-26 36-5 0 17Z"/>
+        <path class="seasonal-fold" d="M0 17C-36-5-9-26 0-10Z"/>
+    </svg>`;
+const balloonSvg = `
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <g transform="translate(20 14) scale(.72)">
+            <path class="seasonal-string" d="M0 20q6 5 0 10t0 5"/>
+            <ellipse class="seasonal-shape" rx="15" ry="18"/>
+            <path class="seasonal-shape" d="M0 15L-4 22H4Z"/>
+            <path class="seasonal-shine" d="M-9-3Q-9-10-4-11"/>
+        </g>
+    </svg>`;
 const palettes = {
-    valentine: ['#c63c58', '#a33668', '#ce688b', '#a5578a'],
-    birthday: ['#8860c8', '#127e83', '#d63e64', '#dcac36']
+    valentine: ['#ee7997', '#b53c6e'],
+    birthday: ['#f3a83f', '#9a79d5', '#e7557b', '#3eae94']
 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 

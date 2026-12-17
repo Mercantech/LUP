@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-17",
+  "title": "Se OLC-motiverne på hele LUP",
+  "description": "Åbn Tema i topbjælken. Vælg Jul for at se julebyen, Nytår for fyrværkeri, Hacker for regn af binærkode eller LUP Arcade for at se pixel-LUPP krydse spillebanen. Fødselsdag og Valentine har fået OLC-skærmens balloner og hjerter, som du kan klikke på. Vælg Påske for at se mønstrede æg i baggrunden, mens haren hopper rundt.",
+  "link": {
+    "path": "/library",
+    "label": "Prøv temaerne på Oversigt"
+  },
+  "after": {
+    "id": "viewport-christmas",
+    "alt": "Juletemaet på bibliotekssiden med en juleby langs bunden af skærmen. Optaget med fiktive testdata."
+  }
+}

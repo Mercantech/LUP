@@ -1,4 +1,7 @@
 main { flex:1; }
+/* Keep the viewport illustrations between the page background and its content. */
+.app:has(> .lup-viewport-art:not([hidden])) { isolation:isolate; }
+html[data-theme="newyear"] .app:has(> .lup-viewport-art:not([hidden])) .body { background-image:none; }
 /* Public pages share the same content rail as their header. */
 .lup.public-shell { --lup-page-width:1320px; --lup-page-gutter:27px; }
 .lup.public-shell .body { box-sizing:border-box; max-width:calc(var(--lup-page-width) + 2 * var(--lup-page-gutter)); padding-inline:var(--lup-page-gutter); }

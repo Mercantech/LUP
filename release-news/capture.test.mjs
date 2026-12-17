@@ -545,7 +545,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 93);
+  assert.equal(scenarios.length, 94);
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');
   assert.equal(scenarios.find(s => s.id === 'oplev-lup').route, '/oplev');
   assert.equal(scenarios.find(s => s.id === 'flyv-med-lupp').route, '/uden-panik');

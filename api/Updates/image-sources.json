@@ -1900,5 +1900,15 @@
     "sourceRevision": "2b95e4e5 + C#-farver i ORM",
     "sourceSha256": "45028ba8d6675560137a1183cf45451e11c49f421a52200d158a64daaa544868",
     "note": "Slide 9 efter det første klik i den lokale LUP-afspiller med fiktiv bruger og blokeret ekstern trafik."
+  },
+  "viewport-christmas": {
+    "source": "design/logo-proposals/olc-site-themes-20261217/viewport-christmas.png",
+    "crop": null,
+    "size": [1200, 926],
+    "bytes": 80972,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "795a539d + local olc-theme-atmosphere changes",
+    "sourceSha256": "b268bbb478b9d17f14fde8fa3acf3180d9d9278dd6cfd21c82a77b48e8507e43",
+    "note": "LUPs faktiske bibliotek med juletema valgt. Julebyen og sneen er gengivet af de almindelige komponenter. Gæstevisning med isolerede fiktive testdata."
   }
 }

@@ -1,0 +1,41 @@
+.spring-theme-art {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+html[data-theme="easter"] .spring-theme-art {
+    display: block;
+}
+
+.spring-egg {
+    position: absolute;
+    width: clamp(42px, 8vmin, 90px);
+    height: auto;
+    opacity: .24;
+}
+
+.spring-egg:nth-child(1) { top: 16%; left: 2%; rotate: -19deg; }
+.spring-egg:nth-child(2) { top: 25%; right: 3%; rotate: 13deg; }
+.spring-egg:nth-child(3) { bottom: 20%; left: 4%; rotate: 16deg; }
+.spring-egg:nth-child(4) { bottom: 14%; right: 2%; rotate: -14deg; }
+
+.spring-shell {
+    fill: var(--spring-shell);
+}
+
+.spring-pattern {
+    fill: none;
+    stroke: #fffc;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 620px) {
+    .spring-egg { opacity: .16; }
+    .spring-egg:nth-child(2), .spring-egg:nth-child(3) { display: none; }
+}
