@@ -134,7 +134,6 @@ p { font-size: clamp(1.05rem, 1.43vw, 1.62rem); text-wrap: pretty; }
 .copy p, .landing p { margin: clamp(25px, 4.3svh, 56px) 0 clamp(20px, 3.5svh, 42px); max-width: min(35vw, 35ch); }
 .pilot { width: min(49vw, 94svh, 1120px); flex-shrink: 0; margin-right: 2vw; pointer-events: none; }
 .glider { position: relative; }
-.plane { width: 100%; }
 .wind { position: absolute; inset: 0; width: 100%; stroke: var(--ink); stroke-width: 1.65; stroke-linecap: round; }
 .wind path:first-child { transform: translate(-15px, -18px); }
 .wind path:last-child { transform: translate(-20px, -6px); stroke: var(--purple); }

@@ -125,7 +125,7 @@ em { font: italic 570 1em/.96 "Oplev Fraunces",Georgia,serif; color: var(--purpl
 #h6 p { margin-bottom: clamp(12px,1.8svh,24px); }
 .mini { flex: none; width: min(8vw,90px,13svh); }
 .mini .host { filter: drop-shadow(0 1px 1px #24102a66); }
-.pilot img { width: 100%; }
+.glider { position: relative; }
 .island { width: min(37vw,58svh,720px); }
 .controls,.trail { display: none; }
 footer {
@@ -209,7 +209,7 @@ dialog a[aria-current] { background: #eee2ff; }
     .waypoints a:hover span { visibility: visible; }
 }
 @media (prefers-reduced-motion:no-preference) {
-    .flying .pilot img { animation: glide 4.4s ease-in-out infinite; }
+    .flying .glider { animation: glide 4.4s ease-in-out infinite; }
     .flying .island { animation: drift 6.5s ease-in-out infinite; }
     .flying .island .iben .host,.flying .island .bat .host { animation: hover-flight 3.8s ease-in-out infinite; }
     .flying .stars::before {

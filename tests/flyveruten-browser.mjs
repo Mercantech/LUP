@@ -6,6 +6,25 @@ const {chromium} = createRequire(new URL("../release-news/package.json",import.m
 const url = new URL("/flyveruten",process.argv[2] ?? "http://127.0.0.1:5387");
 const browser = await chromium.launch();
 
+async function checkGaze(page) {
+    const pilot = await page.locator(".pilot").boundingBox();
+    for (const [dx,dy] of [[1,0],[-1,0],[0,-1],[0,1]]) {
+        await page.mouse.move(pilot.x+pilot.width*(.42+.45*dx),pilot.y+pilot.height*(.35+.6*dy));
+        // Compare rendered centres so the plane's own drift cannot pass as eye movement.
+        await page.waitForFunction(([dx,dy]) => {
+            const eyes = [...document.querySelectorAll(".pilot .eye")];
+            return eyes.length === 2 && eyes.every(eye => {
+                const pupil = eye.querySelector(".pupil");
+                if (!pupil?.checkVisibility({opacityProperty:true,visibilityProperty:true})) return false;
+                const e = eye.getBoundingClientRect(), p = pupil.getBoundingClientRect();
+                const x = (p.x+p.width/2-e.x)/e.width-.5, y = (p.y+p.height/2-e.y)/e.height-.5;
+                return x*dx+y*dy > .1 && Math.abs(x)+p.width/(2*e.width) <= .51
+                    && Math.abs(y)+p.height/(2*e.height) <= .51;
+            });
+        },[dx,dy],{timeout:3000});
+    }
+}
+
 async function check(width,height) {
     const mobile = width === 390;
     const page = await browser.newPage({
@@ -24,6 +43,7 @@ async function check(width,height) {
         await page.goto(url.href);
         await page.locator(".atlas.flying .controls").waitFor();
         assert.ok(await scrollbarHidden(),"Hide the viewport scrollbar during flight");
+        if (!mobile) await checkGaze(page);
         await page.evaluate(async () => {
             await document.fonts.ready;
             const runway = document.querySelector(".runway");
@@ -95,6 +115,9 @@ async function check(width,height) {
         }
         await page.emulateMedia({reducedMotion:"reduce"});
         await page.locator(".atlas:not(.flying)").waitFor();
+        assert.ok(await page.locator(".pilot img").isVisible());
+        assert.ok(await page.locator(".pilot .eye").evaluateAll(eyes =>
+            eyes.every(eye => !eye.checkVisibility({opacityProperty:true,visibilityProperty:true}))));
         assert.ok(await scrollbarHidden(),"Hide the viewport scrollbar with reduced motion");
         const top = await page.evaluate(() => {
             window.scrollTo({top:innerHeight*1.35,behavior:"instant"});
@@ -108,6 +131,11 @@ async function check(width,height) {
         await page.locator('.atlas footer a[href="/uden-panik"]').click();
         await page.locator("main.journey").waitFor();
         assert.equal(await scrollbarHidden(),false,"Restore the scrollbar when leaving Flyveruten");
+        if (!mobile) {
+            await page.emulateMedia({reducedMotion:"no-preference"});
+            await page.locator(".journey.flying").waitFor();
+            await checkGaze(page);
+        }
         assert.deepEqual(errors,[]);
         console.log(`OK Flyveruten ${width} × ${height}`);
     } finally { await page.close(); }

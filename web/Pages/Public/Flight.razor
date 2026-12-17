@@ -55,9 +55,9 @@
                 </div>
                 <svg class="trail" aria-hidden="true"><path /></svg>
                 <div class="pilot">
-                    <img src="images/uden-panik/lupp.webp"
-                         srcset="images/uden-panik/lupp-sm.webp 760w, images/uden-panik/lupp.webp 1440w"
-                         sizes="(max-width:760px) 80vw, 45vw" width="1440" height="960" alt="LUPP med flyverbriller og rødt halstørklæde på sit gule papirfly." fetchpriority="high" />
+                    <div class="glider">
+                        <LuppPlane Sizes="(max-width:760px) 80vw, 45vw" />
+                    </div>
                 </div>
             </section>
 
@@ -162,7 +162,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=b2c83a75");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=78501e6e");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);

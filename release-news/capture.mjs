@@ -168,6 +168,10 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'flyveruten') {
+    await page.mouse.move(VIEWPORT.width - 80, 190);
+    await page.locator('.atlas .eyes .pupil').first().waitFor({ state: 'visible' });
+  }
   if (id === 'project-deployments') {
     const dashboard = page.locator('.deployment-dashboard');
     await dashboard.locator('.spotlight .release-title').filter({ hasText: 'Klimastation' }).waitFor({ state: 'visible' });
@@ -383,7 +387,7 @@ async function captureOne(browser, scenario, base, outputDir, readStatic, timeou
   let context, timer;
   const work = async () => {
     context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: 'da-DK', timezoneId: 'Europe/Copenhagen',
-      serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light' });
+      serviceWorkers: 'block', reducedMotion: scenario.id === 'flyveruten' ? 'no-preference' : 'reduce', colorScheme: 'light' });
     await context.route('**/*', createCaptureRouteHandler({ baseUrl: base, readStatic, fixtures: createCaptureFixtures(scenario.id) }));
     if (typeof context.routeWebSocket !== 'function') throw new CaptureFailure('capture_unavailable');
     await context.routeWebSocket('**/*', socket => socket.close());

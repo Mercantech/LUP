@@ -1,11 +1,11 @@
 {
   "date": "2026-12-17",
   "title": "Flyv med LUPP gennem alle seks hovedforløb og tre valgfag",
-  "description": "Vælg Flyveruten på forsiden. Hver figur har fået sin egen ø, fra Ibens æblekurv til Gummiandens badekar ved svendeprøven. Rul, eller vælg en ø nederst, og følg LUPP på vejen. Rullepanelet er skjult, og LUPP lander på en ø, når du slipper. Vælg Rutekort for at hoppe direkte til et fag.",
+  "description": "Vælg Flyveruten på forsiden, og bevæg musen. LUPP følger markøren med øjnene, også på den korte flyvetur. Rul eller vælg en ø nederst for at flyve fra Ibens æblekurv til Gummiandens badekar ved svendeprøven. Vælg Rutekort for at hoppe direkte til et fag.",
   "link": { "path": "/flyveruten", "label": "Åbn Flyveruten" },
   "after": {
     "id": "flyveruten",
-    "alt": "Iben Ildflue svæver foran æbleboden i den flettede kurv på H1 ved siden af knappen Se undervisningsplanen."
+    "alt": "LUPP kigger op mod højre fra sit gule papirfly ved starten af Flyveruten."
   },
   "authors": ["Mathias"]
 }

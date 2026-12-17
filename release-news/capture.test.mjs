@@ -552,8 +552,8 @@ test('fixtures and metadata use matching hold/workspace IDs and safe stable file
   const flight = scenarios.find(s => s.id === 'flyveruten');
   assert.equal(flight.route, '/flyveruten');
   assert.equal(flight.link.path, flight.route);
-  assert.equal(flight.selector, '.atlas #h1');
-  assert.equal(flight.ready, '.atlas #h1 .host');
+  assert.equal(flight.selector, '.atlas .intro');
+  assert.equal(flight.ready, '.atlas.flying .pilot img');
   assert.equal(scenarios.find(s => s.id === 'profile-account').route, '/profile#konto');
   assert.equal(scenarios.find(s => s.id === 'ctf').route, '/ctf');
   assert.equal(JSON.parse(fixtureResponse('/api/ctf-status').body), true);

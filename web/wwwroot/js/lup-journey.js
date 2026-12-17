@@ -1,3 +1,5 @@
+import { pilotEyes } from "./lupp-eyes.js?v=af4e994b";
+
 // The playhead holds on each destination. All layers share these four camera moves.
 const stops = [0, .246, .508, .768, 1];
 const windows = [
@@ -66,6 +68,7 @@ export function attach(root) {
     const all = selector => [...root.querySelectorAll(selector)];
     const runway = one(".runway"), stage = one(".stage");
     const pilot = one(".pilot"), wind = one(".wind"), route = one(".flightpath");
+    const gaze = pilotEyes(pilot);
     const trail = route.querySelector("path");
     const intro = one(".copy"), lines = all(".copy h1 > span, .copy p, .copy .pill");
     const landing = one(".landing"), finalLine = one(".landing h2 span");
@@ -137,6 +140,7 @@ export function attach(root) {
         frame = 0;
         if (!motion.matches) return;
         const u = clamp(-runway.getBoundingClientRect().top / span);
+        gaze.paint();
         const t = playhead(u);
         mx = lerp(mx, dx, .115);
         my = lerp(my, dy, .115);
@@ -225,6 +229,7 @@ export function attach(root) {
             : current;
         root.classList.toggle("flying", motion.matches);
         if (!motion.matches) {
+            gaze.reset();
             if (!wasFlying) return;
             root.classList.remove("dark");
             all("[style]").forEach(node => node.removeAttribute("style"));
@@ -280,11 +285,13 @@ export function attach(root) {
     }, options);
     stage.addEventListener("pointermove", e => {
         if (!hover.matches || !motion.matches || e.pointerType !== "mouse") return;
+        gaze.follow(e);
         dx = e.clientX / width * 2 - 1;
         dy = e.clientY / height * 2 - 1;
         schedule();
     }, options);
-    stage.addEventListener("pointerleave", () => { dx = dy = 0; schedule(); }, options);
+    stage.addEventListener("pointerleave", () => { gaze.reset(); dx = dy = 0; schedule(); }, options);
+    window.addEventListener("blur", gaze.reset, options);
     if (window.AudioContext) {
         sound.hidden = false;
         sound.addEventListener("click", () => {

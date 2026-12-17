@@ -1,0 +1,31 @@
+.plane { display: block; width: 100%; height: auto; user-select: none; }
+.eyes { position: absolute; inset: 0; pointer-events: none; }
+/* The centres in the 1440 × 960 illustration are (523,314) and (718,360). */
+.eye {
+    position: absolute;
+    left: 36.32%;
+    top: 32.71%;
+    width: 13.65%;
+    height: 21.45%;
+    translate: -50% -50%;
+    rotate: 13.27deg;
+    border-radius: 50%;
+    overflow: clip;
+    background: radial-gradient(ellipse at 38% 30%, #fff8e9, #f3e5d6 54%, #e8c6b1 70%, #b68274 84%);
+}
+.eye + .eye { left: 49.86%; top: 37.5%; }
+.pupil {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46%;
+    height: 47%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 27% 28%, #fffdf5 0 7%, transparent 9%),
+        radial-gradient(circle at 44% 17%, #fff8e5a0 0 3%, transparent 5%),
+        radial-gradient(ellipse at 28% 22%, #504d59, #282631 48%, #16141d 85%);
+    box-shadow: 0 1px 2px #4f24384a;
+    transition: transform 110ms cubic-bezier(.22,.75,.32,1);
+}

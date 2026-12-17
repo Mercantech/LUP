@@ -64,9 +64,7 @@
                             <path d="M220 147q18 5 38 -3 M232 154q9 2 17 0" />
                             <path d="M248 18q-1 12 -11 13q10 0 11 12q2 -12 11 -13q-10 -1 -11 -12Z" />
                         </svg>
-                        <img class="plane" width="1440" height="960" src="images/uden-panik/lupp.webp"
-                             srcset="images/uden-panik/lupp-sm.webp 760w, images/uden-panik/lupp.webp 1440w"
-                             sizes="(max-width: 760px) 91vw, 52vw" alt="LUPP med flyverbriller og rødt halstørklæde på et gult papirfly." fetchpriority="high" />
+                        <LuppPlane Sizes="(max-width: 760px) 91vw, 52vw" />
                     </div>
                 </div>
             </section>
@@ -156,7 +154,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-journey.js");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-journey.js?v=bb1b4c17");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);

@@ -1,3 +1,5 @@
+import { pilotEyes } from "./lupp-eyes.js?v=af4e994b";
+
 // Distances are in stops, not pixels. The camera holds for half a stop,
 // then banks through the clouds to the next island on the same timeline.
 // The existing camera ramp supplies the easing and a short hold over every island.
@@ -17,6 +19,7 @@ export function attach(root) {
     const one = selector => root.querySelector(selector);
     const all = selector => Array.from(root.querySelectorAll(selector));
     const stage = one(".stage"), runway = one(".runway"), pilot = one(".pilot");
+    const gaze = pilotEyes(pilot);
     const trail = one(".trail path"), controls = one(".controls"), route = one("dialog");
     const sky = one(".horizon"), sunset = one(".sunset"), night = one(".night");
     const stars = one(".stars"), sun = one(".sun"), peak = one(".peak"), beacon = one(".beacon");
@@ -124,6 +127,7 @@ export function attach(root) {
             if (fraction === 1) flight = null;
         }
         paintedOffset = -runway.getBoundingClientRect().top;
+        gaze.paint();
         const u = clamp(paintedOffset/distance)*last;
         const index = Math.min(last-1,Math.floor(u));
         const t = index+ramp(u-index,.22,.78);
@@ -233,6 +237,7 @@ export function attach(root) {
         initialized = true;
         root.classList.toggle("flying",motion.matches);
         if (!motion.matches) {
+            gaze.reset();
             if (flying) {
                 root.classList.remove("dark");
                 all("[style]").forEach(el => el.removeAttribute("style"));
@@ -317,11 +322,13 @@ export function attach(root) {
     },options);
     stage.addEventListener("pointermove",e => {
         if (e.pointerType !== "mouse" || !motion.matches) return;
+        gaze.follow(e);
         dx = e.clientX/width*2-1;
         dy = e.clientY/height*2-1;
         schedule();
     },options);
-    stage.addEventListener("pointerleave",() => { dx = dy = 0; schedule(); },options);
+    stage.addEventListener("pointerleave",() => { gaze.reset(); dx = dy = 0; schedule(); },options);
+    window.addEventListener("blur",gaze.reset,options);
     motion.addEventListener("change",measure,options);
     window.addEventListener("resize",measure,options);
     const passive = {...options,passive:true};

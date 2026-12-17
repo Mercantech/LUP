@@ -1,0 +1,11 @@
+<img class="plane" width="1440" height="960" src="images/uden-panik/lupp.webp"
+     srcset="images/uden-panik/lupp-sm.webp 760w, images/uden-panik/lupp.webp 1440w"
+     sizes="@Sizes" alt="LUPP med flyverbriller og rødt halstørklæde på sit gule papirfly." fetchpriority="high" />
+<span class="eyes" aria-hidden="true" hidden>
+    <span class="eye"><span class="pupil"></span></span>
+    <span class="eye"><span class="pupil"></span></span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Sizes { get; set; } = "";
+}
