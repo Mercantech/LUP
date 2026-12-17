@@ -65,6 +65,30 @@ test('production keeps the original data volumes and private API storage setting
   }
 });
 
+test('evaluations use a private service and a dedicated database login', () => {
+  const result = configuration({ credentials: {
+    POSTGRES_PASSWORD: 'cluster-administrator-password', EVAL_API_URL: '',
+  } });
+  assert.equal(result.status, 0, result.stderr);
+  const { services } = JSON.parse(result.stdout);
+  const worker = services['eval-api'];
+  const init = services['eval-db-init'];
+  for (const service of [worker, init]) {
+    assert.deepEqual(Object.keys(service.networks), ['default']);
+    assert.equal(service.ports?.length ?? 0, 0);
+  }
+  assert.equal(services.api.environment.Eval__ApiUrl, 'http://lup-eval-internal:3001/');
+  assert.deepEqual(worker.networks.default.aliases, ['lup-eval-internal']);
+  assert.equal(worker.environment.POSTGRES_USER, 'lup_eval_service');
+  assert.equal(worker.environment.EVAL_DATABASE_NAME, 'lup_evaluering');
+  assert.equal(worker.environment.POSTGRES_PASSWORD_FILE, '/run/lup-eval/password');
+  assert.equal(worker.volumes[0].source, init.volumes[0].source);
+  assert.equal(worker.volumes[0].read_only, true);
+  assert.equal(worker.depends_on['eval-db-init'].condition, 'service_completed_successfully');
+  assert.equal(init.environment.PGPASSWORD, 'cluster-administrator-password');
+  assert.doesNotMatch(JSON.stringify(worker), /cluster-administrator-password/);
+});
+
 test('production overrides inherited MinIO edge networks, routers and published ports', () => {
   const result = configuration({ inherited: `
 services:

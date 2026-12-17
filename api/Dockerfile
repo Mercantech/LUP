@@ -10,6 +10,7 @@ RUN --mount=type=bind,source=api,target=/src/api \
     --mount=type=bind,source=image-tools,target=/src/image-tools \
     --mount=type=bind,source=extensions,target=/src/extensions \
     --mount=type=bind,source=collaboration,target=/src/collaboration \
+    --mount=type=bind,source=eval-api,target=/src/eval-api \
     --mount=type=bind,source=release-news,target=/src/release-news \
     node release-news/fingerprint.mjs /src /release.json
 

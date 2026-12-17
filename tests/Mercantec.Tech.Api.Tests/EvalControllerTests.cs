@@ -155,7 +155,7 @@ public sealed class EvalControllerTests
     {
         var builder = Server();
         builder.Services.AddControllers().AddApplicationPart(typeof(EvalController).Assembly);
-        builder.Services.AddPublicEvaluations(target.Urls.Single() + "/api");
+        builder.Services.AddEvaluations(target.Urls.Single() + "/api");
         var app = builder.Build();
         app.UseRateLimiter();
         app.MapControllers();

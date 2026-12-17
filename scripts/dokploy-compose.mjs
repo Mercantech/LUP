@@ -18,6 +18,7 @@ const services = new Map([
   ['release-news', ['release-news', 'release-news/Dockerfile']],
   ['release-news-init', ['release-news', 'release-news/Dockerfile']],
   ['collaboration', ['collaboration', 'Dockerfile', undefined, './collaboration']],
+  ['eval-api', ['eval-api', 'Dockerfile', undefined, './eval-api']],
   ['notion-init', ['collaboration', 'Dockerfile', undefined, './collaboration']],
 ]);
 const targets = [...new Set([...services.values()].map(([target]) => target))].sort();
@@ -27,7 +28,7 @@ function readDigests(path) {
   try { digests = JSON.parse(readFileSync(path, 'utf8')); }
   catch { throw new Error('Kan ikke læse JSON-filen med image-digests.'); }
   if (!digests || !isDeepStrictEqual(Object.keys(digests).sort(), targets))
-    throw new Error(`Angiv præcis disse seks image-digests: ${targets.join(', ')}.`);
+    throw new Error(`Angiv præcis disse image-digests: ${targets.join(', ')}.`);
   for (const target of targets) {
     if (typeof digests[target] !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(digests[target]))
       throw new Error(`Ugyldig SHA-256-digest til ${target}.`);
@@ -70,7 +71,7 @@ function generate(digests) {
     return `  ${name}:\n    image: ${service.image}\n`;
   });
   if (seen.size !== services.size || Object.values(expected.services).some(service => service.build))
-    throw new Error('Ikke alle otte build-sektioner kunne erstattes.');
+    throw new Error('Ikke alle build-sektioner kunne erstattes.');
   if (!isDeepStrictEqual(configuration(rendered), expected))
     throw new Error('Den genererede Compose-fil ændrer andre produktionsindstillinger.');
   return rendered;

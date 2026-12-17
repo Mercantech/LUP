@@ -32,6 +32,11 @@
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
+  <ItemGroup Condition="Exists('../editor/bin/eval-teacher/teacher.js')">
+    <Content Include="../editor/bin/eval-teacher/**/*" Link="wwwroot/assets/eval-teacher/%(RecursiveDir)%(Filename)%(Extension)"
+             ContentRoot="$(MSBuildProjectDirectory)/../editor/bin/eval-teacher/" SourceType="Computed" />
+  </ItemGroup>
+
   <Target Name="VersionNotionEditorAssets" BeforeTargets="GetAssemblyAttributes"
           Condition="Exists('wwwroot/notion-editor/editor.js') and Exists('wwwroot/notion-editor/editor.css')">
     <GetFileHash Files="wwwroot/notion-editor/editor.js;wwwroot/notion-editor/editor.css" Algorithm="SHA256">

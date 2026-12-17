@@ -52,7 +52,7 @@ if (builder.Configuration.GetValue<bool>("PreviewConverter:Only"))
 }
 
 builder.Services.AddControllers();
-builder.Services.AddPublicEvaluations(builder.Configuration["Eval:ApiUrl"]);
+builder.Services.AddEvaluations(builder.Configuration["Eval:ApiUrl"]);
 var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environment.IsDevelopment())
     && !builder.Configuration.GetValue<bool>("PreviewWorker:Only");
 builder.Services.AddSingleton(TimeProvider.System);

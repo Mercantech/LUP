@@ -46,6 +46,8 @@ public sealed class PublicContentTests
     [InlineData("/universe")]
     [InlineData("/settings")]
     [InlineData("/teacher/tools")]
+    [InlineData("/teacher/eval")]
+    [InlineData("/teacher/eval/evaluations/demo/results?public=true")]
     [InlineData("/teacher")]
     [InlineData("/teacher/view-as/123?published=true")]
     [InlineData("/profile")]

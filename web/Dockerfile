@@ -10,6 +10,7 @@ RUN --mount=type=bind,source=api,target=/src/api \
     --mount=type=bind,source=image-tools,target=/src/image-tools \
     --mount=type=bind,source=extensions,target=/src/extensions \
     --mount=type=bind,source=collaboration,target=/src/collaboration \
+    --mount=type=bind,source=eval-api,target=/src/eval-api \
     --mount=type=bind,source=release-news,target=/src/release-news \
     node release-news/fingerprint.mjs /src /release.json
 # Version the stylesheet before Blazor generates the HTML, compressed files and offline manifest.
@@ -55,6 +56,7 @@ COPY --link --chmod=u=rwX,go=rX web/wwwroot/images/characters/ /usr/share/nginx/
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/publish/wwwroot /usr/share/nginx/html
 COPY --from=editor-build /src/editor/bin/eval/ /usr/share/nginx/html/assets/eval/
+COPY --from=editor-build /src/editor/bin/eval-teacher/ /usr/share/nginx/html/assets/eval-teacher/
 COPY --from=release-info /release.json /usr/share/nginx/html/release.json
 EXPOSE 3000
 CMD ["nginx", "-g", "daemon off;"]

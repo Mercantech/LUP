@@ -33,6 +33,8 @@ publish/
 editor/node_modules/
 api/SlideExports/node_modules/
 collaboration/node_modules/
+eval-api/node_modules/
+eval-api/dist/
 web/wwwroot/notion-editor/
 image-tools/node_modules/
 web/wwwroot/image-tools/

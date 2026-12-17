@@ -4,6 +4,7 @@
 **/obsidian
 **/.obsidian
 **/node_modules
+eval-api/dist
 **/*.md
 **/.vs
 **/.idea

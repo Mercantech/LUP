@@ -566,11 +566,17 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 99);
+  assert.equal(scenarios.length, 100);
   const evaluation = scenarios.find(s => s.id === 'anonym-evaluering');
   assert.equal(evaluation.route, '/eval');
   assert.equal(evaluation.link.path, evaluation.route);
   assert.equal(evaluation.guest, true);
+  const teacher = scenarios.find(s => s.id === 'eval-underviser');
+  assert.equal(teacher.route, '/teacher/eval');
+  assert.equal(teacher.link.path, teacher.route);
+  assert.ok(!teacher.guest);
+  const list = JSON.parse(fixtureResponse('/api/teacher/eval/evaluations').body);
+  assert.deepEqual(list.map(row => row.status), ['OPEN', 'DRAFT', 'CLOSED']);
   assert.equal(scenarios.find(s => s.id === 'teacher-trial').route, '/proev-som-elev');
   assert.equal(scenarios.find(s => s.id === 'project-log-feedback').ready, '.log-feedback .send-feedback');
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');

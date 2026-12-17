@@ -27,7 +27,7 @@ jobs:
           - group: web
             targets: web
           - group: tools
-            targets: collaboration,release-news
+            targets: collaboration,release-news,eval-api
     env:
       TARGETS: ${{ matrix.targets }}
       DOCKER_BUILD_RECORD_UPLOAD: false

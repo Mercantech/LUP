@@ -6,12 +6,13 @@ import { pathToFileURL } from 'node:url';
 // Both Docker images and the observer hash the SAME source inputs. Dokploy rewrites
 // docker-compose.yml before building, so orchestration files cannot identify Git code.
 // No .git or credentials enter the images. Build outputs/ignored files are omitted.
-const roots = ['api', 'web', 'shared', 'editor', 'image-tools', 'extensions', 'collaboration', 'release-news'];
+const roots = ['api', 'web', 'shared', 'editor', 'image-tools', 'extensions', 'collaboration', 'release-news', 'eval-api'];
 const ignored = new Set(['bin', 'obj', '.git', 'node_modules', 'obsidian', '.obsidian', '.vs', '.idea', '.data']);
 export function ignoredInput(relative) {
   const parts = relative.split('/');
   return parts.some(part => ignored.has(part) || part === '.env' || part.startsWith('.env.'))
     || relative.endsWith('.md')
+    || /^eval-api\/dist(\/|$)/.test(relative)
     || /^web\/wwwroot\/(notion-editor|image-tools)(\/|$)/.test(relative);
 }
 

@@ -19,6 +19,7 @@ public sealed class TeacherToolsUiTests
 
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".teacher-hold-picker")));
         Assert.Contains(page.FindAll("a"), link => link.GetAttribute("href") == "/courses?import=lectio");
+        Assert.Contains(page.FindAll("a"), link => link.GetAttribute("href") == "/teacher/eval");
         Assert.DoesNotContain(page.FindAll("option"), option => option.TextContent == "Læsning");
         Assert.Empty(page.FindAll(".teacher-hold-shortcuts"));
 

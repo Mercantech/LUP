@@ -1,0 +1,10 @@
+*
+!package*.json
+!tsconfig*.json
+!src/
+!src/**
+!test/
+!test/**
+!prisma/
+!prisma/**
+!docker-entrypoint.cjs

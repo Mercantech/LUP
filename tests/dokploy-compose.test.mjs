@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const script = 'scripts/dokploy-compose.mjs';
 const base = 'docker-compose.yml';
 const overlay = 'docker-compose.production.yml';
-const targets = ['api', 'converter', 'previews', 'web', 'release-news', 'collaboration'];
+const targets = ['api', 'converter', 'previews', 'web', 'release-news', 'collaboration', 'eval-api'];
 const digests = Object.fromEntries(targets.map((key, index) => [key, 'sha256:' + String(index + 1).repeat(64)]));
 
 function fixture(t) {
@@ -31,7 +31,7 @@ function fixture(t) {
   return { cwd, output, run };
 }
 
-test('only two Compose files are shipped, with all eight services pinned to their six digests', t => {
+test('only two Compose files are shipped, with all built services pinned to their digests', t => {
   const { output, run } = fixture(t);
   const result = run();
   assert.equal(result.status, 0, result.stderr);
@@ -39,7 +39,7 @@ test('only two Compose files are shipped, with all eight services pinned to thei
   assert.deepEqual(readFileSync(join(output, overlay)), readFileSync(join(root, overlay)));
   const text = readFileSync(join(output, base), 'utf8');
   assert.doesNotMatch(text, /^\s*build:|do-not-copy-test-secret|storage-test-password/m);
-  assert.equal(text.match(/image: ghcr\.io\/mercantech\/lup@/g).length, 8);
+  assert.equal(text.match(/image: ghcr\.io\/mercantech\/lup@/g).length, targets.length + 2);
   for (const name of [...targets, 'release-news-init', 'notion-init']) {
     const target = ({ 'release-news-init': 'release-news', 'notion-init': 'collaboration' })[name] ?? name;
     assert.ok(text.includes(`  ${name}:\n    image: ghcr.io/mercantech/lup@${digests[target]}\n`), name);

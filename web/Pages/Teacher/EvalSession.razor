@@ -1,0 +1,108 @@
+@using System.Text
+@implements IAsyncDisposable
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject NavigationManager Navigation
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+@if (_failed)
+{
+    <p role="alert">Evalueringer kunne ikke indlæses.</p>
+    <button type="button" class="secondary" @onclick="() => Navigation.Refresh(true)">Prøv igen</button>
+}
+else if (_currentPath is null)
+{
+    <p role="status">Indlæser evalueringer…</p>
+}
+<div @ref="_host"></div>
+
+@code {
+    [Parameter, EditorRequired] public string Account { get; set; } = "";
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private ElementReference _host;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<EvalSession>? _bridge;
+    private string? _currentPath;
+    private bool _syncing, _failed, _disposed;
+    private bool Active => !_disposed && Auth.Subject == Account && Redirect.ShowsTeacherChrome;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Active || _failed || _syncing || _currentPath == Path) return;
+        _syncing = true;
+        try
+        {
+            if (_module is null)
+            {
+                var module = await JS.InvokeAsync<IJSObjectReference>("import", "/assets/eval-teacher/teacher.js");
+                if (!Active)
+                {
+                    await module.DisposeAsync();
+                    return;
+                }
+                _module = module;
+                _bridge = DotNetObjectReference.Create(this);
+                _currentPath = Path;
+                await module.InvokeVoidAsync("mount", _host, _bridge, _currentPath);
+                if (Active) StateHasChanged();
+            }
+            while (Active && _currentPath != Path)
+            {
+                _currentPath = Path;
+                await _module.InvokeVoidAsync("navigate", _host, _currentPath);
+            }
+        }
+        catch (JSException)
+        {
+            _failed = true;
+            if (Active) StateHasChanged();
+        }
+        finally { _syncing = false; }
+    }
+
+    [JSInvokable]
+    public void Navigate(string path)
+    {
+        if (Active && EvaluationRoutes.IsTeacherPage(path))
+            Navigation.NavigateTo(path == "" ? "/teacher/eval" : "/teacher/eval/" + path);
+    }
+
+    public sealed record Reply(int Status, string Body);
+
+    [JSInvokable]
+    public async Task<Reply> Request(string verb, string path, string? body)
+    {
+        if (!Active) return new(403, "");
+        if (!EvaluationRoutes.IsTeacherEndpoint(verb, path)) return new(404, "");
+        using var request = new HttpRequestMessage(new HttpMethod(verb), "teacher/eval" + path);
+        if (verb is "POST" or "PUT" or "PATCH")
+            request.Content = new StringContent(body ?? "{}", Encoding.UTF8, "application/json");
+        var ct = _lifetime.Token;
+        try
+        {
+            using var response = await Http.SendAsync(request, ct);
+            var json = await response.Content.ReadAsStringAsync(ct);
+            return Active ? new((int)response.StatusCode, json) : new(403, "");
+        }
+        catch (OperationCanceledException) { return new(504, ""); }
+        catch (HttpRequestException) { return new(503, ""); }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+        _bridge?.Dispose();
+        if (_module is null) return;
+        try
+        {
+            await _module.InvokeVoidAsync("unmount", _host);
+            await _module.DisposeAsync();
+        }
+        catch (JSException) { }
+    }
+}

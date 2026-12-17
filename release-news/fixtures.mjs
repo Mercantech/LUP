@@ -497,6 +497,14 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
 export function fixtureResponse(urlLike, method = 'GET') {
   const url = new URL(urlLike, 'http://fixture.invalid');
   const p = url.pathname.replace(/^\/api\/?/, '');
+  if (method === 'GET' && p === 'teacher/eval/evaluations') return json([
+    { id: 'netvaerk', title: 'Netværk i praksis', classLabel: 'H3', code: 'KABEL7', status: 'OPEN',
+      createdAt: '2026-12-10', updatedAt: '2026-12-10', _count: { questions: 8, responses: 14 } },
+    { id: 'midtvejs', title: 'Midtvejsevaluering', classLabel: 'GF2', code: 'BYTE42', status: 'DRAFT',
+      createdAt: '2026-12-08', updatedAt: '2026-12-08', _count: { questions: 6, responses: 0 } },
+    { id: 'databaser', title: 'Fra måling til database', classLabel: 'H3', code: 'DATA93', status: 'CLOSED',
+      createdAt: '2026-12-01', updatedAt: '2026-12-01', _count: { questions: 10, responses: 21 } },
+  ]);
   if (p === 'slides') return json(slideCatalog);
   if (slideCovers.has(p))
     return { status: 200, contentType: 'image/webp', body: readFileSync(slideCovers.get(p)) };

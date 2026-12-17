@@ -1,0 +1,58 @@
+@page "/teacher/eval"
+@page "/teacher/eval/{*Path}"
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject ViewAsStudentContext ViewAs
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>Evalueringer · LUP</PageTitle>
+@if (!Auth.IsInitialized)
+{
+    <p role="status">Indlæser…</p>
+}
+else if (!Auth.IsAuthenticated)
+{
+    <header class="page-title"><div><h1>Evalueringer</h1><p>Log ind for at administrere evalueringer.</p></div></header>
+    <a class="action" href="@Auth.LoginPath()">Log ind</a>
+    <a class="secondary" href="/eval" @onclick="OpenSurvey" @onclick:preventDefault>Besvar en evaluering anonymt</a>
+}
+else if (!Redirect.ShowsTeacherChrome || !Guid.TryParse(Auth.Subject, out var sub) || sub == Guid.Empty)
+{
+    <header class="page-title"><div><h1>Evalueringer</h1><p>Denne side er for undervisere.</p></div></header>
+    <a class="action" href="/eval" @onclick="OpenSurvey" @onclick:preventDefault>Besvar en evaluering anonymt</a>
+}
+else if (!EvaluationRoutes.IsTeacherPage(WidgetPath))
+{
+    <header class="page-title"><div><h1>Evalueringer</h1><p>Siden findes ikke.</p></div></header>
+    <a class="secondary" href="/teacher/eval">Til dine evalueringer</a>
+}
+else
+{
+    <HeadContent><link rel="stylesheet" href="/assets/eval-teacher/teacher.css" /></HeadContent>
+    <EvalSession @key="Auth.Subject" Account="@Auth.Subject" Path="@WidgetPath" />
+}
+
+@code {
+    [Parameter] public string? Path { get; set; }
+    // Re-render when only the selected template changes in the URL.
+    [SupplyParameterFromQuery(Name = "templateId")] private string? TemplateId { get; set; }
+    private string WidgetPath => (Path?.TrimEnd('/') ?? "") + Navigation.ToAbsoluteUri(Navigation.Uri).Query;
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Refresh;
+        ViewAs.Changed += Refresh;
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    // The anonymous form is served directly by nginx, outside Blazor's authenticated router.
+    private void OpenSurvey() => Navigation.NavigateTo("/eval", forceLoad: true);
+
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Refresh;
+        ViewAs.Changed -= Refresh;
+    }
+}
