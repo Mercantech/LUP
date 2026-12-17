@@ -67,6 +67,42 @@ public class OlcDashboardTests
         Assert.Equal(1, feed.Reads);
     }
 
+    [Fact]
+    public async Task TemporaryAccessRequiresTheCodeAndExpiresIndependentlyOfBrowserCookies()
+    {
+        var page = Create("example");
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(page.Unlock("wrong", temporary: true)).StatusCode);
+        Assert.Equal(503, Assert.IsType<StatusCodeResult>(Create("").Unlock("", temporary: true)).StatusCode);
+        var before = DateTimeOffset.UtcNow;
+        var session = Assert.IsType<OlcDashboardSession>(Assert.IsType<JsonResult>(
+            page.Unlock("example", temporary: true)).Value);
+        Assert.InRange(session.ExpiresAt, before.AddHours(24), DateTimeOffset.UtcNow.AddHours(24));
+        Assert.False(page.Response.Headers.ContainsKey("Set-Cookie"));
+
+        Task<IActionResult> Read(string ticket, string code = "example")
+        {
+            var client = Create(code);
+            client.Request.Headers.Authorization = "Olc " + ticket;
+            return client.Get(feed, default);
+        }
+
+        Assert.IsType<JsonResult>(await Read(session.Ticket));
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Read(session.Ticket, "changed")).StatusCode);
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Read("invalid")).StatusCode);
+        var protector = provider.CreateProtector("LUP.OLC.Temporary.v1").ToTimeLimitedDataProtector();
+        var digest = protector.Unprotect(Convert.FromBase64String(session.Ticket), out var expiresAt);
+        Assert.Equal(session.ExpiresAt, expiresAt);
+        var expired = protector.Protect(digest, before.AddMinutes(-1));
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Read(Convert.ToBase64String(expired))).StatusCode);
+
+        var asCookie = Create("example", "lup-olc=" + session.Ticket);
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await asCookie.Get(feed, default)).StatusCode);
+        var cookieTicket = provider.CreateProtector("LUP.OLC.Dashboard.v1").ToTimeLimitedDataProtector()
+            .Protect(digest, TimeSpan.FromDays(90));
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await Read(Convert.ToBase64String(cookieTicket))).StatusCode);
+        Assert.Equal(1, feed.Reads);
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;

@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-17",
+  "title": "Åbn OLC-dashboardet uden cookies",
+  "description": "Gå til OLC-dashboardet, indtast koden, og tryk på Åbn dashboard. Hvis browseren blokerer cookies, kan skærmen nu vise dagens overblik i op til 24 timer. Nederst kan du se, hvornår adgangen udløber. Genindlæser du siden, skal du indtaste koden igen. Tillad cookies på lup.dk for at huske adgangen i 90 dage.",
+  "link": { "path": "/OLC/Dashboard", "label": "Åbn OLC-dashboardet" },
+  "after": { "id": "olc-skaermadgang", "alt": "Under dagens hold, timer og fællesbesked viser OLC-skærmen, at den midlertidige adgang udløber den 10. november kl. 10.00." }
+}

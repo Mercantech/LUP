@@ -33,6 +33,7 @@ public partial class Dashboard
 
     private readonly CancellationTokenSource stop = new();
     private OlcDashboard? feed;
+    private OlcDashboardSession? temporarySession;
     private DateTimeOffset now = DateTimeOffset.UtcNow, received;
     private DateTime LocalNow => HoldTime.Local(now);
     private string code = "";
@@ -63,6 +64,13 @@ public partial class Dashboard
                 if (feed is not null)
                 {
                     now = feed.Now + (utc - received);
+                    // Use the server clock even when the display is offline or set to a different time.
+                    if (temporarySession is { } session && now >= session.ExpiresAt)
+                    {
+                        LockScreen();
+                        StateHasChanged();
+                        continue;
+                    }
                     if (plan is null && utc >= nextPage)
                     {
                         pageTick++;
@@ -94,7 +102,7 @@ public partial class Dashboard
             if (size is not [> 0, > 0] || appliedTheme != settings.Revision) return;
             nextHeartbeat = DateTimeOffset.UtcNow.AddSeconds(15);
             var ping = new OlcHeartbeat(activeThemeId, appliedTheme, size[0], size[1]);
-            using var response = await Http.PostAsJsonAsync(Endpoint + "/heartbeat", ping, timeout.Token);
+            using var response = await SendDisplayAsync("/heartbeat", timeout.Token, ping);
             if (response.IsSuccessStatusCode)
                 screenName = (await response.Content.ReadFromJsonAsync<OlcScreen>(timeout.Token))?.Name;
         }
@@ -121,11 +129,10 @@ public partial class Dashboard
         timeout.CancelAfter(TimeSpan.FromSeconds(4));
         try
         {
-            using var response = await Http.GetAsync(Endpoint + "/settings", timeout.Token);
+            using var response = await SendDisplayAsync("/settings", timeout.Token);
             if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
             {
-                feed = null;
-                settingsReady = false;
+                LockScreen();
                 if (!stop.IsCancellationRequested) StateHasChanged();
                 return;
             }
@@ -167,14 +174,16 @@ public partial class Dashboard
         finally { fetchingSettings = false; }
     }
 
-    // Screens have an OLC cookie, but no account or access to the full emoji library.
+    // Screens have display access, but no account or access to the full emoji library.
     private async Task<IReadOnlyList<CustomEmojiItem>> LoadMessageEmojis()
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
         timeout.CancelAfter(TimeSpan.FromSeconds(5));
         try
         {
-            return await Http.GetFromJsonAsync<CustomEmojiItem[]>(Endpoint + "/message-emojis", timeout.Token) ?? [];
+            using var response = await SendDisplayAsync("/message-emojis", timeout.Token);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<CustomEmojiItem[]>(timeout.Token) ?? [];
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
         {
@@ -300,6 +309,45 @@ public partial class Dashboard
         });
     }
 
+    // This client is shared between pages. Attach the temporary ticket only to
+    // this component's dashboard requests, never to the login or to a URL.
+    private async Task<HttpResponseMessage> SendDisplayAsync(string path, CancellationToken ct, OlcHeartbeat? ping = null)
+    {
+        using var request = new HttpRequestMessage(ping is null ? HttpMethod.Get : HttpMethod.Post, Endpoint + path);
+        if (ping is not null) request.Content = JsonContent.Create(ping);
+        if (temporarySession is { } session)
+            request.Headers.Authorization = new("Olc", session.Ticket);
+        return await Http.SendAsync(request, ct);
+    }
+
+    private async Task<HttpResponseMessage> OpenFeedAsync(string? acceptedCode, CancellationToken ct)
+    {
+        var response = await SendDisplayAsync("", ct);
+        if (acceptedCode is null || response.StatusCode is not (HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized))
+            return response;
+
+        // Only retry a successful interactive unlock whose cookie did not come back.
+        // Never keep the code for background refreshes or persist the fallback ticket.
+        response.Dispose();
+        using var login = await Http.PostAsJsonAsync(Endpoint + "?temporary=true", acceptedCode, ct);
+        if (login.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+            return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        login.EnsureSuccessStatusCode();
+        temporarySession = await login.Content.ReadFromJsonAsync<OlcDashboardSession>(ct) ?? throw new JsonException();
+        return await SendDisplayAsync("", ct);
+    }
+
+    private void LockScreen()
+    {
+        if (feed is not null) error = "Adgangen er udløbet. Indtast koden igen.";
+        retry = false;
+        temporarySession = null;
+        feed = null;
+        settingsReady = false;
+        plan = null;
+        screenName = null;
+    }
+
     private async Task Refresh(bool submit)
     {
         if (busy) return;
@@ -311,9 +359,13 @@ public partial class Dashboard
         timeout.CancelAfter(TimeSpan.FromSeconds(16));
         try
         {
-            if (submit)
+            var refreshingDisplay = feed is not null;
+            var submittedCode = submit ? code : null;
+            if (submittedCode is not null)
             {
-                using var login = await Http.PostAsJsonAsync(Endpoint, code, timeout.Token);
+                code = "";
+                temporarySession = null;
+                using var login = await Http.PostAsJsonAsync(Endpoint, submittedCode, timeout.Token);
                 if (!login.IsSuccessStatusCode)
                 {
                     error = login.StatusCode == HttpStatusCode.Forbidden
@@ -322,16 +374,18 @@ public partial class Dashboard
                 }
             }
 
-            using var response = await Http.GetAsync(Endpoint, timeout.Token);
+            using var response = await OpenFeedAsync(submittedCode, timeout.Token);
             if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
             {
-                if (feed is not null || submit) error = "Indtast koden igen for at åbne skærmen.";
-                feed = null;
+                LockScreen();
+                if (submit) error = "Koden blev godkendt, men skærmen kunne ikke åbne. Tillad cookies for lup.dk, og genindlæs siden.";
                 return;
             }
             response.EnsureSuccessStatusCode();
             var fresh = await response.Content.ReadFromJsonAsync<OlcDashboard>(timeout.Token)
                 ?? throw new JsonException();
+            // Settings or local expiration may have locked the display during the request.
+            if (refreshingDisplay && feed is null) return;
             var current = fresh.Deployments.Data?.FirstOrDefault();
             if (feed is not null && current is { Status: "done" } && current != feed.Deployments.Data?.FirstOrDefault())
                 celebrateUntil = fresh.Now.AddSeconds(8);
@@ -358,7 +412,6 @@ public partial class Dashboard
         }
         finally
         {
-            if (submit) code = "";
             ready = true;
             busy = false;
         }
@@ -369,6 +422,11 @@ public partial class Dashboard
     private string Health(OlcDashboard snapshot)
     {
         List<string> messages = [];
+        if (temporarySession is { } session)
+        {
+            var expiry = HoldTime.Local(session.ExpiresAt);
+            messages.Add($"Midlertidig adgang til {expiry:dd.MM} kl. {expiry:HH.mm} · Tillad cookies for at huske skærmen");
+        }
         void Check<T>(string label, OlcSource<T> source) where T : class
         {
             if (source.Expired(now)) messages.Add($"{label} utilgængelig");
@@ -466,7 +524,8 @@ public partial class Dashboard
                     openDialog = false;
                 }
             }
-            if (feed is not null && releaseWatcher is null)
+            // The seamless release swap loads a new frame, which needs the cookie.
+            if (feed is not null && temporarySession is null && releaseWatcher is null)
             {
                 releaseModule ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-release.js?v=2");
                 releaseWatcher = await releaseModule.InvokeAsync<IJSObjectReference>("watchRelease", callbacks);
@@ -492,6 +551,7 @@ public partial class Dashboard
     {
         stop.Cancel();
         stop.Dispose();
+        temporarySession = null;
         try
         {
             await StopWatcher(releaseWatcher);

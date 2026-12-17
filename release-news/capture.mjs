@@ -168,6 +168,11 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'olc-skaermadgang') {
+    await page.locator('#olc-code').fill('demo');
+    await page.getByRole('button', { name: 'Åbn dashboard' }).click();
+    await page.locator('.olc-screen[data-olc-ready=true] .olc-health').filter({ hasText: 'Midlertidig adgang' }).waitFor();
+  }
   if (id === 'flyveruten') {
     await page.locator('.atlas .map-open').click();
     await page.locator('.atlas dialog [data-go="game-design"]').click();

@@ -346,8 +346,17 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
   let imageClaimed = false;
   const startsOn = '2026-11-02';
   const today = FIXED_TIME.slice(0, 10);
+  let temporaryDisplay = false;
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'olc-skaermadgang' && pathname === '/api/olc/dashboard') {
+      if (method === 'POST' && body === JSON.stringify('demo')) {
+        if (searchParams.get('temporary') !== 'true') return { status: 204 };
+        temporaryDisplay = true;
+        return json({ ticket: 'ZGVtbw==', expiresAt: new Date(Date.parse(stamp) + 86400000).toISOString() });
+      }
+      if (!temporaryDisplay) return json({}, 403);
+    }
     if (method === 'GET' && dashboard?.has(pathname) && (scenarioId === 'elevoverblik' || searchParams.get('asUser') === U))
       return json(dashboard.get(pathname));
     if (['lectio-elevprofil', 'elevoverblik'].includes(scenarioId) && method === 'GET') {

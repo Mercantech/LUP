@@ -1940,5 +1940,15 @@
     "sourceRevision": "795a539d + local olc-theme-atmosphere changes",
     "sourceSha256": "b268bbb478b9d17f14fde8fa3acf3180d9d9278dd6cfd21c82a77b48e8507e43",
     "note": "LUPs faktiske bibliotek med juletema valgt. Julebyen og sneen er gengivet af de almindelige komponenter. Gæstevisning med isolerede fiktive testdata."
+  },
+  "olc-skaermadgang": {
+    "source": "tmp/olc-access-qa.png",
+    "crop": null,
+    "size": [1440, 810],
+    "bytes": 108936,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "9354a74f + lokal rettelse af OLC-skærmadgang",
+    "sourceSha256": "3ed02cbd15c2f2d402e456c7851a077267467572f3c607ad40ae00ecfe72905f",
+    "note": "OLC-dashboardet i den lokale LUP-klient efter åbning uden cookies. Fiktive svar og blokeret ekstern trafik."
   }
 }

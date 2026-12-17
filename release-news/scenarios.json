@@ -5,6 +5,7 @@
   {"id":"flyveruten","title":"LUPP lander på Game Design-øen","route":"/flyveruten","selector":".atlas .stage","ready":".atlas.flying .map-open","link":{"path":"/flyveruten","label":"Åbn Flyveruten"}},
   {"id":"sql-joins-lab","title":"Udforsk SQL JOINs","route":"/sql/joins.html","selector":".page main","ready":".ec-stage-node[data-id='o13']","link":{"path":"/sql/joins.html","label":"Udforsk JOINs"}},
   {"id":"olc-dashboard","title":"OLC med fokusur, QR-link og kodetip","route":"/OLC/Dashboard","selector":"main.olc-screen","ready":".olc-qr img","link":{"path":"/OLC/Dashboard","label":"Åbn OLC-dashboardet"}},
+  {"id":"olc-skaermadgang","title":"Midlertidig adgang til OLC uden cookies","route":"/OLC/Dashboard","guest":true,"selector":"main.olc-screen","ready":"#olc-code","link":{"path":"/OLC/Dashboard","label":"Åbn OLC-dashboardet"}},
   {"id":"olc-control","title":"Fjernstyr OLC-infoskærmen","route":"/OLC/Styring","selector":".olc-control","ready":".olc-control .screen-row","link":{"path":"/OLC/Styring","label":"Styr OLC-skærmene"}},
   {"id":"olc-message","title":"Emojis i OLC-skærmenes fællesbesked","route":"/OLC/Styring","selector":".message-settings","ready":".message-sample img.custom-emoji","link":{"path":"/OLC/Styring","label":"Styr OLC-skærmene"}},
   {"id":"olc-message-layout","title":"Flyt fællesbeskeden i OLC-layoutet","route":"/OLC/Styring","selector":".olc-preview","ready":".designer-tile[data-panel=Message] .message-text img.custom-emoji","link":{"path":"/OLC/Styring","label":"Styr OLC-skærmene"}},

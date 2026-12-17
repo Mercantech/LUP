@@ -7,6 +7,19 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } 
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
+test('OLC simulates a missing cookie only for the temporary display scenario', async () => {
+  const screen = createCaptureFixtures('olc-skaermadgang');
+  const route = '/api/olc/dashboard';
+  const code = JSON.stringify('demo');
+  assert.equal((await screen(route)).status, 403);
+  assert.equal((await screen(route, 'POST', code)).status, 204);
+  assert.equal((await screen(route)).status, 403);
+  const login = await screen(route + '?temporary=true', 'POST', code);
+  assert.equal(JSON.parse(login.body).expiresAt, '2026-11-10T09:00:00.000Z');
+  assert.equal((await screen(route)).status, 200);
+  assert.equal((await createCaptureFixtures('olc-skaermadgang')(route)).status, 403);
+});
+
 test('OLC displays a complete fictional day without credentials or live connections', async () => {
   const scenario = scenarios.find(s => s.id === 'olc-dashboard');
   assert.equal(scenario.route, '/OLC/Dashboard');
@@ -553,7 +566,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 97);
+  assert.equal(scenarios.length, 98);
   assert.equal(scenarios.find(s => s.id === 'teacher-trial').route, '/proev-som-elev');
   assert.equal(scenarios.find(s => s.id === 'project-log-feedback').ready, '.log-feedback .send-feedback');
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');

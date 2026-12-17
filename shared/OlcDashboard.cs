@@ -1,5 +1,11 @@
 namespace Mercantec.Tech.Contracts;
 
+public sealed class OlcDashboardSession
+{
+    public required string Ticket { get; init; }
+    public required DateTimeOffset ExpiresAt { get; init; }
+}
+
 // Only display fields may cross the boundary to a code-authorized screen.
 public sealed record OlcDashboard(DateTimeOffset Now, OlcSource<OlcDay> Schedule,
     OlcSource<OlcTeacher> Kasper, OlcSource<OlcTeacher> Mathias, OlcSource<OlcDeployment[]> Deployments);

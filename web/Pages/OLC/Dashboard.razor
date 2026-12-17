@@ -21,13 +21,13 @@
             <form @onsubmit="Unlock" @onsubmit:preventDefault>
                 <label for="olc-code">Indtast adgangskoden til OLC</label>
                 <input id="olc-code" type="password" required maxlength="128" autocomplete="off"
-                       @bind="code" @bind:event="oninput" />
+                       @bind="code" @bind:event="oninput" disabled="@busy" />
                 <button type="submit" class="action" disabled="@busy">@(busy ? "Åbner…" : "Åbn dashboard")</button>
                 @if (error is not null)
                 {
                     <span role="alert">@error</span>
                 }
-                <small>Browseren husker adgangen i 90 dage.</small>
+                <small>Med cookies husker browseren adgangen i 90 dage.</small>
             </form>
         }
         else

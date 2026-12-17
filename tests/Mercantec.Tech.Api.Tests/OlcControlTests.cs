@@ -149,6 +149,27 @@ public sealed partial class OlcControlTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ADisplayWithoutCookiesCanPollAndKeepsOneIdentityAcrossHeartbeats()
+    {
+        var session = Assert.IsType<OlcDashboardSession>(Assert.IsType<JsonResult>(
+            Screen().Unlock("example", temporary: true)).Value);
+        var screens = new OlcScreenStore(db, clock);
+        var settings = new OlcDisplayStore(db, clock);
+        async Task<OlcScreen> Poll()
+        {
+            var browser = Screen();
+            browser.Request.Headers.Authorization = "Olc " + session.Ticket;
+            Assert.IsType<JsonResult>(await browser.Settings(settings, default));
+            Assert.IsType<JsonResult>(await browser.MessageEmojis(settings, default));
+            return Assert.IsType<OlcScreen>(Assert.IsType<OkObjectResult>(
+                await browser.Heartbeat(ping, screens, default)).Value);
+        }
+
+        var first = await Poll();
+        Assert.Equal(first.Id, (await Poll()).Id);
+    }
+
+    [Fact]
     public async Task OnlyValidHeartbeatAndNameCanChangeTheRegistry()
     {
         var store = new OlcScreenStore(db, clock);
