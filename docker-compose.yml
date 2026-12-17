@@ -95,8 +95,73 @@ services:
       - dk.lup.network-scope=project
     restart: unless-stopped
 
+  # Same Postgres cluster, separate database and service account. Only this
+  # one-shot initializer has cluster credentials. The app reads its own secret.
+  eval-db-init:
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: mercantec-tech-db
+      PGUSER: ${POSTGRES_USER:-mercantec}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-mercantec}
+      PGDATABASE: ${POSTGRES_DB:-mercantec}
+    volumes:
+      - lup_eval_password:/run/lup-eval
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        cd /run/lup-eval
+        if [ ! -s password ]; then
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > password.new
+          test "$$(wc -c < password.new)" -eq 64
+          mv password.new password
+        fi
+        chown 1000:1000 password
+        chmod 400 password
+        export EVAL_SECRET="$$(cat password)"
+        psql -X -v ON_ERROR_STOP=1 <<'SQL'
+        SELECT 'CREATE ROLE lup_eval_service NOLOGIN NOINHERIT'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='lup_eval_service') \gexec
+        SELECT 'CREATE DATABASE lup_evaluering OWNER lup_eval_service'
+          WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname='lup_evaluering') \gexec
+        -- Fail closed on a name collision with a different owner or elevated role.
+        SELECT 1 / (count(*)=1)::int FROM pg_database d JOIN pg_roles r ON r.oid=d.datdba
+          WHERE d.datname='lup_evaluering' AND r.rolname='lup_eval_service'
+          AND NOT (r.rolsuper OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication OR r.rolbypassrls);
+        REVOKE ALL ON DATABASE lup_evaluering FROM PUBLIC;
+        \getenv secret EVAL_SECRET
+        ALTER ROLE lup_eval_service LOGIN PASSWORD :'secret';
+        SQL
+    restart: "no"
+
+  eval-api:
+    image: ghcr.io/mercantech/lup@sha256:3e634fcca03be3066d696a09c59a5ea559b645dab30784c3868354ee8b822b94
+    depends_on:
+      eval-db-init:
+        condition: service_completed_successfully
+    environment:
+      EVAL_DATABASE_HOST: mercantec-tech-db
+      EVAL_DATABASE_NAME: lup_evaluering
+      POSTGRES_USER: lup_eval_service
+      POSTGRES_PASSWORD_FILE: /run/lup-eval/password
+      AUTH_ISSUER: ${AUTH_ISSUER:-https://auth.mercantec.tech}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:-mercantec-apps}
+      JWKS_URI: ${JWKS_URI:-https://auth.mercantec.tech/.well-known/jwks.json}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-${OPENAI_API:-}}
+      OPENAI_MODEL: ${EVAL_OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - lup_eval_password:/run/lup-eval:ro
+    networks:
+      default:
+        aliases:
+          - lup-eval-internal
+    restart: unless-stopped
+
   api:
-    image: ghcr.io/mercantech/lup@sha256:363ac578f09881fe09325cf7e979617b8d8282ab7b9f34c01be0e4a08d9e6ce1
+    image: ghcr.io/mercantech/lup@sha256:84b7379ac45a54853e79f7a32c3974dcec2eccd62e0c7bb8697297aa8c42999c
     environment:
       Ctf__Enabled: ${CTF_ENABLED:-true}
       Ctf__ManagerSubs: ${CTF_MANAGER_SUBS:-}
@@ -137,7 +202,7 @@ services:
       Lectio__BaseUrl: ${LECTIO_BASE_URL:-https://lc.mags.dk/api/}
       Lectio__TeacherWebUrl: ${LECTIO_TEACHER_WEB_URL:-}
       SAMSPIL_ORIGIN: ${SAMSPIL_ORIGIN:-}
-      Eval__ApiUrl: ${EVAL_API_URL:-https://eval.mercantec.tech/api/}
+      Eval__ApiUrl: ${EVAL_API_URL:-http://lup-eval-internal:3001/}
       ObjectStorage__Endpoint: ${OBJECT_STORAGE_ENDPOINT:-http://mercantec-tech-minio:9000}
       ObjectStorage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
       ObjectStorage__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}
@@ -197,7 +262,7 @@ services:
     restart: unless-stopped
 
   converter:
-    image: ghcr.io/mercantech/lup@sha256:8cc75f5818c5e6a280ca956f86394a424f5f1d62f3cd253f1d99d9282e0ac114
+    image: ghcr.io/mercantech/lup@sha256:a053c48b1037b9272f49b27d93082a817afc6fbdc206b745a5bfb9f8a72c9437
     network_mode: none
     environment:
       PreviewWorker__SpoolPath: /spool
@@ -220,7 +285,7 @@ services:
   # The observer uses the existing API-side AI configuration. It receives only its own
   # narrow service credential and sees fictional browser fixtures, never pupil accounts.
   release-news-init:
-    image: ghcr.io/mercantech/lup@sha256:81475d5516257efe4823dce932184119dfe2cd410bd1daeda3b6089ff6ac57f4
+    image: ghcr.io/mercantech/lup@sha256:5d369ff42855a4145f43e60a77eb6152d0a8731d3da483f6d230e606de2d1f1e
     command: ["node", "init-key.mjs"]
     user: "0:0"
     network_mode: none
@@ -241,7 +306,7 @@ services:
     restart: unless-stopped
 
   release-news:
-    image: ghcr.io/mercantech/lup@sha256:81475d5516257efe4823dce932184119dfe2cd410bd1daeda3b6089ff6ac57f4
+    image: ghcr.io/mercantech/lup@sha256:5d369ff42855a4145f43e60a77eb6152d0a8731d3da483f6d230e606de2d1f1e
     init: true
     environment:
       LUP_UPDATES_API_BASE_URL: http://mercantec-tech-api:8080
@@ -280,7 +345,7 @@ services:
     restart: unless-stopped
 
   previews:
-    image: ghcr.io/mercantech/lup@sha256:48b52636156e3a044c0d66c4a4c6f6525d2e3df09c3156ee410320bdcd75f2dd
+    image: ghcr.io/mercantech/lup@sha256:8df5018e1ed2c94096d8fcefafc1582f287fd9caf7b1b1af1d0b3f688f52c2b3
     environment:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Default: ${CONNECTION_STRING:-Host=mercantec-tech-db;Port=5432;Database=mercantec;Username=mercantec;Password=mercantec}
@@ -314,7 +379,7 @@ services:
     restart: unless-stopped
 
   notion-init:
-    image: ghcr.io/mercantech/lup@sha256:fed26b20b3a0da49d36ca1e2eeca1d872b815a9d20ea3678b8053a2caa695071
+    image: ghcr.io/mercantech/lup@sha256:5539c41d7d2a0e1f16471680f8e6fda6563d8db436cd79003900d4b86022d93b
     command: ["node", "src/init-key.mjs"]
     user: "0:0"
     network_mode: none
@@ -337,7 +402,7 @@ services:
     restart: unless-stopped
 
   collaboration:
-    image: ghcr.io/mercantech/lup@sha256:fed26b20b3a0da49d36ca1e2eeca1d872b815a9d20ea3678b8053a2caa695071
+    image: ghcr.io/mercantech/lup@sha256:5539c41d7d2a0e1f16471680f8e6fda6563d8db436cd79003900d4b86022d93b
     environment:
       PORT: "1234"
       API_BASE_URL: http://mercantec-tech-api:8080
@@ -367,7 +432,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/mercantech/lup@sha256:c8e3069d6f91ac00dfab4a28ae12e5613c7e512206b52092e41c70a6491f4539
+    image: ghcr.io/mercantech/lup@sha256:07b8dda7ead681102fcd39ad64336f4ec76fa6591851a8115a12a79ee3aa868b
     depends_on:
       api:
         condition: service_started
@@ -415,6 +480,7 @@ volumes:
   mercantec_updates_capture:
   mercantec_notion_key:
   mercantec_tech_pg:
+  lup_eval_password:
   mercantec_tech_minio:
   mercantec_preview_spool:
 
