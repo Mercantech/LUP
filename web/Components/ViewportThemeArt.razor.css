@@ -1,0 +1,152 @@
+.lup-viewport-art {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint;
+}
+
+.lup-viewport-art[hidden] { display: none; }
+.viewport-motif { display: none; position: absolute; inset: 0; }
+html[data-theme="christmas"] .viewport-christmas,
+html[data-theme="newyear"] .viewport-newyear,
+html[data-theme="hacker"] .viewport-hacker,
+html[data-theme="arcade"] .viewport-arcade { display: block; }
+.viewport-art-defs { position: absolute; }
+
+.viewport-christmas {
+    background: radial-gradient(ellipse at 76% 21%, #52888122, transparent 62%);
+}
+
+.viewport-village {
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(7rem, 25vh, 15rem);
+    opacity: .43;
+    mask-image: linear-gradient(to bottom, #000 65%, #0009);
+}
+
+.viewport-snowbanks {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 75%;
+    opacity: .38;
+}
+
+.viewport-village-sprite {
+    position: absolute;
+    left: var(--position);
+    bottom: var(--ridge);
+    width: var(--sprite-width);
+    transform: translateX(-50%);
+}
+
+.viewport-winter-glow { animation: viewport-winter-glow 2.8s ease-in-out infinite alternate; }
+@keyframes viewport-winter-glow { to { opacity: .48; } }
+
+.viewport-firework {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: clamp(5rem, 17vmin, 12rem);
+    transform: translate(-50%, -50%);
+    color: var(--tint);
+    opacity: .46;
+}
+
+.viewport-firework svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    animation: viewport-firework 5.8s ease-out var(--delay) infinite;
+}
+
+@keyframes viewport-firework {
+    0% { opacity: 0; transform: translateY(28%) scale(.12); }
+    16% { opacity: .9; transform: translateY(4%) scale(.25); }
+    34% { opacity: .9; transform: scale(.85); }
+    82%, 100% { opacity: 0; transform: translateY(10%) scale(1.14); }
+}
+
+.viewport-bits {
+    position: absolute;
+    top: 0;
+    left: calc(3% + var(--lane) * 6.25%);
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    color: var(--lup-logo-l);
+    font: 650 clamp(.52rem, .8vw, .78rem)/1 Consolas, monospace;
+    letter-spacing: .12em;
+    mask-image: linear-gradient(transparent, #000 55%);
+    animation: viewport-binary-rain calc(9s + var(--pace) * 1.3s) linear calc(var(--phase) * -.84s) infinite;
+}
+
+@keyframes viewport-binary-rain {
+    0% { opacity: 0; transform: translateY(-100%); }
+    17%, 75% { opacity: .28; }
+    100% { opacity: 0; transform: translateY(100vh); }
+}
+
+.viewport-arcade {
+    background: radial-gradient(ellipse at 50% 92%, #7658b515, transparent 62%);
+}
+
+.viewport-arcade-track {
+    --runner-size: clamp(2.6rem, 5vw, 4.7rem);
+    position: absolute;
+    inset: clamp(9.6rem, 16vh, 12.5rem) 5% auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--runner-size);
+    opacity: .46;
+}
+
+.viewport-track-light {
+    width: clamp(.18rem, .45vw, .45rem);
+    aspect-ratio: 1;
+    background: var(--lup-logo-p);
+}
+
+.viewport-track-light:nth-child(4n) {
+    background: var(--lup-logo-u);
+    transform: scale(1.5);
+}
+
+.viewport-runner-rail {
+    position: absolute;
+    inset: 0 var(--runner-size) 0 0;
+    animation: viewport-arcade-run 17s steps(90) infinite alternate;
+}
+
+.viewport-runner-rail img {
+    display: block;
+    width: var(--runner-size);
+    height: var(--runner-size);
+    image-rendering: pixelated;
+    background: radial-gradient(ellipse, var(--bg) 42%, transparent 76%);
+}
+
+@keyframes viewport-arcade-run { to { transform: translateX(100%); } }
+
+@media (max-width: 600px) {
+    .viewport-village {
+        bottom: clamp(7rem, 41dvh, 23rem);
+        height: clamp(5.5rem, 16dvh, 7rem);
+        opacity: .34;
+        mask-image: linear-gradient(to bottom, #000 64%, transparent);
+    }
+
+    .viewport-bits:nth-child(even) { display: none; }
+    .viewport-track-light:nth-child(4n + 2) { visibility: hidden; }
+    .viewport-arcade-track { top: clamp(11.5rem, 32vh, 14.5rem); }
+}
+
+@media print {
+    .lup-viewport-art { display: none !important; }
+}

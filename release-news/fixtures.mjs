@@ -271,7 +271,7 @@ export function browserSeed({ guest = false, pupil = false, theme = 'light' } = 
     : { sub: T, name: 'Underviser QA', email: 'underviser@example.test', role: 'Teacher' };
   return { fixedTime: FIXED_TIME, token: guest ? null : `${encode({ alg: 'none', typ: 'JWT' })}.${encode({
     ...account, login_method: 'microsoft-work', exp: expiry })}.fixture-only`,
-  expiresAt: String(expiry), theme: ['arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
+  expiresAt: String(expiry), theme: ['christmas', 'newyear', 'hacker', 'arcade', 'birthday', 'valentine', 'easter'].includes(theme) ? theme : 'light', course: 'h3' };
 }
 
 // Anchor the timetable, submissions and school periods to the same clock as the browser.

@@ -1,7 +1,8 @@
-import { mountSeasonalParticles } from './seasonal-particles.js?v=atmosphere-20261208';
+import { mountSeasonalParticles } from './seasonal-particles.js?v=viewport-themes-20261217';
 import { mountSeasonalHare } from './seasonal-hare.js?v=hare-roaming-20261208';
 
-const themes = new Set(['birthday', 'valentine', 'easter']);
+const seasonalThemes = new Set(['birthday', 'valentine', 'easter']);
+const viewportThemes = new Set(['christmas', 'newyear', 'hacker', 'arcade', 'easter']);
 
 export function isAtmospherePath(path) {
     return !/(^|\/)(?:auth|login|oauth|callback|editor|edit|preview|present|presentation)(?:\/|$)/i.test(path)
@@ -18,6 +19,7 @@ export function mount(root, options = {}) {
     const particleHost = root.querySelector('[data-seasonal-particles]');
     const hareHost = root.querySelector('[data-seasonal-hare]');
     const garlands = root.querySelector('[data-seasonal-garlands]');
+    const viewportArt = doc.querySelector('.lup > .app > .lup-viewport-art');
     const enqueue = options.queueMicrotask || win.queueMicrotask?.bind(win) || queueMicrotask;
     const listeners = [];
     let disposed = false, queued = false, printing = false, currentTheme = null;
@@ -28,7 +30,8 @@ export function mount(root, options = {}) {
     };
 
     function permitted(theme) {
-        return themes.has(theme) && !doc.hidden && !printing && !doc.fullscreenElement
+        return (seasonalThemes.has(theme) || Boolean(viewportArt) && viewportThemes.has(theme))
+            && !doc.hidden && !printing && !doc.fullscreenElement
             && isAtmospherePath(win.location.pathname)
             && !doc.querySelector('dialog[open], [role="dialog"][aria-modal="true"], .lup-header details[open]')
             && !doc.querySelector('.notion-ide-shell, [data-editor-fullscreen="true"], [data-atmosphere-exclude], [contenteditable="true"], .monaco-editor, .cm-editor');
@@ -49,11 +52,12 @@ export function mount(root, options = {}) {
             enabled = false;
             if (theme === 'easter') hare = hareFactory(hareHost);
             else if (theme === 'birthday' || theme === 'valentine') particles = particleFactory(particleHost, theme);
-            if (garlands) garlands.dataset.activeTheme = themes.has(theme) ? theme : '';
+            if (garlands) garlands.dataset.activeTheme = seasonalThemes.has(theme) ? theme : '';
         }
         const next = permitted(theme);
         root.hidden = !next;
-        if (garlands) garlands.hidden = !next;
+        if (garlands) garlands.hidden = !next || !seasonalThemes.has(theme);
+        if (viewportArt) viewportArt.hidden = !next || !viewportThemes.has(theme);
         if (next !== enabled) {
             enabled = next;
             particles?.setEnabled(next); hare?.setEnabled(next);
@@ -92,6 +96,7 @@ export function mount(root, options = {}) {
             stopControllers();
             root.hidden = true;
             if (garlands) garlands.hidden = true;
+            if (viewportArt) viewportArt.hidden = true;
         }
     };
 }

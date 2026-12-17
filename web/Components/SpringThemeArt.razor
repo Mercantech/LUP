@@ -1,0 +1,13 @@
+<div class="spring-theme-art" aria-hidden="true">
+    @foreach (var color in EggColors)
+    {
+        <svg class="spring-egg" viewBox="-20 -25 40 47" focusable="false" style="@($"--spring-shell:{color}")">
+            <path class="spring-shell" d="M0 18C-27 18-11-21 0-21C11-21 27 18 0 18Z" />
+            <path class="spring-pattern" d="M-13 0L-7-4L0 0L7-4L13 0M-12 9H12" />
+        </svg>
+    }
+</div>
+
+@code {
+    private static readonly string[] EggColors = ["#f3a83f", "#9a79d5", "#e7557b", "#3eae94"];
+}

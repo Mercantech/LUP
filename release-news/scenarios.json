@@ -93,5 +93,6 @@
   {"id":"birthday-atmosphere","title":"Fødselsdagens vimpler og balloner","route":"/library#lup-birthday","theme":"birthday","selector":".lup","ready":".lup-seasonal-particle:not([hidden])","link":{"path":"/library#lup-birthday","label":"Se fødselsdagstemaet"}},
   {"id":"valentine-atmosphere","title":"Valentines hjerteguirlande og faldende hjerter","route":"/library#lup-valentine","theme":"valentine","selector":".lup","ready":".lup-seasonal-particle:not([hidden])","link":{"path":"/library#lup-valentine","label":"Se Valentine-temaet"}},
   {"id":"easter-atmosphere","title":"Påskeharen og æggeguirlanden","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Se påsketemaet"}},
-  {"id":"easter-hare-roaming","title":"Den nye påskehare på tur over skærmen","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Mød påskeharen"}}
+  {"id":"easter-hare-roaming","title":"Den nye påskehare på tur over skærmen","route":"/library#lup-easter","theme":"easter","selector":".lup","ready":".seasonal-hare:not([hidden])","link":{"path":"/library#lup-easter","label":"Mød påskeharen"}},
+  {"id":"viewport-christmas","title":"Julebyen langs bunden af LUP","route":"/library","theme":"christmas","guest":true,"selector":".lup","ready":".lup-viewport-art:not([hidden]) .viewport-village","link":{"path":"/library","label":"Prøv temaerne på Oversigt"}}
 ]

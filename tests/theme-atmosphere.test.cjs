@@ -7,13 +7,14 @@ const source = fs.readFileSync(path.join(__dirname, '../web/wwwroot/js/theme-atm
     .replace(/import \{ mountSeasonalHare \} from '[^']+';/, 'const mountSeasonalHare = () => { throw Error("Factory should be injected"); };');
 const modulePromise = import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
-async function scene(theme = 'valentine') {
+async function scene(theme = 'valentine', { withViewportArt = false } = {}) {
     const { mount } = await modulePromise;
     const doc = new EventTarget(), win = new EventTarget();
     doc.documentElement = { dataset: { theme } }; doc.hidden = false; doc.fullscreenElement = null;
     doc.defaultView = win; win.location = { pathname: '/library' };
     let blocked = false, callback, disconnected = false;
-    doc.querySelector = () => blocked ? {} : null;
+    const viewportArt = withViewportArt ? { hidden: true } : null;
+    doc.querySelector = selector => selector === '.lup > .app > .lup-viewport-art' ? viewportArt : blocked ? {} : null;
     const nodes = new Map(['particles', 'hare', 'garlands'].map(name => [name, { dataset: {}, hidden: true }]));
     const root = { ownerDocument: doc, hidden: true, contains: target => target?.inside === true,
         querySelector: selector => nodes.get(selector.match(/seasonal-([^\]]+)/)[1]) };
@@ -30,7 +31,7 @@ async function scene(theme = 'valentine') {
     const flush = () => { while (pending.length) pending.shift()(); };
     const mutate = inside => { callback([{ target: { inside } }]); flush(); };
     flush();
-    return { doc, win, root, nodes, controllers, handle, pending, flush, mutate,
+    return { doc, win, root, nodes, controllers, handle, pending, flush, mutate, viewportArt,
         setBlocked(value) { blocked = value; mutate(false); }, disconnected: () => disconnected };
 }
 
@@ -48,6 +49,26 @@ test('only the selected theme owns one controller and theme changes release the 
     assert.equal(app.controllers[1].disposed, true); assert.equal(app.controllers[2].theme, 'birthday');
     app.doc.documentElement.dataset.theme = 'christmas'; app.mutate(false);
     assert.equal(app.controllers[2].disposed, true); assert.equal(app.root.hidden, true);
+});
+
+test('the site backdrop follows theme and dialog state without enabling other decorations', async () => {
+    const app = await scene('christmas', { withViewportArt: true });
+    assert.equal(app.viewportArt.hidden, false);
+    assert.equal(app.nodes.get('garlands').hidden, true);
+    assert.equal(app.controllers.length, 0);
+    app.setBlocked(true);
+    assert.equal(app.viewportArt.hidden, true);
+    app.setBlocked(false);
+    assert.equal(app.viewportArt.hidden, false);
+    app.doc.documentElement.dataset.theme = 'valentine'; app.mutate(false);
+    assert.equal(app.viewportArt.hidden, true);
+    assert.equal(app.controllers[0].enabled, true);
+    app.doc.documentElement.dataset.theme = 'easter'; app.mutate(false);
+    assert.equal(app.viewportArt.hidden, false);
+    assert.equal(app.controllers[1].kind, 'hare');
+    assert.equal(app.controllers[1].enabled, true);
+    app.handle.dispose();
+    assert.equal(app.viewportArt.hidden, true);
 });
 
 test('dialogs, menus and editor surfaces pause all effects and resume without a duplicate controller', async () => {

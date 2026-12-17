@@ -1,0 +1,88 @@
+<div class="lup-viewport-art" aria-hidden="true" hidden>
+    <div class="viewport-motif viewport-christmas">
+        <svg class="viewport-art-defs" width="0" height="0" focusable="false">
+            <defs>
+                <g id="lup-viewport-pine">
+                    <path d="M0 0L-10 18H-6L-16 32H-10L-20 46H20L10 32H16L6 18H10Z" fill="#489579" />
+                    <path d="M0 0L10 18H6L16 32H10L20 46H0Z" fill="#2a6a55" />
+                    <path d="M-7 12L0 0L7 12L0 9Z M-15 32L-9 23L-6 26L0 23L6 26L9 23L15 32L0 29Z" fill="#d3eee3" />
+                </g>
+                <g id="lup-viewport-cottage">
+                    <path d="M-19 0V-24L0-39L19-24V0" fill="#be5559" />
+                    <path d="M8-28V-40H14V-23" fill="#dc9975" />
+                    <path d="M-23-21L0-40L23-21" fill="none" stroke="#f4f8e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M-5 0V-15H5V0M-15-17H-9V-9H-15ZM9-17H15V-9H9Z" fill="#ffdb83" />
+                    <circle cy="-24" r="4" fill="#ffdb83" />
+                </g>
+            </defs>
+        </svg>
+        <div class="viewport-village">
+            <svg class="viewport-snowbanks" viewBox="0 0 1000 130" preserveAspectRatio="none" focusable="false">
+                <path d="M0 73Q117 25 245 68T511 52T758 48T1000 76V130H0Z" fill="#79afa3" />
+                <path d="M0 100Q116 66 284 99T567 91T803 86T1000 104V130H0Z" fill="#dcefe9" />
+            </svg>
+            <svg class="viewport-village-sprite" style="--position:9%;--ridge:35%;--sprite-width:clamp(2.7rem, 8vw, 8rem)" viewBox="-26 0 52 49" focusable="false">
+                <use href="#lup-viewport-pine" />
+            </svg>
+            <svg class="viewport-village-sprite" style="--position:27%;--ridge:21%;--sprite-width:clamp(3.2rem, 9.5vw, 9rem)" viewBox="-28 -44 56 48" focusable="false">
+                <use href="#lup-viewport-cottage" />
+            </svg>
+            <svg class="viewport-village-sprite" style="--position:48%;--ridge:31%;--sprite-width:clamp(3.1rem, 9vw, 8.5rem)" viewBox="-26 -10 52 58" focusable="false">
+                <use href="#lup-viewport-pine" />
+                <path class="viewport-winter-glow" d="M0-9L2-3L8-3L3 1L5 7L0 3L-5 7L-3 1L-8-3L-2-3Z" fill="#ffd675" />
+                <g class="viewport-winter-glow" fill="#ffdb83"><circle cx="-6" cy="24" r="1.7" /><circle cx="7" cy="32" r="1.7" /><circle cx="-10" cy="41" r="1.7" /></g>
+            </svg>
+            <svg class="viewport-village-sprite" style="--position:69%;--ridge:25%;--sprite-width:clamp(3.2rem, 9.5vw, 9rem)" viewBox="-28 -44 56 48" focusable="false">
+                <use href="#lup-viewport-cottage" />
+            </svg>
+            <svg class="viewport-village-sprite" style="--position:91%;--ridge:27%;--sprite-width:clamp(2.7rem, 8vw, 8rem)" viewBox="-26 0 52 49" focusable="false">
+                <use href="#lup-viewport-pine" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="viewport-motif viewport-newyear">
+        @foreach (var firework in Fireworks)
+        {
+            <div class="viewport-firework" style="--x:@firework.X;--y:@firework.Y;--tint:@firework.Tint;--delay:@firework.Delay">
+                <svg viewBox="-34 -34 68 68" focusable="false">
+                    @for (var ray = 0; ray < 15; ray++)
+                    {
+                        <path transform="rotate(@(ray * 24))" d="M0 5V17 M0 23V25" />
+                    }
+                </svg>
+            </div>
+        }
+    </div>
+
+    <div class="viewport-motif viewport-hacker">
+        @for (var lane = 0; lane < 16; lane++)
+        {
+            <span class="viewport-bits" style="--lane:@lane;--phase:@(lane * 7 % 16);--pace:@(lane % 5)">@(lane % 3 == 0 ? "0110100110010110" : lane % 3 == 1 ? "1001011001011001" : "0101100101101001")</span>
+        }
+    </div>
+
+    <div class="viewport-motif viewport-arcade">
+        <div class="viewport-arcade-track">
+            @for (var light = 0; light < 26; light++)
+            {
+                <span class="viewport-track-light"></span>
+            }
+            <div class="viewport-runner-rail"><img src="images/branding/arcade-lupp.svg" alt="" decoding="async" /></div>
+        </div>
+    </div>
+
+    <SpringThemeArt />
+</div>
+
+@code {
+    private static readonly (string X, string Y, string Tint, string Delay)[] Fireworks =
+    [
+        ("11%", "23%", "var(--lup-logo-l)", "-.7s"),
+        ("86%", "20%", "var(--lup-logo-u)", "-2.8s"),
+        ("38%", "43%", "var(--lup-logo-p)", "-4.1s"),
+        ("69%", "57%", "var(--lup-logo-l)", "-1.6s"),
+        ("16%", "78%", "var(--lup-logo-u)", "-3.5s"),
+        ("90%", "80%", "var(--lup-logo-p)", "-5s")
+    ];
+}
