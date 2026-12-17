@@ -30,6 +30,9 @@
         const header = find('#mast').cloneNode(true);
         header.removeAttribute('id');
         header.hidden = false;
+        if (s.classList.contains('deep')) {
+            find('span',header).textContent = s.classList.contains('measured') ? 'Visma · faktiske testresultater' : 'Visma · fiktive øvedata';
+        }
         find('strong', header).textContent = (i + 1) + ' / ' + slides.length;
         find('button', header).hidden = s.id === 'overblik';
         if (s.id === 'overblik') find('.steps', header).style.marginLeft = 'auto';
@@ -55,6 +58,11 @@
     });
 
     const replies = {
+        conclusion: {
+            future: [false, '88,54 % dækker begge klasser. Andelen af fundne frafald er recall.'],
+            history: [true, 'Ja. Testen måler, om vi genkender historisk status. Vi mangler en test på en senere periode.'],
+            effect: [false, 'Vi har målt modellens svar. Vi har endnu ikke sammenlignet hjælp med og uden en samtale.']
+        },
         pick: {
             A: [true, 'A bruger produktet mindre. En samtale kan afklare hvorfor.'],
             B: [false, 'Brugen hos B stiger. Hvad ville du gerne vide om A først?']
@@ -259,23 +267,23 @@
                 + rect(455,210,292,90,pale) + txt(601,263,'Anden gren');
         } else {
             const rf = step===1;
-            alt = rf ? 'Gennemsnittet af 60, 75 og 72 procent er 69 procent.' : 'Hvert nyt træ tilføjer en justering af det hidtidige bud.';
+            alt = rf ? 'Gennemsnittet af 80, 20 og 100 procent er cirka 66,7 procent.' : 'Hvert nyt træ tilføjer en justering af det hidtidige bud.';
             art = [135,395,655].map((x,i) => '<g class="tree">' + tree(x,46)
-                + txt(x,219,rf ? [60,75,72][i]+' %' : ['Første bud','Justér','Justér igen'][i]) + '</g>').join('');
+                + txt(x,219,rf ? [80,20,100][i]+' %' : ['Første bud','Justér','Justér igen'][i]) + '</g>').join('');
             if (!rf) art += txt(264,113,'→','big') + txt(525,113,'→','big');
-            art += rect(55,251,680,80,pale) + txt(395,302,rf ? 'Gennemsnit · 69 %' : 'Samlet bud fra træerne','big');
+            art += rect(55,251,680,80,pale) + txt(395,302,rf ? 'Gennemsnit · 66,7 %' : 'Samlet bud fra træerne','big');
         }
         svg('forest',790,354,alt,art);
         if (animate) all('#forest .tree, #forest>svg>rect').forEach((el,i) => enter(el,i*(step===2?220:70)));
     }
     function dial(step, animate) {
-        // This fictional probability pair is independent of the point exercise.
-        const active = 36, r = 100-active;
+        const r = 100 * window.vismaTrees.boost(row('A')).at(-1).probability, active = 100-r;
+        const percent = v => v.toFixed(2).replace('.',',')+' %';
         const arc = (v, offset, stroke) => `<circle cx="250" cy="228" r="177" fill="none" stroke="${stroke}" stroke-width="44" pathLength="100" stroke-dasharray="${v} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 250 228)"/>`;
         const art = arc(100,0,'#2c5354') + arc(active,0,'var(--lime)') + (step ? arc(r,active,'var(--orange)') : '')
-            + txt(250,238,(step===1?r:active)+' %',step===1?'big risk':'big')
+            + txt(250,238,percent(step===1?r:active),step===1?'big risk':'big')
             + txt(250,293,['Aktiv','Frafald','Health Score'][step]);
-        svg('dial',500,455,'Kunde A · ' + (step ? '36 % aktiv og 64 % frafald' : '36 % aktiv'), art);
+        svg('dial',500,455,'Kunde A · ' + percent(active) + ' aktiv' + (step ? ' og '+percent(r)+' frafald' : ''), art);
         if (animate && step<2) move(all('#dial circle').at(-1),[{strokeDasharray:'0 100'},{strokeDasharray:(step?r:active)+' 100'}],840);
     }
     const inputs = all('#laboratorium input');
@@ -451,6 +459,8 @@
         if (animate) all('#trial circle').forEach((el,i)=>enter(el,i*14,step ? 8 : i%2 ? -40 : 40));
     }
 
+    const drawing = { find, all, svg, txt, dot, line, rect, enter, move, pressed, row, rows, green, rust, pale, peach };
+    const chapters = { ...window.createTreeLab(drawing), ...window.createVismaResults(drawing) };
     let lastId;
     window.renderStep = ({slide, step, animate}) => {
         const fresh = slide.id !== lastId;
@@ -458,10 +468,10 @@
         all('[data-at]',slide).forEach(n => n.hidden = !n.dataset.at.split(',').includes(String(step)));
         all('[data-slide-step]',slide).forEach(b => pressed(b, +b.dataset.slideStep===step));
         const draw = {
-            aarshjul:annualPlan, saeson:season, tegn:trend, samling:join, maaned:periods, traening:splitData, modeller:forest, score:dial,
+            ...chapters, aarshjul:annualPlan, saeson:season, tegn:trend, samling:join, maaned:periods, traening:splitData, modeller:forest, score:dial,
             forklaring:waterfall, grupper:grouping, graense:decision, fejl:errors, effekt:trial
         };
-        if (slide.id==='kategori' || slide.id==='samtale') {
+        if (['kategori','samtale','konklusion'].includes(slide.id)) {
             const q = find('[data-quiz]',slide);
             setChoice(all('button',q),null);
             feedback(q,'');
@@ -472,9 +482,9 @@
             setChoice(all('button',q),step ? find('[data-answer=status]',q) : null);
             feedback(q,'');
         }
-        if (slide.id==='samtale' && step) {
-            const q = find('.answers');
-            setChoice(all('button',q),find('[data-answer=help]',q));
+        if ((slide.id==='samtale' || slide.id==='konklusion') && step) {
+            const q = find('.answers',slide);
+            setChoice(all('button',q),find(slide.id==='samtale' ? '[data-answer=help]' : '[data-answer=history]',q));
             feedback(q,'');
         }
         // The shared player settles direct jumps synchronously. Animate only the artwork

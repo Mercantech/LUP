@@ -3886,9 +3886,19 @@
     "title": "Visma-projektet med Kamæleonen",
     "subject": "Machine Learning",
     "level": "Valgfag",
-    "description": "Hvad bruger kunderne Plandisc til, og kan vi opdage frafald i tide? Udforsk to årshjul, byg en kundescore, og vælg, hvilke af ti fiktive virksomheder du vil kontakte.",
+    "description": "Følg fiktive kunder gennem et beslutningstræ, træn en lille Random Forest og se XGBoost rette sit bud. Sammenlign de to modeller i Visma-projektets historiske testresultater, og vælg, hvilken fejl I helst vil undgå.",
     "keywords": [
       "Visma",
+      "beslutningstræ",
+      "decision tree",
+      "Gini",
+      "bootstrap",
+      "gradient boosting",
+      "læringsrate",
+      "forvekslingsmatrix",
+      "ROC AUC",
+      "recall",
+      "præcision",
       "Plandisc",
       "årshjul",
       "Customer Insights",
@@ -3967,9 +3977,64 @@
         "thumbnail": "previews/traening.webp"
       },
       {
+        "id": "beslutningstrae",
+        "title": "Hvordan læser vi et beslutningstræ?",
+        "thumbnail": "previews/beslutningstrae.webp"
+      },
+      {
+        "id": "deling",
+        "title": "Hvor skal træet dele kunderne?",
+        "thumbnail": "previews/deling.webp"
+      },
+      {
+        "id": "gini",
+        "title": "Hvordan vælger træet et godt spørgsmål?",
+        "thumbnail": "previews/gini.webp"
+      },
+      {
+        "id": "dybde",
+        "title": "Hvornår bliver et træ for sikkert?",
+        "thumbnail": "previews/dybde.webp"
+      },
+      {
         "id": "modeller",
         "title": "To måder at lære af beslutningstræer",
         "thumbnail": "previews/modeller.webp"
+      },
+      {
+        "id": "stikproever",
+        "title": "Hvorfor er træerne i skoven forskellige?",
+        "thumbnail": "previews/stikproever.webp"
+      },
+      {
+        "id": "skov",
+        "title": "Tre træer giver ét fælles bud",
+        "thumbnail": "previews/skov.webp"
+      },
+      {
+        "id": "gradient",
+        "title": "Hvilken vej skal næste træ skubbe?",
+        "thumbnail": "previews/gradient.webp"
+      },
+      {
+        "id": "bladvaegt",
+        "title": "Hvordan bliver fire signaler til ét skridt?",
+        "thumbnail": "previews/bladvaegt.webp"
+      },
+      {
+        "id": "boost",
+        "title": "Følg ét bud gennem tre træer",
+        "thumbnail": "previews/boost.webp"
+      },
+      {
+        "id": "sigmoid",
+        "title": "Fra rå score til sandsynlighed",
+        "thumbnail": "previews/sigmoid.webp"
+      },
+      {
+        "id": "laeringsrate",
+        "title": "Hvad gør læringsraten?",
+        "thumbnail": "previews/laeringsrate.webp"
       },
       {
         "id": "score",
@@ -4000,6 +4065,31 @@
         "id": "fejl",
         "title": "To måder at tage fejl på",
         "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "resultater",
+        "title": "Hvilken model klarede sig bedst i Visma-projektet?",
+        "thumbnail": "previews/resultater.webp"
+      },
+      {
+        "id": "testmatrix",
+        "title": "Hvor gemmer fejlene sig i testen?",
+        "thumbnail": "previews/testmatrix.webp"
+      },
+      {
+        "id": "fejlpris",
+        "title": "Hvilken fejl vil I helst undgå?",
+        "thumbnail": "previews/fejlpris.webp"
+      },
+      {
+        "id": "koersler",
+        "title": "Holder forskellen i tre andre testkørsler?",
+        "thumbnail": "previews/koersler.webp"
+      },
+      {
+        "id": "konklusion",
+        "title": "Hvad kan vi sige om resultaterne?",
+        "thumbnail": "previews/konklusion.webp"
       },
       {
         "id": "indsigt",

@@ -6,6 +6,7 @@
   <title>Visma-projektet med Kamæleonen</title>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="models.css">
 </head>
 <body>
 <header hidden id="mast">
@@ -21,9 +22,9 @@
       <div class="eyebrow">Visma-projektet</div>
       <h1>Hvem er på<br><em>vej væk?</em></h1>
       <p>Kan vi se, at en kunde er ved at stoppe, mens vi stadig kan nå at hjælpe?</p>
-      <button class="primary" data-slide-jump="aarshjul">Åbn årshjulet →</button>
+      <div class="choices"><button class="primary" data-slide-jump="aarshjul">Åbn årshjulet →</button><button data-slide-jump="resultater">Se resultater</button></div>
     </div>
-    <div class="caption">Med Kamæleonen &nbsp; / &nbsp; Alle kundedata er opdigtede</div>
+    <div class="caption">Kamæleonen &nbsp; / &nbsp; Fiktive kunder og faktiske testresultater</div>
   </section>
 
   <section data-slide id="aarshjul" data-title="Hvad bruger kunderne Plandisc til?" data-steps="2">
@@ -68,13 +69,16 @@
         <button data-slide-jump="aarshjul"><b>01</b> Hvad vil vi finde ud af?</button>
         <button data-slide-jump="tekst"><b>02</b> Fra aktiviteter til brugsmønstre</button>
         <button data-slide-jump="privat"><b>03</b> Hvad lærer modellen af tallene?</button>
-        <button data-slide-jump="laboratorium"><b>04</b> Byg en kundescore</button>
-        <button data-slide-jump="graense"><b>05</b> Hvem skal vi ringe til?</button>
-        <button data-slide-jump="effekt"><b>06</b> Hjalp samtalen?</button>
+        <button data-slide-jump="beslutningstrae"><b>04</b> Beslutningstræer og Gini</button>
+        <button data-slide-jump="stikproever"><b>05</b> Random Forest</button>
+        <button data-slide-jump="gradient"><b>06</b> XGBoost trin for trin</button>
+        <button data-slide-jump="laboratorium"><b>07</b> Kundescore og opfølgning</button>
+        <button data-slide-jump="resultater"><b>08</b> Resultater fra Visma-projektet</button>
+        <button data-slide-jump="indsigt"><b>09</b> Fra analyse til samtale</button>
       </nav>
       <img src="assets/portrait-transparent.webp" alt="Kamæleonen med sin violin.">
     </div>
-    <div class="caption">Projektets metode &nbsp; / &nbsp; Ti opdigtede virksomheder &nbsp; / &nbsp; Én forenklet pointregel</div>
+    <div class="caption">Ti fiktive virksomheder i øvelserne &nbsp; / &nbsp; Fire historiske testudvalg i resultaterne</div>
   </section>
 
   <section data-slide id="tekst" data-title="Fra aktivitetstekst til brugsmønster" data-steps="2" data-preview="1">
@@ -95,7 +99,7 @@
         <div data-at="2"><h3>Tre linjer bliver til to</h3><p>Vi samler ens titler og tæller dem. Sprogmodellen får mindre tekst at læse, og vi kan stadig se, hvad der går igen.</p></div>
       </div>
     </div>
-    <footer><img src="assets/privacy.webp" alt=""><p>Automatisk rensning kan overse detaljer. Derfor bygger hele demonstrationen på opdigtede aktiviteter.</p></footer>
+    <footer><img src="assets/privacy.webp" alt=""><p>Automatisk rensning kan overse detaljer. Derfor bygger tekstøvelsen på opdigtede aktiviteter.</p></footer>
   </section>
 
   <section data-slide id="kategori" data-title="Kan en sprogmodel gætte anvendelsen?" data-steps="2" data-preview="1">
@@ -196,12 +200,77 @@
     <footer><img src="assets/test-data.webp" alt=""><p data-at="0,1">Hvert felt står for en tiendedel af projektets data. Tavlens ti øvekunder er et separat eksempel.</p><p data-at="2">Næste prøve kunne være at træne på tidligere måneder og først måle på en senere måned.</p></footer>
   </section>
 
+  <section data-slide id="beslutningstrae" data-title="Hvordan læser vi et beslutningstræ?" data-steps="3" data-preview="3" class="deep">
+    <h2>Hvordan læser vi et beslutningstræ?</h2>
+    <div class="split">
+      <div id="routeTree" class="art"></div>
+      <div class="copy">
+        <div class="choices" data-probe="AGIB"></div>
+        <p class="probeFacts"></p>
+        <div data-at="0"><h3>Start ved roden</h3><p>Et beslutningstræ stiller ét spørgsmål ad gangen. Alle ti øvekunder begynder i den øverste kasse.</p></div>
+        <div data-at="1"><h3>Vælg en gren</h3><p>Er der under seks login? Ja går til venstre. Nej går til højre. Kun én gren passer til kunden.</p></div>
+        <div data-at="2"><h3>Spørg igen</h3><p>Nu ser vi på klik. Grænsen afhænger af den første gren. Hvor ender kunden?</p></div>
+        <div data-at="3"><h3>Læs bladet</h3><p id="leafVerdict"></p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Rod</button><button data-slide-step="1">Gren</button><button data-slide-step="2">Klik</button><button data-slide-step="3">Blad</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/features.webp" alt=""><p>Det her træ er tegnet til øvelsen. Skift mellem A og G. De går samme vej ved første spørgsmål, men ender i hvert sit blad.</p></footer>
+  </section>
+
+  <section data-slide id="deling" data-title="Hvor skal træet dele kunderne?" data-steps="2" data-preview="1" class="deep">
+    <h2>Hvor skal træet dele kunderne?</h2>
+    <div class="split">
+      <div class="art" id="division"></div>
+      <div class="copy">
+        <div class="eyebrow">Prøv et andet spørgsmål</div>
+        <div class="choices"><button data-slide-step="0">Login</button><button data-slide-step="1">Klik</button><button data-slide-step="2">Sager</button></div>
+        <label for="cutValue">Del ved under <output id="cutReadout" for="cutValue"></output></label>
+        <input id="cutValue" type="range" min="3" max="18" value="6">
+        <p id="cutResult" role="status"></p>
+        <button data-best>Find bedste grænse</button>
+      </div>
+    </div>
+    <footer><img src="assets/thinking.webp" alt=""><p>Orange er stoppede kunder. Grøn er aktive. Flyt stregen, til de to grupper er så ensartede som muligt. Prøv især antal klik.</p></footer>
+  </section>
+
+  <section data-slide id="gini" data-title="Hvordan vælger træet et godt spørgsmål?" data-steps="3" data-preview="1" class="deep">
+    <h2>Hvordan vælger træet et godt spørgsmål?</h2>
+    <div class="split">
+      <div class="art" id="purity"></div>
+      <div class="copy">
+        <div class="eyebrow">Gini måler blandingen</div>
+        <div data-at="0"><h3>Start med alle ti</h3><p>Fire stoppede og seks aktive. Vi ganger de to andele med hinanden og med to.</p><p><b>2 × 0,4 × 0,6 = 0,48</b></p></div>
+        <div data-at="1"><h3>Under seks login</h3><p>Venstre gruppe har fire kunder og højre seks. Derfor tæller deres Gini med henholdsvis 40 % og 60 %.</p></div>
+        <div data-at="2"><h3>Under fire login</h3><p>Nu er den lille gruppe helt ens. I den store gruppe er to ud af otte stoppet. Samlet falder Gini lidt mere.</p></div>
+        <div data-at="3"><h3>Under 40 klik</h3><p>Her har begge grupper kun én slags udfald. Træet ville foretrække dette spørgsmål, hvis det må vælge frit mellem de tre.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Start</button><button data-slide-step="1">6 login</button><button data-slide-step="2">4 login</button><button data-slide-step="3">40 klik</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><p>En helt ens gruppe har Gini 0. Ved to lige store klasser er Gini 0,5. Træet søger det største fald i den vægtede Gini.</p></footer>
+  </section>
+
+  <section data-slide id="dybde" data-title="Hvornår bliver et træ for sikkert?" data-steps="3" data-preview="2" class="deep">
+    <h2>Hvornår bliver et træ for sikkert?</h2>
+    <div class="split">
+      <div class="art" id="surface"></div>
+      <div class="copy">
+        <div class="eyebrow">Beslutningsområder</div>
+        <div data-at="0"><h3>Ingen spørgsmål</h3><p>Hver prik er en øvekunde. Flertallet er aktivt, så træet gætter aktiv for alle. Seks af ti rigtige.</p></div>
+        <div data-at="1"><h3>Ét spørgsmål</h3><p>Under seks login giver en orange zone. Træet gætter nu rigtigt for otte af ti. Kan du finde de to fejl?</p></div>
+        <div data-at="2"><h3>To spørgsmål</h3><p>Samme træ som før. Den næste grænse afhænger af antal klik. Nu passer alle ti prikker. Hvad ville du gætte om en ny kunde?</p></div>
+        <div data-at="3"><h3>En ny kunde K</h3><p>K har 11 login og 45 klik, men forblev aktiv. Det dybe træ tog fejl. Det enkle træ havde ret.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Start</button><button data-slide-step="1">Dybde 1</button><button data-slide-step="2">Dybde 2</button><button data-slide-step="3">Tilføj K</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/test-data.webp" alt=""><p data-at="0,1,2">Baggrundsfarven viser træets gæt. Prikken viser facit. Orange betyder stoppet, grøn betyder aktiv.</p><p data-at="3">Et træ kan lære små tilfældigheder udenad. K viser risikoen for overtilpasning. Vi skal teste på mange nye kunder for at vælge dybde.</p></footer>
+  </section>
+
   <section data-slide id="modeller" data-title="To måder at lære af beslutningstræer" data-steps="2" data-preview="1">
     <h2>To måder at lære af beslutningstræer</h2>
     <div class="split">
       <div class="plot"><div id="forest"></div><div class="choices"><button data-slide-step="0">Ét træ</button><button data-slide-step="1">Random Forest</button><button data-slide-step="2">XGBoost</button></div></div>
       <div class="copy">
-        <div data-at="0"><h3>Et spørgsmål ad gangen</h3><p>Et træ lærer at dele kunderne op. Her spørger det først, om der er færre end seks login om måneden.</p><p>Følg A med tre login.</p></div>
+        <div data-at="0"><h3>Et spørgsmål ad gangen</h3><p>Et træ lærer at dele kunderne op. Her spørger det først, om der er færre end seks login om måneden.</p><p>A går til venstre med tre login.</p></div>
         <div data-at="1"><h3>Mange bud på én gang</h3><p>Random Forest træner mange træer på forskellige udsnit. Vi tager gennemsnittet af deres risikoskøn.</p><p>Et enkelt træ får mindre magt.</p></div>
         <div data-at="2"><h3>Næste træ retter til</h3><p>XGBoost bygger træerne i rækkefølge. Hvert nyt træ lærer at justere de fejl, der stadig er i det samlede skøn.</p><p>Til sidst omsættes summen til en sandsynlighed.</p></div>
       </div>
@@ -209,19 +278,127 @@
     <footer><img src="assets/classify.webp" alt=""><p>Projektet sammenligner begge modeller på de samme testrækker. Træerne her er tegnet til øvelsen.</p></footer>
   </section>
 
+  <section data-slide id="stikproever" data-title="Hvorfor er træerne i skoven forskellige?" data-steps="2" data-preview="1" class="deep">
+    <h2>Hvorfor er træerne i skoven forskellige?</h2>
+    <div class="split">
+      <div class="art" id="sampling"></div>
+      <div class="copy">
+        <div class="eyebrow">Random Forest · bootstrap</div>
+        <h3>Træk og læg tilbage</h3>
+        <p>Træk en kunde, skriv bogstavet ned, og læg kunden tilbage. Gentag ti gange. Nogle kommer med flere gange, andre slet ikke.</p>
+        <p id="drawDetail" role="status"></p>
+        <div class="choices stageButtons"><button data-slide-step="0">Træ 1</button><button data-slide-step="1">Træ 2</button><button data-slide-step="2">Træ 3</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/clustering.webp" alt=""><p>Hvert træ får også et udvalg af felter at vælge imellem ved hver deling. Her har vi fastlåst udtrækkene, så vi kan gentage forsøget.</p></footer>
+  </section>
+
+  <section data-slide id="skov" data-title="Tre træer giver ét fælles bud" data-steps="2" data-preview="2" class="deep">
+    <h2>Tre træer giver ét fælles bud</h2>
+    <div class="split">
+      <div class="art" id="grove"></div>
+      <div class="copy">
+        <div class="choices" data-probe="ABI"></div>
+        <p class="probeFacts"></p>
+        <div data-at="0"><h3>Tre spørgsmål</h3><p>Hvert træ vælger den grænse, der giver det største fald i Gini på sit eget udtræk. Følg kunden gennem de tre små træer.</p></div>
+        <div data-at="1"><h3>Tæl i hvert blad</h3><p>Brøken viser, hvor mange af træningsrækkerne i bladet der var stoppet. En række, som er trukket to gange, tæller to gange.</p></div>
+        <div data-at="2"><h3>Tag gennemsnittet</h3><p id="forestMath"></p><p>Et usikkert bud på 20 % tæller med som 20 %, selv om træet hælder til aktiv.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Spørg</button><button data-slide-step="1">Tæl</button><button data-slide-step="2">Saml</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/predict.webp" alt=""><p>Random Forest kan dæmpe et enkelt træs fejl, hvis træerne laver forskellige fejl. Her har hvert træ kun ét spørgsmål, så vi kan regne med.</p></footer>
+  </section>
+
+  <section data-slide id="gradient" data-title="Hvilken vej skal næste træ skubbe?" data-steps="2" data-preview="2" class="deep">
+    <h2>Hvilken vej skal næste træ skubbe?</h2>
+    <div class="split">
+      <div class="art" id="corrections"></div>
+      <div class="copy">
+        <div class="eyebrow">XGBoost · første runde</div>
+        <div data-at="0"><h3>Samme start for alle</h3><p>Vi starter øvelsen på 50 % risiko for alle ti. Under træning kender vi også deres facit.</p><p>Skal A og B samme vej?</p></div>
+        <div data-at="1"><h3>Bud minus facit</h3><p>Vi kalder forskellen en gradient. A stoppede, så 0,5 − 1 giver −0,5. B er aktiv, så 0,5 − 0 giver +0,5.</p><p>Vi vil flytte buddet modsat gradienten.</p></div>
+        <div data-at="2"><h3>Del efter klik</h3><p>Med under 37,5 klik lander alle fire stoppede i samme blad. Det kan hæve deres skøn og sænke de seks andres.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Start</button><button data-slide-step="1">Find retning</button><button data-slide-step="2">Del</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/thinking.webp" alt=""><p>Random Forest samler uafhængige bud. I XGBoost afhænger næste træ af det, de tidligere træer stadig rammer skævt.</p></footer>
+  </section>
+
+  <section data-slide id="bladvaegt" data-title="Hvordan bliver fire signaler til ét skridt?" data-steps="3" data-preview="2" class="deep">
+    <h2>Hvordan bliver fire signaler til ét skridt?</h2>
+    <div class="split">
+      <div class="art" id="leafMath"></div>
+      <div class="copy">
+        <div class="eyebrow">XGBoost · regn med i venstre blad</div>
+        <div data-at="0"><h3>Fire ens signaler</h3><p>A, D, E og I er stoppet. Hver har gradient −0,5 i første runde. Læg dem sammen, så får du −2.</p></div>
+        <div data-at="1"><h3>Hvor stort et skridt?</h3><p>Vi måler også, hvor meget gradienten ændrer sig. Ved 50 % bliver bidraget 0,5 × 0,5 = 0,25 pr. række.</p><p>De fire bidrag giver 1 i alt.</p></div>
+        <div data-at="2"><h3>Bladets vægt</h3><p>Vi vender fortegnet og deler med den samlede krumning plus en bremse. Her har vi sat bremsen, kaldet lambda, til 1.</p></div>
+        <div data-at="3"><h3>Et halvt skridt</h3><p>Med en læringsrate på 0,5 bruger vi halvdelen af vægten. Det lægger 0,5 til modellens rå score.</p><p>Det er ikke 50 procentpoint.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Retning</button><button data-slide-step="1">Krumning</button><button data-slide-step="2">Vægt</button><button data-slide-step="3">Skridt</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><p>Den forenklede udregning bruger XGBoosts regel for logistisk tab. Vi bruger to felter pr. runde og ét spørgsmål pr. træ.</p></footer>
+  </section>
+
+  <section data-slide id="boost" data-title="Følg ét bud gennem tre træer" data-steps="3" data-preview="3" class="deep">
+    <h2>Følg ét bud gennem tre træer</h2>
+    <div class="split">
+      <div class="art" id="boostPath"></div>
+      <div class="copy">
+        <div class="choices" data-probe="ABI"></div>
+        <p class="probeFacts"></p>
+        <h3 id="boostTitle"></h3>
+        <p id="boostMath"></p>
+        <div class="choices stageButtons"><button data-slide-step="0">Start</button><button data-slide-step="1">Træ 1</button><button data-slide-step="2">Træ 2</button><button data-slide-step="3">Træ 3</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/predict.webp" alt=""><p>Prøv kunde I. Træ 2 trækker i den anden retning, selv om I stoppede. Træet skal mindske fejlen for hele gruppen, som I lander i.</p></footer>
+  </section>
+
+  <section data-slide id="sigmoid" data-title="Fra rå score til sandsynlighed" class="deep">
+    <h2>Fra rå score til sandsynlighed</h2>
+    <div class="split">
+      <div class="art" id="sigmoidPlot"></div>
+      <div class="copy">
+        <div class="eyebrow">Sigmoid · følg den orange prik</div>
+        <h3 id="sigmoidReadout"></h3>
+        <label for="rawScore">Rå score <output for="rawScore"></output></label>
+        <input type="range" min="-4" max="4" step="0.1" value="0.5" id="rawScore">
+        <div class="choices"><button data-raw="-2">−2</button><button data-raw="0">0</button><button data-raw="0.5">+0,5</button><button data-raw="2">+2</button></div>
+        <p>Træk fra venstre mod højre. Samme skridt på den vandrette akse ændrer sandsynligheden mest omkring nul.</p>
+      </div>
+    </div>
+    <footer><img src="assets/curious.webp" alt=""><p>A fik +0,5 fra første træ. Følg stregen op til kurven og derefter mod venstre. Nu kan vi aflæse 62,25 % risiko.</p></footer>
+  </section>
+
+  <section data-slide id="laeringsrate" data-title="Hvad gør læringsraten?" data-steps="2" data-preview="1" class="deep">
+    <h2>Hvad gør læringsraten?</h2>
+    <div class="split">
+      <div class="art" id="lossPlot"></div>
+      <div class="copy">
+        <div class="eyebrow">XGBoost · træn igen</div>
+        <h3 id="learningTitle"></h3>
+        <div class="choices"><button data-slide-step="0">0,1</button><button data-slide-step="1">0,5</button><button data-slide-step="2">1,0</button></div>
+        <p id="lossText"></p>
+        <p>Log-tab måler fejl i sandsynlighederne. Et skråsikkert forkert svar koster ekstra. Lavere er bedre.</p>
+      </div>
+    </div>
+    <footer><img src="assets/test-data.webp" alt=""><p>Her måler vi kun på de ti øverækker, som træerne lærte af. Brug et separat valideringssæt til at vælge læringsrate og antal træer.</p></footer>
+  </section>
+
   <section data-slide id="score" data-title="Betyder en høj score høj risiko?" data-steps="2" data-preview="1" class="dark">
     <h2>Betyder en høj score høj risiko?</h2>
     <div class="split">
       <div id="dial"></div>
       <div class="copy">
-        <div class="eyebrow">Kunde A · tænkt modeloutput</div>
-        <div data-at="0"><h3>36 % aktiv</h3><p>XGBoost giver et skøn for hver af de to klasser. Det første tal er sandsynligheden for klassen aktiv.</p><p>Hvad er så risikoen for frafald?</p></div>
-        <div data-at="1"><h3>64 % frafald</h3><p>De to tal giver 100 % tilsammen. Træk 36 fra 100, og du har modellens risikoskøn.</p></div>
-        <div data-at="2"><h3>Health Score er 36 %</h3><p>Projektet bruger sandsynligheden for <b>aktiv</b> som kundens Health Score. Jo højere tal, jo lavere vurderet risiko.</p></div>
+        <div class="eyebrow">Kunde A · tre øvetræer · læringsrate 0,5</div>
+        <div data-at="0"><h3>25,38 % aktiv</h3><p>Efter tre træer kender vi A’s risiko i øvelsen. Her viser vi i stedet det første tal fra modellen, sandsynligheden for klassen aktiv.</p><p>Hvad er så risikoen for frafald?</p></div>
+        <div data-at="1"><h3>74,62 % frafald</h3><p>De to tal giver 100 % tilsammen. Træk 25,38 fra 100, og du har modellens risikoskøn.</p></div>
+        <div data-at="2"><h3>Health Score er 25,38 %</h3><p>Projektet bruger sandsynligheden for <b>aktiv</b> som kundens Health Score. Jo højere tal, jo lavere vurderet risiko.</p></div>
         <div class="choices"><button data-slide-step="1">Vis risiko</button><button data-slide-step="2">Vis Health Score</button></div>
       </div>
     </div>
-    <footer><img src="assets/predict.webp" alt=""><p>Det er et skøn. Vi har endnu ikke bevist, hvor mange der stopper inden for en bestemt periode.</p></footer>
+    <footer><img src="assets/predict.webp" alt=""><p>Næste øvelse bruger en separat pointregel, så vi kan ændre én ting ad gangen. Pointene er ikke modellens sandsynligheder.</p></footer>
   </section>
 
   <section data-slide id="laboratorium" data-title="Hvad flytter kundens score?" data-steps="1">
@@ -303,6 +480,97 @@
     <footer><img src="assets/concerned.webp" alt=""><p>Det er øvelsens resultat. Virkelige modeller skal vurderes på nye data med en grænse valgt på forhånd.</p></footer>
   </section>
 
+  <section data-slide id="resultater" data-title="Hvilken model klarede sig bedst i Visma-projektet?" data-steps="3" class="deep measured dark">
+    <h2>Hvilken model klarede sig bedst?</h2>
+    <div class="split">
+      <div>
+        <div class="art" id="comparison"></div>
+        <div class="choices criteria"><button data-slide-step="0">Accuracy</button><button data-slide-step="1">Recall</button><button data-slide-step="2">Præcision</button><button data-slide-step="3">F1</button></div>
+      </div>
+      <div class="copy">
+        <div class="eyebrow">Visma · rapportens test</div>
+        <div data-at="0"><h3>Hvor tit ramte vi?</h3><p>Accuracy tæller alle rigtige svar blandt alle testens svar. XGBoost lå lidt foran.</p><p>Hvilken model fandt flest af dem, der stoppede?</p></div>
+        <div data-at="1"><h3>Hvor mange fandt vi?</h3><p>Se kun på dem, der stoppede. Random Forest genkendte en lidt større andel. Det kaldes recall.</p></div>
+        <div data-at="2"><h3>Hvor tit holdt alarmen?</h3><p>Se kun på dem, modellen markerede. Hos XGBoost var en lidt større andel faktisk stoppet.</p></div>
+        <div data-at="3"><h3>To hensyn i ét tal</h3><p>F1 er det harmoniske gennemsnit af præcision og recall. En lav værdi i den ene trækker ekstra ned.</p></div>
+        <button id="zoomScale" aria-pressed="false">Forstør forskellen</button>
+      </div>
+    </div>
+    <footer><img src="assets/classify.webp" alt=""><p>Procenterne er beregnet fra figur 1 og 2 i projektets frafaldsrapport. Frafald tæller som positivt udfald. Små forskelle i én test kan være tilfældige.</p></footer>
+  </section>
+
+  <section data-slide id="testmatrix" data-title="Hvor gemmer fejlene sig i testen?" data-steps="1" class="deep measured">
+    <h2>Hvor gemmer fejlene sig i testen?</h2>
+    <div class="split">
+      <div>
+        <div class="testGrid">
+          <span>Facit ↓</span><strong>Gæt aktiv</strong><strong>Gæt stoppet</strong>
+          <strong>Aktiv</strong><button data-cell="tn"></button><button data-cell="fp"></button>
+          <strong>Stoppet</strong><button data-cell="fn"></button><button data-cell="tp"></button>
+        </div>
+        <div class="choices"><button data-slide-step="0">Random Forest</button><button data-slide-step="1">XGBoost</button></div>
+      </div>
+      <div class="copy">
+        <div class="eyebrow">Rapportens test · vælg et felt</div>
+        <h3 id="cellTitle"></h3>
+        <p id="cellText"></p>
+        <p id="cellCompare" role="status"></p>
+      </div>
+    </div>
+    <footer><img src="assets/precision-recall.webp" alt=""><p>Hver række giver 100 %. Vi regner hver gruppe for sig, så vi kan sammenligne fejl uden at vise kundetal. Rækkerne har forskellig størrelse.</p></footer>
+  </section>
+
+  <section data-slide id="fejlpris" data-title="Hvilken fejl vil I helst undgå?" data-steps="1" class="deep measured" data-preview="1">
+    <h2>Hvilken fejl vil I helst undgå?</h2>
+    <div class="split">
+      <div class="art" id="tradeoff"></div>
+      <div class="copy">
+        <div class="eyebrow">Rapportens fejl · tænkte omkostninger</div>
+        <div data-at="0"><h3>Et bytteforhold</h3><p>Ved at skifte til XGBoost sparede vi fem falske alarmer for hvert ekstra frafald, vi overså i denne test.</p><p>Er det en god handel?</p><button data-slide-step="1" class="primary">Vælg prisen på en fejl</button></div>
+        <div data-at="1">
+          <label for="cost">Ét overset frafald koster <output for="cost"></output></label>
+          <input type="range" min="1" max="10" value="5" id="cost">
+          <div class="choices"><button data-cost="1">1 point</button><button data-cost="5">5 point</button><button data-cost="8">8 point</button></div>
+          <h3 id="preference"></h3>
+          <p id="costAnswer" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <footer><img src="assets/concerned.webp" alt=""><p>Én falsk alarm koster ét øvepoint. Vi ændrer kun prisen på fejlene. De to modellers historiske svar ligger fast.</p></footer>
+  </section>
+
+  <section data-slide id="koersler" data-title="Holder forskellen i tre andre testkørsler?" data-steps="1" class="deep measured">
+    <h2>Holder forskellen i tre andre testkørsler?</h2>
+    <div class="split">
+      <div class="art" id="runs"></div>
+      <div class="copy">
+        <div class="eyebrow">Tre gemte notebook-kørsler</div>
+        <div data-at="0"><h3>Andelen af rigtige svar</h3><p>XGBoost lå foran i alle tre. I kørsel A var forskellen kun 0,15 procentpoint. I C var den 1,85.</p></div>
+        <div data-at="1"><h3>Hvem rangerer højest?</h3><p>ROC AUC måler, hvor ofte en stoppet kunde får højere risiko end en aktiv i et tilfældigt par. Ens scorer tæller halvt.</p><p>0,5 svarer til lodtrækning. 1 er perfekt rangering.</p></div>
+        <div class="choices stageButtons"><button data-slide-step="0">Accuracy</button><button data-slide-step="1">ROC AUC</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/test-data.webp" alt=""><p>Sammenlign inden for hver række. A, B og C har forskellige testudvalg og kan overlappe. De viser hverken en tidslinje eller en sikker vinder.</p></footer>
+  </section>
+
+  <section data-slide id="konklusion" data-title="Hvad kan vi sige om resultaterne?" data-steps="1" class="deep measured">
+    <h2>Hvad kan vi sige om resultaterne?</h2>
+    <div class="split summaryQuiz">
+      <div class="copy">
+        <div class="eyebrow">Visma · tilbage til rapportens test</div>
+        <h3>Kan vi love 88,54 % næste måned?</h3>
+        <p>En kollega vil bruge tallene til at planlægge kundesamtaler. Hvilket svar kan du stå inde for?</p>
+      </div>
+      <div class="answers" data-quiz="conclusion">
+        <button data-answer="future">Ja, så mange opsigelser finder XGBoost.</button>
+        <button data-answer="history">Det er andelen af rigtige svar på historiske data.</button>
+        <button data-answer="effect">Vi har bevist, at samtaler mindsker frafald.</button>
+        <p role="status"></p>
+      </div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><p data-at="0">Hvad skal vi måle, inden vi bruger modellen på kunder, som stadig er aktive?</p><p data-at="1">Test først på en senere periode med en fast frist for frafald. Mål så separat, om hjælpen gør en forskel. Nu vender vi tilbage til øvekunderne.</p></footer>
+  </section>
+
   <section data-slide id="indsigt" data-title="Fra overblik til én virksomhed">
     <h2>Fra overblik til én virksomhed</h2>
     <div class="toolbar"><span>Vælg en historisk status</span><div class="choices"><button data-filter="all">Alle</button><button data-filter="active">Aktive</button><button data-filter="churn">Stoppede</button></div></div>
@@ -375,6 +643,9 @@
   </section>
 </main>
 <script src="example.js"></script>
+<script src="trees.js"></script>
+<script src="tree-lab.js"></script>
+<script src="results.js"></script>
 <script src="demo.js"></script>
 <script src="../shared/navigation.js"></script>
 </body>

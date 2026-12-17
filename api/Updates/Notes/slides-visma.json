@@ -1,14 +1,14 @@
 {
   "date": "2026-12-17",
-  "title": "Hvem ville du kontakte først i Visma-projektet?",
-  "description": "Åbn Slides, vælg Machine Learning og derefter Visma-projektet med Kamæleonen. Udforsk to fiktive årshjul, og se, hvordan kundernes brug påvirker en øvescore. På slide 17 kan du vælge 60, trykke på Vis hvem der stoppede og derefter skifte til 70. Se, hvilke kunder der forsvinder fra listen.",
+  "title": "Sammenlign Random Forest og XGBoost i Visma-projektet",
+  "description": "Åbn Slides, vælg Machine Learning og derefter Visma-projektet med Kamæleonen. Vælg Overblik og Beslutningstræer og Gini for at følge en fiktiv kunde fra rod til blad. På forsiden kan du vælge Se resultater og skifte mellem Accuracy og Recall for at se, hvorfor modellerne bytter plads i projektets test.",
   "link": {
-    "path": "/slides/visma/#graense",
-    "label": "Prøv at flytte grænsen"
+    "path": "/slides/visma/#resultater",
+    "label": "Sammenlign testresultaterne"
   },
   "after": {
     "id": "slides-visma",
-    "alt": "Af ti fiktive kunder er fem markeret ved 50 point. To er falske alarmer, og ét frafald bliver overset."
+    "alt": "Kunde A følger den fremhævede gren til et blad i et beslutningstræ med ti fiktive kunder."
   },
   "authors": ["Mathias"]
 }

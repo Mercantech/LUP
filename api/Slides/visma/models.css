@@ -1,0 +1,48 @@
+/* Diagram pages share the original board, header and clicker. */
+.index button{font-size:29px;padding:12px 10px}
+.index button b{font-size:31px}
+.coverText .choices button{font-size:27px}
+.deep h2{font-size:60px}
+.deep .split{grid-template-columns:872px 1fr;gap:46px;height:476px}
+.deep .art svg{width:100%;height:auto;display:block}
+.deep .art text{font-size:26px}
+.deep .art .big{font-size:38px}
+.deep .art .lead{font:bold 33px var(--serif);fill:var(--lime)}
+.deep .copy{font-size:29px}
+.deep h3{font-size:42px;margin-bottom:16px}
+.deep .copy .eyebrow{font-size:21px;margin-bottom:18px}
+.deep .copy p+p{margin-top:16px}
+.deep .choices{gap:9px}
+.deep .choices button,.deep .copy button{padding:11px 16px;font-size:23px}
+.deep .copy>.choices{margin:0 0 17px}
+.deep .copy>.choices.stageButtons,.deep .copy p+button,.deep .copy [data-at] p+button{margin:22px 0 0}
+.deep .copy .probeFacts{font-weight:650;font-size:25px;line-height:1.28;margin-bottom:19px;color:var(--green)}
+.deep .copy [data-probe] button{min-width:61px}
+.deep [role=status]{font-size:26px}
+.deep .copy label{margin-top:22px;font-size:26px}
+.deep input[type=range]{margin:12px 0 21px}
+#deling .copy [role=status]{min-height:84px}
+#resultater .split{grid-template-columns:840px 1fr;gap:72px}
+#resultater .art{width:810px}
+.criteria{justify-content:center}
+#zoomScale{margin-top:23px}
+.deep.dark .copy{color:#fffefa}
+.deep .testGrid{display:grid;grid-template-columns:160px 1fr 1fr;align-items:center;text-align:center;gap:14px;font-size:27px;margin-bottom:24px}
+.testGrid button{background:var(--pale);color:var(--ink);border:3px solid transparent;height:135px;font-size:24px}
+.testGrid button strong{display:block;font: bold 43px var(--serif);margin-bottom:8px}
+.testGrid button:is([data-cell=fp],[data-cell=fn]){background:var(--peach)}
+.testGrid button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.testGrid button:hover{border-color:var(--green)}
+.testGrid+.choices{justify-content:center}
+#fejlpris .copy label{font-size:25px}
+#fejlpris .copy .choices{margin-bottom:26px}
+#konklusion .summaryQuiz{grid-template-columns:590px 1fr;gap:80px}
+.summaryQuiz .answers{align-self:center}
+.summaryQuiz .answers button{font-size:27px}
+#koersler .art text{font-size:25px}
+#dial svg text.big{font-size:68px}
+#sigmoid .copy>.choices{margin-bottom:20px}
+#sigmoidReadout{font-size:37px}
+#surface text.light{font-size:22px}
+#routeTree .appear text{font-size:24px}
+#routeTree .appear text.light{font-size:26px}
