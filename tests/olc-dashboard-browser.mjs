@@ -10,9 +10,26 @@ const browser = await chromium.launch({ executablePath: process.env.OLC_CHROMIUM
 try {
     const page = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce',
         locale: 'da-DK', timezoneId: 'Europe/Copenhagen' });
-    await page.route('**/*', createCaptureRouteHandler({
-        baseUrl, readStatic: createStaticReader(baseUrl), fixtures: createCaptureFixtures('olc-dashboard')
-    }));
+    const fixture = createCaptureFixtures('olc-dashboard');
+    let deploySettings;
+    async function fixtures(url, ...args) {
+        const response = await fixture(url, ...args);
+        const path = new URL(url).pathname;
+        if (!deploySettings || !['/api/olc/dashboard', '/api/olc/dashboard/settings'].includes(path))
+            return response;
+        const data = JSON.parse(response.body);
+        if (path.endsWith('/settings')) {
+            Object.assign(data, { extras: null, deploymentCount: 12 }, deploySettings);
+        } else {
+            const samples = data.deployments.data;
+            data.deployments.data = Array.from({ length: 12 }, (_, i) => ({
+                ...samples[i % samples.length],
+                title: 'Vis de seneste projekter og deres status direkte på forsiden af elevens holdoversigt'
+            }));
+        }
+        return { ...response, body: JSON.stringify(data) };
+    }
+    await page.route('**/*', createCaptureRouteHandler({ baseUrl, readStatic: createStaticReader(baseUrl), fixtures }));
     await page.routeWebSocket('**/*', socket => socket.close());
     await page.clock.setFixedTime(new Date(FIXED_TIME));
     await page.goto(baseUrl + '/OLC/Dashboard');
@@ -67,6 +84,41 @@ try {
             }
         }
         console.log('OK OLC', browser.version(), width, height);
+    }
+
+    // Measure the text itself. A clipped grid row can still have the correct outer height.
+    const box = (x, y, w, h) => ({ x, y, w, h });
+    const compact = { schedule: box(0,0,7,12), teachers: box(7,0,5,4),
+        deployments: box(7,4,5,4), message: box(7,8,5,4) };
+    const wide = { schedule: box(0,0,12,8), teachers: box(0,8,4,4),
+        deployments: box(4,8,8,4) };
+    for (const [settings, count] of [[{},4], [{layout:compact},4],
+        [{layout:wide,message:null},6], [{showCommitMessages:false},4]]) {
+        deploySettings = settings;
+        await page.reload();
+        await page.waitForFunction(n => document.querySelectorAll('.olc-change').length === n, count);
+        await page.evaluate(() => document.fonts.ready);
+        for (const [width, height] of [[1280,620], [1920,1080], [3840,2160]]) {
+            await page.setViewportSize({ width, height });
+            const checks = await page.evaluate(() => {
+                const title = document.querySelector('.olc-deploy h2').getBoundingClientRect();
+                return [...document.querySelectorAll('.olc-change')].map(row => {
+                    const area = row.getBoundingClientRect();
+                    const service = row.querySelector('.olc-commit b').getBoundingClientRect();
+                    const message = row.querySelector('.olc-commit span')?.getBoundingClientRect();
+                    return {
+                        contained: service.top >= Math.max(area.top + 1, title.bottom)
+                            && (message ?? service).bottom <= area.bottom - 1,
+                        message: !!message && message.height > 0 && message.top >= service.bottom
+                    };
+                });
+            });
+            for (const check of checks) {
+                assert.ok(check.contained, 'Dokploy text outside its row at ' + width);
+                assert.equal(check.message, settings.showCommitMessages !== false);
+            }
+        }
+        console.log('OK Dokploy', browser.version(), count, 'entries, commits', settings.showCommitMessages !== false);
     }
 } finally {
     await browser.close();

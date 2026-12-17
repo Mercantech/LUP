@@ -434,7 +434,7 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
     }
     .olc-person { font-size: min(5.3cqi, 28cqb, 2.4em); }
     .olc-changes {
-        --entry-size: 41cqb;
+        --entry-size: 55cqb;
         min-height: 0;
         container-type: size;
         grid-template-columns: repeat(var(--cols), minmax(0,1fr));
@@ -442,9 +442,14 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
         grid-auto-flow: column;
         column-gap: .9em;
     }
-    .olc-changes:not(:has(.olc-commit span)) { --entry-size: 55cqb; }
+    /* Reserve a service line and breathing room on both sides of the divider. */
+    .olc-changes[data-commit-lines="1"] { --entry-size: 39cqb; }
+    .olc-changes[data-commit-lines="2"] { --entry-size: 27cqb; }
+    .olc-changes[data-commit-lines="1"] .olc-commit span { -webkit-line-clamp: 1; }
     .olc-change {
         container: olc-entry / size;
+        min-height: 0;
+        overflow: hidden;
         font-size: min(1.45em, calc(4.8cqi / var(--cols)), calc(var(--entry-size) / var(--rows)));
     }
     .olc-time { width: 4em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -460,7 +465,13 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
         .olc-classes[data-single] .olc-class-name { overflow-wrap: anywhere; -webkit-line-clamp: 3; }
         .olc-screen .olc-lesson .olc-mode { display: none; }
         .olc-person { font-size: min(2.4em, calc(var(--w) * .37vw), calc(var(--h) * 1.45vh)); }
-        .olc-change { font-size: min(1.45em, calc(var(--w) * .34vw / var(--cols)), calc((var(--h) - 1) * 2.6vh / var(--rows))); }
+        /* One grid unit covers the heading and card padding. Budget for
+           both commit lines even when the browser lacks container queries. */
+        .olc-changes { --row-unit: 2.6vh; }
+        .olc-changes[data-commit-lines="2"] { --row-unit: 1.95vh; }
+        .olc-change {
+            font-size: min(1.45em, calc(var(--w) * .34vw / var(--cols)), calc((var(--h) - 1) * var(--row-unit) / var(--rows)));
+        }
     }
 }
 @container olc-card (width < 18em) {

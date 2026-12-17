@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
-  "title": "OLC-dashboardet bruger hele storskærmen",
-  "description": "Åbn OLC-dashboardet på storskærmen. Skema, undervisere og fællesbesked følger nu det gemte layout også i ældre browsere. Du kan stadig flytte kortene under OLC-infoskærm i Underviserværktøjer og vælge Vis på skærmen.",
+  "title": "Læs flere deployments på OLC-skærmen",
+  "description": "Åbn OLC-dashboardet på storskærmen. Dokploy holder nu lange commitbeskeder adskilt fra næste projektnavn, også i ældre browsere. På de tætteste kort vises én linje pr. besked. Du kan give beskederne mere plads ved at gøre kortet højere under OLC-infoskærm og vælge Vis på skærmen.",
   "link": { "path": "/OLC/Dashboard", "label": "Åbn OLC-dashboardet" },
-  "after": { "id": "olc-dashboard", "alt": "OLC-dashboard med skema, undervisere og fællesbesked i hver sit kort på storskærmen." },
+  "after": { "id": "olc-dashboard", "alt": "Dokploy viser fire projekter på den første af tre sider med commitbesked under hvert projektnavn." },
   "authors": ["Mathias"]
 }

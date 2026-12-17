@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=10" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=11" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -153,6 +153,8 @@ else
             var capacity = layout.Deployments.DeploymentCapacity(settings.DeploymentCount, settings.ShowCommitMessages);
             var (pages, size, index) = Pages(total, capacity);
             var columns = layout.Deployments.DeploymentColumns(size, settings.ShowCommitMessages);
+            var rows = (size + columns - 1) / columns;
+            var commitLines = !settings.ShowCommitMessages ? 0 : rows >= layout.Deployments.H ? 1 : 2;
             <section class="olc-deploy" style="@(layout.Deployments.GridStyle())">
                 <h2>Dokploy @if (pages > 1) { <small class="olc-pages" aria-label="Side @(index + 1) af @pages">@(index + 1)/@pages</small> }</h2>
                 <img class="olc-bird" alt="" src="@($"images/characters/gitmejsen/reactions/{Bird(deployments)}.webp")" />
@@ -162,7 +164,7 @@ else
                 }
                 else
                 {
-                    <div class="olc-changes" style="--cols:@columns;--rows:@((size + columns - 1) / columns)">
+                    <div class="olc-changes" data-commit-lines="@commitLines" style="--cols:@columns;--rows:@rows">
                         @foreach (var change in deployments.Take(total).Skip(index * size).Take(size))
                         {
                             <div class="olc-change">
