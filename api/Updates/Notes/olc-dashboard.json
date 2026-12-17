@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
-  "title": "Flyt fællesbeskeden på OLC-skærmene",
-  "description": "Åbn OLC-infoskærm under Underviserværktøjer. Skriv en fællesbesked, og vælg eventuelt Emoji. Træk kortet i Layout, og brug hjørnet til at ændre størrelsen. Teksten tilpasser sig pladsen. Brug Tekststørrelse, hvis du vil have mere luft omkring teksten, og tryk på Vis på skærmen.",
-  "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
-  "after": { "id": "olc-message-layout", "alt": "Fællesbeskeden er valgt i nederste række mellem Dagens citat og Undervisere. I kortets nederste højre hjørne kan du ændre størrelsen." },
+  "title": "OLC-dashboardet bruger hele storskærmen",
+  "description": "Åbn OLC-dashboardet på storskærmen. Skema, undervisere og fællesbesked følger nu det gemte layout også i ældre browsere. Du kan stadig flytte kortene under OLC-infoskærm i Underviserværktøjer og vælge Vis på skærmen.",
+  "link": { "path": "/OLC/Dashboard", "label": "Åbn OLC-dashboardet" },
+  "after": { "id": "olc-dashboard", "alt": "OLC-dashboard med skema, undervisere og fællesbesked i hver sit kort på storskærmen." },
   "authors": ["Mathias"]
 }

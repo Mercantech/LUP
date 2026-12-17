@@ -99,32 +99,39 @@
 .quote-link { font-size: var(--caption); }
 .quote-source { align-self: flex-end; text-align: right; }
 
-@media (aspect-ratio > 6/5) {
-    .olc-extra {
-        --headline: min(1.15em, 4.65cqi, 12cqb);
-        --caption: min(1.62em, 5cqi, 16cqb);
-        --title: min(2.42em, 6cqi, 17.5cqb);
-        gap: .12em;
+@media not all and (max-aspect-ratio: 6/5) {
+    @supports not (width: 1cqi) {
+        .olc-extra { gap: .12em; --headline: .9em; --title: 1.16em; }
+        .qr-content ::deep img { width: min(42%, calc(var(--h) * 6vh)); }
+        .timer-clock { font-size: min(4em, calc(var(--h) * 3vh)); }
     }
-    .olc-next .extra-head { font-size: min(var(--headline), 4.6cqi); }
-    .olc-next .extra-title { -webkit-line-clamp: 3; }
-    .olc-timer .extra-head h2 { font-size: 1em; }
-    .olc-tip code { font-size: min(1.9em, 4.85cqi, 15.5cqb); }
-    .quote-source { font-size: min(1.5em, 4.3cqi, 12cqb); }
-    .quote-body { flex: 1; min-height: 0; container-type: size; }
-    .quote-body blockquote[data-size="short"] { font-size: min(12cqi, 37cqb, 4.2cqi + 13cqb); }
-    .quote-body blockquote[data-size="medium"] { font-size: min(9cqi, 26cqb, 2.6cqi + 10cqb); }
-    .quote-body blockquote[data-size="long"] { font-size: min(7.5cqi, 22cqb, 1.9cqi + 7.6cqb); }
-    .quote-body blockquote[data-size="wide"] { font-size: min(6cqi, 15cqb, 1.38cqi + 5.35cqb); }
-    .quote-body blockquote[data-size="dense"] { font-size: min(5.5cqi, 14cqb, 1.2cqi + 5cqb); word-break: break-all; }
-    .timer-clock { font-size: min(20.8cqi, 57cqb); }
-    .timer-bar { height: min(.7em, 6cqb); }
-    .qr-content ::deep img { width: min(100cqb, 44cqi); }
-    .qr-label {
-        --title: min(2em, 5.9cqi, 16cqb);
-        gap: min(.4em, 3cqb);
+    @supports (width: 1cqi) {
+        .olc-extra {
+            --headline: min(1.15em, 4.65cqi, 12cqb);
+            --caption: min(1.62em, 5cqi, 16cqb);
+            --title: min(2.42em, 6cqi, 17.5cqb);
+            gap: .12em;
+        }
+        .olc-next .extra-head { font-size: min(var(--headline), 4.6cqi); }
+        .olc-next .extra-title { -webkit-line-clamp: 3; }
+        .olc-timer .extra-head h2 { font-size: 1em; }
+        .olc-tip code { font-size: min(1.9em, 4.85cqi, 15.5cqb); }
+        .quote-source { font-size: min(1.5em, 4.3cqi, 12cqb); }
+        .quote-body { flex: 1; min-height: 0; container-type: size; }
+        .quote-body blockquote[data-size="short"] { font-size: min(12cqi, 37cqb, 4.2cqi + 13cqb); }
+        .quote-body blockquote[data-size="medium"] { font-size: min(9cqi, 26cqb, 2.6cqi + 10cqb); }
+        .quote-body blockquote[data-size="long"] { font-size: min(7.5cqi, 22cqb, 1.9cqi + 7.6cqb); }
+        .quote-body blockquote[data-size="wide"] { font-size: min(6cqi, 15cqb, 1.38cqi + 5.35cqb); }
+        .quote-body blockquote[data-size="dense"] { font-size: min(5.5cqi, 14cqb, 1.2cqi + 5cqb); word-break: break-all; }
+        .timer-clock { font-size: min(20.8cqi, 57cqb); }
+        .timer-bar { height: min(.7em, 6cqb); }
+        .qr-content ::deep img { width: min(100cqb, 44cqi); }
+        .qr-label {
+            --title: min(2em, 5.9cqi, 16cqb);
+            gap: min(.4em, 3cqb);
+        }
+        .qr-label .extra-title { -webkit-line-clamp: 3; }
     }
-    .qr-label .extra-title { -webkit-line-clamp: 3; }
 }
 @container olc-card (aspect-ratio < 1.5) {
     .qr-content { flex-direction: column; justify-content: center; }

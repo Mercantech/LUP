@@ -26,7 +26,7 @@
         if (!firstRender) return;
         try
         {
-            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-message-fit.js");
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-message-fit.js?v=2");
             if (module is null || _disposed) return;
             _fit = await module.InvokeAsync<IJSObjectReference>("observe", _space);
             if (_disposed) await DisposeAsync();

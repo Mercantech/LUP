@@ -170,14 +170,14 @@
     "note": "Scenariet olc-message i den lokale Blazor-app viser en fiktiv fællesbesked med Vatson og en vinkende hånd. Ekstern trafik er blokeret."
   },
   "olc-dashboard": {
-    "source": "tmp/olc3-compact-b.png",
+    "source": ".tools/olc-tv/dashboard1920.png",
     "crop": null,
-    "size": [1280, 720],
-    "bytes": 121430,
-    "captureDate": "2026-12-16",
-    "sourceRevision": "10f7f57c + kompakte OLC-kort",
-    "sourceSha256": "e77c8c01717690f23b5c85caebcd1532af1467775a771311ce0d9ecc62176ac7",
-    "note": "Alle otte kort i den lokale Blazor-app med fiktive hold, undervisere og deployments, dagens citat og et kørende fokusur. Ekstern trafik er blokeret."
+    "size": [1920, 1080],
+    "bytes": 139998,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "dd599eab + OLC på storskærme",
+    "sourceSha256": "12b8843bc6237156a46817e758cccf6c8c6dc3075b4b20b76b474b4aa1802d98",
+    "note": "Ni kort i den lokale Blazor-app med fiktive OLC-data og juletema, optaget i Chromium 101 med blokeret ekstern trafik."
   },
   "projekt-deployments": {
     "source": "tmp/lup-deployments-1216/project-deployments.png",

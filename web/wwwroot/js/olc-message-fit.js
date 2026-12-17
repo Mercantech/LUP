@@ -7,13 +7,16 @@ export function observe(space) {
         frame = 0;
         const { width, height } = space.getBoundingClientRect();
         if (!width || !height) return;
+        // Older Chromium can round clientWidth down and scrollWidth up for
+        // the same fractional grid cell, rejecting every size down to zero.
+        const availableWidth = Math.ceil(width);
         // Keep ordinary words intact. Long unbroken strings still need to wrap.
         text.style.overflowWrap = /\S{19}/u.test(text.textContent) ? 'anywhere' : 'normal';
         let low = 0, high = height;
         while (high - low > 0.1) {
             const size = (low + high) / 2;
             text.style.fontSize = size + 'px';
-            if (text.getBoundingClientRect().height <= height && text.scrollWidth <= space.clientWidth)
+            if (text.getBoundingClientRect().height <= height && text.scrollWidth <= availableWidth)
                 low = size;
             else high = size;
         }
