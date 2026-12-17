@@ -96,7 +96,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: ghcr.io/mercantech/lup@sha256:e7c6abcf91433652e0be48c69aa4c87c57b015c07bbc3c52192ee8222e1021e0
+    image: ghcr.io/mercantech/lup@sha256:6780791e554a8676e0b3b0deecab0009542095104868fb6d514e31ed6c4e27ce
     environment:
       Ctf__Enabled: ${CTF_ENABLED:-true}
       Ctf__ManagerSubs: ${CTF_MANAGER_SUBS:-}
@@ -196,7 +196,7 @@ services:
     restart: unless-stopped
 
   converter:
-    image: ghcr.io/mercantech/lup@sha256:a7e88786ec4789268e3f7067cc4c872fd729c35e743cda545f6c1e3aefb63695
+    image: ghcr.io/mercantech/lup@sha256:2d65efe8e9d934a7914ca8ab306b3e6977b0e5e5a72470df8d203b03c765f4a7
     network_mode: none
     environment:
       PreviewWorker__SpoolPath: /spool
@@ -219,7 +219,7 @@ services:
   # The observer uses the existing API-side AI configuration. It receives only its own
   # narrow service credential and sees fictional browser fixtures, never pupil accounts.
   release-news-init:
-    image: ghcr.io/mercantech/lup@sha256:8935d766b0ae788b1decafbe73fdad658e5d67e7ff675b24de0d31acf899ce56
+    image: ghcr.io/mercantech/lup@sha256:19ca9cf31b7488a2d82a1f13a79824374784268b8c7becaeb0f61de29474183c
     command: ["node", "init-key.mjs"]
     user: "0:0"
     network_mode: none
@@ -240,7 +240,7 @@ services:
     restart: unless-stopped
 
   release-news:
-    image: ghcr.io/mercantech/lup@sha256:8935d766b0ae788b1decafbe73fdad658e5d67e7ff675b24de0d31acf899ce56
+    image: ghcr.io/mercantech/lup@sha256:19ca9cf31b7488a2d82a1f13a79824374784268b8c7becaeb0f61de29474183c
     init: true
     environment:
       LUP_UPDATES_API_BASE_URL: http://mercantec-tech-api:8080
@@ -279,7 +279,7 @@ services:
     restart: unless-stopped
 
   previews:
-    image: ghcr.io/mercantech/lup@sha256:4bbb00797d37486b9ff8291504de2957d43bed14bc7fa092d1c3b29238a3c9ef
+    image: ghcr.io/mercantech/lup@sha256:e42a297972e055bf927b95317a1b3f046eae4310a2f29f7c137ec197df697d3e
     environment:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Default: ${CONNECTION_STRING:-Host=mercantec-tech-db;Port=5432;Database=mercantec;Username=mercantec;Password=mercantec}
@@ -313,7 +313,7 @@ services:
     restart: unless-stopped
 
   notion-init:
-    image: ghcr.io/mercantech/lup@sha256:fb5ba8f535c3edce1cbd0147bb09e715e9f0b9032757950debe7770555d66cd8
+    image: ghcr.io/mercantech/lup@sha256:c64a53df7791290f50345ca63a446677e885df71eb1a86e449dc4b47f94f4332
     command: ["node", "src/init-key.mjs"]
     user: "0:0"
     network_mode: none
@@ -336,7 +336,7 @@ services:
     restart: unless-stopped
 
   collaboration:
-    image: ghcr.io/mercantech/lup@sha256:fb5ba8f535c3edce1cbd0147bb09e715e9f0b9032757950debe7770555d66cd8
+    image: ghcr.io/mercantech/lup@sha256:c64a53df7791290f50345ca63a446677e885df71eb1a86e449dc4b47f94f4332
     environment:
       PORT: "1234"
       API_BASE_URL: http://mercantec-tech-api:8080
@@ -366,7 +366,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/mercantech/lup@sha256:209b1cec1875c16c57a3f00abe4e0393a11b203a408a93fdc73bebb8d8a1952f
+    image: ghcr.io/mercantech/lup@sha256:aed42b22d5ff03b7f712ba127dd5a2a7330373fa33861ad60464f04dac5a48f5
     depends_on:
       api:
         condition: service_started
