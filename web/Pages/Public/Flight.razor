@@ -9,6 +9,11 @@
 <PageTitle>Flyveruten · Hovedforløb og valgfag på LUP</PageTitle>
 <HeadContent>
     <meta name="description" content="Flyv med LUPP gennem H1 til H6 og tre valgfag på datateknikeruddannelsen med speciale i programmering på Mercantec. Åbn undervisningsplanen på hver ø." />
+    @* The viewport scrolls the route. HeadContent removes these rules on navigation. *@
+    <style>
+        html, .atlas dialog { scrollbar-width: none; }
+        html::-webkit-scrollbar, .atlas dialog::-webkit-scrollbar { display: none; }
+    </style>
 </HeadContent>
 
 <main class="atlas" @ref="_root">
@@ -34,8 +39,8 @@
                 <div class="night"></div>
                 <div class="stars"></div>
                 <div class="sun"></div>
-                <img class="peak" src="images/flyveruten/bjerg.webp" alt="" />
-                <img class="beacon" src="images/flyveruten/fyr.webp" alt="" />
+                <img class="peak" src="@FlightStop.Artwork("bjerg")" alt="" />
+                <img class="beacon" src="@FlightStop.Artwork("fyr")" alt="" />
                 <img class="cloud" src="images/uden-panik/slor.webp" alt="" />
                 <img class="cloud" src="images/uden-panik/skybanke.webp" alt="" />
                 <img class="cloud" src="images/uden-panik/sky.webp" alt="" />
@@ -87,7 +92,7 @@
                     <a class="action" href="/courses/template">Se alle forløb <span aria-hidden="true">→</span></a>
                     <a class="restart" href="/flyveruten#start" data-go="start">Flyv igen</a>
                 </div>
-                <img class="island" width="620" height="620" src="images/flyveruten/landing.webp" alt="LUPPs landingsbane med flyvetårn og vindpose." />
+                <img class="island" width="620" height="620" src="@FlightStop.Artwork("landing")" alt="LUPPs landingsbane med flyvetårn og vindpose på et gult papirfly." />
             </section>
 
             <div class="foreground" aria-hidden="true">
@@ -133,9 +138,9 @@
 </main>
 
 @code {
-    private static RenderFragment<FlightStop> Diorama => stop => @<span class="model">
+    private static RenderFragment<FlightStop> Diorama => stop => @<span class="model @stop.Guide.Slug">
         <img class="ground" width="620" height="620" src="@stop.Image" alt="@stop.Alt" decoding="async" />
-        <img class="host @stop.Guide.Slug" src="@stop.Guide.DisplayPortrait?.Image" alt="@stop.Guide.Name" />
+        <img class="host" src="@stop.Guide.DisplayPortrait?.Image" alt="@stop.Guide.Name" />
     </span>;
 
     private static readonly string[] Questions =
@@ -157,7 +162,7 @@
         if (!firstRender) return;
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=aba9228a");
+            var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/lup-flight.js?v=b2c83a75");
             if (_disposed) { await module.DisposeAsync(); return; }
             _module = module;
             var scene = await module.InvokeAsync<IJSObjectReference>("attach", _root);

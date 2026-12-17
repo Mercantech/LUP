@@ -221,7 +221,7 @@ export function attach(root) {
     }
 
     function scrolled() {
-        // Only native scrolling (including dragging the scrollbar) can start a snap.
+        // Only native scrolling can start a snap.
         if (flight && Math.abs(scrollY-flight.y) > 1) cancelTravel();
         if (!flight) queueLanding();
         schedule();
@@ -255,15 +255,17 @@ export function attach(root) {
                     return;
                 }
                 const room = s.copy.offsetTop-top-10;
-                const span = small ? Math.max(1,Math.min(s.island.offsetWidth,room*.89)) : s.island.offsetWidth;
+                // Reserve the airspace above the model for LUPP, including the bank
+                // of the plane. Hosts can use the full height of their island.
+                const span = small ? Math.max(1,Math.min(s.island.offsetWidth,room*.77)) : s.island.offsetWidth;
                 const x = width*(small ? .5 : s.flip ? .26 : .74);
-                const y = small ? top+room*.56 : height*.505;
+                const y = small ? top+room*.5+span*.12 : height*.532;
                 s.center = {x,y,size:span/s.island.offsetWidth};
                 const delta = s.flip ? 1 : -1;
                 s.plane = {
                     x:x+delta*Math.min(width*(small ? .295 : .137),span*.54),
-                    y:y-span*.455,
-                    size:Math.min(span*.51,width*(small ? .329 : .149))/planeWidth
+                    y:y-span*.645,
+                    size:Math.min(span*.36,width*(small ? .29 : .135))/planeWidth
                 };
             });
         }

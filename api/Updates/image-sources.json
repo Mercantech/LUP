@@ -1,13 +1,13 @@
 {
   "flyveruten": {
-    "source": ".tools/flyveruten/news/flyveruten.png",
+    "source": ".tools/flyveruten/isles/news/flyveruten.png",
     "crop": null,
-    "size": [1440, 1100],
-    "bytes": 100382,
-    "captureDate": "2026-12-16",
-    "sourceRevision": "ee8a02a4 + Flyveruten",
-    "sourceSha256": "f84031595a4759865dd970b5009bb941029389760ad598d7d7ebd814f1d13e09",
-    "note": "Åbningen på /flyveruten i den lokale Blazor-app, optaget med release-news-scenariet flyveruten med fiktiv konto og blokeret ekstern trafik."
+    "size": [1440, 836],
+    "bytes": 87656,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "ef8465f9 + Flyverutens nye øer",
+    "sourceSha256": "a29ab05690a3ac8267ed71e02751eea8eea00ebe5650e53c79c8b23d55e92ada",
+    "note": "Markedspladsen på /flyveruten i den lokale Blazor-app, optaget med release-news-scenariet flyveruten med fiktiv konto og blokeret ekstern trafik."
   },
   "flyv-med-lupp": {
     "source": ".tools/panik/news/flyv-med-lupp.png",

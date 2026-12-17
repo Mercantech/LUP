@@ -15,8 +15,15 @@ async function check(width,height) {
     try {
         const errors = [];
         page.on("pageerror",error => errors.push(error.message));
+        // Headless Chromium can have a zero-width gutter even without the route's CSS.
+        const scrollbarHidden = () => page.evaluate(() => {
+            const root = document.documentElement;
+            return getComputedStyle(root).scrollbarWidth === "none"
+                || getComputedStyle(root,"::-webkit-scrollbar").display === "none";
+        });
         await page.goto(url.href);
         await page.locator(".atlas.flying .controls").waitFor();
+        assert.ok(await scrollbarHidden(),"Hide the viewport scrollbar during flight");
         await page.evaluate(async () => {
             await document.fonts.ready;
             const runway = document.querySelector(".runway");
@@ -70,14 +77,37 @@ async function check(width,height) {
         await page.waitForTimeout(1400);
         const rest = await page.evaluate(() => window.routeTest.current());
         assert.ok([5,6].some(i => Math.abs(rest-i)<.002),`Interrupted at ${rest}`);
+        // Visit the actual stops, including the compact dioramas on the map.
+        const map = page.locator(".atlas dialog");
+        const destinations = await map.locator("[data-go]").evaluateAll(links => links.map(a => a.dataset.go));
+        assert.equal(destinations.length,9);
+        for (const id of destinations) {
+            await page.locator(".atlas .map-open").click();
+            await map.locator(`[data-go="${id}"]`).click();
+            await page.locator(`.waypoints [data-go="${id}"][aria-current]`).waitFor();
+            const scene = page.locator(`.atlas #${id}`);
+            await scene.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+            const host = await scene.locator(".host").boundingBox();
+            const pilot = await page.locator(".pilot").boundingBox();
+            assert.ok(host.width > 0 && host.y > 0 && host.y + host.height < height,id);
+            if (id !== "game-design")
+                assert.ok(pilot.y + pilot.height <= host.y,`Plane obscures the host at ${id}`);
+        }
         await page.emulateMedia({reducedMotion:"reduce"});
         await page.locator(".atlas:not(.flying)").waitFor();
+        assert.ok(await scrollbarHidden(),"Hide the viewport scrollbar with reduced motion");
         const top = await page.evaluate(() => {
             window.scrollTo({top:innerHeight*1.35,behavior:"instant"});
             return scrollY;
         });
+        assert.ok(top > 0);
         await page.waitForTimeout(850);
         assert.equal(await page.evaluate(() => scrollY),top);
+        await page.keyboard.press("PageDown");
+        await page.waitForFunction(y => scrollY > y,top);
+        await page.locator('.atlas footer a[href="/uden-panik"]').click();
+        await page.locator("main.journey").waitFor();
+        assert.equal(await scrollbarHidden(),false,"Restore the scrollbar when leaving Flyveruten");
         assert.deepEqual(errors,[]);
         console.log(`OK Flyveruten ${width} × ${height}`);
     } finally { await page.close(); }
