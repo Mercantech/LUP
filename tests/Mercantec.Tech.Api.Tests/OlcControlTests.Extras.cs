@@ -48,6 +48,30 @@ public sealed partial class OlcControlTests
     }
 
     [Fact]
+    public async Task Message_position_and_scale_round_trip_but_a_timed_message_cannot_leave_the_screen_blank()
+    {
+        var settings = OlcDisplaySettings.Default with
+        {
+            Message = "Vi ses 👋", ShowSchedule = false, ShowTeachers = false, ShowDeployments = false,
+            Extras = new(MessageScale: 75)
+        };
+        var layout = OlcLayout.Resolve(settings) with { Message = new(1, 8, 10, 2) };
+        settings = settings with { Layout = layout };
+        foreach (var invalid in new[]
+        {
+            settings with { MessageUntil = clock.Now.AddHours(1) },
+            settings with { Extras = new(MessageScale: 49) },
+            settings with { Extras = new(MessageScale: 101) },
+            settings with { Layout = layout with { Message = new(0, 0, 5, 1) } },
+            settings with { ShowTeachers = true }
+        })
+            Assert.IsType<BadRequestObjectResult>(await Control().Put(invalid, default));
+        var saved = await Publish(settings);
+        Assert.Equal(settings with { Revision = 1 }, saved);
+        Assert.Equal(saved, await DisplaySettings());
+    }
+
+    [Fact]
     public async Task AllSevenCardsPersistAndOverlapsAreRejected()
     {
         var settings = OlcDisplaySettings.Default with { Extras = new(true, true, true, true) };

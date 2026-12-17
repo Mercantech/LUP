@@ -149,6 +149,16 @@
     "sourceSha256": "545daea595c4a2253dce5a8bd616cc8333616f445f23e724c1a20126b6563fcf",
     "note": "Styringen i den lokale Blazor-app med fiktive skærme, alle syv kort, fokusuret valgt og et QR-link til materialet. Ekstern trafik er blokeret."
   },
+  "olc-message-layout": {
+    "source": ".tools/olc-fit/olc-message-layout.png",
+    "crop": null,
+    "size": [808, 455],
+    "bytes": 48452,
+    "captureDate": "2026-12-17",
+    "sourceRevision": "0ed129ab + flytbar fællesbesked",
+    "sourceSha256": "827e5d80d38fbabe624dc22721876ab7ba99067cad951902a623f947ad16681c",
+    "note": "Layout med ni kort og en markeret fællesbesked. Optaget i den lokale Blazor-app med fiktive data og blokeret ekstern trafik."
+  },
   "olc-message": {
     "source": ".tools/olc-emoji-qa/olc-message.png",
     "crop": null,

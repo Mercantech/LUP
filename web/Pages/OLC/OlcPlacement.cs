@@ -95,13 +95,25 @@ public static class OlcPlacement
             foreach (var other in neighbours)
             {
                 var slot = original[other];
-                if (!target.Overlaps(slot) || slot.H < OlcLayout.MinHeight(panel) || start.H < OlcLayout.MinHeight(other))
+                if (!target.Overlaps(slot) || slot.H < OlcLayout.MinHeight(panel))
                     continue;
                 var area = (Math.Min(target.X + target.W, slot.X + slot.W) - Math.Max(target.X, slot.X))
                     * (Math.Min(target.Y + target.H, slot.Y + slot.H) - Math.Max(target.Y, slot.Y));
                 if (area <= bestArea) continue;
+                var replacement = start;
+                if (start.H < OlcLayout.MinHeight(other))
+                {
+                    // A reduced message may still have the unused rows of its original slot.
+                    if (panel != OlcPanel.Message) continue;
+                    var h = OlcLayout.MinHeight(other);
+                    replacement = start with { H = h, Y = Math.Min(start.Y, Size - h) };
+                    if (replacement.Overlaps(slot) ||
+                        neighbours.Any(p => p != other && replacement.Overlaps(original[p]))) continue;
+                }
                 bestArea = area;
-                swap = original.With(panel, slot).With(other, start);
+                var destination = panel == OlcPanel.Message && start.W <= slot.W && start.H <= slot.H
+                    ? start with { X = slot.X, Y = slot.Y } : slot;
+                swap = original.With(panel, destination).With(other, replacement);
             }
             if (bestArea * 2 >= start.W * start.H && swap is not null) return swap;
             return Place(target) ?? swap ?? original;

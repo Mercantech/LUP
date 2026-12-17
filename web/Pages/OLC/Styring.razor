@@ -53,9 +53,12 @@
                         </label>
                     </div>
                     <OlcExtraSettings @key="_session" Value="@(_draft.Extras ?? Defaults)" ValueChanged="ChangeExtras" />
+                    <button class="text-button message-link" type="button" @onclick="() => _messageInput.FocusAsync().AsTask()">
+                        <UiIcon Name="message" /> @(HasMessage ? "Rediger fællesbesked" : "Tilføj fællesbesked")
+                    </button>
                     @if (!HasPanel)
                     {
-                        <p role="alert">Vælg mindst ét område.</p>
+                        <p role="alert">@(HasMessage ? "Vælg en anden komponent, eller vis beskeden, indtil den fjernes." : "Vælg mindst ét område.")</p>
                     }
                 </div>
                 @if (_draft.ShowSchedule || _draft.ShowDeployments)
@@ -154,6 +157,18 @@
                             <EmojiText Text="@message" />
                         </div>
                     }
+                    @if (HasMessage)
+                    {
+                        var options = _draft.Extras ?? Defaults;
+                        <div class="message-scale">
+                            <label for="olc-message-scale">Tekststørrelse</label>
+                            <input id="olc-message-scale" type="range" min="50" max="100" step="5"
+                                   @bind:event="oninput" @bind:get="options.MessageScale"
+                                   @bind:set="scale => ChangeExtras(options with { MessageScale = scale })" />
+                            <output for="olc-message-scale">@(options.MessageScale) %</output>
+                        </div>
+                        <p class="theme-hint">Træk kortet i Layout, og justér størrelsen i hjørnet. Teksten tilpasser sig automatisk.</p>
+                    }
                     <div class="control-line">
                         <label for="olc-duration">Vis beskeden</label>
                         <select id="olc-duration" disabled="@(!HasMessage)" @bind:get="_duration" @bind:set="SetDuration">
@@ -168,11 +183,16 @@
                             <option value="0">Indtil den fjernes</option>
                         </select>
                     </div>
+                    @if (HasMessage && !HasPanel)
+                    {
+                        <p role="alert">Vælg Indtil den fjernes, når beskeden skal stå alene.</p>
+                    }
                 </div>
             </fieldset>
 
             <aside class="control-preview" aria-label="Eksempel, udgivelse og skærme">
-                <OlcDesigner Value="@_draft" ValueChanged="Change" Palette="@PreviewPalette" Disabled="@_saving" />
+                <OlcDesigner Value="@_draft" ValueChanged="Change" Palette="@PreviewPalette" Disabled="@_saving"
+                             MessageUntil="@PreviewMessageUntil" />
                 <div class="control-actions">
                     <button class="text-button" type="button" @onclick="Reset" disabled="@(_saving || _latest is not null)">Nulstil</button>
                     <button class="text-button" type="button" @onclick="Undo" disabled="@(_saving || _latest is not null || !Dirty)">Fortryd</button>

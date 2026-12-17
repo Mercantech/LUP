@@ -11,6 +11,7 @@ public partial class OlcDesigner
     [Parameter] public EventCallback<OlcDisplaySettings> ValueChanged { get; set; }
     [Parameter] public string Palette { get; set; } = "local";
     [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? MessageUntil { get; set; }
 
     private static readonly OlcPanel[] Panels = Enum.GetValues<OlcPanel>();
     private static readonly string[] Presets = ["Automatisk", "Spejlvendt", "Kolonner", "Dokploy i fokus"];
@@ -29,6 +30,7 @@ public partial class OlcDesigner
     ];
 
     private OlcPanel _selected;
+    private bool _hadMessage;
     private OlcLayout? _moving;
     private ElementReference _grid;
     private IJSObjectReference? _module, _drag;
@@ -36,11 +38,19 @@ public partial class OlcDesigner
     private string? _notice;
     private bool _disposed;
 
+    protected override void OnParametersSet()
+    {
+        var hasMessage = Value.Visible(OlcPanel.Message);
+        if (hasMessage && !_hadMessage) _selected = OlcPanel.Message;
+        _hadMessage = hasMessage;
+    }
+
     private static string Label(OlcPanel panel) => panel switch
     {
         OlcPanel.Schedule => "Holdplan", OlcPanel.Teachers => "Undervisere", OlcPanel.Deployments => "Dokploy",
         OlcPanel.Next => "Næste aktivitet", OlcPanel.Timer => "Fokusur", OlcPanel.Qr => "QR-link", OlcPanel.Tip => "Kodetip",
         OlcPanel.Quote => "Dagens citat",
+        OlcPanel.Message => "Fællesbesked",
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -65,6 +75,8 @@ public partial class OlcDesigner
         foreach (var preset in Presets)
             if (previous.Layout == Arrange(preset, oldPanels))
                 return next with { Layout = Arrange(preset, Panels.Where(next.Visible).ToArray()) };
+        if (!previous.Visible(OlcPanel.Message) && next.Visible(OlcPanel.Message))
+            return OlcLayout.PlaceMessage(next);
         return previous.Layout.IsValid(next) ? next : next with { Layout = null };
     }
 

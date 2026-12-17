@@ -94,9 +94,9 @@ public sealed class OlcPlacementTests
     [InlineData("Spejlvendt")]
     [InlineData("Kolonner")]
     [InlineData("Dokploy i fokus")]
-    public void Every_preset_tiles_the_entire_screen_for_all_255_nonempty_selections(string preset)
+    public void Every_preset_tiles_the_entire_screen_for_all_511_nonempty_selections(string preset)
     {
-        for (var mask = 1; mask < 256; mask++)
+        for (var mask = 1; mask < 512; mask++)
         {
             var settings = Selection(mask);
             var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();
@@ -163,9 +163,39 @@ public sealed class OlcPlacementTests
         Assert.True(moved.IsValid(settings));
     }
 
+    [Fact]
+    public void A_short_message_can_swap_slots_on_a_full_board_without_losing_its_height()
+    {
+        var settings = Selection(511);
+        var layout = OlcPlacement.Adjust(settings, OlcPanel.Message, 0, -2, true);
+        var target = layout.Schedule;
+        var moved = OlcPlacement.Adjust(settings with { Layout = layout }, OlcPanel.Message,
+            target.X - layout.Message.X, target.Y - layout.Message.Y, false);
+        Assert.True(moved.IsValid(settings));
+        Assert.Equal(target with { H = 2 }, moved.Message);
+        Assert.Equal(layout.Message with { H = 4 }, moved.Schedule);
+    }
+
+    [Fact]
+    public void Adding_a_message_preserves_free_space_and_splits_only_one_card_on_a_full_legacy_screen()
+    {
+        var old = new OlcLayout(new(0, 0, 6, 12), new(6, 0, 6, 3), new(6, 3, 6, 9));
+        var settings = Default with { Layout = old, Message = "Pause" };
+        var expanded = OlcLayout.PlaceMessage(settings).Layout!;
+        Assert.True(expanded.IsValid(settings));
+        Assert.Equal(old.Teachers, expanded.Teachers);
+        Assert.Equal(old.Deployments, expanded.Deployments);
+        Assert.Equal(new OlcBox(0, 8, 6, 4), expanded.Message);
+        var free = old with { Schedule = new(0, 0, 6, 10) };
+        var filled = OlcLayout.PlaceMessage(settings with { Layout = free }).Layout!;
+        Assert.Equal(free with { Message = new(0, 10, 4, 2) }, filled);
+        Assert.Equal(filled, OlcLayout.PlaceMessage(settings with { Layout = filled }).Layout);
+    }
+
     private static OlcDisplaySettings Selection(int mask) => Default with
     {
         ShowSchedule = (mask & 1) != 0, ShowTeachers = (mask & 2) != 0, ShowDeployments = (mask & 4) != 0,
+        Message = (mask & 256) != 0 ? "Velkommen" : null,
         Extras = new((mask & 8) != 0, (mask & 16) != 0, (mask & 32) != 0, (mask & 64) != 0, ShowQuote: (mask & 128) != 0)
     };
 
@@ -173,7 +203,7 @@ public sealed class OlcPlacementTests
     public void Sequences_of_moves_and_resizes_keep_every_combination_within_the_grid()
     {
         var rng = new Random(143);
-        for (var mask = 1; mask < 256; mask++)
+        for (var mask = 1; mask < 512; mask++)
         {
             var settings = Selection(mask);
             var active = Enum.GetValues<OlcPanel>().Where(settings.Visible).ToArray();

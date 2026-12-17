@@ -1,0 +1,45 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<span class="olc-message-card">
+    <span class="message-space" @ref="_space" data-scale="@Scale">
+        <b class="message-text"><EmojiText Text="@Text" LoadCatalog="@LoadCatalog" /></b>
+    </span>
+    @if (Until is not null)
+    {
+        <small>Til @Until</small>
+    }
+</span>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public int Scale { get; set; } = 100;
+    [Parameter] public string? Until { get; set; }
+    [Parameter] public Func<Task<IReadOnlyList<CustomEmojiItem>>>? LoadCatalog { get; set; }
+
+    private ElementReference _space;
+    private IJSObjectReference? _fit;
+    private bool _disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "./js/olc-message-fit.js");
+            if (module is null || _disposed) return;
+            _fit = await module.InvokeAsync<IJSObjectReference>("observe", _space);
+            if (_disposed) await DisposeAsync();
+        }
+        catch (JSException) { /* CSS sizes the message if the module is unavailable. */ }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_fit is null) return;
+        await _fit.InvokeVoidAsync("dispose");
+        await _fit.DisposeAsync();
+        _fit = null;
+    }
+}

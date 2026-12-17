@@ -37,13 +37,15 @@ public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool Sh
         OlcPanel.Qr => Extras?.ShowQr == true,
         OlcPanel.Tip => Extras?.ShowTip == true,
         OlcPanel.Quote => Extras?.ShowQuote == true,
+        OlcPanel.Message => !string.IsNullOrWhiteSpace(Message),
         _ => false
     };
 }
 
 public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bool ShowQr = false, bool ShowTip = false,
     string QrTitle = "Åbn LUP", string QrUrl = "https://lup.dk/", string TimerTitle = "Fokus", int TimerMinutes = 25,
-    DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null, bool ShowQuote = false)
+    DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null, bool ShowQuote = false,
+    int MessageScale = 100)
 {
     public static bool ValidTitle(string? title) => !string.IsNullOrWhiteSpace(title) && title.Length <= 40 &&
         !title.Any(c => char.IsControl(c) || c is '<' or '>');
@@ -54,7 +56,7 @@ public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bo
         uri.Host.Length > 0 && uri.UserInfo.Length == 0;
 
     public bool IsValid() => ValidTitle(QrTitle) && ValidUrl(QrUrl) && ValidTitle(TimerTitle) &&
-        TimerMinutes is >= 1 and <= 180 && PausedSeconds is null or (>= 1 and <= 10800) &&
+        MessageScale is >= 50 and <= 100 && TimerMinutes is >= 1 and <= 180 && PausedSeconds is null or (>= 1 and <= 10800) &&
         (TimerEnd is null || PausedSeconds is null) &&
         TimerAction is null or "start" or "reset" or "pause" or "resume";
 }

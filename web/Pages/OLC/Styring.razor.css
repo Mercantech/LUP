@@ -101,6 +101,10 @@
 }
 .control-settings select { font-size: 14px; min-width: 126px; }
 .message-editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.message-link { justify-self: start; }
+.message-scale { display: grid; grid-template-columns: auto minmax(0, 1fr) 4em; gap: 12px; align-items: center; }
+.message-scale input { width: 100%; margin: 0; min-height: 32px; accent-color: var(--blue); cursor: pointer; }
+.message-scale output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
 .message-editor ::deep .emoji-picker-toggle {
     display: inline-flex;
     align-items: center;
@@ -124,7 +128,7 @@
 }
 .message-sample ::deep .ui-icon { color: var(--blue); }
 .message-sample ::deep .custom-emoji { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
-#olc-message { width: 100%; }
+#olc-message { width: 100%; scroll-margin-block: 10rem; }
 #olc-message::placeholder { color: var(--muted); }
 #olc-message-help { margin-top: -6px; font-variant-numeric: tabular-nums; }
 .control-preview small, .theme-hint, #olc-message-help, .control-status {

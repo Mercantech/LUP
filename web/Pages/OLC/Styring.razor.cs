@@ -37,8 +37,8 @@ public partial class Styring : IDisposable
     private string? _error, _subject;
     private static readonly OlcPanel[] Panels = Enum.GetValues<OlcPanel>();
     private static readonly OlcExtras Defaults = new();
-    private bool HasPanel => Panels.Any(_draft.Visible);
-    private bool HasMessage => !string.IsNullOrWhiteSpace(_draft.Message);
+    private bool HasPanel => Panels.Any(p => _draft.Visible(p) && (p != OlcPanel.Message || _duration == 0));
+    private bool HasMessage => _draft.Visible(OlcPanel.Message);
     private bool ValidMessage => _draft.Message is not { } m ||
         (m.Length <= 140 && !m.Any(c => char.IsControl(c) || c is '<' or '>'));
     private bool CanEdit => Auth.IsInitialized && Redirect.ShowsTeacherChrome;
@@ -47,6 +47,13 @@ public partial class Styring : IDisposable
         _draft.Extras?.IsValid() != false && _draft.Layout?.IsValid(_draft) != false;
     private static int DurationOf(OlcDisplaySettings? value) =>
         value?.Message is null ? 30 : value.MessageUntil is null ? 0 : -1;
+
+    private string? PreviewMessageUntil => _duration switch
+    {
+        -1 when _draft.MessageUntil is { } end => HoldTime.Local(end).ToString("HH.mm"),
+        > 0 => HoldTime.Local(DateTimeOffset.UtcNow.AddMinutes(_duration)).ToString("HH.mm"),
+        _ => null
+    };
 
     private string ThemeHint => _draft.Theme switch
     {
@@ -170,13 +177,17 @@ public partial class Styring : IDisposable
     private void SetMessage(string? text)
     {
         if (string.IsNullOrEmpty(text)) RemoveMessage();
-        else Change(_draft with { Message = text });
+        else
+        {
+            var next = _draft with { Message = text };
+            Change(HasMessage == next.Visible(OlcPanel.Message) ? next : OlcDesigner.WithVisibility(_draft, next));
+        }
     }
 
     private void RemoveMessage()
     {
         _duration = 30;
-        Change(_draft with { Message = null, MessageUntil = null });
+        Change(OlcDesigner.WithVisibility(_draft, _draft with { Message = null, MessageUntil = null }));
     }
 
     private void SetDuration(int minutes)

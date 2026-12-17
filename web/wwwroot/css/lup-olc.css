@@ -61,7 +61,7 @@ html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
     isolation: isolate;
     overflow: clip;
     display: grid;
-    grid-template-rows: 7.8dvh auto minmax(0,1fr) 5.4dvh;
+    grid-template-rows: 7.8dvh minmax(0,1fr) 5.4dvh;
     padding: 0 1.05vw;
     color: var(--ink);
     background-color: var(--bg);
@@ -69,7 +69,7 @@ html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
 }
 .olc-screen :is(h1,h2,b,time,span,small) { font-family: inherit; letter-spacing: normal; color: inherit; }
 .olc-screen :is(h1,h2) { font-weight: 950; margin: 0; line-height: 1.15; overflow-wrap: break-word; }
-.olc-top, .olc-foot, .olc-person, .olc-change, .olc-message { display: flex; align-items: center; }
+.olc-top, .olc-foot, .olc-person, .olc-change { display: flex; align-items: center; }
 .olc-top { gap: .6em; font-weight: 850; padding-top: .12em; }
 .olc-top img { width: 1.44em; padding: .18em; background: #fff; border-radius: .34em; }
 .olc-top h1 { font-size: 1em; }
@@ -78,17 +78,14 @@ html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
 .olc-top .olc-focus { margin-left: auto; font-size: .92em; color: var(--accent); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .olc-top time { font-weight: 960; font-size: 1.78em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .olc-top time small { color: var(--soft); font-size: .5em; margin-left: .18em; }
-.olc-message {
-    gap: .55em; padding: .26em .68em; margin-bottom: .44em;
-    background: var(--blue); color: var(--on-blue);
-    border-radius: .72em; line-height: 1.16;
+.lup.olc-shell .olc-screen .olc-panels section.olc-message {
+    background: var(--blue);
+    color: var(--on-blue);
+    padding: 0;
+    container-type: size;
 }
-.olc-message .ui-icon { flex: none; width: 1.08em; height: 1.08em; }
-.olc-message b { font-size: 1.07em; font-weight: 900; overflow-wrap: anywhere; }
-.olc-message[data-long] b { font-size: .95em; }
-.olc-message small { flex: none; margin-left: auto; font-size: .8em; }
 .olc-panels {
-    grid-row: 3;
+    grid-row: 2;
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -251,7 +248,7 @@ html:has(.olc-shell, iframe[data-olc-view]) { scrollbar-gutter: auto; }
 .olc-change :is([data-state="running"],[data-state="queued"]) { background: var(--gold); color: var(--amber); }
 .olc-change [data-state="running"] { animation: olc-pulse 2s ease-in-out infinite; }
 .olc-change [data-state="error"] { background: var(--rose); color: var(--red); }
-.olc-foot { grid-row: 4; justify-content: space-between; gap: 1em; font-size: .68em; color: var(--soft); }
+.olc-foot { grid-row: 3; justify-content: space-between; gap: 1em; font-size: .68em; color: var(--soft); }
 .olc-foot > span:not(.olc-health) { flex: none; }
 .olc-health { font-size: .9em; text-align: right; text-wrap: balance; flex: 1; }
 .olc-screen .olc-health:not(:empty) { color: var(--spark); }
@@ -477,7 +474,7 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
         --u: clamp(.65px, .118vw, 1.3px);
         position: relative;
         min-height: 100dvh;
-        grid-template-rows: auto auto 1fr auto;
+        grid-template-rows: auto 1fr auto;
         padding: .75em 3vw;
     }
     .olc-top { gap: .55em; padding-bottom: 1em; }
@@ -486,8 +483,7 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
     .olc-top span { font-size: 1em; }
     .olc-top time { font-size: 1.85em; margin-left: auto; }
     .olc-top .olc-focus, .olc-top > small { display: none; }
-    .olc-message { flex-wrap: wrap; }
-    .olc-message b { flex: 1; min-width: 72%; }
+    .olc-panels .olc-message { height: clamp(8em, calc(var(--h) * 4vw), 22em); }
     .olc-later div { grid-template-columns: 27% 32% minmax(0, 1fr); font-size: .95em; }
     .olc-later span { grid-column: 1 / -1; }
     .olc-panels { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; gap: .8em; }
@@ -510,7 +506,6 @@ html[data-theme="valentine"] .olc-lesson progress::-webkit-progress-value { back
 }
 @media (max-width: 620px) and (max-aspect-ratio: 6/5) {
     .olc-top time small { display: none; }
-    .olc-message small { margin-left: 2.65em; }
     .olc-classes :is(.olc-columns, .olc-class-row),
     .olc-classes[data-single] :is(.olc-columns, .olc-class-row) {
         grid-template-columns: 49% 45% 6%;

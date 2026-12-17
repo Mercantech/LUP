@@ -43,10 +43,10 @@ public sealed class OlcControlController(OlcDisplayStore store, TimeProvider clo
         if (!CanControl) return Forbid();
         if (!OlcDisplayStore.SupportsTheme(settings.Theme))
             return BadRequest(new { error = "Vælg et tema fra LUP." });
-        if (!Enum.GetValues<OlcPanel>().Any(settings.Visible))
-            return BadRequest(new { error = "Vælg mindst ét panel." });
+        if (!Enum.GetValues<OlcPanel>().Any(p => settings.Visible(p) && (p != OlcPanel.Message || settings.MessageUntil is null)))
+            return BadRequest(new { error = "Vælg mindst én komponent, der bliver på skærmen." });
         if (settings.Extras?.IsValid() == false)
-            return BadRequest(new { error = "Tjek timeren, overskrifterne og QR-kodens HTTPS-adresse." });
+            return BadRequest(new { error = "Tjek tekststørrelsen, timeren, overskrifterne og QR-kodens HTTPS-adresse." });
         if (settings.PageSeconds is not (10 or 15 or 30 or 60))
             return BadRequest(new { error = "Vælg 10, 15, 30 eller 60 sekunder mellem sideskift." });
         if (settings.DeploymentCount is < 1 or > OlcDeployments.MaximumCount || settings.ScheduleCount is < 1 or > 6)

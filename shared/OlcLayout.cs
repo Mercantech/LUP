@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts;
 
-public enum OlcPanel { Schedule, Teachers, Deployments, Next, Timer, Qr, Tip, Quote }
+public enum OlcPanel { Schedule, Teachers, Deployments, Next, Timer, Qr, Tip, Quote, Message }
 
 // Coordinates in the wire format start at zero. CSS grid lines start at one.
 public sealed record OlcBox(int X, int Y, int W, int H)
@@ -34,8 +34,14 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
     public OlcBox Qr { get; init; } = Full;
     public OlcBox Tip { get; init; } = Full;
     public OlcBox Quote { get; init; } = Full;
+    public OlcBox Message { get; init; } = Full;
 
-    public static int MinHeight(OlcPanel panel) => panel == OlcPanel.Teachers ? 3 : 4;
+    public static int MinHeight(OlcPanel panel) => panel switch
+    {
+        OlcPanel.Message => 2,
+        OlcPanel.Teachers => 3,
+        _ => 4
+    };
 
     public OlcBox this[OlcPanel panel] => panel switch
     {
@@ -47,6 +53,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Qr => Qr,
         OlcPanel.Tip => Tip,
         OlcPanel.Quote => Quote,
+        OlcPanel.Message => Message,
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -60,6 +67,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
         OlcPanel.Qr => this with { Qr = box },
         OlcPanel.Tip => this with { Tip = box },
         OlcPanel.Quote => this with { Quote = box },
+        OlcPanel.Message => this with { Message = box },
         _ => throw new ArgumentOutOfRangeException(nameof(panel))
     };
 
@@ -84,6 +92,32 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
     public static OlcLayout Resolve(OlcDisplaySettings settings) =>
         settings.Layout is { } layout && layout.IsValid(settings)
             ? layout : Arrange(Panels.Where(settings.Visible).ToArray(), "Automatisk");
+
+    // Keep an existing custom layout when adding text, including old layouts
+    // published while the message was a separate banner outside the grid.
+    public static OlcDisplaySettings PlaceMessage(OlcDisplaySettings settings)
+    {
+        if (settings.Layout is not { } layout || !settings.Visible(OlcPanel.Message) || layout.IsValid(settings))
+            return settings;
+        var others = Panels.Where(p => p != OlcPanel.Message && settings.Visible(p)).ToArray();
+        for (var h = 4; h >= MinHeight(OlcPanel.Message); h--)
+        for (var y = 0; y <= 12 - h; y++)
+        for (var x = 0; x <= 8; x++)
+        {
+            var box = new OlcBox(x, y, 4, h);
+            if (!others.Any(p => box.Overlaps(layout[p])))
+                return settings with { Layout = layout with { Message = box } };
+        }
+        foreach (var panel in others.OrderByDescending(p => layout[p].H - MinHeight(p)))
+        {
+            var box = layout[panel];
+            var height = Math.Min(4, box.H - MinHeight(panel));
+            if (height < MinHeight(OlcPanel.Message)) continue;
+            var split = layout.With(panel, box with { H = box.H - height });
+            return settings with { Layout = split with { Message = new(box.X, box.Y + box.H - height, box.W, height) } };
+        }
+        return settings with { Layout = null };
+    }
 
     public static OlcLayout Arrange(OlcPanel[] visible, string preset)
     {
@@ -128,7 +162,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
     }
 
     // Templates tile the 12 × 12 grid. All but the optional teachers strip
-    // are at least four cells high, including the compact eight-card layout.
+    // are at least four cells high, including the compact nine-card layout.
     private static OlcBox[] Slots(int count, bool focus, bool teachers)
     {
         var width = focus ? 8 : 7;
@@ -152,6 +186,7 @@ public sealed record OlcLayout(OlcBox Schedule, OlcBox Teachers, OlcBox Deployme
                 new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
             8 => [new(0, 0, 4, 8), new(4, 0, 4, 4), new(8, 0, 4, 4),
                 new(4, 4, 4, 4), new(8, 4, 4, 4), new(0, 8, 4, 4), new(4, 8, 4, 4), new(8, 8, 4, 4)],
+            9 => Enumerable.Range(0, 9).Select(i => new OlcBox(i % 3 * 4, i / 3 * 4, 4, 4)).ToArray(),
             _ => throw new ArgumentOutOfRangeException(nameof(count))
         };
     }

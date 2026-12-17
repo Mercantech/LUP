@@ -31,6 +31,7 @@ test('OLC displays a complete fictional day without credentials or live connecti
   assert.equal(control.route, '/OLC/Styring');
   const settings = JSON.parse((await fixture('/api/olc/control')).body);
   assert.equal(scenarios.find(s => s.id === 'olc-message').route, control.route);
+  assert.equal(scenarios.find(s => s.id === 'olc-message-layout').route, control.route);
   const [emoji] = JSON.parse((await fixture('/api/olc/dashboard/message-emojis')).body);
   assert.ok(settings.message.includes(':' + emoji.name + ':') && settings.message.includes('👋'));
   assert.equal(emoji.contentUrl, JSON.parse((await fixture('/api/emojis')).body).find(e => e.id === emoji.id).contentUrl);
@@ -552,7 +553,7 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 96);
+  assert.equal(scenarios.length, 97);
   assert.equal(scenarios.find(s => s.id === 'teacher-trial').route, '/proev-som-elev');
   assert.equal(scenarios.find(s => s.id === 'project-log-feedback').ready, '.log-feedback .send-feedback');
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');

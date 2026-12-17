@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <PageTitle>OLC-dashboard · LUP</PageTitle>
-<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=8" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="css/lup-olc.css?v=9" /></HeadContent>
 @if (hosting) { return; }
 
 <ThemeDecorations DecorationsOnly="true" />
@@ -39,14 +39,14 @@
 else
 {
     var today = DateOnly.FromDateTime(LocalNow);
-    var layout = OlcLayout.Resolve(settings);
+    var activeSettings = settings.MessageUntil <= now ? settings with { Message = null } : settings;
+    var layout = OlcLayout.Resolve(activeSettings);
     var day = settings.ShowSchedule ? Visible(feed.Schedule) : null;
     var groups = day?.Classes ?? [];
     var (pageCount, pageSize, page) = Pages(groups.Length, layout.Schedule.ScheduleCapacity(settings.ScheduleCount));
     var upcoming = day is not null && day.Date > today;
     var single = upcoming && groups.All(g => g.Following is null);
     var deployments = settings.ShowDeployments ? Visible(feed.Deployments) : null;
-    var message = settings.MessageUntil is null || settings.MessageUntil > now ? settings.Message : null;
     var later = FurtherActivities(day, upcoming, layout.Schedule);
     <main class="olc-screen body" aria-label="OLC-dashboard" data-revision="@settings.Revision"
           data-olc-ready="@(settingsReady && appliedTheme == settings.Revision && activeTheme.Length > 0 && !offline ? "true" : null)">
@@ -59,18 +59,14 @@ else
             <span class="olc-focus">@Highlight(day, deployments, today)</span>
             <time>@LocalNow.ToString("HH.mm")<small>@LocalNow.ToString("ss")</small></time>
         </header>
-        @if (!string.IsNullOrWhiteSpace(message))
-        {
-            <div class="olc-message" role="status" data-long="@(message.Length > 85 ? "yes" : null)">
-                <UiIcon Name="message" />
-                <b><EmojiText @key="settings.Revision" Text="@message" LoadCatalog="LoadMessageEmojis" /></b>
-                @if (settings.MessageUntil is { } until)
-                {
-                    <small>Til @Stamp(until)</small>
-                }
-            </div>
-        }
         <div class="olc-panels">
+            @if (activeSettings.Visible(OlcPanel.Message))
+            {
+                <section class="olc-message" role="status" aria-label="Fællesbesked" style="@(layout.Message.GridStyle())">
+                    <OlcMessageCard @key="settings.Revision" Text="@settings.Message" Scale="@(settings.Extras?.MessageScale ?? 100)"
+                                    Until="@(settings.MessageUntil is { } until ? Stamp(until) : null)" LoadCatalog="LoadMessageEmojis" />
+                </section>
+            }
             @if (settings.ShowSchedule)
             {
             <section class="olc-classes" style="@(layout.Schedule.GridStyle())" data-single="@(single ? "yes" : null)">

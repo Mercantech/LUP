@@ -37,7 +37,7 @@ public sealed class OlcControlTests
 
         Assert.True(page.Find(".control-actions .action").HasAttribute("disabled"));
         Assert.Equal("christmas", page.Find(".olc-preview").GetAttribute("data-palette"));
-        Assert.Equal("Fælles opstart", page.Find(".preview-message").TextContent);
+        Assert.Equal("Fælles opstart", page.Find(".designer-tile .message-text").TextContent);
         Assert.Empty(api.Writes);
 
         page.Find("#olc-show-schedule").Change(true);
@@ -61,7 +61,7 @@ public sealed class OlcControlTests
         page.WaitForElement(".message-editor button[aria-label='Indsæt emoji']");
         const string message = "Hej 👋 :vatson: og :ukendt:";
         page.Find("#olc-message").Input(message);
-        foreach (var preview in new[] { ".message-sample", ".preview-message" })
+        foreach (var preview in new[] { ".message-sample", ".designer-tile[data-panel=Message]" })
         {
             var image = page.WaitForElement(preview + " img.custom-emoji");
             Assert.Equal("Vatson vinker", image.GetAttribute("alt"));
@@ -71,10 +71,35 @@ public sealed class OlcControlTests
         page.Find(".control-actions .action").Click();
         page.WaitForAssertion(() => Assert.Equal(message, Assert.Single(api.Writes).Message));
         page.Find(".message-settings .text-button").Click();
-        Assert.Empty(page.FindAll(".message-sample, .preview-message"));
+        Assert.Empty(page.FindAll(".message-sample, .designer-tile[data-panel=Message]"));
         Assert.True(page.Find("#olc-duration").HasAttribute("disabled"));
         page.Find(".control-actions .action").Click();
         page.WaitForAssertion(() => Assert.Null(api.Writes.Last().Message));
+    }
+
+    [Fact]
+    public async Task Message_can_be_resized_moved_scaled_and_published_alone_without_an_expiry()
+    {
+        using var api = new ScreenApi();
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement("#olc-message").Input("Pause 👋");
+        foreach (var id in new[] { "schedule", "teachers", "deployments" })
+            page.Find("#olc-show-" + id).Change(false);
+        Assert.True(page.Find(".control-actions .action").HasAttribute("disabled"));
+        page.Find("#olc-duration").Change("0");
+        page.Find(".dimensions select[aria-label=Bredde]").Change("8");
+        page.Find(".dimensions select[aria-label=Højde]").Change("2");
+        page.Find(".designer-tile[data-panel=Message] .move").KeyDown("ArrowDown");
+        page.Find("#olc-message-scale").Input("75");
+        Assert.Equal("75", page.Find(".message-space").GetAttribute("data-scale"));
+        Assert.Empty(api.Writes);
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Single(api.Writes));
+        var saved = api.Writes.Single();
+        Assert.Equal(new OlcBox(0, 1, 8, 2), saved.Layout!.Message);
+        Assert.Equal(75, saved.Extras!.MessageScale);
+        Assert.Null(saved.MessageUntil);
     }
 
     [Fact]
@@ -182,7 +207,7 @@ public sealed class OlcControlTests
         page.Find(".control-actions .action").Click();
 
         page.WaitForElement(".conflict");
-        Assert.Equal("Husk pausen", page.Find(".preview-message").TextContent);
+        Assert.Equal("Husk pausen", page.Find(".designer-tile .message-text").TextContent);
         Assert.True(page.Find(".control-actions .action").HasAttribute("disabled"));
         page.FindAll(".conflict button").Single(b => b.TextContent == "Behold min kladde").Click();
         Assert.Single(api.Writes);
@@ -232,7 +257,7 @@ public sealed class OlcControlTests
         page.WaitForAssertion(() => Assert.Contains("Nytår", page.Find(".screen-meta").TextContent));
         page.Find(".screen-rename").Submit();
         page.WaitForAssertion(() => Assert.Equal("Skærm ved døren", page.Find(".screen-info strong").TextContent));
-        Assert.Equal("Fælles opstart", page.Find(".preview-message").TextContent);
+        Assert.Equal("Fælles opstart", page.Find(".designer-tile .message-text").TextContent);
         Assert.Empty(api.Writes);
     }
 

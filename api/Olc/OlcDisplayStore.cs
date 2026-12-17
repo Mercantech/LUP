@@ -18,11 +18,12 @@ public sealed class OlcDisplayStore(AppDbContext db, TimeProvider clock, ILogger
     {
         var row = await db.OlcDisplays.AsNoTracking().SingleAsync(ct);
         var expired = row.MessageUntil <= clock.GetUtcNow();
-        return new(row.Theme, row.ShowSchedule, row.ShowTeachers, row.ShowDeployments,
+        var settings = new OlcDisplaySettings(row.Theme, row.ShowSchedule, row.ShowTeachers, row.ShowDeployments,
             expired ? null : row.Message, expired ? null : row.MessageUntil, row.PageSeconds, row.Revision,
             row.LayoutJson is null ? null : JsonSerializer.Deserialize<OlcLayout>(row.LayoutJson),
             row.DeploymentCount, row.ShowCommitMessages, row.ScheduleCount,
             row.ExtrasJson is null ? null : JsonSerializer.Deserialize<OlcExtras>(row.ExtrasJson));
+        return OlcLayout.PlaceMessage(settings);
     }
 
     public async Task<OlcDisplaySettings> ReadForScreenAsync(CancellationToken ct)
