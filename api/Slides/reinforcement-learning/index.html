@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reinforcement Learning med Kamæleonen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="arena.css">
+</head>
+<body>
+  <header id="template" hidden><img src="assets/lup.png" alt="LUP"><b>Machine Learning</b><button type="button" data-slide-jump="kapitler">Kapitler</button><div class="steps"></div><span></span></header>
+  <main id="stage">
+  <section data-slide id="reinforcement-learning" class="cover" data-steps="0" data-title="Reinforcement Learning med Kamæleonen"><img class="garden" src="assets/outside.webp" alt="Kamæleonen ved værkstedet"><div class="cover-copy"><p class="label">Forstærkningslæring</p><h1>Reinforcement<br>Learning</h1><p class="byline">med Kamæleonen</p><p>Kan man lære at vinde, når ingen<br>fortæller, hvad næste træk skal være?</p><div class="buttons"><button type="button" data-slide-jump="video">Se gemmelegen →</button><button type="button" data-slide-jump="kapitler">Vælg kapitel</button></div></div></section>
+
+  <section data-slide id="video" data-title="Hvem lærte dem at bygge et fort?" data-steps="0">
+    <h2>Hvem lærte dem at bygge et fort?</h2>
+    <div class="split qrlayout"><div><img class="qr" src="assets/video.png" alt="Scan for at åbne Multi-Agent Hide and Seek"></div><div><p class="label">OpenAI · YouTube</p><h3>Multi-Agent Hide and Seek</h3><p>Se begyndelsen af videoen sammen. Sæt den på pause, første gang de blå bruger kasser til at gemme sig.</p><div class="linkbox"><input readonly aria-label="Adresse" type="text" value="https://www.youtube.com/watch?v=kopoLzvh5jY"><button type="button" class="select">Markér link</button></div><div class="instruction">Kopiér med Ctrl+C eller ⌘C, og sæt linket ind i en ny fane.</div></div></div>
+    <footer><img class="" src="assets/listening.webp" alt=""><div><p data-at="0">Se efter to ting. Hvad forsøger de røde at gøre? Hvad ændrer de blå ved omgivelserne? Gem resten af filmen til vores forsøg med flere agenter.</p></div></footer>
+  </section>
+
+  <section data-slide id="fort" data-title="Hvad får de blå egentlig point for?" data-steps="0">
+    <h2>Hvad får de blå egentlig point for?</h2>
+    <div class="split"><div><img class="figure" src="assets/thinking.webp" alt="Kamæleonen tænker over gemmelegen"></div><div><div class="quiz"><button type="button" data-reply="Et hold kan flytte rigtig mange kasser og stadig stå fuldt synligt.">At flytte en kasse</button><button type="button" data-reply="Ja. I hvert spiltrin, hvor ingen blå ses, får blåholdet +1 for at være skjult. Kasserne er et middel til det mål." data-correct>At alle blå er skjult efter forberedelsen</button><button type="button" data-reply="En skæv mur kan også skjule de blå. Det er synligheden, der afgør holdets belønning.">At bygge lige høje mure</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/idea.webp" alt=""><div><p data-at="0">Et program kan lære en strategi ud fra konsekvenserne af sine valg. I <b>reinforcement learning</b> kalder vi den, der vælger, for en agent.</p></div></footer>
+  </section>
+
+  <section data-slide id="kapitler" data-title="Fra ét skridt til to hold" data-steps="0">
+    <h2>Fra ét skridt til to hold</h2>
+    <div class="split chapters"><div><nav><button type="button" data-slide-jump="video"><small>01</small><b>Gemmeleg og belønning</b>↗</button><button type="button" data-slide-jump="drivhus"><small>02</small><b>Styr Kamæleonen</b>↗</button><button type="button" data-slide-jump="retur"><small>03</small><b>Hvad er fremtiden værd?</b>↗</button><button type="button" data-slide-jump="politik"><small>04</small><b>Udforskning og valg</b>↗</button><button type="button" data-slide-jump="q-tabel"><small>05</small><b>Sådan lærer Q-tabellen</b>↗</button><button type="button" data-slide-jump="traening"><small>06</small><b>Træn og test en agent</b>↗</button><button type="button" data-slide-jump="python"><small>07</small><b>Skriv koden i Python</b>↗</button><button type="button" data-slide-jump="gemmeleg"><small>08</small><b>Flere agenter og nye strategier</b>↗</button></nav></div><div><img class="figure" src="assets/teacher.webp" alt="Kamæleonen underviser"></div></div>
+    <footer><img class="" src="assets/ready.webp" alt=""><div><p data-at="0">Vælg et kapitel, eller gå videre med højrepil. Vi starter med én agent, hvor vi kan regne alle svar efter. Til sidst vender vi tilbage til OpenAIs to hold.</p></div></footer>
+  </section>
+
+  <section data-slide id="facit" data-title="Hvordan får computeren feedback?" data-steps="2" data-preview="2">
+    <h2>Hvordan får computeren feedback?</h2>
+    <div class="center"><div class="modes"><div class="mode"><p class="label">Klassifikation</p><h3>Hvilken blomst?</h3><div data-from="0"><p>Vi kender arten.</p><div class="formula"><p>Feedback</p><strong>Tulipan</strong></div></div></div><div class="mode"><p class="label">Regression</p><h3>Hvor lang er stilken?</h3><div data-from="1"><p>Vi har målt længden.</p><div class="formula"><p>Feedback</p><strong>23 cm</strong></div></div></div><div class="mode"><p class="label">Forstærkningslæring</p><h3>Hvilken vej skal jeg gå?</h3><div data-from="2"><p>Vi ser, hvad der sker.</p><div class="formula"><p>Feedback</p><strong>−1 nu, måske +10 senere</strong></div></div></div></div></div>
+    <footer><img class="" src="assets/labels.webp" alt=""><div><p data-at="0">Et facit fortæller os, om et gæt på en art passer. Kan vi gøre det samme med en længde?</p>
+      <p data-at="1">Ved regression kender vi en måling. Begge opgaver kan læres af mærkede eksempler. Hvad gør vi, hvis vi selv skal opdage en god rute?</p>
+      <p data-at="2">Agentens valg ændrer, hvad den kan gøre bagefter. En belønning fortæller, hvordan det gik. Den afslører sjældent den bedste handling.</p></div></footer>
+  </section>
+
+  <section data-slide id="kreds" data-title="Hvem bestemmer hvad?" data-steps="2" data-preview="2">
+    <h2>Hvem bestemmer hvad?</h2>
+    <div class="center"><div class="cycle"><div class="side"><img class="figure" src="assets/determined.webp" alt=""><h3>Agent</h3></div><div class="arcs"><div data-from="1"><b>Handling</b><span>Gå ned &nbsp; ⟶</span></div><div data-from="2"><b>Ny tilstand og belønning</b><span>⟵ &nbsp; Felt 8 &nbsp; · &nbsp; −1</span></div></div><div class="side"><img class="place" src="assets/outside.webp" alt="Gården"><h3>Miljø</h3></div></div><div data-at="0"><p>Kamæleonen står i felt 4. Hvem vælger det næste skridt?</p></div><div data-at="1"><p>Kamæleonen vælger at gå ned. Hvem regner ud, hvor den lander?</p></div><div data-at="2"><p>Miljøet svarer. Nu kan agenten vælge igen fra felt 8.</p></div></div>
+    <footer><img class="" src="assets/processing.webp" alt=""><div><p data-at="0">Agenten er den, der vælger. Miljøet er verden omkring den, inklusive reglerne.</p>
+      <p data-at="1">En handling hedder en <b>action</b>. Agenten kan bede om at gå ned, selv hvis der står en sten i vejen.</p>
+      <p data-at="2">Miljøet følger reglerne og sender et nyt signal tilbage. Ét valg og ét svar udgør et <b>trin</b>.</p></div></footer>
+  </section>
+
+  <section data-slide id="kort" data-title="Hvad er der i drivhuset?" data-steps="2" data-preview="2">
+    <h2>Hvad er der i drivhuset?</h2>
+    <div class="split map"><div><div class="board intro-map"></div></div><div><p class="label">Tilstand · state</p><h3>Vi starter i felt 4</h3><div data-at="0"><p>Hvert felt har et nummer. Hvor står du, hvis du går ét felt ned?</p></div><div data-at="1"><div class="formula"><p>Tre steder slutter turen</p><strong>Bær +2 · Hul −6 · Vand +10</strong></div></div><div data-at="2"><p>Hvert andet forsøg koster <b>1 point</b>. Prøver du at gå ind i stenen eller ud over kanten, bliver du stående.</p></div></div></div>
+    <footer><img class="" src="assets/features.webp" alt=""><div><p data-at="0">Tilstanden skal fortælle nok til at forudsige, hvad et valg kan føre til. I dette faste drivhus er feltets nummer nok.</p>
+      <p data-at="1">Felterne 0, 6 og 7 er sluttilstande. Belønningen kommer, når agenten lander på feltet. Turen slutter straks.</p>
+      <p data-at="2">Vi kan gå op, til højre, ned eller til venstre. Et sluttrin giver kun feltets egen belønning. Der trækkes ikke et ekstra point fra.</p></div></footer>
+  </section>
+
+  <section data-slide id="drivhus" data-title="Kan du slå to point?" data-steps="0">
+    <h2>Kan du slå to point?</h2>
+    <div class="split map"><div><div class="board"></div></div><div><div class="readings"><span>Felt<output class="state-id"></output></span><span>Skridt<output class="steps-taken"></output></span><span>Point<output class="total"></output></span></div><div class="pad"><button type="button" data-move="0">↑ Op</button><button type="button" data-move="1">→ Højre</button><button type="button" data-move="2">↓ Ned</button><button type="button" data-move="3">← Venstre</button></div><div role="status">Vælg en retning. Du begynder på felt 4.</div><div class="buttons"><button type="button" class="reset">Ny tur</button><button type="button" class="undo">Fortryd</button></div></div></div>
+    <footer><img class="" src="assets/determined.webp" alt=""><div><p data-at="0">Prøv først bærrene. Start en ny tur, og find vandet. Hvad koster en omvej? Du kan bruge knapperne eller W, A, S og D. Du har højst 30 skridt.</p></div></footer>
+  </section>
+
+  <section data-slide id="episode" data-title="Hvornår er en tur slut?" data-steps="5" data-preview="4">
+    <h2>Hvornår er en tur slut?</h2>
+    <div class="split map"><div><div class="board replay"></div></div><div><p class="label">En episode</p><div class="pathlog"></div><div class="sumline"></div><div class="buttons"><button type="button" data-slide-step="0">Start</button><button type="button" data-slide-step="1">1</button><button type="button" data-slide-step="2">2</button><button type="button" data-slide-step="3">3</button><button type="button" data-slide-step="4">4</button><button type="button" data-slide-step="5">5</button></div></div></div>
+    <footer><img class="" src="assets/predict.webp" alt=""><div><p data-at="0">En episode begynder ved start og slutter her ved bær, hul eller vand. Følg en bestemt rute. Hvad vil du vælge først?</p>
+      <p data-at="1">Fra 4 går vi ned til 8 og betaler 1. Det næste valg tages fra felt 8.</p>
+      <p data-at="2">Fra 8 går vi til højre til 9. To skridt har allerede kostet os 2 point.</p>
+      <p data-at="3">Felt 10 ligger lige under hullet. Hvad ville der ske, hvis vi gik op nu?</p>
+      <p data-at="4">Vi går til højre til 11. Vi har betalt 4 point. Hvor får vi dem tilbage?</p>
+      <p data-at="5">Vi går op til vandet i felt 7. Sidste skridt giver +10, så hele episoden giver 6 point. Den rækkefølge af oplevelser kan vi lære af.</p></div></footer>
+  </section>
+
+  <section data-slide id="overgang" data-title="Hvad kan vi gemme fra ét skridt?" data-steps="2" data-preview="1">
+    <h2>Hvad kan vi gemme fra ét skridt?</h2>
+    <div class="center"><div class="tuple"><div class="part"><p class="label">Tilstand</p><div data-from="0"><strong>4</strong></div></div><div class="part"><p class="label">Handling</p><div data-from="0"><strong>Ned</strong></div></div><div class="part"><p class="label">Belønning</p><div data-from="1"><strong>−1</strong></div></div><div class="part"><p class="label">Ny tilstand</p><div data-from="1"><strong>8</strong></div></div><div class="part"><p class="label">Slut?</p><div data-from="1"><strong>Nej</strong></div></div></div><div data-at="0"><p>Du står i 4. Skriv dit valg, før du ser, hvad der sker.</p></div><div data-at="1"><p>Miljøets svar fuldender en overgang. Hvad mangler der stadig for at vælge fra 8?</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark" class="wide">state, action = 4, 2
+next_state, reward, done = step(state, action)</pre></div></div>
+    <footer><img class="" src="assets/focused.webp" alt=""><div><p data-at="0">Vi kan beskrive en hel tur som en række <b>overgange</b>. Hver overgang begynder med en tilstand og et valg.</p>
+      <p data-at="1">Vi kender belønningen for at gå ned. Vi ved stadig ikke, hvor meget resten af turen bliver værd.</p>
+      <p data-at="2">I Python bruger vi 0 for op, 1 for højre, 2 for ned og 3 for venstre. Miljøet leverer de tre værdier til venstre for lighedstegnet.</p></div></footer>
+  </section>
+
+  <section data-slide id="genvej" data-title="Hvad ville en utålmodig agent gøre?" data-steps="0">
+    <h2>Hvad ville en utålmodig agent gøre?</h2>
+    <div class="split"><div><div class="board"></div></div><div><div class="quiz"><button type="button" data-reply="Ja. Ser vi kun ét skridt frem, er +2 mere end −1. Vi skal også kunne værdsætte resten af turen." data-correct>Gå op og få +2</button><button type="button" data-reply="Første skridt ned giver −1. Vandet kræver fem skridt fra start.">Gå ned og få +10</button><button type="button" data-reply="Stenen blokerer i felt 5. Agenten står stadig i felt 4 og har betalt 1 point.">Gå til højre for at spare et skridt</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/thinking.webp" alt=""><div><p data-at="0">Vælg den handling, der har den største <b>øjeblikkelige belønning</b>. Er det også den rute, der giver flest point i alt?</p></div></footer>
+  </section>
+
+  <section data-slide id="retur" data-title="Hvordan tæller vi hele turen med?" data-steps="2" data-preview="2">
+    <h2>Hvordan tæller vi hele turen med?</h2>
+    <div class="center"><div class="reward-strip"><div class="prize"><p class="label">Trin 1</p><strong>−1</strong><div data-from="2"><small>× 1</small></div></div><div class="prize"><p class="label">Trin 2</p><strong>−1</strong><div data-from="2"><small>× 0,9</small></div></div><div class="prize"><p class="label">Trin 3</p><strong>−1</strong><div data-from="2"><small>× 0,81</small></div></div><div class="prize"><p class="label">Trin 4</p><strong>−1</strong><div data-from="2"><small>× 0,729</small></div></div><div class="prize"><p class="label">Trin 5</p><strong>+10</strong><div data-from="2"><small>× 0,6561</small></div></div></div><div data-at="0"><h3>Hvad er de fem belønninger værd tilsammen?</h3></div><div data-at="1"><div class="formula"><p>Uden diskontering</p><strong>−1 − 1 − 1 − 1 + 10 = 6</strong></div></div><div data-at="2"><div class="formula"><p>Med γ = 0,9</p><strong>−1 − 0,9 − 0,81 − 0,729 + 6,561 = 3,122</strong></div></div></div>
+    <footer><img class="" src="assets/patient.webp" alt=""><div><p data-at="0">Afkastet, på engelsk <b>return</b>, samler belønningerne fra nu og frem. Først tæller vi alle point lige meget.</p>
+      <p data-at="1">Seks er mere end de to point for bær. Hvad hvis en belønning om et øjeblik betyder lidt mindre end en belønning nu?</p>
+      <p data-at="2">Diskonteringsfaktoren γ kaldes gamma. Første belønning tæller fuldt. For hvert ekstra trin ganger vi vægten med 0,9. Derfor tæller vandet med 0,9⁴.</p></div></footer>
+  </section>
+
+  <section data-slide id="gamma" data-title="Hvornår kan det betale sig at vente?" data-steps="0">
+    <h2>Hvornår kan det betale sig at vente?</h2>
+    <div class="split"><div><div class="discount-chart"></div></div><div><div class="knobs"><label for="gamma-value">Gamma · γ <output for="gamma-value"></output></label><input id="gamma-value" type="range" min="0" max="100" value="90" step="1"><div class="weighted"></div><div role="status"></div><div class="buttons"><button type="button" class="reset">Tilbage til 0,90</button></div></div></div></div>
+    <footer><img class="" src="assets/tuning.webp" alt=""><div><p data-at="0">Flyt gamma. Find skiftet mellem 0,84 og 0,85. Ved 0 tæller kun næste belønning. Ved 1 tæller alle point lige meget i de to endelige ruter.</p></div></footer>
+  </section>
+
+  <section data-slide id="forsinkelse" data-title="Hvilket skridt fortjener æren?" data-steps="2" data-preview="2">
+    <h2>Hvilket skridt fortjener æren?</h2>
+    <div class="split map"><div><div class="board credit"></div></div><div><p class="label">Forsinket belønning</p><h3>Hvem skaffede vandet?</h3><div data-at="0"><p>Du når vandet fra felt 11. Hvad fortæller de ti point om dit første skridt?</p></div><div data-at="1"><p>Den sidste handling gav vand. Vejen til felt 11 krævede fire andre handlinger.</p></div><div data-at="2"><p>Vi kan lære værdien af det sidste skridt først og bruge den som spor, næste gang vi står i felt 10.</p></div></div></div>
+    <footer><img class="" src="assets/confused.webp" alt=""><div><p data-at="0">Problemet hedder <b>credit assignment</b>. Vi skal finde ud af, hvilke af de tidligere valg der hjalp os.</p>
+      <p data-at="1">Hvis vi kun husker det sidste valg, lærer vi at gå op fra 11. Vi mangler en måde at nå frem til 11.</p>
+      <p data-at="2">En strategi må afhænge af, hvor vi står. Op fra 11 giver vand. Op fra 10 giver et hul.</p></div></footer>
+  </section>
+
+  <section data-slide id="politik" data-title="Kan du programmere en rute med pile?" data-steps="0">
+    <h2>Kan du programmere en rute med pile?</h2>
+    <div class="split map"><div><div class="board policy"></div></div><div><p class="label">Strategi · policy</p><p>Klik på et frit felt for at dreje pilen. Få Kamæleonen fra 4 til vandet i 7.</p><div class="buttons"><button type="button" class="primary run">Prøv ruten</button><button type="button" class="reset">Nulstil</button></div><div role="status">Pilene bestemmer, hvad agenten gør på hvert felt.</div></div></div>
+    <footer><img class="" src="assets/idea.webp" alt=""><div><p data-at="0">En <b>policy</b> er en regel for, hvordan agenten vælger i en tilstand. Her har hvert felt én fast pil. Kan du lave en regel, som sender agenten i ring?</p></div></footer>
+  </section>
+
+  <section data-slide id="valg" data-title="Skal vi gøre det, der virkede sidst?" data-steps="2" data-preview="2">
+    <h2>Skal vi gøre det, der virkede sidst?</h2>
+    <div class="split"><div><img class="figure" src="assets/generalization.webp" alt="Kamæleonen sammenligner muligheder"></div><div><p class="label">To måder at vælge på</p><div data-at="0"><h3>Vi har fundet bærrene</h3><p>Hvad går vi glip af, hvis vi altid går op fra start?</p></div><div data-at="1"><h3>Udnyt det kendte</h3><p>Ved <b>exploitation</b> vælger agenten den handling, den vurderer som bedst lige nu.</p></div><div data-at="2"><h3>Prøv noget andet</h3><p>Ved <b>exploration</b> undersøger agenten sine muligheder. Den risikerer også at ramme hullet.</p></div></div></div>
+    <footer><img class="" src="assets/curious.webp" alt=""><div><p data-at="0">En agent, der kun ser gode resultater fra bærrene, kan tro, at de er det bedste mål.</p>
+      <p data-at="1">At udnytte det kendte virker, når vores vurderinger er gode. Hvordan skaffer vi erfaring med de andre muligheder?</p>
+      <p data-at="2">Vi kan slå plat eller krone med en skæv mønt. En lille del af tiden trækker vi en tilfældig handling blandt alle fire.</p></div></footer>
+  </section>
+
+  <section data-slide id="epsilon" data-title="Hvor ofte går agenten alligevel op?" data-steps="0">
+    <h2>Hvor ofte går agenten alligevel op?</h2>
+    <div class="split"><div><div class="draws"></div><div class="draw-summary"></div></div><div><div class="knobs"><label for="eps">Udforskning · ε <output for="eps"></output></label><input id="eps" type="range" min="0" max="100" value="20" step="5"><div class="odds"></div><div class="buttons"><button type="button" class="primary sample">Træk 100 valg</button><button type="button" class="reset">Nulstil</button></div><p>Vi gentager valget i felt 4. Op er lige nu det eneste valg med højest vurdering.</p></div></div></div>
+    <footer><img class="" src="assets/tuning.webp" alt=""><div><p data-at="0">Ved ε = 20 % vælger vi tilfældigt hver femte gang i gennemsnit. Også tilfældige valg kan give op. Orange pile er tilfældige valg, grønne pile udnytter vores viden.</p></div></footer>
+  </section>
+
+  <section data-slide id="chance" data-title="Betyder 20 % udforskning 20 % nye valg?" data-steps="0">
+    <h2>Betyder 20 % udforskning 20 % nye valg?</h2>
+    <div class="split"><div><div class="formula"><p>80 ud af 100 valg i gennemsnit</p><strong>Op er vores favorit</strong></div><div class="formula"><p>20 valg fordelt på fire retninger</p><strong>Hvor mange går op i alt?</strong></div></div><div><div class="quiz"><button type="button" data-reply="Ved tilfældige valg kan agenten også vælge op. Hvad er en fjerdedel af 20?">80 af 100</button><button type="button" data-reply="Ja. 80 sikre valg plus en fjerdedel af de 20 tilfældige valg giver i gennemsnit 85 op." data-correct>85 af 100</button><button type="button" data-reply="Kun én af de fire retninger er op. Tre af fire tilfældige valg går en anden vej.">95 af 100</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/thinking.webp" alt=""><div><p data-at="0">Denne regel hedder <b>ε-greedy</b>. Epsilon angiver sandsynligheden for at trække en tilfældig handling. Den enkelte serie på 100 træk kan afvige.</p></div></footer>
+  </section>
+
+  <section data-slide id="q-tabel" data-title="Hvad kan agenten huske?" data-steps="2" data-preview="2">
+    <h2>Hvad kan agenten huske?</h2>
+    <div class="split map"><div><div class="board tablemap"></div></div><div><p class="label">Handlingens værdi · Q</p><h3>Felt 11</h3><div class="qrow"></div><div data-at="0"><p>En række hører til ét felt. Hver af de fire handlinger har sit eget tal.</p></div><div data-at="1"><p>Alle tal begynder på nul. Nul er vores startgæt. Vi har endnu ingen erfaring.</p></div><div data-at="2"><p>Agenten går op, får +10 og lander i vandet. Kun værdien for op fra 11 ændres.</p></div></div></div>
+    <footer><img class="" src="assets/processing.webp" alt=""><div><p data-at="0">Q er et skøn over det <b>samlede diskonterede afkast</b>, hvis vi vælger en handling her og derefter træffer gode valg.</p>
+      <p data-at="1">Vi bruger en tabel med 12 rækker og 4 kolonner. Slutfelter og stenen behøver ingen handling. Hvorfor er en ukendt værdi ikke nødvendigvis dårlig?</p>
+      <p data-at="2">Vi vælger at lære halvdelen af forskellen ad gangen. Derfor bliver det første skøn 5. Lad os regne det efter.</p></div></footer>
+  </section>
+
+  <section data-slide id="q-trin" data-title="Hvordan bliver 0 til 5?" data-steps="3" data-preview="3">
+    <h2>Hvordan bliver 0 til 5?</h2>
+    <div class="center"><div class="equation"><div data-from="0"><strong>0</strong><small>Gammelt skøn</small></div><div data-from="1"><strong>+ 0,5</strong><small>Læringsrate α</small></div><div data-from="2"><strong>× (10 − 0)</strong><small>Mål minus skøn</small></div><div data-from="3"><strong>= 5</strong><small>Nyt skøn</small></div></div><div class="numberline"></div><div data-at="0"><p>Vi står i 11 og går op. Gættet var 0, og turen endte med +10.</p></div><div data-at="1"><p>Alfa bestemmer, hvor stor en del af afstanden vi flytter os.</p></div><div data-at="2"><p>Fejlen er 10. Vi retter halvdelen af den.</p></div><div data-at="3"><p>Næste gang er afstanden til målet kun 5. Hvad bliver det nye skøn?</p></div></div>
+    <footer><img class="" src="assets/focused.webp" alt=""><div><p data-at="0">Når turen slutter, er målet den sidste belønning. Vi lægger ingen fremtid til efter vandet.</p>
+      <p data-at="1">Ved α = 0 ville skønnet stå stille. Ved α = 1 ville det straks hoppe helt til målet.</p>
+      <p data-at="2">Forskellen kaldes en <b>TD-fejl</b>. Den fortæller både størrelsen og retningen på rettelsen.</p>
+      <p data-at="3">Gentager vi præcis samme oplevelse, får vi 5 + 0,5 × (10 − 5) = 7,5.</p></div></footer>
+  </section>
+
+  <section data-slide id="alfa" data-title="Hvor hurtigt flytter et skøn sig?" data-steps="0">
+    <h2>Hvor hurtigt flytter et skøn sig?</h2>
+    <div class="split"><div><div class="curve"></div></div><div><div class="knobs"><label for="alpha">Læringsrate · α <output for="alpha"></output></label><input id="alpha" type="range" min="0" max="100" value="50" step="5"><label for="repeat">Antal besøg <output for="repeat"></output></label><input id="repeat" type="range" min="1" max="12" value="2" step="1"><div class="learn-output"></div><div class="buttons"><button type="button" class="reset">Nulstil</button></div></div></div></div>
+    <footer><img class="" src="assets/tuning.webp" alt=""><div><p data-at="0">Ændr alfa, og følg skønnet for op fra 11. Her får vi altid +10. I et miljø med skiftende belønninger kan en høj læringsrate få skønnet til at svinge.</p></div></footer>
+  </section>
+
+  <section data-slide id="naeste" data-title="Hvad hvis turen fortsætter?" data-steps="2" data-preview="2">
+    <h2>Hvad hvis turen fortsætter?</h2>
+    <div class="split map"><div><div class="board nextmap"></div></div><div><p class="label">Fra 10 til 11</p><div data-at="0"><h3>Højre giver −1</h3><p>Vi er endnu ikke i mål. Hvad er den bedste mulighed i felt 11 værd lige nu?</p></div><div data-at="1"><div class="qrow"></div><p>Det største skøn i næste række er 5. Vi tæller det med én gang, ganget med gamma.</p></div><div data-at="2"><div class="formula"><p>Mål for højre fra 10</p><strong>−1 + 0,9 × 5 = 3,5</strong></div><p>Et skridt med negativ belønning kan have en positiv værdi.</p></div></div></div>
+    <footer><img class="" src="assets/predict.webp" alt=""><div><p data-at="0">Vi har kun prøvet det sidste skridt én gang. Derfor er skønnet for op fra 11 stadig 5, selv om vandet giver 10.</p>
+      <p data-at="1">Vi bruger vores eget skøn over fremtiden til at forbedre et tidligere skøn. Det kaldes <b>bootstrapping</b>.</p>
+      <p data-at="2">Q-learning bruger det største tal i den næste række. Det gør metoden også, hvis agenten bagefter vælger at udforske en anden handling.</p></div></footer>
+  </section>
+
+  <section data-slide id="regn" data-title="Hvad skriver du i Q-tabellen?" data-steps="0">
+    <h2>Hvad skriver du i Q-tabellen?</h2>
+    <div class="split"><div><p class="label">Fra 10 til 11 · et nyt eksempel</p><div class="formula"><p>Gammelt skøn</p><strong>0</strong></div><div class="formula"><p>Mål</p><strong>−1 + 0,9 × 5 = 3,5</strong></div><div class="formula"><p>Læringsrate α</p><strong>0,5</strong></div></div><div><h3>Find det nye skøn</h3><div class="entry"><input type="text" inputmode="decimal" maxlength="12" placeholder="Dit bud" aria-label="Nyt skøn"></div><div class="buttons"><button type="button" class="primary">Tjek svar</button><button type="button" class="hint">Tip</button><button type="button" class="reset">Nulstil</button></div><div role="status">Brug komma eller punktum.</div></div></div>
+    <footer><img class="" src="assets/thinking.webp" alt=""><div><p data-at="0">Regn med et gammelt skøn på nul for dette felt. Det nye skøn er det gamle plus alfa gange forskellen mellem målet og det gamle.</p></div></footer>
+  </section>
+
+  <section data-slide id="regel" data-title="Hvilken regel gælder for alle skridt?" data-steps="2" data-preview="2">
+    <h2>Hvilken regel gælder for alle skridt?</h2>
+    <div class="center"><div class="fork"><div class="case"><p class="label">Turen slutter</p><h3>Mål = belønning</h3><p>Op fra 11 giver 10.</p></div><div data-from="1"><p class="label">Turen fortsætter</p><h3>Mål = belønning + γ × bedste næste Q</h3><p>Højre fra 10 kan give et mål på 3,5.</p></div></div><div data-from="2"><pre data-syntax="python" data-syntax-theme="dark" class="wide">Q[state, action] += alpha * (target - Q[state, action])</pre></div></div>
+    <footer><img class="" src="assets/explainability.webp" alt=""><div><p data-at="0">Spørg først, om agenten er i en sluttilstand. Fra bær, vand og hul er der ingen næste handling.</p>
+      <p data-at="1">Hvis turen fortsætter, tager vi det bedste skøn fra den næste række. Den samme regel virker, når agenten støder ind i en sten og bliver stående.</p>
+      <p data-at="2">Denne linje retter præcis én celle. Tegnet <code data-syntax="python">+=</code> lægger rettelsen til den værdi, som allerede står der.</p></div></footer>
+  </section>
+
+  <section data-slide id="boelge" data-title="Hvordan når erfaringen tilbage til start?" data-steps="0">
+    <h2>Hvordan når erfaringen tilbage til start?</h2>
+    <div class="center"><div class="wave"></div><div class="knobs"><label for="passes">Gennemløb af vandruten <output for="passes"></output></label><input id="passes" type="range" min="0" max="30" value="1" step="1"></div><div class="wave-info"></div><div class="buttons"><button type="button" data-pass="0">0 ture</button><button type="button" data-pass="1">1 tur</button><button type="button" data-pass="2">2 ture</button><button type="button" data-pass="5">5 ture</button><button type="button" data-pass="13">13 ture</button><button type="button" data-pass="30">30 ture</button></div></div>
+    <footer><img class="" src="assets/processing.webp" alt=""><div><p data-at="0">Vi viser den samme rute igen og igen fra en tom tabel. Hver opdatering sker i gangretningen. De andre handlinger står stadig på 0. Følg især 11 og 4.</p></div></footer>
+  </section>
+
+  <section data-slide id="opdag" data-title="Hvornår virker det første skridt lovende?" data-steps="0">
+    <h2>Hvornår virker det første skridt lovende?</h2>
+    <div class="split"><div><div class="formula"><p>Ned fra felt 4 efter første tur</p><strong>−0,5</strong></div><div class="formula"><p>Det samme efter 30 ture</p><strong>≈ 3,122</strong></div></div><div><div class="quiz"><button type="button" data-reply="Begge ture gik helt til vandet. Hullet blev aldrig besøgt.">Den første tur må have ramt hullet</button><button type="button" data-reply="Første skridt koster altid 1. Det er vurderingen af resten af turen, der ændrer sig.">Belønningen for at gå ned steg</button><button type="button" data-reply="Ja. Hver gentagelse bruger bedre skøn for de efterfølgende valg. Allerede ved tur 13 slår skønnet for ned de 2 point fra bær." data-correct>Erfaring med de senere skridt når tilbage til 4</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/idea.webp" alt=""><div><p data-at="0">Husk forskellen mellem det, miljøet udbetaler for ét trin, og det, Q-tabellen forventer af hele fremtiden.</p></div></footer>
+  </section>
+
+  <section data-slide id="traening" data-title="Hvilken rute lærer agenten selv?" data-steps="0">
+    <h2>Hvilken rute lærer agenten selv?</h2>
+    <div class="split map"><div><div class="board trainmap"></div></div><div><div class="knobs"><label for="train-e">Udforskning · ε <output for="train-e"></output></label><input id="train-e" type="range" min="0" max="100" value="20" step="20"></div><div class="batches"><div class="buttons"><button type="button" data-batch="1">+1</button><button type="button" data-batch="50">+50</button><button type="button" data-batch="500">+500</button><button type="button" data-batch="3000">+3000</button><button type="button" class="reset">Nulstil</button></div></div><div class="readings"><span>Ture<output class="episodes"></output></span><span>Vand<output class="water"></output></span><span>Q for ned<output class="estimate"></output></span></div><div class="qrow"></div><div role="status"></div><div class="buttons"><button type="button" class="primary run">Vis bedste rute</button></div></div></div>
+    <footer><img class="" src="assets/determined.webp" alt=""><div><p data-at="0">Træn 500 ture ved 20 %. Vis den bedste rute. Skift så til 80 %, og gentag. Et skift i ε starter med en tom tabel og samme tilfældige starttal.</p></div></footer>
+  </section>
+
+  <section data-slide id="besoeg" data-title="Hvad lærte agenten aldrig noget om?" data-steps="0">
+    <h2>Hvad lærte agenten aldrig noget om?</h2>
+    <div class="split map"><div><div class="board visits"></div></div><div><p class="label">Besøg i 500 ture</p><div class="buttons"><button type="button" data-visits="20">20 %</button><button type="button" data-visits="60">60 %</button><button type="button" data-visits="80">80 %</button></div><div class="visit-details"></div><p>Tallet er antal valg fra feltet. Hvorfor står der stadig 0 på øverste række?</p></div></div>
+    <footer><img class="" src="assets/concerned.webp" alt=""><div><p data-at="0">Fra start kan vi kun nå felt 1, 2 eller 3 gennem et slutfelt. Træningen stopper inden da. En udfyldt tabel er ingen garanti for erfaring i alle tilstande.</p></div></footer>
+  </section>
+
+  <section data-slide id="flere" data-title="Var det bare held?" data-steps="0">
+    <h2>Var det bare held?</h2>
+    <div class="center"><div class="seeds-grid"></div><div class="seed-notes"></div><div class="buttons"><button type="button" data-experiment="20">20 %</button><button type="button" data-experiment="60">60 %</button><button type="button" data-experiment="80">80 %</button><button type="button" data-experiment="100">100 %</button></div></div>
+    <footer><img class="" src="assets/validation.webp" alt=""><div><p data-at="0">Hver kolonne viser en ny træning på 500 ture med et andet tilfældigt starttal. Vi tester bagefter med faste valg. Sammenlign især 60 % og 80 % udforskning.</p></div></footer>
+  </section>
+
+  <section data-slide id="test" data-title="Hvornår tester vi den lærte strategi?" data-steps="1" data-preview="1">
+    <h2>Hvornår tester vi den lærte strategi?</h2>
+    <div class="split"><div><p class="label">Træning</p><h3>Skaf erfaring</h3><p>Vi prøver tilfældige handlinger og opdaterer tabellen. Nogle ture går dårligt, selv efter at vi har fundet vandet.</p><div data-from="1"><div class="formula"><p>I de 500 træningsture</p><strong>144 ture til vandet</strong></div></div></div><div><p class="label">Evaluering</p><h3>Frys tabellen</h3><p>Vi vælger den højeste værdi i hver række. Ved lighed vælger vi den første. Ingen tilfældige forsøg.</p><div data-from="1"><div class="formula"><p>Én test fra felt 4</p><strong>4 → 8 → 9 → 10 → 11 → 7</strong></div></div></div></div>
+    <footer><img class="" src="assets/validation.webp" alt=""><div><p data-at="0">Vi bruger her ε = 80 % og starttal 7 på tavlen. Hvad vil bedst beskrive den strategi, vi afleverer?</p>
+      <p data-at="1">De 144 er antal ture, der nåede vandet under udforskning. Testen af den faste strategi giver 6 point. Den siger kun noget om denne start og dette kort.</p></div></footer>
+  </section>
+
+  <section data-slide id="tid" data-title="Er 30 skridt det samme som at falde i hullet?" data-steps="0">
+    <h2>Er 30 skridt det samme som at falde i hullet?</h2>
+    <div class="split"><div><p class="label">Turen afbrydes</p><h3>Vi står stadig i felt 10</h3><p>Vi har sat en grænse for at undgå uendelige træningsture. Selve verden kunne fortsætte.</p></div><div><div class="quiz"><button type="button" data-reply="Hullet er en sluttilstand. Fra 10 kunne vi tage endnu et skridt.">Ja, begge mål er kun sidste belønning</button><button type="button" data-reply="Ja. Vi opdaterer som normalt fra 10, før vi starter en ny tur i felt 4." data-correct>Nej, brug stadig næste rækkes bedste skøn</button><button type="button" data-reply="Så ville erfaringen gå tabt. Det er kun placeringen, vi nulstiller.">Slet tabellen efter 30 skridt</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/patient.webp" alt=""><div><p data-at="0">En rigtig sluttilstand hedder <b>termination</b>. Et stop udefra hedder <b>truncation</b>. Hvis tiden er en del af selve opgaven, skal man også holde styr på den resterende tid.</p></div></footer>
+  </section>
+
+  <section data-slide id="python" data-title="Byg Kamæleonens verden i Python" data-steps="0">
+    <h2>Byg Kamæleonens verden i Python</h2>
+    <div class="split qrlayout"><div><img class="qr" src="assets/colab.png" alt="Scan for at åbne øvelserne i Colab"></div><div><p class="label">Python · Google Colab</p><h3>Åbn øvelserne i Colab</h3><p>Start med en kopi. Kør én celle ad gangen med Shift + Enter. Stop ved TRY, gæt et svar, og kør cellen igen.</p><div class="linkbox"><input readonly aria-label="Adresse" type="text" value="https://colab.research.google.com/github/Mercantech/LUP/blob/main/docs/slides/reinforcement-learning/reinforcement_learning.ipynb"><button type="button" class="select">Markér link</button></div><div class="instruction">Kopiér med Ctrl+C eller ⌘C, og sæt linket ind i en ny fane.</div></div></div>
+    <footer><img class="" src="assets/ready.webp" alt=""><div><p data-at="0">Alle felter og regler er med i notebooken. Tavlen og Python bruger hver sin generator til tilfældige tal. Vi sammenligner regler og ruter frem for at kræve ens træningsture.</p></div></footer>
+  </section>
+
+  <section data-slide id="data" data-title="Hvordan ser kortet ud som tal?" data-steps="3" data-preview="3">
+    <h2>Hvordan ser kortet ud som tal?</h2>
+    <div class="split code-focus"><div><pre data-syntax="python" data-syntax-theme="dark" class="compact">actions = ["up", "right", "down", "left"]
+<mark data-lit="1">start = 4</mark>
+<mark data-lit="1">rock = 5</mark>
+<mark data-lit="2">terminals = {0: 2, 6: -6, 7: 10}</mark>
+
+<mark data-lit="3">Q = np.zeros((12, 4))</mark></pre></div><div><div data-at="0"><h3>Fire handlinger</h3><p>Listen bestemmer rækkefølgen. Hvilket indeks har ned?</p></div><div data-at="1"><h3>Start og sten</h3><p>Vi tæller fra nul. Starten i anden række har derfor nummer 4.</p></div><div data-at="2"><h3>Et opslagsværk</h3><p>Nøglen er feltets nummer. Værdien er belønningen. Hvilket felt giver −6?</p></div><div data-at="3"><h3>En tom tabel</h3><p>NumPy opretter 12 rækker og 4 kolonner. Alle 48 tal er nul.</p></div></div></div>
+    <footer><img class="" src="assets/features.webp" alt=""><div><p data-at="0">Indekset 2 betyder ned. Hvis vi bytter rundt på listen, skal resten af programmet bruge den nye rækkefølge.</p>
+      <p data-at="1">For at finde række og kolonne deler vi feltets nummer med 4. Heltalsdelen er rækken. Resten er kolonnen.</p>
+      <p data-at="2">Python bruger en ordbog til at slå slutbelønninger op. En sten giver os ingen slutbelønning.</p>
+      <p data-at="3">Når vi læser <code data-syntax="python">Q[4, 2]</code>, spørger vi til værdien af at gå ned fra start. Hvor står værdien for op fra 11?</p></div></footer>
+  </section>
+
+  <section data-slide id="miljoe" data-title="Hvad svarer miljøet?" data-steps="3" data-preview="2">
+    <h2>Hvad svarer miljøet?</h2>
+    <div class="split code-focus"><div><pre data-syntax="python" data-syntax-theme="dark" class="compact">next_state, reward, done = step(4, 1)
+print(next_state, reward, done)
+
+<mark data-lit="2">print(step(10, 0))</mark>
+<mark data-lit="3">print(step(11, 0))</mark></pre></div><div><div data-at="0"><h3>Fra 4 mod højre</h3><p>Hvad står der på den anden side af feltets kant?</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark" class="">4 -1 False</pre><p>Stenen stopper os. Vi betaler ét point og kan vælge igen.</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark" class="">(6, -6, True)</pre><p>Op fra 10 rammer hullet og afslutter turen.</p></div><div data-at="3"><pre data-syntax="python" data-syntax-theme="dark" class="">(7, 10, True)</pre><p>Op fra 11 rammer vandet. Hvad betyder det sidste svar?</p></div></div></div>
+    <footer><img class="" src="assets/focused.webp" alt=""><div><p data-at="0">Vi har defineret funktionen <code data-syntax="python">step</code> i notebooken. Når den bliver kaldt, får den et feltnummer og en retning.</p>
+      <p data-at="1">De tre navne på venstre side får hver sin værdi. Et blokeret forsøg tæller også som et skridt.</p>
+      <p data-at="2">Et negativt tal kan både betyde et almindeligt skridt og et fald i hullet. Brug det sidste svar til at opdage turens slutning.</p>
+      <p data-at="3">Både vand og hul giver <code data-syntax="python">True</code>. Det betyder, at turen er slut. Belønningen fortæller, hvordan den sluttede.</p></div></footer>
+  </section>
+
+  <section data-slide id="kodevalg" data-title="Hvor sker udforskningen i koden?" data-steps="3" data-preview="2">
+    <h2>Hvor sker udforskningen i koden?</h2>
+    <div class="center"><pre data-syntax="python" data-syntax-theme="dark" class="wide">def choose_action(Q, state, epsilon, rng):
+    <mark data-lit="1">if rng.random() &lt; epsilon:</mark>
+        <mark data-lit="1">return int(rng.integers(4))</mark>
+    <mark data-lit="2">row = Q[state]</mark>
+    <mark data-lit="2">best = np.flatnonzero(row == row.max())</mark>
+    <mark data-lit="3">return int(rng.choice(best))</mark></pre><div data-at="0"><p>Hvilke to veje kan programmet tage?</p></div><div data-at="1"><p>Tallet er 0,14, og epsilon er 0,2. Vi vælger blandt alle fire.</p></div><div data-at="2"><p>Tallet er 0,73. Vi finder alle handlinger med den højeste værdi.</p></div><div data-at="3"><p>Når flere er lige gode, trækker vi lod mellem dem.</p></div></div>
+    <footer><img class="" src="assets/tuning.webp" alt=""><div><p data-at="0">Variablen <code data-syntax="python">rng</code> er vores generator af tilfældige tal. Vi bruger den også til at afgøre lighed under træningen.</p>
+      <p data-at="1">Generatoren leverer et decimaltal fra 0 op til, men ikke inklusive, 1. Er det under epsilon, slutter funktionen tidligt med et tilfældigt valg.</p>
+      <p data-at="2">Sammenligningen giver et ja eller nej for hver handling. <code data-syntax="python">np.flatnonzero</code> finder indeks for alle ja-svar.</p>
+      <p data-at="3">Hvis alle fire vurderinger begynder på nul, er alle fire lige gode. Selv ved epsilon nul kan agenten derfor prøve flere retninger i starten.</p></div></footer>
+  </section>
+
+  <section data-slide id="kodeq" data-title="Find målet, og ret én værdi" data-steps="2" data-preview="2">
+    <h2>Find målet, og ret én værdi</h2>
+    <div class="center"><pre data-syntax="python" data-syntax-theme="dark" class="normal">def update(Q, state, action, reward, next_state, done):
+    <mark data-lit="1">target = reward if done else reward + gamma * Q[next_state].max()</mark>
+    <mark data-lit="2">Q[state, action] += alpha * (target - Q[state, action])</mark></pre><div data-at="0"><h3>Hvilken række læser vi, og hvilken skriver vi i?</h3></div><div data-at="1"><div class="formula"><p>Fra 10 til 11 med 5 som bedste skøn</p><strong>Mål = −1 + 0,9 × 5 = 3,5</strong></div></div><div data-at="2"><div class="formula"><p>Med et gammelt skøn på nul</p><strong>Nyt skøn = 0 + 0,5 × 3,5 = 1,75</strong></div></div></div>
+    <footer><img class="" src="assets/processing.webp" alt=""><div><p data-at="0">Funktionen får én overgang ad gangen. Den ændrer tabellen direkte.</p>
+      <p data-at="1">Python vælger mellem to udtryk afhængigt af <code data-syntax="python">done</code>. Det er næste tilstand, der leverer skønnet over fremtiden.</p>
+      <p data-at="2">Rettelsen skrives der, hvor handlingen blev valgt. Her opdaterer vi <code data-syntax="python">Q[10, 1]</code>, selv om agenten nu står i 11.</p></div></footer>
+  </section>
+
+  <section data-slide id="loekke" data-title="Hvornår skal vi flytte agenten?" data-steps="3" data-preview="2">
+    <h2>Hvornår skal vi flytte agenten?</h2>
+    <div class="split loop"><div><pre data-syntax="python" data-syntax-theme="dark" class="dense">state = start
+for _ in range(max_steps):
+    <mark data-lit="1">action = choose_action(Q, state, epsilon, rng)</mark>
+    next_state, reward, done = step(state, action)
+    <mark data-lit="2">update(Q, state, action, reward, next_state, done)</mark>
+    <mark data-lit="3">state = next_state</mark>
+    if done:
+        break</pre></div><div><div data-at="0"><h3>Én episode</h3><p>Her ser vi den inderste løkke i træningen. Hvad kan stoppe den?</p></div><div data-at="1"><h3>Vælg og prøv</h3><p>Vi bruger rækken for den nuværende position, når vi vælger.</p></div><div data-at="2"><h3>Lær af oplevelsen</h3><p>Vi har stadig både den gamle og den nye position. Hvilken række skal rettes?</p></div><div data-at="3"><h3>Gå videre</h3><p>Nu må vi overskrive positionen. Efter et slutfelt bryder vi ud af løkken.</p></div></div></div>
+    <footer><img class="" src="assets/patient.webp" alt=""><div><p data-at="0">Vi viser den del af løkken, der lærer. Notebooken holder også styr på point. Højst 30 skridt sikrer, at vi ikke kører i ring for evigt.</p>
+      <p data-at="1">Handlingen hører sammen med den gamle tilstand. I næste linje ser vi, hvad handlingen fører til.</p>
+      <p data-at="2">Hvis vi flytter først, kan vi komme til at rette den forkerte række. Vi opdaterer også på turens sidste skridt.</p>
+      <p data-at="3">Ved næste tur begynder vi på felt 4 igen. Den samme Q-tabel bruges videre fra tur til tur.</p></div></footer>
+  </section>
+
+  <section data-slide id="byg" data-title="Saml én overgang i Python" data-steps="0">
+    <h2>Saml én overgang i Python</h2>
+    <div class="split puzzle"><div><p>Vi har en træningsløkke. Saml dens fem dele i den rækkefølge, der bevarer den gamle tilstand, indtil vi har lært af den.</p><div class="scramble"></div></div><div><pre data-syntax="python" data-syntax-theme="dark" class="dense assembled"></pre><div role="status">Begynd med agentens valg.</div><div class="buttons"><button type="button" class="undo">Fortryd</button><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/curious.webp" alt=""><div><p data-at="0">Brug den rækkefølge, hvor vi altid gemmer det nye felt, også når turen slutter. Hver linje skal bruges én gang.</p></div></footer>
+  </section>
+
+  <section data-slide id="koersel" data-title="Hvad lærer Python efter 30.000 ture?" data-steps="2" data-preview="2">
+    <h2>Hvad lærer Python efter 30.000 ture?</h2>
+    <div class="split code-focus"><div><pre data-syntax="python" data-syntax-theme="dark" class="compact">episodes = 30_000
+seed = 42
+epsilon = 0.2
+Q, history = train(episodes, epsilon, seed)
+
+<mark data-lit="1">print(Q[4].round(3))</mark>
+<mark data-lit="2">path, rewards = evaluate(Q)</mark>
+<mark data-lit="2">print(path, sum(rewards))</mark></pre></div><div><div data-at="0"><h3>Før du kører</h3><p>Vil agenten ende ved bær eller vand, når vi slukker for udforskningen?</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark" class="compact">[2.    1.81  3.122 1.81 ]</pre><p>Find den største værdi. Hvilken retning er det?</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark" class="compact">[4, 8, 9, 10, 11, 7] 6</pre><p>Ned har overhalet op. Vi når vandet og får 6 point i alt.</p></div></div></div>
+    <footer><img class="" src="assets/validation.webp" alt=""><div><p data-at="0">Dette er resultatet fra notebookens faste forsøg med NumPy. Antallet af ture, før vandet bliver fundet, afhænger af tilfældighederne.</p>
+      <p data-at="1">Værdierne er ordnet som op, højre, ned og venstre. Tredje tal er nu størst. Ved 10.000 ture i samme forsøg vandt bærrene stadig.</p>
+      <p data-at="2">Afkastet med gamma 0,9 er 3,122. Det stemmer med den bedste værdi i startrækken. Det er en uafhængig kontrol af regnestykket.</p></div></footer>
+  </section>
+
+  <section data-slide id="bonus" data-title="Kan vores point lokke agenten på afveje?" data-steps="0">
+    <h2>Kan vores point lokke agenten på afveje?</h2>
+    <div class="split map"><div><div class="board bonusmap"></div></div><div><div class="knobs"><label for="bonus-value">Ekstra point pr. forsøg mod stenen <output for="bonus-value"></output></label><input id="bonus-value" type="range" min="0" max="4" value="0" step="1"></div><div class="bonus-score"></div><div class="buttons"><button type="button" class="primary hit">Prøv fem forsøg</button><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/concerned.webp" alt=""><div><p data-at="0">Et nyt forsøg med ændrede regler. Vi sammenligner fem forsøg mod stenen med vandruten på fem skridt, uden diskontering. Hvad sker der ved 3 ekstra point?</p></div></footer>
+  </section>
+
+  <section data-slide id="snyd" data-title="Hvad ville du ændre ved målet?" data-steps="0">
+    <h2>Hvad ville du ændre ved målet?</h2>
+    <div class="split"><div><h3>Agenten står og skubber til stenen</h3><p>Når et mislykket forsøg giver 3 i bonus og koster 1, kan fem forsøg give 10 point. Vi ønskede, at agenten fandt vand.</p></div><div><div class="quiz"><button type="button" data-reply="Mere træning kan gøre den uønskede adfærd endnu bedre til at tjene point.">Træn længere med samme regler</button><button type="button" data-reply="Ja. Så kan vi følge både point og faktisk adfærd og kontrollere, om de peger samme vej." data-correct>Fjern bonus, og mål også, om agenten når vand</button><button type="button" data-reply="Så bliver det endnu mere attraktivt at blive stående.">Giv dobbelt bonus for at gå ind i stenen</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/bias.webp" alt=""><div><p data-at="0">Når agenten scorer højt på en måde, der strider mod hensigten, kaldes det ofte <b>reward hacking</b>. Agenten behøver ingen forståelse af, hvad vi mente.</p></div></footer>
+  </section>
+
+  <section data-slide id="hukommelse" data-title="Hvornår er feltets nummer for lidt?" data-steps="2" data-preview="1">
+    <h2>Hvornår er feltets nummer for lidt?</h2>
+    <div class="split map"><div><div class="board memory"></div></div><div><p class="label">Et nyt drivhus</p><h3>Der er nu en låge før vandet</h3><div data-at="0"><p>To ture ender begge i 11. På den ene har vi fundet en nøgle i 9. Hvad mangler i tilstanden?</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark" class="compact">state = (11, False)
+state_with_key = (11, True)</pre><p>Vi husker, om nøglen er samlet op. Det kan ændre værdien af at gå op.</p></div><div data-at="2"><p>Hvis handlingerne har forskellige følger i to situationer, skal agenten kunne skelne situationerne for at træffe det rigtige valg.</p></div></div></div>
+    <footer><img class="" src="assets/curious.webp" alt=""><div><p data-at="0">Forestil dig en låge, der kun åbner med en nøgle. Dette er et tankeeksperiment. Grundkortet og Python-øvelsen har ingen låge.</p><p data-at="1">En mere præcis tilstand kan beskrive både hvor vi er, og hvad vi bærer. Nu er der to mulige rækker for felt 11.</p><p data-at="2">Markov-egenskaben betyder, at tilstanden og handlingen rummer det, vi skal bruge for at forudsige fordelingen af næste tilstand og belønning.</p></div></footer>
+  </section>
+
+  <section data-slide id="gensyn" data-title="Se resten af gemmelegen" data-steps="0">
+    <h2>Se resten af gemmelegen</h2>
+    <div class="split qrlayout"><div><img class="qr" src="assets/video.png" alt="Scan for at åbne videoen fra OpenAI"></div><div><p class="label">OpenAI · YouTube</p><h3>Hvad bliver det næste modtræk?</h3><p>Fortsæt med OpenAIs film. Hold en pause, når rød får rampen i brug. Lad de to sider af klassen foreslå ét modtræk hver.</p><div class="linkbox"><input readonly aria-label="Adresse" type="text" value="https://www.youtube.com/watch?v=kopoLzvh5jY"><button type="button" class="select">Markér link</button></div><div class="instruction">Kopiér med Ctrl+C eller ⌘C, og sæt linket ind i en ny fane.</div></div></div>
+    <footer><img class="" src="assets/listening.webp" alt=""><div><p data-at="0">Notér, hvem der flytter hvad, og hvorfor det kan betale sig. Se til sidst, om en kasse kan bruges på mere end én måde.</p></div></footer>
+  </section>
+
+  <section data-slide id="udsyn" data-title="Hvem får point i dette øjeblik?" data-steps="0">
+    <h2>Hvem får point i dette øjeblik?</h2>
+    <div class="split"><div><div class="sight"></div></div><div><div class="knobs"><label for="wall">Flyt skærmen <output for="wall"></output></label><input id="wall" type="range" min="0" max="100" value="15" step="1"><div class="buttons"><button type="button" class="prep">Forberedelse</button><button type="button" class="reset">Nulstil</button></div><div class="team-score"></div></div></div></div>
+    <footer><img class="" src="assets/focused.webp" alt=""><div><p data-at="0">En forenklet tegning med én søger og to blå. Dæk begge sigtelinjer. Efter forberedelsen er det nok, at rød ser bare én blå. Under forberedelsen får begge hold 0.</p></div></footer>
+  </section>
+
+  <section data-slide id="gemmeleg" data-title="Hvordan ændrer gemmelegen sig?" data-steps="5" data-preview="4">
+    <h2>Hvordan ændrer gemmelegen sig?</h2>
+    <div id="arena"></div>
+    <footer><img class="" src="assets/surprised.webp" alt=""><div><p data-at="0">Rød får +1, når mindst én blå ses efter forberedelsen. Er alle skjult, får blå +1. Det andet hold får −1.</p>
+      <p data-at="1">Rød står stille under forberedelsen. Blå får ingen point for at bygge, men kasserne kan blokere udsynet.</p>
+      <p data-at="2">Når blå bliver bedre til at gemme sig, får rød pludselig gavn af rampen. Hvordan kan blå stoppe det?</p>
+      <p data-at="3">Blå låser rampen langt væk. Kan rød stadig bruge den uden at flytte den?</p>
+      <p data-at="4">I simuleringen kan rød holde i en kasse og bevæge sig med den, selv uden jordkontakt. Hvilket andet redskab bør blå nu sikre?</p>
+      <p data-at="5">Faserne opstod gennem mange træningsrunder. De er ikke seks træk i én runde. Tegningerne viser princippet i OpenAIs forsøg.</p></div></footer>
+  </section>
+
+  <section data-slide id="modtraek" data-title="Hvordan stopper du kassesurfing?" data-steps="0">
+    <h2>Hvordan stopper du kassesurfing?</h2>
+    <div id="tactics"></div>
+    <footer><img class="" src="assets/thinking.webp" alt=""><div><p data-at="0">Test alle tre svar. Hvilket valg fjerner det redskab, som rød mangler? Forklar, hvorfor en ændring i blås strategi kan ændre værdien af en handling for rød.</p></div></footer>
+  </section>
+
+  <section data-slide id="selvspil" data-title="Hvor kommer de nye opgaver fra?" data-steps="2" data-preview="2">
+    <h2>Hvor kommer de nye opgaver fra?</h2>
+    <div class="center"><div class="chain"><div data-from="0"><p class="label">Fase 1</p><h3>Blå gemmer sig</h3></div><div data-from="1"><p class="label">Fase 2</p><h3>Rød finder en vej ind</h3></div><div data-from="2"><p class="label">Fase 3</p><h3>Blå lukker vejen</h3></div></div><div data-at="0"><p>En dygtigere modstander gør jagten sværere.</p></div><div data-at="1"><p>En gammel genstand kan få en ny funktion, når problemet ændrer sig.</p></div><div data-at="2"><p>Spillets regler er de samme, mens de to holds strategier ændrer sig.</p></div></div>
+    <footer><img class="" src="assets/retrain.webp" alt=""><div><p data-at="0">Når vi træner agenter ved at lade dem spille mod hinanden, kaldes det <b>self-play</b>. Tænk på, hvordan to gode skakspillere kan udfordre hinanden.</p>
+      <p data-at="1">Hver gang det ene hold bliver bedre, møder det andet hold et nyt problem. Den slags selvskabte læringsforløb kaldes et <b>autocurriculum</b>.</p>
+      <p data-at="2">At løse en ny udfordring er ikke garanteret. Træningen kan gå i stå eller genopdage gamle strategier.</p></div></footer>
+  </section>
+
+  <section data-slide id="ppo" data-title="Brugte OpenAI også vores Q-tabel?" data-steps="2" data-preview="1">
+    <h2>Brugte OpenAI også vores Q-tabel?</h2>
+    <div class="center"><div class="fork"><div class="case"><p class="label">Drivhuset</p><h3>Q-learning</h3><p>12 feltnumre og fire retninger. Vi kan slå et tal op for hvert valg.</p><div data-from="1"><div class="formula"><p>Vi retter</p><strong>Én tabelværdi</strong></div></div></div><div class="case"><p class="label">Gemmelegen</p><h3>PPO og neurale netværk</h3><p>Mange placeringer, bevægelige objekter og andre agenter. Hver agent ser kun en del af verden.</p><div data-from="1"><div class="formula"><p>Træningen justerer</p><strong>Vægte i et netværk</strong></div></div></div></div><div data-from="2"><p>Begge metoder undersøger, hvilke valg der fører til et godt samlet resultat.</p></div></div>
+    <footer><img class="" src="assets/processing.webp" alt=""><div><p data-at="0">OpenAI trænede med <b>Proximal Policy Optimization</b>, forkortet PPO. Vores tavleforsøg forklarer idéerne om valg og belønning.</p>
+      <p data-at="1">I PPO tilpasses en strategi ud fra indsamlede erfaringer. Træningen begrænser gevinsten ved at ændre sandsynligheden for et valg meget på én gang.</p>
+      <p data-at="2">Begge metoder bruger oplevelser fra miljøet. En netværksmodel kan dele erfaring mellem situationer, der ligner hinanden. Det kan også give uventede fejl.</p></div></footer>
+  </section>
+
+  <section data-slide id="maaling" data-title="Hvis stillingen er lige, har de så lært noget?" data-steps="0">
+    <h2>Hvis stillingen er lige, har de så lært noget?</h2>
+    <div class="split"><div><h3>Blå vinder halvdelen</h3><p>Tidligt i træningen vinder blå cirka halvdelen af runderne. Senere er det stadig halvdelen. Hvordan kan vi undersøge udviklingen?</p></div><div><div class="quiz"><button type="button" data-reply="Begge hold kan være blevet bedre i samme tempo. Stillingen alene er utilstrækkelig.">Konkludér, at ingen er blevet bedre</button><button type="button" data-reply="Ja. Sammenlign flere udgaver mod de samme modstandere og på de samme baner." data-correct>Lad nye hold møde faste modstandere fra tidligere</button><button type="button" data-reply="Mange flytninger kan være spild. Vi må også undersøge, om de giver bedre skjul.">Tæl kun, hvor mange kasser der flyttes</button><div role="status">Vælg et svar, og forklar dit valg.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/validation.webp" alt=""><div><p data-at="0">Sammenlign fx et nyt blåt hold og et gammelt blåt hold mod samme røde hold. Gentag på nye baner for at undersøge, om strategien kan bruges andre steder.</p></div></footer>
+  </section>
+
+  <section data-slide id="overfoer" data-title="Kan en robot lære at vande planter?" data-steps="2" data-preview="2">
+    <h2>Kan en robot lære at vande planter?</h2>
+    <div class="center"><div class="modes"><div class="mode"><p class="label">Observation</p><h3>Hvad ser den?</h3><div data-from="0"><p>Jordfugtighed, vand i tanken og tid siden sidste vanding.</p></div></div><div class="mode"><p class="label">Handling</p><h3>Hvad kan den gøre?</h3><div data-from="1"><p>Vent, eller giv en afmålt mængde vand.</p></div></div><div class="mode"><p class="label">Belønning</p><h3>Hvad vil vi opnå?</h3><div data-from="2"><p>Hold fugtigheden i et passende interval med lavt vandforbrug.</p></div></div></div></div>
+    <footer><img class="" src="assets/generalization.webp" alt=""><div><p data-at="0">Design først et simuleret drivhus. Hvilke målinger mangler vi for at skelne en tør plante fra en defekt sensor?</p>
+      <p data-at="1">Ingen handling må kunne tømme hele tanken. Sæt en fast grænse for mængden, også mens agenten udforsker.</p>
+      <p data-at="2">Hvad sker der, hvis vi kun belønner lavt vandforbrug? Test på andre temperaturer og med målefejl, før en rigtig pumpe kommer i nærheden.</p></div></footer>
+  </section>
+
+  <section data-slide id="forsog" data-title="Hvilken strategi vil I anbefale?" data-steps="0">
+    <h2>Hvilken strategi vil I anbefale?</h2>
+    <div class="split"><div><p class="label">Parforsøg · 10 minutter</p><h3>Skift kun epsilon</h3><p>Gæt, hvor den trænede agent ender. Klik på jeres bud for at køre 500 ture med starttal 7. Byt roller efter hvert forsøg.</p><div role="status">Vælg bær eller vand i hver række.</div><div class="buttons"><button type="button" data-slide-jump="traening">Åbn træning</button><button type="button" data-slide-jump="flere">Se otte forsøg</button><button type="button" class="reset">Nulstil</button></div></div><div><div class="worksheet"><table><tr><th>ε</th><th>Jeres bud</th><th>Til vand</th><th>Test</th></tr><tr><td>0 %</td><td>…</td><td>…</td></tr><tr><td>20 %</td><td>…</td><td>…</td></tr><tr><td>60 %</td><td>…</td><td>…</td></tr><tr><td>80 %</td><td>…</td><td>…</td></tr><tr><td>100 %</td><td>…</td><td>…</td></tr></table></div></div></div>
+    <footer><img class="" src="assets/tuning.webp" alt=""><div><p data-at="0">Sammenlign træning og test. Hvad ville I vælge, hvis træningsturene også kostede noget? Brug flere tilfældige starttal, før I konkluderer.</p></div></footer>
+  </section>
+
+  <section data-slide id="proeve" data-title="Hvilken ændring hjælper mod hver fejl?" data-steps="0">
+    <h2>Hvilken ændring hjælper mod hver fejl?</h2>
+    <div class="split"><div><h3>Tre problemer</h3><div class="exam-case"></div></div><div><div class="exam-buttons"><button type="button" data-cause="0">Giv agenten flere oplysninger</button><button type="button" data-cause="1">Lad agenten udforske mere</button><button type="button" data-cause="2">Ret belønningen</button><div role="status">Vælg en ændring.</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img class="" src="assets/help.webp" alt=""><div><p data-at="0">Find forskellen mellem manglende erfaring, manglende information og et forkert mål. Vælg en ændring, og forklar, hvordan du ville teste den.</p></div></footer>
+  </section>
+
+  <section data-slide id="slut" data-title="Hvad lærte Kamæleonen?" data-steps="1" data-preview="1">
+    <h2>Hvad lærte Kamæleonen?</h2>
+    <div class="split finale"><div><p class="label">Tilbage til gemmelegen</p><h3>Hvorfor flytte en kasse, når det giver nul point?</h3><div data-at="0"><p>Forklar det med ordene handling, belønning og fremtid. Hvad gør modstanderen ved problemet?</p></div><div data-at="1"><p>En kasse kan skjule holdet senere. En handling er værdifuld, når den hjælper med at opnå et bedre samlet afkast.</p></div><div class="buttons"><button type="button" data-slide-jump="drivhus">Spil igen</button><button type="button" data-slide-jump="gemmeleg">Se strategier</button><button type="button" data-slide-jump="kapitler">Kapitler</button></div></div><div><img class="figure" src="assets/banjo.webp" alt="Kamæleonen spiller banjo efter dagens forsøg"></div></div>
+    <footer><img class="" src="assets/celebration.webp" alt=""><div><p data-at="0">Giv din makker et eksempel fra drivhuset og et fra filmen. Hvilket valg er dyrt lige nu, men godt på længere sigt?</p>
+      <p data-at="1">En god agent har lært en strategi for de situationer, den har mødt. Vi skal stadig undersøge, om den gør det, vi ønsker, i nye situationer.</p></div></footer>
+  </section>
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="model.js"></script>
+  <script src="arena.js"></script>
+  <script src="game.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

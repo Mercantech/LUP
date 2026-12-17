@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-17",
+  "title": "Lær Kamæleonen at finde vand i drivhuset",
+  "description": "Åbn Slides, vælg Machine Learning og derefter Reinforcement Learning med Kamæleonen. På slide 8 kan du styre med pileknapperne og se, hvad hvert skridt koster. Prøv derefter +500 og Vis bedste rute på slide 27. Skift udforskningen fra 20 % til 80 %, og gentag forsøget.",
+  "link": {
+    "path": "/slides/reinforcement-learning/#drivhus",
+    "label": "Styr Kamæleonen i drivhuset"
+  },
+  "after": {
+    "id": "slides-reinforcement-learning",
+    "alt": "Kamæleonen står i drivhuset med bær, en sten, et hul og vand. Fire pileknapper styrer næste skridt."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

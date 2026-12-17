@@ -1,0 +1,6 @@
+services:
+  lab:
+    build: .
+    network_mode: none
+    volumes:
+      - ./figures:/work/figures

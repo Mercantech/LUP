@@ -4028,5 +4028,302 @@
       }
     ],
     "cover": "previews/visma.webp"
+  },
+  {
+    "slug": "reinforcement-learning",
+    "title": "Reinforcement Learning med Kamæleonen",
+    "subject": "Machine Learning",
+    "level": "Valgfag",
+    "description": "Styr Kamæleonen i drivhuset, og lær en agent at vælge mellem bær nu og vand senere. Træn en Q-tabel, afprøv Python-koden, og undersøg, hvordan to hold lærer at bruge kasser og ramper i OpenAIs gemmeleg.",
+    "keywords": [
+      "Reinforcement Learning",
+      "forstærkningslæring",
+      "Kamæleonen",
+      "Q-learning",
+      "Q-tabel",
+      "Python",
+      "NumPy",
+      "agent",
+      "miljø",
+      "belønning",
+      "epsilon-greedy",
+      "discount factor",
+      "policy",
+      "self-play",
+      "OpenAI",
+      "Multi-Agent Hide and Seek",
+      "PPO"
+    ],
+    "characterSlugs": [
+      "chameleon"
+    ],
+    "slides": [
+      {
+        "id": "reinforcement-learning",
+        "title": "Reinforcement Learning med Kamæleonen",
+        "thumbnail": "previews/reinforcement-learning.webp"
+      },
+      {
+        "id": "video",
+        "title": "Hvem lærte dem at bygge et fort?",
+        "thumbnail": "previews/video.webp"
+      },
+      {
+        "id": "fort",
+        "title": "Hvad får de blå egentlig point for?",
+        "thumbnail": "previews/fort.webp"
+      },
+      {
+        "id": "kapitler",
+        "title": "Fra ét skridt til to hold",
+        "thumbnail": "previews/kapitler.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Hvordan får computeren feedback?",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "kreds",
+        "title": "Hvem bestemmer hvad?",
+        "thumbnail": "previews/kreds.webp"
+      },
+      {
+        "id": "kort",
+        "title": "Hvad er der i drivhuset?",
+        "thumbnail": "previews/kort.webp"
+      },
+      {
+        "id": "drivhus",
+        "title": "Kan du slå to point?",
+        "thumbnail": "previews/drivhus.webp"
+      },
+      {
+        "id": "episode",
+        "title": "Hvornår er en tur slut?",
+        "thumbnail": "previews/episode.webp"
+      },
+      {
+        "id": "overgang",
+        "title": "Hvad kan vi gemme fra ét skridt?",
+        "thumbnail": "previews/overgang.webp"
+      },
+      {
+        "id": "genvej",
+        "title": "Hvad ville en utålmodig agent gøre?",
+        "thumbnail": "previews/genvej.webp"
+      },
+      {
+        "id": "retur",
+        "title": "Hvordan tæller vi hele turen med?",
+        "thumbnail": "previews/retur.webp"
+      },
+      {
+        "id": "gamma",
+        "title": "Hvornår kan det betale sig at vente?",
+        "thumbnail": "previews/gamma.webp"
+      },
+      {
+        "id": "forsinkelse",
+        "title": "Hvilket skridt fortjener æren?",
+        "thumbnail": "previews/forsinkelse.webp"
+      },
+      {
+        "id": "politik",
+        "title": "Kan du programmere en rute med pile?",
+        "thumbnail": "previews/politik.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Skal vi gøre det, der virkede sidst?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "epsilon",
+        "title": "Hvor ofte går agenten alligevel op?",
+        "thumbnail": "previews/epsilon.webp"
+      },
+      {
+        "id": "chance",
+        "title": "Betyder 20 % udforskning 20 % nye valg?",
+        "thumbnail": "previews/chance.webp"
+      },
+      {
+        "id": "q-tabel",
+        "title": "Hvad kan agenten huske?",
+        "thumbnail": "previews/q-tabel.webp"
+      },
+      {
+        "id": "q-trin",
+        "title": "Hvordan bliver 0 til 5?",
+        "thumbnail": "previews/q-trin.webp"
+      },
+      {
+        "id": "alfa",
+        "title": "Hvor hurtigt flytter et skøn sig?",
+        "thumbnail": "previews/alfa.webp"
+      },
+      {
+        "id": "naeste",
+        "title": "Hvad hvis turen fortsætter?",
+        "thumbnail": "previews/naeste.webp"
+      },
+      {
+        "id": "regn",
+        "title": "Hvad skriver du i Q-tabellen?",
+        "thumbnail": "previews/regn.webp"
+      },
+      {
+        "id": "regel",
+        "title": "Hvilken regel gælder for alle skridt?",
+        "thumbnail": "previews/regel.webp"
+      },
+      {
+        "id": "boelge",
+        "title": "Hvordan når erfaringen tilbage til start?",
+        "thumbnail": "previews/boelge.webp"
+      },
+      {
+        "id": "opdag",
+        "title": "Hvornår virker det første skridt lovende?",
+        "thumbnail": "previews/opdag.webp"
+      },
+      {
+        "id": "traening",
+        "title": "Hvilken rute lærer agenten selv?",
+        "thumbnail": "previews/traening.webp"
+      },
+      {
+        "id": "besoeg",
+        "title": "Hvad lærte agenten aldrig noget om?",
+        "thumbnail": "previews/besoeg.webp"
+      },
+      {
+        "id": "flere",
+        "title": "Var det bare held?",
+        "thumbnail": "previews/flere.webp"
+      },
+      {
+        "id": "test",
+        "title": "Hvornår tester vi den lærte strategi?",
+        "thumbnail": "previews/test.webp"
+      },
+      {
+        "id": "tid",
+        "title": "Er 30 skridt det samme som at falde i hullet?",
+        "thumbnail": "previews/tid.webp"
+      },
+      {
+        "id": "python",
+        "title": "Byg Kamæleonens verden i Python",
+        "thumbnail": "previews/python.webp"
+      },
+      {
+        "id": "data",
+        "title": "Hvordan ser kortet ud som tal?",
+        "thumbnail": "previews/data.webp"
+      },
+      {
+        "id": "miljoe",
+        "title": "Hvad svarer miljøet?",
+        "thumbnail": "previews/miljoe.webp"
+      },
+      {
+        "id": "kodevalg",
+        "title": "Hvor sker udforskningen i koden?",
+        "thumbnail": "previews/kodevalg.webp"
+      },
+      {
+        "id": "kodeq",
+        "title": "Find målet, og ret én værdi",
+        "thumbnail": "previews/kodeq.webp"
+      },
+      {
+        "id": "loekke",
+        "title": "Hvornår skal vi flytte agenten?",
+        "thumbnail": "previews/loekke.webp"
+      },
+      {
+        "id": "byg",
+        "title": "Saml én overgang i Python",
+        "thumbnail": "previews/byg.webp"
+      },
+      {
+        "id": "koersel",
+        "title": "Hvad lærer Python efter 30.000 ture?",
+        "thumbnail": "previews/koersel.webp"
+      },
+      {
+        "id": "bonus",
+        "title": "Kan vores point lokke agenten på afveje?",
+        "thumbnail": "previews/bonus.webp"
+      },
+      {
+        "id": "snyd",
+        "title": "Hvad ville du ændre ved målet?",
+        "thumbnail": "previews/snyd.webp"
+      },
+      {
+        "id": "hukommelse",
+        "title": "Hvornår er feltets nummer for lidt?",
+        "thumbnail": "previews/hukommelse.webp"
+      },
+      {
+        "id": "gensyn",
+        "title": "Se resten af gemmelegen",
+        "thumbnail": "previews/gensyn.webp"
+      },
+      {
+        "id": "udsyn",
+        "title": "Hvem får point i dette øjeblik?",
+        "thumbnail": "previews/udsyn.webp"
+      },
+      {
+        "id": "gemmeleg",
+        "title": "Hvordan ændrer gemmelegen sig?",
+        "thumbnail": "previews/gemmeleg.webp"
+      },
+      {
+        "id": "modtraek",
+        "title": "Hvordan stopper du kassesurfing?",
+        "thumbnail": "previews/modtraek.webp"
+      },
+      {
+        "id": "selvspil",
+        "title": "Hvor kommer de nye opgaver fra?",
+        "thumbnail": "previews/selvspil.webp"
+      },
+      {
+        "id": "ppo",
+        "title": "Brugte OpenAI også vores Q-tabel?",
+        "thumbnail": "previews/ppo.webp"
+      },
+      {
+        "id": "maaling",
+        "title": "Hvis stillingen er lige, har de så lært noget?",
+        "thumbnail": "previews/maaling.webp"
+      },
+      {
+        "id": "overfoer",
+        "title": "Kan en robot lære at vande planter?",
+        "thumbnail": "previews/overfoer.webp"
+      },
+      {
+        "id": "forsog",
+        "title": "Hvilken strategi vil I anbefale?",
+        "thumbnail": "previews/forsog.webp"
+      },
+      {
+        "id": "proeve",
+        "title": "Hvilken ændring hjælper mod hver fejl?",
+        "thumbnail": "previews/proeve.webp"
+      },
+      {
+        "id": "slut",
+        "title": "Hvad lærte Kamæleonen?",
+        "thumbnail": "previews/slut.webp"
+      }
+    ],
+    "cover": "previews/reinforcement-learning.webp"
   }
 ]
