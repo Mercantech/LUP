@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
-  "title": "Opret evalueringer og se svar i LUP",
-  "description": "Vælg Evalueringer under Underviserværktøjer. Her finder du dine tidligere evalueringer og svar. Vælg Ny evaluering eller brug en fælles skabelon. Åbn evalueringen for svar, og tryk på koden for at vise en QR-kode. Eleverne kan også skrive koden på lup.dk/eval uden at logge ind. Vælg Resultater for at se holdets anonyme svar.",
+  "title": "Anonym evaluering med ét spørgsmål ad gangen",
+  "description": "Vælg Evalueringer under Underviserværktøjer, og tryk på koden for at vise holdet en QR-kode. Eleverne kan også indtaste koden på lup.dk/eval uden login. De kan slå Gå automatisk videre fra og vælge Gennemse svar for at rette deres valg, før de trykker på Send svar. Du finder besvarelserne under Resultater.",
   "link": { "path": "/teacher/eval", "label": "Åbn mine evalueringer" },
-  "after": { "id": "eval-underviser", "alt": "Mine evalueringer med status, delingskode, antal svar og genveje til resultater." },
+  "after": { "id": "eval-elev", "alt": "Eleven ser ét udsagn, fem illustrerede svarmuligheder og en kontakt til automatisk fremrykning." },
   "authors": ["Mathias"]
 }

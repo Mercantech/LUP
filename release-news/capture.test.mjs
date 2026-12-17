@@ -565,8 +565,32 @@ test('teacher tools preview the character tour without opening it on other visit
   assert.equal(fixtureResponse(path, 'PUT').status, 404);
 });
 
+test('pupil survey capture opens an isolated eight-step survey without login or submission', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-elev');
+  assert.equal(scenario.route, '/eval/DEMO42');
+  assert.equal(scenario.link.path, '/eval');
+  assert.equal(scenario.guest, true);
+  assert.equal(browserSeed(scenario).token, null);
+  assert.equal(scenario.selector, '.survey');
+  assert.equal(scenario.ready, '.survey .rating-face');
+  const request = createCaptureFixtures(scenario.id);
+  const path = '/api' + scenario.route;
+  const survey = JSON.parse((await request(path)).body);
+  assert.equal(survey.open, true);
+  assert.equal(survey.code, 'DEMO42');
+  assert.equal(survey.sections.length, 2);
+  const questions = survey.sections.flatMap(section => section.questions);
+  assert.deepEqual(questions, survey.questions);
+  assert.equal(questions.reduce((count, item) => count + (item.matrixItems.length || 1), 0), 8);
+  assert.equal(questions[0].matrixItems[0], 'Jeg får hjælp, når jeg har brug for det.');
+  assert.deepEqual(questions[0].scaleLabels, ['Meget uenig', 'Uenig', 'Hverken eller', 'Enig', 'Meget enig']);
+  assert.equal((await request(path + '/responses', 'POST', '{}')).status, 404);
+  assert.equal((await request('/api/eval/OTHER')).status, 404);
+  assert.equal((await createCaptureFixtures('eval-underviser')(path)).status, 404);
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 100);
+  assert.equal(scenarios.length, 101);
   const evaluation = scenarios.find(s => s.id === 'anonym-evaluering');
   assert.equal(evaluation.route, '/eval');
   assert.equal(evaluation.link.path, evaluation.route);

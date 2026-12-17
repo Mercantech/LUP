@@ -314,6 +314,34 @@ function pupilOverview(captureTime) {
   ]);
 }
 
+function pupilEvaluation() {
+  const question = (id, type, text, options = {}) => ({
+    id, stableKey: id, type, text, required: true,
+    scaleMin: null, scaleMax: null, scaleLabels: [], matrixItems: [], choiceOptions: [], ...options,
+  });
+  const section = (id, title, order, questions) => ({
+    id, stableKey: id, title, order,
+    questions: questions.map((item, index) => ({ ...item, sectionId: id, order: index })),
+  });
+  const sections = [
+    section('undervisning', 'Undervisningen', 0, [
+      question('enighed', 'SCALE', 'Hvor enig er du?', {
+        scaleMin: 1, scaleMax: 5, scaleLabels: ['Meget uenig', 'Uenig', 'Hverken eller', 'Enig', 'Meget enig'],
+        matrixItems: ['Jeg får hjælp, når jeg har brug for det.', 'Jeg ved, hvad jeg skal lære.', 'Jeg kan følge med i gennemgangen.'],
+      }),
+      question('tempo', 'SINGLE_CHOICE', 'Hvordan passer tempoet dig?', { choiceOptions: ['For langsomt', 'Tilpas', 'For hurtigt'] }),
+    ]),
+    section('udbytte', 'Dit udbytte', 1, [
+      question('arbejdsformer', 'MULTI_CHOICE', 'Hvad hjælper dig med at lære?', { choiceOptions: ['Øvelser', 'Videoer', 'Gruppearbejde', 'Fælles gennemgang'] }),
+      question('projekt', 'YES_NO', 'Har du brugt det, du har lært, i dit projekt?', { choiceOptions: ['Ja', 'Nej'] }),
+      question('traening', 'TEXT', 'Hvad vil du gerne øve mere?', { required: false }),
+      question('forslag', 'TEXT', 'Hvad kan vi gøre bedre i næste forløb?', { required: false }),
+    ]),
+  ];
+  return { id: 'midtvejs', code: 'DEMO42', title: 'Midtvejsevaluering', classLabel: 'GF2', open: true, status: 'OPEN',
+    sections, questions: sections.flatMap(item => item.questions) };
+}
+
 /** Every browser context gets its own fictional pending run and leaderboard. */
 export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
   const dashboard = scenarioId === 'elevoverblik' || scenarioId === 'student-preview' ? pupilOverview(captureTime) : null;
@@ -349,6 +377,8 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
   let temporaryDisplay = false;
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
+      return json(pupilEvaluation());
     if (scenarioId === 'olc-skaermadgang' && pathname === '/api/olc/dashboard') {
       if (method === 'POST' && body === JSON.stringify('demo')) {
         if (searchParams.get('temporary') !== 'true') return { status: 204 };

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { createRoot } from 'react-dom/client';
 import type { EvaluationLookup } from './survey';
 import { SurveyForm } from './SurveyForm';
+import { Celebration, Stationery } from './Artwork';
 import { requestSurvey } from './requests';
 import './style.css';
+import './booklet.css';
 
 const codePattern = /^[A-Z0-9]{4,12}$/;
 const path = window.location.pathname.replace(/^\/eval(?:\/s)?(?:\/|$)/i, '').replace(/\/$/, '');
@@ -35,17 +37,18 @@ function Header() {
 
 function Welcome({ reaction, children }: { reaction: string; children: ReactNode }) {
   return (
-    <main className="eval-welcome">
+    <main className={'eval-welcome' + (reaction === 'thank-you' ? ' complete' : '')}>
       <section className="intro">{children}</section>
       <div className="portrait" aria-hidden="true">
+        {reaction === 'thank-you' && <Celebration />}
         <img width="384" height="384" src={`/images/characters/lupp/reactions/${reaction}.webp`} alt="" />
       </div>
     </main>
   );
 }
 
-function Join({ problem }: { problem: string }) {
-  const [code, setCode] = useState(codePattern.test(initialCode) ? initialCode : '');
+function Join({ previous, problem, onJoin }: { previous: string; problem: string; onJoin: (code: string) => void }) {
+  const [code, setCode] = useState(codePattern.test(previous) ? previous : '');
   const [error, setError] = useState(problem);
   const input = useRef<HTMLInputElement>(null);
 
@@ -56,7 +59,7 @@ function Join({ problem }: { problem: string }) {
       input.current?.focus();
       return;
     }
-    location.assign('/eval/' + code);
+    onJoin(code);
   }
 
   return (
@@ -85,29 +88,34 @@ function Join({ problem }: { problem: string }) {
 }
 
 function App() {
+  const [attempt, setAttempt] = useState({ code: initialCode });
   const [result, setResult] = useState<EvaluationLookup>();
   const [error, setError] = useState(initialCode && !codePattern.test(initialCode) ? 'Tjek linket, eller skriv koden her.' : '');
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
-    if (!codePattern.test(initialCode)) return;
+    if (!codePattern.test(attempt.code)) return;
     const controller = new AbortController();
-    requestSurvey(initialCode, controller.signal).then(setResult).catch(reason => {
+    requestSurvey(attempt.code, controller.signal).then(setResult).catch(reason => {
       if (!controller.signal.aborted) setError(reason.message);
     });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   if (sent) return (
     <Welcome reaction="thank-you">
       <h1>Tak for dit svar!</h1>
-      <p>Din besvarelse er sendt anonymt. Du kan lukke siden nu.</p>
+      <p role="status">Din besvarelse er sendt anonymt. Du kan lukke siden nu.</p>
       <a className="secondary" href="/eval">Indtast en ny kode</a>
     </Welcome>
   );
 
-  if (!initialCode || error) return <Join problem={error} />;
-  if (!result) return <main className="waiting" role="status">Henter evaluering…</main>;
+  if (!attempt.code || error) return <Join previous={attempt.code} problem={error} onJoin={next => {
+    history.replaceState(null, '', '/eval/' + next);
+    setError('');
+    setAttempt({ code: next });
+  }} />;
+  if (!result) return <main className="waiting" role="status"><span className="loader" />Henter evaluering…</main>;
   if (!result.open) {
     const draft = result.status === 'DRAFT';
     return (
@@ -125,4 +133,4 @@ function App() {
   }} />;
 }
 
-createRoot(document.getElementById('eval')!).render(<><Header /><App /></>);
+createRoot(document.getElementById('eval')!).render(<><Stationery /><Header /><App /></>);

@@ -1,93 +1,56 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import {
-  buildPayload, labelForScaleValue, retainVisibleAnswers, scaleValues, validateSection, visibleSections,
-  type Answer, type Answers, type Evaluation, type Question, type ValidationError,
-} from './survey';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { Icon } from './Artwork';
+import { Question, promptFor } from './Question';
+import { answerLabel, isAnswered, setStepAnswer, stepsFor, validateStep, type Step } from './steps';
+import { buildPayload, retainVisibleAnswers, visibleSections, type Answer, type Answers, type Evaluation } from './survey';
 import { submitSurvey } from './requests';
 
-type FieldProps = {
-  question: Question;
-  answer: Answer;
-  onChange: (value: Answer) => void;
-  error?: ValidationError;
-};
-
-function Scale({ question: q, answer, onChange, error }: FieldProps) {
-  const min = q.scaleMin ?? 1;
-  const values = scaleValues(min, q.scaleMax ?? 5);
-  const matrix = q.matrixItems.length > 0;
-  const rows = matrix ? q.matrixItems : [q.text];
-  const labelled = q.scaleLabels.some(label => label?.trim());
-
-  return rows.map((row, i) => {
-    const value = matrix ? answer.scaleByRow?.[i] : answer.scaleValue;
-    const invalid = !!error && (error.rowIndex ?? 0) === i;
-    const name = `${q.id}-${i}`;
-    return (
-      <fieldset key={i} className="scale" id={name} aria-invalid={invalid}
-        aria-describedby={invalid ? 'validation' : undefined}>
-        <legend className={matrix ? '' : 'sr-only'}>{row}</legend>
-        {invalid && <p id="validation" className="error" role="alert">{error.message}</p>}
-        <div className={labelled ? 'ratings labelled' : 'ratings'}>
-          {values.map(n => (
-            <label key={n}>
-              <input type="radio" name={name} checked={value === n} required={q.required}
-                onChange={() => onChange(matrix ? { scaleByRow: { ...answer.scaleByRow, [i]: n } } : { scaleValue: n })} />
-              <span>{labelForScaleValue(n, min, q.scaleLabels) ?? n}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    );
-  });
-}
-
-function Field(props: FieldProps) {
-  const { question: q, answer, onChange, error } = props;
-  const choices = answer.choiceIndexes ?? [];
-  const multiple = q.type === 'MULTI_CHOICE';
-  const resettable = !q.required && (answer.scaleValue != null || answer.scaleByRow || (!multiple && choices.length > 0));
-
-  return (
-    <fieldset id={q.id} className="question" aria-invalid={!!error} aria-describedby={error ? 'validation' : undefined}>
-      <legend>{q.text}{!q.required && <span className="optional"> (valgfrit)</span>}</legend>
-      {q.type === 'SCALE' ? <Scale {...props} /> : q.type === 'TEXT' ? (
-        <textarea value={answer.textValue ?? ''} required={q.required} aria-label={q.text} rows={4}
-          placeholder="Skriv dit svar her" onChange={event => onChange({ textValue: event.target.value })} />
-      ) : (
-        <>
-          {multiple && <p className="hint">Du kan vælge flere svar.</p>}
-          <div className={q.type === 'YES_NO' ? 'options binary' : 'options'}>
-            {q.choiceOptions.map((option, i) => (
-              <label key={i}>
-                <input type={multiple ? 'checkbox' : 'radio'} name={q.id} checked={choices.includes(i)}
-                  required={q.required && !multiple} onChange={event => {
-                    const indexes = !multiple ? [i] : event.target.checked ? [...choices, i] : choices.filter(n => n !== i);
-                    onChange({ choiceIndexes: indexes });
-                  }} />
-                <span>{option}</span>
-              </label>
-            ))}
-          </div>
-        </>
-      )}
-      {resettable && <button className="reset" type="button" onClick={() => onChange({})}>Ryd valg</button>}
-      {error && q.type !== 'SCALE' && <p id="validation" className="error" role="alert">{error.message}</p>}
-    </fieldset>
-  );
+function Review({ steps, answers, edit }: { steps: Step[]; answers: Answers; edit: (index: number) => void }) {
+  return <div className="review">
+    <h2>Dine svar</h2>
+    <p>Vælg et spørgsmål for at rette dit svar.</p>
+    <ol>
+      {steps.map((step, index) => {
+        const missing = !isAnswered(step, answers) && step.question.required;
+        return <li key={step.key}>
+          {step.section.id !== steps[index - 1]?.section.id && <h3>{step.section.title}</h3>}
+          <button type="button" className="review-item" id={'review-' + index} onClick={() => edit(index)}>
+            <span className="ordinal">{index + 1}</span>
+            <span>
+              {step.rowIndex != null && step.question.text !== promptFor(step) && <small>{step.question.text}</small>}
+              {promptFor(step)}
+              <strong className={missing ? 'missing' : ''}>{answerLabel(step, answers) || (missing ? 'Mangler svar' : 'Sprunget over')}</strong>
+            </span>
+            <Icon name="edit" />
+          </button>
+        </li>;
+      })}
+    </ol>
+  </div>;
 }
 
 export function SurveyForm({ evaluation, onSent }: { evaluation: Evaluation; onSent: () => void }) {
   const [answers, setAnswers] = useState<Answers>({});
-  const [cursor, setCursor] = useState(0);
-  const [error, setError] = useState<ValidationError | null>(null);
+  const [index, setIndex] = useState(0);
+  const [mode, setMode] = useState<'answer' | 'review' | 'edit'>('answer');
+  const [direction, setDirection] = useState('forward');
+  const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
   const [failure, setFailure] = useState('');
   const [sending, setSending] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const sections = visibleSections(evaluation, answers);
-  const section = sections[cursor];
-  const isLast = cursor === sections.length - 1;
+  const sendingRef = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  const heading = useRef<HTMLDivElement>(null);
+  const beforeEdit = useRef<Answers | null>(null);
+  const review = mode === 'review';
+  const editing = mode === 'edit';
+  const steps = stepsFor(evaluation, answers);
+  const step = steps[index];
+  const last = index === steps.length - 1;
   const dirty = Object.keys(answers).length > 0;
+  const completed = steps.filter(s => isAnswered(s, answers)).length;
+  const automatic = !editing && !last && step && ['SCALE', 'YES_NO', 'SINGLE_CHOICE'].includes(step.question.type);
 
   useEffect(() => {
     if (!dirty) return;
@@ -99,36 +62,84 @@ export function SurveyForm({ evaluation, onSent }: { evaluation: Evaluation; onS
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  function change(questionId: string, value: Answer) {
-    const next = { ...answers, [questionId]: value };
-    setAnswers(retainVisibleAnswers(visibleSections(evaluation, next), next));
-    if (error?.questionId === questionId) setError(null);
-    setFailure('');
+  function cancelAdvance() {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    setPending(false);
   }
 
-  function goTo(index: number) {
-    setError(null);
+  // A tap on another option, the privacy dialog, a tab change or a keyboard
+  // command should always take precedence over a delayed transition.
+  useEffect(() => {
+    document.addEventListener('pointerdown', cancelAdvance, true);
+    document.addEventListener('keydown', cancelAdvance, true);
+    document.addEventListener('visibilitychange', cancelAdvance);
+    return () => {
+      document.removeEventListener('pointerdown', cancelAdvance, true);
+      document.removeEventListener('keydown', cancelAdvance, true);
+      document.removeEventListener('visibilitychange', cancelAdvance);
+      window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (mode === 'review' && beforeEdit.current) {
+      beforeEdit.current = null;
+      const item = document.getElementById('review-' + index);
+      item?.focus({ preventScroll: true });
+      item?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [mode, index]);
+
+  function navigate(target: number, nextMode: typeof mode = 'answer') {
+    cancelAdvance();
+    if (nextMode === 'edit') beforeEdit.current = answers;
+    setError('');
     setFailure('');
-    setCursor(index);
+    setDirection(nextMode === 'edit' || (nextMode !== 'review' && (review || target < index)) ? 'backward' : 'forward');
+    setMode(nextMode);
+    setIndex(target);
+  }
+
+  function change(value: Answer, pointer = false) {
+    cancelAdvance();
+    const next = setStepAnswer(step, answers, value);
+    const visible = retainVisibleAnswers(visibleSections(evaluation, next), next);
+    setAnswers(visible);
+    setError('');
+    setFailure('');
+    // Re-evaluate the branch before advancing. A choice can reveal a new
+    // question or make this the final step. Never auto-send a response.
+    if (pointer && automatic && auto && isAnswered(step, visible) && index + 1 < stepsFor(evaluation, visible).length) {
+      setPending(true);
+      timer.current = window.setTimeout(() => navigate(index + 1), 520);
+    }
+  }
+
+  function showError(position: number, message: string) {
+    if (review) navigate(position, 'edit');
+    setError(message);
     requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      const field = document.getElementById(steps[position].key);
+      field?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: 'center' });
     });
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (sending) return;
-    const invalid = validateSection(section, answers);
-    if (invalid) {
-      setError(invalid);
-      const id = invalid.rowIndex == null ? invalid.questionId : `${invalid.questionId}-${invalid.rowIndex}`;
-      const field = document.getElementById(id);
-      field?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
-      requestAnimationFrame(() => field?.scrollIntoView({ block: 'center' }));
-      return;
+    cancelAdvance();
+    if (sendingRef.current) return;
+    if (!review) {
+      const problem = validateStep(step, answers);
+      if (problem) return showError(index, problem);
+      return last || editing ? navigate(index, 'review') : navigate(index + 1);
     }
-    if (!isLast) return goTo(cursor + 1);
+    const missing = steps.findIndex(s => s.question.required && !isAnswered(s, answers));
+    if (missing !== -1) return showError(missing, validateStep(steps[missing], answers));
 
     const data = buildPayload(evaluation, answers);
     if (!data.answers.length) {
@@ -136,17 +147,19 @@ export function SurveyForm({ evaluation, onSent }: { evaluation: Evaluation; onS
       return;
     }
     setFailure('');
+    sendingRef.current = true;
     setSending(true);
     try {
       await submitSurvey(evaluation.code, data);
       onSent();
     } catch (reason) {
       setFailure(reason instanceof Error ? reason.message : 'Kunne ikke sende dit svar.');
+      sendingRef.current = false;
       setSending(false);
     }
   }
 
-  if (!section) return (
+  if (!step) return (
     <main className="waiting">
       <h1>Ingen spørgsmål endnu</h1>
       <p>Spørg din underviser, om evalueringen er klar.</p>
@@ -154,34 +167,69 @@ export function SurveyForm({ evaluation, onSent }: { evaluation: Evaluation; onS
     </main>
   );
 
+  const optional = !step.question.required && !isAnswered(step, answers);
+  const mascot = review ? 'checkpoint' : step.question.type === 'TEXT' ? 'listening' : 'feedback';
+  const counter = review ? completed + ' af ' + steps.length + ' besvaret' : 'Spørgsmål ' + (index + 1) + ' af ' + steps.length;
+  const nextLabel = editing ? 'Til oversigten' : last ? 'Gennemse svar' : optional ? 'Spring over' : 'Næste';
+
   return (
-    <main className="survey">
+    <main className={'survey ' + (review ? 'reviewing' : '')}>
       <div className="survey-heading">
         <h1>{evaluation.title}</h1>
-        <p>{evaluation.classLabel}</p>
+        {evaluation.classLabel && <span className="class-name">{evaluation.classLabel}</span>}
       </div>
-      <div className="progress">
-        <span>Del {cursor + 1} af {sections.length}</span>
-        <progress value={cursor + 1} max={sections.length} aria-label="Din fremgang" />
+      <div className="booklet">
+        <form className="page" onSubmit={submit} noValidate autoComplete="off">
+          <div className="mascot" key={mascot} aria-hidden="true">
+            <img width="132" height="132" alt="" src={'/images/characters/lupp/reactions/' + mascot + '.webp'} />
+          </div>
+          <div className="tracker" ref={heading} tabIndex={-1} role="group"
+            aria-label={review ? 'Gennemse dine svar' : counter + '. ' + step.section.title + '. ' + promptFor(step)}>
+            <div className="step-info">
+              <span className="chapter"><Icon name={review ? 'list' : 'book'} />{review ? 'Overblik' : step.section.title}</span>
+              <span className="counter">{counter}</span>
+            </div>
+            <div className="meter" role="progressbar" aria-label="Din fremgang" aria-valuetext={counter}
+              aria-valuenow={review ? completed : index + 1} aria-valuemax={steps.length}>
+              <span style={{ transform: 'scaleX(' + (review ? completed : index + 1) / steps.length + ')' }} />
+            </div>
+          </div>
+
+          <fieldset disabled={sending} className={'frame ' + direction} key={review ? 'review' : step.key}>
+            {review
+              ? <Review steps={steps} answers={answers} edit={position => navigate(position, 'edit')} />
+              : <Question step={step} answers={answers} error={error} onAnswer={change} />}
+          </fieldset>
+
+          <div className="navigation">
+            {failure && <p className="error" role="alert">{failure}</p>}
+            <div className="actions">
+              {editing
+                ? <button className="plain" type="button" onClick={() => {
+                    if (beforeEdit.current) setAnswers(beforeEdit.current);
+                    navigate(index, 'review');
+                  }}><Icon name="undo" />Fortryd</button>
+                : index > 0 || review
+                  ? <button className="plain" type="button" disabled={sending} onClick={() => navigate(review ? steps.length - 1 : index - 1)}>
+                      <Icon name="back" />Tilbage
+                    </button>
+                  : <a className="plain" href="/eval"><Icon name="change" />Skift kode</a>}
+              {automatic && !review && <label className="auto">
+                <input type="checkbox" checked={auto} onChange={event => {
+                  cancelAdvance();
+                  setAuto(event.target.checked);
+                }} />
+                <span aria-hidden="true" />Gå automatisk videre
+              </label>}
+              <button key={review ? 'send' : 'advance'} type="submit"
+                className={'primary' + (pending ? ' advancing' : '')} disabled={sending}>
+                {review ? (sending ? 'Sender…' : 'Send svar') : nextLabel}
+                <Icon name={review ? 'send' : 'arrow'} />
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
-      <form onSubmit={submit} noValidate autoComplete="off">
-        <h2 tabIndex={-1} ref={heading}>{section.title}</h2>
-        <fieldset disabled={sending}>
-          {section.questions.map(q => (
-            <Field key={q.id} question={q} answer={answers[q.id] ?? {}}
-              onChange={value => change(q.id, value)} error={error?.questionId === q.id ? error : undefined} />
-          ))}
-        </fieldset>
-        {failure && <p className="error" role="alert">{failure}</p>}
-        <div className="actions">
-          {cursor > 0
-            ? <button className="secondary" type="button" disabled={sending} onClick={() => goTo(cursor - 1)}>Tilbage</button>
-            : <a className="secondary" href="/eval">Skift kode</a>}
-          <button type="submit" className="primary" disabled={sending}>
-            {sending ? 'Sender…' : isLast ? 'Send svar' : 'Næste'}
-          </button>
-        </div>
-      </form>
     </main>
   );
 }
