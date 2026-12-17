@@ -284,6 +284,34 @@ public sealed partial class GitHubClassroomWorkflowTests
         return group.Id;
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Mercantec-GHC/starter")]
+    public async Task Managing_teacher_can_choose_once_without_joining_the_group_or_obtaining_a_git_grant(string? template)
+    {
+        var id = await SoloAsync();
+        var input = new SaveProjectGitPolicy(binding, true, ["Mercantec-GHC/starter"]);
+        var settings = Read<SaveProjectGitPolicy>(await As(teacher).SetProjectPolicy(hold, input, default));
+        var state = Read<ProjectGitState>(await As(teacher).ProjectGit(id, default));
+        Assert.True(state.CanEdit);
+        Assert.Equal("choice", state.Status);
+        var selected = Read<ProjectGitState>(await As(teacher).ChooseProjectGit(id, new(template, settings.Version), default));
+        Assert.Equal(template, selected.Template);
+        Assert.NotNull(selected.TeacherChoiceUtc);
+        await As(teacher).ChooseProjectGit(id, new(template, settings.Version), default);
+        Assert.Equal(1, createCalls);
+        var log = await db.ProjectGitInterventions.SingleAsync();
+        Assert.Equal("choice", log.Action);
+        Assert.Equal(teacher, log.TeacherSub);
+        Assert.Equal(selected.TeacherChoiceUtc, log.ConfirmedUtc);
+        Assert.Empty(await db.ProjectGitGrants.ToArrayAsync());
+        Assert.DoesNotContain(await db.LearningGroupMembers.Select(m => m.Membership.UserSub).ToArrayAsync(), sub => sub == teacher);
+        Assert.IsType<NotFoundResult>(await As(teacher).SyncProjectGit(id, 9L, default));
+        var conflict = await Assert.ThrowsAsync<ClassroomGitHubException>(() =>
+            As(teacher).ChooseProjectGit(id, new(template == null ? "Mercantec-GHC/starter" : null, settings.Version), default));
+        Assert.Equal(409, conflict.StatusCode);
+    }
+
     [Fact]
     public async Task Only_offered_choices_can_win_and_a_later_policy_change_never_replaces_the_group_repository()
     {

@@ -89,6 +89,53 @@ public sealed partial class GroupProjectFlowTests
     }
 
     [Fact]
+    public async Task Log_feedback_is_scoped_to_the_author_teacher_and_date_and_never_awards_a_quest()
+    {
+        var id = await LogProject(aliId, majaId);
+        var day = logTime.Today.AddDays(-1);
+        var entry = new SaveProjectLog(aliId, day, "Jeg har monteret en sensor.", 0);
+        var input = new AddProjectLogFeedback(aliId, day, 1, Guid.NewGuid(), "  Kan du forklare målingen? ");
+        Assert.IsType<NotFoundResult>(await Book(teacher).Feedback(id, input, default));
+        var saved = Value<ProjectLogbook>(await Book(ali).Save(id, entry, default));
+        Assert.False(saved.CanGiveFeedback);
+        Assert.IsType<NotFoundResult>(await Book(otherTeacher).Feedback(id, input, default));
+        Assert.IsType<NotFoundResult>(await Book(ali).Feedback(id, input, default));
+        Assert.IsType<NotFoundResult>(await Book(teacher).Feedback(id, input with { MemberId = majaId }, default));
+        Assert.IsType<BadRequestObjectResult>(await Book(teacher).Feedback(id, input with { Text = "  " }, default));
+        Assert.IsType<ConflictObjectResult>(await Book(teacher).Feedback(id, input with { EntryVersion = 2 }, default));
+
+        var response = Value<ProjectLogbook>(await Book(teacher).Feedback(id, input, default));
+        Assert.True(response.CanGiveFeedback);
+        Assert.False(response.CanWrite);
+        Assert.Equal(entry.Text, response.Text);
+        Assert.Equal(saved.Version, response.Version);
+        Assert.Equal(saved.UpdatedAtUtc, response.UpdatedAtUtc);
+        var message = Assert.Single(response.Feedback!);
+        Assert.Equal(input.Text.Trim(), message.Text);
+        Assert.Equal("Underviser", message.TeacherName);
+        Assert.Equal(logTime.Utc, message.CreatedAtUtc);
+        Assert.Single(Value<ProjectLogbook>(await Book(teacher).Feedback(id, input, default)).Feedback!);
+        Assert.IsType<ConflictObjectResult>(await Book(teacher).Feedback(id, input with { Text = "Anden feedback" }, default));
+        var own = Value<ProjectLogbook>(await Book(ali).Get(id, default, aliId, day));
+        Assert.Equal(message, Assert.Single(own.Feedback!));
+        Assert.Equal(day, Assert.Single(own.FeedbackDays!));
+        var peer = Value<ProjectLogbook>(await Book(maja).Get(id, default, aliId, day));
+        Assert.Equal(entry.Text, peer.Text);
+        Assert.Empty(peer.Feedback!);
+        Assert.Empty(peer.FeedbackDays!);
+        Assert.Empty(Value<ProjectLogbook>(await Book(teacher).Get(id, default, aliId, day.AddDays(1))).Feedback!);
+        Assert.Empty(Value<ProjectLogbook>(await Book(teacher).Get(id, default, majaId, day)).Feedback!);
+        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+        Assert.Empty(await db.SubmissionRevisions.ToArrayAsync());
+        var updated = Value<ProjectLogbook>(await Book(ali).Save(id, entry with { Text = "Ny måling", Version = 1 }, default));
+        Assert.Equal(1, Assert.Single(updated.Feedback!).EntryVersion);
+        Assert.IsType<ConflictObjectResult>(await Book(teacher).Feedback(id, input with { RequestId = Guid.NewGuid() }, default));
+        await db.Hold.Where(h => h.Id == hold).ExecuteUpdateAsync(s => s.SetProperty(h => h.Archived, true));
+        Assert.IsType<NotFoundResult>(await Book(teacher).Feedback(id, input, default));
+        Assert.IsType<NotFoundResult>(await Book(teacher).Get(id, default));
+    }
+
+    [Fact]
     public async Task Logbook_solo_retries_corrections_and_Danish_midnight_award_once_each_date()
     {
         var id = await LogProject(aliId);

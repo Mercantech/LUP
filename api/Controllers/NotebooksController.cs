@@ -270,7 +270,8 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
             join p in db.NotebookProfiles on c.AuthorSub equals p.Sub into profiles
             from p in profiles.DefaultIfEmpty()
             where c.PageId == id
-            select new NotebookCommentView(c.Id, c.AuthorSub, p == null ? "LUP-bruger" : p.DisplayName, c.Text, c.CreatedAtUtc))
+            select new NotebookCommentView(c.Id, c.AuthorSub, p == null ? "LUP-bruger" : p.DisplayName, c.Text, c.CreatedAtUtc,
+                c.AttachmentId, c.Attachment == null ? null : c.Attachment.OriginalName))
             .ToListAsync(ct);
         NoCache();
         return Ok(comments.OrderBy(c => c.CreatedAtUtc).ThenBy(c => c.Id).ToArray());
@@ -284,13 +285,23 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
         if (string.IsNullOrWhiteSpace(input.Text) || input.Text.Length > 4000
             || input.Text.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t')))
             return BadRequest(new { error = "invalid_comment" });
+        string? attachmentName = null;
+        if (input.AttachmentId is Guid assetId)
+        {
+            // An attachment must belong to this page and be uploaded by the commenter.
+            var pages = access.EditableDocuments(User).Where(d => d.Id == id && d.Notebook!.ProjectId != null);
+            attachmentName = await db.NotebookAssets.Where(a => a.Id == assetId && a.UploadedBySub == sub &&
+                    pages.Any(d => d.Id == a.DocumentId))
+                .Select(a => a.OriginalName).SingleOrDefaultAsync(ct);
+            if (attachmentName == null) return NotFound();
+        }
         var profile = await RegisterProfile(sub, ct);
-        var comment = new NotebookComment { Id = Guid.NewGuid(), PageId = id, AuthorSub = sub,
+        var comment = new NotebookComment { Id = Guid.NewGuid(), PageId = id, AuthorSub = sub, AttachmentId = input.AttachmentId,
             Text = input.Text.Trim(), CreatedAtUtc = DateTimeOffset.UtcNow };
         db.NotebookComments.Add(comment);
         await db.SaveChangesAsync(ct);
         NoCache();
-        return Ok(new NotebookCommentView(comment.Id, sub, profile.DisplayName, comment.Text, comment.CreatedAtUtc));
+        return Ok(new NotebookCommentView(comment.Id, sub, profile.DisplayName, comment.Text, comment.CreatedAtUtc, comment.AttachmentId, attachmentName));
     }
 
     [HttpGet("users")]
@@ -399,8 +410,11 @@ public sealed partial class NotebooksController(AppDbContext db, NotebookAccess 
         var grant = await access.EditableDocuments(User).Where(d => d.Id == id)
             .Select(d => new { d.LifecycleVersion, IsProject = d.Notebook != null && d.Notebook.ProjectId != null })
             .SingleOrDefaultAsync(ct);
-        return grant is null ? NotFound() : Ok(new NotionCollaborationAccess(id, true,
-            UserClaims.EditorName(User), grant.LifecycleVersion, grant.IsProject ? UserClaims.GetSub(User) : null));
+        if (grant == null) return NotFound();
+        var role = grant.IsProject && UserClaims.IsTeacher(User)
+            ? UserClaims.IsAdmin(User) ? "Admin" : "Underviser" : null;
+        return Ok(new NotionCollaborationAccess(id, true,
+            UserClaims.EditorName(User), grant.LifecycleVersion, grant.IsProject ? UserClaims.GetSub(User) : null, role));
     }
 
     public static bool TryDocumentId(string? name, out Guid id)

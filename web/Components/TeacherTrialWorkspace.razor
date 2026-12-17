@@ -1,0 +1,194 @@
+@using Mercantec.Tech.Web.Learning
+
+<section class="trial" aria-label="Prøv som elev">
+    <div class="trial-bar">
+        <h1>Prøv som elev</h1>
+        @if (Session.Members.Length > 1)
+        {
+            <label class="trial-person">Testelev
+                <select value="@Session.Member" @onchange="Switch">
+                    @foreach (var person in Session.Members) { <option value="@person">@person</option> }
+                </select>
+            </label>
+        }
+        else { <strong class="trial-person">Testelev · @Session.Member</strong> }
+        <button type="button" class="trial-wallet" data-quest-balance aria-label="Se mine testbelønninger" @onclick='() => Open("quests")'>
+            <QuestRewardAmounts Compact="true" Gold="Session.Gold" Xp="Session.Xp" />
+        </button>
+        <button type="button" class="secondary trial-reset-all" @onclick="() => _reset = true"><UiIcon Name="loop" /> Nulstil</button>
+    </div>
+    @if (_reset)
+    {
+        <div class="trial-reset-box" role="group" aria-label="Nulstil prøve">
+            <strong>Fjern gruppen, filer, svar og belønninger fra denne prøve?</strong>
+            <button type="button" class="action confirm-reset" @onclick="OnReset">Nulstil alt</button>
+            <button type="button" class="secondary" @onclick="() => _reset = false">Annuller</button>
+        </div>
+    }
+    <div class="trial-help">
+        <span><UiIcon Name="shield" /> Alt bliver i denne fane. Testdata forsvinder, når du forlader eller genindlæser siden.</span>
+        @if (Quest != null) { <a href="@($"/quests/{Quest.Id:D}")">Tilbage til opgaven</a> }
+    </div>
+    @if (Quest != null)
+    {
+        <div class="trial-source">
+            <strong>@Quest.Title</strong>
+            <p>@Quest.Description</p>
+            @if (Session.Paused != null) { <p>Automatisk godkendelse er sat på pause for denne opgave.</p> }
+        </div>
+    }
+    <nav class="trial-nav" aria-label="Funktioner i prøven">
+        @foreach (var (key, title, icon) in Tabs)
+        {
+            <button type="button" data-tab="@key" aria-pressed="@(_tab == key ? "true" : "false")" @onclick="() => Open(key)">
+                <UiIcon Name="@icon" /> @title
+                @if (key == "quests" && Session.Pending.Any()) { <span class="trial-count">@Session.Pending.Count()</span> }
+            </button>
+        }
+    </nav>
+    @if (_message != null) { <p role="status" class="trial-message">@_message</p> }
+    @if (Session.Group == null && NeedsGroup)
+    {
+        <section class="trial-setup">
+            <div class="trial-art">
+                <ProjectArt Art="@(ProjectNames.Cover(_name) ?? ProjectNames.Cover(_generated))" />
+                <div><small>Programmering · Testhold</small><h2>@(string.IsNullOrWhiteSpace(_name) ? _generated : _name)</h2></div>
+            </div>
+            <div class="trial-form">
+                <h2>Opret en testgruppe</h2>
+                <p>Gruppen får sit eget testprojekt. Vælg to elever, hvis du vil skifte mellem dem og se, hvordan de deler arbejdet.</p>
+                <div class="trial-row">
+                    <label class="field">Gruppenavn<input class="trial-name" maxlength="80" @bind="_name" @bind:event="oninput" /></label>
+                    <button class="secondary" type="button" @onclick="Shuffle"><UiIcon Name="shuffle" /> Nyt navn</button>
+                </div>
+                <label class="field">Gruppemedlemmer
+                    <select class="trial-members" @bind="_size">
+                        <option value="2">Maja og Emil</option>
+                        <option value="1">Maja alene</option>
+                    </select>
+                </label>
+                <label class="field">Reposkabelon
+                    <select class="trial-template" @bind="_template">
+                        <option value="">Vælg en reposkabelon</option>
+                        <option value="standard">Standardrepo</option>
+                        <option value="web">Webprojekt med HTML og CSS</option>
+                    </select>
+                </label>
+                @if (_template != "")
+                {
+                    <div class="trial-repo">
+                        <strong><UiIcon Name="folder" /> @ProjectNames.RepositoryPrefix("Programmering", _name)</strong>
+                        @if (_template == "web") { <code>index.html<br />css/style.css<br />README.md</code> }
+                        else { <span>Tomt repo uden startkode</span> }
+                    </div>
+                }
+                <div class="trial-actions">
+                    <button class="action trial-create" type="button" @onclick="Create" disabled="@(string.IsNullOrWhiteSpace(_name) || _template == "")">Opret gruppe og projekt</button>
+                    <small>Der oprettes intet på GitHub.</small>
+                </div>
+            </div>
+        </section>
+    }
+    @if (Session.Group != null)
+    {
+        <section hidden="@(_tab != "project")" class="trial-project">
+            <div class="trial-hero">
+                @if (_cover == null) { <ProjectArt Art="@(ProjectNames.Cover(Session.Group) ?? ProjectNames.Cover(_generated))" /> }
+                else { <img src="@_cover" alt="Projektets testbillede" /> }
+                <div><small>Testprojekt · @string.Join(" og ", Session.Members)</small><h2>@Session.Group</h2></div>
+            </div>
+            <div class="trial-columns">
+                <section class="trial-sheet">
+                    <h2>Projektbeskrivelse</h2>
+                    <label class="field">Hvad bygger I, og hvem hjælper det?
+                        <textarea class="trial-description" rows="5" maxlength="4000" @bind="_description" @bind:event="oninput"></textarea>
+                    </label>
+                    <div class="trial-actions">
+                        <button class="action" type="button" disabled="@string.IsNullOrWhiteSpace(_description)" @onclick='() => SaveText("description", _description)'>Gem beskrivelse</button>
+                        <small>@ProjectQuestWords.Count(_description) af @ProjectQuestOptions.DescriptionWords ord</small>
+                    </div>
+                </section>
+                <section class="trial-sheet">
+                    <h2>Git og README</h2>
+                    <small class="trial-path"><UiIcon Name="branch" /> @Session.Repository · lokal kopi</small>
+                    <label class="field">README.md
+                        <textarea class="trial-readme" rows="5" maxlength="30000" @bind="_readme" @bind:event="oninput"></textarea>
+                    </label>
+                    <div class="trial-actions">
+                        <button class="action" type="button" disabled="@string.IsNullOrWhiteSpace(_readme)" @onclick='() => SaveText("readme", _readme)'>Synkronisér i prøven</button>
+                        <small>@ProjectQuestWords.Count(_readme) af @Session.ReadmeWords ord</small>
+                    </div>
+                </section>
+            </div>
+            <div class="trial-columns trial-sheet">
+                <TeacherTrialMedia Saved="ImageSaved" />
+                <TeacherTrialMedia Video="true" Saved="VideoSaved" />
+            </div>
+        </section>
+        @if (_tab == "log")
+        {
+            <section class="trial-sheet">
+                <h2>@Session.Member · Dagens logbog</h2>
+                <label class="field">Hvad har du lavet i dag?
+                    <textarea class="trial-log" rows="6" maxlength="@SaveProjectLog.MaxLength" @bind="_log" @bind:event="oninput"></textarea>
+                </label>
+                <div class="trial-actions">
+                    <button class="action" type="button" disabled="@(!ProjectQuestWords.HasEnough(_log, 1))" @onclick='() => SaveText("logbook", _log)'>Gem logbog</button>
+                    <small>Den daglige quest gælder kun for den elev, der skriver.</small>
+                </div>
+                @foreach (var item in Session.Logs.Where(l => l.Key != Session.Member))
+                {
+                    <details><summary>@item.Key · Dagens logbog</summary><p>@item.Value</p></details>
+                }
+            </section>
+        }
+    }
+    <section class="trial-sheet" hidden="@(_tab != "submit" || NeedsGroup && Session.Group == null)">
+        <h2>@(Session.Goals.Single(g => g.Key == "assignment").Title)</h2>
+        @if (Session.Focus != "assignment") { <p>Beskriv et problem, I har løst, og hvordan I testede løsningen. Vedhæft gerne et eksempel.</p> }
+        <TeacherTrialSubmission Session="Session" Quest="@(Session.Focus == "assignment" ? Quest : null)" OnApproved="Approved" />
+    </section>
+    @foreach (var pupil in Session.Members)
+    {
+        <div @key="pupil" class="trial-attempt" hidden="@(pupil != Session.Member || _tab is not ("quiz" or "poll"))">
+            <section hidden="@(_tab != "quiz")"><TeacherTrialQuiz /></section>
+            <section class="trial-sheet" hidden="@(_tab != "poll")"><TeacherTrialPoll /></section>
+        </div>
+    }
+    @if (_tab == "quests")
+    {
+        <section class="trial-sheet">
+            <h2>Mine quests · @Session.Member</h2>
+            <ul class="trial-goals">
+                @foreach (var goal in Session.Goals.OrderByDescending(g => g.Key == Session.Focus))
+                {
+                    <li>
+                        <span class="goal-icon @(Session.Earned(goal) ? "done" : null)"><UiIcon Name="@(Session.Earned(goal) ? "check" : "target")" /></span>
+                        <div>
+                            <strong>@goal.Title</strong>
+                            <small>@(goal.Key == Session.Paused ? "Sat på pause" : goal.Shared ? "Hele gruppen" : goal.Key == "assignment" ? "Prøveaflevering" : "Daglig quest")</small>
+                        </div>
+                        <QuestRewardAmounts Gold="goal.Gold" Xp="goal.Xp" />
+                        @if (Session.Claimed(goal)) { <strong>Indløst</strong> }
+                        else if (Session.Earned(goal))
+                        {
+                            <TeacherTrialClaim Goal="goal" OnClaim="Claim" />
+                        }
+                        else { <button type="button" class="secondary" @onclick="() => Open(goal.Tab)">Åbn</button> }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    @if (_tab != "quests" && !_dismissed && Session.Pending.FirstOrDefault() is { } reward)
+    {
+        <aside class="trial-toast" aria-label="Testbelønning" @key="reward">
+            <button class="trial-close" type="button" aria-label="Luk beskeden" @onclick="() => _dismissed = true">×</button>
+            <div role="status"><strong><UiIcon Name="check" /> Quest klaret</strong><p>@reward.Title</p></div>
+            <div class="trial-actions">
+                <QuestRewardAmounts Gold="reward.Gold" Xp="reward.Xp" />
+                <TeacherTrialClaim Goal="reward" OnClaim="Claim" />
+            </div>
+        </aside>
+    }
+</section>

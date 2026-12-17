@@ -1,0 +1,81 @@
+@page "/videnstjek/{DistributionId:guid}/proev"
+@using Mercantec.Tech.Web.KnowledgeChecks
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject ViewAsStudentContext ViewAs
+@inject KnowledgeCheckClient Client
+@implements IDisposable
+
+@if (!ViewAs.IsActive)
+{
+    <PageTitle>Prøv som elev · Videnstjek · LUP</PageTitle>
+    <nav class="breadcrumbs" aria-label="Brødkrummer">
+        <a href="/videnstjek?vis=administrer">Videnstjek</a><span>›</span><span aria-current="page">Prøv som elev</span>
+    </nav>
+}
+@if (Account is null)
+{
+    <p>Du skal være logget ind som underviser for at afprøve et udgivet videnstjek.</p>
+}
+else if (_error is not null)
+{
+    <p role="alert">@_error</p>
+    <button type="button" class="secondary" @onclick="Retry">Prøv igen</button>
+}
+else if (_trial is not null && _scope == (Account, DistributionId))
+{
+    <TeacherTrialQuiz Source="_trial" />
+}
+else
+{
+    <p role="status">Henter prøve…</p>
+}
+
+@code {
+    [Parameter] public Guid DistributionId { get; set; }
+    private KnowledgeCheckTrial? _trial;
+    private (string? Subject, Guid Id)? _scope;
+    private CancellationTokenSource? _request;
+    private string? _error;
+    private bool _disposed;
+    private string? Account => Auth.IsAuthenticated && Redirect.CurrentAppRole() == AppRole.Underviser ? Auth.Subject : null;
+
+    protected override void OnInitialized() => Auth.AuthStateChanged += AccountChanged;
+    protected override Task OnParametersSetAsync() => Load();
+    private void AccountChanged() => _ = InvokeAsync(Load);
+    private Task Retry() { _scope = null; return Load(); }
+
+    private async Task Load()
+    {
+        if (_disposed || _scope == (Account, DistributionId)) return;
+        _request?.Cancel();
+        _trial = null;
+        _error = null;
+        _scope = (Account, DistributionId);
+        StateHasChanged();
+        if (Account is null) return;
+        using var request = _request = new CancellationTokenSource();
+        try
+        {
+            var trial = await Client.GetAsync<KnowledgeCheckTrial>($"publications/{DistributionId}/trial", request.Token);
+            if (!request.IsCancellationRequested) _trial = trial;
+        }
+        catch (Exception ex) when (ex is KnowledgeCheckException or HttpRequestException or OperationCanceledException)
+        {
+            if (!request.IsCancellationRequested)
+                _error = ex is KnowledgeCheckException ? ex.Message : "Prøven kunne ikke hentes. Prøv igen.";
+        }
+        finally
+        {
+            if (_request == request) _request = null;
+            if (!_disposed && !request.IsCancellationRequested) StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Auth.AuthStateChanged -= AccountChanged;
+        _request?.Cancel();
+    }
+}

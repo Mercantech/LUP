@@ -97,9 +97,9 @@ public sealed partial class GitHubClassroomController
     [HttpPost("projects/{id:guid}/choose")]
     public async Task<IActionResult> ChooseProjectGit(Guid id, ChooseProjectRepository input, CancellationToken ct)
     {
-        if (!await new ProjectAccess(db).CanEditAsync(id, User, ct)) return NotFound();
         var git = new ProjectGitService(db, github);
-        if (await git.EnsureAsync(id, input, ct) is not { } repo) throw Failure(409, "Git mangler opsætning fra underviseren.");
+        if (!await git.WritableProjects(User).AnyAsync(p => p.Id == id, ct)) return NotFound();
+        if (await git.EnsureAsync(id, input, ct, User) is not { } repo) throw Failure(409, "Git mangler opsætning fra underviseren.");
         if (repo.Status == "pending") await git.SyncAsync(id, null, null, ct);
         return await ProjectGit(id, ct);
     }
@@ -180,9 +180,9 @@ public sealed partial class GitHubClassroomController
     [RequestSizeLimit(2 * 1024 * 1024)]
     public async Task<IActionResult> UpdateProjectReadme(Guid id, SaveProjectReadme edit, CancellationToken ct)
     {
-        if (!await new ProjectAccess(db).CanEditAsync(id, User, ct) ||
-            !await ProjectAccess.Active(db).AnyAsync(p => p.Id == id && !p.GitPaused, ct)) return NotFound();
-        var result = await new ProjectGitService(db, github).SyncReadmeAsync(id, edit, Subject, ct);
+        var git = new ProjectGitService(db, github);
+        if (!await git.WritableProjects(User).AnyAsync(p => p.Id == id, ct)) return NotFound();
+        var result = await git.SyncReadmeAsync(id, edit, Subject, ct, User);
         if (!await new ProjectAccess(db).CanReadAsync(id, User, ct)) return NotFound();
         return Ok(result);
     }

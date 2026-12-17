@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-17",
+  "title": "Hjælp gruppen og giv feedback i den daglige logbog",
+  "description": "Åbn gruppens projekt. Under Notesbog kan du som underviser redigere fælles sider, ændre omslag og vedhæfte filer i Kommentarer. Vælg elev og dato i projektlogbogen, skriv feedback og vælg Send feedback. Kun eleven og holdets undervisere kan se svaret. På Git og README kan du færdiggøre et manglende repovalg og redigere eller foreslå ændringer. Under Video og billede kan du tilføje en demovideo. Din hjælp i LUP udløser ingen elevbelønninger.",
+  "link": {
+    "path": "/projects/mine",
+    "label": "Åbn Mine projekter"
+  },
+  "after": {
+    "id": "projektvejledning",
+    "alt": "Underviserens feedback under en elevs daterede logbogsindlæg med knappen Send feedback."
+  }
+}

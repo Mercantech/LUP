@@ -57,7 +57,7 @@ public sealed partial class NotebookStorageMediaTests
             Assert.True(Value<NotebookDocumentContext>(await Notes(peer).Context(page.Id, default)).CanEdit);
             Assert.True(Value<NotebookDocumentContext>(await Notes(pupil).Context(page.Id, default)).CanEdit);
             var teacherView = Value<NotebookDocumentContext>(await Notes(teacher, true).Context(page.Id, default));
-            Assert.False(teacherView.CanEdit);
+            Assert.True(teacherView.CanEdit);
             Assert.True(teacherView.CanComment);
             Assert.False(teacherView.CanShare);
             if (page.Id != home.Id) Assert.Equal(home.Id, teacherView.Pages.Single(p => p.Id == page.Id).ParentPageId);
@@ -84,7 +84,11 @@ public sealed partial class NotebookStorageMediaTests
         var document = new AuthorizeNotionCollaboration($"notebook:{page.Id}");
         var grant = Value<NotionCollaborationAccess>(await Notes(peer).AuthorizeDocument(document, default));
         Assert.Equal(peer, grant.ProjectEditorSub);
-        Assert.IsType<NotFoundResult>(await Notes(teacher, true).AuthorizeDocument(document, default));
+        var teacherGrant = Value<NotionCollaborationAccess>(await Notes(teacher, true).AuthorizeDocument(document, default));
+        Assert.Equal(teacher, teacherGrant.ProjectEditorSub);
+        Assert.Equal("Underviser", teacherGrant.ProjectEditorRole);
+        Assert.Null(grant.ProjectEditorRole);
+        Assert.IsType<NotFoundResult>(await Notes(otherTeacher, true).AuthorizeDocument(document, default));
         var bytes = Encoding.ASCII.GetBytes("0000ftypisom00000000");
         var asset = Value<NotionAssetView>(await Media(pupil).Upload(page.Id,
             new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "bilag.mp4"), default));
@@ -139,6 +143,55 @@ public sealed partial class NotebookStorageMediaTests
         Assert.Equal(edit.StateBase64, restored.StateBase64);
         Assert.Equal(1, restored.Revision);
         Assert.IsType<ConflictObjectResult>(await Store().WriteState(page.Id, edit with { Fingerprint = new('c', 64) }, default));
+    }
+
+    [Fact]
+    public async Task Teacher_history_rechecks_the_active_hold_and_keeps_personal_pages_read_only()
+    {
+        var (duo, _) = await CreateProjectNotebooks();
+        var page = duo.Pages.Single(p => p.IsMyPage);
+        var auth = new AuthorizeNotionCollaboration($"notebook:{page.Id}");
+        var grant = Value<NotionCollaborationAccess>(await Notes(teacher, true).AuthorizeDocument(auth, default));
+        Assert.False(Value<NotebookDocumentContext>(await Notes(teacher, true).Context(pageId, default)).CanEdit);
+        var edit = Projection() with
+        {
+            LifecycleVersion = grant.LifecycleVersion,
+            Contributors = [new(pupil, "Alex"), new(grant.ProjectEditorSub, "Sofie", grant.ProjectEditorRole)]
+        };
+        Assert.IsType<ConflictObjectResult>(await Store().WriteState(page.Id, edit with
+            { Contributors = [new(otherTeacher, "Louise", "Underviser")] }, default));
+        Assert.IsType<OkObjectResult>(await Store().WriteState(page.Id, edit, default));
+        var revision = Assert.Single(Value<ProjectNotebookChange[]>(await Notes(peer).ProjectHistory(page.Id, default)));
+        Assert.Equal(new[] { "Alex", "Sofie (underviser)" }, revision.Contributors);
+        Assert.NotEqual(default, revision.SavedAtUtc);
+        await db.Forloeb.Where(f => f.CreatedBySub == teacher).ExecuteUpdateAsync(s => s.SetProperty(f => f.CreatedBySub, otherTeacher));
+        Assert.IsType<NotFoundResult>(await Notes(teacher, true).AuthorizeDocument(auth, default));
+        Assert.IsType<ConflictObjectResult>(await Store().WriteState(page.Id, edit with { Fingerprint = new('b', 64) }, default));
+        Assert.Single(await db.ProjectNotebookRevisions.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Project_comment_attachments_are_scoped_to_the_author_and_page_and_download_requires_access()
+    {
+        var (duo, _) = await CreateProjectNotebooks();
+        var home = duo.Pages.Single(p => p.MembershipId == null).Id;
+        var bytes = Encoding.UTF8.GetBytes("Eksempel på en test");
+        IFormFile File() => new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "test.txt");
+        Assert.IsType<NotFoundResult>(await Media(teacher, true).Upload(pageId, File(), default));
+        Assert.IsType<NotFoundResult>(await Media(otherTeacher, true).Upload(home, File(), default));
+        var asset = Value<NotionAssetView>(await Media(teacher, true).Upload(home, File(), default));
+        var input = new AddNotebookComment("Tilføj en test", asset.Id);
+        Assert.IsType<NotFoundResult>(await Notes(teacher, true).AddComment(duo.Pages.Single(p => p.IsMyPage).Id, input, default));
+        Assert.IsType<NotFoundResult>(await Notes(peer).AddComment(home, input, default));
+        Assert.IsType<NotFoundResult>(await Notes(teacher, true).AddComment(pageId, input, default));
+        var comment = Value<NotebookCommentView>(await Notes(teacher, true).AddComment(home, input, default));
+        Assert.Equal(asset.Id, comment.AttachmentId);
+        Assert.Equal("test.txt", comment.AttachmentName);
+        var visible = Assert.Single(Value<NotebookCommentView[]>(await Notes(peer).Comments(home, default)));
+        Assert.Equal(comment, visible);
+        Assert.IsType<OkObjectResult>(await Media(peer).Access(asset.Id, default));
+        Assert.IsType<NotFoundResult>(await Media(otherTeacher, true).Access(asset.Id, default));
+        Assert.IsType<NotFoundResult>(await Media(noor).Access(asset.Id, default));
     }
 
     [Fact]

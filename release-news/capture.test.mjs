@@ -201,9 +201,15 @@ test('project logbook has an editable personal day and a separate read-only clas
   const other = JSON.parse((await get(path + '?memberId=' + mine.members.find(m => !m.isMe).id)).body);
   assert.equal(other.canWrite, false);
   assert.notEqual(other.text, mine.text);
+  assert.equal(other.feedback.length, 0);
+  assert.equal(mine.feedback.length, 1);
+  const teacher = JSON.parse((await createCaptureFixtures('project-log-feedback')(path)).body);
+  assert.equal(teacher.canWrite, false);
+  assert.equal(teacher.canGiveFeedback, true);
+  assert.equal(teacher.feedback[0].teacherName, 'Sofie Dahl');
 });
 
-test('a managing teacher can preview a project image without video rights or external calls', async () => {
+test('a managing teacher can add video and preview a project image without submission rights or external calls', async () => {
   const scenario = scenarios.find(s => s.id === 'project-image-ai');
   const get = createCaptureFixtures(scenario.id);
   const project = JSON.parse((await get('/api/group-projects/' + ids.group)).body);
@@ -212,6 +218,7 @@ test('a managing teacher can preview a project image without video rights or ext
   assert.equal(project.canEdit, false);
   const permissions = JSON.parse((await get('/api/projects/group/' + ids.group + '/media')).body);
   assert.equal(permissions.canUploadImage, true);
+  assert.equal(permissions.canUploadVideo, true);
   assert.equal(permissions.canUpload, false);
   assert.ok(project.description.length > 0);
   const preview = await get('/api/projects/group/' + ids.group + '/cover-preview', 'POST');
@@ -275,7 +282,7 @@ test('project notebook shows the same group members and an independent shared ho
   assert.equal(book.pages.filter(p => !p.membershipId).length, 1);
   const home = JSON.parse(fixtureResponse(`/api/notebooks/pages/${book.pages[0].id}/context`).body);
   assert.equal(home.projectId, project.id);
-  assert.equal(home.canEdit, false);
+  assert.equal(home.canEdit, true);
   assert.equal(home.canComment, true);
   assert.deepEqual(book.pages.filter(p => p.membershipId).map(p => p.title), project.members);
 });
@@ -545,7 +552,9 @@ test('teacher tools preview the character tour without opening it on other visit
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 93);
+  assert.equal(scenarios.length, 95);
+  assert.equal(scenarios.find(s => s.id === 'teacher-trial').route, '/proev-som-elev');
+  assert.equal(scenarios.find(s => s.id === 'project-log-feedback').ready, '.log-feedback .send-feedback');
   assert.equal(scenarios.find(s => s.id === 'sql-joins-lab').route, '/sql/joins.html');
   assert.equal(scenarios.find(s => s.id === 'oplev-lup').route, '/oplev');
   assert.equal(scenarios.find(s => s.id === 'flyv-med-lupp').route, '/uden-panik');

@@ -1,3 +1,7 @@
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Contracts;
@@ -112,22 +116,62 @@ public sealed partial class ProjectGitService
         return repo;
     }
 
-    internal async Task<ProjectReadme> SyncReadmeAsync(Guid id, SaveProjectReadme? edit, Guid? editor, CancellationToken ct)
+    // A GitHub proposal can be merged, squashed or replayed after the teacher signs out.
+    // Hash the actual content, not the submitter of a later sync or a public commit's author.
+    private static string ContentHash(string text) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ReplaceLineEndings("\n").Trim())));
+
+    internal async Task<ProjectReadme> SyncReadmeAsync(Guid id, SaveProjectReadme? edit, Guid? editor, CancellationToken ct,
+        ClaimsPrincipal? user = null)
     {
         var repo = await db.ProjectRepositories.SingleOrDefaultAsync(r => r.ProjectId == id, ct);
         if (repo?.RepositoryId is not long repositoryId) throw new ClassroomGitHubException(409, "Projektets repository er endnu ikke klar.");
         if (repo.Status == "provisioning") throw new ClassroomGitHubException(409, "GitHub opdateres. Prøv igen om lidt.");
         var org = Credential(await db.ClassroomBindings.AsNoTracking().SingleAsync(b => b.Id == repo.BindingId, ct));
-        var author = !repo.IsPublic && editor.HasValue
+        var teacher = user != null && UserClaims.IsTeacher(user);
+        var author = !teacher && !repo.IsPublic && editor.HasValue
             ? await db.ProfileNames.Where(p => p.UserSub == editor).Select(p => p.DisplayName).SingleOrDefaultAsync(ct)
                 ?? await db.LearningGroupMembers.Where(m => m.GroupId == id && m.Membership.UserSub == editor)
                     .Select(m => m.Membership.DisplayName).FirstOrDefaultAsync(ct) ?? "Underviser"
             : "";
+        ProjectGitIntervention? intervention = null;
+        async Task BeforeWrite()
+        {
+            if (user == null) return;
+            if (editor is not Guid sub || sub != UserClaims.GetSub(user) ||
+                !await WritableProjects(user).AnyAsync(p => p.Id == id, ct))
+                throw new ClassroomGitHubException(403, "Du har ikke længere adgang til at ændre projektet.");
+            if (!teacher) return;
+            // Commit attribution before sending anything. A lost HTTP response or a racing
+            // background refresh must never turn a teacher's change into a pupil submission.
+            intervention = new()
+            {
+                Id = Guid.NewGuid(), ProjectId = id, TeacherSub = sub, RequestedUtc = DateTimeOffset.UtcNow,
+                Action = edit!.PullRequest ? "proposal" : "readme", ContentHash = ContentHash(edit.Text)
+            };
+            db.ProjectGitInterventions.Add(intervention);
+            await db.SaveChangesAsync(ct);
+        }
+
         var previousSha = repo.ReadmeSha;
         ProjectReadme result;
         try
         {
-            result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct, repo.IsPublic);
+            result = await github.ReadmeAsync(org, repositoryId, author, edit, repo.PullRequestNumber, ct, repo.IsPublic, BeforeWrite);
+            var pullNumber = int.TryParse(result.PullRequestUrl?.Split('/').Last(), out var number) ? number : (int?)null;
+            if (intervention != null)
+            {
+                if (result.Status == "blocked") intervention.ContentHash = null;
+                if (result.Status == "synced" && result.Text == edit!.Text ||
+                    result.Status == "approval" && edit!.PullRequest)
+                {
+                    intervention.ConfirmedUtc = result.CheckedUtc;
+                    intervention.PullRequestNumber = pullNumber;
+                }
+            }
+            var activity = db.ProjectGitInterventions.Where(a => a.ProjectId == id);
+            var teacherProposal = pullNumber.HasValue && (intervention?.PullRequestNumber == pullNumber ||
+                await activity.AnyAsync(a => a.PullRequestNumber == pullNumber, ct));
             if (result.Status == "missing" && (repo.ReadmeSha != null || repo.ReadmeStatus == "removed"))
                 result = result with { Status = "removed" };
             // A starter repository can already have a long README. Remember the first
@@ -138,28 +182,38 @@ public sealed partial class ProjectGitService
             // Keep the last common copy if the file disappears. Re-creation requires explicit confirmation.
             if (result.Sha != null)
             {
+                var fingerprint = ContentHash(result.Text!);
+                var match = (await activity.Where(a => a.ContentHash == fingerprint).ToArrayAsync(ct))
+                    .MaxBy(a => a.RequestedUtc);
+                repo.ReadmeByTeacher = match != null;
+                if (match != null)
+                {
+                    match.ConfirmedUtc ??= result.CheckedUtc;
+                    result = result with { Author = "Underviser", ChangedUtc = result.ChangedUtc ?? match.ConfirmedUtc };
+                }
                 repo.ReadmeText = result.Text;
                 repo.ReadmeAuthor = result.Author;
                 repo.ReadmeChangedUtc = result.ChangedUtc;
             }
             else if (repo.ReadmeText != null)
                 result = result with { Message = "README.md er slettet eller omdøbt på GitHub.", Text = repo.ReadmeText };
+            result = result with { TeacherEdit = repo.ReadmeByTeacher, TeacherProposal = teacherProposal };
             repo.ReadmeSha = result.Sha;
             repo.DefaultBranch = result.Branch;
             repo.ReadmeCheckedUtc = result.CheckedUtc;
             repo.PullRequestUrl = result.PullRequestUrl;
-            repo.PullRequestNumber = int.TryParse(result.PullRequestUrl?.Split('/').Last(), out var number) ? number : null;
+            repo.PullRequestNumber = pullNumber;
             repo.ReadmeStatus = result.Status;
         }
         catch (ClassroomGitHubException ex) when (ex.StatusCode != 400)
         {
             repo.ReadmeStatus = ex.StatusCode is 403 or 404 ? "access" : "error";
             result = new(repo.ReadmeStatus, repo.DefaultBranch, repo.ReadmeSha, repo.ReadmeText, repo.ReadmeAuthor,
-                repo.ReadmeChangedUtc, repo.ReadmeCheckedUtc, repo.PullRequestUrl, ex.Message);
+                repo.ReadmeChangedUtc, repo.ReadmeCheckedUtc, repo.PullRequestUrl, ex.Message, repo.ReadmeByTeacher);
         }
         // A refresh after changing the goal or resuming automation must not turn
         // old text into a new submission. Commit a new SHA and its receipt together.
-        var changed = result.Status == "synced" && result.Sha != null && previousSha != result.Sha
+        var changed = !teacher && !repo.ReadmeByTeacher && result.Status == "synced" && result.Sha != null && previousSha != result.Sha
             && result.Sha != repo.ReadmeBaselineSha && !string.IsNullOrWhiteSpace(result.Text) && repo.Status == "ready";
         await using var tx = changed && db.Database.CurrentTransaction == null
             ? await db.Database.BeginTransactionAsync(ct) : null;

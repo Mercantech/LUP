@@ -1,0 +1,224 @@
+@using Mercantec.Tech.Web.Pages.KnowledgeChecks
+
+<section class="trial-quiz panel" aria-label="Prøve af videnstjek">
+    <div class="trial-head">
+        <div>
+            <small>Prøv som elev</small>
+            <h2>@_quiz.Title</h2>
+        </div>
+        <button type="button" class="secondary trial-reset" @onclick="Reset">Nulstil prøve</button>
+    </div>
+    <p class="trial-hint">Dine svar findes kun i denne prøve. Holdets statistik og antal forsøg ændres ikke.</p>
+    @if (_quiz.Questions.Length == 0 || _invalid >= 0)
+    {
+        <p role="status">@(_invalid >= 0 ? $"Udfyld spørgsmål {_invalid + 1}, svarmuligheder og facit i kladden for at starte prøven." : "Tilføj et spørgsmål for at starte prøven.")</p>
+    }
+    else if (!_submitted)
+    {
+        var question = _quiz.Questions[_position];
+        var answer = _answers[_position];
+        <div class="trial-progress">
+            <label for="@_progress" aria-live="polite">Spørgsmål @(_position + 1) af @_answers.Length</label>
+            <progress id="@_progress" max="@_answers.Length" value="@_answers.Count(a => a.Answered)"></progress>
+        </div>
+        <fieldset @key="question.Id" disabled="@answer.Locked">
+            <legend><LiveQuizText Text="@question.Prompt" /></legend>
+            @if (question.Kind == "short")
+            {
+                <label class="field">Dit svar
+                    <textarea rows="3" maxlength="1000" @bind="answer.Text" @bind:event="oninput"></textarea>
+                </label>
+            }
+            else
+            {
+                <p class="trial-hint">@(question.Kind == "multiple" ? "Vælg alle de rigtige svar." : "Vælg ét svar.")</p>
+                @for (var index = 0; index < question.Options.Length; index++)
+                {
+                    var i = index;
+                    <label class="trial-answer">
+                        @if (question.Kind == "multiple")
+                        {
+                            <input type="checkbox" checked="@answer.Choices.Contains(i)" @onchange="e => answer.Toggle(i, e.Value is true)" />
+                        }
+                        else
+                        {
+                            <input type="radio" name="@_progress" value="@i" checked="@answer.Choices.Contains(i)" @onchange="() => answer.Select(i)" />
+                        }
+                        <LiveQuizText Text="@question.Options[i]" />
+                    </label>
+                }
+            }
+        </fieldset>
+        @if (answer.Locked)
+        {
+            @Feedback(_position)
+        }
+        <div class="trial-nav">
+            <button type="button" class="secondary trial-back" disabled="@(_position == 0)" @onclick="() => _position--">Forrige</button>
+            @if (_quiz.IsPractice && !answer.Locked && !question.ManualGrading)
+            {
+                <button type="button" class="secondary trial-check" disabled="@(!answer.Answered)" @onclick="() => answer.Locked = true">Tjek svar</button>
+            }
+            @if (_position < _answers.Length - 1)
+            {
+                <button type="button" class="action trial-next" @onclick="() => _position++">Næste</button>
+            }
+            else
+            {
+                <button type="button" class="action trial-submit" @onclick="Submit" disabled="@(!answer.Answered)">Aflever prøve</button>
+            }
+        </div>
+        @if (_position == _answers.Length - 1 && _answers.Any(a => !a.Answered))
+        {
+            <p class="trial-hint" role="status">Besvar alle spørgsmål inden aflevering. @_answers.Count(a => !a.Answered) mangler svar.</p>
+        }
+    }
+    else if (PendingGrading)
+    {
+        <p role="status">Afleveret. Dine kortsvar afventer vurdering.</p>
+        <section class="trial-grading" aria-label="Prøv at vurdere kortsvar">
+            <h3>Prøv at vurdere som underviser</h3>
+            @for (var index = 0; index < _answers.Length; index++)
+            {
+                var i = index;
+                var question = _quiz.Questions[i];
+                var answer = _answers[i];
+                @if (question.ManualGrading)
+                {
+                    <fieldset>
+                        <legend><LiveQuizText Text="@question.Prompt" /></legend>
+                        <p>@answer.Text</p>
+                        <label class="field">Vurder svar
+                            <select class="trial-mark" @bind="answer.ManualGrade">
+                                <option value="">Vælg vurdering</option>
+                                <option value="yes">Rigtigt</option>
+                                <option value="no">Forkert</option>
+                            </select>
+                        </label>
+                        <label class="field">Feedback til prøveeleven
+                            <textarea rows="2" maxlength="2000" @bind="answer.Comment" @bind:event="oninput"></textarea>
+                        </label>
+                    </fieldset>
+                }
+            }
+            <button type="button" class="secondary trial-grade" disabled="@(!AllGraded)" @onclick="() => _graded = true">Afslut prøvevurdering</button>
+        </section>
+    }
+    else if (_quiz.WaitForFeedback && !_released)
+    {
+        <p role="status">Afleveret. Du kan se resultatet, når din underviser frigiver facit.</p>
+        <button type="button" class="secondary trial-release" @onclick="() => _released = true">Frigiv facit i prøven</button>
+    }
+    else
+    {
+        <h3 class="trial-score" role="status">@_answers.Count(a => a.Correct == true) af @_answers.Length rigtige</h3>
+        @for (var i = 0; i < _answers.Length; i++)
+        {
+            @Feedback(i)
+        }
+        <button type="button" class="action" @onclick="Reset">Prøv igen</button>
+    }
+</section>
+
+@code {
+    [Parameter] public KnowledgeCheckTrial? Source { get; set; }
+    private static readonly KnowledgeCheckTrial Example = new("Git i et gruppeprojekt",
+    [
+        new(Guid.NewGuid(), "single", "Hvilken fil introducerer normalt projektet på GitHub?",
+            ["README.md", ".gitignore", "LICENSE"], [0], [], false,
+            "README.md forklarer typisk, hvad projektet gør, og hvordan man kommer i gang.", null),
+        new(Guid.NewGuid(), "multiple", "Hvilke to kommandoer bruger du til at oprette og sende et commit?",
+            ["git commit", "git status", "git push"], [0, 2], [], false,
+            "git commit gemmer ændringerne lokalt. git push sender dem til det fælles repo.", null),
+        new(Guid.NewGuid(), "short", "Hvilken kommando viser status for lokale ændringer?",
+            [], [], ["git status"], false, "git status viser også, hvilke filer der er klar til dit næste commit.", null)
+    ], false, false);
+
+    private readonly string _progress = $"trial-{Guid.NewGuid():N}";
+    private KnowledgeCheckTrial _quiz = default!;
+    private TrialAnswer[] _answers = [];
+    private int _position, _invalid;
+    private bool _submitted, _graded, _released;
+    private bool PendingGrading => !_graded && _quiz.Questions.Any(q => q.ManualGrading);
+    private bool AllGraded => _answers.All(a => a.Correct.HasValue);
+
+    protected override void OnParametersSet()
+    {
+        var quiz = Source ?? Example;
+        if (_quiz == quiz) return;
+        _quiz = quiz;
+        Reset();
+    }
+
+    private void Reset()
+    {
+        _invalid = Array.FindIndex(_quiz.Questions, q => !KnowledgeCheckScoring.IsReady(q));
+        _answers = _quiz.Questions.Select(q => new TrialAnswer(q)).ToArray();
+        _position = 0;
+        _submitted = _graded = _released = false;
+    }
+
+    private void Submit()
+    {
+        var missing = Array.FindIndex(_answers, a => !a.Answered);
+        if (missing < 0) _submitted = true;
+        else _position = missing;
+    }
+
+    private sealed class TrialAnswer(KnowledgeCheckQuestion question)
+    {
+        public SortedSet<int> Choices { get; } = [];
+        public string Text { get; set; } = "";
+        public string ManualGrade { get; set; } = "";
+        public string Comment { get; set; } = "";
+        public bool Locked { get; set; }
+        public bool Answered => question.Kind == "short" ? !string.IsNullOrWhiteSpace(Text) : Choices.Count > 0;
+        public bool? Correct => question.ManualGrading
+            ? ManualGrade switch { "yes" => true, "no" => false, _ => null }
+            : KnowledgeCheckScoring.IsCorrect(question, new KnowledgeCheckAnswer(question.Id, [.. Choices], Text));
+
+        public void Select(int option)
+        {
+            if (Locked) return;
+            Choices.Clear();
+            Choices.Add(option);
+        }
+        public void Toggle(int option, bool selected)
+        {
+            if (Locked) return;
+            if (selected) Choices.Add(option);
+            else Choices.Remove(option);
+        }
+    }
+
+    private RenderFragment Feedback(int i) => @<article class="trial-feedback">
+        @{
+            var q = _quiz.Questions[i];
+            var a = _answers[i];
+        }
+        <strong class="@(a.Correct == true ? "correct" : "incorrect")">@(a.Correct == true ? "Rigtigt" : "Forkert") · Spørgsmål @(i + 1)</strong>
+        @if (_submitted)
+        {
+            <p><LiveQuizText Text="@q.Prompt" /></p>
+        }
+        <p>Dit svar · @(q.Kind == "short" ? a.Text : string.Join(", ", a.Choices.Select(index => q.Options[index])))</p>
+        @if (a.Correct == false && !q.ManualGrading)
+        {
+            <p>Facit · @(q.Kind == "short" ? string.Join(" / ", q.AcceptedAnswers) : string.Join(", ", q.CorrectOptions.Select(index => q.Options[index])))</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(a.Comment)) { <p>@a.Comment</p> }
+        @if (!string.IsNullOrWhiteSpace(q.Explanation)) { <p><LiveQuizText Text="@q.Explanation" /></p> }
+        @if (q.OptionExplanations is { } explanations)
+        {
+            @foreach (var index in a.Choices.Where(n => !string.IsNullOrWhiteSpace(explanations.ElementAtOrDefault(n))))
+            {
+                <p><strong>@q.Options[index]</strong> · <LiveQuizText Text="@explanations[index]" /></p>
+            }
+        }
+        @if (q.LearnMoreUrl is { Length: > 0 } url && KnowledgeCheckScoring.IsSafeLink(url))
+        {
+            <a href="@url" target="_blank" rel="noopener noreferrer">@(string.IsNullOrWhiteSpace(q.LearnMoreTitle) ? "Læs mere" : q.LearnMoreTitle)</a>
+            @if (!string.IsNullOrWhiteSpace(q.LearnMoreDescription)) { <small>@q.LearnMoreDescription</small> }
+        }
+    </article>;
+}

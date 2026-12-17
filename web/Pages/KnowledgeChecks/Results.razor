@@ -13,6 +13,10 @@
             <h1>@(_report?.Publication.Title ?? "Holdresultater")</h1>
             @if (_report is not null) { <p>Holdresultater · @_report.Publication.HoldName</p> }
         </div>
+        @if (CanManage && _report is not null)
+        {
+            <a class="secondary" href="/videnstjek/@DistributionId/proev">Prøv som elev</a>
+        }
         @if (_report?.Publication is { FeedbackMode: "manual", FeedbackReleased: false })
         {
             @if (_confirmRelease)

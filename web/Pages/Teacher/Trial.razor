@@ -1,0 +1,92 @@
+@page "/proev-som-elev"
+@using Mercantec.Tech.Web.Learning
+@inject AuthService Auth
+@inject AuthRedirect Redirect
+@inject ViewAsStudentContext ViewAs
+@inject LearningClient Client
+@implements IDisposable
+
+<PageTitle>Prøv som elev · LUP</PageTitle>
+@if (!Allowed)
+{
+    <h1>Prøv som elev</h1>
+    <p>Testtilstanden er for undervisere.</p>
+}
+else if (_loading)
+{
+    <p role="status">Henter opgaven…</p>
+}
+else if (_error)
+{
+    <p role="alert">Du kan ikke afprøve denne opgave. Kontrollér din adgang til holdet.</p>
+    <a class="secondary" href="/proev-som-elev">Åbn testtilstanden med en eksempelopgave</a>
+}
+else
+{
+    <TeacherTrialWorkspace @key="(_scope, _reset)" Quest="_source" OnReset="Reset" />
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "quest")] public Guid? Quest { get; set; }
+    private bool Allowed => Auth.IsAuthenticated && Redirect.CurrentAppRole() == AppRole.Underviser;
+    private (string? Account, bool Allowed, bool Course, string? Student, Guid? AuthSub, Guid? TaskId)? _scope;
+    private bool _loading, _error;
+    private int _reset;
+    private QuestView? _source;
+    private CancellationTokenSource? _load;
+
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Changed;
+        ViewAs.Changed += Changed;
+    }
+
+    private void Reset() => _reset++;
+    private void Changed() => _ = InvokeAsync(async () =>
+    {
+        var pending = LoadAsync();
+        StateHasChanged();
+        await pending;
+        StateHasChanged();
+    });
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        // Refreshing credentials for the same teacher must not discard a trial in progress.
+        var scope = (Auth.Subject, Allowed, ViewAs.IsCoursePreview, ViewAs.LectioId, ViewAs.AuthSub, Quest);
+        if (_scope == scope) return;
+        _scope = scope;
+        _load?.Cancel();
+        _load?.Dispose();
+        _load = null;
+        _source = null;
+        _error = _loading = false;
+        if (!Allowed || Quest is not Guid id) return;
+        _loading = true;
+        var ct = (_load = new()).Token;
+        try
+        {
+            // Copy only the task definition. The simulation has no API client.
+            var source = await Client.Quest(id, ct);
+            if (ct.IsCancellationRequested) return;
+            if (source.Id == id && source.CanManage && (!ViewAs.IsActive || source.Published))
+                _source = source;
+            else _error = true;
+        }
+        catch (Exception ex) when (ex is LearningException or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            if (!ct.IsCancellationRequested) _error = true;
+        }
+        finally { if (!ct.IsCancellationRequested) _loading = false; }
+    }
+
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Changed;
+        ViewAs.Changed -= Changed;
+        _load?.Cancel();
+        _load?.Dispose();
+    }
+}

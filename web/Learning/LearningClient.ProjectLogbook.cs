@@ -23,6 +23,12 @@ public sealed partial class LearningClient
         return book;
     }
 
+    public async Task<ProjectLogbook> SendProjectLogFeedback(Guid projectId, AddProjectLogFeedback feedback, CancellationToken ct)
+    {
+        using var response = await http.PostAsJsonAsync($"group-projects/{projectId:D}/logbook/feedback", feedback, ct);
+        return await ReadLogbook(response, projectId, feedback.MemberId, feedback.Date, ct);
+    }
+
     private static async Task<ProjectLogbook> ReadLogbook(HttpResponseMessage response, Guid project, Guid? member, DateOnly? date, CancellationToken ct)
     {
         response.EnsureSuccessStatusCode();

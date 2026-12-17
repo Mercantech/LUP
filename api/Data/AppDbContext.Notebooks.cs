@@ -64,6 +64,7 @@ public partial class AppDbContext
         model.Entity<NotebookComment>(e =>
         {
             e.ToTable("notebook_comments"); e.HasKey(x => x.Id);
+            e.HasOne(x => x.Attachment).WithMany().HasForeignKey(x => x.AttachmentId).OnDelete(DeleteBehavior.Restrict);
             e.Property(x => x.Text).HasMaxLength(4000).IsRequired();
             e.HasOne<NotebookDocument>().WithMany().HasForeignKey(x => x.PageId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.PageId);

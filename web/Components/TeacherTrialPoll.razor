@@ -1,0 +1,99 @@
+<section class="trial-poll" aria-label="Prøveafstemning">
+    @if (Source is null)
+    {
+        <div class="trial-settings">
+            <label class="field">Svarform
+                <select @bind="_kind" @bind:after="Reset">
+                    @foreach (var kind in PollDesign.Kinds)
+                    {
+                        <option value="@kind">@PollDesign.Label(kind)</option>
+                    }
+                </select>
+            </label>
+            <label class="field">Vis resultatet
+                <select value="@(_kind == "text" ? "teacher" : _mode)" disabled="@(_kind == "text")" @onchange="ChangeMode">
+                    <option value="after-vote">Efter svar</option>
+                    <option value="closed">Efter afslutning</option>
+                    <option value="teacher">Kun underviser</option>
+                </select>
+            </label>
+        </div>
+    }
+    <div class="trial-info">
+        <p>Prøvestemmen og de fire eksempelsvar findes kun her.</p>
+        <button type="button" class="secondary trial-reset" @onclick="Reset">Nulstil prøve</button>
+    </div>
+    <PollSurface @key="_generation" Poll="_view" Preview="true" OnAnswer="Vote" />
+    @if (_view.HasResponded && _view.State == "open")
+    {
+        <div class="trial-footer">
+            <button type="button" class="secondary trial-close" @onclick="Close">Afslut prøveafstemning</button>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public PollView? Source { get; set; }
+    private PollView _view = default!;
+    private string _kind = "mood", _mode = "after-vote";
+    private int _generation;
+
+    protected override void OnParametersSet()
+    {
+        // Studio edits invalidate a vote. Refreshes of live counts must never import real answers.
+        var next = Template();
+        if (_view is null || _view.Id != next.Id || _view.HoldId != next.HoldId || _view.Kind != next.Kind
+            || _view.Question != next.Question || _view.ResultsMode != next.ResultsMode || !_view.Options.SequenceEqual(next.Options))
+            Reset();
+    }
+
+    private PollView Template()
+    {
+        var kind = Source?.Kind ?? _kind;
+        var options = Source?.Options ?? kind switch
+        {
+            "mood" => PollDesign.MoodNames,
+            "choice" => ["Git og GitHub", "Databaser", "Webudvikling"],
+            "scale" => ["1", "2", "3", "4", "5"],
+            _ => Array.Empty<string>()
+        };
+        return new(Source?.Id ?? Guid.Empty, Source?.HoldId ?? Guid.Empty, Source?.HoldName ?? "Testhold",
+            Source?.Question ?? PollDesign.Question(kind), kind, [.. options], "open",
+            kind == "text" ? "teacher" : Source?.ResultsMode ?? _mode, false, 5,
+            false, null, null, null, null, null, DateTime.UtcNow);
+    }
+
+    private void Reset()
+    {
+        _generation++;
+        _view = Template();
+    }
+
+    private void ChangeMode(ChangeEventArgs args)
+    {
+        _mode = args.Value?.ToString() ?? "after-vote";
+        Reset();
+    }
+
+    private void Vote(PollAnswer answer)
+    {
+        if (_view.State != "open") return;
+        _view = _view with { HasResponded = true, YourChoice = answer.Choice, YourText = answer.Text?.Trim() };
+        if (_view.ResultsMode == "after-vote") ShowCounts();
+    }
+
+    private void Close()
+    {
+        _view = _view with { State = "closed" };
+        if (_view.ResultsMode == "closed") ShowCounts();
+    }
+
+    private void ShowCounts()
+    {
+        if (_view.YourChoice is not int choice || choice < 0 || choice >= _view.Options.Length) return;
+        var counts = new int[_view.Options.Length];
+        foreach (var sample in new[] { 0, 1, 1, 2 }) counts[sample % counts.Length]++;
+        counts[choice]++;
+        _view = _view with { Counts = counts, TotalResponses = counts.Sum() };
+    }
+}

@@ -20,13 +20,16 @@
             var written = Book.WrittenDays.Contains(day);
             var draft = DraftDays.Contains(day);
             var status = draft ? "kladde" : written ? "log gemt" : day > Book.Today ? "fremtidig dag" : "ingen log";
+            var feedback = Book.FeedbackDays?.Contains(day) == true;
+            if (feedback) status += ", feedback";
             @if (active || written)
             {
                 <button type="button" data-date="@Iso(day)" class="day @(written ? "written" : "") @(draft ? "draft" : "")"
                         aria-label="@($"{day.ToString("D", Danish)}, {status}")" aria-pressed="@(day == Book.Date ? "true" : "false")"
                         aria-current="@(day == Book.Today ? "date" : null)" disabled="@Busy" @onclick="() => Select.InvokeAsync(day)">
                     @day.Day
-                    @if (written && !draft) { <UiIcon Name="check" /> }
+                    @if (feedback) { <UiIcon Name="message" /> }
+                    else if (written && !draft) { <UiIcon Name="check" /> }
                 </button>
             }
             else { <span class="outside" aria-hidden="true">@day.Day</span> }
@@ -34,6 +37,7 @@
     </div>
     <div class="key">
         <span><UiIcon Name="check" />Gemt</span>
+        @if (Book.FeedbackDays is { Length: > 0 }) { <span><UiIcon Name="message" />Feedback</span> }
         @if (DraftDays.Count > 0) { <span><i class="draft"></i>Kladde</span> }
     </div>
     <div class="date-tools">

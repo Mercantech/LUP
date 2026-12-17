@@ -115,6 +115,33 @@ public sealed class ProjectLogbookUiTests
     }
 
     [Fact]
+    public async Task Teacher_feedback_is_per_student_per_day_and_preserves_drafts_without_editing_the_log()
+    {
+        using var api = new LogApi { Teacher = true, Completed = true };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = Render(context, api);
+        Assert.True(page.WaitForElement(".send-feedback").HasAttribute("disabled"));
+        Assert.Empty(page.FindAll(".save-log"));
+        page.Find(".log-feedback textarea").Input("Se på sensorens målinger.");
+        page.Find($"[data-member='{api.Peer}']").Click();
+        page.WaitForAssertion(() => Assert.Equal("Balder skrev en test", page.Find(".read-text").TextContent));
+        Assert.Equal("", Text(page));
+        page.Find(".other-drafts button").Click();
+        page.WaitForAssertion(() => Assert.Equal("Se på sensorens målinger.", Text(page)));
+        page.Find(".send-feedback").Click();
+        page.WaitForAssertion(() => Assert.Contains("Se på sensorens målinger.", page.Find(".log-feedback article").TextContent));
+        Assert.Contains("Sofie", page.Find(".log-feedback article").TextContent);
+        Assert.Contains("feedback", page.Find(".day[aria-current=date]").GetAttribute("aria-label"));
+        var sent = Assert.Single(api.Feedback);
+        Assert.Equal((api.Owner, Today, 1), (sent.MemberId, sent.Date, sent.EntryVersion));
+        Assert.NotEqual(Guid.Empty, sent.RequestId);
+        Assert.Empty(api.Saves);
+        Assert.Equal("Dagens arbejde", page.Find(".read-text").TextContent);
+        page.Find("[data-date='2028-02-28']").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".log-feedback")));
+    }
+
+    [Fact]
     public async Task Conflict_loads_the_new_version_beside_the_unsaved_text_and_requires_an_explicit_choice()
     {
         using var api = new LogApi { NextFailure = HttpStatusCode.Conflict };
@@ -192,6 +219,7 @@ public sealed class ProjectLogbookUiTests
         public bool Paused { get; init; }
         public bool Completed { get; set; }
         public HttpStatusCode? NextFailure { get; set; }
+        public List<AddProjectLogFeedback> Feedback { get; } = [];
         public List<SaveProjectLog> Saves { get; } = [];
         public int Requests { get; private set; }
         public ProjectCard Card => new(Id, Guid.NewGuid(), Guid.NewGuid(), "H2", "", "", "Ugler", "", "Ugler", "", "",
@@ -204,10 +232,18 @@ public sealed class ProjectLogbookUiTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Requests++;
-            Assert.Equal($"/api/group-projects/{Id}/logbook", request.RequestUri!.AbsolutePath);
+            var feedback = request.Method == HttpMethod.Post;
+            Assert.Equal($"/api/group-projects/{Id}/logbook" + (feedback ? "/feedback" : ""), request.RequestUri!.AbsolutePath);
             var query = System.Web.HttpUtility.ParseQueryString(request.RequestUri.Query);
             var member = Guid.TryParse(query["memberId"], out var id) ? id : Owner;
             var day = query["date"] is string date ? DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture) : Today;
+            if (feedback)
+            {
+                var response = (await request.Content!.ReadFromJsonAsync<AddProjectLogFeedback>(ct))!;
+                Feedback.Add(response);
+                member = response.MemberId;
+                day = response.Date;
+            }
             var awarded = false;
             if (request.Method == HttpMethod.Put)
             {
@@ -238,7 +274,11 @@ public sealed class ProjectLogbookUiTests
                  new(Peer, "Balder", false, false, true, false), new(Former, "Viggo", false, true, true, false)],
                 member, day, !Teacher && member == Owner && day <= Today && day >= first, text, version, null,
                 member == Owner ? _saved.Keys.ToArray() : [Today], Completed && member == Owner ? [Today] : [],
-                member == Owner && Completed, 20, 10, AwardedNow: awarded);
+                member == Owner && Completed, 20, 10, AwardedNow: awarded,
+                Feedback: Feedback.Where(f => f.MemberId == member && f.Date == day)
+                    .Select(f => new ProjectLogFeedbackView("Sofie", DateTimeOffset.UtcNow, f.Text, f.EntryVersion)).ToArray(),
+                FeedbackDays: Feedback.Where(f => f.MemberId == member).Select(f => f.Date).ToArray(),
+                CanGiveFeedback: Teacher && version > 0 && member != Former && day <= Today && day >= first);
             return new(HttpStatusCode.OK) { Content = JsonContent.Create(result) };
         }
     }

@@ -19,6 +19,7 @@
                     <button type="button" disabled="@_busy" aria-expanded="@(expanded ? "true" : "false")" @onclick="() => Read(change.Revision)">
                         <UiIcon Name="chevron" />
                         <span><strong>@string.Join(", ", change.Contributors)</strong>
+                            @if (change.Activity != null) { <span> · @change.Activity</span> }
                             <time datetime="@change.SavedAtUtc.ToString("O")">@change.SavedAtUtc.ToLocalTime().ToString("d. MMM yyyy HH:mm:ss")</time>
                         </span>
                         <span>Version @change.Revision</span>

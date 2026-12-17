@@ -28,10 +28,11 @@ public sealed class NotebookAccess(AppDbContext db)
     {
         if (UserClaims.GetSub(user) is not Guid sub) return db.NotebookDocuments.Where(d => false);
         var teacher = UserClaims.IsTeacher(user);
-        var projects = new ProjectAccess(db).EditableProjects(user);
+        var access = new ProjectAccess(db);
+        var projects = teacher ? access.ManageableProjects(user) : access.EditableProjects(user);
         // Keep the outer query single-table so cover changes can still use ExecuteUpdate.
         var books = db.Notebooks.Where(n => n.ProjectId == null ? n.OwnerSub == sub :
-            !teacher && projects.Any(p => p.Id == n.ProjectId));
+            projects.Any(p => p.Id == n.ProjectId));
         return db.NotebookDocuments.Where(d => d.NotebookId == null ? d.Kind == "template" && teacher :
             books.Any(n => n.Id == d.NotebookId));
     }

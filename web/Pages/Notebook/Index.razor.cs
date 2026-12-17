@@ -6,6 +6,7 @@ using Mercantec.Tech.Web.Notebooks;
 using Mercantec.Tech.Web.Notion;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
@@ -49,6 +50,10 @@ public partial class Index
     private NotebookPageSummary[] _pages = [], _shared = [];
     private NotebookTemplateView[] _templates = [];
     private NotebookCommentView[] _comments = [];
+    private IBrowserFile? _commentFile;
+    private Guid? _uploadedCommentFile;
+    private Guid _commentPicker = Guid.NewGuid();
+    private bool _sendingComment;
     private NotebookShareView[] _shares = [];
     private NotebookUser[] _users = [];
     private NotionHold[] _holds = [];
@@ -155,7 +160,7 @@ public partial class Index
         _requests?.Cancel();
         await Unmount();
         _current = null; _mine = null; _project = null; _showHistory = false; _notebookId = null; _pages = []; _shared = []; _comments = []; _shares = []; _users = []; _graph = null;
-        _commentDrafts.Clear(); _comment = ""; _period = default;
+        _commentDrafts.Clear(); _comment = ""; ClearAttachment(); _period = default;
         _expandedPages.Clear(); _search = _templateSearch = _kind = _tag = "";
         _readNotifications.Clear(); _loadedNotebookAccess = null;
         if (CanUse) await Load(); else _loading = false;
@@ -440,11 +445,53 @@ public partial class Index
         _showComments = !_showComments;
         if (_showComments) _comments = await Client.Comments(_current.DocumentId, ct);
     });
+    private void ClearAttachment()
+    {
+        _commentFile = null;
+        _uploadedCommentFile = null;
+        _commentPicker = Guid.NewGuid();
+    }
+    private void PickAttachment(InputFileChangeEventArgs args)
+    {
+        if (_busy || _current is not { ProjectId: not null, CanEdit: true, CanComment: true }) return;
+        _error = null;
+        _uploadedCommentFile = null;
+        if (args.File.Size is <= 0 or > NotebookClient.MaxCommentBytes)
+        {
+            ClearAttachment();
+            _error = "Vælg en fil på højst 20 MiB.";
+        }
+        else _commentFile = args.File;
+    }
+    private async Task DownloadAttachment(Guid assetId) => await Work(async ct =>
+    {
+        var file = await Client.Attachment(assetId, ct);
+        if (ct.IsCancellationRequested || !file.DownloadUrl.StartsWith($"/api/notebooks/assets/{assetId:D}/content?", StringComparison.Ordinal)) return;
+        _lifecycle ??= await Js.InvokeAsync<IJSObjectReference>("import", "/js/notebook-lifecycle.js");
+        await _lifecycle.InvokeVoidAsync("downloadAttachment", file.DownloadUrl);
+    });
     private async Task AddComment() => await Work(async ct =>
     {
         if (_current?.CanComment != true || string.IsNullOrWhiteSpace(_comment)) return;
-        await Client.Comment(_current.DocumentId, _comment.Trim(), ct);
-        _comment = ""; _commentDrafts.Remove(_current.DocumentId); _comments = await Client.Comments(_current.DocumentId, ct);
+        var page = _current.DocumentId;
+        var text = _comment.Trim();
+        _sendingComment = true;
+        try
+        {
+            if (_commentFile is { } file && _uploadedCommentFile == null)
+            {
+                var asset = await Client.UploadCommentFile(page, file, ct);
+                if (ct.IsCancellationRequested || _current?.DocumentId != page) return;
+                _uploadedCommentFile = asset.Id;
+            }
+            await Client.Comment(page, text, ct, _uploadedCommentFile);
+            if (ct.IsCancellationRequested || _current?.DocumentId != page) return;
+            _comment = "";
+            ClearAttachment();
+            _commentDrafts.Remove(page);
+            _comments = await Client.Comments(page, ct);
+        }
+        finally { _sendingComment = false; }
     });
     private async Task ToggleShares() => await Work(async ct =>
     {
@@ -521,9 +568,11 @@ public partial class Index
         }
         else if (_sidebarMobile && staysInNotebook) SetSidebarOpen(false);
     }
-    private void DiscardCommentDrafts() { _comment = ""; _commentDrafts.Clear(); _error = null; }
+    private void DiscardCommentDrafts() { _comment = ""; _commentDrafts.Clear(); ClearAttachment(); _error = null; }
     private async Task<bool> CanLeave(bool metadata = true)
     {
+        if (_sendingComment) { _error = "Vent, mens kommentaren gemmes."; return false; }
+        if (_commentFile != null) { _error = "Send kommentaren, eller fjern bilaget, før du skifter side."; return false; }
         if (metadata && MetadataDirty) { _error = "Gem eller annullér ændringerne i sidens oplysninger, før du går videre."; return false; }
         if (_mounted && _editor is not null && await _editor.InvokeAsync<bool>("hasUnsavedChanges", _editorElement))
         { _error = "Vent på, at indhold og uploads er gemt i skyen. Hold fanen åben, hvis forbindelsen er afbrudt."; return false; }
@@ -593,7 +642,7 @@ public partial class Index
         await Unmount(); _current = null; _project = null; _showHistory = false; _notebookId = null; _pages = []; _total = 0; _comments = []; _graph = null; _loadedNotebookAccess = null;
         _shared = _shared.Where(p => p.Id != page).ToArray();
         _showComments = _showShares = _showGraph = false;
-        _commentDrafts.Remove(page); _comment = "";
+        _commentDrafts.Remove(page); _comment = ""; ClearAttachment();
         _error = "Adgangen til siden er trukket tilbage. Indholdet er lukket.";
     }
     [JSInvokable] public Task<string?> GetNotionToken() => CanUse ? Auth.GetValidAccessTokenAsync() : Task.FromResult<string?>(null);

@@ -18,7 +18,7 @@ else if (ViewAs.IsActive)
 }
 else if (_project is { } p)
 {
-    <main class="project" @key="p.Id">
+    <main class="project" @key="(p.Id, Auth.Subject, p.CanManage)">
         <nav class="crumbs" aria-label="Tilbage til hold og projekter">
             <a href="/projects/mine">Mine projekter</a><span>/</span>
             <a href="@WorkspaceNavigation.View(p.WorkspaceId, "projects")">@p.HoldName</a><span>/</span>
@@ -199,7 +199,7 @@ else { <p role="status">Henter projektet…</p> }
     private CancellationTokenSource _life = new();
     private int _load;
     protected override void OnInitialized() { Auth.AuthStateChanged += Changed; ViewAs.Changed += Changed; }
-    private void Changed() => _ = InvokeAsync(async () => { await Reload(); StateHasChanged(); });
+    private void Changed() => _ = InvokeAsync(async () => { var pending = Reload(); StateHasChanged(); await pending; StateHasChanged(); });
     protected override async Task OnParametersSetAsync()
     {
         await Reload();

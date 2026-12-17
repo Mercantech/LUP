@@ -76,15 +76,41 @@ public sealed partial class ProjectMediaTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Teacher_cover_rights_are_scoped_to_the_hold_and_never_grant_student_video_or_quest_uploads()
+    public async Task Teacher_media_rights_are_scoped_to_the_hold_and_never_grant_student_quest_uploads()
     {
         Assert.IsType<NotFoundResult>(await Media(otherTeacher).List(project, default));
         Assert.IsType<NotFoundResult>(await Media(otherTeacher).Upload(project, Guid.NewGuid(), "image", "Foto", null, File("a.png", [1]), default));
-        Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "video", "Demo", null, Video(), default));
+        Assert.IsType<NotFoundResult>(await Media(otherTeacher).Upload(project, Guid.NewGuid(), "video", "Demo", null, Video(), default));
         Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "video", "Demo", quest, Video(), default));
         Assert.IsType<NotFoundResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "image", "Foto", quest, File("a.png", [1]), default));
         Assert.IsType<BadRequestObjectResult>(await Media(teacher).Upload(project, Guid.NewGuid(), "image", "Foto", null, File("a.png", [1]), default));
         Assert.Empty(await db.ProjectMediaReceipts.ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task Teacher_video_is_viewable_but_never_submits_answers_or_completes_any_quest()
+    {
+        await ProjectQuestDefaults.EnsureAsync(db, hold, default);
+        var media = Media(teacher);
+        var id = Guid.NewGuid();
+        var permissions = Value<ProjectMediaView>(await media.List(project, default));
+        Assert.True(permissions.CanUploadVideo);
+        Assert.False(permissions.CanUpload);
+        ((ClaimsIdentity)media.User.Identity!).AddClaim(new("name", "Sofie Dahl"));
+        var received = Value<ProjectMediaStatus>(await media.Upload(project, id, "video", "Eksempel", null, Video(), default));
+        Assert.Equal("received", received.State);
+        await ConvertAsync(id);
+        await new ProjectMediaPublication(db).PublishAsync(project, id, default);
+        var item = Assert.Single(Value<ProjectMediaView>(await Media(ali).List(project, default)).Versions);
+        Assert.Equal("Sofie Dahl", item.Uploader);
+        Assert.Equal("video", item.Kind);
+        Assert.Empty(item.Participants);
+        Assert.Null(item.RevisionId);
+        Assert.Null(item.Quest);
+        Assert.Empty(await db.QuestGoldAwards.ToArrayAsync());
+        Assert.Empty(await db.SubmissionRevisions.ToArrayAsync());
+        Assert.True(await new FileAuthorization(db).CanReadAsync(await db.FileAssets.SingleAsync(), User(ali), default));
+        Assert.Equal("ready", Value<ProjectMediaStatus>(await media.Upload(project, id, "video", "Eksempel", null, Video(), default)).State);
     }
 
     [Fact]

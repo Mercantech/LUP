@@ -10,4 +10,4 @@ public sealed record ProjectMediaItem(Guid FileAssetId, string Kind, string Titl
     Guid? SubmissionId, Guid? RevisionId, ProjectVideoRule? Quest, string? Decision, DateTimeOffset? ApprovedAtUtc,
     ProjectMediaParticipant[] Participants, string[] Comments, Guid? ApprovalId = null, bool SubmittedByOthers = false);
 public sealed record ProjectMediaView(bool CanUpload, ProjectVideoRule[] Rules, ProjectMediaItem[] Versions, ProjectMediaStatus[] Uploads, bool AutomationPaused = false,
-    bool CanUploadImage = false);
+    bool CanUploadImage = false, bool CanUploadVideo = false);

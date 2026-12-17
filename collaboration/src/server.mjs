@@ -54,6 +54,7 @@ export function createCollaborationServer({
     const generation = context.authorizationGeneration ?? 0;
     context.pendingAuthorization ??= api.authorize(documentName, context.token).then(permission => {
       if (generation !== (context.authorizationGeneration ?? 0) || (permission.lifecycleVersion ?? 0) !== documentLifecycleFromName(documentName)) throw DENIED;
+      if (context.projectEditorSub !== permission.projectEditorSub || context.projectEditorRole !== permission.projectEditorRole) throw DENIED;
       const changed = context.canEdit !== permission.canEdit;
       context.expiresAt = permission.expiresAt;
       context.canRead = permission.canRead;
@@ -354,7 +355,9 @@ export function createCollaborationServer({
       lastEditors.set(document, editorName);
       if (context?.canEdit && context.projectEditorSub) {
         const contributors = projectContributors.get(document) ?? new Map();
-        contributors.set(context.projectEditorSub, { sub: context.projectEditorSub, name: editorName ?? '' });
+        contributors.set(context.projectEditorSub, {
+          sub: context.projectEditorSub, name: editorName ?? '', role: context.projectEditorRole
+        });
         projectContributors.set(document, contributors);
       }
     },

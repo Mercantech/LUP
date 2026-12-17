@@ -24,10 +24,18 @@
             @if (remote.ChangedUtc != null) { <span>@remote.Author @remote.ChangedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> }
             @if (remote.Branch != null) { <span><UiIcon Name="branch" />@remote.Branch</span> }
         </div>
+        @if (CanManage && CanEdit)
+        {
+            <p class="gh-detail teacher-guidance">Du skriver som underviser. Vælg et ændringsforslag, hvis gruppen skal gennemgå teksten før udgivelse. Dine ændringer udløser ingen elevbelønninger.</p>
+        }
+        else if (remote.TeacherEdit && remote.Sha != null)
+        {
+            <p class="gh-detail">Denne version er fra en underviser. Skriv og gem jeres egen version for at få ord med i optællingen.</p>
+        }
         @if (remote.Message != null) { <p role="alert">@remote.Message</p> }
         @if (RepoUrl(remote.PullRequestUrl) is { } pr && int.TryParse(pr.Split('/').Last(), out var number))
         {
-            <p><a href="@($"{RepositoryUrl}/pull/{number}")" target="_blank" rel="noopener noreferrer">Se ændringsforslag på GitHub ↗</a> · Herunder vises teksten på standardgrenen.</p>
+            <p><a href="@($"{RepositoryUrl}/pull/{number}")" target="_blank" rel="noopener noreferrer">@(remote.TeacherProposal ? "Se underviserens ændringsforslag på GitHub" : "Se ændringsforslag på GitHub") ↗</a> · Herunder vises teksten på standardgrenen.</p>
         }
         @if (_editing)
         {
@@ -70,7 +78,7 @@
                     <button class="action" type="button" disabled="@(Busy || !CanEdit || !Dirty || Unresolved)" @onclick="() => Save(false)">
                         @(IsPublic ? "Udgiv README på GitHub" : _baseSha == null ? "Opret README.md" : "Gem på GitHub")
                     </button>
-                    @if (remote.Sha != null || remote.Status == "blocked")
+                    @if (CanManage || remote.Sha != null || remote.Status == "blocked")
                     {
                         <button class="secondary" type="button" disabled="@(Busy || !CanEdit || !Dirty || Unresolved)" @onclick="() => Save(true)">@(IsPublic ? "Opret offentligt ændringsforslag" : "Opret ændringsforslag")</button>
                     }
@@ -108,6 +116,7 @@
     [Parameter, EditorRequired] public Guid ProjectId { get; set; }
     [Parameter, EditorRequired] public string RepositoryUrl { get; set; } = "";
     [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public bool CanManage { get; set; }
     [Parameter] public bool IsPublic { get; set; }
     private sealed record Draft(string? Sha, string Branch, string Text, string Source);
     private string _source = "";

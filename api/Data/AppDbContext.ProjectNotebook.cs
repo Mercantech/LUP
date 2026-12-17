@@ -5,6 +5,7 @@ namespace Mercantec.Tech.Api.Data;
 
 public partial class AppDbContext
 {
+    public DbSet<ProjectLogFeedback> ProjectLogFeedback => Set<ProjectLogFeedback>();
     public DbSet<ProjectLogEntry> ProjectLogEntries => Set<ProjectLogEntry>();
     public DbSet<ProjectNotebookRevision> ProjectNotebookRevisions => Set<ProjectNotebookRevision>();
 
@@ -35,6 +36,14 @@ public partial class AppDbContext
             e.HasIndex(x => x.AuthorSub);
             e.HasOne<NotebookDocument>().WithMany().HasForeignKey(x => x.PageId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<LearningQuest>().WithMany().HasForeignKey(x => x.QuestId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<ProjectLogFeedback>(e =>
+        {
+            e.ToTable("project_log_feedback");
+            e.HasKey(x => new { x.PageId, x.Day, x.TeacherSub, x.RequestId });
+            e.Property(x => x.Text).HasMaxLength(Mercantec.Tech.Contracts.AddProjectLogFeedback.MaxLength);
+            e.Property(x => x.TeacherName).HasMaxLength(200);
+            e.HasOne<ProjectLogEntry>().WithMany().HasForeignKey(x => new { x.PageId, x.Day }).OnDelete(DeleteBehavior.Cascade);
         });
         model.Entity<ProjectNotebookRevision>(e =>
         {

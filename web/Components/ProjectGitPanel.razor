@@ -107,6 +107,10 @@
                         {
                             <fieldset disabled="@Busy">
                                 <legend>Vælg startpunkt for hele gruppen</legend>
+                                @if (CanManage)
+                                {
+                                    <p>Du vælger som underviser på vegne af @GroupName. Valget registreres i LUP.</p>
+                                }
                                 @if (git.AllowEmpty)
                                 {
                                     <label class="choice">
@@ -137,7 +141,7 @@
                     {
                         <p class="panel">Filerne er private. Bekræft din GitHub-konto under Gruppens adgang for at se dem.</p>
                     }
-                    <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="git.CanEdit" IsPublic="git.IsPublic"
+                    <ProjectReadmeEditor @key="ProjectId" ProjectId="ProjectId" CanEdit="git.CanEdit" CanManage="CanManage" IsPublic="git.IsPublic"
                         RepositoryUrl="@url" />
                 }
             </div>
@@ -183,7 +187,7 @@
                                 }
                             </div>
                         }
-                        @if (git.CanEdit && git.Members.Any(m => m.IsMe))
+                        @if (git.CanEdit && !CanManage && git.Members.Any(m => m.IsMe))
                         {
                             @if (git.Members.Any(m => m.IsMe && m.Status == "invited"))
                             {
@@ -221,6 +225,10 @@
                         </nav>
                         <div class="repo-meta">
                             <span>@(git.Template == null ? "Standardrepo" : $"Fra skabelonen {git.Template}")</span>
+                            @if (git.TeacherChoiceUtc is { } chosen)
+                            {
+                                <small>Valgt af underviser @chosen.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                            }
                             @if (canRename && _expectedName == null)
                             {
                                 <button class="secondary" type="button" disabled="@Busy" @onclick="() => BeginRename(git.FullName!)">Omdøb repo</button>

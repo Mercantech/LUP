@@ -42,6 +42,8 @@ public sealed record KnowledgeCheckHistory(Guid PublicationId, Guid AttemptId, s
 public sealed record KnowledgeCheckIndex(KnowledgeCheckOwned[] Owned, KnowledgeCheckPublicationView[] Publications,
     KnowledgeCheckHistory[] History, KnowledgeCheckHold[] Holds);
 
+public sealed record KnowledgeCheckTrial(string Title, KnowledgeCheckQuestion[] Questions, bool WaitForFeedback, bool IsPractice);
+
 public sealed record KnowledgeCheckStart(Guid? RequestId = null);
 
 public sealed record KnowledgeCheckAnswer(Guid QuestionId, int[] SelectedOptions, string? Text);

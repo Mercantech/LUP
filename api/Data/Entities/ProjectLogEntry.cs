@@ -12,3 +12,15 @@ public sealed class ProjectLogEntry
     public DateTimeOffset UpdatedAtUtc { get; set; }
     public Guid? QuestId { get; set; }
 }
+
+public sealed class ProjectLogFeedback
+{
+    public Guid PageId { get; set; }
+    public DateOnly Day { get; set; }
+    public Guid RequestId { get; set; }
+    public Guid TeacherSub { get; set; }
+    public string TeacherName { get; set; } = "";
+    public string Text { get; set; } = "";
+    public int EntryVersion { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+}

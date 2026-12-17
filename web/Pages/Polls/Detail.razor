@@ -13,13 +13,27 @@ else if (!Auth.IsAuthenticated) { <p><a href="@Auth.LoginPath()">Log ind</a> for
 else
 {
     <div class="@(Presenter && MayManage ? "poll-presenter" : "poll-session")">
-        <nav class="poll-session-nav"><a href="@BackHref">‹ Tilbage til holdets afstemninger</a>@if (MayManage) { <span class="poll-live-note"><i></i>Opdaterer hver 6. sekund</span> }</nav>
+        <nav class="poll-session-nav"><a href="@BackHref">‹ Tilbage til holdets afstemninger</a>@if (MayManage && !_trial) { <span class="poll-live-note"><i></i>Opdaterer hver 6. sekund</span> }</nav>
         @if (_error is not null) { <div class="poll-error" role="alert">@_error <button type="button" class="secondary" @onclick="Load">Prøv igen</button></div> }
         @if (_poll is not null)
         {
-            @if (ViewAs.IsActive) { <p class="poll-inline-note">Elevvisning. Svar på afstemninger afgives fra elevens egen konto.</p> }
-            <PollSurface Poll="DisplayPoll!" Preview="ViewAs.IsActive" ResultsOnly="MayManage" Busy="_busy" OnAnswer="Answer" @key="@($"{_poll.Id}:{ViewAs.IsActive}")" />
-            @if (MayManage) { <div class="poll-session-actions">@if (!Presenter) { <a class="secondary" href="@PresenterHref"><UiIcon Name="screen" />Åbn tavlevisning</a> }<button type="button" class="@(_poll.State == "open" ? "secondary" : "action")" disabled="@_busy" @onclick="ToggleState">@(_poll.State == "open" ? "Afslut afstemning" : "Åbn for svar")</button><span>@(_poll.State == "open" ? "Holdets medlemmer kan svare nu." : "Der modtages ingen svar, mens afstemningen er lukket.")</span></div> }
+            @if (MayManage && !Presenter)
+            {
+                <div class="poll-session-actions">
+                    <button type="button" class="secondary" aria-pressed="@DemoWorld.Pressed(_trial)" @onclick="() => _trial = !_trial">
+                        <UiIcon Name="eye" />@(_trial ? "Tilbage til afstemningen" : "Prøv som elev")
+                    </button>
+                </div>
+            }
+            @if (ViewAs.IsActive || (MayManage && _trial && !Presenter))
+            {
+                <TeacherTrialPoll Source="_poll" />
+            }
+            else
+            {
+                <PollSurface Poll="_poll" ResultsOnly="MayManage" Busy="_busy" OnAnswer="Answer" @key="_poll.Id" />
+            }
+            @if (MayManage && (!_trial || Presenter)) { <div class="poll-session-actions">@if (!Presenter) { <a class="secondary" href="@PresenterHref"><UiIcon Name="screen" />Åbn tavlevisning</a> }<button type="button" class="@(_poll.State == "open" ? "secondary" : "action")" disabled="@_busy" @onclick="ToggleState">@(_poll.State == "open" ? "Afslut afstemning" : "Åbn for svar")</button><span>@(_poll.State == "open" ? "Holdets medlemmer kan svare nu." : "Der modtages ingen svar, mens afstemningen er lukket.")</span></div> }
         }
         else if (_error is null) { <p class="poll-loading" role="status">Henter afstemningen…</p> }
     </div>
@@ -38,7 +52,7 @@ else
     private Task? _polling;
     private bool Presenter => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("teacher/", StringComparison.Ordinal);
     private bool MayManage => _poll?.CanManage == true && !ViewAs.IsActive;
-    private PollView? DisplayPoll => ViewAs.IsActive && _poll is not null ? _poll with { CanManage = false, HasResponded = false, YourChoice = null, YourText = null, TotalResponses = null, Counts = null, Texts = null } : _poll;
+    private bool _trial;
     private string BackHref => _context?.View("polls") ?? (_poll is not null ? WorkspaceNavigation.Hold(_poll.HoldId, "polls") : "/courses");
     private string PresenterHref => WorkspaceNavigation.Poll(PollId, _context?.WorkspaceId, _context?.CourseId, _poll?.HoldId, present: true);
     private static Guid? Id(string? value) => Guid.TryParse(value, out var id) && id != Guid.Empty ? id : null;
@@ -49,10 +63,10 @@ else
     private async Task SyncScope()
     {
         if (_life.IsCancellationRequested) return;
-        var key = $"{Auth.Subject}:{Auth.IsAuthenticated}:{ViewAs.IsActive}:{PollId}:{WorkspaceQuery}:{CourseQuery}:{HoldQuery}";
+        var key = $"{Auth.Subject}:{Auth.IsAuthenticated}:{ViewAs.IsActive}:{Presenter}:{PollId}:{WorkspaceQuery}:{CourseQuery}:{HoldQuery}";
         if (_scopeKey == key) return;
         _requests.Cancel(); _requests.Dispose(); _requests = CancellationTokenSource.CreateLinkedTokenSource(_life.Token);
-        _scopeKey = key; _poll = null; _context = null; _error = null; _loading = _busy = false;
+        _scopeKey = key; _trial = false; _poll = null; _context = null; _error = null; _loading = _busy = false;
         await Load();
     }
     private async Task Poll() { try { using var timer = new PeriodicTimer(TimeSpan.FromSeconds(6)); while (await timer.WaitForNextTickAsync(_life.Token)) if (!_busy) await InvokeAsync(Load); } catch (OperationCanceledException) { } }
@@ -78,7 +92,7 @@ else
     }
     private async Task Answer(PollAnswer answer)
     {
-        if (_busy || ViewAs.IsActive || _poll is null || _poll.CanManage || _poll.State != "open") return;
+        if (_busy || _trial || ViewAs.IsActive || _poll is null || _poll.CanManage || _poll.State != "open") return;
         _busy = true; var key = _scopeKey; var ct = _requests.Token;
         try { var poll = await Client.Answer(PollId, answer, ct); if (key == _scopeKey && !ct.IsCancellationRequested) { _poll = poll; _error = null; } }
         catch (Exception ex) when (ex is PollException or HttpRequestException or OperationCanceledException) { if (key == _scopeKey && !ct.IsCancellationRequested) _error = ex is PollException ? ex.Message : "Svaret kunne ikke gemmes. Prøv igen."; }
@@ -86,7 +100,7 @@ else
     }
     private async Task ToggleState()
     {
-        if (_busy || !MayManage || _poll is null) return;
+        if (_busy || _trial || !MayManage || _poll is null) return;
         _busy = true; var key = _scopeKey; var ct = _requests.Token;
         try { var poll = await Client.State(PollId, _poll.State == "open" ? "closed" : "open", ct); if (key == _scopeKey && !ct.IsCancellationRequested) { _poll = poll; _error = null; } }
         catch (Exception ex) when (ex is PollException or HttpRequestException or OperationCanceledException) { if (key == _scopeKey && !ct.IsCancellationRequested) _error = ex is PollException ? ex.Message : "Afstemningen kunne ikke ændres. Prøv igen."; }

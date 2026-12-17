@@ -1,0 +1,19 @@
+.trial-submission, .trial-draft, .trial-review { display: grid; gap: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.trial-submission :is(h3,p,.field,blockquote) { margin: 0; }
+.trial-submission :is(small,.trial-detail,.trial-actions span) { font-size: .88rem; color: var(--muted); }
+.trial-attachment, .trial-actions, .trial-status, .trial-receipt {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+.trial-status, .trial-attachment { justify-content: space-between; }
+.trial-draft { border: 0; margin: 0; padding: 0; }
+.trial-draft ::deep input[type="file"] { width: 100%; max-width: 100%; }
+.trial-text { white-space: pre-wrap; }
+.trial-receipt, .trial-review, .trial-revision { border: 1px solid var(--rule); border-radius: .75rem; padding: 1rem; }
+.trial-receipt, .trial-review { background: var(--tint); }
+.trial-receipt strong { display: block; color: var(--blue); }
+.trial-revision > :is(p,blockquote) { margin-top: .75rem; }
+.trial-revision summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+.trial-revision blockquote { padding: .5rem 1rem; border-inline-start: 3px solid var(--blue); }

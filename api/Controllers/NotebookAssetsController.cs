@@ -98,7 +98,7 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
                 Path = "/api/notebooks/assets", Expires = expires, IsEssential = true
             });
         }
-        var ticket = tickets.Protect(JsonSerializer.Serialize(new MediaTicket(id, sub, UserClaims.IsTeacher(User), expires, project)));
+        var ticket = tickets.Protect(JsonSerializer.Serialize(new MediaTicket(id, sub, UserClaims.IsTeacher(User), expires, project, UserClaims.IsAdmin(User))));
         var url = $"/api/notebooks/assets/{id}/content?ticket={Uri.EscapeDataString(ticket)}";
         Response.Headers.CacheControl = "private, no-store";
         return Ok(new NotionAssetAccess(url, url + "&download=true", expires, asset.OriginalName,
@@ -176,11 +176,11 @@ public sealed class NotebookAssetsController(AppDbContext db, NotebookAccess acc
             if (data.Project && (!Request.Cookies.TryGetValue(BrowserCookie, out var proof)
                 || browsers.Unprotect(proof) != data.UserSub.ToString("N"))) return null;
             var claims = new List<Claim> { new("sub", data.UserSub.ToString()) };
-            if (data.Teacher) claims.Add(new(ClaimTypes.Role, "Underviser"));
+            if (data.Teacher) claims.Add(new(ClaimTypes.Role, data.Admin ? "Admin" : "Underviser"));
             return new(new ClaimsIdentity(claims, "notebook-media-ticket"));
         }
         catch (Exception ex) when (ex is System.Security.Cryptography.CryptographicException or JsonException or FormatException) { return null; }
     }
 
-    private sealed record MediaTicket(Guid AssetId, Guid UserSub, bool Teacher, DateTimeOffset ExpiresAtUtc, bool Project = false);
+    private sealed record MediaTicket(Guid AssetId, Guid UserSub, bool Teacher, DateTimeOffset ExpiresAtUtc, bool Project = false, bool Admin = false);
 }

@@ -19,6 +19,7 @@ public partial class AppDbContext
             e.Property(x => x.State).HasMaxLength(32);
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Kind).HasMaxLength(8);
+            e.Property(x => x.TeacherName).HasMaxLength(200);
             e.Property(x => x.Hash).HasMaxLength(64);
             e.HasOne<GroupProject>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Restrict);
         });

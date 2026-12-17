@@ -67,6 +67,37 @@ public sealed class KnowledgeChecksControllerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyTheManagerCanTrialThePublishedSnapshotWithoutAttemptsOrReleasingAnswers()
+    {
+        var teacher = As(_teacher, true);
+        var original = Choice();
+        var draft = Read<KnowledgeCheckDraftView>(await teacher.Create(Draft(original), default));
+        var assigned = Read<KnowledgeCheckPublicationView>(await teacher.Publish(draft.Id, new(_hold, 1, "manual"), default));
+        var free = Read<KnowledgeCheckPublicationView>(await teacher.Publish(draft.Id, new(null, null, "after-submit"), default));
+        Read<KnowledgeCheckDraftView>(await teacher.Update(draft.Id, Draft(Choice() with { CorrectOptions = [1] }), default));
+
+        Assert.IsType<UnauthorizedResult>(await As(null).GetTrial(assigned.Id, default));
+        Assert.IsType<ForbidResult>(await As(_student).GetTrial(assigned.Id, default));
+        Assert.IsType<ForbidResult>(await As(_student).GetTrial(free.Id, default));
+        Assert.IsType<NotFoundResult>(await As(_otherTeacher, true).GetTrial(assigned.Id, default));
+        Assert.IsType<NotFoundResult>(await As(_otherTeacher, true).GetTrial(free.Id, default));
+
+        var trial = Read<KnowledgeCheckTrial>(await teacher.GetTrial(assigned.Id, default));
+        Assert.True(trial.WaitForFeedback);
+        Assert.False(trial.IsPractice);
+        Assert.Equal(original.Id, Assert.Single(trial.Questions).Id);
+        Assert.Equal(original.CorrectOptions, trial.Questions[0].CorrectOptions);
+        var practice = Read<KnowledgeCheckTrial>(await teacher.GetTrial(free.Id, default));
+        Assert.True(practice.IsPractice);
+        Assert.False(practice.WaitForFeedback);
+        Assert.Empty(await _db.KnowledgeCheckAttempts.ToArrayAsync());
+        Assert.False((await _db.KnowledgeCheckPublications.AsNoTracking().SingleAsync(p => p.Id == assigned.Id)).FeedbackReleased);
+        var attempt = Read<KnowledgeCheckAttemptView>(await As(_student).StartAttempt(assigned.Id, new(), null, null, default));
+        Assert.Null(attempt.Results);
+        Assert.DoesNotContain(original.Explanation, JsonSerializer.Serialize(attempt));
+    }
+
+    [Fact]
     public async Task AttemptsResumeGradeAndProtectFeedbackUntilReleased()
     {
         var single = Choice() with

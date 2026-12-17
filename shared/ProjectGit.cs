@@ -27,7 +27,8 @@ public sealed record ProjectGitFile(string Branch, string Path, string Text)
 }
 public sealed record ProjectGitState(string Status, string? Error, string? FullName, string? Url, string? DefaultBranch,
     string? Template, bool AllowEmpty, ProjectGitTemplate[] Templates, int Version, ProjectGitMember[] Members, bool CanEdit,
-    bool CanRenameRepository = false, string? SuggestedFullName = null, bool IsPublic = false);
+    bool CanRenameRepository = false, string? SuggestedFullName = null, bool IsPublic = false, DateTimeOffset? TeacherChoiceUtc = null);
 public sealed record SaveProjectReadme(string? Sha, string Branch, string Text, bool PullRequest = false);
 public sealed record ProjectReadme(string Status, string? Branch, string? Sha, string? Text, string? Author,
-    DateTimeOffset? ChangedUtc, DateTimeOffset? CheckedUtc, string? PullRequestUrl, string? Message);
+    DateTimeOffset? ChangedUtc, DateTimeOffset? CheckedUtc, string? PullRequestUrl, string? Message,
+    bool TeacherEdit = false, bool TeacherProposal = false);

@@ -41,9 +41,12 @@ public sealed partial class NotebooksController
                 && (before == null || r.Revision < before)).OrderByDescending(r => r.Revision).Take(20)
             .Select(r => new { r.Revision, r.SavedAtUtc, r.ContributorsJson }).ToArrayAsync(ct);
         NoCache();
-        return Ok(rows.Select(r => new ProjectNotebookChange(r.Revision, r.SavedAtUtc,
-            (JsonSerializer.Deserialize<ProjectNotebookContributor[]>(r.ContributorsJson) ?? [])
-                .Select(c => c.Name).ToArray())).ToArray());
+        return Ok(rows.Select(r =>
+        {
+            var actors = JsonSerializer.Deserialize<ProjectNotebookContributor[]>(r.ContributorsJson) ?? [];
+            return new ProjectNotebookChange(r.Revision, r.SavedAtUtc, actors.Select(c => c.Name).ToArray(),
+                actors.FirstOrDefault()?.Activity);
+        }).ToArray());
     }
 
     [HttpGet("pages/{id:guid}/project-history/{revision:long}")]

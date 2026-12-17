@@ -157,6 +157,45 @@ public sealed class NotebookCoverTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Project_teacher_can_upload_and_generate_page_covers_only_for_their_active_hold()
+    {
+        var hold = new Hold { Id = Guid.NewGuid(), Name = "H3", Forloeb = new()
+            { Id = Guid.NewGuid(), Name = "Programmering", CreatedBySub = teacher } };
+        var group = new LearningGroup { Id = Guid.NewGuid(), Name = "Duo", HoldId = hold.Id, Members = [
+            new() { Membership = new() { Id = Guid.NewGuid(), Hold = hold, UserSub = owner, DisplayName = "Ali" } }] };
+        db.LearningGroups.Add(group);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var page = await db.NotebookDocuments.SingleAsync(d => d.Notebook!.ProjectId == group.Id && d.Kind == "project");
+        const string kind = "notebook-page";
+        var editor = Covers(teacher, isTeacher: true);
+        Assert.IsType<NotFoundResult>(await editor.Generate(kind, noteId, default));
+        Assert.IsType<NotFoundResult>(await Covers(bookReader, isTeacher: true).Generate(kind, page.Id, default));
+        Assert.Empty(generator.Requests);
+        var first = Value<NotebookCoverView>(await editor.Generate(kind, page.Id, default));
+        Assert.Single(generator.Requests);
+        Assert.IsType<FileContentResult>(await Covers(owner).Get(kind, page.Id, default, version: first.CoverId));
+        using var bitmap = new SKBitmap(8, 8);
+        bitmap.Erase(SKColors.RoyalBlue);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var content = new MemoryStream(encoded.ToArray());
+        var upload = new FormFile(content, 0, content.Length, "file", "cover.png");
+        var second = Value<NotebookCoverView>(await editor.Upload(kind, page.Id, upload, default));
+        Assert.NotEqual(first.CoverId, second.CoverId);
+        Value<NotebookCoverView>(await editor.Remove(kind, page.Id, default));
+        var notes = new NotebooksController(db, new(db)) { ControllerContext = Covers(owner).ControllerContext };
+        var changes = Value<ProjectNotebookChange[]>(await notes.ProjectHistory(page.Id, default));
+        Assert.Equal(new long[] { 3, 2, 1 }, changes.Select(c => c.Revision));
+        Assert.Equal("Fjernede coverbilledet", changes[0].Activity);
+        Assert.Equal("Skiftede coverbilledet", changes[1].Activity);
+        Assert.Equal("Underviser", Assert.Single(changes[2].Contributors));
+        await db.Hold.Where(h => h.Id == hold.Id).ExecuteUpdateAsync(s => s.SetProperty(h => h.Archived, true));
+        Assert.IsType<NotFoundResult>(await editor.Generate(kind, page.Id, default));
+        Assert.Single(generator.Requests);
+    }
+
+    [Fact]
     public async Task Whole_notebook_cover_is_not_exposed_with_a_single_page_share()
     {
         var mine = Covers(owner);

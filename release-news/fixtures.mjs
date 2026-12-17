@@ -428,7 +428,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       return json(pathname === '/api/group-projects' ? { projects: [card], canManage: false, ungrouped: [],
         automationPaused: false, settingsVersion: 1, missingProjects: 0 } : card);
     }
-    if ((studentProject || scenarioId === 'project-notebook') && pathname === `/api/group-projects/${G}/logbook` && method === 'GET') {
+    if ((studentProject || scenarioId === 'project-notebook' || scenarioId === 'project-log-feedback') && pathname === `/api/group-projects/${G}/logbook` && method === 'GET') {
       const authors = groups[0].members.map(({ id, displayName }, index) => ({
         id, name: displayName, isMe: studentProject && index === 0, former: false, writtenToday: true, completedToday: true
       }));
@@ -444,6 +444,10 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       return json({ projectId: G, today, startsOn: studentProject ? startsOn : project.startsOn, endsOn: project.endsOn,
         automationPaused: false, members: authors, memberId, date, canWrite: member.isMe && date >= startsOn && date <= today,
         text: written ? text : '', version: written ? 1 : 0, updatedAtUtc: written ? date + 'T08:42:00Z' : null,
+        canGiveFeedback: !studentProject && written,
+        feedbackDays: !studentProject || member.isMe ? [today] : [],
+        feedback: date === today && (!studentProject || member.isMe) ? [{ teacherName: 'Sofie Dahl',
+          createdAtUtc: today + 'T10:00:00Z', text: 'Flot fejlfinding. Hvad sker der, hvis sensoren mister forbindelsen igen?', entryVersion: 1 }] : [],
         writtenDays, completedDays: writtenDays, completedToday: true, rewardXp: 20, rewardGold: 10 });
     }
     if (studentProject && pathname === `/api/notebooks/projects/${G}` && method === 'GET')
@@ -454,7 +458,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       return { status: 200, contentType: 'image/webp', headers: { 'X-LUP-Project-GitHub': 'readme' },
         staticPath: characterArtwork[1].staticPath };
     if (imagePreview && pathname === `/api/projects/group/${G}/media` && method === 'GET')
-      return json({ canUpload: false, canUploadImage: true, rules: [], uploads: [], versions: [], automationPaused: false });
+      return json({ canUpload: false, canUploadImage: true, canUploadVideo: true, rules: [], uploads: [], versions: [], automationPaused: false });
     if (pathname === `/api/projects/hold/${H}/automatic-quests` && method === 'GET')
       return json({ options: { readme: true, readmeWords: 100, image: true, video: true, description: true },
         version: 1, customVideo: true });
@@ -657,7 +661,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
       uploader: project.members[0], receivedAtUtc: stamp, participants: [], comments: [] }] });
   if (p === `github-classroom/projects/${G}`) return json({ status: 'ready', fullName: projectRepo, isPublic: true,
     url: `https://github.com/${projectRepo}`, defaultBranch: 'main', template: null,
-    allowEmpty: true, templates: [], version: 3, canEdit: false, canRenameRepository: true,
+    allowEmpty: true, templates: [], version: 3, canEdit: true, canRenameRepository: true,
     members: project.members.map(name => ({ name, status: 'active', isMe: false })) });
   if (p === `github-classroom/projects/${G}/files`) {
     const path = url.searchParams.get('path') ?? '';
@@ -671,11 +675,11 @@ export function fixtureResponse(urlLike, method = 'GET') {
   if (p === `github-classroom/projects/${G}/readme`) return json({ status: 'synced', branch: 'main',
     sha: 'a'.repeat(40), author: project.members[0], changedUtc: stamp, checkedUtc: stamp, text: projectReadme });
   if (p === `notebooks/projects/${G}`) return json({ notebookId: fixtureId(509), projectId: G, holdId: H,
-    projectTitle: project.title, canEdit: false, canComment: true, archived: false, pages: projectPages });
+    projectTitle: project.title, canEdit: true, canComment: true, archived: false, pages: projectPages });
   if (p === `notebooks/${fixtureId(509)}/pages`) return json({ items: projectNotes, total: projectNotes.length });
   const projectNote = projectNotes.find(note => p.startsWith(`notebooks/pages/${note.id}/`));
   if (projectNote && p.endsWith('/context')) return json({ ...projectNote, documentId: projectNote.id,
-    projectId: G, canRead: true, canEdit: false, canComment: true, canShare: false, pages: projectNotes,
+    projectId: G, canRead: true, canEdit: true, canComment: true, canShare: false, pages: projectNotes,
     stateBase64: url.searchParams.has('knownRevision') ? null : documentSnapshot });
   if (projectNote && p.endsWith('/project-history')) return json([{ revision: projectNote.revision,
     savedAtUtc: projectNote.updatedAtUtc, contributors: [projectNote.lastEditedByName] }]);

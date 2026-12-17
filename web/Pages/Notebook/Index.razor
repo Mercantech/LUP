@@ -15,7 +15,7 @@ else if (!Auth.IsAuthenticated) { <section class="panel"><h1>Din notesbog</h1><p
 else if (ViewAs.IsActive) { <section class="panel"><h1>Notesbøger</h1><p>Afslut elevvisningen for at åbne elevens notesbog med din egen underviseradgang.</p><a class="secondary" href="/teacher/notebooks">Elevnotesbøger</a></section> }
 else
 {
-    @if (_error is not null) { <div class="nb-message nb-error" role="alert">@_error @if (_comment.Length > 0 || _commentDrafts.Count > 0) { <button type="button" class="secondary" @onclick="DiscardCommentDrafts">Kassér kommentarudkast</button> }</div> }
+    @if (_error is not null) { <div class="nb-message nb-error" role="alert">@_error @if (!_sendingComment && (_comment.Length > 0 || _commentDrafts.Count > 0 || _commentFile != null)) { <button type="button" class="secondary" @onclick="DiscardCommentDrafts">Kassér kommentarudkast</button> }</div> }
     @if (_notice is not null) { <p class="nb-message" role="status">@_notice</p> }
     @if (_loading) { <p role="status">Henter notesbogen…</p> }
     else if (!TemplateMode || IsTeacher)
@@ -189,7 +189,7 @@ else
                     @if (Editing && Own && !TemplateMode) { <button class="secondary" aria-keyshortcuts="Control+Alt+Shift+n Meta+Alt+Shift+n" @onclick="() => BeginCreate(true)" disabled="@_busy">Ny underside</button> }@if (_current.CanComment) { <button class="secondary" @onclick="ToggleComments" disabled="@_busy" aria-expanded="@_showComments">Kommentarer</button> }@if (Own) { <button class="secondary" @onclick="ToggleShares" disabled="@_busy" aria-expanded="@_showShares">Del</button> }</div></div>
                     @if (_current.ProjectId != null)
                     {
-                        <p class="nb-visibility"><strong>@Heading</strong> · Alle gruppemedlemmer kan læse og redigere denne side. Holdets undervisere kan læse og kommentere.</p>
+                        <p class="nb-visibility"><strong>@Heading</strong> · Gruppen og holdets undervisere kan redigere denne side. Historikken viser, hvem der har skrevet på den.</p>
                         @if (_showHistory) { <ProjectNotebookHistory @key="_current.DocumentId" PageId="_current.DocumentId" /> }
                     }
                     else
@@ -221,9 +221,46 @@ else
                     <div class="nb-editor-root" @ref="_editorElement"></div>@if (NoticeKind == "mention" && !string.IsNullOrEmpty(NoticeQuery)) { <MentionReceipt SourceId="_current.DocumentId" Loaded="_mounted" Notice="@NoticeQuery" /> }
                     @if (!Editing && !_mounted) { <p class="nb-muted nb-waiting" role="status">@(_current.ProjectId != null && _current.Revision == 0 ? "Gruppen har endnu ikke skrevet noget på siden." : "Venter på sidens gemte indhold…")</p> }
                     </article>
-                    @if (_showComments && _current.CanComment)
+                    @if ((_showComments || _commentFile != null) && _current.CanComment)
                     {
-                        <section class="nb-comments"><div class="nb-sidebar-title"><h2>Kommentarer</h2><button class="secondary" @onclick="() => _showComments = false">Luk</button></div><p class="nb-muted">@(_current.ProjectId is null ? "Kommentarer deles mellem eleven og underviserne." : "Gruppen og holdets undervisere kan se dine kommentarer.")</p>@foreach (var comment in _comments.OrderBy(c => c.CreatedAtUtc)) { <article class="nb-comment"><header><strong>@comment.AuthorName</strong><time datetime="@comment.CreatedAtUtc.ToString("O")">@comment.CreatedAtUtc.ToLocalTime().ToString("d. MMM HH:mm")</time></header><p>@comment.Text</p></article> }@if (_comments.Length == 0) { <p class="nb-muted">Der er ingen kommentarer endnu.</p> }<form @onsubmit="AddComment" @onsubmit:preventDefault><label>Skriv en kommentar<textarea @bind="_comment" @bind:event="oninput" maxlength="4000" rows="3"></textarea></label><button class="action" disabled="@(_busy || string.IsNullOrWhiteSpace(_comment))">Tilføj kommentar</button></form></section>
+                        <section class="nb-comments" hidden="@(!_showComments)">
+                            <div class="nb-sidebar-title">
+                                <h2>Kommentarer</h2>
+                                <button class="secondary" disabled="@_busy" @onclick="() => _showComments = false">Luk</button>
+                            </div>
+                            <p class="nb-muted">@(_current.ProjectId is null ? "Kommentarer deles mellem eleven og underviserne." : "Gruppen og holdets undervisere kan se dine kommentarer og bilag.")</p>
+                            @foreach (var comment in _comments.OrderBy(c => c.CreatedAtUtc))
+                            {
+                                <article class="nb-comment">
+                                    <header><strong>@comment.AuthorName</strong><time datetime="@comment.CreatedAtUtc.ToString("O")">@comment.CreatedAtUtc.ToLocalTime().ToString("d. MMM HH:mm")</time></header>
+                                    <p>@comment.Text</p>
+                                    @if (comment.AttachmentId is Guid assetId)
+                                    {
+                                        <button class="secondary nb-attachment" type="button" disabled="@_busy" @onclick="() => DownloadAttachment(assetId)">
+                                            <UiIcon Name="file" /> Hent @comment.AttachmentName
+                                        </button>
+                                    }
+                                </article>
+                            }
+                            @if (_comments.Length == 0) { <p class="nb-muted">Der er ingen kommentarer endnu.</p> }
+                            <form @onsubmit="AddComment" @onsubmit:preventDefault>
+                                <label>Skriv en kommentar<textarea disabled="@_busy" @bind="_comment" @bind:event="oninput" maxlength="4000" rows="3"></textarea></label>
+                                @if (_current.ProjectId != null && _current.CanEdit)
+                                {
+                                    <div class="nb-attachment-field">
+                                        <label>Vedhæft en fil <span class="nb-muted">Valgfrit · højst 20 MiB</span>
+                                            <InputFile @key="_commentPicker" OnChange="PickAttachment" disabled="@_busy"
+                                                       accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip,.docx,.xlsx,.pptx,.txt,.md,.csv,.mp4,.m4v,.webm,.mp3,.wav,.ogg,.oga" />
+                                        </label>
+                                        @if (_commentFile != null)
+                                        {
+                                            <button type="button" class="secondary" disabled="@_busy" @onclick="ClearAttachment">Fjern bilag</button>
+                                        }
+                                    </div>
+                                }
+                                <button class="action" disabled="@(_busy || string.IsNullOrWhiteSpace(_comment))">@(_sendingComment ? "Sender…" : "Tilføj kommentar")</button>
+                            </form>
+                        </section>
                     }
                     @if (_showShares && Own)
                     {

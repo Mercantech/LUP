@@ -12,7 +12,7 @@
     <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/videnstjek?vis=administrer">Videnstjek</a><span>›</span><span aria-current="page">@(Id is null ? "Opret" : "Rediger")</span></nav>
     <header class="page-title">
         <div><h1>@(Id is null ? "Opret videnstjek" : "Rediger videnstjek")</h1><p>Byg spørgsmål med forklaringer, som eleverne kan bruge efter aflevering.</p></div>
-        @if (CanManage && _ready && Id is Guid savedId)
+        @if (CanManage && _ready && _trial is null && Id is Guid savedId)
         {
             <a class="secondary" href="@($"/videnstjek/live?sourceId={savedId}&fromDraft=true{(RequestedHoldId is Guid hold ? $"&hold={hold:D}" : "")}")">Spil gemt kladde live</a>
         }
@@ -32,6 +32,15 @@
             <button type="button" class="secondary" @onclick="LoadAsync">Prøv igen</button>
         </section>
     }
+    else if (_trial is not null)
+    {
+        <div class="knowledge-panel">
+            <div class="actions">
+                <button type="button" class="secondary trial-exit" @onclick="() => _trial = null">Tilbage til kladden</button>
+            </div>
+            <TeacherTrialQuiz Source="_trial" />
+        </div>
+    }
     else
     {
         <fieldset disabled="@_busy" class="knowledge-editor-form">
@@ -49,6 +58,7 @@
                 <div class="knowledge-heading">
                     <h2>Spørgsmål</h2>
                     <div class="actions">
+                        <button type="button" class="action trial-start" @onclick="StartTrial" disabled="@(_questions.Count == 0)">Prøv som elev</button>
                         <button type="button" class="secondary" @onclick="TogglePreview" disabled="@(_questions.Count == 0)" aria-expanded="@(_preview ? "true" : "false")"><UiIcon Name="eye" /> Forhåndsvis</button>
                         <button type="button" class="secondary" @onclick="AddQuestion" disabled="@(_questions.Count >= 60)"><UiIcon Name="plus" /> Tilføj spørgsmål</button>
                     </div>
@@ -229,6 +239,7 @@
                         <article class="panel knowledge-heading" @key="item.Id">
                             <div><h3>@(item.HoldName ?? "Fri øvelse")</h3><p>@item.Title · @(item.IsActive ? "Aktiv" : "Lukket")</p></div>
                             <div class="actions">
+                                <a class="secondary" href="/videnstjek/@item.Id/proev">Prøv som elev</a>
                                 @if (item.HoldId is not null)
                                 {
                                     <a class="secondary" href="/videnstjek/@item.Id/resultater">Holdresultater</a>

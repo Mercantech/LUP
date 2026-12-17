@@ -11,6 +11,7 @@ public sealed class ProjectMediaReceipt
     public string Title { get; set; } = "";
     public string State { get; set; } = "received";
     public Guid UploadedBySub { get; set; }
+    public string? TeacherName { get; set; }
     public DateTimeOffset ReceivedAtUtc { get; set; }
     public Guid? QuestId { get; set; }
     public string Hash { get; set; } = "";

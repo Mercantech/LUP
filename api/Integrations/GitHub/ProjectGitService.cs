@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using System.Text.Json;
+using Mercantec.Tech.Api.Auth;
 using Mercantec.Tech.Api.Data;
 using Mercantec.Tech.Api.Data.Entities;
 using Mercantec.Tech.Api.Learning;
@@ -9,6 +11,14 @@ namespace Mercantec.Tech.Api.Integrations.GitHub;
 
 public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomClient github)
 {
+    // Never infer Git write access from visibility of a project or a public repository.
+    internal IQueryable<GroupProject> WritableProjects(ClaimsPrincipal user)
+    {
+        var access = new ProjectAccess(db);
+        var projects = UserClaims.IsTeacher(user) ? access.ManageableProjects(user) : access.EditableProjects(user);
+        return projects.Where(p => !p.GitPaused);
+    }
+
     internal static ClassroomGitHubOrganization Credential(ClassroomOrganizationBinding b) =>
         new(b.OrganizationId, b.Login, b.TeacherGitHubId, b.TeacherSub, b.ProtectedToken);
     internal static ProjectGitTemplate[] Options(ProjectGitPolicy? policy) =>
@@ -127,16 +137,21 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
             await destination.AnyAsync(b => b.Id == repo.BindingId, ct);
         var suggested = repo?.FullName ?? (project.AutomaticGit || policy != null || repo?.ProvisionName != null
             ? $"{ProjectGitDefaults.Organization}/{repo?.ProvisionName ?? await RepositoryNameAsync(id, ct)}" : null);
+        var teacherChoice = repo == null ? null : await db.ProjectGitInterventions
+            .Where(a => a.ProjectId == id && a.Action == "choice").Select(a => a.ConfirmedUtc).FirstOrDefaultAsync(ct);
         return new(status, error, repo?.FullName, repo?.Url, repo?.DefaultBranch, repo?.Template,
             policy?.AllowEmpty == true, repo == null ? Options(policy) : [], policy?.Version ?? 0, members,
-            canEdit && !project.Archived && status != "paused", canRename, suggested, repo?.IsPublic ?? true);
+            (canEdit || canManage) && status is not ("archived" or "paused"), canRename, suggested, repo?.IsPublic ?? true, teacherChoice);
     }
 
     // The policy lock serializes changes to the offer. The group lock also covers Classroom acceptance.
-    internal async Task<ProjectRepository?> ReserveAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct, bool classroom = false)
+    internal async Task<ProjectRepository?> ReserveAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct, bool classroom = false,
+        ClaimsPrincipal? chooser = null)
     {
         await db.LearningGroups.Where(g => g.Id == id).ExecuteUpdateAsync(s => s.SetProperty(g => g.Name, g => g.Name), ct);
-        var project = await ProjectAccess.Active(db).AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, ct);
+        // Recheck the membership or teacher's hold scope after taking the reservation lock.
+        var active = chooser == null ? ProjectAccess.Active(db) : WritableProjects(chooser);
+        var project = await active.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, ct);
         if (project == null || project.Archived || project.GitPaused) return null;
         var repo = await db.ProjectRepositories.SingleOrDefaultAsync(r => r.ProjectId == id, ct);
         if (repo?.RepositoryId == null && await db.ProjectHoldSettings.AnyAsync(p => p.HoldId == project.HoldId && p.AutomationPaused, ct))
@@ -173,14 +188,24 @@ public sealed partial class ProjectGitService(AppDbContext db, GitHubClassroomCl
         repo = new() { ProjectId = id, BindingId = policy.BindingId, Template = selected, IsPublic = true, Version = 1,
             ProvisionName = await RepositoryNameAsync(id, ct) };
         db.ProjectRepositories.Add(repo);
+        if (chooser != null && UserClaims.IsTeacher(chooser) && UserClaims.GetSub(chooser) is Guid teacher)
+        {
+            var now = DateTimeOffset.UtcNow;
+            db.ProjectGitInterventions.Add(new()
+            {
+                Id = Guid.NewGuid(), ProjectId = id, TeacherSub = teacher, Action = "choice",
+                RequestedUtc = now, ConfirmedUtc = now
+            });
+        }
         await db.SaveChangesAsync(ct);
         return repo;
     }
 
-    internal async Task<ProjectRepository?> EnsureAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct)
+    internal async Task<ProjectRepository?> EnsureAsync(Guid id, ChooseProjectRepository? choice, CancellationToken ct,
+        ClaimsPrincipal? chooser = null)
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var repo = await ReserveAsync(id, choice, ct);
+        var repo = await ReserveAsync(id, choice, ct, chooser: chooser);
         await tx.CommitAsync(ct);
         return repo;
     }

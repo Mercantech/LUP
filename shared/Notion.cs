@@ -28,7 +28,7 @@ public sealed record StoreNotionDocument(string StateBase64, string Fingerprint,
 public sealed record NotionKnowledgeCheckOption(Guid Id, string Title, Guid? HoldId);
 public sealed record AuthorizeNotionCollaboration(string DocumentName);
 public sealed record NotionCollaborationAccess(Guid DocumentId, bool CanEdit, string? EditorName = null,
-    long LifecycleVersion = 0, Guid? ProjectEditorSub = null);
+    long LifecycleVersion = 0, Guid? ProjectEditorSub = null, string? ProjectEditorRole = null);
 public sealed record NotionGraph(Guid? HoldId, Guid CollectionId, string Title, bool CanRename,
     NotionGraphNode[] Nodes, NotionGraphEdge[] Edges, bool WholeHold = false);
 public sealed record NotionGraphNode(Guid Id, string Title);
