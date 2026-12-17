@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visma-projektet med Kamæleonen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header hidden id="mast">
+  <img src="assets/lup.png" alt="LUP">
+  <b>Machine Learning</b><span>Visma-projektet</span>
+  <button type="button" data-slide-jump="overblik">Overblik</button>
+  <div class="steps"></div><strong></strong>
+</header>
+<main id="stage">
+  <section data-slide id="visma" data-title="Visma-projektet med Kamæleonen" class="dark cover">
+    <img class="scene" src="assets/teaching-studio.webp" alt="Kamæleonen peger på grupper af datapunkter på sin tavle.">
+    <div class="coverText">
+      <div class="eyebrow">Visma-projektet</div>
+      <h1>Hvem er på<br><em>vej væk?</em></h1>
+      <p>Kan vi se, at en kunde er ved at stoppe, mens vi stadig kan nå at hjælpe?</p>
+      <button class="primary" data-slide-jump="aarshjul">Åbn årshjulet →</button>
+    </div>
+    <div class="caption">Med Kamæleonen &nbsp; / &nbsp; Alle kundedata er opdigtede</div>
+  </section>
+
+  <section data-slide id="aarshjul" data-title="Hvad bruger kunderne Plandisc til?" data-steps="2">
+    <h2>Hvad bruger kunderne Plandisc til?</h2>
+    <div class="split wheel">
+      <div id="wheel"></div>
+      <div class="copy">
+        <div class="eyebrow">Visma · Plandisc</div>
+        <div data-at="0"><h3>Et fælles årshjul</h3><p>En skole kan lægge årets aktiviteter ind i Plandisc. En idrætsklub bruger det samme værktøj til helt andre opgaver.</p><p>Skift mellem de to årshjul.</p></div>
+        <div data-at="1"><h3>Andre behov</h3><p>Klubben skal planlægge kampe og frivillige vagter. Skolen skal koordinere eksamen og praktikaftaler.</p><p>Hvilken vejledning vil du vise hver af dem?</p></div>
+        <div data-at="2"><h3>To spørgsmål i projektet</h3><p><b>Hvad bruger de årshjulet til?</b> Det undersøger vi med tekster fra aktiviteter.</p><p><b>Hvem er ved at stoppe?</b> Det undersøger vi med tal for brug og abonnement.</p></div>
+        <div class="choices"><button data-slide-step="0">Skole</button><button data-slide-step="1">Idrætsklub</button><button data-slide-step="2">Projektets mål</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/curious.webp" alt=""><p>Vi vil forstå kundernes hverdag, så vi kan tilbyde relevant hjælp. Begge årshjul er opfundet til timen.</p></footer>
+  </section>
+
+  <section data-slide id="tegn" data-title="Hvem ville du kontakte først?" data-steps="2">
+    <h2>Hvem ville du kontakte først?</h2>
+    <div class="split">
+      <div class="plot">
+        <div class="eyebrow">Login pr. måned · gennemsnit pr. bruger</div>
+        <div id="trend"></div>
+      </div>
+      <div class="copy">
+        <div data-at="0"><h3>To abonnementer</h3><p>Begge kunder begyndte med 12 login pr. bruger. Du har tid til én samtale i dag.</p><p>Hvilken kunde vælger du?</p></div>
+        <div data-at="1"><h3>Fra 12 til 3</h3><p>Hos A falder brugen. Måske sidder teamet fast. Måske er deres travle sæson bare slut.</p></div>
+        <div data-at="2"><h3>Vi leder efter frafald</h3><p>Når en kunde stopper, kalder vi det <b>churn</b>. Vi vil opdage tegnene tidligt nok til at kunne tilbyde hjælp.</p></div>
+        <div class="choices" data-quiz="pick">
+          <button data-answer="A">Kunde A</button><button data-answer="B">Kunde B</button>
+          <p role="status"></p>
+        </div>
+      </div>
+    </div>
+    <footer><img src="assets/thinking.webp" alt=""><p>Hvad kan et fald i brugen fortælle os, og hvad må vi spørge kunden om?</p></footer>
+  </section>
+
+  <section data-slide id="overblik" data-title="Fra de første tegn til en samtale">
+    <h2>Fra de første tegn til en samtale</h2>
+    <div class="index">
+      <nav>
+        <button data-slide-jump="aarshjul"><b>01</b> Hvad vil vi finde ud af?</button>
+        <button data-slide-jump="tekst"><b>02</b> Fra aktiviteter til brugsmønstre</button>
+        <button data-slide-jump="privat"><b>03</b> Hvad lærer modellen af tallene?</button>
+        <button data-slide-jump="laboratorium"><b>04</b> Byg en kundescore</button>
+        <button data-slide-jump="graense"><b>05</b> Hvem skal vi ringe til?</button>
+        <button data-slide-jump="effekt"><b>06</b> Hjalp samtalen?</button>
+      </nav>
+      <img src="assets/portrait-transparent.webp" alt="Kamæleonen med sin violin.">
+    </div>
+    <div class="caption">Projektets metode &nbsp; / &nbsp; Ti opdigtede virksomheder &nbsp; / &nbsp; Én forenklet pointregel</div>
+  </section>
+
+  <section data-slide id="tekst" data-title="Fra aktivitetstekst til brugsmønster" data-steps="2" data-preview="1">
+    <h2>Fra aktivitetstekst til brugsmønster</h2>
+    <div class="split">
+      <div class="plot">
+        <div class="eyebrow">Skolens årshjul · opfundne titler</div>
+        <div class="events">
+          <div data-at="0"><p>Praktikmøde 1 · <mark>[navn]</mark></p><p>Praktikmøde 2 · <mark>[mail]</mark></p><p>Eksamensplan · <mark>[telefon]</mark></p></div>
+          <div data-at="1"><p>Praktikmøde</p><p>Praktikmøde</p><p>Eksamensplan</p></div>
+          <div data-at="2"><p>Praktikmøde <b>× 2</b></p><p>Eksamensplan <b>× 1</b></p></div>
+        </div>
+        <div class="choices"><button data-slide-step="0">Vis titler</button><button data-slide-step="1">Rens tekst</button><button data-slide-step="2">Saml gentagelser</button></div>
+      </div>
+      <div class="copy">
+        <div data-at="0"><h3>Hvad kan vi undvære?</h3><p>I projektets Customer Insights-del samler vi aktiviteter fra årshjul i Cosmos DB. Titler og beskrivelser kan indeholde private detaljer.</p><p>Her viser vi kun pladsholdere.</p></div>
+        <div data-at="1"><h3>Behold emnet</h3><p>Koden forsøger at fjerne blandt andet navne, adresser og tal. I eksemplet står kun aktivitetens emne tilbage.</p><p>Kan vi gøre teksten endnu kortere?</p></div>
+        <div data-at="2"><h3>Tre linjer bliver til to</h3><p>Vi samler ens titler og tæller dem. Sprogmodellen får mindre tekst at læse, og vi kan stadig se, hvad der går igen.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/privacy.webp" alt=""><p>Automatisk rensning kan overse detaljer. Derfor bygger hele demonstrationen på opdigtede aktiviteter.</p></footer>
+  </section>
+
+  <section data-slide id="kategori" data-title="Kan en sprogmodel gætte anvendelsen?" data-steps="2" data-preview="1">
+    <h2>Kan en sprogmodel gætte anvendelsen?</h2>
+    <div class="split">
+      <div class="plot">
+        <div class="eyebrow">Prøv selv at være sprogmodellen</div>
+        <div class="events">
+          <div data-at="0"><p>Planlægningsmøde</p></div>
+          <div data-at="1,2"><p>Planlægningsmøde</p><p>Praktikmøde <b>× 2</b></p><p>Eksamensplan</p></div>
+        </div>
+        <div class="choices"><button data-slide-step="0">Én titel</button><button data-slide-step="1">Flere titler</button><button data-slide-step="2">Vis forslag</button></div>
+      </div>
+      <div class="copy">
+        <div data-at="0"><h3>Skole eller klub?</h3><p>Begge har planlægningsmøder. Hvad ville du svare, hvis du kun havde den første titel?</p></div>
+        <div data-at="1"><h3>Hvilket spor er stærkest?</h3><p>Hvilken type planlægning passer til alle tre titler?</p></div>
+        <div data-at="2"><h3>Et bud på uddannelse</h3><p>Projektet bruger GPT til at foreslå kategorier. En skole kunne få hjælp til en eksamenskalender. En klub kunne få en sæsonplan.</p></div>
+        <div class="choices" data-quiz="category" data-at="0,1">
+          <button data-answer="school">Skole</button><button data-answer="club">Klub</button><button data-answer="unknown">For lidt viden</button><p role="status"></p>
+        </div>
+      </div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><p>Her viser vi et tænkt svar. Vi sender ingen tekst til GPT. I næste del bruger vi tal til at undersøge frafald.</p></footer>
+  </section>
+
+  <section data-slide id="privat" data-title="Hvad behøver vi at vide?" data-steps="1">
+    <h2>Hvad behøver vi at vide?</h2>
+    <div class="split privacy">
+      <div class="copy">
+        <p>Projektet undersøger både enkeltbrugere og virksomheder. Vi følger virksomhederne.</p>
+        <p><b>Vælg de to oplysninger</b>, der kan beskrive brug og support uden at vise, hvem der skrev hvad.</p>
+        <img src="assets/privacy.webp" alt="Kamæleonen passer på en låst kasse.">
+      </div>
+      <div class="checklist">
+        <button data-field="name">En medarbejders navn</button>
+        <button data-field="logins">Gennemsnitligt antal login</button>
+        <button data-field="text">Hele teksten fra en supportsag</button>
+        <button data-field="tickets">Antal supportsager pr. bruger</button>
+        <p role="status"></p>
+        <button class="small" data-reset>Prøv igen</button>
+      </div>
+    </div>
+    <footer><p data-at="0">Et klik viser, hvad hvert felt ville tilføre analysen.</p><p data-at="1">Brug de to antal. Selv samlede tal kan afsløre noget om små grupper. Her er alt opdigtet.</p></footer>
+  </section>
+
+  <section data-slide id="samling" data-title="Hvordan bliver tre kilder til én kunde?" data-steps="2" data-preview="1">
+    <h2>Hvordan bliver tre kilder til én kunde?</h2>
+    <div class="toolbar"><span>Følg en virksomhed</span><div data-picker="ABI"></div></div>
+    <div class="tables"></div>
+    <div id="joined" class="strip"></div>
+    <footer><img src="assets/features.webp" alt=""><p data-at="0">BigQuery og SQL Server leverer hver sin del. Hvor står samme virksomhed i de tre udtræk?</p><p data-at="1">Python samler rækkerne på virksomhedens nøgle. Rækkefølgen i tabellerne er ligegyldig.</p><p data-at="2">Vi beholder virksomhederne fra den første tabel, selv hvis et opslag mangler. Det kaldes et left join.</p></footer>
+  </section>
+
+  <section data-slide id="maaned" data-title="Er ni login mere end seks?" data-steps="2" data-preview="1">
+    <h2>Er ni login mere end seks?</h2>
+    <div class="split">
+      <div class="plot">
+        <div class="eyebrow" id="unit"></div><div id="periods"></div>
+        <div class="choices"><button data-slide-step="0">Se totaler</button><button data-slide-step="1">Omregn til 30 dage</button><button data-slide-step="2">Fjern et tal</button></div>
+      </div>
+      <div class="copy">
+        <div data-at="0"><h3>To andre eksempler</h3><p>X har 9 login pr. bruger på 90 dage. Y har kun 6, men på 10 dage. Hvem bruger produktet mest pr. dag?</p></div>
+        <div data-at="1"><h3>Samme målestok</h3><p>Del gennemsnittet med antal dage, og gang med 30.</p><p><b>X</b> &nbsp; 9 ÷ 90 × 30 = <b>3</b><br><b>Y</b> &nbsp; 6 ÷ 10 × 30 = <b>18</b></p></div>
+        <div data-at="2"><h3>Manglende eller nul?</h3><p>Nu mangler Y’s login. Vi ved ikke, om Y har brugt produktet.</p><p>Projektet kan erstatte manglende tal med gennemsnittet fra træningsdata.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/missing-data.webp" alt=""><p>Vi regner om til 30 dage for at sammenligne kunder med forskellig abonnementslængde.</p></footer>
+  </section>
+
+  <section data-slide id="facit" data-title="Hvilket felt ville give svaret væk?" data-steps="2" data-preview="1">
+    <h2>Hvilket felt ville give svaret væk?</h2>
+    <div class="toolbar"><span>En historisk virksomhed · A</span><span class="eyebrow">Vælg det felt, vi skal gemme som facit</span></div>
+    <div class="record" data-quiz="leak">
+      <button data-answer="clicks">Klik pr. måned<strong>15</strong></button>
+      <button data-answer="status">Status<strong>Stoppet</strong></button>
+      <button data-answer="tickets">Sager pr. bruger<strong>2</strong></button>
+      <button data-answer="logins">Login pr. måned<strong>3</strong></button>
+      <p role="status"></p>
+    </div>
+    <div class="splitline">
+      <div data-at="0"><h3>Vi skal kunne spørge i tide</h3><p>Hvilke oplysninger kunne vi have haft, mens kunden stadig var aktiv?</p></div>
+      <div data-at="1"><h3>Status er facit</h3><p>Projektet koder aktiv som 0 og stoppet som 1. Modellen får de øvrige målinger som input. Får den også status, snyder den.</p></div>
+      <div data-at="2"><h3>Pas også på tidsrejser</h3><p>Hvis vi vil advare i april, må vi ikke tælle klik fra maj med. En tidlig varsling kræver målinger fra før beslutningen.</p></div>
+    </div>
+    <footer><img src="assets/idea.webp" alt=""><p>At genkende historisk status er første skridt. Hvor tidligt kan vi faktisk se et signal?</p></footer>
+  </section>
+
+  <section data-slide id="traening" data-title="Kan modellen genkende nye kunder?" data-steps="2" data-preview="1">
+    <h2>Kan modellen genkende nye kunder?</h2>
+    <div class="training">
+      <div class="eyebrow">Sådan deler projektet de historiske rækker</div>
+      <div id="splitRows"></div>
+      <div class="trainingText">
+        <div><h3>70 % til træning</h3><p>Her får modellen både målinger og facit. Den lærer, hvilke kombinationer der ofte hænger sammen med frafald.</p></div>
+        <div><h3>30 % til test</h3><p data-at="0">Hvad skal vi skjule, når modellen ser disse rækker?</p><p data-at="1">Gem facit, indtil modellen har gættet. Så kan vi tælle, hvor tit den tager fejl.</p><p data-at="2">En tilfældig test viser, om modellen kan genkende andre rækker. En senere periode kan teste fremtidig brug.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/test-data.webp" alt=""><p data-at="0,1">Hvert felt står for en tiendedel af projektets data. Tavlens ti øvekunder er et separat eksempel.</p><p data-at="2">Næste prøve kunne være at træne på tidligere måneder og først måle på en senere måned.</p></footer>
+  </section>
+
+  <section data-slide id="modeller" data-title="To måder at lære af beslutningstræer" data-steps="2" data-preview="1">
+    <h2>To måder at lære af beslutningstræer</h2>
+    <div class="split">
+      <div class="plot"><div id="forest"></div><div class="choices"><button data-slide-step="0">Ét træ</button><button data-slide-step="1">Random Forest</button><button data-slide-step="2">XGBoost</button></div></div>
+      <div class="copy">
+        <div data-at="0"><h3>Et spørgsmål ad gangen</h3><p>Et træ lærer at dele kunderne op. Her spørger det først, om der er færre end seks login om måneden.</p><p>Følg A med tre login.</p></div>
+        <div data-at="1"><h3>Mange bud på én gang</h3><p>Random Forest træner mange træer på forskellige udsnit. Vi tager gennemsnittet af deres risikoskøn.</p><p>Et enkelt træ får mindre magt.</p></div>
+        <div data-at="2"><h3>Næste træ retter til</h3><p>XGBoost bygger træerne i rækkefølge. Hvert nyt træ lærer at justere de fejl, der stadig er i det samlede skøn.</p><p>Til sidst omsættes summen til en sandsynlighed.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/classify.webp" alt=""><p>Projektet sammenligner begge modeller på de samme testrækker. Træerne her er tegnet til øvelsen.</p></footer>
+  </section>
+
+  <section data-slide id="score" data-title="Betyder en høj score høj risiko?" data-steps="2" data-preview="1" class="dark">
+    <h2>Betyder en høj score høj risiko?</h2>
+    <div class="split">
+      <div id="dial"></div>
+      <div class="copy">
+        <div class="eyebrow">Kunde A · tænkt modeloutput</div>
+        <div data-at="0"><h3>36 % aktiv</h3><p>XGBoost giver et skøn for hver af de to klasser. Det første tal er sandsynligheden for klassen aktiv.</p><p>Hvad er så risikoen for frafald?</p></div>
+        <div data-at="1"><h3>64 % frafald</h3><p>De to tal giver 100 % tilsammen. Træk 36 fra 100, og du har modellens risikoskøn.</p></div>
+        <div data-at="2"><h3>Health Score er 36 %</h3><p>Projektet bruger sandsynligheden for <b>aktiv</b> som kundens Health Score. Jo højere tal, jo lavere vurderet risiko.</p></div>
+        <div class="choices"><button data-slide-step="1">Vis risiko</button><button data-slide-step="2">Vis Health Score</button></div>
+      </div>
+    </div>
+    <footer><img src="assets/predict.webp" alt=""><p>Det er et skøn. Vi har endnu ikke bevist, hvor mange der stopper inden for en bestemt periode.</p></footer>
+  </section>
+
+  <section data-slide id="laboratorium" data-title="Hvad flytter kundens score?" data-steps="1">
+    <h2>Hvad flytter kundens score?</h2>
+    <div class="toolbar"><div data-picker="ABI"></div><span class="eyebrow">Øveregel · point er ikke procenter</span><button class="small" data-reset>Gendan kunden</button></div>
+    <div class="lab">
+      <div class="sliders">
+        <label>Login pr. måned <output></output><input type="range" min="0" max="20" name="logins"></label>
+        <label>Klik pr. måned <output></output><input type="range" min="0" max="120" step="5" name="clicks"></label>
+        <label>Supportsager pr. bruger pr. måned <output></output><input type="range" min="0" max="3" name="tickets"></label>
+        <label>Færre licenspladser <input type="checkbox" name="down"></label>
+      </div>
+      <div class="meter">
+        <div class="eyebrow">Risiko i øvelsen</div>
+        <strong id="points"></strong>
+        <div id="gauge"><div></div></div>
+        <div id="calculation"></div>
+        <p id="opposite" role="status"></p>
+      </div>
+    </div>
+    <footer><img src="assets/curious.webp" alt=""><p data-at="0">Flyt én skyder ad gangen. Kan du få A under 50 point ved kun at ændre antal login?</p><p data-at="1">Fra startværdien 3 til 13 login falder A fra 69 til 49 point. Det er vores regneregel. Virkelige kunder kan reagere anderledes.</p></footer>
+  </section>
+
+  <section data-slide id="forklaring" data-title="Samme score, forskellige forklaringer" data-steps="2">
+    <h2>Samme score, forskellige forklaringer</h2>
+    <div class="split">
+      <div class="plot">
+        <div id="waterfall"></div>
+        <div class="choices"><button data-slide-step="0">Kunde A</button><button data-slide-step="1">Kunde I</button><button data-slide-step="2">Kunde B</button></div>
+      </div>
+      <div class="copy">
+        <div class="eyebrow">Fra startværdi til risikopoint</div>
+        <div data-at="0"><h3>A bruger produktet lidt</h3><p>Tre login og 15 klik trækker scoren op. Spørg, om teamet er kommet i gang.</p><p>Kunde I får også 69 point. Hvad ligger bag tallet?</p></div>
+        <div data-at="1"><h3>I har færre pladser</h3><p>Der er 12 login, men tre supportsager pr. bruger og færre licenspladser.</p><p>Er der en uløst sag, vi kan hjælpe med?</p></div>
+        <div data-at="2"><h3>B trækker ned</h3><p>Mange login og klik giver negative bidrag. Fra 30 ender vi på 12 point.</p><p>En forklaring af scoren kan ikke fortælle os, hvorfor B bliver.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/explainability.webp" alt=""><p>Projektet bruger SHAP til at forklare modellens bud. Her kan vi regne bidragene direkte fra øvereglen.</p></footer>
+  </section>
+
+  <section data-slide id="grupper" data-title="Hvilke kunder ligner hinanden?" data-steps="1" data-preview="1">
+    <h2>Hvilke kunder ligner hinanden?</h2>
+    <div class="toolbar"><span>Ti virksomheder · vælg et bogstav for at se bidragene</span><div class="choices"><button data-slide-step="0">Se rækken</button><button data-slide-step="1">Dan tre grupper</button></div></div>
+    <div class="clusters"></div>
+    <div class="strip" id="groupDetails" role="status"></div>
+    <footer><img src="assets/clustering.webp" alt=""><p data-at="0">Projektet bruger K-means på SHAP-værdier. Vi prøver samme metode på øvelsens fire bidrag. Hvor ender A og I?</p><p data-at="1">K-means samler ens mønstre omkring hvert sit gennemsnit. A og I ender i hver sin gruppe trods samme score.</p></footer>
+  </section>
+
+  <section data-slide id="graense" data-title="Hvor skal vi sætte grænsen?" data-steps="1" data-preview="1">
+    <h2>Hvor skal vi sætte grænsen?</h2>
+    <div class="split decision">
+      <div class="plot">
+        <div class="eyebrow">Risikopoint · højest først</div>
+        <div id="ranking"></div>
+      </div>
+      <div class="copy">
+        <label for="threshold">Følg op fra <output for="threshold"></output> point</label>
+        <input type="range" id="threshold" min="0" max="100" step="1" value="50">
+        <div class="choices"><button data-limit="50">50</button><button data-limit="60">60</button><button data-limit="70">70</button></div>
+        <div id="totals" role="status"></div>
+        <button data-at="0" data-slide-step="1" class="primary">Vis hvem der stoppede</button>
+        <button data-at="1" data-slide-step="0">Skjul facit</button>
+      </div>
+    </div>
+    <footer><img src="assets/precision-recall.webp" alt=""><p data-at="0">I kan nå fire samtaler. Flyt grænsen, før I ser, hvem der faktisk stoppede i eksemplet.</p><p data-at="1">Gå fra 60 til 70. Forsvinder den falske alarm, eller mister vi bare A og I?</p></footer>
+  </section>
+
+  <section data-slide id="fejl" data-title="To måder at tage fejl på" data-steps="2">
+    <h2>To måder at tage fejl på</h2>
+    <div class="toolbar"><span>Øvelsens ti kunder · vi følger op fra 60 point</span><div class="choices"><button data-slide-step="0">Tæl</button><button data-slide-step="1">Find G</button><button data-slide-step="2">Find D</button></div></div>
+    <div class="split errors">
+      <div id="matrix"></div>
+      <div class="copy">
+        <div data-at="0"><h3>8 rigtige ud af 10</h3><p>Tre stoppede kunder er fanget. Fem aktive er korrekt fravalgt.</p><p>Er de to fejl lige vigtige?</p></div>
+        <div data-at="1"><h3>G blev hos os</h3><p>77 point udløste en alarm, selv om G blev. Vi bruger måske tid på en unødvendig samtale.</p><p><b>Præcision</b> · 3 af 4 markerede stoppede.</p></div>
+        <div data-at="2"><h3>D gled forbi</h3><p>49 point var under grænsen. D stoppede alligevel, og vi gik glip af chancen for at hjælpe.</p><p><b>Recall</b> · Vi fandt 3 af 4, der stoppede.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/concerned.webp" alt=""><p>Det er øvelsens resultat. Virkelige modeller skal vurderes på nye data med en grænse valgt på forhånd.</p></footer>
+  </section>
+
+  <section data-slide id="indsigt" data-title="Fra overblik til én virksomhed">
+    <h2>Fra overblik til én virksomhed</h2>
+    <div class="toolbar"><span>Vælg en historisk status</span><div class="choices"><button data-filter="all">Alle</button><button data-filter="active">Aktive</button><button data-filter="churn">Stoppede</button></div></div>
+    <div class="inspector">
+      <div><h3 id="countLabel"></h3><div id="companyList"></div><p>Vælg en virksomhed for at undersøge dens score.</p></div>
+      <div id="profile" role="status"></div>
+    </div>
+    <footer><img src="assets/proud.webp" alt=""><p>Projektets Streamlit-app kan filtrere kunder og forklare ét modelbud. Her kan du afprøve idéen med vores øveregel.</p></footer>
+  </section>
+
+  <section data-slide id="samtale" data-title="Hvad vil du spørge kunde I om?" data-steps="1">
+    <h2>Hvad vil du spørge kunde I om?</h2>
+    <div class="split interview">
+      <div class="copy">
+        <div class="eyebrow">Inden vi kender udfaldet</div>
+        <h3>69 risikopoint</h3>
+        <p>Færre licenspladser og tre supportsager pr. bruger. Vi kender kun tallene.</p>
+        <img src="assets/listening.webp" alt="Kamæleonen lytter.">
+      </div>
+      <div class="answers" data-quiz="talk">
+        <button data-answer="certain">“Hvorfor har I besluttet jer for at stoppe?”</button>
+        <button data-answer="help">“Har I fået løst det, I kontaktede support om?”</button>
+        <button data-answer="fix">“Skal vi få jer til at logge ind noget oftere?”</button>
+        <p role="status"></p>
+      </div>
+    </div>
+    <footer><p data-at="0">Vælg en åbning. Hvilken antagelse ligger der i spørgsmålet?</p><p data-at="1">Begynd med supportsagerne. I kan have færre pladser på grund af en omorganisering. Giv kunden plads til at forklare.</p></footer>
+  </section>
+
+  <section data-slide id="saeson" data-title="Hvad hvis hele skolen holder ferie?" data-steps="2" data-preview="1">
+    <h2>Hvad hvis hele skolen holder ferie?</h2>
+    <div class="split wheel">
+      <div class="frames"><img src="assets/drift.png" alt="Kamæleonen opdager nye orange prikker uden for den grønne gruppe og undersøger dem med en lup."></div>
+      <div class="copy">
+        <div data-at="0"><h3>Et kendt mønster</h3><p>De grønne prikker viser eksempler fra almindelige undervisningsuger. Hvad kan der ske med brugen i juli?</p></div>
+        <div data-at="1"><h3>Pludselig færre login</h3><p>De orange prikker er feriemålinger. Hvis modellen kun kender skoleuger, kan en hel gruppe pludselig se ud til at være på vej væk.</p></div>
+        <div data-at="2"><h3>Tjek med en tidligere ferie</h3><p>Sammenlign med sidste sommer. Vendte kunderne tilbage i august? Undersøg, om antallet af falske alarmer faktisk er steget.</p></div>
+        <div class="choices"><button data-slide-step="0">Skoleuger</button><button data-slide-step="1">Sommerferie</button><button data-slide-step="2">Undersøg</button></div>
+      </div>
+    </div>
+    <footer><p>Det er et tænkt eksempel på datadrift. Når kundernes vaner ændrer sig, må vi undersøge, om scoren stadig er nyttig.</p></footer>
+  </section>
+
+  <section data-slide id="effekt" data-title="Hvordan ved vi, om hjælpen virker?" data-steps="2" data-preview="1">
+    <h2>Hvordan ved vi, om hjælpen virker?</h2>
+    <div class="split">
+      <div class="plot">
+        <div class="eyebrow">Muligt forsøg · fiktive udfald</div>
+        <div id="trial"></div>
+        <div class="choices"><button data-slide-step="0">Fordel</button><button data-slide-step="1">Se udfald</button><button data-slide-step="2">Sammenlign</button></div>
+      </div>
+      <div class="copy">
+        <div data-at="0"><h3>En ny undersøgelse</h3><p>Træk lod blandt kunder med høj risiko. Tilbyd den ene gruppe en ekstra samtale. Begge får den sædvanlige support.</p></div>
+        <div data-at="1"><h3>Efter samme periode</h3><p>Med tilbuddet stopper 2 af 20. Med sædvanlig support stopper 4 af 20.</p><p>Hvor stor er forskellen?</p></div>
+        <div data-at="2"><h3>10 procentpoint</h3><p>20 % minus 10 % giver 10 procentpoint. Med så få kunder kan forskellen let være tilfældig.</p><p>Vi må undersøge det i større skala.</p></div>
+      </div>
+    </div>
+    <footer><img src="assets/thinking.webp" alt=""><p>Det er et forslag til næste skridt. Projektet undersøger frafald, mens forsøget ville undersøge effekten af en samtale.</p></footer>
+  </section>
+
+  <section data-slide id="slut" data-title="Fra et signal til et bedre spørgsmål" class="dark end">
+    <img class="scene" src="assets/workshop.webp" alt="Kamæleonen arbejder på en violin i sit værksted.">
+    <div class="coverText">
+      <div class="eyebrow">Visma-projektet</div>
+      <h2>Hvad ville du<br><em>spørge om?</em></h2>
+      <p>A og I fik begge 69 point. Forklar en makker, hvorfor du vil begynde de to samtaler forskelligt.</p>
+      <div class="choices"><button data-slide-jump="forklaring" class="primary">Se bidragene</button><button data-slide-jump="graense">Prøv grænsen</button></div>
+    </div>
+    <div class="caption">Scoren hjælper os med at vælge, hvem vi spørger først.</div>
+  </section>
+</main>
+<script src="example.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

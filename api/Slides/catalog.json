@@ -3880,5 +3880,153 @@
       }
     ],
     "cover": "previews/klassifikation.webp"
+  },
+  {
+    "slug": "visma",
+    "title": "Visma-projektet med Kamæleonen",
+    "subject": "Machine Learning",
+    "level": "Valgfag",
+    "description": "Hvad bruger kunderne Plandisc til, og kan vi opdage frafald i tide? Udforsk to årshjul, byg en kundescore, og vælg, hvilke af ti fiktive virksomheder du vil kontakte.",
+    "keywords": [
+      "Visma",
+      "Plandisc",
+      "årshjul",
+      "Customer Insights",
+      "GPT",
+      "Kamæleonen",
+      "kundefrafald",
+      "churn",
+      "Health Score",
+      "klassifikation",
+      "Random Forest",
+      "XGBoost",
+      "SHAP",
+      "K-means",
+      "Streamlit",
+      "tærskel",
+      "kundescore",
+      "falske alarmer"
+    ],
+    "characterSlugs": [
+      "chameleon"
+    ],
+    "slides": [
+      {
+        "id": "visma",
+        "title": "Visma-projektet med Kamæleonen",
+        "thumbnail": "previews/visma.webp"
+      },
+      {
+        "id": "aarshjul",
+        "title": "Hvad bruger kunderne Plandisc til?",
+        "thumbnail": "previews/aarshjul.webp"
+      },
+      {
+        "id": "tegn",
+        "title": "Hvem ville du kontakte først?",
+        "thumbnail": "previews/tegn.webp"
+      },
+      {
+        "id": "overblik",
+        "title": "Fra de første tegn til en samtale",
+        "thumbnail": "previews/overblik.webp"
+      },
+      {
+        "id": "tekst",
+        "title": "Fra aktivitetstekst til brugsmønster",
+        "thumbnail": "previews/tekst.webp"
+      },
+      {
+        "id": "kategori",
+        "title": "Kan en sprogmodel gætte anvendelsen?",
+        "thumbnail": "previews/kategori.webp"
+      },
+      {
+        "id": "privat",
+        "title": "Hvad behøver vi at vide?",
+        "thumbnail": "previews/privat.webp"
+      },
+      {
+        "id": "samling",
+        "title": "Hvordan bliver tre kilder til én kunde?",
+        "thumbnail": "previews/samling.webp"
+      },
+      {
+        "id": "maaned",
+        "title": "Er ni login mere end seks?",
+        "thumbnail": "previews/maaned.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Hvilket felt ville give svaret væk?",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "traening",
+        "title": "Kan modellen genkende nye kunder?",
+        "thumbnail": "previews/traening.webp"
+      },
+      {
+        "id": "modeller",
+        "title": "To måder at lære af beslutningstræer",
+        "thumbnail": "previews/modeller.webp"
+      },
+      {
+        "id": "score",
+        "title": "Betyder en høj score høj risiko?",
+        "thumbnail": "previews/score.webp"
+      },
+      {
+        "id": "laboratorium",
+        "title": "Hvad flytter kundens score?",
+        "thumbnail": "previews/laboratorium.webp"
+      },
+      {
+        "id": "forklaring",
+        "title": "Samme score, forskellige forklaringer",
+        "thumbnail": "previews/forklaring.webp"
+      },
+      {
+        "id": "grupper",
+        "title": "Hvilke kunder ligner hinanden?",
+        "thumbnail": "previews/grupper.webp"
+      },
+      {
+        "id": "graense",
+        "title": "Hvor skal vi sætte grænsen?",
+        "thumbnail": "previews/graense.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "To måder at tage fejl på",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "indsigt",
+        "title": "Fra overblik til én virksomhed",
+        "thumbnail": "previews/indsigt.webp"
+      },
+      {
+        "id": "samtale",
+        "title": "Hvad vil du spørge kunde I om?",
+        "thumbnail": "previews/samtale.webp"
+      },
+      {
+        "id": "saeson",
+        "title": "Hvad hvis hele skolen holder ferie?",
+        "thumbnail": "previews/saeson.webp"
+      },
+      {
+        "id": "effekt",
+        "title": "Hvordan ved vi, om hjælpen virker?",
+        "thumbnail": "previews/effekt.webp"
+      },
+      {
+        "id": "slut",
+        "title": "Fra et signal til et bedre spørgsmål",
+        "thumbnail": "previews/slut.webp"
+      }
+    ],
+    "cover": "previews/visma.webp"
   }
 ]
