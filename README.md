@@ -93,7 +93,7 @@ Kopiér `.env.example` → `.env` ved behov (secrets commit'tes ikke). MinIO-cre
 2. Åbn **http://localhost:9001** (eller http://127.0.0.1:9001).
 3. Log ind med `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` fra `.env`.
 
-**Prod:** [https://minio.mercantec.tech](https://minio.mercantec.tech) (kun Console via Traefik; S3 API forbliver intern på `mercantec-tech-minio:9000`). Login med Dokploy-env `MINIO_ROOT_*` (stærk adgangskode — ikke default).
+I produktion holder `docker-compose.production.yml` MinIO på det private net. LUPs API bruger `mercantec-tech-minio:9000` med `MINIO_ROOT_*` fra Dokploy.
 
 Fil-upload (underviser, kræver JWT): `POST /api/files` (multipart). Status: `GET /api/files/status`. Download: `GET /api/files/{key}`.
 
@@ -137,8 +137,9 @@ Gave- og afstemningstestene bruger en isoleret SQLite-database; ingen rigtige ga
 
 ## Dokploy
 
-`docker-compose.yml` holder API, database og collaboration på projektets eget Docker-netværk. Web og MinIO-console bruger også det eksterne `dokploy-network` til Traefik. Env fra Dokploy / `.env.example`.
-Domain: service `web`, port `3000`, hosts `mercantec.tech` + `lup.dk` (+ `www.lup.dk`). Se [Dokploy-drift](obsidian/02-ai-workflows/Dokploy-drift.md).
+Et push til `main` starter [LUP images](https://github.com/Mercantech/LUP/actions/workflows/lup-images.yml). GitHub Actions bygger seks images, validerer Compose og opdaterer `mags/dokploy-lup`. Dokploy henter de færdige images automatisk. Se [Dokploy-drift](obsidian/02-ai-workflows/Dokploy-drift.md) for indstillinger, kontrol og tilbagerulning.
+
+I produktion bruger `web` port 3000 bag Traefik på `mercantec.tech`, `lup.dk` og `www.lup.dk`. API, database, MinIO og collaboration ligger bag web på interne netværk. Miljøværdierne ligger i Dokploy.
 
 ## Scaffold-check (#1)
 

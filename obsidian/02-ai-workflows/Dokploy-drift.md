@@ -23,9 +23,20 @@ Dokploy: domain på service **`web`**, port **3000**. For mercantec.tech / lup.d
 
 `lup.dk` er Traefik-labels på `web` (Host `lup.dk` eller `www.lup.dk`). Alternativt Dokploy MCP `domain-create` for begge hosts. DNS/Cloudflare skal pege apex + www til **samme origin/tunnel** som `mercantec.tech`.
 
-## Udgivelsesgren
+## Fra main til produktion
 
-Vælg GitHubs `main` som produktionsgren i Dokploy. Udgivelsesobservatøren slår den kørende revision op i historikken for `main`. Efter en udgivelse sammenlignes revisionen i `/release.json` med `/api/platform-updates/deployment`.
+Push kildekode til `main`. [LUP images](https://github.com/Mercantech/LUP/actions/workflows/lup-images.yml) bygger seks Linux-images i tre parallelle job med Docker Bake. De ligger i [GitHub Container Registry](https://github.com/orgs/Mercantech/packages/container/package/lup) med tags som `web-<commit>`. Pakken er offentlig, inklusive de genererede slidefiler. Hold alle miljøværdier og nøgler i Dokploy.
+
+Når alle tre byggejob er gennemført, sammenligner `scripts/dokploy-compose.mjs` den genererede produktionsopsætning med kilden. Kun `build` bliver erstattet af `image` med SHA-256-digest. Begge init-tjenester deler image med deres respektive tjeneste. Workflowet kontrollerer anonym læseadgang til alle seks images og tjekker, at committen stadig er nyest på `main`.
+
+GitHub Actions opdaterer derefter `mags/dokploy-lup`. Grenen har separat historik og indeholder kun de to Compose-filer. Den genereres automatisk. Ret Compose i `main`, så ændringerne kommer med ved næste push.
+
+### Indstillinger og kontrol
+
+- Behold GitHub som kilde i Dokploy. Vælg `Mercantech/LUP`, gren `mags/dokploy-lup`, sti `./docker-compose.yml` og automatisk deployment ved push. GitHub App leverer hændelsen. GitHub Actions behøver ingen nøgle til Dokploy.
+- Bevar det nuværende projektnavn, env-fil og alle `-f`-argumenter i rækkefølge, inklusive værtens private override. Brug `up -d --no-build --pull missing --remove-orphans`. Nye digests hentes ved behov. Den lokale Compose-kommando er uændret.
+- En grøn kørsel i Actions viser, at udgivelsen er klar. Kontrollér særskilt i Dokploy, at de nye containere startede. Feltet `Source` i udgivelsescommittet peger på den oprindelige commit i `main`. Sammenlign `revision` i `/release.json` og `/api/platform-updates/deployment` med `node release-news/fingerprint.mjs .` fra et rent checkout af den commit. Selve udgivelsesobservatøren følger fortsat `main`.
+- Ved fejl før publicering fortsætter den seneste udgivelse. Ret fejlen i `main` eller kør workflowet igen på seneste `main`. Hvis Dokploy fejler, så kontrollér pull og opstart i deploymentloggen. Ved behov for tilbagerulning skal du først tjekke databasekompatibiliteten. Tilbagefør den fejlbehæftede ændring på `main` for at udgive en rettet version. Bevar volumenerne.
 
 ## Netværk (påkrævet)
 
@@ -58,7 +69,7 @@ Brug **Dokploy MCP** (ikke ad hoc curl):
 3. `domain-create` → host **`mercantec.tech`**, service `web`, port 3000
 4. `domain-create` → host **`lup.dk`**, service `web`, port 3000 (og evt. `www.lup.dk`) — eller stol på Traefik-labels i compose
 5. Kontroller, at Compose-kommandoen inkluderer `docker-compose.production.yml`, og at MinIO kun har det private net og `traefik.enable=false` i den effektive konfiguration.
-6. `compose-deploy`
+6. Automatisk push fra Actions starter deployment. Brug `compose-deploy` til at genkøre den seneste udgivelse manuelt.
 7. Fejl: `deployment-readLogs` / `compose-readLogs`
 
 Typiske fejl: subnet-pool, inotify, localhost-DB, nginx upstream DNS.
