@@ -3647,5 +3647,238 @@
       }
     ],
     "cover": "previews/linq.webp"
+  },
+  {
+    "slug": "klassifikation",
+    "title": "Klassifikation med Kamæleonen",
+    "subject": "Machine Learning",
+    "level": "Valgfag",
+    "description": "Kan du kende en tulipan på ét kronblad? Flyt en blomst mellem naboerne, træn en model i Python og undersøg, hvordan samme træfsikkerhed kan skjule forskellige fejl. Prøv også et billedfilter med Kamæleonen.",
+    "keywords": [
+      "Klassifikation",
+      "classification",
+      "Kamæleonen",
+      "k-NN",
+      "Python",
+      "scikit-learn",
+      "supervised learning",
+      "confusion matrix",
+      "forvekslingsmatrix",
+      "accuracy",
+      "precision",
+      "recall",
+      "F1",
+      "tærskel",
+      "threshold",
+      "blomster",
+      "billedklassifikation",
+      "Keras"
+    ],
+    "characterSlugs": [
+      "chameleon"
+    ],
+    "slides": [
+      {
+        "id": "klassifikation",
+        "title": "Klassifikation med Kamæleonen",
+        "thumbnail": "previews/klassifikation.webp"
+      },
+      {
+        "id": "blade",
+        "title": "Hvordan vælger vi den rigtige bakke?",
+        "thumbnail": "previews/blade.webp"
+      },
+      {
+        "id": "kapitler",
+        "title": "Vælg en vej gennem drivhuset",
+        "thumbnail": "previews/kapitler.webp"
+      },
+      {
+        "id": "tal-eller-klasse",
+        "title": "Skal svaret være et tal eller en klasse?",
+        "thumbnail": "previews/tal-eller-klasse.webp"
+      },
+      {
+        "id": "maaling",
+        "title": "Hvad kan vi måle på en blomst?",
+        "thumbnail": "previews/maaling.webp"
+      },
+      {
+        "id": "etiket",
+        "title": "Hvad får modellen, og hvad skal den lære?",
+        "thumbnail": "previews/etiket.webp"
+      },
+      {
+        "id": "laekage",
+        "title": "Hvilken kolonne snyder?",
+        "thumbnail": "previews/laekage.webp"
+      },
+      {
+        "id": "opdeling",
+        "title": "Hvorfor gemmer vi nogle blomster væk?",
+        "thumbnail": "previews/opdeling.webp"
+      },
+      {
+        "id": "punkt",
+        "title": "Sådan bliver en blomst til et punkt",
+        "thumbnail": "previews/punkt.webp"
+      },
+      {
+        "id": "naboer",
+        "title": "Hvilke blomster ligner A mest?",
+        "thumbnail": "previews/naboer.webp"
+      },
+      {
+        "id": "afstand",
+        "title": "Hvordan ved vi, hvem der er nærmest?",
+        "thumbnail": "previews/afstand.webp"
+      },
+      {
+        "id": "din-model",
+        "title": "Flyt blomsten, og lad naboerne stemme",
+        "thumbnail": "previews/din-model.webp"
+      },
+      {
+        "id": "graense",
+        "title": "Hvor skifter modellen mening?",
+        "thumbnail": "previews/graense.webp"
+      },
+      {
+        "id": "skala",
+        "title": "Kan en ny måleenhed ændre et gæt?",
+        "thumbnail": "previews/skala.webp"
+      },
+      {
+        "id": "python",
+        "title": "Fra tegning til Python",
+        "thumbnail": "previews/python.webp"
+      },
+      {
+        "id": "fit",
+        "title": "Hvad betyder det at træne en model?",
+        "thumbnail": "previews/fit.webp"
+      },
+      {
+        "id": "predict",
+        "title": "Hvad svarer modellen om A?",
+        "thumbnail": "previews/predict.webp"
+      },
+      {
+        "id": "score",
+        "title": "Betyder 0,6, at modellen har 60 % ret?",
+        "thumbnail": "previews/score.webp"
+      },
+      {
+        "id": "graensevaerdi",
+        "title": "Fra en score til et ja eller nej",
+        "thumbnail": "previews/graensevaerdi.webp"
+      },
+      {
+        "id": "validering",
+        "title": "Fra én blomst til ti forudsigelser",
+        "thumbnail": "previews/validering.webp"
+      },
+      {
+        "id": "matrix",
+        "title": "Fire måder at ramme eller ramme ved siden af",
+        "thumbnail": "previews/matrix.webp"
+      },
+      {
+        "id": "sorter",
+        "title": "Placér de fire blomster i matricen",
+        "thumbnail": "previews/sorter.webp"
+      },
+      {
+        "id": "optalt",
+        "title": "Hvor gemmer fejlene sig?",
+        "thumbnail": "previews/optalt.webp"
+      },
+      {
+        "id": "accuracy",
+        "title": "Hvor stor en andel er rigtig?",
+        "thumbnail": "previews/accuracy.webp"
+      },
+      {
+        "id": "precision",
+        "title": "Kan vi stole på en tulipanetiket?",
+        "thumbnail": "previews/precision.webp"
+      },
+      {
+        "id": "recall",
+        "title": "Fandt vi alle tulipanerne?",
+        "thumbnail": "previews/recall.webp"
+      },
+      {
+        "id": "regn",
+        "title": "Regn med et strengere krav",
+        "thumbnail": "previews/regn.webp"
+      },
+      {
+        "id": "taerskel",
+        "title": "Hvilke fejl vil du helst undgå?",
+        "thumbnail": "previews/taerskel.webp"
+      },
+      {
+        "id": "pris",
+        "title": "Samme accuracy, forskellig pris",
+        "thumbnail": "previews/pris.webp"
+      },
+      {
+        "id": "f1",
+        "title": "Hvordan samler vi precision og recall?",
+        "thumbnail": "previews/f1.webp"
+      },
+      {
+        "id": "skaev",
+        "title": "Er 99 % rigtigt altid imponerende?",
+        "thumbnail": "previews/skaev.webp"
+      },
+      {
+        "id": "python-maal",
+        "title": "Beregn de samme felter i Python",
+        "thumbnail": "previews/python-maal.webp"
+      },
+      {
+        "id": "test",
+        "title": "Holder vores valg på seks nye blomster?",
+        "thumbnail": "previews/test.webp"
+      },
+      {
+        "id": "overfoer",
+        "title": "Hvad betyder en falsk positiv i et spamfilter?",
+        "thumbnail": "previews/overfoer.webp"
+      },
+      {
+        "id": "fem",
+        "title": "Fra to klasser til fem",
+        "thumbnail": "previews/fem.webp"
+      },
+      {
+        "id": "pixel",
+        "title": "Hvordan ser modellen en kant?",
+        "thumbnail": "previews/pixel.webp"
+      },
+      {
+        "id": "billeder",
+        "title": "Fra billedpunkter til fem tal",
+        "thumbnail": "previews/billeder.webp"
+      },
+      {
+        "id": "byg",
+        "title": "Hvad skal koden gøre først?",
+        "thumbnail": "previews/byg.webp"
+      },
+      {
+        "id": "proev",
+        "title": "Kan du forbedre modellen uden at snyde?",
+        "thumbnail": "previews/proev.webp"
+      },
+      {
+        "id": "slut",
+        "title": "Hvad har Kamæleonen lært os?",
+        "thumbnail": "previews/slut.webp"
+      }
+    ],
+    "cover": "previews/klassifikation.webp"
   }
 ]

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-17",
+  "title": "Kan Kamæleonen kende en tulipan på ét kronblad?",
+  "description": "Åbn Slides, vælg Machine Learning og derefter Klassifikation med Kamæleonen. Flyt blomsten på slide 12, og skift mellem tre og fem naboer. På slide 28 kan du trække skyderen fra 0,5 til 0,8 og se, hvilke tulipaner modellen overser, selv om den stadig har syv rigtige svar.",
+  "link": {
+    "path": "/slides/klassifikation/#taerskel",
+    "label": "Flyt tærsklen med Kamæleonen"
+  },
+  "after": {
+    "id": "slides-klassifikation",
+    "alt": "Ved tærskel 0,5 viser matricen to falske alarmer og én overset tulipan. Søjlerne viser de ti blomsters scorer."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

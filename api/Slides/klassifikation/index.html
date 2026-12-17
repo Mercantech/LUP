@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klassifikation med Kamæleonen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pixels.css">
+</head>
+<body>
+  <header id="template" hidden><img src="assets/lup.png" alt="LUP"><b>Machine Learning</b><button type="button" data-slide-jump="kapitler">Kapitler</button><div class="steps"></div><span></span></header>
+  <main id="stage">
+  <section data-slide id="klassifikation" data-title="Klassifikation med Kamæleonen" data-steps="0" class="cover">
+    <img class="garden" src="assets/data-garden.webp" alt="Kamæleonen undersøger blade i sit drivhus.">
+    <div class="cover-copy"><div class="kicker">I drivhuset</div>
+      <h1>Klassifikation</h1><p class="byline">med Kamæleonen</p>
+      <p>Kan du kende en tulipan<br>på ét kronblad?</p>
+      <div class="buttons"><button type="button" data-slide-jump="blade">Start i drivhuset →</button><button type="button" data-slide-jump="kapitler">Vælg kapitel</button></div></div>
+  </section>
+
+  <section data-slide id="blade" data-title="Hvordan vælger vi den rigtige bakke?" data-steps="3" data-preview="2">
+    <h2>Hvordan vælger vi den rigtige bakke?</h2>
+    <div class="split story"><div><div class="frames"><img src="assets/pattern.png" alt="Kamæleonen sorterer runde og spidse blade i to bakker."></div></div>
+      <div><p class="label">Kamæleonens værksted</p><div data-at="0"><h3>To slags blade</h3><p>Begge er grønne. Hvad kan du ellers kigge efter?</p></div><div data-at="1"><h3>To kendte klasser</h3><p>De runde ligger til venstre. De spidse ligger til højre.</p></div><div data-at="2"><h3>Et nyt blad</h3><p>Hvilken bakke skal det nye blad i?</p><div class="choice"><button type="button" data-tray="left">Venstre · rund</button><button type="button" data-tray="right">Højre · spids</button></div></div><div data-at="3"><h3><span class="decision">En forudsigelse</span></h3><p>Det nye blad ligner de runde. Vi gætter på bakken til venstre.</p></div><div class="buttons"><button type="button" data-slide-step="0">Se bladene</button><button type="button" data-slide-step="1">Sortér</button><button type="button" data-slide-step="2">Gæt</button><button type="button" data-slide-step="3">Vis svar</button></div></div></div>
+    <footer><img src="assets/classify.webp" alt=""><div><p data-at="0">Når vi vælger én af flere mulige kategorier, laver vi <b>klassifikation</b>. På engelsk hedder det <i>classification</i>.</p>
+      <p data-at="1">En kategori kaldes også en <b>klasse</b>. Vi kender klasserne på forhånd og har eksempler på begge.</p>
+      <p data-at="2">Kamæleonen har ikke vist, hvilken bakke det nye blad tilhører. Hvilket af de gamle blade ligner det mest?</p>
+      <p data-at="3">I <b>Machine Learning</b> bruger en computer eksempler til at lære et mønster. En model bruger mønsteret til at give et bud på noget nyt.</p></div></footer>
+  </section>
+
+  <section data-slide id="kapitler" data-title="Vælg en vej gennem drivhuset" data-steps="0">
+    <h2>Vælg en vej gennem drivhuset</h2>
+    <div class="split chapters"><div><nav><button type="button" data-slide-jump="blade"><small>01</small><b>Fra et blad til en klasse</b>↗</button><button type="button" data-slide-jump="maaling"><small>02</small><b>Fra blomst til data</b>↗</button><button type="button" data-slide-jump="naboer"><small>03</small><b>Lad naboerne stemme</b>↗</button><button type="button" data-slide-jump="python"><small>04</small><b>Byg modellen i Python</b>↗</button><button type="button" data-slide-jump="matrix"><small>05</small><b>Find de to slags fejl</b>↗</button><button type="button" data-slide-jump="taerskel"><small>06</small><b>Flyt grænsen og mål prisen</b>↗</button><button type="button" data-slide-jump="pixel"><small>07</small><b>Fra kronblade til billeder</b>↗</button></nav></div>
+      <div><img src="assets/teacher.webp" alt="Kamæleonen underviser med et punktdiagram."></div></div>
+    <footer><img src="assets/curious.webp" alt=""><div><p data-at="0">Kan du forklare et gæt og finde ud af, hvornår modellen tager fejl? Vælg et kapitel, eller fortsæt med piletasterne.</p></div></footer>
+  </section>
+
+  <section data-slide id="tal-eller-klasse" data-title="Skal svaret være et tal eller en klasse?" data-steps="0">
+    <h2>Skal svaret være et tal eller en klasse?</h2>
+    <div class="split"><div><p class="label">To spørgsmål om samme blomst</p><div class="pair"><b>A</b><p>Hvor mange millimeter bliver kronbladet?</p><b>B</b><p>Er blomsten en tulipan eller en marguerit?</p></div></div>
+      <div><div class="quiz"><button type="button" data-reply="En længde kan være 25,3 mm. Vi vælger ikke mellem bestemte klasser i A.">A og B er klassifikation</button><button type="button" data-reply="Ja. I A forudsiger vi en måling. I B vælger vi et navn fra en fast liste." data-correct>A er regression, B er klassifikation</button><button type="button" data-reply="Selv hvis vi kalder arterne 0 og 1, er tallene stadig navne på klasser.">A og B er regression</button><div role="status">Vælg dit bud. Hvad fik dig til at vælge det?</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/thinking.webp" alt=""><div><p data-at="0">Vi kan godt skrive et klassenavn som et tal. Tænk på et trøjenummer. Ville det give mening at tage gennemsnittet af to spillere for at få en tredje?</p></div></footer>
+  </section>
+
+  <section data-slide id="maaling" data-title="Hvad kan vi måle på en blomst?" data-steps="2" data-preview="2">
+    <h2>Hvad kan vi måle på en blomst?</h2>
+    <div class="split"><div><div class="specimen"><span class="botanical" data-flower="daisy"></span><span class="botanical" data-flower="tulip"></span></div><div class="species"><b>Marguerit</b><b>Tulipan</b></div></div>
+      <div><div class="measure"></div><div data-at="0"><p>Hvordan ville du skelne de to blomster, hvis begge var hvide?</p></div><div data-from="1"><p>Vi måler <b>ét kronblad</b> pr. blomst. Alle mål er i millimeter.</p></div></div></div>
+    <footer><img src="assets/features.webp" alt=""><div><p data-at="0">Vi bruger fiktive blomsterdata for at kunne regne med i hånden. Illustrationerne viser klasserne. Plantenes farve indgår ikke i modellen.</p>
+      <p data-at="1">Den første egenskab er kronbladets <b>længde</b>. På denne blomst måler vi 25 mm.</p>
+      <p data-at="2">Den anden er <b>bredden</b>, her 9 mm. En målbar egenskab, som vi giver modellen, hedder en <i>feature</i>. Kan to arter have næsten samme mål?</p></div></footer>
+  </section>
+
+  <section data-slide id="etiket" data-title="Hvad får modellen, og hvad skal den lære?" data-steps="2" data-preview="1">
+    <h2>Hvad får modellen, og hvad skal den lære?</h2>
+    <div class="center"><div class="notation"><div><small>Længde</small><strong>25 <i>mm</i></strong></div><div><small>Bredde</small><strong>9 <i>mm</i></strong></div><span>→</span><div><small>Art</small><div data-at="0"><strong>?</strong></div><div data-from="1"><strong>Tulipan</strong></div></div></div>
+    <div class="brackets"><span>Input &nbsp; · &nbsp; features</span><span>Facit &nbsp; · &nbsp; label</span></div>
+    <div data-at="2"><pre data-syntax="python" data-syntax-theme="dark" class="wide">sample = [[25, 9]]     # length, width
+label = 1              # Tulip</pre></div></div>
+    <footer><img src="assets/labels.webp" alt=""><div><p data-at="0">Hver række er én blomst. Vi har dens to mål. Hvem kan fortælle os den rigtige art?</p>
+      <p data-at="1">En person med kendskab til blomsten kan sætte et <b>label</b> på den. Når vi lærer af eksempler med kendte svar, kaldes det <b>overvåget læring</b> eller <i>supervised learning</i>.</p>
+      <p data-at="2">Vi skriver 0 for marguerit og 1 for tulipan. Det er koder. Modellen får kun målene, når den skal bedømme denne blomst, som vi kalder <b>A</b>.</p></div></footer>
+  </section>
+
+  <section data-slide id="laekage" data-title="Hvilken kolonne snyder?" data-steps="0">
+    <h2>Hvilken kolonne snyder?</h2>
+    <div class="split"><div><h3>Vi vil gætte arten</h3><table><thead><tr><th>Længde</th><th>Bredde</th><th>Filnavn</th></tr></thead><tbody><tr><td>14</td><td>4</td><td>daisy_01.jpg</td></tr><tr><td>31</td><td>16</td><td>tulip_10.jpg</td></tr><tr><td>25</td><td>9</td><td>photo_A.jpg</td></tr></tbody></table></div>
+      <div><div class="quiz"><button type="button" data-reply="Vi har en rigtig måling, også når vi endnu ikke kender arten.">Længde</button><button type="button" data-reply="Bredden kan måles på det nye kronblad uden at kende navnet.">Bredde</button><button type="button" data-reply="Ja. De gamle filnavne røber facit. Nye billeder får neutrale navne, så genvejen forsvinder." data-correct>Filnavn</button><div role="status">Vælg dit bud. Hvad fik dig til at vælge det?</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/concerned.webp" alt=""><div><p data-at="0">Når et svar sniger sig ind i vores input, kaldes det <b>datalækage</b>. Høj træfsikkerhed på gamle billeder kan skjule problemet.</p></div></footer>
+  </section>
+
+  <section data-slide id="opdeling" data-title="Hvorfor gemmer vi nogle blomster væk?" data-steps="3" data-preview="2">
+    <h2>Hvorfor gemmer vi nogle blomster væk?</h2>
+    <div class="center"><div class="split-data"><div><h3>12 til træning</h3><div class="seeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div data-from="1"><p>Vis modellen eksempler</p></div></div><div><h3>10 til validering</h3><div class="seeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div data-from="2"><p>Sammenlign vores valg</p></div></div><div><h3>6 til test</h3><div class="seeds"><i></i><i></i><i></i><i></i><i></i><i></i></div><div data-from="3"><p>Vurder det færdige valg</p></div></div></div></div>
+    <footer><img src="assets/test-data.webp" alt=""><div><p data-at="0">Vi har <b>28 forskellige blomster</b>. Vi deler dem op, før vi går i gang. Billeder af samme plante bør blive i samme gruppe.</p>
+      <p data-at="1">De 12 træningseksempler er modellens opslagsværk. Både målene og de rigtige klasser er tilgængelige.</p>
+      <p data-at="2">De 10 valideringseksempler hedder A til J. Modellen ser kun målene, og vi sammenligner bagefter med facit, når vi vælger en grænse.</p>
+      <p data-at="3">De 6 testeksempler ligger urørt, indtil vi har valgt. Hvis vi retter modellen efter testresultatet, skal vi bruge friske data til en ny, uvildig prøve.</p></div></footer>
+  </section>
+
+  <section data-slide id="punkt" data-title="Sådan bliver en blomst til et punkt" data-steps="3" data-preview="3">
+    <h2>Sådan bliver en blomst til et punkt</h2>
+    <div class="split chart-layout"><div><div class="plot" data-chart="point"></div></div>
+      <div><h3>Træningsblomst nr. 5</h3>
+    <div class="coordinates"><span>Længde <b>23 mm</b></span><span>Bredde <b>7 mm</b></span></div>
+    <div data-at="0"><p>Vi har en marguerit. Hvor skal den placeres?</p></div><div data-at="1"><p>Gå til <b>23</b> på den vandrette akse.</p></div><div data-at="2"><p>Gå op til <b>7</b> på den lodrette akse.</p></div><div data-at="3"><div class="legend"><span>● Marguerit</span><span>▲ Tulipan</span><span>✦ Ny blomst</span></div></div></div></div>
+    <footer><img src="assets/predict.webp" alt=""><div><p data-at="0">Hvert punkt skal vise to tal fra samme række. Vi tegner længden på x-aksen og bredden på y-aksen.</p>
+      <p data-at="1">Se, at x-aksen starter ved 10 mm. Vores første koordinat er 23.</p>
+      <p data-at="2">Punktet (23, 7) får en cirkel, fordi vi kender facit. Trekanter betyder tulipan.</p>
+      <p data-at="3">Her er alle 12 træningsblomster. Hvor ville du selv tegne grænsen mellem arterne? Læg mærke til, hvor de blander sig.</p></div></footer>
+  </section>
+
+  <section data-slide id="naboer" data-title="Hvilke blomster ligner A mest?" data-steps="3" data-preview="3">
+    <h2>Hvilke blomster ligner A mest?</h2>
+    <div class="split chart-layout"><div><div class="plot" data-chart="nearest"></div></div>
+      <div><h3>Blomst A &nbsp; (25, 9)</h3><div class="legend"><span>● Marguerit</span><span>▲ Tulipan</span><span>✦ Ny blomst</span></div><div class="neighbours"></div><p class="verdict"></p></div></div>
+    <footer><img src="assets/classify.webp" alt=""><div><p data-at="0">Vi viser modellen A som en stjerne og skjuler facit. <b>k nærmeste naboer</b> kaldes også k-NN. Bogstavet k fortæller, hvor mange vi spørger.</p>
+      <p data-at="1">Med én nabo kigger vi på den mindste afstand. Nr. 6 ligger nærmest. Det er en marguerit.</p>
+      <p data-at="2">Med tre naboer ser vi to margueritter og én tulipan. Marguerit har stadig flertal.</p>
+      <p data-at="3">Med fem naboer kommer to tulipaner mere til. Nu vinder <b>tulipan med tre mod to</b>. Det passer med A’s facit.</p></div></footer>
+  </section>
+
+  <section data-slide id="afstand" data-title="Hvordan ved vi, hvem der er nærmest?" data-steps="3" data-preview="2">
+    <h2>Hvordan ved vi, hvem der er nærmest?</h2>
+    <div class="split chart-layout"><div><div class="plot" data-chart="distance"></div></div>
+      <div><h3>A og nr. 6</h3><p>A er (25, 9). Nr. 6 er (26, 11).</p>
+    <div data-from="1"><div class="formula"><p>Forskelle i mm</p><strong>26 − 25 = 1 &nbsp; · &nbsp; 11 − 9 = 2</strong></div></div>
+    <div data-from="2"><div class="formula"><p>Afstand i mm</p><strong>√(1² + 2²) = √5 ≈ 2,24</strong></div></div>
+    <div data-at="3"><p>Til nr. 5 er der √8 ≈ 2,83 mm.</p></div></div></div>
+    <footer><img src="assets/baseline.webp" alt=""><div><p data-at="0">Vi måler den lige linje fra A til hvert træningspunkt. Hvilke to sider har den retvinklede trekant?</p>
+      <p data-at="1">Vi flytter os 1 mm mod højre og 2 mm op. Når vi kvadrerer forskellene, bliver fortegnene uden betydning.</p>
+      <p data-at="2">Pythagoras giver den direkte afstand. Det er den <b>euklidiske afstand</b>. Begge akser har samme enhed og skala.</p>
+      <p data-at="3">Nr. 6 er tættere på end nr. 5. Sortér alle 12 afstande fra mindst til størst og tag de fem første. Hver af de fem får én stemme.</p></div></footer>
+  </section>
+
+  <section data-slide id="din-model" data-title="Flyt blomsten, og lad naboerne stemme" data-steps="0">
+    <h2>Flyt blomsten, og lad naboerne stemme</h2>
+    <div class="split chart-layout"><div><div class="plot" data-chart="lab"></div></div>
+      <div><div class="controls"><div class="sliders">
+<label>Længde <output id="x-val"></output><input type="range" id="length" min="10" max="40" value="25"></label>
+<label>Bredde <output id="y-val"></output><input type="range" id="width" min="0" max="20" value="9"></label></div>
+<div class="buttons"><button type="button" data-k="1">k = 1</button><button type="button" data-k="3">k = 3</button><button type="button" data-k="5">k = 5</button><button type="button" data-k="7">k = 7</button></div>
+<div class="neighbours"></div><div class="verdict" aria-live="polite"></div>
+<div class="buttons"><button type="button" class="boundary">Vis grænse</button><button type="button" class="reset">Tilbage til A</button></div></div></div></div>
+    <footer><img src="assets/tuning.webp" alt=""><div><p data-at="0">Træk stjernen, eller brug skyderne. Find et sted, hvor <b>k = 1</b> og <b>k = 5</b> er uenige. Ved samme afstand vælger øvelsen det laveste træningsnummer først.</p></div></footer>
+  </section>
+
+  <section data-slide id="graense" data-title="Hvor skifter modellen mening?" data-steps="2" data-preview="2">
+    <h2>Hvor skifter modellen mening?</h2>
+    <div class="split chart-layout"><div><div class="plot" data-chart="regions"></div></div>
+      <div><h3>Beslutningsgrænsen</h3><div class="legend"><span>● Marguerit</span><span>▲ Tulipan</span><span>✦ Ny blomst</span></div><div data-at="0"><p>Hvilken klasse får et nyt punkt lige ved siden af nr. 6?</p></div><div data-at="1"><p>Med én nabo kan et enkelt eksempel bestemme over et helt område.</p></div><div data-at="2"><p>Med fem naboer afhænger farven af flertallet omkring hvert sted.</p></div><div class="buttons"><button type="button" data-slide-step="0">Punkter</button><button type="button" data-slide-step="1">k = 1</button><button type="button" data-slide-step="2">k = 5</button></div></div></div>
+    <footer><img src="assets/overfitting.webp" alt=""><div><p data-at="0">Forestil dig en ny blomst alle steder på kortet. Kan vi farve hvert sted med det gæt, modellen ville give?</p>
+      <p data-at="1">Mintgrøn betyder marguerit. Lilla betyder tulipan. Med k = 1 kan en enkelt forkert etiket flytte en del af grænsen.</p>
+      <p data-at="2">Et højere k kan dæmpe støj, men også skjule små grupper. Grænsen er tegnet ved at spørge modellen i mange punkter. Vi sammenligner altid på nye data.</p></div></footer>
+  </section>
+
+  <section data-slide id="skala" data-title="Kan en ny måleenhed ændre et gæt?" data-steps="2" data-preview="1">
+    <h2>Kan en ny måleenhed ændre et gæt?</h2>
+    <div class="split"><div><h3>Fra A til to naboer</h3><table><tr><th>Nr.</th><th>Δ længde</th><th>Δ bredde</th></tr><tr><td>6</td><td>1 mm</td><td>2 mm</td></tr><tr><td>11</td><td>9 mm</td><td>0 mm</td></tr></table></div>
+      <div><div data-at="0"><h3>Samme enhed</h3><div class="formula"><p>Nr. 6 mod nr. 11</p><strong>2,24 &lt; 9</strong></div></div>
+<div data-at="1"><h3>Kun længde i cm</h3><div class="formula"><p>Nr. 6 mod nr. 11</p><strong>2,00 &gt; 0,90</strong></div></div>
+<div data-at="2"><h3>Før vi måler afstand</h3><p>Vælg en fælles enhed her. Har vi helt forskellige slags mål, kan standardisering være relevant.</p></div></div></div>
+    <footer><img src="assets/baseline.webp" alt=""><div><p data-at="0">Nr. 11 er (34, 9). Den har samme bredde som A. Hvem er tættest af de to, når alt er i millimeter?</p>
+      <p data-at="1">Vi deler kun længdetallene med ti. Algoritmen ser nu 0,1 og 2 for nr. 6, men 0,9 og 0 for nr. 11. De to naboer har byttet rækkefølge.</p>
+      <p data-at="2">En afstand afhænger af tallenes skala. Hvis vi lærer en skalering fra data, må vi kun bruge træningsdata til at finde dens indstillinger.</p></div></footer>
+  </section>
+
+  <section data-slide id="python" data-title="Fra tegning til Python" data-steps="2" data-preview="2">
+    <h2>Fra tegning til Python</h2>
+    <div class="split"><div><pre data-syntax="python" data-syntax-theme="dark" class="compact">import numpy as np
+
+<mark data-lit="1">X_train = np.array([</mark>
+    [14, 4], [16, 9], [19, 5],
+    [20, 12], [23, 7], [26, 11],
+    [23, 14], [27, 6], [29, 12],
+    [31, 16], [34, 9], [37, 14]
+])
+<mark data-lit="2">y_train = np.array([0]*6 + [1]*6)</mark></pre></div>
+      <div><h3>Én række pr. blomst</h3><div data-at="0"><p>NumPy er et bibliotek, der samler målene i en tabel. Hvert par er længde og bredde, i den rækkefølge.</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark">X_train.shape
+# (12, 2)</pre><p>12 rækker og 2 kolonner med input.</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark">X_train[5]   # [26, 11]
+y_train[5]   # 0</pre><p>Python tæller fra nul. Indeks 5 er derfor blomst nr. 6.</p></div></div></div>
+    <footer><img src="assets/features.webp" alt=""><div><p data-at="0">Åbn <b>klassifikation.ipynb</b> i Colab eller Jupyter, eller følg med på tavlen. Notebooken deler hver række i to målinger og et facit. Her skriver vi dem hver for sig.</p>
+      <p data-at="1"><code data-syntax="python">X_train</code> indeholder kun målingerne. Første række er træningsblomst nr. 1. Hvad betyder de to tal i sidste række?</p>
+      <p data-at="2"><code data-syntax="python">y_train</code> er svarene i samme rækkefølge. De første seks er 0, de sidste seks er 1. Hvis vi blander målingerne alene, lærer modellen af forkerte svar.</p></div></footer>
+  </section>
+
+  <section data-slide id="fit" data-title="Hvad betyder det at træne en model?" data-steps="2" data-preview="2">
+    <h2>Hvad betyder det at træne en model?</h2>
+    <div class="center"><pre data-syntax="python" data-syntax-theme="dark" class="wide">from sklearn.neighbors import KNeighborsClassifier
+
+<mark data-lit="1">model = KNeighborsClassifier(n_neighbors=5)</mark>
+<mark data-lit="2">model.fit(X_train, y_train)</mark></pre><div class="journey"><span>12 målepar</span><i>+</i><span>12 svar</span><i>→</i><span>En trænet model</span></div></div>
+    <footer><img src="assets/tuning.webp" alt=""><div><p data-at="0"><b>scikit-learn</b> er et Python-bibliotek med modeller og værktøjer til Machine Learning. Den første linje henter den modeltype, vi skal bruge.</p>
+      <p data-at="1">Vi vælger fem naboer med <code data-syntax="python">n_neighbors=5</code>. Vi har nu valgt en metode og en indstilling, men endnu ikke givet den eksempler.</p>
+      <p data-at="2"><code data-syntax="python">fit</code> kobler målene med svarene. For k-NN betyder træning, at modellen gemmer eksemplerne. Når den får en ny blomst, finder den de nærmeste naboer.</p></div></footer>
+  </section>
+
+  <section data-slide id="predict" data-title="Hvad svarer modellen om A?" data-steps="2" data-preview="2">
+    <h2>Hvad svarer modellen om A?</h2>
+    <div class="split"><div><pre data-syntax="python" data-syntax-theme="dark">sample = [[25, 9]]
+
+<mark data-lit="1">prediction = model.predict(sample)</mark>
+<mark data-lit="2">shares = model.predict_proba(sample)</mark>
+
+print(prediction)
+print(shares)</pre></div>
+      <div><h3>Ét nyt eksempel</h3><div data-at="0"><p>Den inderste klamme samler målene. Den yderste holder på rækken. Vi kan sende mange rækker på én gang.</p></div><div data-from="1"><pre data-syntax="python" data-syntax-theme="dark">[1]</pre></div><div data-at="1"><p>Klasse 1 betyder tulipan.</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark">[[0.4 0.6]]</pre><p>Kolonnerne følger <code data-syntax="python">model.classes_</code>. Her er rækkefølgen 0 og 1.</p></div></div></div>
+    <footer><img src="assets/predict.webp" alt=""><div><p data-at="0">Hvad tror du, <code data-syntax="python">predict</code> giver? Blomst A er ikke blandt de 12 træningseksempler.</p>
+      <p data-at="1"><code data-syntax="python">predict</code> returnerer én klasse pr. række. Her er der kun ét bud. Hvor klart var flertallet?</p>
+      <p data-at="2"><code data-syntax="python">predict_proba</code> giver i denne model andelen af naboer i hver klasse. Alle stemmer tæller lige meget. To stemmer på marguerit og tre på tulipan giver 0,4 og 0,6.</p></div></footer>
+  </section>
+
+  <section data-slide id="score" data-title="Betyder 0,6, at modellen har 60 % ret?" data-steps="0">
+    <h2>Betyder 0,6, at modellen har 60 % ret?</h2>
+    <div class="split"><div><p class="label">De fem nærmeste naboer til A</p><div class="vote-demo"><span class="daisy">●</span><span class="daisy">●</span><span class="tulip">▲</span><span class="tulip">▲</span><span class="tulip">▲</span></div><div class="formula"><p>Tulipanens score</p><strong>3 / 5 = 0,6</strong></div></div>
+      <div><div class="quiz"><button type="button" data-reply="Tallet kommer fra én blomst. Vi mangler at sammenligne modellens gæt med de ti facit.">Ja, seks af de ti nye svar er rigtige</button><button type="button" data-reply="Ja. Det er en andel af stemmerne. Hvor ofte modellen rammer rigtigt, skal vi måle på andre data." data-correct>Tre af fem naboer er tulipaner</button><button type="button" data-reply="A har ét facit. Det er naboerne, der er uenige om klassen.">A er 60 % tulipan</button><div role="status">Vælg dit bud. Hvad fik dig til at vælge det?</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/thinking.webp" alt=""><div><p data-at="0">En høj score er ikke en garanti. For at tolke en score som en pålidelig sandsynlighed skal vi undersøge mange lignende forudsigelser.</p></div></footer>
+  </section>
+
+  <section data-slide id="graensevaerdi" data-title="Fra en score til et ja eller nej" data-steps="2" data-preview="1">
+    <h2>Fra en score til et ja eller nej</h2>
+    <div class="split"><div><div class="scale-demo"><div class="score-pin">A &nbsp; 0,6</div><div class="line"></div><div class="scale-notes"><span>0</span><span>1</span></div><div class="cut-pin"></div></div></div>
+      <div><p class="label">Reglen i Python</p><pre data-syntax="python" data-syntax-theme="dark">score &gt;= threshold</pre><div data-at="0"><p>Modellen foreslår tulipan, når scoren er mindst lige så høj som tærsklen.</p></div><div data-at="1"><div class="formula"><p>Tærskel 0,6</p><strong>0,6 ≥ 0,6 &nbsp; ✓</strong></div></div><div data-at="2"><div class="formula"><p>Tærskel 0,8</p><strong>0,6 &lt; 0,8 &nbsp; ✕</strong></div></div></div></div>
+    <footer><img src="assets/tuning.webp" alt=""><div><p data-at="0"><b>Tærsklen</b> er den grænse, vi vælger for at kalde en blomst en tulipan. Vi starter med 0,5. Er A over eller under?</p>
+      <p data-at="1">Ved præcis 0,6 er svaret stadig tulipan. Lighedstegnet i <code data-syntax="python">&gt;=</code> betyder, at tallet på selve grænsen tæller med.</p>
+      <p data-at="2">Ved 0,8 bliver svaret marguerit. Målingerne, de fem naboer og scoren er de samme. Vi har kun ændret vores beslutning.</p></div></footer>
+  </section>
+
+  <section data-slide id="validering" data-title="Fra én blomst til ti forudsigelser" data-steps="2" data-preview="1">
+    <h2>Fra én blomst til ti forudsigelser</h2>
+    <div class="center"><div class="cards" data-group="validation"></div>
+    <div data-at="0"><p>Hver søjle viser andelen af tulipaner blandt de fem nærmeste naboer.</p></div><div data-at="1"><p>Vi kalder en blomst for tulipan, når dens score er mindst 0,5.</p></div><div data-at="2"><p>Facit afslører tre forkerte gæt. Hvilke af dem ligner hinanden?</p></div></div>
+    <footer><img src="assets/validation.webp" alt=""><div><p data-at="0">Her er de ti blomster fra valideringssættet. A står længst til venstre. Tæl først, hvor mange du vil kalde tulipaner ved 0,5.</p>
+      <p data-at="1">Vi gætter tulipan for A, B, E, F, H og J. Vi kender stadig ikke antallet af rigtige gæt, før vi sammenligner med facit.</p>
+      <p data-at="2">Vi overså tulipanen D og kaldte to margueritter, F og J, for tulipaner. Vi skal kunne skelne mellem de to slags fejl.</p></div></footer>
+  </section>
+
+  <section data-slide id="matrix" data-title="Fire måder at ramme eller ramme ved siden af" data-steps="4" data-preview="3">
+    <h2>Fire måder at ramme eller ramme ved siden af</h2>
+    <div class="split"><div><div class="matrix"></div></div>
+      <div><p class="label">Positiv betyder tulipan</p><div class="example"></div></div></div>
+    <footer><img src="assets/accuracy.webp" alt=""><div><p data-at="0">En <b>forvekslingsmatrix</b> tæller kombinationer af facit og gæt. Læs først rækken for den rigtige klasse og derefter kolonnen for gættet.</p>
+      <p data-at="1">A er en tulipan og fik svaret tulipan. En <b>sand positiv</b> kaldes TP, <i>true positive</i>.</p>
+      <p data-at="2">F er en marguerit, men fik svaret tulipan. Det er en <b>falsk positiv</b>, FP. Vi slog falsk alarm.</p>
+      <p data-at="3">D er en tulipan, men fik svaret marguerit. Det er en <b>falsk negativ</b>, FN. Vi overså en tulipan.</p>
+      <p data-at="4">C er en marguerit og fik svaret marguerit. Det er en <b>sand negativ</b>, TN. Nu kan vi tælle resten.</p></div></footer>
+  </section>
+
+  <section data-slide id="sorter" data-title="Placér de fire blomster i matricen" data-steps="0">
+    <h2>Placér de fire blomster i matricen</h2>
+    <div class="split"><div><div class="sort-card"></div><div class="buttons"><button type="button" class="reset">Start forfra</button></div></div>
+      <div><div class="sort-grid"><button type="button" data-answer="TN">TN<small>Sand negativ</small></button><button type="button" data-answer="FP">FP<small>Falsk positiv</small></button><button type="button" data-answer="FN">FN<small>Falsk negativ</small></button><button type="button" data-answer="TP">TP<small>Sand positiv</small></button></div><div role="status">Vælg først, om gættet er positivt eller negativt.</div></div></div>
+    <footer><img src="assets/classify.webp" alt=""><div><p data-at="0">Positiv betyder, at modellen siger <b>tulipan</b>. Sand eller falsk fortæller, om gættet stemmer med facit. Svar på ét kort ad gangen.</p></div></footer>
+  </section>
+
+  <section data-slide id="optalt" data-title="Hvor gemmer fejlene sig?" data-steps="0">
+    <h2>Hvor gemmer fejlene sig?</h2>
+    <div class="split"><div><div class="matrix"></div></div>
+      <div><h3>Ti blomster ved 0,5</h3><div class="letters"></div><p class="explanation" aria-live="polite"></p></div></div>
+    <footer><img src="assets/validation.webp" alt=""><div><p data-at="0">Vælg et felt i matricen. Find begge de <b>falske positiver</b>, og forklar, hvorfor D befinder sig i et andet felt.</p></div></footer>
+  </section>
+
+  <section data-slide id="accuracy" data-title="Hvor stor en andel er rigtig?" data-steps="1" data-preview="1">
+    <h2>Hvor stor en andel er rigtig?</h2>
+    <div class="split"><div><div class="matrix"></div></div>
+      <div><p class="label">Accuracy &nbsp; · &nbsp; samlet træfsikkerhed</p><div class="formula"><p>Alle rigtige delt med alle gæt</p><strong>(TP + TN) / alle</strong></div><div data-at="0"><p>Hvilke to felter skal tælles med?</p></div><div data-at="1"><div class="formula"><p>Fire tulipaner og tre margueritter</p><strong>(4 + 3) / 10 = 70 %</strong></div></div></div></div>
+    <footer><img src="assets/accuracy.webp" alt=""><div><p data-at="0">Når både række og kolonne viser samme klasse, er gættet korrekt. Kig på diagonalen.</p>
+      <p data-at="1">Syv af ti er rigtige. Men det tal fortæller ikke, hvor ofte vi kan stole på et skilt, hvor der står tulipan.</p></div></footer>
+  </section>
+
+  <section data-slide id="precision" data-title="Kan vi stole på en tulipanetiket?" data-steps="1" data-preview="1">
+    <h2>Kan vi stole på en tulipanetiket?</h2>
+    <div class="split"><div><div class="matrix"></div></div>
+      <div><p class="label">Precision &nbsp; · &nbsp; blandt vores ja-svar</p><div class="formula"><p>Rigtige tulipangæt delt med alle tulipangæt</p><strong>TP / (TP + FP)</strong></div><div data-at="0"><p>Tag kun de blomster, vi gav en tulipanetiket.</p></div><div data-at="1"><div class="formula"><p>Fire rigtige blandt seks ja-svar</p><strong>4 / (4 + 2) ≈ 66,7 %</strong></div></div></div></div>
+    <footer><img src="assets/precision-recall.webp" alt=""><div><p data-at="0">Følg kolonnen <b>Gæt tulipan</b>. Der er fire rigtige svar og to falske alarmer. Hvilket tal skal derfor stå i nævneren?</p>
+      <p data-at="1">To kunder ud af seks ville få en forkert vare, hvis de valgte en blomst med tulipanetiket i denne samling.</p></div></footer>
+  </section>
+
+  <section data-slide id="recall" data-title="Fandt vi alle tulipanerne?" data-steps="1" data-preview="1">
+    <h2>Fandt vi alle tulipanerne?</h2>
+    <div class="split"><div><div class="matrix"></div></div>
+      <div><p class="label">Recall &nbsp; · &nbsp; blandt de virkelige tulipaner</p><div class="formula"><p>Fundne tulipaner delt med alle tulipaner</p><strong>TP / (TP + FN)</strong></div><div data-at="0"><p>Nu begynder vi med facit. Hvor mange tulipaner er der i alt?</p></div><div data-at="1"><div class="formula"><p>Fire fundet blandt fem tulipaner</p><strong>4 / (4 + 1) = 80 %</strong></div></div></div></div>
+    <footer><img src="assets/precision-recall.webp" alt=""><div><p data-at="0">Følg rækken <b>Facit tulipan</b>. Her tæller den oversete tulipan med i det samlede antal.</p>
+      <p data-at="1">Precision begynder med vores gæt. Recall begynder med virkeligheden. Begge har de fire sande positiver i tælleren.</p></div></footer>
+  </section>
+
+  <section data-slide id="regn" data-title="Regn med et strengere krav" data-steps="0">
+    <h2>Regn med et strengere krav</h2>
+    <div class="split"><div><h3>Kun score 0,8 eller højere</h3><div class="matrix"></div></div>
+      <div><p>Hvad er <b>recall</b> i procent nu?</p><div class="entry"><input type="text" inputmode="decimal" autocomplete="off" placeholder="Dit bud" maxlength="12" aria-label="Recall i procent"><span>%</span></div><div class="buttons"><button type="button" class="primary">Tjek svar</button><button type="button" class="hint">Få et tip</button><button type="button" class="reset">Nulstil</button></div><div role="status">Skriv et tal mellem 0 og 100.</div></div></div>
+    <footer><img src="assets/thinking.webp" alt=""><div><p data-at="0">Vi har hævet grænsen til 0,8. Kun B og E har fået en tulipanetiket. Hvor stor en andel af de fem virkelige tulipaner fandt vi?</p></div></footer>
+  </section>
+
+  <section data-slide id="taerskel" data-title="Hvilke fejl vil du helst undgå?" data-steps="0">
+    <h2>Hvilke fejl vil du helst undgå?</h2>
+    <div class="split threshold-lab"><div><div class="control-line"><label for="threshold">Tærskel</label><output for="threshold" class="cut-value">0,5</output><button type="button" class="reset">Nulstil</button></div><input id="threshold" type="range" min="10" max="100" step="10" value="50">
+    <div class="score-bars"></div><div class="dot-legend"><i class="daisy">Grøn · gæt marguerit</i> &nbsp; &nbsp; <i class="tulip">Lilla · gæt tulipan</i></div><div class="stats" aria-live="polite"></div></div>
+      <div><div class="matrix"></div><p class="changes"></p></div></div>
+    <footer><img src="assets/tuning.webp" alt=""><div><p data-at="0">Flyt skyderen. Sammenlign <b>0,4</b>, <b>0,5</b> og <b>0,8</b>. Kan du få samme accuracy med vidt forskellige fejl? Søjlehøjden viser scoren, og ✕ markerer fejl.</p></div></footer>
+  </section>
+
+  <section data-slide id="pris" data-title="Samme accuracy, forskellig pris" data-steps="2" data-preview="1">
+    <h2>Samme accuracy, forskellig pris</h2>
+    <div class="center"><p>En falsk alarm koster <b class="fp-cost">1 point</b>. En overset tulipan koster <b class="fn-cost">4 point</b>.</p>
+    <div class="cost-grid"></div><div class="cost-sum"><span aria-live="polite"></span><button type="button" class="swap" data-at="2">Byt priserne</button></div></div>
+    <footer><img src="assets/concerned.webp" alt=""><div><p data-at="0">I drivhuset kan vi hurtigt kontrollere en ekstra blomst. En overset tulipan er dyrere at finde igen. Hvilken tærskel vil du vælge?</p>
+      <p data-at="1">Ved 0,5 betaler vi 2 for falske alarmer og 4 for én overset tulipan. Ved 0,8 er tre tulipaner overset.</p>
+      <p data-at="2">Med drivhusets priser vælger vi <b>0,4</b> til sluttesten. Byt priserne her på tavlen. Hvad ville du vælge, hvis en falsk alarm var den dyreste fejl?</p></div></footer>
+  </section>
+
+  <section data-slide id="f1" data-title="Hvordan samler vi precision og recall?" data-steps="2" data-preview="1">
+    <h2>Hvordan samler vi precision og recall?</h2>
+    <div class="split"><div><p class="label">F1-score ved tærskel 0,5</p><div class="formula"><p>En genvej fra matricen</p><strong>2 × TP / (2 × TP + FP + FN)</strong></div><div data-from="1"><div class="formula"><p>Indsæt 4 rigtige ja-svar og 3 fejl</p><strong>8 / (8 + 2 + 1) ≈ 72,7 %</strong></div></div></div>
+      <div><h3>Det harmoniske gennemsnit</h3><p>F1 bliver høj, når både precision og recall er høje.</p><div data-at="2"><p>Ved 0,8 er precision 100 %, men recall kun 40 %. F1 bliver derfor ca. <b>57,1 %</b>.</p></div></div></div>
+    <footer><img src="assets/precision-recall.webp" alt=""><div><p data-at="0">F1 samler de to mål omkring den positive klasse. De mange rigtige nej-svar kan ikke alene få F1 til at stige.</p>
+      <p data-at="1">Vi tæller sande positive to gange i formlen. Hver af de to fejltyper trækker scoren ned.</p>
+      <p data-at="2">F1 kender ikke vores pointpriser. Brug fejlprisen direkte, når du ved, hvad de to fejl koster.</p></div></footer>
+  </section>
+
+  <section data-slide id="skaev" data-title="Er 99 % rigtigt altid imponerende?" data-steps="2" data-preview="2">
+    <h2>Er 99 % rigtigt altid imponerende?</h2>
+    <div class="split"><div><div class="hundred" aria-label="99 margueritter og én tulipan"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div><h3>Et tankeeksperiment</h3><p>99 margueritter og én tulipan. Modellen svarer altid marguerit.</p><div data-from="1"><div class="formula"><p>Accuracy</p><strong>99 / 100 = 99 %</strong></div></div><div data-at="2"><div class="formula"><p>Recall for tulipan</p><strong>0 / 1 = 0 %</strong></div></div></div></div>
+    <footer><img src="assets/baseline.webp" alt=""><div><p data-at="0">En enkel regel, som vi sammenligner med, hedder en <b>baseline</b>. Her gætter vi altid på den mest almindelige klasse.</p>
+      <p data-at="1">Reglen får 99 svar rigtige uden at se på ét eneste kronblad. Vil du bruge den, hvis dit mål er at finde den sjældne tulipan?</p>
+      <p data-at="2">Vi fandt ingen tulipaner. Precision for tulipan er udefineret, fordi modellen aldrig svarede ja. Vi viser en streg, når nævneren er nul.</p></div></footer>
+  </section>
+
+  <section data-slide id="python-maal" data-title="Beregn de samme felter i Python" data-steps="3" data-preview="3">
+    <h2>Beregn de samme felter i Python</h2>
+    <div class="split code-focus"><div><pre data-syntax="python" data-syntax-theme="dark" class="dense">from sklearn.metrics import confusion_matrix
+
+<mark data-lit="1">scores = model.predict_proba(X_val)[:, 1]</mark>
+<mark data-lit="2">threshold = 0.5</mark>
+<mark data-lit="2">predictions = (scores &gt;= threshold).astype(int)</mark>
+
+<mark data-lit="3">cm = confusion_matrix(</mark>
+    <mark data-lit="3">y_val, predictions, labels=[0, 1]</mark>
+<mark data-lit="3">)</mark>
+print(cm)</pre></div>
+      <div><p class="label">Validering med A til J</p><div data-at="0"><p><code data-syntax="python">X_val</code> er de ti nye målepar i notebooken. <code data-syntax="python">y_val</code> indeholder deres rigtige klasser.</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark" class="compact">array([0.6, 1.0, 0.0, 0.4, 0.8,
+       0.6, 0.2, 0.6, 0.4, 0.6])</pre><p>Kolonne 1 indeholder scoren for tulipan.</p></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark">array([1, 1, 0, 0, 1,
+       1, 0, 1, 0, 1])</pre><p>Ét svar pr. blomst.</p></div><div data-at="3"><pre data-syntax="python" data-syntax-theme="dark">[[3 2]
+ [1 4]]</pre><p>Første række er margueritter. Første kolonne er gæt på marguerit.</p></div></div></div>
+    <footer><img src="assets/accuracy.webp" alt=""><div><p data-at="0">Her gentager vi målingen ved 0,5, før vi går til den endelige test. Kør cellerne ovenfra i notebooken, så modellen er trænet.</p>
+      <p data-at="1"><code data-syntax="python">[:, 1]</code> læses som alle rækker og kolonnen med indeks 1. I vores model er det klassen tulipan. Det er vigtigt at kende kolonnernes rækkefølge.</p>
+      <p data-at="2">Sammenligningen giver sand eller falsk for hver række. <code data-syntax="python">astype(int)</code> omsætter svarene til 1 eller 0. Prøv at ændre grænsen til 0,4.</p>
+      <p data-at="3">Første argument er facit, andet er gættene. <code data-syntax="python">labels=[0, 1]</code> fastlægger rækkefølgen. Hvordan vil du finde de falske positiver i denne udskrift?</p></div></footer>
+  </section>
+
+  <section data-slide id="test" data-title="Holder vores valg på seks nye blomster?" data-steps="2" data-preview="1">
+    <h2>Holder vores valg på seks nye blomster?</h2>
+    <div class="split code-focus"><div><p class="label">Vi låser k = 5 og tærskel 0,4</p><pre data-syntax="python" data-syntax-theme="dark" class="dense">test_scores = model.predict_proba(
+    X_test
+)[:, 1]
+
+test_pred = (test_scores &gt;= 0.4).astype(int)
+print(confusion_matrix(
+    y_test, test_pred, labels=[0, 1]
+))</pre></div>
+      <div><div data-at="0"><img class="figure" src="assets/test-data.webp" alt="Kamæleonen åbner de gemte testeksempler."></div><div data-from="1"><div class="matrix"></div></div><div data-at="2"><p class="test-answer"><b>5 af 6 rigtige</b> &nbsp; · &nbsp; 1 falsk alarm</p></div></div></div>
+    <footer><img src="assets/validation.webp" alt=""><div><p data-at="0">Vi bruger den valgte grænse fra valideringen. <code data-syntax="python">X_test</code> og <code data-syntax="python">y_test</code> har ikke været med til at vælge den. Hvad forventer vi at se?</p>
+      <p data-at="1">Vi fandt alle tre tulipaner og gav én marguerit en forkert etiket. Hvad bliver accuracy? Hvor meget koster fejlen i vores pointsystem?</p>
+      <p data-at="2">Accuracy er ca. 83,3 %, og prisen er 1 point. Seks eksempler er meget få. Et enkelt ændret svar flytter resultatet med ca. 16,7 procentpoint.</p></div></footer>
+  </section>
+
+  <section data-slide id="overfoer" data-title="Hvad betyder en falsk positiv i et spamfilter?" data-steps="0">
+    <h2>Hvad betyder en falsk positiv i et spamfilter?</h2>
+    <div class="split"><div><div class="mail"><p class="label">Indbakke &nbsp; / &nbsp; 09.15</p><h3>Din praktikplads er bekræftet</h3><p>En ægte besked fra en virksomhed blev flyttet til spam.</p><strong>Modellens gæt &nbsp; · &nbsp; Spam</strong></div></div>
+      <div><div class="quiz"><button type="button" data-reply="Ja. Spam er positiv. Modellen sagde spam om en rigtig besked, som eleven derfor kan overse." data-correct>En falsk positiv</button><button type="button" data-reply="En falsk negativ er en spammail, som får lov at lande i indbakken.">En falsk negativ</button><button type="button" data-reply="For en sand positiv skal beskeden faktisk være spam. Her er den ægte.">En sand positiv</button><div role="status">Vælg dit bud. Hvad fik dig til at vælge det?</div><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/concerned.webp" alt=""><div><p data-at="0">Her er den positive klasse <b>spam</b>. Hvilken fejl gør mest skade? Vil du stramme eller sænke grænsen, hvis tabte praktikbeskeder er dyrest?</p></div></footer>
+  </section>
+
+  <section data-slide id="fem" data-title="Fra to klasser til fem" data-steps="2" data-preview="1">
+    <h2>Fra to klasser til fem</h2>
+    <div class="split"><div><h3>En blomst, fem mulige svar</h3><div class="multi"></div></div>
+      <div><div data-at="0"><p>En blomst har kun én art i opgaven. Hvilken klasse skal modellen vælge?</p></div><div data-at="1"><pre data-syntax="python" data-syntax-theme="dark" class="dense">class_names = [
+    "daisy", "dandelion", "roses",
+    "sunflowers", "tulips"
+]
+scores = [0.12, 0.04, 0.09, 0.18, 0.57]
+index = np.argmax(scores)</pre></div><div data-at="2"><pre data-syntax="python" data-syntax-theme="dark">print(class_names[index])
+# tulips</pre><p>Den højeste værdi står på indeks 4. Python begynder ved 0.</p></div></div></div>
+    <footer><img src="assets/labels.webp" alt=""><div><p data-at="0">Dette er et <b>nyt eksempel</b> fra billedopgaven. To muligheder kaldes binær klassifikation. Flere mulige klasser, hvor vi vælger én, kaldes multiklasseklassifikation.</p>
+      <p data-at="1">Her får hver klasse en illustrativ score. <code data-syntax="python">np.argmax</code> giver placeringen af den største. Hvordan oversætter vi placeringen til et navn?</p>
+      <p data-at="2">Hold rækkefølgen fra træningsdata. Et forkert opslagsfelt kan give en forkert etiket, selv når modellen vælger den rigtige plads.</p></div></footer>
+  </section>
+
+  <section data-slide id="pixel" data-title="Hvordan ser modellen en kant?" data-steps="2" data-preview="1">
+    <h2>Hvordan ser modellen en kant?</h2>
+    <div id="pixel-lab"></div>
+    <footer><img src="assets/features.webp" alt=""><div><p data-at="0">Klik på blomsten. Hvilken side af udsnittet har flest 1-taller? Vi har selv valgt et filter, som reagerer på lodrette kanter.</p>
+      <p data-at="1">Gang hvert tal med vægten på samme plads i filteret. Venstre side tæller negativt, højre side positivt. Hvad bliver summen?</p>
+      <p data-at="2">Prøv den modsatte kant. Fortegnet vender, når kontrasten skifter retning. I et neuralt net lærer modellen selv vægtene i filtrene under træningen.</p></div></footer>
+  </section>
+
+  <section data-slide id="billeder" data-title="Fra billedpunkter til fem tal" data-steps="3" data-preview="2">
+    <h2>Fra billedpunkter til fem tal</h2>
+    <div class="split code-focus"><div><pre data-syntax="python" data-syntax-theme="dark" class="dense">from tensorflow import keras
+from tensorflow.keras import layers
+
+model = keras.Sequential([
+    layers.Input(shape=(180, 180, 3)),
+    <mark data-lit="1">layers.Rescaling(1. / 255),</mark>
+    <mark data-lit="2">layers.Conv2D(16, 3, activation="relu"),</mark>
+    <mark data-lit="2">layers.MaxPooling2D(),</mark>
+    <mark data-lit="3">layers.GlobalAveragePooling2D(),</mark>
+    <mark data-lit="3">layers.Dense(5)</mark>
+])</pre></div>
+      <div><div class="network"><span data-from="0">180 × 180 × 3</span><span data-from="1">0 til 1</span><span data-from="2">16 filtre → mindre kort</span><span data-from="3">5 rå scorer</span></div></div></div>
+    <footer><img src="assets/idea.webp" alt=""><div><p data-at="0">Her begynder <b>en ny model</b> til billeder. Dette er en forenklet Keras-skitse til næste opgave. Den er endnu ikke trænet. Farvekanalerne er rød, grøn og blå.</p>
+      <p data-at="1"><code data-syntax="python">Rescaling</code> deler hver farveværdi fra 0 til 255 med 255. Eksempelvis bliver 255 til 1.</p>
+      <p data-at="2"><code data-syntax="python">Conv2D</code> bruger 16 filtre på 3 × 3 felter. <code data-syntax="python">MaxPooling2D</code> beholder den største værdi i hver lille blok. Kortene fylder nu mindre.</p>
+      <p data-at="3">Vi tager et gennemsnit pr. kort og ender med fem rå scorer, kaldet <i>logits</i>. Softmax kan omregne dem til andele, der summerer til 1. Træning kræver stadig billeder og facit.</p></div></footer>
+  </section>
+
+  <section data-slide id="byg" data-title="Hvad skal koden gøre først?" data-steps="0">
+    <h2>Hvad skal koden gøre først?</h2>
+    <div class="split puzzle"><div><p>Du har allerede data og en ny k-NN-model. Saml koden, der tester en tærskel på <b>0,4</b> på valideringsdata.</p><div class="scramble"></div></div>
+      <div><pre data-syntax="python" data-syntax-theme="dark" class="dense assembled"></pre>
+    <div role="status">Vælg først linjen, der giver modellen træningseksempler.</div>
+    <div class="buttons"><button type="button" class="undo">Fortryd</button><button type="button" class="reset">Nulstil</button></div></div></div>
+    <footer><img src="assets/curious.webp" alt=""><div><p data-at="0">Brug <b>valideringsdata</b> til at vælge en tærskel. Testdata skal stadig ligge for sig selv. Forklar forskellen på at træne, gætte og måle.</p></div></footer>
+  </section>
+
+  <section data-slide id="proev" data-title="Kan du forbedre modellen uden at snyde?" data-steps="0">
+    <h2>Kan du forbedre modellen uden at snyde?</h2>
+    <div class="split"><div><p class="label">Øvelse i par &nbsp; / &nbsp; Python</p><h3>Skift kun én ting ad gangen</h3><p>Åbn <b>klassifikation.ipynb</b>. Prøv én, tre og fem naboer med tærskel 0,5.</p><pre data-syntax="python" data-syntax-theme="dark" class="compact">model = KNeighborsClassifier(
+    n_neighbors=3
+)
+model.fit(X_train, y_train)</pre></div>
+      <div><ol class="plan"><li>Forudsig svaret på blomst A.</li><li>Kør modellen på de ti valideringsblomster.</li><li>Skriv FP, FN og pointpris for hvert k.</li><li>Begrund, hvilket k I ville vælge.</li></ol></div></div>
+    <footer><img src="assets/tuning.webp" alt=""><div><p data-at="0">Lav forsøget på valideringsdata. Vi har nu set facit for de seks testblomster. Til en ny uvildig slutprøve må vi skaffe nye testdata.</p></div></footer>
+  </section>
+
+  <section data-slide id="slut" data-title="Hvad har Kamæleonen lært os?" data-steps="1">
+    <h2>Hvad har Kamæleonen lært os?</h2>
+    <div class="split finale"><div><h3>En kunde vil finde alle tulipaner.</h3><p>Hvilket mål ville du holde øje med? Hvad kan du miste, hvis du sænker tærsklen?</p>
+<div data-at="1"><p class="takeaway">Følg <b>recall</b>. En lavere tærskel kan finde flere tulipaner og samtidig give flere falske alarmer.</p></div>
+<div class="buttons"><button type="button" data-slide-jump="din-model">Flyt blomsten</button><button type="button" data-slide-jump="taerskel">Prøv tærsklen</button><button type="button" data-slide-jump="kapitler">Kapitler</button></div></div>
+      <div><img class="figure" src="assets/banjo.webp" alt="Kamæleonen spiller banjo efter dagens forsøg."></div></div>
+    <footer><img src="assets/proud.webp" alt=""><div><p data-at="0">Forklar med egne ord, hvad et input, et facit og et gæt er. Brug en blomst fra eksemplet som illustration.</p>
+      <p data-at="1">En model giver et bud. Vi vælger, hvilke fejl der betyder mest, og måler på data, som modellen ikke har lært af.</p></div></footer>
+  </section>
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="model.js"></script>
+  <script src="plots.js"></script>
+  <script src="pixels.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>
