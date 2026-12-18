@@ -17,20 +17,22 @@ function choices(q: QuestionInput) {
 }
 
 const comparisons: Partial<Record<VisibilityCondition['op'], string>> = {
-  scaleEq: 'lig med', scaleLt: 'under', scaleLte: 'højst', scaleGt: 'over', scaleGte: 'mindst',
+  scaleEq: 'præcis', scaleLt: 'under', scaleLte: 'højst', scaleGt: 'over', scaleGte: 'mindst',
   scaleAnyRowLt: 'under', scaleAnyRowLte: 'højst', scaleAnyRowGt: 'over', scaleAnyRowGte: 'mindst',
 };
 
-function describe(condition: VisibilityCondition, source?: QuestionInput) {
+export function describe(condition: VisibilityCondition, source?: QuestionInput) {
   if (!source) return 'en betingelse fra et ukendt spørgsmål er opfyldt';
   const { op, choiceIndexes, matrixItemIndex, scaleValue } = condition;
-  const title = `“${source.text}”`;
+  const title = `“${source.text.trim() || 'Spørgsmål uden titel'}”`;
   if (op === 'answered') return `${title} er besvaret`;
   if (op === 'empty') return `${title} er ubesvaret`;
   if (op.startsWith('choice') && Array.isArray(choiceIndexes) && choiceIndexes.length) {
     const options = choices(source);
-    const selected = choiceIndexes.map(i => `“${options[i] ?? 'Valg ' + (i + 1)}”`);
-    if (op === 'choiceEquals') return `svaret på ${title} er ${selected[0]}`;
+    const selected = choiceIndexes.map(i => `“${options[i]?.trim() || 'Valg ' + (i + 1)}”`);
+    if (op === 'choiceEquals') return source.type === 'MULTI_CHOICE'
+      ? `eleven kun vælger ${selected[0]} i ${title}`
+      : `svaret på ${title} er ${selected[0]}`;
     const all = op === 'choiceIncludesAll';
     const names = new Intl.ListFormat('da-DK', { type: all ? 'conjunction' : 'disjunction' }).format(selected);
     return `${names} er valgt i ${title}`;
@@ -38,7 +40,8 @@ function describe(condition: VisibilityCondition, source?: QuestionInput) {
   if (comparisons[op] && scaleValue != null) {
     const row = matrixItemIndex != null ? source.matrixItems?.[matrixItemIndex] : null;
     const subject = op.startsWith('scaleAnyRow') ? `mindst ét udsagn i ${title}` : row ? `“${row}”` : title;
-    return `${subject} er vurderet til ${comparisons[op]} ${scaleValue}`;
+    const value = formatScaleAnswer(scaleValue, source.scaleMin, source.scaleLabels);
+    return `eleven vurderer ${subject} til ${comparisons[op]} ${value}`;
   }
   return `betingelsen for ${title} er opfyldt`;
 }

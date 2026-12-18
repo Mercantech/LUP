@@ -137,7 +137,7 @@ export function mapStructureToDraft(
     return [
       {
         key,
-        title: 'Sektion 1',
+        title: 'Afsnit 1',
         showWhen: null,
         questions: [],
       },
@@ -148,7 +148,7 @@ export function mapStructureToDraft(
       section.stableKey || `section-${sIndex}-${Date.now().toString(36)}`;
     return {
       key: sKey,
-      title: section.title || `Sektion ${sIndex + 1}`,
+      title: section.title || `Afsnit ${sIndex + 1}`,
       showWhen: normalizeShowWhen(section.showWhen),
       questions: (section.questions || []).map((q, qIndex) => {
         const qKey =
@@ -193,7 +193,7 @@ export function mapStructureToDraft(
 
 export function draftsToSectionInputs(sections: DraftSection[]): SectionInput[] {
   return sections.map((section, sIndex) => ({
-    title: section.title.trim() || `Sektion ${sIndex + 1}`,
+    title: section.title.trim() || `Afsnit ${sIndex + 1}`,
     order: sIndex,
     stableKey: section.key,
     showWhen: normalizeShowWhen(section.showWhen),

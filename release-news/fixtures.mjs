@@ -388,6 +388,20 @@ function evaluationTemplates() {
   ];
 }
 
+function evaluationDraft(template) {
+  const sections = template.structure.map(section => ({
+    ...section, id: section.stableKey,
+    questions: section.questions.map(question => ({
+      scaleMin: null, scaleMax: null, scaleLabels: [], matrixItems: [], choiceOptions: [],
+      ...question, id: question.stableKey, sectionId: section.stableKey,
+    })),
+  }));
+  const questions = sections.flatMap(section => section.questions);
+  return { id: 'byg42', title: template.name, classLabel: 'GF2', code: 'BYG42', status: 'DRAFT',
+    createdAt: '2026-12-15T08:00:00Z', updatedAt: '2026-12-15T09:00:00Z',
+    sections, questions, _count: { questions: questions.length, responses: 0 } };
+}
+
 function evaluationResults() {
   const { title, classLabel, status, code, sections, questions } = pupilEvaluation();
   const [scale, pace, methods, project, practice, suggestion] = questions;
@@ -459,7 +473,7 @@ function evaluationResults() {
 
 /** Every browser context gets its own fictional pending run and leaderboard. */
 export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
-  const results = scenarioId === 'eval-resultater' ? evaluationResults() : null;
+  const results = ['eval-resultater', 'eval-slideshow'].includes(scenarioId) ? evaluationResults() : null;
   const dashboard = scenarioId === 'elevoverblik' || scenarioId === 'student-preview' ? pupilOverview(captureTime) : null;
   const arcade = createArcadeFixture();
   const cake = createCakeFixture();
@@ -660,6 +674,10 @@ export function fixtureResponse(urlLike, method = 'GET') {
   const url = new URL(urlLike, 'http://fixture.invalid');
   const p = url.pathname.replace(/^\/api\/?/, '');
   if (method === 'GET' && p === 'teacher/eval/templates') return json(evaluationTemplates());
+  if (method === 'GET' && (p === 'teacher/eval/templates/afslutning' || p === 'teacher/eval/evaluations/byg42')) {
+    const project = evaluationTemplates().find(item => item.id === 'afslutning');
+    return json(p === 'teacher/eval/evaluations/byg42' ? evaluationDraft(project) : project);
+  }
   if (method === 'GET' && p === 'teacher/eval/evaluations') return json([
     { id: 'netvaerk', title: 'Netværk i praksis', classLabel: 'H3', code: 'KABEL7', status: 'OPEN',
       createdAt: '2026-12-10', updatedAt: '2026-12-10', _count: { questions: 8, responses: 14 } },

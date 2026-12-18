@@ -1,8 +1,8 @@
 {
   "date": "2026-12-18",
-  "title": "Find evalueringer og se spørgsmål, før du vælger skabelon",
-  "description": "Vælg Evalueringer under Underviserværktøjer. Filtrér på Åbne, Kladder eller Lukkede. Tryk på koden for at vise QR-koden eller på linkikonet for at kopiere elevlinket. Under Fælles skabeloner kan du søge i spørgsmål og udsagn. Vælg Se spørgsmål for at se, hvornår eleverne får opfølgende spørgsmål. Med Brug skabelon kan du oprette din egen kladde.",
+  "title": "Tilføj opfølgende spørgsmål og afprøv elevens vej",
+  "description": "Åbn en evaluering eller skabelon, og vælg en spørgsmålstype. Vælg Tilføj opfølgning for at stille et ekstra spørgsmål ved bestemte svar. Under Forgreninger kan du også styre hele afsnit. Brug Afprøv til at teste elevens vej uden at gemme svar. Vælg Fremlæg resultater på resultatsiden for at vise grafer og gennemsnit ud af 10. Tekstsvar er skjult, indtil du vælger Vis tekstsvar.",
   "link": { "path": "/teacher/eval", "label": "Åbn mine evalueringer" },
-  "after": { "id": "eval-skabeloner", "alt": "Tre fiktive skabeloner med antal spørgsmål og afsnit samt knapperne Se spørgsmål og Brug skabelon." },
+  "after": { "id": "eval-editor", "alt": "Editor med fem spørgsmålstyper, et skalaspørgsmål, tre afsnit og knappen Tilføj opfølgning." },
   "authors": ["Mathias"]
 }

@@ -1,6 +1,6 @@
 /* LUP's paper, pencil and student faces carry through to the teacher.
    The signed-in page follows LUP's theme, independently of system settings. */
-:root:has(.results-page) {
+:root:has(.results-page, .slideshow-shell, .editor-space) {
   --mood-0: #df6961;
   --mood-1: #f5a66b;
   --mood-2: #f1d570;
@@ -20,7 +20,7 @@
   --face-blush: #ea696a66;
   --face-lip: #e66876;
 }
-:root:has(.results-page, .overview):is([data-bs-theme="dark"] *) {
+:root:has(.results-page, .overview, .editor-space, .new-evaluation, .slideshow-shell):is([data-bs-theme="dark"] *) {
   color-scheme: dark;
   --ink: #f3eff9;
   --ink-muted: #bcb5cc;
@@ -114,17 +114,17 @@
 .r-legend b { min-width: 3.65rem; color: var(--ink); text-align: right; }
 .r-legend .is-lit, .r-legend button:hover { background: var(--brand-soft); }
 .r-legend [aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--brand); }
-.results-page .rating-face {
+:is(.results-page, .slideshow-shell, .editor-space) .rating-face {
   width: 25px; height: 25px; flex: none; stroke: var(--gold-ink); fill: none;
   stroke-linejoin: round; stroke-linecap: round; stroke-width: 3; transition: transform .18s;
 }
 .r-legend .is-lit .rating-face { transform: scale(1.14) rotate(-6deg); }
-.results-page .face-fill, .results-page .face-shade { fill: var(--face); }
-.results-page .face-light { stroke: var(--face-light); stroke-width: 5; }
-.results-page .expression { stroke-width: 4; }
-.results-page .eyes, .results-page .smile { fill: var(--gold-ink); }
-.results-page .cheeks { stroke: none; fill: var(--face-blush); }
-.results-page .tongue { stroke: none; fill: var(--face-lip); }
+:is(.results-page, .slideshow-shell, .editor-space) .face-fill, :is(.results-page, .slideshow-shell, .editor-space) .face-shade { fill: var(--face); }
+:is(.results-page, .slideshow-shell, .editor-space) .face-light { stroke: var(--face-light); stroke-width: 5; }
+:is(.results-page, .slideshow-shell, .editor-space) .expression { stroke-width: 4; }
+:is(.results-page, .slideshow-shell, .editor-space) .eyes, :is(.results-page, .slideshow-shell, .editor-space) .smile { fill: var(--gold-ink); }
+:is(.results-page, .slideshow-shell, .editor-space) .cheeks { stroke: none; fill: var(--face-blush); }
+:is(.results-page, .slideshow-shell, .editor-space) .tongue { stroke: none; fill: var(--face-lip); }
 .r-columns, .r-statement {
   display: grid; grid-template-columns: minmax(0, 1fr) 4rem 5rem 18px; column-gap: .85rem;
   align-items: center; padding-inline: 8px; text-align: right;

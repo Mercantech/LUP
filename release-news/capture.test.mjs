@@ -668,8 +668,52 @@ test('shared template capture includes different survey lengths and a conditiona
   assert.equal(fixtureResponse(path, 'POST').status, 404);
 });
 
+test('evaluation editor opens a draft from the shared project template and keeps its branch intact', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-editor');
+  assert.equal(scenario.route, '/teacher/eval/evaluations/byg42');
+  assert.equal(scenario.link.path, '/teacher/eval');
+  assert.equal(scenario.selector, '.eval-teacher .editor-space');
+  assert.equal(scenario.ready, '.builder-question');
+  assert.ok(browserSeed(scenario).token);
+  const path = '/api' + scenario.route;
+  const request = createCaptureFixtures(scenario.id);
+  const draft = JSON.parse((await request(path)).body);
+  const templates = '/api/teacher/eval/templates';
+  const project = JSON.parse(fixtureResponse(templates + '/afslutning').body);
+  assert.deepEqual(project, JSON.parse(fixtureResponse(templates).body).find(t => t.id === 'afslutning'));
+  assert.equal(draft.title, project.name);
+  assert.equal(draft.status, 'DRAFT');
+  assert.deepEqual(draft._count, { questions: 8, responses: 0 });
+  assert.deepEqual(draft.questions, draft.sections.flatMap(s => s.questions));
+  assert.equal(new Set(draft.questions.map(q => q.id)).size, 8);
+  assert.ok(draft.sections.every(s => s.questions.every(q => q.sectionId === s.id)));
+  const branch = draft.sections[1].showWhen;
+  assert.deepEqual(branch, project.structure[1].showWhen);
+  assert.ok(draft.sections[0].questions.some(q => q.stableKey === branch.sourceKey));
+  assert.equal((await request(path + '/structure', 'PUT')).status, 404);
+  assert.equal(fixtureResponse(templates + '/afslutning', 'PATCH').status, 404);
+});
+
+test('slideshow starts on the title slide using the same fictional summary as the teacher overview', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-slideshow');
+  const results = scenarios.find(s => s.id === 'eval-resultater');
+  assert.equal(scenario.route, results.route + '/slideshow');
+  assert.equal(scenario.link.path, '/teacher/eval');
+  assert.equal(scenario.selector, '.slideshow-shell');
+  assert.equal(scenario.ready, ".slideshow-slide[data-kind='title']");
+  assert.ok(browserSeed(scenario).token);
+  const slides = createCaptureFixtures(scenario.id);
+  const overview = createCaptureFixtures(results.id);
+  const evaluation = '/api/teacher/eval/evaluations/demo42';
+  for (const path of [evaluation, evaluation + '/results/summary']) {
+    const reply = await slides(path);
+    assert.equal(reply.status, 200);
+    assert.deepEqual(reply, await overview(path));
+  }
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 107);
+  assert.equal(scenarios.length, 109);
   const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');
   assert.equal(tools.route, '/teacher/tools');
   assert.equal(tools.link.path, tools.route);

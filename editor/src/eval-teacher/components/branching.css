@@ -1,0 +1,164 @@
+/* Dedicated styles for the teacher's branch list, dialog and graph. */
+.branch-editor, .br-scroll, .br-rule, .br-list, .br-destination, .br-graph {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0;
+}
+.branch-editor, .branch-dialog { font-size: .96rem; }
+.branch-editor .r-icon, .branch-dialog .r-icon { flex: none; }
+.branch-editor .btn:not(.ghost), .branch-dialog .btn:not(.ghost) { color: #242135; }
+.br-row, .br-switch, .br-switch button, .br-add, .br-remove, .br-icon, .br-sign, .br-name, .br-preview,
+.branch-dialog > header, .branch-dialog > footer { display: flex; align-items: center; gap: .55rem; }
+.br-row { flex-wrap: wrap; justify-content: space-between; }
+.br-tools h2 { margin-right: auto; font-size: 1.2rem; }
+.br-switch {
+  padding: 3px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); gap: .1rem;
+}
+.br-switch button, .br-add, .br-remove, .br-icon {
+  color: var(--brand); font-size: .91rem; font-weight: 690; min-height: 38px; border-radius: 8px; justify-content: center;
+}
+.br-switch button { padding: .3rem .85rem; color: var(--ink-muted); gap: .42rem; }
+.br-switch button[aria-pressed=true], .br-switch button:hover, .br-add:hover, .br-icon:hover {
+  background: var(--brand-soft); color: var(--brand);
+}
+.br-icon, .br-sign { width: 40px; height: 40px; flex: none; }
+.br-sign { justify-content: center; background: var(--brand-soft); color: var(--brand); border-radius: 12px; }
+.br-sign svg { width: 22px; height: 22px; }
+.br-empty {
+  padding: clamp(24px, 5cqi, 60px) var(--pad); text-align: center;
+  background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--line);
+}
+.br-empty .br-sign { margin: 0 auto 1rem; width: 56px; height: 56px; border-radius: 18px; transform: rotate(-6deg); }
+.br-empty .br-sign svg { width: 28px; height: 28px; }
+.br-empty p { max-width: 50ch; margin: .55rem auto 0; }
+.br-list { list-style: none; gap: .75rem; }
+.br-list > li {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr) auto;
+  gap: var(--pad); align-items: center; padding: var(--pad);
+  background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.br-list > li > .r-icon { color: var(--brand); width: 22px; height: 22px; }
+.br-list small, .br-destination small { display: block; color: var(--brand); font-weight: 720; margin-bottom: .35rem; }
+.br-list p { color: var(--ink); }
+.br-list p + p { margin-top: .45rem; }
+.br-list p span {
+  display: inline-block; font-size: .78rem; padding: 0 .4rem; border-radius: 5px;
+  margin-right: .4rem; background: var(--brand-soft); color: var(--brand); font-weight: 700;
+}
+.br-name { align-items: baseline; font-size: 1rem; line-height: 1.4; }
+.br-name span {
+  flex: none; font-size: .82rem; padding: .16rem .45rem; color: var(--brand);
+  background: var(--brand-soft); border-radius: 6px; font-variant-numeric: tabular-nums;
+}
+
+.branch-dialog {
+  position: fixed; margin: auto; padding: 0; color: var(--ink); background: var(--surface);
+  width: min(94vw, 630px); max-width: none; max-height: min(92dvh, 930px); overflow: hidden;
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 80px #17122933;
+  font-family: inherit; line-height: 1.4;
+}
+.branch-dialog[open] { display: flex; flex-direction: column; }
+.branch-dialog::backdrop { background: #17122980; backdrop-filter: blur(4px); }
+.branch-dialog > header, .branch-dialog > footer { flex: none; padding: .95rem var(--pad); gap: .75rem; }
+.branch-dialog > header { border-bottom: 1px solid var(--line); }
+.branch-dialog > header h2 { margin-right: auto; font-size: clamp(1.09rem, 3.6vw, 1.33rem); }
+.branch-dialog > footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+.br-scroll {
+  overflow: auto; overscroll-behavior: contain; padding: var(--pad); align-content: start; scroll-padding-block: 1rem;
+}
+.br-scroll .br-destination, .br-kept { gap: .3rem; }
+.br-destination small { margin-bottom: 0; }
+.br-kept { display: grid; border-left: 3px solid var(--brand); padding-left: .85rem; font-size: .9rem; }
+.br-rule {
+  background: var(--paper); border-radius: 14px; padding: clamp(.85rem, 2.2vw, 1.15rem);
+  gap: .78rem; border: 1px solid var(--line);
+}
+.br-rule .br-row { color: var(--brand); font-size: 1.05rem; }
+.br-remove { padding: .2rem .55rem; margin-block: -.35rem; color: var(--danger); min-height: 34px; }
+.br-remove:hover, .br-warning { background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
+.br-rule label, label.br-destination {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0;
+  gap: .34rem; font-size: .9rem; color: var(--ink); font-weight: 670;
+}
+.branch-dialog select {
+  max-width: 100%; text-overflow: ellipsis; font-size: .96rem; font-weight: 500;
+  cursor: pointer; border: 1px solid color-mix(in srgb, var(--ink-muted) 46%, var(--line));
+}
+.br-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: .8rem; }
+.br-preview, .br-warning { align-items: flex-start; font-size: .92rem; color: var(--ink); }
+.br-preview svg { color: var(--ok); margin-top: .05rem; }
+.br-warning { border-radius: 8px; color: var(--danger); padding: .63rem .85rem; }
+.br-options { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; }
+.br-options legend { float: none; width: auto; margin: 0 0 .38rem; font: 660 .9rem/1.35 "LUP Eval", sans-serif; color: var(--ink); }
+.br-options label {
+  display: inline-flex; align-items: center; cursor: pointer; font-weight: 540; padding: .52rem .7rem;
+  gap: .5rem; min-height: 42px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface);
+}
+.br-options label:has(:checked) { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.br-options input { flex: none; cursor: pointer; }
+.br-add { justify-self: start; padding: .3rem .6rem; margin-left: -.6rem; text-align: left; }
+
+.br-graph .br-row p { flex: 1 1 300px; font-size: .92rem; }
+.br-graph .br-row .btn { font-size: .89rem; padding-inline: .75rem; }
+.br-graph.br-full {
+  position: fixed; inset: 0; z-index: 1250; padding: var(--pad); background: var(--paper);
+  display: flex; flex-direction: column; height: 100dvh;
+}
+.br-graph.br-full .br-canvas { flex: 1; min-height: 0; }
+.br-canvas {
+  height: clamp(400px, 63dvh, 780px); min-width: 0; border-radius: 16px;
+  border: 1px solid var(--line); overflow: hidden; background: var(--paper);
+  --xy-controls-button-background-color: var(--surface); --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line); --xy-controls-button-background-color-hover: var(--brand-soft);
+  --xy-minimap-background-color: var(--surface); --xy-edge-stroke: var(--brand);
+  --xy-edge-stroke-width: 2; --xy-edge-label-color: var(--brand);
+  --xy-edge-label-background-color: var(--brand-soft); --xy-connectionline-stroke: var(--brand);
+}
+.br-canvas .react-flow__controls-button { width: 36px; height: 36px; }
+.br-canvas .react-flow__edge-text { font-size: 13px; font-weight: 700; }
+.br-canvas .react-flow__edge-path { cursor: pointer; }
+.br-canvas .react-flow__minimap { border-radius: 9px; box-shadow: var(--shadow); overflow: hidden; }
+.br-node {
+  display: flex; align-items: center; gap: .4rem; width: 240px; padding: .8rem 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
+}
+.br-node.br-section { background: var(--brand-soft); border-color: var(--brand); }
+.br-node > div:not(.react-flow__handle) { flex: 1; min-width: 0; }
+.br-node small { display: block; margin-bottom: .25rem; color: var(--brand); font-weight: 660; font-size: .82rem; }
+.br-node strong {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: .96rem; line-height: 1.25;
+}
+.br-node .br-icon { width: 30px; min-height: 34px; height: 34px; }
+.br-node .react-flow__handle {
+  width: 16px; height: 16px; background: var(--brand); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--brand);
+}
+.br-node .react-flow__handle-left { background: var(--surface); border: 2px solid var(--brand); }
+.br-node .react-flow__handle.connectingto { background: var(--accent); }
+
+@container teacher (max-width: 810px) {
+  .br-list > li { grid-template-columns: minmax(0, 1fr) auto; gap: .85rem; }
+  .br-list > li > div { grid-column: 1 / -1; }
+  .br-list > li > .r-icon { display: none; }
+  .br-list > li > button { grid-column: 2; grid-row: 1; padding-inline: .7rem; }
+  .br-list > li > div:first-child { grid-column: 1; grid-row: 1; }
+  .br-graph .br-row p { flex-basis: 100%; }
+}
+@container teacher (max-width: 520px) {
+  .br-tools h2 { font-size: 1.06rem; }
+  .br-tools .btn { flex: 1 0 100%; }
+  .br-switch button { padding-inline: .55rem; font-size: .84rem; }
+  .br-list > li > div:first-child { grid-column: 1 / -1; }
+  .br-list > li > button { grid-row: auto; grid-column: 1 / -1; }
+  .br-graph .br-row .btn { padding-inline: .45rem; font-size: .82rem; }
+  .br-canvas .react-flow__minimap, .br-graph .br-map { display: none; }
+}
+@media (max-width: 480px) {
+  .branch-dialog { max-height: 96dvh; width: 96vw; border-radius: 15px; }
+  .branch-dialog > header, .branch-dialog > footer { padding: .65rem .85rem; gap: .45rem; }
+  .branch-dialog > footer .btn { padding-inline: .72rem; font-size: .9rem; }
+  .br-scroll { padding: .85rem; gap: .8rem; }
+  .br-scroll select { font-size: 1rem; }
+}
+@media (max-width: 355px) {
+  .branch-dialog > footer .btn svg, .branch-dialog > header .br-sign { display: none; }
+}
