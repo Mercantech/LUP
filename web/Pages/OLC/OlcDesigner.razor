@@ -14,27 +14,49 @@
     var scheduleLimit = layout.Schedule.ScheduleCapacity(Value.ScheduleCount);
 }
 <div class="designer-heading">
-    <h2>Layout</h2>
-    <span>Forhåndsvisning med eksempeldata</span>
-</div>
-<div class="presets" role="group" aria-label="Vælg layout">
-    @foreach (var preset in Presets)
+    <div class="preview-label">
+        <h2>Forhåndsvisning</h2>
+        <span>Eksempeldata</span>
+    </div>
+    @if (visible.Length > 0)
     {
-        var arrangement = Arrange(preset, visible);
-        var icon = arrangement ?? OlcLayout.Arrange(visible, "Automatisk");
-        var current = preset == "Automatisk" ? Value.Layout is null : arrangement is not null && arrangement == Value.Layout;
-        <button type="button" class="preset" disabled="@(Disabled || (visible.Length < 2 && preset != "Automatisk") || (preset == "Dokploy i fokus" && !Value.ShowDeployments))"
-                aria-pressed="@(current ? "true" : "false")" @onclick="() => Apply(arrangement)">
-            <span class="mini-grid" aria-hidden="true">
-                @foreach (var panel in visible)
-                {
-                    <i data-panel="@panel" style="@(icon[panel].GridStyle())"></i>
-                }
-            </span>
-            @preset
+        <button class="placement-toggle" type="button" aria-controls="olc-placement"
+                aria-expanded="@(_placementOpen ? "true" : "false")" @onclick="() => _placementOpen = !_placementOpen">
+            <UiIcon Name="sliders" /> <span>Placering og størrelse</span><span>Tilpas</span>
+            <UiIcon Name="chevron" />
         </button>
     }
 </div>
+@if (visible.Length > 0)
+{
+    <div id="olc-placement" hidden="@(!_placementOpen)">
+        <p class="designer-hint">Træk kortet eller dets nederste højre hjørne. Du kan også bruge piletasterne eller felterne herunder.</p>
+        <div class="dimensions" role="group" aria-label="Placering på 12 gange 12 felter">
+            <label>Komponent
+                <select id="olc-active-panel" @key="string.Join(',', visible)" disabled="@Disabled" value="@selected"
+                        @onchange="e => _selected = Enum.Parse<OlcPanel>((string)e.Value!)">
+                    @foreach (var panel in visible)
+                    {
+                        <option value="@panel">@Label(panel)</option>
+                    }
+                </select>
+            </label>
+            @foreach (var field in Fields)
+            {
+                var (min, max, current) = Limits(field, selected, box);
+                <label>@field
+                    <select aria-label="@field" disabled="@(Disabled || max == min)" @bind:get="current"
+                            @bind:set="(int number) => SetNumber(selected, field, number, current)">
+                        @foreach (var n in Enumerable.Range(min, max - min + 1))
+                        {
+                            <option value="@n">@n</option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>
+    </div>
+}
 <div class="olc-preview" data-palette="@Palette">
     <div class="preview-top" aria-hidden="true">
         <img src="images/branding/pixel-lup.svg" alt="" />
@@ -166,33 +188,26 @@
         }
     </div>
 </div>
-@if (visible.Length > 0)
-{
-    <p class="designer-hint">Træk et kort for at flytte det. Træk i nederste højre hjørne for at ændre størrelsen.</p>
-    <div class="dimensions" role="group" aria-label="Placering på 12 gange 12 felter">
-        <label>Komponent
-            <select id="olc-active-panel" @key="string.Join(',', visible)" disabled="@Disabled" value="@selected"
-                    @onchange="e => _selected = Enum.Parse<OlcPanel>((string)e.Value!)">
+<div class="presets" role="group" aria-label="Vælg layout">
+    @foreach (var preset in Presets)
+    {
+        var arrangement = Arrange(preset, visible);
+        var icon = arrangement ?? OlcLayout.Arrange(visible, "Automatisk");
+        var current = preset == "Automatisk" ? Value.Layout is null : arrangement is not null && arrangement == Value.Layout;
+        <button type="button" class="preset" disabled="@(Disabled || (visible.Length < 2 && preset != "Automatisk") || (preset == "Dokploy i fokus" && !Value.ShowDeployments))"
+                aria-pressed="@(current ? "true" : "false")" @onclick="() => Apply(arrangement)">
+            <span class="mini-grid" aria-hidden="true">
                 @foreach (var panel in visible)
                 {
-                    <option value="@panel">@Label(panel)</option>
+                    <i data-panel="@panel" style="@(icon[panel].GridStyle())"></i>
                 }
-            </select>
-        </label>
-        @foreach (var field in Fields)
-        {
-            var (min, max, current) = Limits(field, selected, box);
-            <label>@field
-                <select aria-label="@field" disabled="@(Disabled || max == min)" @bind:get="current"
-                        @bind:set="(int number) => SetNumber(selected, field, number, current)">
-                    @foreach (var n in Enumerable.Range(min, max - min + 1))
-                    {
-                        <option value="@n">@n</option>
-                    }
-                </select>
-            </label>
-        }
-    </div>
+            </span>
+            @preset
+        </button>
+    }
+</div>
+@if (visible.Length > 0)
+{
     @if (Value.ShowDeployments && pages > 1)
     {
         <p class="designer-hint" role="status">De @Value.DeploymentCount seneste deployments fordeles på @pages sider. Der skiftes hvert @(Value.PageSeconds). sekund.</p>

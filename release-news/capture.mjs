@@ -168,6 +168,10 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'olc-message') {
+    await page.locator('#olc-tab-message').click();
+    await page.locator('.message-sample img.custom-emoji').first().waitFor();
+  }
   if (id === 'olc-musik') {
     await page.locator('.room-audio .state').filter({ hasText: 'Tændt på Infoskærm ved tavlen' }).waitFor();
   }

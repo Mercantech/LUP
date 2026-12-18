@@ -30,7 +30,7 @@ public partial class OlcDesigner
     ];
 
     private OlcPanel _selected;
-    private bool _hadMessage;
+    private bool _hadMessage, _placementOpen;
     private OlcLayout? _moving;
     private ElementReference _grid;
     private IJSObjectReference? _module, _drag;

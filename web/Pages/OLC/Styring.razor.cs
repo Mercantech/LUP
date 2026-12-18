@@ -18,7 +18,11 @@ public partial class Styring : IDisposable
     [Inject] private ViewAsStudentContext ViewAs { get; set; } = default!;
     [Inject] private HttpClient Http { get; set; } = default!;
     [Inject] private IJSRuntime Js { get; set; } = default!;
-    private ElementReference _messageInput;
+    private enum Section { Content, Message, Theme }
+    private Section _section;
+    private int? _online;
+    private ElementReference _messageInput, _devices, _heading;
+    private bool _focusMessage;
     private string? _emojiError;
 
     private const string Endpoint = "olc/control";
@@ -43,8 +47,19 @@ public partial class Styring : IDisposable
         (m.Length <= 140 && !m.Any(c => char.IsControl(c) || c is '<' or '>'));
     private bool CanEdit => Auth.IsInitialized && Redirect.ShowsTeacherChrome;
     private bool Dirty => _draft != _saved || (HasMessage && _duration != DurationOf(_saved));
-    private bool CanSave => CanEdit && _saved is not null && _latest is null && !_saving && HasPanel && ValidMessage &&
-        _draft.Extras?.IsValid() != false && _draft.Layout?.IsValid(_draft) != false;
+    private bool CanSave => CanEdit && _saved is not null && _latest is null && !_saving && PublishHint is null;
+    private string? PublishHint
+    {
+        get
+        {
+            if (!ValidMessage) return "Ret fællesbeskeden under Besked.";
+            if (!HasPanel) return HasMessage ? "Vælg en fast besked eller et andet kort." : "Vælg mindst ét kort.";
+            if (_draft.Extras is { } extras && !extras.IsValid())
+                return !OlcExtras.ValidUrl(extras.QrUrl) || !OlcExtras.ValidTitle(extras.QrTitle)
+                    ? "Tjek QR-linket under Indhold." : "Tjek fokusuret under Indhold.";
+            return _draft.Layout?.IsValid(_draft) == false ? "Vælg et andet layout." : null;
+        }
+    }
     private static int DurationOf(OlcDisplaySettings? value) =>
         value?.Message is null ? 30 : value.MessageUntil is null ? 0 : -1;
 
@@ -92,6 +107,9 @@ public partial class Styring : IDisposable
         _session?.Dispose();
         _session = null;
         _subject = Auth.Subject;
+        _section = Section.Content;
+        _online = null;
+        _focusMessage = false;
         _draft = OlcDisplaySettings.Default;
         _emojiError = null;
         _saved = _latest = null;
@@ -143,6 +161,19 @@ public partial class Styring : IDisposable
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    private void EditMessage()
+    {
+        _section = Section.Message;
+        _focusMessage = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusMessage) return;
+        _focusMessage = false;
+        await _messageInput.FocusAsync();
     }
 
     private void Change(OlcDisplaySettings value)

@@ -1,12 +1,9 @@
 <section class="room-audio" aria-labelledby="olc-audio-title" data-enabled="@On.ToString().ToLowerInvariant()">
     <div class="audio-heading">
-        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
             <path d="M4 13v6M10 8v16M16 3v26M22 10v12M28 14v4" />
         </svg>
-        <div>
-            <h2 id="olc-audio-title">Musik i lokalet</h2>
-            <span class="state" role="status">@Status</span>
-        </div>
+        <h2 id="olc-audio-title">Musik i lokalet</h2>
         @if (On)
         {
             <button type="button" class="power" disabled="@Disabled" @onclick="Stop"><i></i>Sluk musik</button>
@@ -16,6 +13,7 @@
             <button type="button" class="power" disabled="@(!CanApply)" @onclick="Apply"><i></i>Tænd musik</button>
         }
     </div>
+    <span class="state" role="status">@Status</span>
     <div class="audio-fields">
         <label>Afspil på
             <select id="olc-audio-screen" @bind="_screen" disabled="@(Disabled || On)">
@@ -47,7 +45,8 @@
     }
     <div class="volume">
         <label for="olc-audio-volume">Lydstyrke</label>
-        <input id="olc-audio-volume" type="range" min="1" max="100" step="1" @bind:event="oninput" @bind="_volume" disabled="@Disabled" />
+        <input id="olc-audio-volume" type="range" min="1" max="100" step="1" aria-valuetext="@($"{_volume} %")"
+               @bind:event="oninput" @bind="_volume" disabled="@Disabled" />
         <output for="olc-audio-volume">@_volume %</output>
     </div>
     @if (On && Selection != Published)
@@ -56,7 +55,7 @@
     }
     @if (On)
     {
-        <p>Hvis der er stille, så tryk på <strong>Aktivér lyd</strong> nederst på den valgte skærm. Sluk musikken, før du skifter skærm.</p>
+        <p>Ingen lyd? Tryk på <strong>Aktivér lyd</strong> nederst på den valgte skærm. Sluk musikken, før du skifter skærm.</p>
     }
     else if (!Connected || !Screens.Any(s => s.Online))
     {
@@ -64,7 +63,7 @@
     }
     else
     {
-        <p>Musikken styres direkte, uafhængigt af layoutet.@(_source == "local" ? " Arbejdsro er instrumental musik, der gentages." : "")</p>
+        <p>@(_source == "local" ? "Arbejdsro er instrumental musik, der gentages. " : "")Du styrer lyden direkte uden at udgive din kladde.</p>
     }
 </section>
 

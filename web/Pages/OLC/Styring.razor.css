@@ -3,91 +3,237 @@
     max-width: 1340px;
     color: var(--ink);
     font-size: 15px;
+    container-type: inline-size;
 }
 .olc-control :is(h1,h2,p) { margin: 0; }
-.olc-control h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; }
+.olc-control h1 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; }
 .olc-control h2, .message-label { font: 700 18px/1.3 'Space Grotesk', sans-serif; }
-.olc-control button, .olc-control select { cursor: pointer; }
-.olc-control :is(button,input,select):disabled, .olc-control label:has(:disabled) {
-    opacity: .58;
-    cursor: default;
-}
-.olc-control :is(a,button,input,select):focus-visible {
+.olc-control :is(button,select,summary) { cursor: pointer; }
+.olc-control :is(button,input,select,textarea):disabled { opacity: .58; cursor: default; }
+.olc-control :is(a,button,input,select,textarea,summary):focus-visible {
     outline: 3px solid var(--blue);
     outline-offset: 3px;
 }
 .olc-control ::deep .ui-icon { flex: none; width: 18px; height: 18px; }
-.control-heading, .control-line, .control-actions {
+.control-heading, .control-links, .control-line, .control-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px 14px;
     flex-wrap: wrap;
 }
-.control-heading { margin: 8px 0 24px; }
-.control-heading a, .text-button {
+.control-heading { margin: 0 0 18px; }
+.control-heading, #olc-devices { scroll-margin-block: 90px; }
+.control-heading:focus, #olc-devices:focus { outline: none; }
+.control-links a, .text-button, .device-link, .device-count {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     color: var(--blue);
     text-decoration: none;
+    font: inherit;
     font-weight: 650;
     font-size: 14px;
     line-height: 1.3;
 }
-.control-heading a:hover, .text-button:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
-.control-grid { display: grid; grid-template-columns: minmax(365px, .75fr) minmax(0, 1.25fr); gap: clamp(24px, 3.4vw, 48px); }
-.control-settings {
-    min-width: 0;
-    margin: 0;
+.control-links a, .device-link, .text-button {
+    min-height: 40px;
     padding: 0;
     border: 0;
-    display: grid;
-    gap: 21px;
-    align-content: start;
+    background: none;
 }
+.control-links a, .device-link {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--rule);
+    background-color: var(--paper);
+}
+.device-link { color: var(--ink); }
+.device-count { font-size: 13px; padding-right: 10px; margin-right: 3px; border-right: 1px solid var(--rule); color: var(--muted); }
+.device-count[data-online] { color: var(--green); }
+.device-count::before, .control-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    border-radius: 50%;
+    flex: none;
+}
+.control-links ::deep .ui-icon { width: 16px; height: 16px; }
+.device-link ::deep .ui-icon { transform: rotate(90deg); }
+.back { margin: 10px 0 0 auto; display: flex; }
+.back ::deep .ui-icon { transform: rotate(-90deg); }
+.control-links :is(button,a):hover { border-color: var(--blue); color: var(--blue); }
+.text-button:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.control-grid, #olc-devices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(366px, 32%, 420px);
+    gap: 20px;
+    align-items: start;
+}
+#olc-devices { margin-top: 20px; }
+.control-settings, .control-preview {
+    margin: 0;
+    padding: 18px 20px;
+    min-width: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 16px;
+    container-type: inline-size;
+}
+.control-preview { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
 .control-settings legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.control-group { display: grid; gap: 11px; min-width: 0; }
-.control-group + .control-group { border-top: 1px solid var(--rule); padding-top: 19px; }
-.control-panels, #olc-theme-choices {
+.control-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 3px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--bg);
+    margin-bottom: 20px;
 }
-.control-panels label, #olc-theme-choices button {
+.control-tabs button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 8px 10px;
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: 9px;
-    color: var(--ink);
-    cursor: pointer;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid transparent;
     font: inherit;
     font-size: 14px;
     font-weight: 650;
-    line-height: 1.3;
-    text-align: left;
-    overflow-wrap: anywhere;
+    color: var(--muted);
+    background: none;
 }
-.control-panels label { min-height: 43px; padding-inline: 8px; gap: 6px; justify-content: center; }
-.show-commits { display: flex; align-items: center; justify-content: space-between; cursor: pointer; min-height: 30px; }
-.show-commits input { margin: 0 8px 0 0; order: 1; width: 19px; height: 19px; accent-color: var(--blue); cursor: pointer; }
-@media (min-width: 801px) and (max-width: 1200px) {
-    .control-panels label { flex-direction: column; padding-inline: 4px; font-size: 13px; }
-    #olc-theme-choices button { font-size: 13px; padding-inline: 6px; gap: 4px; }
-}
-.control-panels input { accent-color: var(--blue); margin: 0; width: 18px; height: 18px; flex: none; cursor: pointer; }
-.control-panels label:has(:checked), #olc-theme-choices [aria-pressed=true] {
-    border-color: var(--blue);
-    background-color: var(--tint);
+.control-tabs [aria-pressed=true] {
+    background: var(--paper);
+    border-color: var(--rule);
     color: var(--blue);
-    box-shadow: inset 0 0 0 1px var(--blue);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.control-panels label:hover, #olc-theme-choices button:enabled:hover { border-color: var(--blue); }
-#olc-theme-choices button ::deep .ui-icon + .ui-icon { margin-left: auto; width: 16px; height: 16px; }
+.control-tabs button:enabled:hover { color: var(--blue); }
+.control-group:not([hidden]), .paging-fields { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+.control-panels ::deep .panel-row, .paging summary, .show-commits {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 3px;
+    min-height: 48px;
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.35;
+}
+.control-panels ::deep .panel-row { border-bottom: 1px solid var(--rule); }
+.control-panels ::deep .panel-row:hover { background: color-mix(in srgb,var(--tint) 48%,transparent); }
+.control-panels ::deep .panel-row > .ui-icon, .control-panels ::deep .panel-row label .ui-icon { color: var(--muted); }
+.control-panels ::deep .panel-row:has(:checked) .ui-icon { color: var(--blue); }
+.control-panels ::deep input[type=checkbox], .show-commits input {
+    flex: none;
+    margin: 0 0 0 auto;
+    order: 1;
+    cursor: pointer;
+    accent-color: var(--blue);
+    width: 21px;
+    height: 21px;
+}
+@media (forced-colors: none) {
+    .control-panels ::deep input[type=checkbox], .show-commits input {
+        appearance: none;
+        display: grid;
+        place-items: center start;
+        background: color-mix(in srgb, var(--muted) 65%, var(--paper));
+        border-radius: 20px;
+        padding: 3px;
+        width: 36px;
+        height: 21px;
+    }
+    .control-panels ::deep input[type=checkbox]::before, .show-commits input::before {
+        content: "";
+        width: 15px;
+        height: 15px;
+        background: var(--paper);
+        border-radius: 50%;
+    }
+    .control-panels ::deep input[type=checkbox]:checked, .show-commits input:checked { background: var(--blue); }
+    .control-panels ::deep input[type=checkbox]:checked::before, .show-commits input:checked::before {
+        background: var(--on-blue);
+        transform: translateX(15px);
+    }
+}
+.message-link { width: 100%; background: none; border: 0; }
+.message-link span { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-size: 13px; margin-left: auto; }
+.paging summary {
+    list-style: none;
+    background: var(--bg);
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 9px;
+}
+.paging summary::-webkit-details-marker { display: none; }
+.paging summary ::deep .ui-icon:last-child { margin-left: auto; }
+.paging[open] summary ::deep .ui-icon:last-child { transform: rotate(90deg); }
+.paging summary:hover { color: var(--blue); }
+.paging-fields { font-size: 14px; padding: 14px 0 0; gap: 10px; }
+.show-commits { min-height: 32px; font-weight: 450; padding-right: 2px; }
+
+#olc-theme-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+#olc-theme-choices button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 7px 8px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+}
+#olc-theme-choices [aria-pressed=true] {
+    border-color: var(--blue);
+    background: var(--tint);
+    color: var(--blue);
+}
+#olc-theme-choices button:hover { border-color: var(--blue); }
+.control-group ::deep #olc-theme-choices button > .ui-icon { margin-left: auto; width: 16px; height: 16px; }
+.swatch {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface, var(--bg));
+    color: var(--accent, var(--ink));
+    border: 1px solid color-mix(in srgb,var(--text, var(--ink)) 12%,transparent);
+}
+/* Both the dashboard sample and the theme picker use these palettes. */
+.olc-control ::deep [data-palette=light], .olc-control ::deep [data-palette=system] { --surface:#f3f6fb; --card:#fff; --text:#17243b; --accent:#2452e8; }
+.olc-control ::deep [data-palette=dark] { --surface:#101b2c; --card:#1a2940; --text:#eaf0ff; --accent:#9ab5ff; }
+@media (prefers-color-scheme: dark) {
+    .olc-control ::deep [data-palette=system] { --surface:#101b2c; --card:#1a2940; --text:#eaf0ff; --accent:#9ab5ff; }
+}
+.olc-control ::deep [data-palette=christmas] { --surface:#0c251f; --card:#14342d; --text:#f6f4e9; --accent:#f2cd83; }
+.olc-control ::deep [data-palette=newyear] { --surface:#10152f; --card:#1b203e; --text:#f5f2ff; --accent:#f7d89a; }
+.olc-control ::deep [data-palette=hacker] { --surface:#091713; --card:#10231c; --text:#ddf3e6; --accent:#8aefaa; }
+.olc-control ::deep [data-palette=arcade] { --surface:#121529; --card:#1b203a; --text:#f0efff; --accent:#63e3db; }
+.olc-control ::deep [data-palette=birthday] { --surface:#fffaf0; --card:#fff; --text:#362542; --accent:#a32b60; }
+.olc-control ::deep [data-palette=valentine] { --surface:#fff6f8; --card:#fff; --text:#51283d; --accent:#aa2855; }
+.olc-control ::deep [data-palette=easter] { --surface:#fffdf6; --card:#fff; --text:#293d31; --accent:#356d49; }
+
 .control-settings select, #olc-message {
     min-width: 0;
     max-width: 100%;
@@ -100,8 +246,9 @@
     min-height: 42px;
 }
 .control-settings select { font-size: 14px; min-width: 126px; }
-.message-editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.message-link { justify-self: start; }
+.message-editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+.message-editor output { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+.message-editor ::deep .emoji-picker { justify-self: start; }
 .message-scale { display: grid; grid-template-columns: auto minmax(0, 1fr) 4em; gap: 12px; align-items: center; }
 .message-scale input { width: 100%; margin: 0; min-height: 32px; accent-color: var(--blue); cursor: pointer; }
 .message-scale output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
@@ -128,55 +275,76 @@
 }
 .message-sample ::deep .ui-icon { color: var(--blue); }
 .message-sample ::deep .custom-emoji { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
-#olc-message { width: 100%; scroll-margin-block: 10rem; }
+#olc-message { grid-column: 1/-1; width: 100%; scroll-margin-block: 10rem; resize: vertical; line-height: 1.5; }
+#olc-message[aria-invalid=true] { border-color: var(--lup-danger, var(--orange)); }
 #olc-message::placeholder { color: var(--muted); }
 #olc-message-help { margin-top: -6px; font-variant-numeric: tabular-nums; }
-.control-preview small, .theme-hint, #olc-message-help, .control-status {
+
+.theme-hint, #olc-message-help, .control-status, .publish-info {
     color: var(--muted);
     line-height: 1.5;
     font-size: 13px;
 }
-.control-preview {
-    position: sticky;
-    top: 88px;
-    align-self: start;
-    min-width: 0;
-    display: grid;
-    gap: 12px;
-    container-type: inline-size;
+.control-actions {
+    justify-content: end;
+    gap: 8px 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
 }
-.control-actions { justify-content: normal; gap: 8px 18px; }
+.control-actions .control-status { margin-right: auto; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.control-status[data-pending] { color: var(--orange); }
+.control-status .validation, .olc-control [role=alert] { color: var(--lup-danger, var(--ink)); }
+.control-actions .text-button { color: var(--muted); }
+.control-actions .text-button:hover:enabled { color: var(--blue); }
 .control-actions .action {
     font-size: 15px;
-    margin-left: auto;
     gap: 8px;
-    min-height: 46px;
+    min-height: 44px;
     justify-content: center;
 }
-.control-preview .action:disabled { cursor: default; }
-.text-button { min-height: 36px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 650; padding: 0; }
-.control-status strong { color: var(--ink); }
-.olc-control [role=alert] { color: var(--lup-danger, var(--ink)); font-size: 14px; line-height: 1.5; }
-.conflict { padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); }
+.publish-info { text-align: right; }
+.conflict { padding: 12px; border-radius: 10px; background: var(--bg); }
 .conflict button { margin: 6px 12px 0 0; }
 
-@media (max-width: 1040px) {
-    .control-grid { gap: 22px; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr); }
-    #olc-theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .control-panels label { flex-direction: column; justify-content: center; padding-inline: 5px; font-size: 13px; }
+/* Fit the 16:9 canvas and publishing controls together on a laptop. */
+@media (min-width: 970px) and (max-height: 860px) {
+    .olc-control { max-width: clamp(1080px, calc(230dvh - 550px), 1340px); }
+    .control-heading { margin-bottom: 12px; }
+    .control-preview { padding-block: 10px 12px; gap: 8px; }
+    .control-actions { padding-top: 10px; }
+    .control-panels ::deep .panel-row { min-height: 44px; }
+    .control-tabs { margin-bottom: 14px; }
+    .control-group:not([hidden]) { gap: 10px; }
 }
-@media (max-width: 800px), (max-height: 760px) {
-    .control-preview { position: static; }
+
+@container (max-width: 900px) {
+    .control-grid, #olc-devices { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    #olc-devices { margin-top: 16px; }
 }
-@media (max-width: 800px) {
-    .control-grid { grid-template-columns: minmax(0, 1fr); }
-    #olc-theme-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 540px) {
+    .control-heading { margin-bottom: 12px; }
+    .control-links { width: 100%; gap: 6px; }
+    .device-link, .control-links a { font-size: 13px; padding-inline: 8px; gap: 5px; }
+    .device-count { font-size: 12px; }
+    .control-preview, .control-settings { padding: 14px; }
+    .control-actions { gap: 6px 14px; }
+    .control-status { flex: 1 1 100%; }
+    .control-actions .action { margin-left: auto; font-size: 14px; padding-inline: 12px; }
+    .publish-info { text-align: left; }
     .control-settings select, #olc-message { font-size: 16px; }
 }
-@media (max-width: 530px) {
-    #olc-theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #olc-theme-choices button { font-size: 13px; gap: 5px; padding-inline: 7px; }
-    .control-actions .action { width: 100%; order: -1; margin: 0; }
+@container (max-width: 365px) {
+    .device-count { display: none; }
+    .control-tabs button { font-size: 13px; padding: 0 3px; }
+    #olc-theme-choices button { font-size: 13px; gap: 5px; padding-inline: 6px; }
+    .control-actions .action { padding-inline: 10px; }
+}
+@container (max-width: 300px) {
+    .control-tabs button ::deep .ui-icon { display: none; }
+    .control-links a, .device-link { font-size: 12px; padding-inline: 6px; }
+    .control-actions .action { width: 100%; order: -1; }
     .control-actions { justify-content: space-evenly; }
-
+    .control-actions .control-status { flex: initial; margin: 0; }
+    #olc-theme-choices { grid-template-columns: 1fr; }
+    .message-scale { gap: 6px; font-size: 13px; }
 }

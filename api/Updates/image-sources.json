@@ -139,6 +139,16 @@
     "sourceSha256": "9e5deb2ca3796aced03d16c6f37a0d8b14edf11e266abd08d54020bab1a56378",
     "note": "Scenariet project-deployments i den lokale Blazor-app viser Klimastation og fem forsøg på tværs af grupper. Optaget med fiktive data, fast tidspunkt og blokeret ekstern trafik."
   },
+  "olc-styring": {
+    "source": ".tools/olc-styring/capture/olc-control.png",
+    "crop": null,
+    "size": [1341, 695],
+    "bytes": 49778,
+    "captureDate": "2026-12-18",
+    "sourceRevision": "27866e4d + OLC-styring med faner",
+    "sourceSha256": "181ebbaed6a8578f3408e9a3fac491c125bcdad9f362e1801b3a4d2e6e5c95fd",
+    "note": "Optaget med olc-control i den lokale Blazor-app med fiktive skærme, ni kort og blokeret ekstern trafik."
+  },
   "olc-control": {
     "source": "tmp/olc3-cards-control.png",
     "crop": null,

@@ -14,6 +14,7 @@ public partial class OlcScreens : IDisposable
     [Parameter, EditorRequired] public OlcDisplaySettings Published { get; set; } = OlcDisplaySettings.Default;
     [Parameter] public bool AudioDisabled { get; set; }
     [Parameter] public EventCallback<OlcRoomAudio> AudioChanged { get; set; }
+    [Parameter] public EventCallback<int?> OnlineCountChanged { get; set; }
     [Parameter, EditorRequired] public CancellationToken SessionToken { get; set; }
     [Inject] private HttpClient Http { get; set; } = default!;
     [Inject] private AuthRedirect Redirect { get; set; } = default!;
@@ -23,6 +24,7 @@ public partial class OlcScreens : IDisposable
     private OlcScreen[] _screens = [];
     private bool _fetching, _saving, _loaded;
     private int _writes;
+    private int? _onlineCount;
     private Guid? _editing;
     private string _name = "";
     private string? _statusError, _saveError;
@@ -80,12 +82,20 @@ public partial class OlcScreens : IDisposable
                 _screens = [];
                 CancelEdit();
                 _statusError = "Du har ikke adgang til skærmlisten.";
-                return;
             }
-            _statusError = _screens.Length == 0 ? "Kan ikke hente skærme. Vi prøver igen automatisk."
+            else _statusError = _screens.Length == 0 ? "Kan ikke hente skærme. Vi prøver igen automatisk."
                 : "Ingen forbindelse. Her er de senest kendte oplysninger.";
         }
         finally { _fetching = false; }
+        await ReportOnlineCount();
+    }
+
+    private Task ReportOnlineCount()
+    {
+        int? count = Connected ? _screens.Count(s => s.Online) : null;
+        if (count == _onlineCount || _stop.IsCancellationRequested) return Task.CompletedTask;
+        _onlineCount = count;
+        return OnlineCountChanged.InvokeAsync(count);
     }
 
     private void Edit(OlcScreen screen)
@@ -128,6 +138,7 @@ public partial class OlcScreens : IDisposable
                     ? "Skærmen er ikke længere registreret." : "Navnet kunne ikke gemmes. Prøv igen.";
         }
         finally { _saving = false; }
+        await ReportOnlineCount();
     }
 
     private static string LastSeen(DateTimeOffset value)
