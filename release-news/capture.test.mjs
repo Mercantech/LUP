@@ -590,7 +590,11 @@ test('pupil survey capture opens an isolated eight-step survey without login or 
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 101);
+  assert.equal(scenarios.length, 102);
+  const flashcards = scenarios.find(s => s.id === 'flashkort-h2');
+  assert.equal(flashcards.route, '/flashkort');
+  assert.equal(flashcards.link.path, flashcards.route);
+  assert.equal(flashcards.guest, true);
   const evaluation = scenarios.find(s => s.id === 'anonym-evaluering');
   assert.equal(evaluation.route, '/eval');
   assert.equal(evaluation.link.path, evaluation.route);

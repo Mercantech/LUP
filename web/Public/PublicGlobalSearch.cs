@@ -35,6 +35,8 @@ public static class PublicGlobalSearch
     private static IEnumerable<GlobalSearchHit> PublicPages()
     {
         yield return new(Category.Pages, "Side", "Oversigt", "/library", "LUP");
+        yield return new(Category.Pages, "Side", "Flashkort", "/flashkort", "Videnstjek",
+            "Øv H2 med 30 karakterkort om Web API, EF Core, Docker og PostgreSQL. Hent kortene som PDF.");
         yield return new(Category.Pages, "Side", "Anonym evaluering", "/eval", "Undervisning",
             "Indtast koden fra din underviser, og giv feedback uden login.");
         yield return new(Category.Pages, "Side", "Projekter", "/projects", "LUP", "Udforsk offentlige projekter og kildekode på GitHub.");

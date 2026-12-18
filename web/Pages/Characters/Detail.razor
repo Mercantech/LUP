@@ -56,6 +56,10 @@ else
                     @foreach (var tag in character.Tags) { <li>@tag</li> }
                 </ul>
                 <div class="character-links">
+                    @if (Mercantec.Tech.Web.Pages.Flashcards.FlashcardDeck.All.Any(deck => deck.Slug == character.Slug))
+                    {
+                        <a class="secondary" href="@($"/flashkort?karakter={character.Slug}")">Øv med flashkort</a>
+                    }
                     @foreach (var link in character.Links)
                     {
                         <a class="secondary" href="@link.Href" target="@(link.External ? "_blank" : null)" rel="@(link.External ? "noopener noreferrer" : null)">

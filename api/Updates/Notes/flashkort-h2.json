@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-18",
+  "title": "Øv H2 med 30 flashkort",
+  "description": "Gå til Videnstjek, og vælg Øv med flashkort. Vælg et emne, svar højt, og tryk på Vis svar. Vælg Øv igen for at gentage de svære kort. Du kan også hente alle kort og en foldeæske som PDF eller dele øvelsen uden login.",
+  "link": { "path": "/flashkort", "label": "Prøv flashkort" },
+  "after": { "id": "flashkort-h2", "alt": "Flashkort om Web API med Bilbo Backend, emnevalg og link til PDF." },
+  "authors": ["Kasper"]
+}

@@ -13,7 +13,7 @@ public static class PublicPageAccess
             or "arena" or "games" or "games/arena" or "games/avatar-demo" or "games/mine" or "games/upload"
             or "games/social" or "games/social/werewolf" or "games/social/werewolf/cards"
             or "games/fremskridt"
-            or "spil" or "library" or "search" or "explore/modules" or "subjects" or "badges" or "projects" or "explore/projects" or "courses/template" or "lup" or "characters")
+            or "spil" or "flashkort" or "library" or "search" or "explore/modules" or "subjects" or "badges" or "projects" or "explore/projects" or "courses/template" or "lup" or "characters")
             return true;
 
         if (path.Equals("OLC/Dashboard", StringComparison.OrdinalIgnoreCase)) return true;

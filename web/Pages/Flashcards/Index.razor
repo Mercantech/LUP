@@ -1,0 +1,203 @@
+@page "/flashkort"
+
+<PageTitle>Flashkort · H2 Backend · LUP</PageTitle>
+
+<div class="flashcards">
+    <header class="page-title">
+        <div>
+            <h1>Flashkort</h1>
+            <p>H2 · Backend med C#</p>
+        </div>
+        <a class="secondary" href="/downloads/h2-flashkort.pdf" download="LUP-H2-30-flashkort.pdf">
+            <UiIcon Name="download" /> Hent alle 30 kort som PDF
+        </a>
+    </header>
+
+    <div class="practice">
+        <section class="study" aria-label="Øverunde" tabindex="-1" @ref="_study">
+            @if (_index < _round.Length)
+            {
+                var card = _round[_index];
+                var deck = DeckFor(card);
+                <div class="status">
+                    <span>Kort @(_index + 1) af @_round.Length</span>
+                    <progress max="@_round.Length" value="@(_index+1)" aria-label="Kort i runden"></progress>
+                    <button class="mix" disabled="@(_round.Length - _index < 2)" @onclick="Shuffle">Bland kort</button>
+                </div>
+                <div class="stack">
+                    <button type="button" class="playing-card @deck.Slug @(_answer ? "reverse" : "")"
+                            aria-describedby="flip-description" @onclick="Flip" @ref="_face">
+                        <span class="frame" aria-live="polite" aria-atomic="true">
+                            <span class="topline">
+                                <b>@card.Id</b><span>@deck.Topic</span><span class="kind">@(_answer ? "Svar" : "H2")</span>
+                            </span>
+                            <span class="picture">
+                                <img src="@($"/images/characters/{(_answer ? card.Reaction : card.Scene)}")" alt="" @key="(card.Id,_answer)" />
+                            </span>
+                            <span class="copy">
+                                @if (_answer)
+                                {
+                                    <strong>@card.Answer</strong>
+                                    <span class="explanation">@card.Explanation</span>
+                                }
+                                else
+                                {
+                                    @if (card.Code.Length > 0) { <code>@card.Code</code> }
+                                    <strong class="@(card.Question.Length > 65 ? "long" : null)">@card.Question</strong>
+                                }
+                            </span>
+                            <span class="signature">@deck.Name</span>
+                        </span>
+                    </button>
+                </div>
+                <div class="rating">
+                    @if (_answer)
+                    {
+                        <button class="secondary" @onclick="() => Rate(true)">Øv igen</button>
+                        <button class="action" @onclick="() => Rate(false)">Den kan jeg</button>
+                    }
+                    else
+                    {
+                        <button class="action" @onclick="FlipAndFocus">Vis svar</button>
+                    }
+                </div>
+                <p id="flip-description">@(_answer ? "Tryk på kortet for at se spørgsmålet igen." : "Svar højt, og tryk på kortet for at vende det.")</p>
+            }
+            else
+            {
+                <div class="results" role="status">
+                    <img src="/images/characters/@(DeckFor(_round[0]).Slug)/reactions/celebration.webp" alt="" width="126" height="126" />
+                    <h2>Du kunne @(_round.Length - _again.Count) af @_round.Length kort</h2>
+                    @if (_again.Count > 0)
+                    {
+                        <p>Prøv igen med @string.Join(", ", _again.Select(x => x.Id)).</p>
+                        <button class="action" @onclick="() => Start(_again.ToArray())">Øv de svære kort</button>
+                    }
+                    else { <p>Du har styr på alle kort i denne runde.</p> }
+                    <button class="secondary" @onclick="() => Start(_selection)">Start forfra</button>
+                </div>
+            }
+        </section>
+
+        <aside>
+            <h2>Vælg emne</h2>
+            <div class="options">
+                <button aria-pressed="@Pressed(null)" @onclick="() => SelectTopic(null)">
+                    <span class="group">
+                        @foreach (var d in FlashcardDeck.All)
+                        {
+                            <img src="@Portrait(d)" alt="" />
+                        }
+                    </span>
+                    <span>Alle emner<small>30 kort</small></span>
+                </button>
+                @foreach (var d in FlashcardDeck.All)
+                {
+                    <button aria-pressed="@Pressed(d.Slug)" @onclick="() => SelectTopic(d.Slug)">
+                        <img src="@Portrait(d)" alt="" />
+                        <span>@d.Topic<small>@d.Name · 10 kort</small></span>
+                    </button>
+                }
+            </div>
+            <details class="choose">
+                <summary>Vælg kort efter nummer</summary>
+                <p>Find numrene på dine papirkort. Vælg dem her, og start en ny runde.</p>
+                @foreach (var d in FlashcardDeck.All)
+                {
+                    <fieldset>
+                        <legend>@d.Topic</legend>
+                        @foreach (var card in d.Cards)
+                        {
+                            <label><input type="checkbox" checked="@_picked.Contains(card)" @onchange="() => Toggle(card)" />@card.Id</label>
+                        }
+                    </fieldset>
+                }
+                <button class="action" disabled="@(_picked.Count == 0)" @onclick="StartPicked">Start med @_picked.Count kort</button>
+            </details>
+            <p class="print-tip">PDF’en indeholder også en foldeæske. Print på A4 i 100 % på begge sider, og vend på den lange kant.</p>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "karakter")] public string? Character { get; set; }
+    private static readonly Flashcard[] AllCards = FlashcardDeck.All.SelectMany(d => d.Cards).ToArray();
+    private readonly HashSet<Flashcard> _picked = [];
+    private readonly List<Flashcard> _again = [];
+    private Flashcard[] _selection = AllCards, _round = [];
+    private int _index;
+    private bool _answer;
+    private string? _topic;
+    private string? _previousQuery;
+    private ElementReference _face, _study;
+
+    protected override void OnParametersSet()
+    {
+        if (_round.Length > 0 && _previousQuery == Character) return;
+        _previousQuery = Character;
+        Choose(Character);
+    }
+
+    private static string Portrait(FlashcardDeck d) => $"/images/characters/{d.Cards[0].Reaction}";
+    private static FlashcardDeck DeckFor(Flashcard card) => FlashcardDeck.All.First(d => d.Cards.Contains(card));
+    private string Pressed(string? slug) => _topic == slug ? "true" : "false";
+
+    private void Choose(string? slug)
+    {
+        var deck = FlashcardDeck.All.FirstOrDefault(d => d.Slug == slug);
+        _topic = deck?.Slug;
+        _selection = deck?.Cards ?? AllCards;
+        Start(_selection);
+    }
+
+    private void Toggle(Flashcard card)
+    {
+        if (!_picked.Add(card)) _picked.Remove(card);
+    }
+
+    private async Task SelectTopic(string? slug)
+    {
+        Choose(slug);
+        await _study.FocusAsync();
+    }
+
+    private async Task StartPicked()
+    {
+        if (_picked.Count == 0) return;
+        _topic = "selected";
+        _selection = AllCards.Where(_picked.Contains).ToArray();
+        Start(_selection);
+        await _study.FocusAsync();
+    }
+
+    private void Start(Flashcard[] cards)
+    {
+        _round = [.. cards];
+        _index = 0;
+        _again.Clear();
+        _answer = false;
+    }
+
+    private void Shuffle()
+    {
+        Random.Shared.Shuffle(_round.AsSpan(_index));
+        _answer = false;
+    }
+
+    private void Flip() => _answer = !_answer;
+
+    private async Task FlipAndFocus()
+    {
+        Flip();
+        await _face.FocusAsync(preventScroll: true);
+    }
+
+    private async Task Rate(bool again)
+    {
+        if (!_answer || _index >= _round.Length) return;
+        if (again) _again.Add(_round[_index]);
+        _index++;
+        _answer = false;
+        if (_index < _round.Length) await _face.FocusAsync(preventScroll: true);
+    }
+}
