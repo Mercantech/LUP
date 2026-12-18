@@ -205,6 +205,11 @@ else
                 <span aria-label="Holdside @(page + 1) af @pageCount">Hold @(page + 1)/@pageCount</span>
             }
             <span class="olc-health" role="status">@Health(feed)</span>
+            @if (settingsReady && settings.Extras?.Audio is { Enabled: true } audio &&
+                audio.ScreenId == screenId && DateTimeOffset.UtcNow < audioValidUntil)
+            {
+                <OlcRoomPlayer @key="(audio.ScreenId, audio.StreamUrl)" Audio="audio" />
+            }
             @if (!string.IsNullOrEmpty(screenName))
             {
                 <div class="olc-device"><UiIcon Name="screen" /><span title="@screenName">@screenName</span></div>

@@ -7,6 +7,14 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } 
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
+test('the room music capture points to the online screen and needs no external stream', async () => {
+  const request = createCaptureFixtures('olc-musik');
+  const settings = JSON.parse((await request('/api/olc/control')).body);
+  const screens = JSON.parse((await request('/api/olc/control/screens')).body);
+  assert.deepEqual(settings.extras.audio, { screenId: screens.find(s => s.online).id, enabled: true, volume: 20, streamUrl: null });
+  assert.equal(JSON.parse((await createCaptureFixtures('olc-control')('/api/olc/control')).body).extras.audio, undefined);
+});
+
 test('the achievement ribbon only appears in its own capture', async () => {
   const path = '/api/achievements/recent';
   const recent = JSON.parse((await createCaptureFixtures('nyhedsbjaelke')(path)).body);
@@ -599,7 +607,7 @@ test('pupil survey capture opens an isolated eight-step survey without login or 
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 103);
+  assert.equal(scenarios.length, 104);
   const flashcards = scenarios.find(s => s.id === 'flashkort-h2');
   assert.equal(flashcards.route, '/flashkort');
   assert.equal(flashcards.link.path, flashcards.route);

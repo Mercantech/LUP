@@ -51,7 +51,7 @@ public sealed record OlcDisplaySettings(string Theme, bool ShowSchedule, bool Sh
 public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bool ShowQr = false, bool ShowTip = false,
     string QrTitle = "Åbn LUP", string QrUrl = "https://lup.dk/", string TimerTitle = "Fokus", int TimerMinutes = 25,
     DateTimeOffset? TimerEnd = null, int? PausedSeconds = null, string? TimerAction = null, bool ShowQuote = false,
-    int MessageScale = 100)
+    int MessageScale = 100, OlcRoomAudio? Audio = null)
 {
     public static bool ValidTitle(string? title) => !string.IsNullOrWhiteSpace(title) && title.Length <= 40 &&
         !title.Any(c => char.IsControl(c) || c is '<' or '>');
@@ -61,10 +61,31 @@ public sealed record OlcExtras(bool ShowNext = false, bool ShowTimer = false, bo
         Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
         uri.Host.Length > 0 && uri.UserInfo.Length == 0;
 
-    public bool IsValid() => ValidTitle(QrTitle) && ValidUrl(QrUrl) && ValidTitle(TimerTitle) &&
+    public bool IsValid() => Audio?.IsValid() != false && ValidTitle(QrTitle) && ValidUrl(QrUrl) && ValidTitle(TimerTitle) &&
         MessageScale is >= 50 and <= 100 && TimerMinutes is >= 1 and <= 180 && PausedSeconds is null or (>= 1 and <= 10800) &&
         (TimerEnd is null || PausedSeconds is null) &&
         TimerAction is null or "start" or "reset" or "pause" or "resume";
+}
+
+// Only public, direct audio links. No embedded credentials or signed query strings.
+public sealed record OlcRoomAudio(Guid ScreenId, bool Enabled, int Volume = 20, string? StreamUrl = null)
+{
+    public const string BuiltIn = "/audio/olc/arbejdsro.mp3";
+
+    public bool IsValid() => ScreenId != Guid.Empty && Volume is >= 1 and <= 100 &&
+        (StreamUrl is null || ValidStream(StreamUrl));
+
+    public static bool ValidStream(string? link)
+    {
+        if (!OlcExtras.ValidUrl(link) || !Uri.TryCreate(link, UriKind.Absolute, out var url)
+            || url.HostNameType != UriHostNameType.Dns || !url.IsDefaultPort || url.IsLoopback
+            || url.Query.Length != 0 || url.Fragment.Length != 0) return false;
+        var host = url.IdnHost.TrimEnd('.');
+        return host.Contains('.') && !host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            && host != "spotify.com" && !host.EndsWith(".spotify.com", StringComparison.OrdinalIgnoreCase)
+            && host != "spotify.link" && !host.EndsWith(".spotify.link", StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 public sealed record OlcHeartbeat(string Theme, long Revision, int Width, int Height);

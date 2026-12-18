@@ -1963,5 +1963,18 @@
     "sourceRevision": "5146892a + lokal nyhedsbjælke",
     "sourceSha256": "8b7abb88aab636179441e6cd915cc403802c340861b723a6dee3d4ebac0ba5f5",
     "note": "Den udfoldede bjælke på LUPs notifikationsside med fiktive præstationer. Lokalt scenarie nyhedsbjaelke uden ekstern trafik."
+  },
+  "olc-musik": {
+    "source": "tmp/lup-olc-music-checks/olc-musik.png",
+    "crop": null,
+    "size": [
+      808,
+      231
+    ],
+    "bytes": 14472,
+    "captureDate": "2026-12-18",
+    "sourceRevision": "2bd56e3a + lokal musikstyring",
+    "sourceSha256": "453c7f789f9c9ab62186671000a74b67cf1b654fc5f60c5ec1ae97640038cf64",
+    "note": "Musik i lokalet i OLC-styringen med en fiktiv infoskærm. Lokalt scenarie olc-musik uden ekstern trafik."
   }
 }

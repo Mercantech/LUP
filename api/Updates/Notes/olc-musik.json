@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "title": "Styr musikken i OLC-lokalet",
+  "description": "Åbn OLC-infoskærm under Underviserværktøjer. Vælg en skærm og en lydkilde under Musik i lokalet. Indstil lydstyrken, og tryk på Tænd musik. Hvis browseren blokerer lyden, skal du trykke på Aktivér lyd på skærmen. Sluk musik stopper lyden uden at udgive andre ændringer.",
+  "link": { "path": "/OLC/Styring", "label": "Styr OLC-skærmene" },
+  "after": { "id": "olc-musik", "alt": "Arbejdsro er tændt på infoskærmen ved tavlen med 20 procent lydstyrke." }
+}

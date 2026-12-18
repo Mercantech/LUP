@@ -1,0 +1,105 @@
+<section class="room-audio" aria-labelledby="olc-audio-title" data-enabled="@On.ToString().ToLowerInvariant()">
+    <div class="audio-heading">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 13v6M10 8v16M16 3v26M22 10v12M28 14v4" />
+        </svg>
+        <div>
+            <h2 id="olc-audio-title">Musik i lokalet</h2>
+            <span class="state" role="status">@Status</span>
+        </div>
+        @if (On)
+        {
+            <button type="button" class="power" disabled="@Disabled" @onclick="Stop"><i></i>Sluk musik</button>
+        }
+        else
+        {
+            <button type="button" class="power" disabled="@(!CanApply)" @onclick="Apply"><i></i>Tænd musik</button>
+        }
+    </div>
+    <div class="audio-fields">
+        <label>Afspil på
+            <select id="olc-audio-screen" @bind="_screen" disabled="@(Disabled || On)">
+                <option value="@Guid.Empty">Vælg skærm</option>
+                @foreach (var screen in Screens)
+                {
+                    <option value="@screen.Id" disabled="@(!screen.Online)">@screen.Name@(screen.Online ? "" : " · offline")</option>
+                }
+            </select>
+        </label>
+        <label>Lydkilde
+            <select id="olc-audio-source" @bind="_source" disabled="@Disabled">
+                <option value="local">Arbejdsro · LUP</option>
+                <option value="stream">Eget lydlink</option>
+            </select>
+        </label>
+    </div>
+    @if (_source == "stream")
+    {
+        <label class="stream">Direkte link til lydfil eller stream
+            <input id="olc-audio-url" type="url" autocomplete="off" maxlength="300" disabled="@Disabled"
+                   placeholder="https://musik.eksempel.dk/radio.mp3" @bind:event="oninput" @bind="_link" />
+        </label>
+        <p>Brug kun offentlig HTTPS-lyd, som skolen må afspille. Del ingen adgangskoder eller personlige links.</p>
+        @if (_link.Length > 0 && !OlcRoomAudio.ValidStream(_link.Trim()))
+        {
+            <p role="alert">Brug et direkte HTTPS-link uden parametre. Spotify-links og websider kan ikke afspilles her.</p>
+        }
+    }
+    <div class="volume">
+        <label for="olc-audio-volume">Lydstyrke</label>
+        <input id="olc-audio-volume" type="range" min="1" max="100" step="1" @bind:event="oninput" @bind="_volume" disabled="@Disabled" />
+        <output for="olc-audio-volume">@_volume %</output>
+    </div>
+    @if (On && Selection != Published)
+    {
+        <button type="button" class="apply" disabled="@(!CanApply)" @onclick="Apply">Opdatér lyd</button>
+    }
+    @if (On)
+    {
+        <p>Hvis der er stille, så tryk på <strong>Aktivér lyd</strong> nederst på den valgte skærm. Sluk musikken, før du skifter skærm.</p>
+    }
+    else if (!Connected || !Screens.Any(s => s.Online))
+    {
+        <p>Åbn OLC-dashboardet på skærmen med højttalere. Den bliver tilgængelig her, når den er online.</p>
+    }
+    else
+    {
+        <p>Musikken styres direkte, uafhængigt af layoutet.@(_source == "local" ? " Arbejdsro er instrumental musik, der gentages." : "")</p>
+    }
+</section>
+
+@code {
+    [Parameter] public OlcRoomAudio? Published { get; set; }
+    [Parameter, EditorRequired] public OlcScreen[] Screens { get; set; } = [];
+    [Parameter] public bool Connected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<OlcRoomAudio> Changed { get; set; }
+    private OlcRoomAudio? _previous;
+    private Guid _screen;
+    private string _source = "local", _link = "";
+    private int _volume = 20;
+    private bool On => Published?.Enabled == true;
+    private OlcScreen? Selected => Screens.FirstOrDefault(s => s.Id == _screen);
+    private OlcRoomAudio Selection => new(_screen, true, _volume, _source == "stream" ? _link.Trim() : null);
+    private bool CanApply => !Disabled && Connected && Selected?.Online == true && Selection.IsValid();
+    private string Status => !On ? "Slukket" : !Connected || Selected?.Online != true ? "Valgt skærm er offline"
+        : $"Tændt på {Selected.Name} · {Published!.Volume} %";
+
+    protected override void OnParametersSet()
+    {
+        if (Published != _previous)
+        {
+            _previous = Published;
+            _screen = Published?.ScreenId ?? Guid.Empty;
+            _volume = Published?.Volume ?? 20;
+            _link = Published?.StreamUrl ?? "";
+            _source = Published?.StreamUrl is null ? "local" : "stream";
+        }
+        if (!On && _screen == Guid.Empty && Screens.Count(s => s.Online) == 1)
+            _screen = Screens.First(s => s.Online).Id;
+    }
+
+    private Task Apply() => CanApply ? Changed.InvokeAsync(Selection) : Task.CompletedTask;
+    private Task Stop() => Published is { Enabled: true } audio && !Disabled
+        ? Changed.InvokeAsync(audio with { Enabled = false }) : Task.CompletedTask;
+}

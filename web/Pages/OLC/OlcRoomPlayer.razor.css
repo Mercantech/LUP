@@ -1,0 +1,10 @@
+.room-player {
+    display: inline-flex; align-items: center; gap: .55em; flex: none;
+    color: var(--spark); border: 1px solid currentColor; background: transparent;
+    border-radius: .6em; padding: .5em .8em; cursor: pointer; font: inherit; font-weight: 650;
+}
+.room-player svg { width: 1.15em; height: 1.15em; }
+.room-player[data-state=playing] { color: var(--accent); }
+.room-player:disabled { color: var(--soft); cursor: default; }
+.room-player:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.room-player:hover:enabled { background: color-mix(in srgb, currentColor 10%, transparent); }

@@ -41,6 +41,8 @@ public sealed class OlcDashboardController(IConfiguration config, IDataProtectio
 
         // The teacher can keep a URL or label for later without sharing it with a code-authorized screen.
         var defaults = new OlcExtras();
+        if (extras.Audio is not { Enabled: true })
+            extras = extras with { Audio = null };
         if (!extras.ShowQr)
             extras = extras with { QrUrl = defaults.QrUrl, QrTitle = defaults.QrTitle };
         if (!extras.ShowTimer)

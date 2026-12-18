@@ -45,6 +45,8 @@ public sealed class OlcControlController(OlcDisplayStore store, TimeProvider clo
             return BadRequest(new { error = "Vælg et tema fra LUP." });
         if (!Enum.GetValues<OlcPanel>().Any(p => settings.Visible(p) && (p != OlcPanel.Message || settings.MessageUntil is null)))
             return BadRequest(new { error = "Vælg mindst én komponent, der bliver på skærmen." });
+        if (settings.Extras?.Audio?.IsValid() == false)
+            return BadRequest(new { error = "Vælg en skærm, en lydstyrke på 1–100 % og en gyldig lydkilde." });
         if (settings.Extras?.IsValid() == false)
             return BadRequest(new { error = "Tjek tekststørrelsen, timeren, overskrifterne og QR-kodens HTTPS-adresse." });
         if (settings.PageSeconds is not (10 or 15 or 30 or 60))

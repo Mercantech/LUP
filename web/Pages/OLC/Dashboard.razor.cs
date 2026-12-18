@@ -24,6 +24,8 @@ public partial class Dashboard
     private DotNetObjectReference<Dashboard>? callbacks;
     private string selectedTheme = Monthly.Id, activeTheme = "", activeThemeId = "";
     private string? screenName;
+    private Guid? screenId;
+    private DateTimeOffset audioValidUntil;
     private DateTimeOffset nextHeartbeat;
     private bool sendingHeartbeat;
     private (DateOnly Date, int Index, string Name)? plan;
@@ -104,7 +106,12 @@ public partial class Dashboard
             var ping = new OlcHeartbeat(activeThemeId, appliedTheme, size[0], size[1]);
             using var response = await SendDisplayAsync("/heartbeat", timeout.Token, ping);
             if (response.IsSuccessStatusCode)
-                screenName = (await response.Content.ReadFromJsonAsync<OlcScreen>(timeout.Token))?.Name;
+            {
+                var screen = await response.Content.ReadFromJsonAsync<OlcScreen>(timeout.Token);
+                if (ct.IsCancellationRequested || feed is null) return;
+                screenId = screen?.Id;
+                screenName = screen?.Name;
+            }
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or JSException or ObjectDisposedException)
         {
@@ -145,6 +152,9 @@ public partial class Dashboard
                 fresh = fresh with { Quote = settings.Quote };
             else
                 quoteValidUntil = now + OlcSource<DailyQuoteToday>.MaxAge;
+            // Keep the display running on cached data, but never leave a speaker
+            // playing indefinitely if the teacher's stop command cannot reach it.
+            audioValidUntil = DateTimeOffset.UtcNow.AddSeconds(20);
             if (settingsReady && fresh == settings) return;
             // The API trims the deployment feed to the published selection. Fetch it
             // immediately when that selection changes, even if a refresh is in flight.
@@ -346,6 +356,8 @@ public partial class Dashboard
         settingsReady = false;
         plan = null;
         screenName = null;
+        screenId = null;
+        nextHeartbeat = default;
     }
 
     private async Task Refresh(bool submit)

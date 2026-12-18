@@ -12,6 +12,8 @@ namespace Mercantec.Tech.Web.Pages.OLC;
 public partial class OlcScreens : IDisposable
 {
     [Parameter, EditorRequired] public OlcDisplaySettings Published { get; set; } = OlcDisplaySettings.Default;
+    [Parameter] public bool AudioDisabled { get; set; }
+    [Parameter] public EventCallback<OlcRoomAudio> AudioChanged { get; set; }
     [Parameter, EditorRequired] public CancellationToken SessionToken { get; set; }
     [Inject] private HttpClient Http { get; set; } = default!;
     [Inject] private AuthRedirect Redirect { get; set; } = default!;

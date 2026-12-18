@@ -199,7 +199,8 @@ public partial class Styring : IDisposable
     private void Reset()
     {
         _duration = 30;
-        Change(OlcDisplaySettings.Default with { Revision = _draft.Revision });
+        Change(OlcDisplaySettings.Default with { Revision = _draft.Revision, Extras = _saved?.Extras?.Audio is { } audio
+            ? new OlcExtras(Audio: audio) : null });
     }
 
     private void Undo()
@@ -228,17 +229,27 @@ public partial class Styring : IDisposable
                     TimerMinutes = _saved.Extras?.TimerMinutes ?? extras.TimerMinutes,
                     TimerAction = null
                 };
-            Change(_draft with { Revision = _saved.Revision, Extras = extras });
+            Change(WithAudio(_draft with { Revision = _saved.Revision, Extras = extras }, _saved.Extras?.Audio));
         }
+    }
+
+    private static OlcDisplaySettings WithAudio(OlcDisplaySettings value, OlcRoomAudio? audio) =>
+        value.Extras is null && audio is null ? value : value with { Extras = (value.Extras ?? Defaults) with { Audio = audio } };
+
+    // Audio commands take effect immediately without publishing unfinished layout,
+    // message or timer changes. Keep the same optimistic revision check as Save.
+    private Task SaveAudio(OlcRoomAudio audio)
+    {
+        if (!CanEdit || _saved is null || _saving || _latest is not null || !audio.IsValid()) return Task.CompletedTask;
+        var request = WithAudio(_saved, audio);
+        if (request.MessageUntil <= DateTimeOffset.UtcNow)
+            request = request with { Message = null, MessageUntil = null };
+        return Publish(request, audioOnly: true);
     }
 
     private async Task Save()
     {
-        if (!CanSave || _session is null) return;
-        var ct = _session.Token;
-        _saving = true;
-        _sent = false;
-        _error = null;
+        if (!CanSave) return;
         var request = _draft with
         {
             Message = HasMessage ? _draft.Message!.Trim() : null,
@@ -250,6 +261,16 @@ public partial class Styring : IDisposable
             }
         };
 
+        await Publish(WithAudio(request, _saved?.Extras?.Audio), audioOnly: false);
+    }
+
+    private async Task Publish(OlcDisplaySettings request, bool audioOnly)
+    {
+        if (_session is null) return;
+        var ct = _session.Token;
+        _saving = true;
+        _sent = false;
+        _error = null;
         try
         {
             using var response = await Http.PutAsJsonAsync(Endpoint, request, ct);
@@ -268,9 +289,12 @@ public partial class Styring : IDisposable
                 _latest = result;
                 return;
             }
+            var preserveDraft = audioOnly && Dirty;
             _saved = result;
-            Undo();
-            _sent = true;
+            if (preserveDraft)
+                Change(WithAudio(_draft with { Revision = result.Revision }, result.Extras?.Audio));
+            else Undo();
+            _sent = !audioOnly;
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException)
         {

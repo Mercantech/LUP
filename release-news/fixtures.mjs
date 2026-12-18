@@ -379,6 +379,11 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());
+    if (scenarioId === 'olc-musik' && pathname === '/api/olc/control' && method === 'GET') {
+      const settings = JSON.parse(fixtureResponse(url, method).body);
+      settings.extras.audio = { screenId: fixtureId(971), enabled: true, volume: 20, streamUrl: null };
+      return json(settings);
+    }
     if (pathname === '/api/achievements/recent' && method === 'GET') {
       const ago = seconds => new Date(Date.parse(captureTime) - seconds * 1000).toISOString();
       return json({ now: captureTime, stories: scenarioId === 'nyhedsbjaelke' ? [

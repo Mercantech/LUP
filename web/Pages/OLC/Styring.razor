@@ -220,7 +220,8 @@
                         Alle tilsluttede OLC-skærme henter normalt ændringerne inden for 5 sekunder.
                     </p>
                 }
-                <OlcScreens @key="_session" Published="@(_latest ?? _saved)" SessionToken="@(_session!.Token)" />
+                <OlcScreens @key="_session" Published="@(_latest ?? _saved)" SessionToken="@(_session!.Token)"
+                            AudioDisabled="@(_saving || _latest is not null)" AudioChanged="SaveAudio" />
             </aside>
         </div>
     }

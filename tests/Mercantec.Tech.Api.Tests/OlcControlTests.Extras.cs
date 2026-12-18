@@ -16,6 +16,34 @@ public sealed partial class OlcControlTests
             await Screen(cookie: Unlock()).Settings(new OlcDisplayStore(db, clock), default)).Value);
 
     [Fact]
+    public async Task Music_requires_teacher_access_valid_volume_and_direct_audio()
+    {
+        var target = Guid.NewGuid();
+        var audio = new OlcRoomAudio(target, true, 24, "https://radio.example.org/stream");
+        var settings = OlcDisplaySettings.Default with { Extras = new(Audio: audio) };
+        Assert.IsType<ForbidResult>(await Control("Elev").Put(settings, default));
+        foreach (var invalid in new[] {
+            audio with { ScreenId = Guid.Empty }, audio with { Volume = 0 }, audio with { Volume = 101 },
+            audio with { StreamUrl = "http://radio.example.org/stream" },
+            audio with { StreamUrl = "https://open.spotify.com/playlist/abc" },
+            audio with { StreamUrl = "https://user:pass@radio.example.org/stream" },
+            audio with { StreamUrl = "https://127.0.0.1/stream" },
+            audio with { StreamUrl = "https://radio.example.org/stream?secret=value" }
+        })
+            Assert.IsType<BadRequestObjectResult>(await Control().Put(settings with { Extras = new(Audio: invalid) }, default));
+
+        var saved = await Publish(settings);
+        Assert.Equal(audio, (await DisplaySettings()).Extras?.Audio);
+        var off = await Publish(saved with { Extras = new(Audio: audio with { Enabled = false }) });
+        Assert.Equal(audio.StreamUrl, off.Extras?.Audio?.StreamUrl);
+        Assert.Null((await DisplaySettings()).Extras?.Audio);
+        Assert.IsType<ConflictObjectResult>(await Control().Put(saved, default));
+        var local = new OlcRoomAudio(target, true);
+        await Publish(off with { Extras = new(Audio: local) });
+        Assert.Equal(local, (await DisplaySettings()).Extras?.Audio);
+    }
+
+    [Fact]
     public void ExtrasMigrationLeavesAllExistingDisplayAndLayoutFieldsAlone()
     {
         var migration = new OlcPanelExtras();

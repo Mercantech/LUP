@@ -261,6 +261,53 @@ public sealed class OlcControlTests
         Assert.Empty(api.Writes);
     }
 
+    [Fact]
+    public async Task Music_changes_only_the_published_audio_and_keeps_the_unsent_message()
+    {
+        var speaker = Screen("Tavlen", "dark", 0);
+        using var api = new ScreenApi { Screens = [speaker, Screen("Anden", "dark", 0, false)] };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".screen-row");
+        page.Find("#olc-message").Input("Ikke klar endnu");
+        page.Find("#olc-audio-volume").Input("35");
+        page.Find(".room-audio .power").Click();
+        page.WaitForAssertion(() => Assert.Contains("Sluk musik", page.Find(".room-audio .power").TextContent));
+        var request = Assert.Single(api.Writes);
+        Assert.Null(request.Message);
+        Assert.Equal(new OlcRoomAudio(speaker.Id, true, 35), request.Extras?.Audio);
+        Assert.Contains("Ikke klar endnu", page.Find(".designer-tile .message-text").TextContent);
+        page.Find("#olc-audio-volume").Input("14");
+        page.Find(".room-audio .apply").Click();
+        page.WaitForAssertion(() => Assert.Equal(14, api.Writes.Last().Extras?.Audio?.Volume));
+        page.Find("#olc-audio-source").Change("stream");
+        page.Find("#olc-audio-url").Input("https://open.spotify.com/playlist/test");
+        Assert.True(page.Find(".room-audio .apply").HasAttribute("disabled"));
+        page.Find(".room-audio .power").Click();
+        page.WaitForAssertion(() => Assert.False(api.Writes.Last().Extras?.Audio?.Enabled));
+        Assert.All(api.Writes, w => Assert.Null(w.Message));
+        page.Find(".control-actions .action").Click();
+        page.WaitForAssertion(() => Assert.Equal("Ikke klar endnu", api.Writes.Last().Message));
+        Assert.False(api.Writes.Last().Extras?.Audio?.Enabled);
+    }
+
+    [Fact]
+    public async Task Music_needs_an_explicit_speaker_when_multiple_screens_are_online()
+    {
+        using var api = new ScreenApi { Screens = [Screen("Bord", "light", 0), Screen("Væg", "light", 0)] };
+        await using var context = await LearningUiTestContext.CreateAsync(api, teacher: true);
+        var page = context.Render<Styring>();
+        page.WaitForElement(".screen-row");
+        Assert.True(page.Find(".room-audio .power").HasAttribute("disabled"));
+        page.Find("#olc-audio-screen").Change(api.Screens[1].Id.ToString());
+        page.Find("#olc-audio-source").Change("stream");
+        Assert.True(page.Find(".room-audio .power").HasAttribute("disabled"));
+        page.Find("#olc-audio-url").Input("https://radio.example.org/live.mp3");
+        page.Find(".room-audio .power").Click();
+        page.WaitForAssertion(() => Assert.Equal(new OlcRoomAudio(api.Screens[1].Id, true, 20, "https://radio.example.org/live.mp3"),
+            Assert.Single(api.Writes).Extras?.Audio));
+    }
+
     private static OlcScreen Screen(string name, string theme, long revision, bool online = true) =>
         new(Guid.NewGuid(), name, theme, revision, 1920, 1080, DateTimeOffset.UtcNow, online);
 

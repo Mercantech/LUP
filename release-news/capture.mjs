@@ -168,6 +168,9 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'olc-musik') {
+    await page.locator('.room-audio .state').filter({ hasText: 'Tændt på Infoskærm ved tavlen' }).waitFor();
+  }
   if (id === 'nyhedsbjaelke') {
     await page.locator('.achievement-news .expand').click();
     await page.locator('#achievement-list li').filter({ hasText: 'Fancy Friday' }).waitFor();
