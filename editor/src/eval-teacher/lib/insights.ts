@@ -1,16 +1,21 @@
 type Scale = { scaleMin: number; scaleMax: number; average: number };
 type ScaleRow = Scale & { distribution: Record<string, number>; scaleLabels?: string[] };
 
-export const formatAverage = (value: number) =>
-  value.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const decimal = new Intl.NumberFormat('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function score(row: Scale) {
-  return (row.average - row.scaleMin) / Math.max(1, row.scaleMax - row.scaleMin);
+// A proportional score: 1 on a 1–4 scale is 2.50/10. The original options
+// and midpoint stay intact for distributions and agreement percentages.
+export function score(row: Pick<Scale, 'average' | 'scaleMax'>) {
+  return row.average * 10 / row.scaleMax;
+}
+
+export function formatAverage(row: Pick<Scale, 'average' | 'scaleMax'>) {
+  return decimal.format(score(row));
 }
 
 export function averageTone(row: Scale) {
-  const relative = score(row);
-  return relative >= .8 ? 'is-high' : relative >= .5 ? 'is-mid' : 'is-low';
+  const value = score(row);
+  return value >= 8 ? 'is-high' : value >= 5 ? 'is-mid' : 'is-low';
 }
 
 export function pctOf(count: number, total: number) {
@@ -18,10 +23,8 @@ export function pctOf(count: number, total: number) {
 }
 
 // A neutral score on an odd-numbered scale counts in the total only.
-// Compare unlike scales by their relative positions instead of raw averages.
+// Convert each answered statement before averaging. Round only for display.
 export function summarizeScales(rows: ScaleRow[]) {
-  const first = rows[0];
-  const mixed = rows.some(r => r.scaleMin !== first.scaleMin || r.scaleMax !== first.scaleMax);
   const agreement = rows.length > 0 && rows.every(r =>
     /uenig/i.test(r.scaleLabels?.[0] || '') && /\benig\b/i.test(r.scaleLabels?.at(-1) || ''));
   let above = 0, below = 0, total = 0;
@@ -33,13 +36,10 @@ export function summarizeScales(rows: ScaleRow[]) {
       if (Number(value) < middle) below += count;
     }
   }
-  const position = rows.length ? rows.reduce((sum, r) => sum + score(r), 0) * 100 / rows.length : 0;
-  const mean = rows.length ? rows.reduce((sum, r) => sum + r.average, 0) / rows.length : 0;
+  const sum = rows.reduce((total, row) => total + score(row), 0);
   return {
-    mixed, above, below, total,
-    overall: !rows.length ? '–' : mixed ? Math.round(position) + '%' : formatAverage(mean),
-    range: !rows.length ? '' : mixed ? 'omregnet til 0–100 %' : first.scaleMin + '–' + first.scaleMax,
-    position,
+    above, below, total,
+    overall: rows.length ? decimal.format(sum / rows.length) : '–',
     agreePct: pctOf(above, total),
     disagreePct: pctOf(below, total),
     neutralPct: pctOf(total - above - below, total),

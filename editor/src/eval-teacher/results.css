@@ -126,7 +126,7 @@
 .results-page .cheeks { stroke: none; fill: var(--face-blush); }
 .results-page .tongue { stroke: none; fill: var(--face-lip); }
 .r-columns, .r-statement {
-  display: grid; grid-template-columns: minmax(0, 1fr) 4rem 3.8rem 18px; column-gap: .85rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) 4rem 5rem 18px; column-gap: .85rem;
   align-items: center; padding-inline: 8px; text-align: right;
 }
 .r-columns { color: var(--ink-muted); font-weight: 580; font-size: .84rem; padding-bottom: 5px; }
@@ -140,7 +140,8 @@
 .r-statement[aria-expanded=true] .r-icon, .r-compare details[open] .r-icon { transform: rotate(180deg); }
 .r-prompt { text-align: left; font-weight: 630; }
 .r-statement small, .r-compare small { display: block; font-size: .8rem; }
-.r-statement strong { font-size: 1.08rem; }
+.r-statement strong { font-size: 1.08rem; white-space: nowrap; }
+.r-statement .r-out-of { display: inline; margin-left: .12rem; font-size: .73rem; }
 .r-count { color: var(--ink-muted); font-size: .88rem; }
 .r-stack { grid-area: 2/1/3/2; display: flex; height: 13px; overflow: hidden; border-radius: 4px; }
 .r-stack span { transition: width .22s, opacity .18s; }
@@ -237,13 +238,13 @@
   .r-ring strong { font-size: 1.5rem; }
   .r-ring > div span { font-size: .74rem; }
   .r-legend button { padding-inline: 3px; }
-  .r-columns, .r-statement { grid-template-columns: minmax(0, 1fr) 2.9rem 18px; column-gap: .4rem; padding-inline: 3px; }
+  .r-columns, .r-statement { grid-template-columns: minmax(0, 1fr) 3.2rem 18px; column-gap: .4rem; padding-inline: 3px; }
   .r-statement .r-prompt { grid-area: 1/1/2/3; }
   .r-statement .r-icon { grid-area: 1/3; }
   .r-statement .r-stack { grid-area: 2/1/3/2; margin-right: 3rem; }
   .r-statement .r-count { grid-area: 2/1/3/2; font-size: .8rem; }
   .r-statement strong { grid-area: 2/2/3/4; font-size: 1rem; }
-  .r-columns { grid-template-columns: minmax(0,1fr) 2.95rem 4.45rem; font-size: .77rem; }
+  .r-columns { grid-template-columns: minmax(0,1fr) 2.95rem 4.75rem; font-size: .77rem; }
 
 }
 @media (forced-colors: active) {

@@ -64,6 +64,9 @@ try {
     await view.getByText('Luk skærm').click();
     await check('.editor-space');
     await view.getByText('Se resultater', {exact: false}).first().click();
+    await view.locator('.r-statement').first().waitFor();
+    assert.equal(await view.locator('.r-metrics strong').nth(1).textContent(), '8,75');
+    assert.equal(await view.locator('.r-statement strong').first().textContent(), '8,75/10');
     await view.locator('.r-statement').first().click();
     await check('.results-bars');
     assert.match(await view.innerText(), /50%/);

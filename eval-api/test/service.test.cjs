@@ -76,6 +76,34 @@ test('evaluation, results, AI and template copies require the same owner', async
   await assert.rejects(templates.createFromEvaluation('teacher', 'other', {}), { status: 404 });
 });
 
+test('AI report uses averages out of ten while keeping distributions and source scores intact', async () => {
+  const questions = [
+    { id: 'scale', text: 'Forløbet', type: 'SCALE', scaleMin: 1, scaleMax: 4, matrixItems: ['Tempo', 'Indhold'] },
+    { id: 'zero', text: 'Ekstra', type: 'SCALE', scaleMin: 0, scaleMax: 5 },
+  ];
+  const responses = Array.from({ length: 100 }, (_, i) => ({ answers: [
+    { questionId: 'scale', matrixItemIndex: 0, scaleValue: i < 53 ? 3 : 4 },
+    { questionId: 'zero', scaleValue: 0 },
+  ] }));
+  const db = {
+    evaluation: { findUnique: async () => ({ questions, title: 'Test', classLabel: 'H1', status: 'OPEN' }) },
+    response: { findMany: async () => responses },
+  };
+  const service = new EvaluationsService(db, {}, {
+    async complete(system, prompt) {
+      assert.match(system, /to decimaler og \/10/);
+      assert.ok(prompt.includes('Tempo | gns 8,68/10 | n=100 | fordeling (1–4) 1:0, 2:0, 3:53, 4:47'));
+      assert.ok(prompt.includes('Indhold | gns – | n=0'));
+      assert.ok(prompt.includes('Ekstra | gns 0,00/10 | n=100 | fordeling (0–5) 0:100'));
+      return 'Rapport';
+    },
+  });
+  const report = await service.aiFullReport('teacher', 'eval');
+  assert.equal(report.content, 'Rapport');
+  const summary = await service.summary('teacher', 'eval');
+  assert.equal(summary.questions[0].rows[0].average, 3.47);
+});
+
 test('hidden answers cannot open later branches, stale questions and duplicate rows are rejected', async () => {
   const questions = [
     { id: 'q1', type: 'YES_NO', required: true, stableKey: 'first' },

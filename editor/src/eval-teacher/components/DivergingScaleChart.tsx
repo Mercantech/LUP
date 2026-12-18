@@ -22,7 +22,7 @@ export function DivergingScaleChart({ question: q }: { question: SummaryQuestion
       return <details key={row.index} open={rows.length === 1}>
         <summary>
           <span>{row.text === q.text ? 'Fordeling' : row.text}
-            <small>{row.answerCount} svar{row.average != null && ' · Gns. ' + formatAverage(row.average)}</small>
+            <small>{row.answerCount} svar{row.average != null && ' · Gns. ' + formatAverage({ average: row.average, scaleMax: scale.scaleMax }) + '/10'}</small>
           </span>
           <span className="r-axis" aria-hidden="true">
             {[-1, 1].map(side => <span key={side}>{steps.filter(s => (s.value - mid) * side >= 0).map(s => {

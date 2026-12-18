@@ -594,6 +594,10 @@ Lav en AI-recap i præcis denne struktur:
       throw new BadRequestException('Ingen svar at lave rapport på endnu');
     }
 
+    const formatAverage = new Intl.NumberFormat('da-DK', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
     const scaleLines: string[] = [];
     for (const q of summary.questions) {
       if (q.type !== QuestionType.SCALE) continue;
@@ -610,14 +614,14 @@ Lav en AI-recap i præcis denne struktur:
             ];
       for (const row of rows) {
         const avg =
-          row.average !== null && row.average !== undefined
-            ? Number(row.average).toFixed(2)
+          row.average != null && q.scaleMax != null && q.scaleMax > 0
+            ? `${formatAverage.format((row.average * 10) / q.scaleMax)}/10`
             : '–';
         const dist = Object.entries(row.distribution || {})
           .map(([k, v]) => `${k}:${v}`)
           .join(', ');
         scaleLines.push(
-          `- [${q.text}] ${row.text} | gns ${avg} | n=${row.answerCount} | fordeling ${dist}`,
+          `- [${q.text}] ${row.text} | gns ${avg} | n=${row.answerCount} | fordeling (${q.scaleMin}–${q.scaleMax}) ${dist}`,
         );
       }
     }
@@ -656,6 +660,7 @@ Lav en AI-recap i præcis denne struktur:
 
     const system = `Du er en dansk evalueringsanalytiker for undervisere.
 Du laver en kort, professionel midtvejs-/evalueringsrapport på dansk.
+Gengiv gennemsnit præcis som angivet med to decimaler og /10. Fordelinger viser antal på den oprindelige skala. Spring gennemsnit uden svar over.
 Brug Markdown med ## til sektionsoverskrifter, - til punkter og nummererede lister til anbefalinger.
 Basér dig kun på de data, du får. Undgå jargon. Vær ærlig men konstruktiv.`;
 
@@ -665,7 +670,7 @@ Hold: ${summary.classLabel}
 Status: ${summary.status}
 Antal svar: ${summary.totalResponses}
 
-SKALA-RESULTATER (1–4 typisk):
+SKALA-RESULTATER (gennemsnit ud af 10):
 ${scaleLines.join('\n') || '(ingen)'}
 
 VALGSPØRGSMÅL:

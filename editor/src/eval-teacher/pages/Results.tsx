@@ -51,9 +51,9 @@ function Metrics({ summary, rows, texts, open }: {
       <strong>{summary.totalResponses}</strong><small>anonyme</small>
     </button>
     {rows.length ? <>
-      <div title={stats.mixed ? 'Gennemsnit af udsagnenes relative placering på hver skala' : 'Hvert udsagn med svar tæller lige meget'}>
+      <div title="Hvert udsagn tæller lige meget. Gennemsnittet ganges med 10 og divideres med svarskalaens maksimum.">
         <span>Gennemsnit pr. udsagn</span>
-        <strong>{stats.overall}</strong><small>{stats.mixed ? 'på tværs af skalaer' : 'skala ' + stats.range}</small>
+        <strong>{stats.overall}</strong><small>ud af 10</small>
       </div>
       <div>
         <span>{agrees ? 'Enig eller meget enig' : 'Over midten'}</span>

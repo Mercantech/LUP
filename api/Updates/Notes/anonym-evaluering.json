@@ -1,7 +1,7 @@
 {
   "date": "2026-12-18",
   "title": "Se holdets evaluering i interaktive grafer",
-  "description": "Vælg Evalueringer under Underviserværktøjer, og åbn Resultater. Tryk på en svarmulighed i Overblik for at sammenligne andelen på tværs af udsagn. Åbn et udsagn for at se antal og procenter, eller søg i Tekstsvar og Besvarelser. Eleverne svarer stadig anonymt på lup.dk/eval uden login.",
+  "description": "Vælg Evalueringer under Underviserværktøjer, og åbn Resultater. I Overblik og Fremlæg resultater vises alle gennemsnit nu ud af 10. Tryk på en svarmulighed i Overblik for at sammenligne udsagn. Åbn et udsagn for at se antal og procenter, eller søg i Tekstsvar og Besvarelser. Eleverne svarer stadig anonymt på lup.dk/eval uden login.",
   "link": { "path": "/teacher/eval", "label": "Åbn mine evalueringer" },
   "after": { "id": "eval-resultater", "alt": "Overblik over 20 fiktive besvarelser med et ringdiagram og farvede søjler for fem udsagn om undervisningen." },
   "authors": ["Mathias"]

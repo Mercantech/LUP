@@ -326,7 +326,7 @@ export default function ResultsSlideshowPage({ id }: { id: string }) {
                   <span className="slideshow-big-number">
                     {slide.stats.overall}
                   </span>
-                  <span className="slideshow-big-label">gns. ({slide.stats.range})</span>
+                  <span className="slideshow-big-label">gennemsnit ud af 10</span>
                 </div>
                 <div className="slideshow-pulse-card is-high">
                   <span className="slideshow-big-number">{slide.stats.agreePct}%</span>
@@ -361,7 +361,7 @@ export default function ResultsSlideshowPage({ id }: { id: string }) {
                       <span className="muted">{item.section}</span>
                     </div>
                     <span className={`results-avg ${averageTone(item)}`}>
-                      {formatAverage(item.average)} ({item.scaleMin}–{item.scaleMax})
+                      {formatAverage(item)}/10
                     </span>
                   </li>
                 ))}
@@ -376,7 +376,7 @@ export default function ResultsSlideshowPage({ id }: { id: string }) {
               {slide.questionText !== slide.rowText && <p className="slideshow-lead">{slide.questionText}</p>}
               <div className="slideshow-avg-row">
                 <span className={`results-avg ${averageTone(slide)}`}>
-                  Gns. {formatAverage(slide.average)}
+                  Gns. {formatAverage(slide)}/10
                 </span>
                 <span className="muted">{slide.answerCount} svar</span>
               </div>

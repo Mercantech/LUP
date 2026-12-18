@@ -97,7 +97,7 @@ export function RatingOverview({ id, rows }: { id: string; rows: ScaleRow[] }) {
   const select = (i: number) => { setHovered(null); setSelected(selected === i ? null : i); };
   const sorted = useMemo(() => sort === 'order' ? shown : [...shown].sort((a, b) =>
     (sort === 'high' ? -1 : 1) * (score(a) - score(b))), [sort, shown]);
-  const label = chart.same ? shown[0].scaleMin + '–' + shown[0].scaleMax : 'Flere skalaer';
+  const label = chart.same ? 'Svarskala ' + shown[0].scaleMin + '–' + shown[0].scaleMax : 'Flere skalaer';
   return <section className="r-ratings results-card" aria-label="Vurderinger" onKeyDown={e => {
     if (e.key === 'Escape') { setSelected(null); setHovered(null); }
   }}>
@@ -145,7 +145,7 @@ export function RatingOverview({ id, rows }: { id: string; rows: ScaleRow[] }) {
           <span>{active != null ? <b className="r-pick">{data[active].label}</b> :
             shown.length + (grouped ? ' afsnit' : ' udsagn')}</span>
           <span title="Antal vurderinger">{active == null ? 'Antal' : 'Andel'}</span>
-          <span title="Gennemsnit pr. udsagn">Gns.</span>
+          <span title="Gennemsnit ud af 10">Gns.</span>
         </div>
         {(all ? sorted : sorted.slice(0, 5)).map(row => {
           const counts = chart.parts.get(row.key)!;
@@ -158,7 +158,7 @@ export function RatingOverview({ id, rows }: { id: string; rows: ScaleRow[] }) {
                 {row.rowText}
               </span>
               <span className="r-count">{active == null ? row.answerCount : percent(counts[active], row.answerCount)}</span>
-              <strong>{formatAverage(row.average)}{!chart.same && <small>{row.scaleMin}–{row.scaleMax}</small>}</strong>
+              <strong>{formatAverage(row)}<small className="r-out-of">/10</small></strong>
               <ResultIcon name={grouped ? 'next' : 'down'} />
               <span className="r-stack" aria-hidden="true">
                 {counts.map((count, i) => count > 0 && <span key={i}
