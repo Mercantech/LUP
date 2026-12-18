@@ -20,7 +20,7 @@
   --face-blush: #ea696a66;
   --face-lip: #e66876;
 }
-:root:has(.results-page):is([data-bs-theme="dark"] *) {
+:root:has(.results-page, .overview):is([data-bs-theme="dark"] *) {
   color-scheme: dark;
   --ink: #f3eff9;
   --ink-muted: #bcb5cc;

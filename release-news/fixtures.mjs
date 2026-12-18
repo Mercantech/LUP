@@ -342,6 +342,52 @@ function pupilEvaluation() {
     sections, questions: sections.flatMap(item => item.questions) };
 }
 
+function evaluationTemplates() {
+  const { sections } = pupilEvaluation();
+  const template = (id, name, description, updatedAt, structure) => ({
+    id, name, description, createdBy: T, createdAt: '2026-10-19T08:00:00Z', updatedAt,
+    structure: structure.map(({ title, stableKey, questions, showWhen }, order) => ({
+      title, stableKey, order, showWhen,
+      questions: questions.map(({ id, sectionId, ...question }, order) => ({ required: true, ...question, order })),
+    })),
+  });
+  const text = (stableKey, text) => ({ stableKey, type: 'TEXT', text, required: false });
+  return [
+    template('afslutning', 'Afslutning på projektforløb',
+      'Få feedback på projektet og samarbejdet i grupperne.', '2026-12-10T09:00:00Z', [
+        { stableKey: 'projekt', title: 'Dit projekt', questions: [
+          { stableKey: 'maal', type: 'SCALE', text: 'Hvor enig er du?', scaleMin: 1, scaleMax: 5,
+            scaleLabels: ['Meget uenig', 'Uenig', 'Hverken eller', 'Enig', 'Meget enig'],
+            matrixItems: ['Jeg kendte kravene til projektet.', 'Jeg fik afprøvet nye teknikker.', 'Jeg kan forklare min løsning.'] },
+          text('udfordring', 'Hvilken udfordring lærte du mest af?'),
+          { stableKey: 'gruppe', type: 'YES_NO', text: 'Arbejdede du i en gruppe?', choiceOptions: ['Ja', 'Nej'] },
+        ] },
+        { stableKey: 'samarbejde', title: 'Samarbejde i gruppen',
+          showWhen: { sourceKey: 'gruppe', op: 'choiceEquals', choiceIndexes: [0] }, questions: [
+            { stableKey: 'fordeling', type: 'SINGLE_CHOICE', text: 'Hvordan fordelte I opgaverne?',
+              choiceOptions: ['Vi skiftedes', 'Vi havde faste roller', 'Vi løste alt sammen'] },
+            text('samarbejde-tips', 'Hvad gjorde det lettere at samarbejde?'),
+          ] },
+        { stableKey: 'fremad', title: 'Næste projekt', questions: [
+          { stableKey: 'stoette', type: 'MULTI_CHOICE', text: 'Hvad vil du gerne have mere af næste gang?',
+            choiceOptions: ['Eksempler', 'Vejledning', 'Arbejdstid', 'Feedback fra andre elever'] },
+          text('behold', 'Hvad skal vi beholde fra dette forløb?'),
+          text('aendring', 'Hvad ville du selv gøre anderledes?'),
+        ] },
+      ]),
+    template('kort', 'Kort feedback på dagens lektion',
+      'Find ud af, hvad klassen gerne vil øve i morgen.', '2026-12-11T13:00:00Z', [
+        { stableKey: 'dagens-time', title: 'Dagens lektion', questions: [
+          { stableKey: 'selv', type: 'SINGLE_CHOICE', text: 'Kan du løse dagens opgave på egen hånd?',
+            choiceOptions: ['Ja', 'Med lidt hjælp', 'Ikke endnu'] },
+          text('mere', 'Hvad vil du gerne øve mere i morgen?'),
+        ] },
+      ]),
+    template('midtvejs', 'Midtvejsevaluering',
+      'Justér tempo og arbejdsformer undervejs i forløbet.', '2026-12-14T08:00:00Z', sections),
+  ];
+}
+
 function evaluationResults() {
   const { title, classLabel, status, code, sections, questions } = pupilEvaluation();
   const [scale, pace, methods, project, practice, suggestion] = questions;
@@ -613,6 +659,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
 export function fixtureResponse(urlLike, method = 'GET') {
   const url = new URL(urlLike, 'http://fixture.invalid');
   const p = url.pathname.replace(/^\/api\/?/, '');
+  if (method === 'GET' && p === 'teacher/eval/templates') return json(evaluationTemplates());
   if (method === 'GET' && p === 'teacher/eval/evaluations') return json([
     { id: 'netvaerk', title: 'Netværk i praksis', classLabel: 'H3', code: 'KABEL7', status: 'OPEN',
       createdAt: '2026-12-10', updatedAt: '2026-12-10', _count: { questions: 8, responses: 14 } },

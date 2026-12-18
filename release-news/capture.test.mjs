@@ -641,8 +641,35 @@ test('teacher results capture matches the fictional anonymous replies and only s
   assert.equal((await createCaptureFixtures('eval-elev')(path + '/results/responses')).status, 404);
 });
 
+test('shared template capture includes different survey lengths and a conditional group section', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-skabeloner');
+  assert.equal(scenario.route, '/teacher/eval/templates');
+  assert.equal(scenario.link.path, scenario.route);
+  assert.equal(scenario.selector, '.eval-teacher .overview');
+  assert.equal(scenario.ready, '.template-record .template-use');
+  assert.ok(browserSeed(scenario).token);
+  const path = '/api' + scenario.route;
+  const templates = JSON.parse(fixtureResponse(path).body);
+  assert.deepEqual(JSON.parse((await createCaptureFixtures(scenario.id)(path)).body), templates);
+  assert.deepEqual(templates.map(({ name, structure }) =>
+    [name, structure.length, structure.flatMap(s => s.questions).length]), [
+    ['Afslutning på projektforløb', 3, 8],
+    ['Kort feedback på dagens lektion', 1, 2],
+    ['Midtvejsevaluering', 2, 6],
+  ]);
+  const [project, group] = templates[0].structure;
+  const source = project.questions.find(q => q.stableKey === group.showWhen.sourceKey);
+  assert.equal(source.type, 'YES_NO');
+  assert.equal(group.showWhen.op, 'choiceEquals');
+  assert.deepEqual(group.showWhen.choiceIndexes.map(i => source.choiceOptions[i]), ['Ja']);
+  const scale = project.questions.find(q => q.type === 'SCALE');
+  assert.equal(scale.matrixItems.length, 3);
+  assert.equal(scale.scaleLabels.length, scale.scaleMax - scale.scaleMin + 1);
+  assert.equal(fixtureResponse(path, 'POST').status, 404);
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 106);
+  assert.equal(scenarios.length, 107);
   const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');
   assert.equal(tools.route, '/teacher/tools');
   assert.equal(tools.link.path, tools.route);

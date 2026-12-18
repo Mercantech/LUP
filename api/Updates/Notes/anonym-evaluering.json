@@ -1,8 +1,8 @@
 {
   "date": "2026-12-18",
-  "title": "Se holdets evaluering i interaktive grafer",
-  "description": "Vælg Evalueringer under Underviserværktøjer, og åbn Resultater. I Overblik og Fremlæg resultater vises alle gennemsnit nu ud af 10. Tryk på en svarmulighed i Overblik for at sammenligne udsagn. Åbn et udsagn for at se antal og procenter, eller søg i Tekstsvar og Besvarelser. Eleverne svarer stadig anonymt på lup.dk/eval uden login.",
+  "title": "Find evalueringer og se spørgsmål, før du vælger skabelon",
+  "description": "Vælg Evalueringer under Underviserværktøjer. Filtrér på Åbne, Kladder eller Lukkede. Tryk på koden for at vise QR-koden eller på linkikonet for at kopiere elevlinket. Under Fælles skabeloner kan du søge i spørgsmål og udsagn. Vælg Se spørgsmål for at se, hvornår eleverne får opfølgende spørgsmål. Med Brug skabelon kan du oprette din egen kladde.",
   "link": { "path": "/teacher/eval", "label": "Åbn mine evalueringer" },
-  "after": { "id": "eval-resultater", "alt": "Overblik over 20 fiktive besvarelser med et ringdiagram og farvede søjler for fem udsagn om undervisningen." },
+  "after": { "id": "eval-skabeloner", "alt": "Tre fiktive skabeloner med antal spørgsmål og afsnit samt knapperne Se spørgsmål og Brug skabelon." },
   "authors": ["Mathias"]
 }

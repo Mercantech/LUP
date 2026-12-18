@@ -10,6 +10,7 @@ import Slideshow from './pages/Slideshow';
 import './style.css';
 import './display.css';
 import './results.css';
+import './overview.css';
 
 function Page({path}: {path: string}) {
   const [route, query] = path.split('?');

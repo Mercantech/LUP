@@ -9,6 +9,7 @@ const { chromium } = createRequire(new URL('../release-news/package.json', impor
 const baseUrl = new URL(process.argv[2] || 'http://127.0.0.1:5280').origin;
 const readStatic = createStaticReader(new URL(baseUrl));
 const list = JSON.parse(fixtureResponse('/api/teacher/eval/evaluations').body);
+const library = JSON.parse(fixtureResponse('/api/teacher/eval/templates').body);
 const question = { id: 'scale', sectionId: 'one', type: 'SCALE', text: 'Hvordan var øvelserne?',
   stableKey: 'scale', scaleMin: 1, scaleMax: 4, choiceOptions: [], matrixItems: [], scaleLabels: [], order: 0, required: true };
 const sections = [{ id: 'one', title: 'Undervisning', order: 0, stableKey: 'one', questions: [question] }];
@@ -34,7 +35,7 @@ try {
         return reply(created);
       }
       if (endpoint === 'evaluations/created') return reply(created);
-      if (endpoint === 'templates') return reply([template]);
+      if (endpoint === 'templates') return reply([template, ...library]);
       if (endpoint === 'evaluations/netvaerk') return reply({ ...list[0], sections });
       if (endpoint === 'evaluations/netvaerk/results/summary') return reply(summary);
       if (endpoint === 'evaluations/netvaerk/results/responses') return reply(Array.from({ length: 14 }, (_, i) =>
@@ -43,6 +44,12 @@ try {
     }}));
     await page.addInitScript(seed => {
       localStorage.setItem('lup-theme', 'light');
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText: async url => {
+          if (window.denyClipboard) throw new Error('Afvist');
+          window.copiedUrl = url;
+        },
+      }});
       sessionStorage.setItem('mt_access_token', seed.token);
       sessionStorage.setItem('mt_expires_at', seed.expiresAt);
     }, browserSeed());
@@ -55,11 +62,26 @@ try {
     };
     await check('.record-results');
     assert.equal(await view.locator('.eval-record').count(), 3);
-    await view.getByRole('searchbox').fill('kabel7');
+    const search = view.getByRole('searchbox');
+    const shareBase = ['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname) ? baseUrl : 'https://lup.dk';
+    await view.getByLabel('Sortér efter').selectOption('answers');
+    assert.equal(await view.locator('.record-results strong').first().textContent(), '21 svar');
+    await view.getByRole('button', {name: /Åbne/}).click();
     assert.equal(await view.locator('.eval-record').count(), 1);
+    assert.match(await view.locator('.library-totals').innerText(), /14 svar i alt/);
+    await search.fill('GF2');
+    await view.getByRole('button', { name: 'Ryd filtre' }).click();
+    assert.equal(await view.locator('.eval-record').count(), 3);
+    await search.fill('kabel7');
+    assert.equal(await view.locator('.eval-record').count(), 1);
+    await view.locator('.record-copy').click();
+    await view.getByText('Link kopieret').waitFor();
+    assert.equal(await page.evaluate(() => window.copiedUrl), shareBase + '/eval/KABEL7');
+    await page.evaluate(() => { window.denyClipboard = true; });
+    await view.locator('.record-copy').click();
+    assert.equal(await view.locator('.record-share input').inputValue(), shareBase + '/eval/KABEL7');
     await view.locator('.record-code').click();
     await check('.present-stage img[src^="data:image/png"]');
-    const shareBase = ['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname) ? baseUrl : 'https://lup.dk';
     assert.equal(await view.locator('.present-link').textContent(), shareBase + '/eval/KABEL7');
     await view.getByText('Luk skærm').click();
     await check('.editor-space');
@@ -73,8 +95,36 @@ try {
     await view.locator('a[href="/teacher/eval"]').first().click();
     await check('.eval-record');
     assert.equal(await view.getByRole('searchbox').inputValue(), 'kabel7');
+    assert.equal(await view.getByLabel('Sortér efter').inputValue(), 'answers');
+    await view.getByRole('button', {name: /Åbne/}).click();
     await view.getByText('Fælles skabeloner').click();
     await check('.records');
+    assert.equal(await view.locator('.template-record').count(), 4);
+    await search.fill('ingen match');
+    await view.getByRole('button', { name: 'Ryd filtre' }).click();
+    await search.fill('afprøvet nye teknikker');
+    assert.equal(await view.locator('.template-record').count(), 1);
+    const preview = view.getByRole('button', { name: /Se spørgsmål/ });
+    const beforePreview = calls.length;
+    await preview.click();
+    await check('dialog[open]');
+    assert.equal(await view.locator('.template-questions section').count(), 3);
+    assert.equal(await view.locator('.template-questions ol > li').count(), 8);
+    assert.equal(await view.locator('.template-rows li').count(), 3);
+    assert.match(await view.locator('.template-condition').innerText(), /gruppe.*Ja/);
+    assert.equal(await view.locator('dialog .template-use').getAttribute('href'), '/teacher/eval/evaluations/new?templateId=afslutning');
+    await page.keyboard.press('Escape');
+    await view.locator('dialog').waitFor({state: 'detached'});
+    assert.ok(await preview.evaluate(button => button === document.activeElement));
+    assert.equal(calls.length, beforePreview);
+    await view.getByText('Mine evalueringer').click();
+    await check('.eval-record');
+    assert.equal(await search.inputValue(), 'kabel7');
+    assert.equal(await view.getByRole('button', {name: /Åbne/}).getAttribute('aria-pressed'), 'true');
+    await view.getByText('Fælles skabeloner').click();
+    await check('.records');
+    assert.equal(await search.inputValue(), 'afprøvet nye teknikker');
+    await search.fill('Introforløb');
     await view.getByText('Brug skabelon').click();
     await check('.template-option[aria-pressed=true]');
     await view.getByPlaceholder('Fx GF2').fill('H2');
@@ -84,7 +134,7 @@ try {
     assert.equal(created.templateId, template.id);
     assert.equal(created.classLabel, 'H2');
     assert.deepEqual(errors, []);
-    console.log(width, 'px — oversigt, søgning, QR, resultater, skabelon og oprettelse OK.', calls.length, 'simulerede API-kald.');
+    console.log(width, 'px — filtre, deling, QR, resultater, forhåndsvisning og oprettelse OK.', calls.length, 'simulerede API-kald.');
     await page.close();
   }
 } finally { await browser.close(); }
