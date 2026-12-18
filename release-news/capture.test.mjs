@@ -7,6 +7,15 @@ import { browserSeed, fixtureResponse, createCaptureFixtures, ids, FIXED_TIME } 
 import { captureBase, classifyCaptureRequest, createCaptureRouteHandler, createStaticReader, captureBounds,
   pngDimensions, captureScenarios, scenarios, VIEWPORT, MAX_IMAGE_BYTES } from './capture.mjs';
 
+test('the achievement ribbon only appears in its own capture', async () => {
+  const path = '/api/achievements/recent';
+  const recent = JSON.parse((await createCaptureFixtures('nyhedsbjaelke')(path)).body);
+  assert.equal(recent.stories.length, 5);
+  assert.ok(recent.stories.some(item => item.badgeId === null));
+  assert.ok(recent.stories.every(item => Date.parse(recent.now) - Date.parse(item.awardedAtUtc) < 300000));
+  assert.deepEqual(JSON.parse((await createCaptureFixtures('notifications')(path)).body).stories, []);
+});
+
 test('OLC simulates a missing cookie only for the temporary display scenario', async () => {
   const screen = createCaptureFixtures('olc-skaermadgang');
   const route = '/api/olc/dashboard';
@@ -590,7 +599,7 @@ test('pupil survey capture opens an isolated eight-step survey without login or 
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 102);
+  assert.equal(scenarios.length, 103);
   const flashcards = scenarios.find(s => s.id === 'flashkort-h2');
   assert.equal(flashcards.route, '/flashkort');
   assert.equal(flashcards.link.path, flashcards.route);

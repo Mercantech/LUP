@@ -56,6 +56,7 @@ builder.Services.AddEvaluations(builder.Configuration["Eval:ApiUrl"]);
 var ctfEnabled = builder.Configuration.GetValue("Ctf:Enabled", builder.Environment.IsDevelopment())
     && !builder.Configuration.GetValue<bool>("PreviewWorker:Only");
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<AchievementFeed>();
 builder.Services.AddSingleton<IDokployReader, DokployReader>();
 builder.Services.AddSingleton<IDeploymentGitHub, DeploymentGitHub>();
 builder.Services.AddSingleton<DeploymentMonitoring>();

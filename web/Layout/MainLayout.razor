@@ -60,7 +60,7 @@
                         <FavoriteShortcutButton @key="favoriteHref" Href="@favoriteHref" Teacher="@IsTeacher" />
                     }
                     <ThemePicker Value="@_theme" ValueChanged="SetTheme" />
-                    <NotificationBell />
+                    <NotificationBell NewsEnabled="NewsEnabled" NewsEnabledChanged="SetNewsEnabled" />
                     <details class="lup-account v3-navgroup">
                         <summary aria-label="Kontomenu"><span class="avatar lup-face">@if (World.Ready && !ViewAs.IsActive) { <AvatarIcon Size="32" Decorative="true" /> } else { @Initials }</span></summary>
                         <div class="v3-menu">
@@ -142,6 +142,10 @@
                 </div>
             }
         </header>
+        @if (NewsEnabled == true && _newsOwner is Guid owner && !IsNotebookWorkspace)
+        {
+            <AchievementRibbon @key="owner" Subject="owner" Disable="() => SetNewsEnabled(false)" />
+        }
         <main class="body" id="main-content">
             <CascadingValue Name="LupTheme" Value="@_theme">
                 <CascadingValue Name="LupThemeChanged" Value="@(EventCallback.Factory.Create<string>(this, SetTheme))">
@@ -249,8 +253,46 @@
         EnforceViewAsRoutes();
         await ProfileNames.EnsureAsync();
     }
+    private Guid? _newsOwner;
+    private bool? _newsEnabled;
+    private Guid? NewsSubject => Auth.IsAuthenticated && !ViewAs.IsActive && Guid.TryParse(Auth.Subject, out var id) && id != Guid.Empty ? id : null;
+    private bool? NewsEnabled => _newsOwner == NewsSubject ? _newsEnabled : null;
+    private static string NewsKey(Guid owner) => $"lup.news.hidden.{owner:N}";
+
+    private async Task SetNewsEnabled(bool enabled)
+    {
+        if (_newsOwner is not Guid owner || owner != NewsSubject) return;
+        _newsEnabled = enabled;
+        try
+        {
+            if (enabled)
+            {
+                await Js.InvokeVoidAsync("sessionStorage.removeItem", AchievementRibbon.DismissKey(owner));
+                await Js.InvokeVoidAsync("localStorage.removeItem", NewsKey(owner));
+            }
+            else await Js.InvokeVoidAsync("localStorage.setItem", NewsKey(owner), "1");
+        }
+        catch (JSException) { /* The preference still applies while this layout is mounted. */ }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_newsOwner != NewsSubject)
+        {
+            _newsOwner = NewsSubject;
+            _newsEnabled = null;
+            if (_newsOwner is Guid owner)
+            {
+                var enabled = true;
+                try { enabled = await Js.InvokeAsync<string?>("localStorage.getItem", NewsKey(owner)) != "1"; }
+                catch (JSException) { }
+                if (_newsOwner == owner && NewsSubject == owner)
+                {
+                    _newsEnabled = enabled;
+                    StateHasChanged();
+                }
+            }
+        }
         if (!firstRender) { await Js.InvokeVoidAsync("lupIcons"); return; }
         try
         {

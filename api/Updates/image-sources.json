@@ -1950,5 +1950,18 @@
     "sourceRevision": "9354a74f + lokal rettelse af OLC-skærmadgang",
     "sourceSha256": "3ed02cbd15c2f2d402e456c7851a077267467572f3c607ad40ae00ecfe72905f",
     "note": "OLC-dashboardet i den lokale LUP-klient efter åbning uden cookies. Fiktive svar og blokeret ekstern trafik."
+  },
+  "nyhedsbjaelke": {
+    "source": "tmp/lup-news-checks/nyhedsbjaelke.png",
+    "crop": null,
+    "size": [
+      1425,
+      248
+    ],
+    "bytes": 15932,
+    "captureDate": "2026-12-18",
+    "sourceRevision": "5146892a + lokal nyhedsbjælke",
+    "sourceSha256": "8b7abb88aab636179441e6cd915cc403802c340861b723a6dee3d4ebac0ba5f5",
+    "note": "Den udfoldede bjælke på LUPs notifikationsside med fiktive præstationer. Lokalt scenarie nyhedsbjaelke uden ekstern trafik."
   }
 }

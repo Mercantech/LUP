@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-18",
+  "title": "Se hvem der har løst en quest eller fået et badge",
+  "description": "Se de seneste fem minutters præstationer under topmenuen. Alle på LUP, der er logget ind, kan se andres fornavne og præstationer. Vælg pilen for at folde listen ud eller krydset for at skjule de aktuelle nyheder. Under klokken kan du slå Vis nyhedsbjælken fra og til i denne browser.",
+  "link": { "path": "/notifications", "label": "Se notifikationer" },
+  "after": { "id": "nyhedsbjaelke", "alt": "Bjælken er foldet ud. Alma har fået Playtester, Jonas har løst en quest, og Freja har fået Fancy Friday." }
+}

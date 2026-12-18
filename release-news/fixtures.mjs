@@ -379,6 +379,16 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());
+    if (pathname === '/api/achievements/recent' && method === 'GET') {
+      const ago = seconds => new Date(Date.parse(captureTime) - seconds * 1000).toISOString();
+      return json({ now: captureTime, stories: scenarioId === 'nyhedsbjaelke' ? [
+        { firstName: 'Alma', badgeId: 'playtest', rank: 3, awardedAtUtc: ago(11) },
+        { firstName: 'Jonas', badgeId: null, rank: 0, awardedAtUtc: ago(38) },
+        { firstName: 'Freja', badgeId: 'friday', rank: 1, awardedAtUtc: ago(82) },
+        { firstName: 'Victor', badgeId: 'api', rank: 2, awardedAtUtc: ago(168) },
+        { firstName: 'Aya', badgeId: null, rank: 0, awardedAtUtc: ago(231) }
+      ] : [] });
+    }
     if (scenarioId === 'olc-skaermadgang' && pathname === '/api/olc/dashboard') {
       if (method === 'POST' && body === JSON.stringify('demo')) {
         if (searchParams.get('temporary') !== 'true') return { status: 204 };

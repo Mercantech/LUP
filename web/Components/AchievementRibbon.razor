@@ -1,0 +1,164 @@
+@implements IDisposable
+@inject HttpClient Http
+@inject IJSRuntime Js
+
+@if (_stories.Length > 0)
+{
+    <aside class="achievement-news" aria-label="Præstationer på LUP" @onkeydown="KeyDown">
+        <div class="news-line">
+            <div class="news-heading">
+                <svg viewBox="0 0 26 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7 1h4v5h3v3h4v4h-4v3h-3v5H7v-5H4v-3H0V9h4V6h3z" />
+                    <path d="M20 0h2v3h3v2h-3v3h-2V5h-3V3h3zm1 15h2v2h2v2h-2v2h-2v-2h-2v-2h2z" />
+                </svg>
+                <span>Lige nu</span>
+            </div>
+            <div class="headlines" aria-live="polite" aria-atomic="true">
+                <div class="lead-story" @key="_stories[0]">@Story(_stories[0])</div>
+                @if (_stories.Length > 1 && !_expanded)
+                {
+                    <div class="extra-story">@Story(_stories[1])</div>
+                }
+            </div>
+            @if (_stories.Length > 1)
+            {
+                <button type="button" class="expand" @onclick="Toggle" aria-expanded="@Expanded" aria-controls="achievement-list"
+                        aria-label="@(_expanded ? "Vis færre præstationer" : $"Vis alle {_stories.Length} præstationer")">
+                    <span>@(_expanded ? "Vis færre" : $"Alle {_stories.Length}")</span>
+                    <span class="compact-count" aria-hidden="true">@(_expanded ? "" : $"+{_stories.Length - 1}")</span>
+                    <UiIcon Name="chevron" />
+                </button>
+            }
+            <div class="news-tools">
+                <button type="button" class="mute" @onclick="Disable" aria-label="Slå nyhedsbjælken fra" title="Slå nyhedsbjælken fra. Du kan tænde den igen under klokken.">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 3 18 18M9.3 5.3A6.2 6.2 0 0 1 18 11c0 .9.1 1.8.4 2.7M6.7 7.3A7 7 0 0 0 6 11c0 3-2 5-2 6h13M10 20q2 3 4 0M12 3v1"/>
+                    </svg>
+                </button>
+                <button type="button" class="dismiss" @onclick="Dismiss" aria-label="Skjul aktuelle nyheder" title="Skjul indtil næste præstation"><UiIcon Name="close" /></button>
+            </div>
+        </div>
+        @if (_expanded)
+        {
+            <ol id="achievement-list" aria-label="Flere præstationer fra de seneste fem minutter">
+                @foreach (var story in _stories.Skip(1))
+                {
+                    <li>@Story(story)<time datetime="@story.AwardedAtUtc.ToString("O")">@Age(story)</time></li>
+                }
+            </ol>
+        }
+    </aside>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid Subject { get; set; }
+    [Parameter, EditorRequired] public EventCallback Disable { get; set; }
+
+    private RenderFragment Story(AchievementStory item) => @<div class="story">
+        @if (BadgeCatalog.Find(item.BadgeId) is { } badge)
+        {
+            <span class="emblem-box"><BadgeEmblem Badge="badge" Rank="item.Rank" /></span>
+            <span class="story-text"><strong>@item.FirstName</strong> fik badget <strong class="name">@badge.Name</strong>@if (badge.Levels > 1) {<span class="rank"> · @DemoCatalog.RankNames[item.Rank - 1]</span>}</span>
+        }
+        else
+        {
+            <span class="quest-icon"><UiIcon Name="target" /></span>
+            <span class="story-text"><strong>@item.FirstName</strong> løste en <strong class="name">quest</strong></span>
+        }
+    </div>;
+
+    private readonly CancellationTokenSource _stop = new();
+    private AchievementStory[] _stories = [];
+    private DateTimeOffset _serverTime, _receivedAt, _dismissedThrough;
+    private DateTimeOffset Now => _serverTime + (DateTimeOffset.UtcNow - _receivedAt);
+    private bool _expanded;
+    private string Expanded => _expanded ? "true" : "false";
+    public static string DismissKey(Guid subject) => $"lup.news.dismissed.{subject:N}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var ct = _stop.Token;
+        try
+        {
+            var value = await Js.InvokeAsync<string?>("sessionStorage.getItem", DismissKey(Subject));
+            DateTimeOffset.TryParse(value, out _dismissedThrough);
+        }
+        catch (JSException) { }
+        if (!ct.IsCancellationRequested) _ = WatchAsync(ct);
+    }
+
+    private async Task WatchAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var pollAt = DateTimeOffset.MinValue;
+        try
+        {
+            do
+            {
+                if (DateTimeOffset.UtcNow >= pollAt)
+                {
+                    pollAt = DateTimeOffset.UtcNow.AddSeconds(20);
+                    await RefreshAsync(ct);
+                }
+                if (ct.IsCancellationRequested) return;
+                if (_stories.Length > 0 && _stories[^1].AwardedAtUtc <= Now - AchievementNews.Lifetime)
+                    Show(_stories);
+            }
+            while (await timer.WaitForNextTickAsync(ct));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    private async Task RefreshAsync(CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            var news = await Http.GetFromJsonAsync<AchievementNews>("achievements/recent", timeout.Token);
+            if (news is null || ct.IsCancellationRequested) return;
+            _receivedAt = DateTimeOffset.UtcNow;
+            _serverTime = news.Now;
+            Show(news.Stories);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            // An optional social update must never interrupt the current task.
+        }
+    }
+
+    private void Show(AchievementStory[] items)
+    {
+        var cutoff = Now - AchievementNews.Lifetime;
+        var active = items.Where(s => s.AwardedAtUtc > cutoff && s.AwardedAtUtc > _dismissedThrough).ToArray();
+        if (_stories.SequenceEqual(active) && !_expanded) return;
+        _stories = active;
+        if (_stories.Length < 2) _expanded = false;
+        StateHasChanged();
+    }
+
+    private string Age(AchievementStory item)
+    {
+        var minutes = (int)(Now - item.AwardedAtUtc).TotalMinutes;
+        return minutes < 1 ? "Lige nu" : $"{minutes} min. siden";
+    }
+
+    private void Toggle() => _expanded = !_expanded;
+    private void KeyDown(KeyboardEventArgs ev) { if (ev.Key == "Escape") _expanded = false; }
+
+    private async Task Dismiss()
+    {
+        _dismissedThrough = _stories[0].AwardedAtUtc;
+        _stories = [];
+        _expanded = false;
+        try { await Js.InvokeVoidAsync("sessionStorage.setItem", DismissKey(Subject), _dismissedThrough.ToString("O")); }
+        catch (JSException) { }
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+}

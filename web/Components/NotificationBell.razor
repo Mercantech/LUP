@@ -55,11 +55,21 @@
                     @if (Actions.Items.Count > PreviewLimit) { <p class="notification-preview-more">Der er flere handlinger i oversigten.</p> }
                 }
             </div>
-            <footer class="notification-preview-footer"><a href="/notifications" @onclick="FollowLink">Se alle notifikationer <span aria-hidden="true">›</span></a></footer>
+            <footer class="notification-preview-footer">
+                @if (NewsEnabled is bool enabled)
+                {
+                    <label class="news-choice">
+                        <input type="checkbox" checked="@enabled" @onchange="args => NewsEnabledChanged.InvokeAsync(args.Value is true)" />
+                        <span>Vis nyhedsbjælken<small>Quests og badges fra andre på LUP</small></span>
+                    </label>
+                }
+                <a href="/notifications" @onclick="FollowLink">Se alle notifikationer <span aria-hidden="true">›</span></a></footer>
         </section>
     }
 </div>
 @code {
+    [Parameter] public bool? NewsEnabled { get; set; }
+    [Parameter] public EventCallback<bool> NewsEnabledChanged { get; set; }
     private const int PreviewLimit = 6;
     private bool _open, _watching, _disposed;
     private ElementReference _root, _trigger;

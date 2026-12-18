@@ -168,6 +168,10 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'nyhedsbjaelke') {
+    await page.locator('.achievement-news .expand').click();
+    await page.locator('#achievement-list li').filter({ hasText: 'Fancy Friday' }).waitFor();
+  }
   if (id === 'olc-skaermadgang') {
     await page.locator('#olc-code').fill('demo');
     await page.getByRole('button', { name: 'Åbn dashboard' }).click();
