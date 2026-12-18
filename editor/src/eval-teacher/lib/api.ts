@@ -152,6 +152,14 @@ export interface Bridge {
 
 type TemplateInput = { name: string; description?: string; sections: SectionInput[] };
 
+export class EvaluationRequestError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export function createApi(bridge: Bridge) {
   async function request<T>(path: string, verb = 'GET', payload?: unknown): Promise<T> {
     const {status, body} = await bridge.invokeMethodAsync('Request', verb, path,
@@ -160,11 +168,11 @@ export function createApi(bridge: Bridge) {
     try {
       data = body ? JSON.parse(body) : undefined;
     } catch {
-      throw new Error('LUP kunne ikke læse svaret. Prøv igen.');
+      throw new EvaluationRequestError(status, 'LUP kunne ikke læse svaret. Prøv igen.');
     }
     if (status < 200 || status >= 300) {
       const message = data?.message || data?.detail || data?.error || data?.title;
-      throw new Error(Array.isArray(message) ? message.join(', ') : message || 'LUP kunne ikke gennemføre handlingen.');
+      throw new EvaluationRequestError(status, Array.isArray(message) ? message.join(', ') : message || 'LUP kunne ikke gennemføre handlingen.');
     }
     return data as T;
   }

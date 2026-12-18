@@ -37,7 +37,8 @@ try {
       if (endpoint === 'templates') return reply([template]);
       if (endpoint === 'evaluations/netvaerk') return reply({ ...list[0], sections });
       if (endpoint === 'evaluations/netvaerk/results/summary') return reply(summary);
-      if (endpoint === 'evaluations/netvaerk/results/responses') return reply([]);
+      if (endpoint === 'evaluations/netvaerk/results/responses') return reply(Array.from({ length: 14 }, (_, i) =>
+        ({ id: 'response-' + i, answers: [], submittedAt: '2026-12-01T10:00:00Z' })));
       return fixtureResponse(url, method);
     }}));
     await page.addInitScript(seed => {
@@ -63,7 +64,7 @@ try {
     await view.getByText('Luk skærm').click();
     await check('.editor-space');
     await view.getByText('Se resultater', {exact: false}).first().click();
-    await view.locator('.results-rank-mini-item').first().click();
+    await view.locator('.r-statement').first().click();
     await check('.results-bars');
     assert.match(await view.innerText(), /50%/);
     await view.locator('a[href="/teacher/eval"]').first().click();

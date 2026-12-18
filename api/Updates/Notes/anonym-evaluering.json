@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-17",
-  "title": "Anonym evaluering med ét spørgsmål ad gangen",
-  "description": "Vælg Evalueringer under Underviserværktøjer, og tryk på koden for at vise holdet en QR-kode. Eleverne kan også indtaste koden på lup.dk/eval uden login. De kan slå Gå automatisk videre fra og vælge Gennemse svar for at rette deres valg, før de trykker på Send svar. Du finder besvarelserne under Resultater.",
+  "date": "2026-12-18",
+  "title": "Se holdets evaluering i interaktive grafer",
+  "description": "Vælg Evalueringer under Underviserværktøjer, og åbn Resultater. Tryk på en svarmulighed i Overblik for at sammenligne andelen på tværs af udsagn. Åbn et udsagn for at se antal og procenter, eller søg i Tekstsvar og Besvarelser. Eleverne svarer stadig anonymt på lup.dk/eval uden login.",
   "link": { "path": "/teacher/eval", "label": "Åbn mine evalueringer" },
-  "after": { "id": "eval-elev", "alt": "Eleven ser ét udsagn, fem illustrerede svarmuligheder og en kontakt til automatisk fremrykning." },
+  "after": { "id": "eval-resultater", "alt": "Overblik over 20 fiktive besvarelser med et ringdiagram og farvede søjler for fem udsagn om undervisningen." },
   "authors": ["Mathias"]
 }

@@ -36,7 +36,7 @@ export function summarizeScales(rows: ScaleRow[]) {
   const position = rows.length ? rows.reduce((sum, r) => sum + score(r), 0) * 100 / rows.length : 0;
   const mean = rows.length ? rows.reduce((sum, r) => sum + r.average, 0) / rows.length : 0;
   return {
-    mixed,
+    mixed, above, below, total,
     overall: !rows.length ? '–' : mixed ? Math.round(position) + '%' : formatAverage(mean),
     range: !rows.length ? '' : mixed ? 'omregnet til 0–100 %' : first.scaleMin + '–' + first.scaleMax,
     position,

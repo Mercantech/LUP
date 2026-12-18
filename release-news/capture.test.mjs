@@ -606,8 +606,43 @@ test('pupil survey capture opens an isolated eight-step survey without login or 
   assert.equal((await createCaptureFixtures('eval-underviser')(path)).status, 404);
 });
 
+test('teacher results capture matches the fictional anonymous replies and only serves read requests', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-resultater');
+  assert.equal(scenario.route, '/teacher/eval/evaluations/demo42/results');
+  assert.equal(scenario.link.path, '/teacher/eval');
+  assert.ok(browserSeed(scenario).token);
+  assert.equal(scenario.selector, '.results-page');
+  assert.equal(scenario.ready, '.result-overview');
+  const request = createCaptureFixtures(scenario.id);
+  const path = '/api/teacher/eval/evaluations/demo42';
+  const evaluation = JSON.parse((await request(path)).body);
+  const summary = JSON.parse((await request(path + '/results/summary')).body);
+  const replies = JSON.parse((await request(path + '/results/responses')).body);
+  assert.equal(summary.evaluationId, evaluation.id);
+  assert.equal(summary.totalResponses, 20);
+  assert.equal(replies.length, summary.totalResponses);
+  assert.equal(new Set(replies.map(r => r.id)).size, replies.length);
+  const times = replies.map(r => r.submittedAt);
+  assert.deepEqual(times, [...times].sort().reverse());
+  assert.deepEqual([2, 3, 4, 5, 6].map(day => times.filter(t => t.startsWith('2026-11-0' + day)).length), [2, 4, 8, 5, 1]);
+  const [scale, pace, methods, project, practice, suggestion] = summary.questions;
+  assert.equal(scale.answerCount, 100);
+  assert.equal(scale.average, 3.76);
+  assert.deepEqual(scale.rows.map(row => row.average), [4.45, 4.1, 3.85, 3.5, 2.9]);
+  assert.deepEqual([1, 2, 3, 4, 5].map(value =>
+    scale.rows.reduce((sum, row) => sum + row.distribution[value], 0)), [5, 11, 18, 35, 31]);
+  assert.deepEqual(pace.options.map(o => o.count), [3, 14, 3]);
+  assert.deepEqual(methods.options.map(o => o.count), [15, 11, 8, 6]);
+  assert.equal(methods.selectionCount, 40);
+  assert.equal(methods.answerCount, 20);
+  assert.deepEqual(project.options.map(o => o.count), [16, 4]);
+  assert.deepEqual([practice.texts.length, suggestion.texts.length], [8, 6]);
+  assert.equal((await request(path, 'DELETE')).status, 404);
+  assert.equal((await createCaptureFixtures('eval-elev')(path + '/results/responses')).status, 404);
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 104);
+  assert.equal(scenarios.length, 105);
   const flashcards = scenarios.find(s => s.id === 'flashkort-h2');
   assert.equal(flashcards.route, '/flashkort');
   assert.equal(flashcards.link.path, flashcards.route);

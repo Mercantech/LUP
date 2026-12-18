@@ -342,8 +342,78 @@ function pupilEvaluation() {
     sections, questions: sections.flatMap(item => item.questions) };
 }
 
+function evaluationResults() {
+  const { title, classLabel, status, code, sections, questions } = pupilEvaluation();
+  const [scale, pace, methods, project, practice, suggestion] = questions;
+  scale.matrixItems.push('Jeg kan bruge det, jeg lærer, i praksis.', 'Jeg har tid nok til at øve mig.');
+  // Day in November, five ratings, pace, methods, project, optional comments.
+  const sample = [
+    [2, [5,3,2,5,4], 0, [0,1], 0, 'At skrive mine egne funktioner.'],
+    [2, [5,4,4,4,2], 1, [0,2], 0, null, 'Sæt mere tid af til øvelserne.'],
+    [3, [5,5,4,2,4], 1, [0,2], 0],
+    [3, [4,3,2,4,2], 1, [0,3], 1, 'Fejlfinding i små programmer.'],
+    [3, [4,4,4,2,4], 1, [1,2], 0, null, 'Vis et færdigt projekt i starten.'],
+    [3, [5,5,4,4,1], 2, [2,3], 0],
+    [4, [5,3,5,3,3], 1, [0,1], 0, 'At teste koden undervejs.'],
+    [4, [5,4,4,5,1], 1, [0,1], 0, 'Løkker og lister.', 'Giv os en ekstra dag til projektet.'],
+    [4, [5,5,3,3,3], 1, [0,2], 1],
+    [4, [2,4,5,5,5], 1, [0,2], 0],
+    [4, [4,4,4,4,2], 0, [0,3], 0, 'At dele store opgaver op i mindre dele.'],
+    [4, [4,5,3,1,4], 1, [1,3], 0, null, 'Lad os prøve et eksempel fra en virksomhed.'],
+    [4, [5,4,5,4,2], 1, [0,1], 0],
+    [4, [5,5,4,2,4], 1, [0,1], 1, 'At læse fejlbeskeder.'],
+    [5, [5,5,3,4,2], 1, [0,1], 0],
+    [5, [5,4,5,3,3], 2, [0,2], 0, null, 'Hold en kort pause, så vi kan følge med i koden.'],
+    [5, [3,5,4,4,1], 2, [0,3], 0, 'At bygge en lille app fra bunden.'],
+    [5, [4,1,3,3,3], 1, [1,2], 0],
+    [5, [4,4,5,5,5], 0, [1,3], 1, null, 'Flere ekstraopgaver til dem, der bliver hurtigt færdige.'],
+    [6, [5,5,4,3,3], 1, [0,1], 0, 'At forklare min løsning for en makker.'],
+  ];
+  const responses = sample.map(([day, ratings, speed, choices, used, exercise, idea], index) => {
+    const id = 'reply-' + (index + 1);
+    const answer = (question, value) => ({ id: `${id}-${question.id}-${value.matrixItemIndex ?? 0}`, question,
+      scaleValue: null, matrixItemIndex: null, choiceIndexes: [], textValue: null, ...value });
+    const answers = ratings.map((scaleValue, matrixItemIndex) => answer(scale, { scaleValue, matrixItemIndex }));
+    answers.push(answer(pace, { choiceIndexes: [speed] }), answer(methods, { choiceIndexes: choices }),
+      answer(project, { choiceIndexes: [used] }));
+    if (exercise) answers.push(answer(practice, { textValue: exercise }));
+    if (idea) answers.push(answer(suggestion, { textValue: idea }));
+    return { id, submittedAt: new Date(Date.UTC(2026, 10, day, 9, 3 * index)).toISOString(), answers };
+  }).reverse();
+
+  // Generate the summary from the same anonymous answers as the individual view.
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const counts = (labels, values, min = 0) => Object.fromEntries(labels.map((_, i) =>
+    [i + min, values.filter(value => value === i + min).length]));
+  const totals = questions.map(({ id, type, text, matrixItems, scaleMin, scaleMax, scaleLabels, choiceOptions }) => {
+    const answers = responses.flatMap(r => r.answers.filter(a => a.question.id === id));
+    const common = { questionId: id, type, text, answerCount: answers.length };
+    if (type === 'TEXT') return { ...common, texts: answers.map(a => a.textValue) };
+    if (type === 'SCALE') {
+      const rows = matrixItems.map((text, index) => {
+        const values = answers.filter(a => a.matrixItemIndex === index).map(a => a.scaleValue);
+        return { index, text, answerCount: values.length, average: mean(values), distribution: counts(scaleLabels, values, scaleMin) };
+      });
+      return { ...common, scaleMin, scaleMax, scaleLabels, matrixItems, rows, average: mean(answers.map(a => a.scaleValue)) };
+    }
+    const choices = answers.flatMap(a => a.choiceIndexes);
+    const distribution = counts(choiceOptions, choices);
+    return { ...common, choiceOptions, selectionCount: choices.length, distribution,
+      options: choiceOptions.map((label, index) => ({ index, label, count: distribution[index] })) };
+  });
+  const id = 'demo42';
+  const path = '/api/teacher/eval/evaluations/' + id;
+  return new Map([
+    [path, { id, title, classLabel, status, code, sections, questions, createdAt: '2026-11-02T08:00:00Z',
+      updatedAt: '2026-11-02T09:00:00Z', _count: { questions: questions.length, responses: responses.length } }],
+    [path + '/results/summary', { evaluationId: id, title, classLabel, status, totalResponses: responses.length, questions: totals }],
+    [path + '/results/responses', responses],
+  ]);
+}
+
 /** Every browser context gets its own fictional pending run and leaderboard. */
 export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
+  const results = scenarioId === 'eval-resultater' ? evaluationResults() : null;
   const dashboard = scenarioId === 'elevoverblik' || scenarioId === 'student-preview' ? pupilOverview(captureTime) : null;
   const arcade = createArcadeFixture();
   const cake = createCakeFixture();
@@ -379,6 +449,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());
+    if (method === 'GET' && results?.has(pathname)) return json(results.get(pathname));
     if (scenarioId === 'olc-musik' && pathname === '/api/olc/control' && method === 'GET') {
       const settings = JSON.parse(fixtureResponse(url, method).body);
       settings.extras.audio = { screenId: fixtureId(971), enabled: true, volume: 20, streamUrl: null };
