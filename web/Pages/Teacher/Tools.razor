@@ -1,10 +1,10 @@
 @page "/teacher/tools"
-@using Mercantec.Tech.Web.Navigation
 @using Mercantec.Tech.Web.Notion
 @inject AuthService Auth
 @inject AuthRedirect Redirect
 @inject ViewAsStudentContext ViewAs
 @inject NotionClient Notion
+@inject IJSRuntime Js
 @implements IDisposable
 
 <PageTitle>Underviserværktøjer · LUP</PageTitle>
@@ -24,130 +24,183 @@ else if (!CanRead)
 }
 else
 {
-    <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/teacher">Overblik</a><span>›</span><span aria-current="page">Underviserværktøjer</span></nav>
-    <header class="page-title"><div><h1>Underviserværktøjer</h1><p>Planlæg undervisning, følg eleverne, og administrér dine hold.</p></div></header>
-    <nav class="teacher-tools-jump" aria-label="Kategorier af underviserværktøjer">
-        <a href="/teacher/tools#holdvaerktoejer">Holdværktøjer</a>
-        <a href="/teacher/tools#undervisning">Undervisning</a>
-        <a href="/teacher/tools#opfoelgning">Elever og opfølgning</a>
-        <a href="/teacher/tools#opsaetning">Opsætning</a>
-    </nav>
-    <div class="teacher-tools-sections">
-        @if (Guid.TryParse(Auth.Subject, out _))
-        {
-            <section aria-labelledby="onboarding-tools-title" data-onboarding="tools">
-                <h2 id="onboarding-tools-title">Rundvisning i LUP</h2>
-                <p>Tag turen med LUPP og vennerne. Elevguiden viser elevens forklaringer på dine egne sider.</p>
-                <div class="actions">
-                    <a class="action" href="/proev-som-elev">Prøv som elev</a>
-                    <OnboardingButton Audience="teacher" Label="Se onboarding for undervisere" />
-                    <OnboardingButton Audience="student" Label="Se onboarding for elever" />
-                </div>
-            </section>
-        }
-        <section class="teacher-tools-holds" id="holdvaerktoejer" aria-labelledby="teacher-hold-tools-title">
-            <div class="teacher-hold-tools-header">
-                <div>
-                    <h2 id="teacher-hold-tools-title">Holdværktøjer</h2>
-                    <p>Vælg et hold for at gå direkte til dets undervisning, opgaver og indstillinger.</p>
-                </div>
-                <div class="actions">
-                    <a class="secondary" href="/courses">Mine hold</a>
-                    <a class="action" href="/courses?import=lectio">Opret fra Lectio</a>
-                </div>
+    var canTour = Guid.TryParse(Auth.Subject, out _);
+    var terms = Normalize(_search).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var sections = FindCategories(terms);
+    var shortcuts = HoldTools.Where(tool => Matches(terms, $"Holdværktøjer {tool.Title} {tool.Keywords}")).ToArray();
+    var showHolds = Includes(HoldCategory) &&
+        (shortcuts.Length > 0 || Matches(terms, "Mine hold Opret fra Lectio import"));
+    var showGuideResult = canTour && _category.Length == 0 && terms.Length > 0 &&
+        Matches(terms, "Rundvisning i LUP Prøv som elev onboarding undervisere elever elevguide");
+    var selected = _holds.FirstOrDefault(hold => hold.Id == _selectedHoldId);
+
+    <div class="teacher-tools">
+        <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/teacher">Overblik</a><span>›</span><span aria-current="page">Underviserværktøjer</span></nav>
+        <header class="page-title tools-header">
+            <h1>Underviserværktøjer</h1>
+            <div class="tool-search" role="search" aria-label="Underviserværktøjer">
+                @Icon("Search")
+                <input type="search" aria-label="Søg i værktøjer" placeholder="Søg i værktøjer…" maxlength="120"
+                       @ref="_searchField" autocomplete="off" @bind="_search" @bind:event="oninput"
+                       aria-controls="tool-results" />
+                @if (_search.Length > 0)
+                {
+                    <button type="button" aria-label="Ryd søgning" @onclick="ClearSearch">@Icon("X")</button>
+                }
             </div>
-            @if (_loading)
-            {
-                <p role="status">Henter dine hold…</p>
-            }
-            else if (_loadFailed)
-            {
-                <div class="teacher-tools-error">
-                    <p role="alert">Holdene kunne ikke hentes.</p>
-                    <button type="button" class="secondary" @onclick="LoadHolds">Prøv igen</button>
+        </header>
+        <div class="tools-layout">
+            <div class="tools-sidebar">
+                <div class="tool-filters" role="group" aria-label="Kategorier af underviserværktøjer">
+                    @foreach (var filter in Filters)
+                    {
+                        <button type="button" aria-pressed="@(_category == filter.Id ? "true" : "false")"
+                                aria-controls="tool-results" @onclick="() => SelectCategory(filter.Id)">
+                            @Icon(filter.Icon) @filter.Title
+                        </button>
+                    }
                 </div>
-            }
-            else if (_holds.Length == 0)
-            {
-                <p>Du har endnu ingen hold, du kan administrere.</p>
-            }
-            else
-            {
-                <label class="field teacher-hold-picker">
-                    Hold
-                    <select @bind="_selectedHoldId">
-                        <option value="">Vælg hold</option>
-                        @foreach (var hold in _holds)
+                <div class="mobile-filters">
+                    <select aria-label="Vælg kategori" aria-controls="tool-results" @bind="_category">
+                        @foreach (var filter in Filters)
                         {
-                            <option value="@hold.Id">@hold.Name</option>
+                            <option value="@filter.Id">@filter.Title</option>
                         }
                     </select>
-                </label>
-                @if (_holds.FirstOrDefault(hold => hold.Id == _selectedHoldId) is { } selected)
+                    @if (canTour)
+                    {
+                        <a href="/teacher/tools#rundvisning">@Icon("Compass") Rundvisning</a>
+                    }
+                </div>
+                @if (canTour && !showGuideResult)
                 {
-                    <nav class="teacher-hold-shortcuts" aria-label="@($"Værktøjer til {selected.Name}")">
-                        @foreach (var tool in HoldTools)
-                        {
-                            <a class="secondary" href="@WorkspaceNavigation.Hold(selected.Id, tool.View)"><UiIcon Name="@tool.Icon" />@tool.Title</a>
-                        }
-                        <a class="secondary" href="@WorkspaceNavigation.Roulette(selected.Id)"><UiIcon Name="shuffle" />Grupperoulette</a>
-                        <a class="secondary" href="@WorkspaceNavigation.HoldGraph(selected.Id)"><UiIcon Name="chart" />Sidegraf</a>
-                        <a class="secondary" href="@($"/teacher/home-game/{selected.Id}")"><UiIcon Name="game" />Hjem.exe</a>
-                    </nav>
+                    @Guide
                 }
-            }
-        </section>
-        <section id="undervisning" aria-labelledby="teacher-instruction-title">
-            <h2 id="teacher-instruction-title">Undervisning</h2>
-            <div class="teacher-tools-grid">
-                <NavigationCard Href="/teacher/planner" Title="Min kalender" Description="Se din Outlook-kalender og planlæg undervisningen." Icon="calendar" HeadingLevel="3" />
-                <NavigationCard Href="/notes" Title="Notesbøger og forløbseditor" Description="Skriv, organisér og udgiv undervisningssider." Icon="file" HeadingLevel="3" />
-                <NavigationCard Href="/videnstjek?vis=administrer" Title="Videnstjek" Description="Byg øvelser, del dem med dine hold, og se, hvad eleverne har forstået." Icon="check" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/polls" Title="Afstemninger" Description="@($"Stil spørgsmål og opret {PollDesign.MoodLabel} til dine hold.")" Icon="chart" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/eval" Title="Evalueringer" Description="Opret en evaluering, del koden til lup.dk/eval, og se holdets anonyme svar." Icon="message" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/home-game" Title="Hjem.exe" Description="Åbn din prøvebolig, del starterkode med dit hold, og hjælp eleverne med deres forsøg." Icon="game" HeadingLevel="3" />
-                <NavigationCard Href="/valgfag?vis=administrer" Title="Administrér valgfag" Description="Opret valgfagshold, og se tilmeldinger." Icon="sliders" HeadingLevel="3" />
-                <NavigationCard Href="/courses/template" Title="Undervisningsplaner" Description="Find undervisningsplaner, læringsmål og ugeplaner." Icon="book" HeadingLevel="3" />
-                <NavigationCard Href="/library" Title="Bibliotek" Description="Find fag, undervisningsmaterialer og projekter." Icon="folder" HeadingLevel="3" />
             </div>
-        </section>
-        <section id="opfoelgning" aria-labelledby="teacher-followup-title">
-            <h2 id="teacher-followup-title">Elever og opfølgning</h2>
-            <div class="teacher-tools-grid">
-                <NavigationCard Href="/teacher/badges" Title="Badgeanmodninger" Description="Godkend eller afslå elevernes anmodninger om badges." Icon="star" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/students" Title="Elever" Description="Se alle elever, deres skoleforløb, arbejdsplads og sidst beståede forløb." Icon="people" HeadingLevel="3" />
-                <NavigationCard Href="/notifications" Title="Til opfølgning" Description="Se afleveringer, der venter på feedback, og øvrige beskeder." Icon="check" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/notebooks" Title="Elevnotesbøger" Description="Følg elevernes noter og logbøger, og giv kommentarer." Icon="book" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/notebook-templates" Title="Logbogsskabeloner" Description="Opret og udgiv fælles skabeloner til logbøger." Icon="file" HeadingLevel="3" />
-                <NavigationCard Href="/lectio" Title="Lectio" Description="Se elever og hold, forbind elevkonti, og åbn elevvisning." Icon="people" HeadingLevel="3" />
+            <div id="tool-results" class="teacher-tools-sections">
+                <div class="visually-hidden" role="status" aria-atomic="true">
+                    @ResultSummary(sections, showHolds, showGuideResult)
+                </div>
+                @if (showHolds)
+                {
+                    <section class="teacher-tools-holds" id="holdvaerktoejer" aria-labelledby="teacher-hold-tools-title">
+                        <div class="hold-toolbar">
+                            <div class="hold-intro">
+                                <span class="tool-icon blue">@Icon("UsersRound")</span>
+                                <div>
+                                    <h2 id="teacher-hold-tools-title">Holdværktøjer</h2>
+                                    @if (selected is null && _holds.Length > 0)
+                                    {
+                                        <p>@(terms.Length > 0 && shortcuts.Length is > 0 and <= 3
+                                            ? $"Vælg hold for at åbne {string.Join(", ", shortcuts.Select(t => t.Title))}."
+                                            : "Vælg et hold for at se opgaver, grupper og kalender.")</p>
+                                    }
+                                </div>
+                            </div>
+                            @if (_loading)
+                            {
+                                <p role="status">Henter dine hold…</p>
+                            }
+                            else if (_loadFailed)
+                            {
+                                <div class="teacher-tools-error">
+                                    <p role="alert">Holdene kunne ikke hentes.</p>
+                                    <button type="button" class="secondary" @onclick="LoadHolds">Prøv igen</button>
+                                </div>
+                            }
+                            else if (_holds.Length == 0)
+                            {
+                                <p>Du har endnu ingen hold, du kan administrere.</p>
+                            }
+                            else
+                            {
+                                <label class="teacher-hold-picker">
+                                    <span class="visually-hidden">Vælg hold</span>
+                                    <select @bind="_selectedHoldId">
+                                        <option value="">Vælg hold</option>
+                                        @foreach (var hold in _holds)
+                                        {
+                                            <option value="@hold.Id">@hold.Name</option>
+                                        }
+                                    </select>
+                                </label>
+                            }
+                            <div class="hold-actions">
+                                <a class="secondary" href="/courses">Mine hold</a>
+                                <a class="action" href="/courses?import=lectio">@Icon("Plus") Opret fra Lectio</a>
+                            </div>
+                        </div>
+                        @if (selected is not null && shortcuts.Length > 0)
+                        {
+                            <nav class="teacher-hold-shortcuts" aria-label="@($"Værktøjer til {selected.Name}")">
+                                @foreach (var tool in shortcuts)
+                                {
+                                    <a href="@tool.Href(selected.Id)">@Icon(tool.Icon) @tool.Title</a>
+                                }
+                            </nav>
+                        }
+                    </section>
+                }
+                @foreach (var category in sections)
+                {
+                    <section id="@category.Id" aria-labelledby="@($"title-{category.Id}")" @key="category.Id">
+                        <h2 id="@($"title-{category.Id}")">@category.Title</h2>
+                        <div class="teacher-tools-grid">
+                            @foreach (var tool in category.Tools)
+                            {
+                                <a class="tool-link" href="@tool.Href" @key="tool.Href">
+                                    <span class="tool-icon @tool.Tone">@Icon(tool.Icon)</span>
+                                    <div>
+                                        <h3>@tool.Title</h3>
+                                        <p>@tool.Description</p>
+                                    </div>
+                                    @Icon("ChevronRight")
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+                @if (showGuideResult)
+                {
+                    @Guide
+                }
+                else if (!showHolds && sections.Length == 0)
+                {
+                    <div class="tools-empty">
+                        @Icon("SearchX")
+                        <h2>Ingen værktøjer fundet</h2>
+                        <p>Prøv et andet søgeord eller vælg en anden kategori.</p>
+                        <button type="button" class="secondary" @onclick="ResetFilters">Vis alle værktøjer</button>
+                    </div>
+                }
             </div>
-        </section>
-        <section id="opsaetning" aria-labelledby="teacher-setup-title">
-            <h2 id="teacher-setup-title">Opsætning</h2>
-            <div class="teacher-tools-grid">
-                <NavigationCard Href="/OLC/Styring" Title="OLC-infoskærm" Description="Skift tema, vælg indhold og send en fælles besked til OLC-skærmene." Icon="screen" HeadingLevel="3" />
-                <NavigationCard Href="/users" Title="Brugere" Description="Find brugere, og se roller og kontotilknytning. Kræver administratoradgang i Mercantec Auth." Icon="people" HeadingLevel="3" />
-                <NavigationCard Href="/emojis" Title="Emojis" Description="Find og administrér fælles emojis til indhold og feedback." Icon="message" HeadingLevel="3" />
-                <NavigationCard Href="/extension" Title="LUP til Chrome" Description="Opsæt din forbindelse til LUP-udvidelsen." Icon="external" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/updates" Title="Nyt i LUP" Description="Se nye funktioner og ændringer til undervisningen." Icon="rocket" HeadingLevel="3" />
-                <NavigationCard Href="/teacher/tools/indlaesning" Title="Indlæsningsskærmen" Description="Se karakterernes replikker, og afspil opstarten." Icon="screen" HeadingLevel="3" />
-            </div>
-        </section>
+        </div>
     </div>
 }
 
 @code {
-    private static readonly (string View, string Title, string Icon)[] HoldTools =
-    [
-        ("content", "Forløb", "book"),
-        ("quests", "Quests", "target"),
-        ("submissions", "Afleveringer til vurdering", "check"),
-        ("calendar", "Holdkalender", "calendar"),
-        ("groups", "Grupper", "people"),
-        ("materials", "Materialer", "folder"),
-        ("polls", "Afstemninger", "chart"),
-        ("settings", "Holdindstillinger", "sliders")
-    ];
+    private static RenderFragment Icon(string name) =>
+        @<svg class="tool-symbol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <use href="@($"/images/teacher-tools.svg#{name}")" />
+        </svg>;
+
+    private RenderFragment Guide =>
+        @<section class="tool-guide" id="rundvisning" aria-labelledby="onboarding-tools-title" data-onboarding="tools">
+            <div class="guide-heading">
+                <img src="/images/characters/lupp/reactions/help.webp" alt="" width="58" height="58" />
+                <h2 id="onboarding-tools-title">Rundvisning i LUP</h2>
+            </div>
+            <a class="secondary" href="/proev-som-elev">@Icon("Eye") Prøv som elev</a>
+            <OnboardingButton Audience="teacher" Label="Se onboarding for undervisere" />
+            <OnboardingButton Audience="student" Label="Se onboarding for elever" />
+        </section>;
+
+    private Task ResetFilters()
+    {
+        _category = "";
+        return ClearSearch();
+    }
 
     private NotionHold[] _holds = [];
     private Guid? _selectedHoldId;

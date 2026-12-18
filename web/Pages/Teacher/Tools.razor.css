@@ -1,20 +1,178 @@
-.teacher-tools-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin-bottom: 18px;
+.teacher-tools {
+    max-width: 1340px;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
 }
 
-.teacher-tools-jump a {
-    padding-block: 6px;
+.teacher-tools .tools-header {
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.tools-header h1 {
+    min-width: 0;
+}
+
+.tool-symbol {
+    flex: none;
+    vertical-align: middle;
+}
+
+.tool-search,
+.teacher-tools select {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    min-height: 44px;
+    min-width: 0;
+}
+
+.tool-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px 0 14px;
+    width: min(390px, 42%);
+    color: var(--muted);
+}
+
+.tool-search:focus-within {
     color: var(--blue);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+.tool-search input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+}
+
+.tool-search input:focus-visible {
+    outline: none;
+}
+
+.tool-search input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.tool-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.tool-search button {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+}
+
+.tool-search button:hover,
+.tool-filters button:hover {
+    background: var(--paper);
+    color: var(--blue);
+}
+
+.tools-layout {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: clamp(22px, 2.4vw, 36px);
+    align-items: start;
+}
+
+.tools-sidebar {
+    position: sticky;
+    top: 20px;
+}
+
+.tool-filters {
+    display: grid;
+    gap: 4px;
+}
+
+.tool-filters button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
     font-weight: 600;
+}
+
+.tool-filters .tool-symbol {
+    color: var(--muted);
+}
+
+.tool-filters button[aria-pressed="true"] {
+    background: var(--blue);
+    color: var(--on-blue);
+}
+
+.tool-filters button:is(:hover, [aria-pressed="true"]) .tool-symbol {
+    color: inherit;
+}
+
+.mobile-filters {
+    display: none;
+}
+
+.tool-guide {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 16px;
+}
+
+.guide-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.guide-heading h2 {
+    font-size: 17px;
+    letter-spacing: -.35px;
+}
+
+.tool-guide ::deep .secondary {
+    font-size: 13px;
+    min-height: 40px;
+    text-align: center;
+}
+
+.teacher-tools-sections .tool-guide {
+    margin: 0;
+    padding: 18px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 13px;
+    max-width: 420px;
 }
 
 .teacher-tools-sections {
     display: grid;
-    gap: 28px;
+    gap: 26px;
+    min-width: 0;
 }
+
+.teacher-tools-sections .tool-guide h2 { margin: 0; }
 
 .teacher-tools-sections section {
     min-width: 0;
@@ -22,73 +180,242 @@
 }
 
 .teacher-tools-sections h2 {
-    margin: 0 0 12px;
+    margin-bottom: 12px;
     font-size: 21px;
-    letter-spacing: -.4px;
+    letter-spacing: -.5px;
+}
+
+.teacher-tools-holds,
+.tool-link,
+.tools-empty {
+    border: 1px solid var(--rule);
+    border-radius: 13px;
+    background: var(--paper);
+}
+
+.teacher-tools-holds {
+    padding: 18px;
+}
+
+.hold-toolbar,
+.hold-intro,
+.hold-actions,
+.teacher-tools-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hold-toolbar {
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.hold-intro {
+    flex: 1 1 280px;
+}
+
+.hold-intro h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.teacher-tools-sections p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+.teacher-hold-picker {
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 360px;
+}
+
+.teacher-tools select {
+    padding: 8px 12px;
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.teacher-hold-picker select {
+    background-color: var(--bg);
+}
+
+.hold-actions {
+    gap: 8px;
+    flex: none;
+}
+
+.hold-actions a {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 9px;
+}
+
+.hold-actions .tool-symbol {
+    width: 17px;
+    height: 17px;
+}
+
+.teacher-hold-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    margin-top: 16px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    gap: 7px;
+}
+
+.teacher-hold-shortcuts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    min-height: 38px;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.teacher-hold-shortcuts .tool-symbol {
+    color: var(--blue);
+    width: 17px;
+    height: 17px;
+}
+
+.teacher-hold-shortcuts a:hover {
+    color: var(--blue);
+    background: var(--tint);
+    text-decoration: none;
 }
 
 .teacher-tools-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
 }
 
-.teacher-tools-holds {
-    padding: clamp(14px, 2.6vw, 24px);
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: var(--paper);
-}
-
-.teacher-hold-tools-header,
-.teacher-hold-shortcuts,
-.teacher-tools-error {
-    display: flex;
-    flex-wrap: wrap;
+.tool-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px 12px;
+    gap: 12px;
+    min-width: 0;
+    padding: 17px 14px 17px 17px;
+    color: var(--ink);
 }
 
-.teacher-hold-tools-header {
-    justify-content: space-between;
-    align-items: start;
+.tool-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+
+.blue { --accent: var(--blue); }
+.purple { --accent: var(--lup-logo-l); }
+.teal { --accent: var(--lup-logo-u); }
+.orange { --accent: var(--orange); }
+
+.tool-icon .tool-symbol {
+    width: 24px;
+    height: 24px;
+}
+
+.tool-link > .tool-symbol {
+    width: 17px;
+    height: 17px;
+    color: var(--muted);
+}
+
+.tool-link > div {
+    align-self: start;
+}
+
+.tool-link h3 {
+    font-size: 16px;
+    letter-spacing: -.25px;
+    line-height: 1.3;
+    text-wrap: pretty;
+}
+
+.tool-link:is(:hover, :focus-visible) {
+    text-decoration: none;
+    border-color: var(--blue);
+}
+
+.tool-link:is(:hover, :focus-visible) h3,
+.tool-link:is(:hover, :focus-visible) > .tool-symbol {
+    color: var(--blue);
+}
+
+.tools-empty {
+    padding: 56px 18px;
+    text-align: center;
+}
+
+.tools-empty .tool-symbol {
+    width: 32px;
+    height: 32px;
+    color: var(--muted);
     margin-bottom: 14px;
 }
 
-.teacher-hold-tools-header h2 {
-    margin-bottom: 5px;
+.tools-empty button {
+    margin-top: 20px;
 }
 
-.teacher-tools-holds p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.55;
+@media (max-width: 1220px) {
+    .teacher-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hold-toolbar { flex-wrap: wrap; }
+    .hold-intro { flex-basis: 100%; }
+    .teacher-hold-picker { max-width: none; }
 }
 
-.teacher-hold-picker {
-    display: block;
-    max-width: 26rem;
+@media (max-width: 960px) {
+    .tools-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .tools-sidebar { display: contents; }
+    .tool-filters { display: none; }
+    .tools-sidebar .tool-guide { grid-row: 3; margin-top: 6px; }
+    .mobile-filters { display: flex; align-items: center; gap: 14px; }
+    .mobile-filters select { flex: 1; }
+    .mobile-filters a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; }
 }
 
-.teacher-hold-shortcuts {
-    margin-top: 14px;
+@media (max-width: 690px) {
+    .teacher-tools .tools-header { flex-direction: column; align-items: stretch; margin-bottom: 10px; gap: 16px; }
+    .tool-search { width: 100%; }
+    .tool-search input, .teacher-tools select { font-size: 16px; }
+    .teacher-tools-grid { grid-template-columns: 1fr; gap: 9px; }
+    .tool-link { padding: 14px; }
+    .tool-link > div { align-self: center; }
+    .teacher-tools-sections { gap: 20px; }
+    .teacher-tools-holds { padding: 14px; }
+    .hold-toolbar { gap: 12px; }
+    .teacher-hold-picker, .hold-actions { flex-basis: 100%; }
+    .hold-actions a { flex: 1 0 auto; padding: 9px; }
+    .hold-actions { flex-wrap: wrap; }
+    .teacher-hold-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .teacher-hold-shortcuts a { padding: 8px; }
+    .teacher-hold-shortcuts a, .tool-guide ::deep .secondary { min-height: 44px; }
 }
 
-.teacher-hold-shortcuts ::deep .ui-icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-}
-
-@media (max-width: 1050px) {
-    .teacher-tools-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 650px) {
-    .teacher-tools-grid {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 380px) {
+    .teacher-hold-shortcuts { grid-template-columns: 1fr; }
+    .tools-header h1 { font-size: 24px; }
+    .mobile-filters { gap: 8px; }
+    .mobile-filters .tool-symbol { display: none; }
 }

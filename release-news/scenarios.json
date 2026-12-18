@@ -44,6 +44,7 @@
   {"id":"ctf","title":"Capture the Flag i LUP","route":"/ctf","selector":".ctf-shell","ready":".ctf-entry","link":{"path":"/ctf","label":"Åbn Capture the Flag"}},
   {"id":"nyhedsbjaelke","title":"De seneste præstationer på LUP","route":"/notifications","selector":".achievement-news","ready":".achievement-news .expand","link":{"path":"/notifications","label":"Se notifikationer"}},
   {"id":"notifications","title":"Handlinger og beskeder","route":"/notifications","selector":".action-center","ready":".notification-row","link":{"path":"/notifications","label":"Se handlinger og beskeder"}},
+  {"id":"find-underviservaerktoejer","title":"Søgning og kategorier i Underviserværktøjer","route":"/teacher/tools","selector":".teacher-tools","ready":".teacher-tools .teacher-hold-shortcuts a","link":{"path":"/teacher/tools","label":"Åbn Underviserværktøjer"}},
   {"id":"velkommen-til-lup","title":"LUPP byder velkommen til rundvisningen","route":"/teacher/tools","selector":"dialog.home-onboarding[open]","ready":"#onboarding-tools-title","link":{"path":"/teacher/tools","label":"Åbn velkomstguiderne i Underviserværktøjer"}},
   {"id":"hjaelp","title":"Hjælp til LUP","route":"/help","selector":".help-center","ready":".help-answer:not([hidden]) .help-actions a","link":{"path":"/help","label":"Åbn Hjælp"}},
   {"id":"teacher-updates","title":"Nyt i LUP","route":"/teacher/updates","selector":".updates-feed","ready":"article.update-entry img","link":{"path":"/teacher/updates","label":"Åbn Nyt i LUP"}},

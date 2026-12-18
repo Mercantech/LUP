@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-18",
+  "title": "Søg i dine underviserværktøjer",
+  "description": "Åbn Underviserværktøjer i avatarmenuen. Vælg en kategori, eller søg efter fx logbog eller quiz. Under Holdværktøjer kan du vælge et hold og gå direkte til blandt andet afleveringer, grupper og holdkalender. Dit holdvalg bliver stående, når du skifter kategori.",
+  "link": { "path": "/teacher/tools", "label": "Åbn Underviserværktøjer" },
+  "after": { "id": "find-underviservaerktoejer", "alt": "Underviserværktøjer med søgefelt, kategorier og genveje til et fiktivt hold." },
+  "authors": ["Mathias"]
+}

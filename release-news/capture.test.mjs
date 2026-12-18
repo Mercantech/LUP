@@ -642,7 +642,12 @@ test('teacher results capture matches the fictional anonymous replies and only s
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 105);
+  assert.equal(scenarios.length, 106);
+  const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');
+  assert.equal(tools.route, '/teacher/tools');
+  assert.equal(tools.link.path, tools.route);
+  assert.equal(tools.ready, '.teacher-tools .teacher-hold-shortcuts a');
+  assert.ok(!tools.guest);
   const flashcards = scenarios.find(s => s.id === 'flashkort-h2');
   assert.equal(flashcards.route, '/flashkort');
   assert.equal(flashcards.link.path, flashcards.route);
