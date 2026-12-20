@@ -25,6 +25,9 @@ public sealed class LiveKnowledgeCheckClient(HttpClient http)
     public Task<LiveQuizState> AdvanceAsync(string code, LiveQuizAdvance request, CancellationToken ct = default) =>
         SendAsync<LiveQuizState>(HttpMethod.Post, $"{code}/advance", request, null, ct);
 
+    public Task<LiveQuizState> ExtendAsync(string code, LiveQuizExtend request, CancellationToken ct = default) =>
+        SendAsync<LiveQuizState>(HttpMethod.Post, $"{code}/extend", request, null, ct);
+
     public Task<LiveQuizState> EndAsync(string code, CancellationToken ct = default) =>
         SendAsync<LiveQuizState>(HttpMethod.Post, $"{code}/end", null, null, ct);
 
@@ -70,6 +73,7 @@ public sealed class LiveQuizException(HttpStatusCode status, string code) : Exce
         "live_full" => "Spillet er fyldt.",
         "live_finished" => "Spillet er afsluttet.",
         "live_question_closed" => "Dette spørgsmål er lukket.",
+        "live_time_limit" => "Der er allerede givet et minuts ekstra tid.",
         "live_already_answered" => "Dit svar er allerede gemt.",
         "live_invalid_answer" => "Vælg et gyldigt svar.",
         "live_no_players" => "Vent, til mindst én spiller er med.",

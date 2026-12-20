@@ -105,9 +105,14 @@ try {
   await button('Næste markerede (1)').click();
   await prompt.press('b');
   assert.equal(await page.getByRole('radio', { name: '2', exact: true }).isChecked(), true);
+  await button('Ryd valg').click();
+  assert.equal(await page.getByRole('radio', { name: '2', exact: true }).isChecked(), false);
+  await page.getByRole('progressbar', { name: '0 af 4 besvaret' }).waitFor();
+  await prompt.press('b');
   await page.getByRole('button', { name: 'Næste', exact: true }).click();
   await page.getByRole('checkbox', { name: '2', exact: true }).check();
   await page.getByRole('checkbox', { name: '4', exact: true }).check();
+  await page.getByText('2 valgt', { exact: true }).waitFor();
   await page.getByRole('status').filter({ hasText: /^Gemt$/ }).waitFor();
   await page.reload();
   await page.getByText('Spørgsmål 2 af 4', { exact: true }).waitFor();
@@ -121,6 +126,13 @@ try {
   await page.getByRole('button', { name: 'Næste', exact: true }).click();
   await page.getByRole('textbox', { name: 'Dit svar', exact: true }).fill('break');
   await page.getByRole('button', { name: 'Gå til aflevering', exact: true }).click();
+  const summary = page.getByRole('list', { name: 'Dine svar før aflevering' });
+  assert.equal(await summary.getByRole('listitem').count(), 4);
+  assert.match(await summary.innerText(), /break/);
+  assert.doesNotMatch(await summary.innerText(), /Facit|Forklaring/);
+  await summary.getByRole('button', { name: 'Spørgsmål 2', exact: true }).click();
+  assert.equal(await page.getByRole('checkbox', { name: '4', exact: true }).isChecked(), true);
+  await button('Se aflevering').click();
   await button('Se markerede').click();
   await button('Se aflevering').click();
   await page.getByRole('button', { name: 'Aflever', exact: true }).click();
@@ -134,6 +146,7 @@ try {
 
   assert.equal(await page.getByRole('button', { name: /^Øv fejl/ }).count(), 0);
   assert.equal(await resultRows.count(), 0);
+  assert.equal(await page.locator('.lup-knowledge-compare').count(), 0);
 
   attempt.score = 4;
   attempt.results = questions.map((question, index) => ({
@@ -147,14 +160,34 @@ try {
   }));
   await page.getByRole('button', { name: 'Opdatér resultat', exact: true }).click();
   await page.getByRole('heading', { name: '4 af 4 point', exact: true }).waitFor();
+  assert.equal(await resultRows.count(), 1);
+  await resultRows.getByRole('button', { name: 'Kopiér kode' }).waitFor();
+  const position = page.getByRole('progressbar', { name: 'Placering i gennemgangen' });
+  assert.equal(await position.getAttribute('value'), '1');
+  await prompt.press('ArrowRight');
+  assert.equal(await position.getAttribute('value'), '2');
+  await page.getByText('Hvilke værdier er lige?', { exact: true }).waitFor();
+  await prompt.press('ArrowLeft');
+  await button('Liste').click();
+  assert.equal(await resultRows.count(), 4);
   assert.match(await page.getByRole('link', { name: 'Læs mere', exact: true }).getAttribute('href'), /#loops$/);
   assert.match(await page.getByRole('link', { name: 'Løkkernes dokumentation', exact: true }).getAttribute('href'), /#loops$/);
+  assert.equal(await page.getByRole('link', { name: 'Løkkernes dokumentation', exact: true }).getAttribute('target'), '_blank');
   await page.getByText('Beskriver, hvordan løkken udskriver to.', { exact: true }).waitFor();
   const explanations = page.getByRole('list', { name: 'Forklaringer til svarmuligheder' });
   await explanations.getByRole('listitem').filter({ hasText: 'Forklaringen til det første valg.' }).waitFor();
   await explanations.getByRole('listitem').filter({ hasText: 'Forklaringen til det andet valg.' }).waitFor();
   assert.match(await page.locator('.lup-knowledge-feedback').innerText(), /Godt forklaret/);
   assert.equal(await page.getByRole('button', { name: 'Nyt forsøg', exact: true }).count(), 0);
+  await button('Vis spørgsmål 3 alene').click();
+  assert.equal(await resultRows.count(), 1);
+  await page.getByText('Er 8 et lige tal?', { exact: true }).waitFor();
+  await button('Kun forkerte (0)').click();
+  await page.getByText('Du havde ingen forkerte svar.').waitFor();
+  await button('Vis alle spørgsmål').click();
+  await button('Spørgsmål 1, korrekt, markeret').click();
+  assert.equal(await position.getAttribute('value'), '1');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
   await page.goto(pageUrl + '?forsog=' + attemptId);
   await page.getByRole('heading', { name: '4 af 4 point', exact: true }).waitFor();
@@ -170,6 +203,29 @@ try {
   attempt.score = 0;
   attempt.results = attempt.results.map(result => ({ ...result, correct: false, acceptedAnswers: [] }));
   await page.reload();
+  await button('Spørgsmål 2, forkert').click();
+  const comparison = page.locator('.lup-knowledge-compare');
+  assert.match(await comparison.locator('.is-incorrect').innerText(), /Dit svar[\s\S]*3/);
+  assert.match(await comparison.locator('.is-correct').innerText(), /Facit[\s\S]*2[\s\S]*4/);
+  const beforeSingle = requests;
+  await button('Øv dette spørgsmål').click();
+  await prompt.press('a');
+  await prompt.press('c');
+  await button('Tjek svar').click();
+  await button('Se resultat').click();
+  await page.getByRole('heading', { name: '1 af 1 rigtige i øverunden' }).waitFor();
+  await button('Tilbage til spørgsmålet').click();
+  await page.getByText('Hvilke værdier er lige?', { exact: true }).waitFor();
+  assert.equal(await position.getAttribute('value'), '2');
+  assert.equal(requests, beforeSingle);
+  await button('Spørgsmål 4, forkert').click();
+  assert.equal(await button('Øv dette spørgsmål').count(), 0);
+  await button('Markér til senere').click();
+  await button('Markerede (2)').click();
+  await button('Markeret').click();
+  assert.equal(await resultRows.count(), 1);
+  await button('Alle spørgsmål').click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await button('Øv fejl (3)').click();
   const before = requests;
   await prompt.press('a');
@@ -209,9 +265,32 @@ try {
   await button('Se resultat').click();
   await page.getByRole('heading', { name: '3 af 4 rigtige i øverunden' }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  // Long published quizzes can be searched without revising the attempt.
+  for (let i = 5; i <= 25; i++) {
+    const id = 'q' + i;
+    questions.push({ ...questions[2], id, prompt: 'Eksempel ' + i });
+    attempt.answers.push({ questionId: id, selectedOptions: [0] });
+    attempt.results.push({ ...attempt.results[2], questionId: id, correct: true });
+  }
+  publication.questionCount = questions.length;
+  attempt.score = 21;
+  await page.reload();
+  await button('Liste').click();
+  const search = page.getByRole('searchbox', { name: 'Søg i spørgsmål' });
+  await search.fill('eksempel 2');
+  assert.equal(await resultRows.count(), 6);
+  await button('Vis spørgsmål 25 alene').click();
+  assert.equal(await position.getAttribute('value'), '6');
+  await button('Vis liste').click();
+  assert.equal(await search.inputValue(), 'eksempel 2');
+  assert.equal(await resultRows.count(), 6);
+  await search.fill('intet resultat');
+  await button('Vis alle spørgsmål').click();
+  assert.equal(await resultRows.count(), 25);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   assert.equal(submitted, 1);
   assert.deepEqual(pageErrors, []);
-  console.log('Videnstjek på mobil bestod de fire spørgsmålstyper, markeringer, genindlæsning, aflevering, frigivet feedback og lokale øverunder.');
+  console.log('Videnstjek på mobil bestod fire spørgsmålstyper, markeringer, genindlæsning, aflevering, frigivelse, gennemgang, søgning og lokale øverunder.');
 } finally {
   await browser.close();
 }

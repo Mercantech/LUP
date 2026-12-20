@@ -310,6 +310,53 @@ function readMarks(attempt: Attempt) {
   return new Set<string>();
 }
 
+function useMarks(attempt: Attempt) {
+  const [marked, setMarked] = useState(() => readMarks(attempt));
+  function toggleMark(id: string) {
+    const next = new Set(marked);
+    if (!next.delete(id)) next.add(id);
+    setMarked(next);
+    const key = 'lup-knowledge-marks:' + attempt.id;
+    try {
+      if (next.size) sessionStorage.setItem(key, JSON.stringify([...next]));
+      else sessionStorage.removeItem(key);
+    } catch { /* Keep the marks in memory even in private browsers. */ }
+  }
+  return { marked, toggleMark };
+}
+
+function MarkButton({ active, onClick, disabled }: { active: boolean; onClick: () => void; disabled?: boolean }) {
+  return <button type="button" className="lup-knowledge-flag" aria-pressed={active} onClick={onClick} disabled={disabled}
+    title={active ? 'Fjern markering' : 'Markér til senere'}>
+    <Bookmark /><span>{active ? 'Markeret' : 'Markér til senere'}</span>
+  </button>;
+}
+
+// Keep the current number visible in a long, independently scrolling desktop overview.
+function useOverview(index: number) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav || nav.scrollHeight <= nav.clientHeight) return;
+    const current = nav.querySelector('[aria-current="step"]')?.getBoundingClientRect();
+    if (!current) return;
+    const bounds = nav.getBoundingClientRect();
+    if (current.top < bounds.top || current.bottom > bounds.bottom) {
+      nav.scrollTop += current.top - bounds.top - (nav.clientHeight - current.height) / 2;
+    }
+  }, [index]);
+  return ref;
+}
+
+function AnswerSummary({ question, answer }: { question: Question; answer?: Answer }) {
+  if (!answer || !answered(answer)) return <span className="lup-knowledge-empty">Ikke besvaret</span>;
+  if (question.kind === 'short') return <QuestionText text={answer.text ?? ''} />;
+  const options = optionsOf(question);
+  return <>{answer.selectedOptions.map(index => <span className="lup-knowledge-choice" key={index}>
+    <span>{String.fromCharCode(65 + index)}</span><QuestionText text={options[index] ?? ''} />
+  </span>)}</>;
+}
+
 function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
   initialAttempt: Attempt; api: CheckApi; onAttempt: (attempt: Attempt) => void; openUrl?: string; practice: boolean;
 }) {
@@ -330,8 +377,8 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
   const checkPending = useRef(false);
   const live = useRef(true);
   const standalone = !openUrl;
-  const [marked, setMarked] = useState(() => readMarks(initialAttempt));
-  const overview = useRef<HTMLElement>(null);
+  const { marked, toggleMark } = useMarks(initialAttempt);
+  const overview = useOverview(draft.questionIndex);
   const focusNext = useRef(standalone);
   const focusFeedback = useRef(false);
   const prompt = useRef<HTMLDivElement>(null);
@@ -540,17 +587,6 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
   const markedIndex = initialAttempt.questions.findIndex((q, index) => index > draft.questionIndex && marked.has(q.id));
   const nextMarked = markedIndex >= 0 ? markedIndex : initialAttempt.questions.findIndex(q => marked.has(q.id));
 
-  function toggleMark() {
-    const next = new Set(marked);
-    if (!next.delete(question.id)) next.add(question.id);
-    setMarked(next);
-    const key = 'lup-knowledge-marks:' + initialAttempt.id;
-    try {
-      if (next.size) sessionStorage.setItem(key, JSON.stringify([...next]));
-      else sessionStorage.removeItem(key);
-    } catch { /* Keep the marks in memory even in private browsers. */ }
-  }
-
   function confirmSubmission() {
     focusNext.current = true;
     setConfirming(true);
@@ -586,10 +622,7 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
         aria-busy={checking || undefined} onKeyDown={standalone && !disabled && !confirming
           ? event => answerShortcut(event, question, selected, locked, choose, primaryAction) : undefined}>
         {standalone && !confirming && <div className="lup-knowledge-tools">
-          <button type="button" className="lup-knowledge-flag" aria-pressed={marked.has(question.id)}
-            onClick={toggleMark} disabled={disabled}>
-            <Bookmark />{marked.has(question.id) ? 'Markeret' : 'Markér til senere'}
-          </button>
+          <MarkButton active={marked.has(question.id)} onClick={() => toggleMark(question.id)} disabled={disabled} />
           <button type="button" className="lup-knowledge-show-nav" onClick={() => {
             const current = overview.current?.querySelector<HTMLButtonElement>('[aria-current="step"]');
             current?.focus();
@@ -613,6 +646,21 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
               {submitting ? 'Afleverer…' : 'Aflever'}
             </button>
           </div>
+          {standalone && <ol className="lup-knowledge-before-submit" aria-label="Dine svar før aflevering">
+            {initialAttempt.questions.map((item, index) => {
+              const answer = draft.answers.find(value => value.questionId === item.id);
+              return <li key={item.id}>
+                <div>
+                  <button type="button" className="lup-knowledge-jump" disabled={disabled} onClick={() => move(index)}>
+                    Spørgsmål {index + 1}{marked.has(item.id) && <span className="lup-knowledge-marked"><Bookmark />Markeret</span>}
+                  </button>
+                  {practice && answer && !resultsById.has(item.id) && <span className="lup-knowledge-empty">Mangler tjek</span>}
+                </div>
+                <div className="lup-knowledge-preview"><QuestionText text={item.prompt} /></div>
+                <AnswerSummary question={item} answer={answer} />
+              </li>;
+            })}
+          </ol>}
         </> : <>
           <AnswerFields question={question} selected={selected} disabled={disabled} locked={locked} shortcuts={standalone}
             result={practice ? questionResult : undefined} choose={choose}
@@ -658,6 +706,9 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
             </li>;
           })}
         </ol>
+        <p className="lup-knowledge-remaining">{missing === -1
+          ? practice ? 'Alle svar er tjekket' : 'Alle spørgsmål er besvaret'
+          : practice ? `Du mangler at tjekke ${count - finishedCount} svar` : `Du mangler at besvare ${count - finishedCount} spørgsmål`}</p>
         {nextMarked !== -1 && (nextMarked !== draft.questionIndex || confirming) && <button type="button" className="lup-knowledge-jump" disabled={disabled}
           onClick={() => move(nextMarked)}>Næste markerede ({marked.size})</button>}
         {!confirming && missing !== -1 && missing !== draft.questionIndex && <button type="button" className="lup-knowledge-jump"
@@ -708,14 +759,25 @@ function AnswerFields({ question, selected, result, choose, locked, disabled = f
   locked: boolean; disabled?: boolean; shortcuts: boolean; onBlur?: () => void;
 }) {
   const fieldId = useId();
-  if (question.kind === 'short') return <label className="lup-knowledge-short">Dit svar
+  if (question.kind === 'short') return <label className="lup-knowledge-short">
+    <span>Dit svar{shortcuts && !locked && <span aria-hidden="true">{selected?.text?.length ?? 0} / 1000</span>}</span>
     <textarea rows={3} maxLength={1000} value={selected?.text ?? ''} disabled={disabled || locked}
       onChange={event => choose({ questionId: question.id, selectedOptions: [], text: event.target.value }, 350)}
       onBlur={onBlur} />
   </label>;
 
   return <fieldset className="lup-knowledge-options" disabled={disabled || locked}>
-    <legend>{locked ? 'Svarmuligheder' : question.kind === 'multiple' ? 'Vælg alle korrekte svar' : 'Vælg ét svar'}</legend>
+    <legend>{locked ? 'Svarmuligheder' : question.kind === 'multiple' ? 'Vælg alle korrekte svar' : 'Vælg ét svar'}
+      {shortcuts && !locked && <span>
+        {question.kind === 'multiple' && <span>{selected?.selectedOptions.length ?? 0} valgt</span>}
+        {!!selected?.selectedOptions.length && <button type="button" className="lup-knowledge-jump" disabled={disabled}
+          onClick={event => {
+            const first = event.currentTarget.closest('fieldset')?.querySelector('input');
+            choose({ questionId: question.id, selectedOptions: [], text: null });
+            first?.focus();
+          }}>Ryd valg</button>}
+      </span>}
+    </legend>
     {optionsOf(question).map((option, index) => {
       const checked = selected?.selectedOptions.includes(index) ?? false;
       const letter = String.fromCharCode(65 + index);
@@ -743,7 +805,7 @@ function AnswerFeedback({ question, review, answer, heading }: {
       <h3 id={id} tabIndex={-1} ref={heading}>{review.correct ? 'Korrekt' : 'Forkert'}</h3>
     </div>
     <div className="lup-knowledge-feedback-body">
-      <ReviewDetails question={question} review={review} answer={answer} immediate />
+      <ReviewDetails question={question} review={review} answer={answer} immediate compare />
     </div>
   </section>;
 }
@@ -798,18 +860,23 @@ function learnMore(value: string | null | undefined): URL | null {
   }
 }
 
-function OptionExplanations({ items }: { items: { option: string; explanation: string; index: number }[] }) {
+function OptionExplanations({ items, review, answer }: {
+  items: { option: string; explanation: string; index: number }[]; review?: Review; answer?: Answer;
+}) {
   if (!items.length) return null;
   return <ul className="lup-knowledge-option-explanations" aria-label="Forklaringer til svarmuligheder">
-    {items.map(({ option, explanation, index }) => <li key={index}>
-      <strong><QuestionText text={option} /></strong>
-      <p><QuestionText text={explanation} /></p>
-    </li>)}
+    {items.map(({ option, explanation, index }) => {
+      const state = review?.correctOptions.includes(index) ? 'is-correct' : answer?.selectedOptions.includes(index) ? 'is-incorrect' : '';
+      return <li key={index} className={state}>
+        <strong>{review && <span>{String.fromCharCode(65 + index)} · </span>}<QuestionText text={option} /></strong>
+        <p><QuestionText text={explanation} copyCode={Boolean(review)} /></p>
+      </li>;
+    })}
   </ul>;
 }
 
-function ReviewDetails({ question, review, answer, immediate = false }: {
-  question: Question; review: Review; answer?: Answer; immediate?: boolean;
+function ReviewDetails({ question, review, answer, immediate = false, compare = false }: {
+  question: Question; review: Review; answer?: Answer; immediate?: boolean; compare?: boolean;
 }) {
   const options = optionsOf(question);
   const selection = answer?.text || answer?.selectedOptions.map(index => options[index]).filter(Boolean).join(', ');
@@ -824,18 +891,35 @@ function ReviewDetails({ question, review, answer, immediate = false }: {
   const shownExplanations = immediate ? allExplanations.filter(item => relevant.has(item.index)) : allExplanations;
   const otherExplanations = immediate ? allExplanations.filter(item => !relevant.has(item.index)) : [];
 
+  const showKey = expected && (!review.correct || expected !== selection);
+
   return <>
-    {selection && <p className="lup-knowledge-answer-row"><strong>Dit svar</strong> <QuestionText text={selection} /></p>}
-    {expected && (!review.correct || expected !== selection) && <p className="lup-knowledge-answer-row"><strong>Facit</strong> <QuestionText text={expected} /></p>}
-    {review.explanation && <p><QuestionText text={review.explanation} /></p>}
-    <OptionExplanations items={shownExplanations} />
+    {compare ? <div className="lup-knowledge-compare">
+      <div className={review.correct ? 'is-correct' : 'is-incorrect'}>
+        <strong>Dit svar</strong>
+        <AnswerSummary question={question} answer={answer} />
+      </div>
+      {showKey && <div className="is-correct">
+        <strong>{review.acceptedAnswers.length > 1 ? 'Godkendte svar' : 'Facit'}</strong>
+        {question.kind === 'short' ? review.acceptedAnswers.map((text, index) => <QuestionText key={index} text={text} />)
+          : <AnswerSummary question={question} answer={{ questionId: question.id, text: null, selectedOptions: review.correctOptions }} />}
+      </div>}
+    </div> : <>
+      {selection && <p className="lup-knowledge-answer-row"><strong>Dit svar</strong> <QuestionText text={selection} /></p>}
+      {showKey && <p className="lup-knowledge-answer-row"><strong>Facit</strong> <QuestionText text={expected} /></p>}
+    </>}
+    {review.explanation && <p className="lup-knowledge-explanation">
+      {compare && <strong>Forklaring</strong>}<QuestionText text={review.explanation} copyCode={compare} />
+    </p>}
+    <OptionExplanations items={shownExplanations} review={compare ? review : undefined} answer={compare ? answer : undefined} />
     {otherExplanations.length > 0 && <details className="lup-knowledge-extra-explanations">
       <summary>Se forklaringer til de øvrige svar</summary>
       <OptionExplanations items={otherExplanations} />
     </details>}
     {review.comment && <p className="lup-knowledge-feedback"><strong>Underviserens kommentar</strong> {review.comment}</p>}
     {link && <div className="lup-knowledge-source">
-      <a href={link.href} rel={link.origin === window.location.origin ? undefined : 'noreferrer'}>{review.learnMoreTitle || 'Læs mere'}</a>
+      <a href={link.href} target={compare ? '_blank' : undefined} title={compare ? 'Åbner i en ny fane' : undefined}
+        rel={link.origin === window.location.origin ? 'noopener' : 'noreferrer'}>{review.learnMoreTitle || 'Læs mere'}</a>
       {review.learnMoreDescription && <p>{review.learnMoreDescription}</p>}
     </div>}
   </>;
@@ -920,27 +1004,85 @@ export function Rehearsal({ items, onExit, exitLabel = 'Tilbage til resultatet' 
   </section>;
 }
 
+type ReviewFilter = 'all' | 'wrong' | 'marked';
+
 function AttemptReview({ attempt, actions, inline }: { attempt: Attempt; actions: ReactNode; inline: boolean }) {
-  const [filter, setFilter] = useState<'all' | 'wrong' | 'marked'>('all');
-  const [marked] = useState(() => readMarks(attempt));
-  const [rehearsing, setRehearsing] = useState(false);
+  const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [query, setQuery] = useState('');
+  const [single, setSingle] = useState(!inline);
+  const [currentId, setCurrentId] = useState<string>();
+  const { marked, toggleMark } = useMarks(attempt);
+  const [rehearsing, setRehearsing] = useState<'all' | 'one'>();
   const heading = useRef<HTMLHeadingElement>(null);
+  const activePrompt = useRef<HTMLDivElement>(null);
+  const focusQuestion = useRef(false);
+
   const results = attempt.status === 'graded' ? attempt.results : null;
-  const wrongCount = results?.filter(result => !result.correct).length ?? 0;
-  const reviews = new Map(results?.map(item => [item.questionId, item]));
-  const mistakes = attempt.questions.flatMap(question => {
-    const result = reviews.get(question.id);
-    return result && canRehearse({ question, result }) ? [{ question, result }] : [];
+  const rows = useMemo(() => {
+    const reviews = new Map(results?.map(item => [item.questionId, item]));
+    const answers = new Map(attempt.answers.map(item => [item.questionId, item]));
+    return attempt.questions.flatMap((question, index) => {
+      const result = reviews.get(question.id);
+      if (!result) return [];
+      return [{ question, index, result, answer: answers.get(question.id) }];
+    });
+  }, [attempt, results]);
+  const wrongCount = rows.filter(row => !row.result.correct).length;
+  const mistakes = rows.filter(canRehearse);
+  const percent = rows.length ? Math.round((rows.length - wrongCount) / rows.length * 100) : 0;
+  const term = query.trim().toLocaleLowerCase('da');
+  const visible = rows.filter(({ question, result }) => {
+    if (filter === 'wrong' && result.correct || filter === 'marked' && !marked.has(question.id)) return false;
+    return !term || question.prompt.toLocaleLowerCase('da').includes(term);
   });
-  const percent = results?.length ? Math.round((results.length - wrongCount) / results.length * 100) : 0;
+  const position = Math.max(0, visible.findIndex(row => row.question.id === currentId));
+  const active = visible[position];
+  const overview = useOverview(single && !rehearsing ? position : -1);
 
   useEffect(() => {
-    if (!inline && !rehearsing) heading.current?.focus();
+    if (!inline && !rehearsing && !focusQuestion.current) heading.current?.focus();
   }, [inline, rehearsing]);
 
-  if (rehearsing && mistakes.length) return <Rehearsal items={mistakes} onExit={() => setRehearsing(false)} />;
+  useEffect(() => {
+    if (rehearsing || !focusQuestion.current) return;
+    focusQuestion.current = false;
+    const target = activePrompt.current ?? heading.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  });
 
-  return <div className="lup-knowledge-result">
+  if (rehearsing) return <Rehearsal items={rehearsing === 'one' ? [active] : mistakes}
+    exitLabel={rehearsing === 'one' ? 'Tilbage til spørgsmålet' : 'Tilbage til resultatet'}
+    onExit={() => {
+      focusQuestion.current = rehearsing === 'one';
+      setRehearsing(undefined);
+    }} />;
+
+  function select(index: number, asSingle = true) {
+    const row = visible[index];
+    if (!row) return;
+    focusQuestion.current = true;
+    setCurrentId(row.question.id);
+    setSingle(asSingle);
+    if (row === active && asSingle === single) {
+      focusQuestion.current = false;
+      activePrompt.current?.focus();
+    }
+  }
+
+  function browse(event: KeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || !(event.target instanceof HTMLElement) || event.target.closest('input, textarea, select, [contenteditable]')
+      || !window.getSelection()?.isCollapsed) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      select(position + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  }
+
+  const next = position + 1 < visible.length;
+  const many = visible.length > 1;
+  return <div className="lup-knowledge-result" onKeyDown={single && many ? browse : undefined}>
     <div className={inline ? undefined : 'lup-knowledge-result-heading'}>
       {!inline && results && <div className="lup-knowledge-score" aria-hidden="true">
         <svg viewBox="0 0 42 42">
@@ -954,12 +1096,12 @@ function AttemptReview({ attempt, actions, inline }: { attempt: Attempt; actions
           {attempt.score == null || !results ? 'Afleveret' : `${attempt.score} af ${attempt.questions.length} point`}
         </h3>
         {!inline && results && <dl className="lup-knowledge-result-totals">
-          <div className="is-correct"><dt>Korrekte</dt><dd>{results.length - wrongCount}</dd></div>
+          <div className="is-correct"><dt>Korrekte</dt><dd>{rows.length - wrongCount}</dd></div>
           <div className="is-incorrect"><dt>Forkerte</dt><dd>{wrongCount}</dd></div>
         </dl>}
       </div>
       {!inline && <div className="lup-knowledge-result-actions">
-        {mistakes.length > 0 && <button type="button" className="action" onClick={() => setRehearsing(true)}>
+        {mistakes.length > 0 && <button type="button" className="action" onClick={() => setRehearsing('all')}>
           Øv fejl ({mistakes.length})
         </button>}
         {actions}
@@ -971,29 +1113,84 @@ function AttemptReview({ attempt, actions, inline }: { attempt: Attempt; actions
       {wrongCount > 0 && <p className="lup-knowledge-meta">{mistakes.length > 0 && 'Øv fejl uden at bruge et nyt forsøg. '}
         {wrongCount > mistakes.length && 'Manuelt bedømte svar kan kun gennemgås.'}
       </p>}
-      <div className="lup-knowledge-review-filters" role="group" aria-label="Vis spørgsmål i gennemgangen">
-        <button className="secondary" type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Alle spørgsmål</button>
-        <button className="secondary" type="button" aria-pressed={filter === 'wrong'} onClick={() => setFilter('wrong')}>Kun forkerte ({wrongCount})</button>
-        {marked.size > 0 && <button className="secondary" type="button" aria-pressed={filter === 'marked'}
-          onClick={() => setFilter('marked')}>Markerede ({marked.size})</button>}
+      <div className="lup-knowledge-review-toolbar">
+        <div className="lup-knowledge-review-filters" role="group" aria-label="Vis spørgsmål i gennemgangen">
+          <button className="secondary" type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Alle spørgsmål</button>
+          <button className="secondary" type="button" aria-pressed={filter === 'wrong'} onClick={() => setFilter('wrong')}>Kun forkerte ({wrongCount})</button>
+          {marked.size > 0 && <button className="secondary" type="button" aria-pressed={filter === 'marked'}
+            onClick={() => setFilter('marked')}>Markerede ({marked.size})</button>}
+        </div>
+        {rows.length > 6 && <input type="search" aria-label="Søg i spørgsmål" placeholder="Søg i spørgsmål"
+          value={query} onChange={event => setQuery(event.target.value)} />}
+        {rows.length > 1 && <div className="lup-knowledge-view-mode" role="group" aria-label="Visning">
+          <button type="button" aria-pressed={single} onClick={() => setSingle(true)}>Ét ad gangen</button>
+          <button type="button" aria-pressed={!single} onClick={() => setSingle(false)}>Liste</button>
+        </div>}
       </div>
+      {!active && <div className="lup-knowledge-empty-results">
+        <p role="status">{filter === 'wrong' && !wrongCount ? 'Du havde ingen forkerte svar.' : 'Ingen spørgsmål matcher dit valg.'}</p>
+        <button type="button" className="secondary" onClick={() => { setFilter('all'); setQuery(''); }}>Vis alle spørgsmål</button>
+      </div>}
     </>}
-    {filter === 'wrong' && wrongCount === 0 && <p role="status">Du havde ingen forkerte svar.</p>}
-    {results && (filter !== 'wrong' || wrongCount > 0) && <ol className="lup-knowledge-review">
-      {attempt.questions.map((question, index) => {
-        const review = reviews.get(question.id);
-        if (!review || filter === 'wrong' && review.correct || filter === 'marked' && !marked.has(question.id)) return null;
-        const answer = attempt.answers.find(item => item.questionId === question.id);
-        return <li key={question.id} value={index + 1}>
-          <p className={review.correct ? 'lup-knowledge-correct' : 'lup-knowledge-incorrect'}>
-            {review.correct ? 'Korrekt' : 'Forkert'}
-            {!inline && marked.has(question.id) && <span className="lup-knowledge-marked"><Bookmark />Markeret</span>}
-          </p>
-          <div className="lup-knowledge-prompt"><QuestionText text={question.prompt} /></div>
-          <ReviewDetails question={question} review={review} answer={answer} />
-        </li>;
-      })}
-    </ol>}
+    {active && <div className={single ? 'lup-knowledge-workspace lup-knowledge-review-focus' : undefined}>
+      <ol className="lup-knowledge-review">
+        {(single ? [active] : visible).map(({ question, result, answer, index }, rowIndex) => {
+          const selected = question.id === active.question.id;
+          const status = <span className={result.correct ? 'lup-knowledge-correct' : 'lup-knowledge-incorrect'}>
+            {!inline && <span aria-hidden="true">{result.correct ? '✓ ' : '× '}</span>}
+            {result.correct ? 'Korrekt' : 'Forkert'}
+          </span>;
+          return <li key={question.id} value={index + 1}>
+            {inline ? <p>{status}</p> : <div className="lup-knowledge-review-label">
+              <strong>Spørgsmål {index + 1}{single && visible.length === rows.length && ` af ${rows.length}`}</strong>{status}
+              <MarkButton active={marked.has(question.id)} onClick={() => {
+                if (filter === 'marked') {
+                  focusQuestion.current = true;
+                  if (marked.size === 1) setFilter('all');
+                  else {
+                    const removing = single ? position : rowIndex;
+                    setCurrentId((visible[removing + 1] ?? visible[removing - 1])?.question.id);
+                  }
+                }
+                toggleMark(question.id);
+              }} />
+              {!single && <button type="button" className="lup-knowledge-jump" onClick={() => select(rowIndex)}
+                aria-label={`Vis spørgsmål ${index + 1} alene`}>Vis alene</button>}
+              {single && many && <button type="button" className="lup-knowledge-show-nav" onClick={() => {
+                overview.current?.querySelector<HTMLButtonElement>('[aria-current="step"]')?.focus();
+              }}>Oversigt</button>}
+            </div>}
+            <div className="lup-knowledge-prompt" ref={selected ? activePrompt : undefined} tabIndex={inline ? undefined : -1}>
+              <QuestionText text={question.prompt} copyCode={!inline} />
+            </div>
+            <ReviewDetails question={question} review={result} answer={answer} compare={!inline} />
+            {single && (many || canRehearse({ question, result })) && <div className="lup-knowledge-actions">
+              {many && <button type="button" className="secondary" disabled={!position}
+                aria-keyshortcuts="ArrowLeft" onClick={() => select(position - 1)}>Forrige</button>}
+              {canRehearse({ question, result }) && <button type="button" className="lup-knowledge-jump"
+                onClick={() => setRehearsing('one')}>Øv dette spørgsmål</button>}
+              {many && <button type="button" className="action" onClick={() => select(next ? position + 1 : position, next)}
+                aria-keyshortcuts={next ? 'ArrowRight' : undefined}>{next ? 'Næste' : 'Vis liste'}</button>}
+            </div>}
+          </li>;
+        })}
+      </ol>
+      {single && many && <nav ref={overview} className="lup-knowledge-question-nav" aria-label="Gennemgang">
+        <h3>Gennemgang <span>{position + 1} af {visible.length}</span></h3>
+        <progress className="lup-knowledge-progress" max={visible.length} value={position + 1} aria-label="Placering i gennemgangen" />
+        <ol>
+          {visible.map(({ question, result, index }, i) => <li key={question.id}>
+            <button type="button" aria-current={position === i ? 'step' : undefined}
+              aria-label={`Spørgsmål ${index + 1}, ${result.correct ? 'korrekt' : 'forkert'}${marked.has(question.id) ? ', markeret' : ''}`}
+              className={`is-answered ${result.correct ? 'is-correct' : 'is-incorrect'}`} onClick={() => select(i)}>
+              {index + 1}<span aria-hidden="true">{result.correct ? '✓' : '×'}</span>
+              {marked.has(question.id) && <Bookmark />}
+            </button>
+          </li>)}
+        </ol>
+        <p className="lup-knowledge-key-hint"><kbd>←</kbd> <kbd>→</kbd> Skift spørgsmål</p>
+      </nav>}
+    </div>}
     {inline && <div className="lup-knowledge-actions">{actions}</div>}
   </div>;
 }

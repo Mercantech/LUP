@@ -61,6 +61,8 @@ try {
   await host.getByRole('link', { name: 'Start klassespil', exact: true }).click();
   await host.getByLabel('Videnstjek', {exact: true}).selectOption({ label: name });
   await host.getByLabel('Tid pr. spørgsmål').selectOption('60');
+  await host.getByRole('checkbox', { name: 'Hastighedsbonus' }).uncheck();
+  await capture(host, '00-setup');
   await host.getByRole('button', { name: 'Åbn lobby' }).click();
   await host.waitForURL(url => /^\/videnstjek\/live\/\d{6}\/vaert$/.test(url.pathname));
   const code = new URL(host.url()).pathname.split('/')[3];
@@ -68,16 +70,22 @@ try {
   const qr = host.getByRole('img', { name: 'Scan QR-koden for at åbne spillet' });
   await qr.waitFor();
   assert.match(await qr.getAttribute('src'), /^data:image\/png;base64,/);
+  await host.getByRole('button', { name: 'Fuld skærm', exact: true }).click();
+  await host.locator('.live-game-bar').waitFor({ state: 'hidden' });
+  await host.getByRole('button', { name: 'Luk fuld skærm', exact: true }).click();
+  await host.locator('.live-game-bar').waitFor({ state: 'visible' });
   assert.equal((await request(statePath)).status, 404);
   assert.equal((await request(statePath + '/advance', { method: 'POST', identity: pupil,
     body: { phase: 'lobby', questionIndex: -1 } })).status, 403);
 
   await alice.goto(origin + '/spil');
-  await alice.getByLabel('PIN-kode').fill(code);
+  await alice.getByLabel('PIN-kode').fill(code.slice(0, 3) + ' ' + code.slice(3));
+  await capture(alice, '00-entry');
   await alice.getByRole('button', { name: 'Fortsæt', exact: true }).click();
   await bo.goto(origin + '/spil/' + code);
   await join(alice, 'Ada');
   await join(bo, 'Bo');
+  await capture(bo, '01-student-lobby');
 
   await host.getByRole('button', { name: 'Fjern Bo', exact: true }).waitFor();
   await host.getByRole('button', { name: 'Luk for nye deltagere' }).click();
@@ -89,12 +97,19 @@ try {
 
   await host.getByRole('button', { name: 'Start spil' }).click();
   await alice.getByRole('heading', { name: questions[0].prompt, exact: true }).waitFor();
+  const extended = host.waitForResponse(response => response.url().endsWith(statePath + '/extend'));
+  await host.getByRole('button', { name: '+15 sekunder' }).click();
+  assert.equal((await extended).status(), 200);
+  await capture(host, '02-host-question');
   await capture(alice, '02-player-question');
   await choices(alice).getByRole('button', { name: 'Fem', exact: true }).click();
   await alice.getByRole('heading', { name: 'Svaret er låst' }).waitFor();
   const playerToken = await alice.evaluate(code => window.lupLive.getPlayerToken(code), code);
   const locked = await (await request(statePath, { playerToken })).json();
   assert.equal(locked.phase, 'question');
+  assert.equal(locked.extraSeconds, 15);
+  assert.equal(locked.speedBonus, false);
+  assert.equal(locked.recap, null);
   assert.equal(locked.reveal, null);
   assert.equal(locked.personal.correct, null);
   assert.deepEqual(locked.personal.selectedOptions, [1]);
@@ -104,6 +119,8 @@ try {
   await host.getByRole('heading', { name: 'Facit', exact: true }).waitFor();
   await alice.getByRole('heading', { name: 'Helt rigtigt!' }).waitFor();
   await bo.getByRole('heading', { name: 'Forkert svar' }).waitFor();
+  await capture(bo, '02-player-reveal');
+  await capture(host, '02-host-reveal');
   assert.equal((await request(statePath + '/advance', { method: 'POST', identity: teacher,
     body: { phase: 'question', questionIndex: 0 } })).status, 409);
   await host.getByRole('button', { name: 'Vis pointtavlen' }).click();
@@ -117,7 +134,6 @@ try {
   await alice.getByRole('heading', { name: 'Svaret er låst' }).waitFor();
   await host.getByRole('button', { name: 'Vis facit' }).click();
   await bo.getByRole('heading', { name: 'Tiden er gået' }).waitFor();
-  await host.getByRole('button', { name: 'Vis pointtavlen' }).click();
   await host.getByRole('button', { name: 'Næste spørgsmål' }).click();
   await alice.getByLabel('Dit svar', {exact: true}).fill('42');
   await alice.getByRole('button', { name: 'Lås svar' }).click();
@@ -127,16 +143,37 @@ try {
   await host.getByRole('button', { name: 'Vis podiet' }).click();
   await host.getByRole('heading', { name: 'Podiet', exact: true }).waitFor();
   await alice.getByRole('heading', { name: 'Spillet er slut' }).waitFor();
+  await host.getByRole('heading', { name: 'Klassens svar' }).waitFor();
   await capture(host, '04-podie');
+  await host.getByLabel('Sortér spørgsmål').selectOption('played');
+  assert.match(await host.locator('.live-host-review-round summary').last().innerText(), /efter 41/);
+  await host.getByLabel('Sortér spørgsmål').selectOption('hardest');
+  await bo.getByRole('heading', { name: 'Dine svar' }).waitFor();
+  await capture(bo, '04-student');
+  await bo.getByRole('checkbox', { name: /Kun fejl og ubesvarede/ }).check();
+  assert.equal(await bo.locator('.player-review-item').count(), 2);
+  await bo.locator('.player-review-item summary').first().click();
+  await bo.locator('.player-review-item[open] .player-correct-answer').getByText(/Fem/).waitFor();
+  await host.locator('.live-host-review-round summary').first().click();
+  await capture(host, '05-host-review');
+  await capture(bo, '05-student-review');
   const final = await (await request(statePath, { identity: teacher })).json();
   assert.equal(final.phase, 'finished');
   assert.deepEqual(final.standings.map(row => row.nickname), ['Ada', 'Bo']);
-  assert.ok(final.standings[0].score > final.standings[1].score);
+  assert.deepEqual(final.standings.map(row => row.score), [3000, 1000]);
+  assert.deepEqual(final.recap.map(row => row.correctCount), [1, 1, 2]);
+  assert.ok(final.recap.every(row => row.response === null));
+  await alice.reload();
+  await alice.getByRole('heading', { name: 'Dine svar' }).waitFor();
+  assert.equal(await alice.locator('.player-review-item.is-correct').count(), 3);
+  for (const page of [host, bo, alice]) {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
 } finally {
   await browser.close();
 }
 
-console.log('Klassespil bestod med en underviser, to gæster, gemt svar efter genindlæsning, alle svartyper og podie.');
+console.log('Klassespil bestod med to gæster, ekstratid, faste point, genindlæsning, alle svartyper, podie og personlig gennemgang.');
 
 async function open(viewport) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
@@ -158,5 +195,7 @@ async function join(page, nickname) {
 }
 
 async function capture(page, file) {
-  if (artifacts) await page.screenshot({ path: resolve(artifacts, file + '.png'), animations: 'disabled' });
+  if (!artifacts) return;
+  await page.locator('.live-game img').evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+  await page.screenshot({ path: resolve(artifacts, file + '.png'), animations: 'disabled' });
 }

@@ -13,53 +13,64 @@
     @if (_restoring)
     {
         <section class="live-game-panel player-entry" aria-busy="true">
-            <h1>Klassespil</h1>
-            <p role="status">Åbner din plads i spillet…</p>
+            <img class="player-mascot" src="@Mascot("controller")" width="180" height="180" alt="" />
+            <div>
+                <h1>Klassespil</h1>
+                <p role="status">Åbner din plads i spillet…</p>
+            </div>
         </section>
     }
     else if (_state is null)
     {
         <section class="live-game-panel player-entry">
-            <header>
-                <h1>@(_roomCode is null ? "Deltag i klassespillet" : "Hvad vil du hedde?")</h1>
+            <img class="player-mascot" src="@Mascot(_roomCode is null ? "controller" : "hello")" width="180" height="180" alt="" />
+            <div class="player-entry-body">
                 @if (_roomCode is null)
                 {
-                    <p>Brug PIN-koden fra tavlen.</p>
+                    <header>
+                        <h1>Deltag i klassespillet</h1>
+                        <p>Indtast koden fra tavlen, eller scan QR-koden med kameraet på din mobil.</p>
+                    </header>
+                    <form class="player-form" @onsubmit="OpenRoom" @onsubmit:preventDefault>
+                        <label for="player-code">PIN-kode</label>
+                        <input id="player-code" class="player-code-input" type="text" inputmode="numeric" autocomplete="off"
+                               placeholder="6 cifre" required maxlength="12" spellcheck="false" @bind="_typedCode" @bind:event="oninput" />
+                        @if (_entryError is not null) { <p class="player-error" role="alert">@_entryError</p> }
+                        <button class="live-game-button is-primary" type="submit">Fortsæt <UiIcon Name="arrow" /></button>
+                    </form>
                 }
                 else
                 {
-                    <p>Dit kaldenavn vises på tavlen.</p>
+                    <header>
+                        <p class="player-pin"><UiIcon Name="game" /> PIN @(_roomCode[..3]) @(_roomCode[3..])</p>
+                        <h1>@(_playerToken is null ? "Hvad vil du hedde?" : "Tilbage til spillet")</h1>
+                        @if (_playerToken is null) { <p>Dit kaldenavn vises på tavlen.</p> }
+                    </header>
+                    @if (_playerToken is null)
+                    {
+                        <form class="player-form" @onsubmit="JoinAsync" @onsubmit:preventDefault>
+                            <div class="player-label">
+                                <label for="player-nickname">Kaldenavn</label>
+                                <button type="button" class="player-suggest" disabled="@_busy" @onclick="SuggestNickname">
+                                    <UiIcon Name="shuffle" /> Foreslå navn
+                                </button>
+                            </div>
+                            <input id="player-nickname" @ref="_nicknameField" type="text" autocomplete="off" required
+                                   maxlength="24" spellcheck="false" disabled="@_busy" @bind="_nickname" @bind:event="oninput" />
+                            @if (_entryError is not null) { <p class="player-error" role="alert">@_entryError</p> }
+                            <button class="live-game-button is-primary" type="submit" disabled="@_busy">
+                                @(_busy ? "Finder din plads…" : "Deltag") <UiIcon Name="arrow" />
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="player-error" role="alert">@_entryError</p>
+                        <button class="live-game-button is-primary" type="button" @onclick="RetryRestoreAsync">Prøv igen</button>
+                    }
+                    <a class="player-change-pin" href="/spil">Brug en anden PIN-kode</a>
                 }
-            </header>
-            @if (_roomCode is null)
-            {
-                <form class="player-form" @onsubmit="OpenRoom" @onsubmit:preventDefault>
-                    <label for="player-code">PIN-kode</label>
-                    <input id="player-code" class="player-code-input" type="text" inputmode="numeric" autocomplete="off"
-                           placeholder="6 cifre" required maxlength="6" spellcheck="false" @bind="_typedCode" @bind:event="oninput" />
-                    @if (_entryError is not null) { <p class="player-error" role="alert">@_entryError</p> }
-                    <button class="live-game-button is-primary" type="submit">Fortsæt</button>
-                </form>
-            }
-            else if (_playerToken is null)
-            {
-                <form class="player-form" @onsubmit="JoinAsync" @onsubmit:preventDefault>
-                    <label for="player-nickname">Kaldenavn</label>
-                    <input id="player-nickname" @ref="_nicknameField" type="text" autocomplete="off" required
-                           maxlength="24" spellcheck="false" @bind="_nickname" @bind:event="oninput" />
-                    @if (_entryError is not null) { <p class="player-error" role="alert">@_entryError</p> }
-                    <button class="live-game-button is-primary" type="submit" disabled="@_busy">
-                        @(_busy ? "Finder din plads…" : "Deltag")
-                    </button>
-                </form>
-                <a class="player-change-pin" href="/spil">Brug en anden PIN-kode</a>
-            }
-            else
-            {
-                <p class="player-error" role="alert">@_entryError</p>
-                <button class="live-game-button is-primary" type="button" @onclick="RetryRestoreAsync">Prøv igen</button>
-                <a class="player-change-pin" href="/spil">Brug en anden PIN-kode</a>
-            }
+            </div>
         </section>
     }
     else
@@ -69,11 +80,15 @@
         <header class="live-game-header player-top">
             <p class="player-game-title">@state.Title</p>
             <span class="player-identity">@personal.Nickname</span>
+            @if (state.Phase == LiveQuiz.Question)
+            {
+                <span class="player-score"><UiIcon Name="star" /> @personal.Score point</span>
+            }
             <span class="visually-hidden" role="status">@PhaseAnnouncement(state)</span>
         </header>
         @if (_connectionError)
         {
-            <p class="player-connection" role="status">Forbindelsen er afbrudt. Prøver igen…</p>
+            <p class="player-connection" role="status"><UiIcon Name="wifi" /> Forbindelsen er afbrudt. Prøver igen…</p>
         }
         @if (_entryError is not null)
         {
@@ -83,57 +98,82 @@
         @switch (state.Phase)
         {
             case LiveQuiz.Lobby:
-                <section class="live-game-panel player-waiting" aria-labelledby="player-lobby">
-                    <img class="player-mascot" src="/images/about/lupp.webp" width="128" height="128" alt="" />
-                    <h1 id="player-lobby">Du er med!</h1>
-                    <p>Vent på, at underviseren starter spillet.</p>
-                    <p class="player-lobby-count">@state.PlayerCount @(state.PlayerCount == 1 ? "spiller" : "spillere") i lobbyen</p>
+                <section class="live-game-panel player-lobby" aria-labelledby="player-lobby">
+                    <div class="player-intro">
+                        <img class="player-mascot" src="@Mascot("multiplayer")" width="160" height="160" alt="" />
+                        <div>
+                            <h1 id="player-lobby">Du er med!</h1>
+                            <p>Spillet starter her, når underviseren er klar.</p>
+                        </div>
+                    </div>
+                    <dl class="player-stats">
+                        <div><dt>I lobbyen</dt><dd class="player-lobby-count">@state.PlayerCount <span>@(state.PlayerCount == 1 ? "spiller" : "spillere")</span></dd></div>
+                        <div><dt>Spørgsmål</dt><dd>@state.QuestionCount</dd></div>
+                        <div><dt>Tid pr. svar</dt><dd>@state.QuestionSeconds <span>sek.</span></dd></div>
+                    </dl>
+                    <p class="player-rule"><UiIcon Name="star" /> @(state.SpeedBonus
+                        ? "Rigtige svar giver 500–1.000 point. Jo hurtigere du svarer, jo flere point får du."
+                        : "Hvert rigtigt svar giver 1.000 point. Du får ingen bonus for at svare hurtigt.")</p>
                 </section>
                 break;
             case LiveQuiz.Question when state.Question is { } question:
+                var seconds = SecondsLeft;
                 <section class="player-round" aria-labelledby="player-question" @key="state.QuestionIndex">
-                    <div class="player-progress">
+                    <div class="player-progress @(seconds <= 5 && !personal.HasAnswered ? "is-urgent" : null)">
                         <span>Spørgsmål @(state.QuestionIndex + 1) af @state.QuestionCount</span>
-                        <span class="player-seconds">@SecondsLeft <span>sek.</span></span>
-                        <progress aria-label="Tid tilbage til at svare" max="@state.QuestionSeconds" value="@SecondsLeft"></progress>
+                        <span class="player-seconds" role="timer">@seconds <span>sek.</span></span>
+                        <progress aria-label="Tid tilbage til at svare" max="@(state.QuestionSeconds + state.ExtraSeconds)" value="@seconds"></progress>
+                        @if (state.ExtraSeconds > 0)
+                        {
+                            <span class="player-extra" role="status">Du har fået @state.ExtraSeconds sek. ekstra.</span>
+                        }
                     </div>
                     @if (personal.HasAnswered)
                     {
                         <div class="live-game-panel player-waiting">
-                            <h1 id="player-question">Svaret er låst</h1>
-                            <p role="status">Vent på facit.</p>
-                            @if (SelectedText(question, personal) is { Length: > 0 } selected)
-                            {
-                                <p class="player-saved-answer"><LiveQuizText Text="@selected" /></p>
-                            }
+                            <div class="player-intro">
+                                <img class="player-mascot" src="@Mascot("checkpoint")" width="120" height="120" alt="" />
+                                <div>
+                                    <h1 id="player-question">Svaret er låst</h1>
+                                    <p role="status">@state.AnsweredCount af @state.PlayerCount har svaret. Vent på facit.</p>
+                                </div>
+                            </div>
+                            <p class="player-prompt"><LiveQuizText Text="@question.Prompt" /></p>
+                            <p class="player-saved-answer"><strong><UiIcon Name="lock" /> Dit svar</strong>
+                                <LiveQuizText Text="@(personal.Text ?? OptionText(question, personal.SelectedOptions))" />
+                            </p>
                         </div>
                     }
                     else
                     {
                         <h1 id="player-question" tabindex="-1" @ref="_questionHeading"><LiveQuizText Text="@question.Prompt" /></h1>
-                        @if (SecondsLeft == 0)
+                        @if (seconds == 0)
                         {
                             <p role="status" class="player-wait-inline">Tiden er gået. Vent på facit.</p>
                         }
                         @if (question.Kind == "short")
                         {
                             <form class="player-form player-short-form" @onsubmit="SubmitSelectionAsync" @onsubmit:preventDefault>
-                                <label for="player-short-answer">Dit svar</label>
-                                <textarea id="player-short-answer" maxlength="250" rows="2"
+                                <div class="player-label">
+                                    <label for="player-short-answer">Dit svar</label>
+                                    <span>@_writtenAnswer.Length / 250</span>
+                                </div>
+                                <textarea id="player-short-answer" maxlength="250" rows="3" placeholder="Skriv dit svar her"
                                           @bind="_writtenAnswer" @bind:event="oninput" disabled="@(!CanAnswer)"></textarea>
                                 <button type="submit" class="live-game-button is-primary"
-                                        disabled="@(!CanAnswer || string.IsNullOrWhiteSpace(_writtenAnswer))">Lås svar</button>
+                                        disabled="@(!CanAnswer || string.IsNullOrWhiteSpace(_writtenAnswer))">
+                                    <UiIcon Name="lock" /> @(_busy ? "Låser svar…" : "Lås svar")
+                                </button>
                             </form>
                         }
                         else
                         {
                             var multiple = question.Kind == "multiple";
-                            @if (multiple)
-                            {
-                                <p class="player-instruction" id="player-answer-instruction">Vælg alle de rigtige svar.</p>
-                            }
+                            <p class="player-instruction" id="player-answer-instruction">
+                                @(multiple ? "Vælg alle de rigtige svar." : "Vælg ét svar. Dit valg låses med det samme.")
+                            </p>
                             <div class="live-game-answers player-choices" role="group" aria-label="Svarmuligheder"
-                                 aria-describedby="@(multiple ? "player-answer-instruction" : null)">
+                                 aria-describedby="player-answer-instruction">
                                 @for (var optionIndex = 0; optionIndex < question.Options.Length; optionIndex++)
                                 {
                                     var index = optionIndex;
@@ -141,76 +181,207 @@
                                     <button type="button" class="live-game-answer @(picked ? "is-selected" : null)"
                                             data-tone="@(index % 4)" aria-pressed="@(multiple ? (picked ? "true" : "false") : null)"
                                             disabled="@(!CanAnswer)" @onclick="() => ChooseAsync(index, multiple)">
-                                        <span class="live-game-shape" data-tone="@(index % 4)" aria-hidden="true"></span>
-                                        <span class="player-option-letter" aria-hidden="true">@((char)('A' + index))</span>
+                                        <span class="player-option-letter" aria-hidden="true">
+                                            <span class="live-game-shape" data-tone="@(index % 4)"></span>
+                                            @((char)('A' + index))
+                                        </span>
                                         <span><LiveQuizText Text="@question.Options[index]" /></span>
+                                        @if (multiple)
+                                        {
+                                            <span class="player-check" aria-hidden="true">@if (picked) { <UiIcon Name="check" /> }</span>
+                                        }
                                     </button>
                                 }
                             </div>
                             @if (multiple)
                             {
-                                <button type="button" class="live-game-button is-primary player-confirm"
-                                        disabled="@(!CanAnswer || _selected.Count == 0)" @onclick="SubmitSelectionAsync">Lås svar</button>
+                                <div class="player-confirm-bar">
+                                    <span role="status">@_selected.Count valgt</span>
+                                    <button type="button" class="live-game-button is-primary player-confirm"
+                                            disabled="@(!CanAnswer || _selected.Count == 0)" @onclick="SubmitSelectionAsync">
+                                        <UiIcon Name="lock" /> @(_busy ? "Låser svar…" : "Lås svar")
+                                    </button>
+                                </div>
+                            }
+                            else if (_busy)
+                            {
+                                <p class="player-wait-inline" role="status">Låser svar…</p>
                             }
                         }
                     }
                 </section>
                 break;
             case LiveQuiz.Reveal:
-                <section class="live-game-panel player-result @(personal.Correct == true ? "is-correct" : null)" aria-labelledby="player-reveal">
-                    <p class="player-round-number">Spørgsmål @(state.QuestionIndex + 1) af @state.QuestionCount</p>
-                    <h1 id="player-reveal">@(personal.Correct == true ? "Helt rigtigt!" : personal.HasAnswered ? "Forkert svar" : "Tiden er gået")</h1>
-                    <p class="player-points">+@(personal.Points ?? 0) point</p>
-                    @if (personal.Streak > 1)
+                var correct = personal.Correct == true;
+                <section class="live-game-panel player-result @(correct ? "is-correct" : null)" aria-labelledby="player-reveal">
+                    <div class="player-intro">
+                        <img class="player-mascot" src="@Mascot(personal.JoinedAfterQuestion ? "hello" : correct ? "celebration" : "encouragement")" width="128" height="128" alt="" />
+                        <div>
+                            <p class="player-round-number">Spørgsmål @(state.QuestionIndex + 1) af @state.QuestionCount</p>
+                            <h1 id="player-reveal">@RevealHeading(state, personal)</h1>
+                            @if (!personal.JoinedAfterQuestion)
+                            {
+                                <p class="player-points">
+                                    <strong>+@(personal.Points ?? 0) point</strong>
+                                    @if (personal.Streak > 1)
+                                    {
+                                        <span><UiIcon Name="rocket" /> @personal.Streak rigtige i træk</span>
+                                    }
+                                </p>
+                            }
+                        </div>
+                    </div>
+                    @if (!personal.JoinedAfterQuestion && state.Reveal is { } reveal && state.Question is { } revealedQuestion)
                     {
-                        <p>@personal.Streak rigtige i træk</p>
-                    }
-                    @if (state.Reveal is { } reveal)
-                    {
-                        @if (CorrectText(state.Question, reveal) is { Length: > 0 } correct)
-                        {
-                            <p class="player-correct-answer"><strong>Facit</strong> <LiveQuizText Text="@correct" /></p>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(reveal.Explanation))
-                        {
-                            <p><LiveQuizText Text="@reveal.Explanation" /></p>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(reveal.LearnMoreUrl))
-                        {
-                            <a href="@reveal.LearnMoreUrl" target="_blank" rel="noopener noreferrer">@(reveal.LearnMoreTitle ?? "Læs mere")</a>
-                        }
+                        <p class="player-prompt"><LiveQuizText Text="@revealedQuestion.Prompt" /></p>
+                        @Feedback(revealedQuestion, reveal, ResponseFor(personal))
                     }
                 </section>
                 break;
             case LiveQuiz.Leaderboard:
                 <section class="live-game-panel player-result" aria-labelledby="player-rank">
-                    <h1 id="player-rank">Din placering</h1>
-                    <p class="player-position">@RankText(personal)</p>
-                    <p>@personal.Score point i alt</p>
-                    <p>Vent på næste spørgsmål.</p>
+                    <div class="player-intro">
+                        <img class="player-mascot" src="@Mascot("applause")" width="128" height="128" alt="" />
+                        <div>
+                            <h1 id="player-rank">Din placering</h1>
+                            <p class="player-position">@RankText(personal) <span>af @state.PlayerCount</span></p>
+                            <p>@personal.Score point i alt</p>
+                        </div>
+                    </div>
+                    @Standings(state, personal, 5)
+                    <p class="player-rule"><UiIcon Name="game" /> @(state.QuestionIndex + 1 < state.QuestionCount
+                        ? $"Gør dig klar til spørgsmål {state.QuestionIndex + 2} af {state.QuestionCount}."
+                        : "Sidste runde er spillet. Nu kommer podiet.")</p>
                 </section>
                 break;
             case LiveQuiz.Finished:
+                var rounds = state.Recap ?? [];
+                var right = rounds.Count(row => row.Response?.Correct == true);
                 <section class="live-game-panel player-result" aria-labelledby="player-finished">
-                    <h1 id="player-finished">Spillet er slut</h1>
-                    <p class="player-position">@RankText(personal)</p>
-                    <p>@personal.Score point i alt</p>
-                    @if (state.Standings.Length > 0)
-                    {
-                        <ol class="player-podium" aria-label="Podie" role="list">
-                            @foreach (var winner in state.Standings.Take(3))
+                    <div class="player-intro">
+                        <img class="player-mascot" src="@Mascot(state.QuestionIndex >= 0 && personal.Rank <= 3 ? "victory" : "proud")" width="144" height="144" alt="" />
+                        <div>
+                            <h1 id="player-finished">Spillet er slut</h1>
+                            @if (state.QuestionIndex < 0)
                             {
-                                <li>
-                                    <span aria-hidden="true">@winner.Rank</span>
-                                    <strong>@winner.Nickname</strong>
-                                    <span>@winner.Score point</span>
-                                </li>
+                                <p>Spillet sluttede, før første spørgsmål blev vist.</p>
                             }
-                        </ol>
+                            else if (rounds.Length > 0)
+                            {
+                                <p>@(right == rounds.Length ? "Alle dine svar var rigtige!" : "Se dine svar og forklaringerne længere nede.")</p>
+                            }
+                        </div>
+                    </div>
+                    @if (state.QuestionIndex >= 0)
+                    {
+                        <dl class="player-stats">
+                            <div><dt>Placering</dt><dd>@RankText(personal) <span>af @state.PlayerCount</span></dd></div>
+                            <div><dt>Point</dt><dd>@personal.Score</dd></div>
+                            @if (rounds.Length > 0)
+                            {
+                                <div><dt>Rigtige</dt><dd>@right <span>af @rounds.Length</span></dd></div>
+                            }
+                        </dl>
+                        @Standings(state, personal, 3)
                     }
-                    <a class="live-game-button is-primary" href="/spil">Deltag i et andet spil</a>
                 </section>
+                @if (rounds.Length > 0)
+                {
+                    <section class="live-game-panel player-review" aria-labelledby="player-review">
+                        <div class="player-review-head">
+                            <h2 id="player-review">Dine svar</h2>
+                            @if (right < rounds.Length)
+                            {
+                                <label><input type="checkbox" @bind="_reviewMistakes" /> Kun fejl og ubesvarede (@(rounds.Length - right))</label>
+                            }
+                        </div>
+                        @foreach (var round in rounds)
+                        {
+                            var response = round.Response;
+                            var isRight = response?.Correct == true;
+                            if (_reviewMistakes && isRight) continue;
+                            <details class="player-review-item @(isRight ? "is-correct" : null)" @key="round.QuestionIndex">
+                                <summary>
+                                    <span class="player-review-number">@(round.QuestionIndex + 1)</span>
+                                    <span>
+                                        <strong><LiveQuizText Text="@round.Question.Prompt" /></strong>
+                                        <span class="player-review-status">
+                                            <UiIcon Name="@(isRight ? "check" : response is null ? "loop" : "close")" />
+                                            @(isRight ? "Rigtigt" : response is null ? "Ubesvaret" : "Forkert")
+                                            <span>+@(response?.Points ?? 0) point</span>
+                                        </span>
+                                    </span>
+                                    <span class="player-disclose"><UiIcon Name="chevron" /></span>
+                                </summary>
+                                @Feedback(round.Question, round.Reveal, response)
+                            </details>
+                        }
+                    </section>
+                }
+                <a class="live-game-button is-primary player-rejoin" href="/spil"><UiIcon Name="game" /> Deltag i et andet spil</a>
                 break;
         }
     }
 </div>
+
+@code {
+    private RenderFragment Feedback(LiveQuizQuestion question, LiveQuizReveal reveal, LiveQuizResponse? response) => @<div class="player-feedback">
+        @{
+            var answerKey = CorrectText(question, reveal);
+            var compare = response?.Correct != true || response.Text is { } text && text != answerKey;
+        }
+        <div class="player-compare">
+            @if (compare)
+            {
+                <p class="player-given-answer">
+                    <strong><UiIcon Name="@(response?.Correct == true ? "check" : response is null ? "loop" : "close")" /> Dit svar</strong>
+                    @if (response is null) { <span>Intet svar</span> }
+                    else { <LiveQuizText Text="@(response.Text ?? OptionText(question, response.SelectedOptions))" /> }
+                </p>
+            }
+            <p class="player-correct-answer">
+                <strong><UiIcon Name="check" /> @(compare ? "Facit" : "Dit rigtige svar")</strong>
+                <LiveQuizText Text="@answerKey" />
+            </p>
+        </div>
+        @if (response is not null && reveal.OptionExplanations is { } explanations)
+        {
+            @foreach (var index in response.SelectedOptions)
+            {
+                if (explanations.ElementAtOrDefault(index) is { } note && !string.IsNullOrWhiteSpace(note) && note != reveal.Explanation)
+                {
+                    <p class="player-explanation"><strong>Om svar @((char)('A' + index))</strong> <LiveQuizText Text="@note" /></p>
+                }
+            }
+        }
+        @if (!string.IsNullOrWhiteSpace(reveal.Explanation))
+        {
+            <p class="player-explanation"><LiveQuizText Text="@reveal.Explanation" /></p>
+        }
+        @if (!string.IsNullOrWhiteSpace(reveal.LearnMoreUrl))
+        {
+            <a href="@reveal.LearnMoreUrl" target="_blank" rel="noopener noreferrer">
+                @(string.IsNullOrWhiteSpace(reveal.LearnMoreTitle) ? "Læs mere" : reveal.LearnMoreTitle) <UiIcon Name="external" />
+            </a>
+        }
+    </div>;
+
+    private RenderFragment Standings(LiveQuizState state, LiveQuizPersonal personal, int limit) => @<div class="player-standings">
+        @if (state.Standings.Length > 0)
+        {
+            var title = state.Phase == LiveQuiz.Finished ? "Podiet" : "Pointtavlen";
+            <h2>@title</h2>
+            <ol class="player-podium" aria-label="@title" role="list">
+                @foreach (var row in state.Standings.Take(limit))
+                {
+                    var mine = row.Nickname == personal.Nickname;
+                    <li class="@(mine ? "is-mine" : null)">
+                        <span class="player-place">@row.Rank.</span>
+                        <strong>@row.Nickname @if (mine) { <span>(dig)</span> }</strong>
+                        <span>@row.Score point</span>
+                    </li>
+                }
+            </ol>
+        }
+    </div>;
+}

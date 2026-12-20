@@ -1,0 +1,68 @@
+@if (Question.Options.Length > 0)
+{
+    <ol class="live-game-answers live-host-answers">
+        @for (var index = 0; index < Question.Options.Length; index++)
+        {
+            var tone = index % 4;
+            var correct = Reveal?.CorrectOptions.Contains(index) == true;
+            <li class="live-game-answer @(correct ? "is-correct" : null)" data-tone="@tone">
+                <span class="live-game-shape" data-tone="@tone" aria-hidden="true"></span>
+                <span class="live-host-option">
+                    <LiveQuizText Text="@Question.Options[index]" />
+                    @if (Reveal?.OptionExplanations?.ElementAtOrDefault(index) is { } why && !string.IsNullOrWhiteSpace(why))
+                    {
+                        <small><LiveQuizText Text="@why" /></small>
+                    }
+                </span>
+                @if (Reveal is not null)
+                {
+                    var votes = Reveal.AnswerCounts.ElementAtOrDefault(index);
+                    <span class="live-host-answer-count">
+                        @if (correct)
+                        {
+                            <UiIcon Name="check" /><span class="visually-hidden">Korrekt. </span>
+                        }
+                        @votes svar
+                    </span>
+                    <progress value="@votes" max="@Math.Max(1, AnsweredCount)" aria-label="Andel af svar" />
+                }
+            </li>
+        }
+    </ol>
+}
+else if (Reveal is null)
+{
+    <p class="live-host-short"><UiIcon Name="keyboard" /> Eleverne skriver svaret på deres egen skærm.</p>
+}
+@if (Reveal is { } solution)
+{
+    <div class="live-host-solution">
+        <div class="live-host-results">
+            <h3>Facit</h3>
+            <strong>@solution.CorrectCount af @PlayerCount svarede rigtigt</strong>
+            @if (PlayerCount > AnsweredCount)
+            {
+                <span>@(PlayerCount - AnsweredCount) uden svar</span>
+            }
+        </div>
+        @if (solution.AcceptedAnswers.Length > 0)
+        {
+            <p><strong>@string.Join(" / ", solution.AcceptedAnswers)</strong></p>
+        }
+        @if (!string.IsNullOrWhiteSpace(solution.Explanation))
+        {
+            <p><LiveQuizText Text="@solution.Explanation" /></p>
+        }
+        @if (solution.LearnMoreUrl is { Length: > 0 } source)
+        {
+            <a href="@source" target="_blank" rel="noopener noreferrer">@(solution.LearnMoreTitle ?? "Læs mere") <UiIcon Name="external" /></a>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public LiveQuizQuestion Question { get; set; } = default!;
+    [Parameter] public LiveQuizReveal? Reveal { get; set; }
+    [Parameter] public int PlayerCount { get; set; }
+    [Parameter] public int AnsweredCount { get; set; }
+}

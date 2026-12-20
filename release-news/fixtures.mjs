@@ -956,7 +956,39 @@ export function fixtureResponse(urlLike, method = 'GET') {
     contentUrl: '/images/characters/vatson/vatson.webp', altText: 'Vatson – testemoji' }]);
   if (p === 'emojis') return json([{ id: fixtureId(500), name: 'vatson', contentType: 'image/webp', sizeBytes: 1000, updatedAtUtc: stamp,
     contentUrl: '/images/characters/vatson/vatson.webp', category: 'people', keywords: ['lup'], altText: 'Vatson – testemoji' }]);
-  if (p === 'knowledge-checks') {
+  if (p === 'knowledge-checks/live/435812') {
+    const players = ['Alma', 'Noah', 'Karla', 'Viggo', 'Asta', 'Mikkel', 'Otto', 'Freja']
+      .map((nickname, i) => ({ id: fixtureId(750 + i), nickname }));
+    return json({
+      code: '435812', title: 'Hvilket programmeringssprog er dette?', phase: 'lobby',
+      questionIndex: -1, questionCount: 10, questionSeconds: 30, serverNowUtc: stamp, deadlineUtc: null,
+      locked: false, isHost: true, playerCount: players.length, answeredCount: 0, players, standings: [],
+      question: null, reveal: null, personal: null, recap: null, extraSeconds: 0, speedBonus: false
+    });
+  }
+  if (p === `knowledge-checks/publications/${fixtureId(710)}/attempts/${fixtureId(730)}`) {
+    const rows = [
+      ['Hvilket JOIN bevarer alle kunder, også dem uden ordrer?', ['INNER JOIN', 'LEFT JOIN', 'CROSS JOIN'], 1, 0,
+        'Med kunder til venstre bevarer LEFT JOIN hver kunde. For en kunde uden ordrer står der NULL i ordrekolonnerne.'],
+      ['Hvordan finder du de kunder, der mangler en ordre?', ['WHERE o.id IS NULL', 'WHERE o.id = NULL'], 0, 0,
+        'Brug IS NULL til at teste, om der mangler en værdi.'],
+      ['Hvilken kolonne kobler typisk en ordre til en kunde?', ['beløb', 'kunde_id'], 1, 1,
+        'Fremmednøglen kunde_id henviser til kundens id.'],
+      ['Hvad tæller COUNT(o.id)?', ['Alle rækker', 'Ordre-id’er med en værdi'], 1, 0,
+        'COUNT ser bort fra NULL i den valgte kolonne.'],
+      ['En kunde har tre ordrer. Hvor mange rækker giver et JOIN på kunden?', ['Én', 'Tre'], 1, 1,
+        'Hver ordre giver en matchende række.'],
+      ['Hvordan grupperer du rækker efter kunde?', ['GROUP BY k.id', 'ORDER BY k.id'], 0, 0,
+        'GROUP BY samler rækker med samme kunde-id.']
+    ];
+    const questions = rows.map(([prompt, options], i) => ({ id: fixtureId(740 + i), prompt, options, kind: 'single' }));
+    return json({ id: fixtureId(730), status: 'graded', revision: 3, questionIndex: 5, score: 4, questions,
+      answers: rows.map(([, , , selected], i) => ({ questionId: questions[i].id, selectedOptions: [selected], text: null })),
+      results: rows.map(([, , correct, selected, explanation], i) => ({
+        questionId: questions[i].id, correct: correct === selected, correctOptions: [correct], acceptedAnswers: [], explanation
+      })) });
+  }
+  if (p === 'knowledge-checks' || p === `knowledge-checks/publications/${fixtureId(710)}`) {
     const publications = [
       ['Find den manglende række', 'SQL', 'raymond', 'Brug et JOIN til at finde kunder uden ordrer.', 8],
       ['Fra alarm til stabil drift', 'Monitorering', 'uptimedaddy', 'Undersøg, hvorfor en tjeneste er holdt op med at svare.', 6],
@@ -967,6 +999,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
       createdAtUtc: stamp, characterHost: { slug, difficulty: 'Begynder', intro: '' }, attemptsUsed: i < 2 ? 1 : 0,
       latestAttemptId: i < 2 ? fixtureId(730 + i) : null, activeAttemptId: i === 1 ? fixtureId(731) : null
     }));
+    if (p !== 'knowledge-checks') return json(publications[0]);
     return json({ owned: [], holds: [], publications, history: publications.slice(0, 2).map((quiz, i) => ({
       publicationId: quiz.id, attemptId: quiz.latestAttemptId, title: quiz.title, questionCount: quiz.questionCount,
       status: i ? 'started' : 'graded', score: i ? null : 4, startedAtUtc: stamp, submittedAtUtc: i ? null : stamp, canOpen: true

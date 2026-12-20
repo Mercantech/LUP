@@ -430,6 +430,110 @@ public sealed class KnowledgeChecksControllerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ClassQuizHostExtendsOncePerDeadlineWithoutChangingSpeedPointsOrReopeningAnswers()
+    {
+        var host = LiveAs(_teacher, true);
+        var guest = LiveAs(null);
+        var draft = Read<KnowledgeCheckDraftView>(await As(_teacher, true).Create(Draft(Choice(), Choice()), default));
+        var room = Read<LiveQuizState>(await host.Create(new(draft.Id, true, ShuffleQuestions: true), default));
+        var code = room.Code;
+        var player = Read<LiveQuizJoined>(await guest.Join(code, new("Bo"), default));
+        guest.Request.Headers[LiveQuiz.PlayerHeader] = player.PlayerToken;
+        var state = Read<LiveQuizState>(await host.Advance(code, new(LiveQuiz.Lobby, -1), default));
+        Assert.True(state.SpeedBonus);
+        var original = state.DeadlineUtc!.Value;
+        var extend = new LiveQuizExtend(0, original);
+        Assert.IsType<UnauthorizedResult>(await guest.Extend(code, extend, default));
+        Assert.IsType<ForbidResult>(await LiveAs(_student).Extend(code, extend, default));
+        Assert.IsType<NotFoundObjectResult>(await LiveAs(_otherTeacher, true).Extend(code, extend, default));
+        for (var i = 1; i <= 4; i++)
+        {
+            state = Read<LiveQuizState>(await host.Extend(code, new(0, state.DeadlineUtc!.Value), default));
+            Assert.Equal(15 * i, state.ExtraSeconds);
+            Assert.Equal(original.AddSeconds(15 * i), state.DeadlineUtc);
+            Assert.IsType<ConflictObjectResult>(await host.Extend(code, extend, default));
+        }
+        var capped = new LiveQuizExtend(0, state.DeadlineUtc!.Value);
+        Assert.IsType<ConflictObjectResult>(await host.Extend(code, capped, default));
+        var reveal = Read<LiveQuizState>(await guest.Answer(code, new(0, [0]), default));
+        Assert.Equal(1, reveal.Reveal!.CorrectCount);
+        Assert.InRange(reveal.Personal!.Points!.Value, 500, 1000);
+        Assert.IsType<ConflictObjectResult>(await host.Extend(code, capped, default));
+        var next = Read<LiveQuizState>(await host.Advance(code, new(LiveQuiz.Reveal, 0, true), default));
+        Assert.Equal(0, next.ExtraSeconds);
+        Assert.Null(next.Recap);
+        Assert.Equal(next.ServerNowUtc.AddSeconds(20), next.DeadlineUtc);
+        Assert.IsType<ConflictObjectResult>(await host.Extend(code, capped, default));
+        var done = Read<LiveQuizState>(await host.End(code, default));
+        Assert.Equal(reveal.Personal.Points, Assert.Single(done.Standings).Score);
+        Assert.Equal(0, done.Recap![1].AnsweredCount);
+    }
+
+    [Fact]
+    public async Task ClassQuizRecapCountsWholeAnswersAndKeepsPersonalRepliesPrivate()
+    {
+        var host = LiveAs(_teacher, true);
+        var first = LiveAs(null);
+        var second = LiveAs(null);
+        var late = LiveAs(null);
+        var multi = Question("multiple") with { Options = ["En", "To", "Tre"], CorrectOptions = [0, 1] };
+        var draft = Read<KnowledgeCheckDraftView>(await As(_teacher, true).Create(
+            Draft(multi, Question("short", ["det rigtige"]), Choice() with { Prompt = "Ikke spillet" }), default));
+        var room = Read<LiveQuizState>(await host.Create(new(draft.Id, true, SpeedBonus: false), default));
+        var code = room.Code;
+        async Task Join(LiveKnowledgeChecksController guest, string name)
+        {
+            var joined = Read<LiveQuizJoined>(await guest.Join(code, new(name), default));
+            guest.Request.Headers[LiveQuiz.PlayerHeader] = joined.PlayerToken;
+        }
+        await Join(first, "A");
+        await Join(second, "B");
+        await host.Advance(code, new(LiveQuiz.Lobby, -1), default);
+        var locked = Read<LiveQuizState>(await first.Answer(code, new(0, [1, 0]), default));
+        Assert.Null(locked.Reveal);
+        Assert.Null(locked.Recap);
+        Assert.False(locked.SpeedBonus);
+        var reveal = Read<LiveQuizState>(await second.Answer(code, new(0, [0]), default));
+        Assert.Equal(1, reveal.Reveal!.CorrectCount);
+        Assert.Equal([2, 1, 0], reveal.Reveal.AnswerCounts);
+        await Join(late, "C");
+        var afterReveal = Read<LiveQuizState>(await late.State(code, default));
+        Assert.Equal(2, afterReveal.PlayerCount);
+        Assert.True(afterReveal.Personal!.JoinedAfterQuestion);
+        Assert.Null(afterReveal.Personal.Correct);
+        var next = Read<LiveQuizState>(await host.Advance(code, new(LiveQuiz.Reveal, 0, true), default));
+        Assert.Equal(1, next.QuestionIndex);
+        Assert.Equal(3, next.PlayerCount);
+        Assert.Null(next.Recap);
+        Assert.IsType<ConflictObjectResult>(await host.Advance(code, new(LiveQuiz.Reveal, 0, true), default));
+        await first.Answer(code, new(1, [], "min private tekst"), default);
+        await second.Answer(code, new(1, [], "det rigtige"), default);
+        await host.Advance(code, new(LiveQuiz.Question, 1), default);
+        await host.Advance(code, new(LiveQuiz.Reveal, 1), default);
+        var done = Read<LiveQuizState>(await host.End(code, default));
+        Assert.Equal([1000, 1000, 0], done.Standings.Select(s => s.Score));
+        Assert.Equal([1, 1, 3], done.Standings.Select(s => s.Rank));
+        Assert.Equal([2, 3], done.Recap!.Select(r => r.PlayerCount));
+        Assert.All(done.Recap!, r =>
+        {
+            Assert.Null(r.Response);
+            Assert.Equal(1, r.CorrectCount);
+            Assert.Equal(2, r.AnsweredCount);
+        });
+        Assert.DoesNotContain("min private tekst", JsonSerializer.Serialize(done));
+        Assert.DoesNotContain("Ikke spillet", JsonSerializer.Serialize(done));
+        var own = Read<LiveQuizState>(await first.State(code, default));
+        Assert.Equal(1000, own.Recap![0].Response!.Points);
+        Assert.Equal("min private tekst", own.Recap[1].Response!.Text);
+        Assert.DoesNotContain("min private tekst", JsonSerializer.Serialize(Read<LiveQuizState>(await second.State(code, default))));
+        Assert.Null(Assert.Single(Read<LiveQuizState>(await late.State(code, default)).Recap!).Response);
+        Assert.IsType<NotFoundObjectResult>(await LiveAs(null).State(code, default));
+    }
+
+    private LiveKnowledgeChecksController LiveAs(Guid? sub, bool teacher = false) =>
+        new(_db) { ControllerContext = As(sub, teacher).ControllerContext };
+
+    [Fact]
     public async Task RehearsalMixesOnlyOwnGradedPracticeMistakesWithoutRecordingAnotherAttempt()
     {
         var teacher = As(_teacher, true);

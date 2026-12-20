@@ -1,4 +1,8 @@
 [
+  {"id":"klassespil","title":"Vælg quiz, svartid og point","route":"/videnstjek/live?sourceId=00000710-0000-4000-8000-000000000001","selector":".live-host","ready":".live-host-setup button.is-primary:enabled","link":{"path":"/videnstjek/live","label":"Start klassespil"}},
+  {"id":"klassespil-lobby","title":"Styr klassespillet fra tavlen","route":"/videnstjek/live/435812/vaert","selector":".live-host","ready":".live-host-roster button","link":{"path":"/videnstjek/live","label":"Start klassespil"}},
+  {"id":"klassespil-elev","title":"Deltag i klassespil med en kode","route":"/spil","guest":true,"selector":".player-entry","ready":"#player-code","link":{"path":"/spil","label":"Deltag i et spil"}},
+  {"id":"videnstjek-gennemgang","title":"Gennemgå et forsøg ét spørgsmål ad gangen","route":"/videnstjek/00000710-0000-4000-8000-000000000001?forsog=00000730-0000-4000-8000-000000000001","selector":".lup-knowledge-result","ready":".lup-knowledge-review-focus","link":{"path":"/videnstjek","label":"Åbn Videnstjek"}},
   {"id":"videnstjek","title":"Frie øvelser og personlig træning","route":"/videnstjek","selector":".knowledge-catalog","ready":".knowledge-focus a[href*='traening']","link":{"path":"/videnstjek","label":"Åbn Videnstjek"}},
   {"id":"flashkort-h2","title":"Øv med flashkort","route":"/flashkort","guest":true,"selector":".flashcards","ready":".flashcards .playing-card img","link":{"path":"/flashkort","label":"Prøv flashkort"}},
   {"id":"public-home","title":"Den offentlige forside","route":"/","selector":".public-home","ready":".public-course-preview img","link":{"path":"/","label":"Åbn forsiden"}},

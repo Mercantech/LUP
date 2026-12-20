@@ -8,7 +8,7 @@
 <section class="live-host" aria-labelledby="live-host-heading">
     @if (!CanHost)
     {
-        <div class="live-game-panel live-host-setup">
+        <div class="live-game-panel live-host-empty">
             <h1 id="live-host-heading">Spil videnstjek live</h1>
             <p>@(ViewAs.IsActive ? "Afslut elevvisningen for at være vært." : "En underviser kan oprette et spil. Har du en spilkode, kan du deltage her.")</p>
             <a class="live-game-button is-primary" href="/spil">Deltag med kode</a>
@@ -16,51 +16,92 @@
     }
     else if (Code is null)
     {
-        <div class="live-game-panel live-host-setup">
-            <div class="live-game-header">
-                <h1 id="live-host-heading">Spil videnstjek live</h1>
-                <p>Vælg en quiz, og saml klassen i lobbyen.</p>
+        <header class="live-host-welcome">
+            <img src="/images/branding/arcade-lupp.svg" width="82" height="82" alt="" />
+            <div>
+                <h1 id="live-host-heading">Start klassespil</h1>
+                <p>Vælg en quiz. Eleverne kommer med via spilkoden eller QR-koden.</p>
             </div>
-            @if (_loading)
-            {
-                <p role="status">Henter dine quizzer og de frie øvelser…</p>
-            }
-            else if (_sources is null)
-            {
+        </header>
+        @if (_loading)
+        {
+            <p role="status">Henter dine quizzer og de frie øvelser…</p>
+        }
+        else if (_sources is null)
+        {
+            <div class="live-game-panel live-host-empty">
                 <p role="alert">@(_error ?? "Quizzerne kunne ikke hentes.")</p>
                 <button class="live-game-button" type="button" @onclick="LoadSourcesAsync">Prøv igen</button>
-            }
-            else if (Drafts.Length == 0 && Publications.Length == 0)
-            {
+            </div>
+        }
+        else if (_quizzes.Length == 0)
+        {
+            <div class="live-game-panel live-host-empty">
                 <p>Du skal have en quiz med spørgsmål for at åbne en lobby.</p>
                 <a class="live-game-button is-primary" href="@(HoldId is Guid hold ? $"/videnstjek/rediger/ny?hold={hold:D}" : "/videnstjek/rediger/ny")">Opret videnstjek</a>
-            }
-            else
-            {
-                <form class="live-host-setup-form" @onsubmit="CreateAsync" @onsubmit:preventDefault>
-                    <div class="live-host-fields">
-                        <label for="live-quiz-source">Videnstjek</label>
-                        <select id="live-quiz-source" name="source" @bind="_source" required disabled="@_busy">
-                            <option value="">Vælg en quiz</option>
-                            @if (Drafts.Length > 0)
+            </div>
+        }
+        else
+        {
+            var matches = Matches.ToArray();
+            <div class="live-host-setup">
+                <section class="live-game-panel live-host-sources" aria-labelledby="live-host-choose">
+                    <div class="live-host-line">
+                        <h2 id="live-host-choose">Vælg en quiz</h2>
+                        <span class="live-game-muted" role="status">@matches.Length af @_quizzes.Length</span>
+                    </div>
+                    <div class="live-host-filters">
+                        <input type="search" aria-label="Søg på titel eller emne" placeholder="Søg på titel eller emne" maxlength="160" autocomplete="off"
+                               @bind="_search" @bind:event="oninput" @bind:after="FilterChanged" disabled="@_busy" />
+                        @if (_quizzes.Any(q => q.IsDraft) && _quizzes.Any(q => !q.IsDraft))
+                        {
+                            <select aria-label="Filtrér quizzer" @bind="_filter" @bind:after="FilterChanged" disabled="@_busy">
+                                <option value="">Alle quizzer</option>
+                                <option value="draft">Dine kladder</option>
+                                <option value="free">Frie øvelser</option>
+                            </select>
+                        }
+                    </div>
+                    @if (matches.Length == 0)
+                    {
+                        <div class="live-host-no-match">
+                            <p>Ingen quizzer matcher din søgning.</p>
+                            <button type="button" class="live-game-button" @onclick="ResetFilters">Vis alle quizzer</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <label class="visually-hidden" for="live-quiz-source">Videnstjek</label>
+                        <select id="live-quiz-source" name="source" size="8" @bind="_source" @bind:after="FilterChanged" disabled="@_busy">
+                            <option value="" hidden>Vælg en quiz</option>
+                            @foreach (var group in matches.GroupBy(q => q.IsDraft))
                             {
-                                <optgroup label="Dine kladder">
-                                    @foreach (var draft in Drafts)
+                                <optgroup label="@(group.Key ? "Dine kladder" : "Frie øvelser")">
+                                    @foreach (var quiz in group)
                                     {
-                                        <option value="@SourceKey(draft.Id, true)">@draft.Title</option>
-                                    }
-                                </optgroup>
-                            }
-                            @if (Publications.Length > 0)
-                            {
-                                <optgroup label="Frie øvelser">
-                                    @foreach (var publication in Publications)
-                                    {
-                                        <option value="@SourceKey(publication.Id, false)">@publication.Title</option>
+                                        <option @key="quiz.Key" value="@quiz.Key" title="@quiz.Title">@quiz.Title</option>
                                     }
                                 </optgroup>
                             }
                         </select>
+                    }
+                </section>
+                <form class="live-game-panel live-host-settings" @onsubmit="CreateAsync" @onsubmit:preventDefault>
+                    <div class="live-host-selection" aria-live="polite">
+                        @if (Selected is { } selected)
+                        {
+                            <span class="live-host-label">@(selected.IsDraft ? "Din kladde" : "Fri øvelse")</span>
+                            <h2>@selected.Title</h2>
+                            <p>@selected.Count spørgsmål@(!string.IsNullOrWhiteSpace(selected.Topic) ? $" · {selected.Topic}" : "")</p>
+                        }
+                        else
+                        {
+                            <span class="live-host-label">Spilindstillinger</span>
+                            <h2>Gør klar til spil</h2>
+                            <p>Vælg en quiz for at se antal spørgsmål og samlet svartid.</p>
+                        }
+                    </div>
+                    <div class="live-game-field">
                         <label for="live-quiz-seconds">Tid pr. spørgsmål</label>
                         <select id="live-quiz-seconds" name="seconds" @bind="_seconds" disabled="@_busy">
                             @foreach (var seconds in QuestionDurations)
@@ -68,21 +109,37 @@
                                 <option value="@seconds">@seconds sekunder</option>
                             }
                         </select>
+                        @if (Selected is { } choice)
+                        {
+                            <span class="live-game-muted">Samlet svartid op til @Duration(choice.Count * _seconds)</span>
+                        }
                     </div>
-                    <button class="live-game-button is-primary" type="submit" disabled="@(_busy || _source.Length == 0)">
-                        @(_busy ? "Åbner lobby…" : "Åbn lobby")
-                    </button>
+                    <label class="live-host-setting">
+                        <input type="checkbox" aria-label="Hastighedsbonus" @bind="_speedBonus" disabled="@_busy" />
+                        <span>Hastighedsbonus<small>@(_speedBonus ? "500–1.000 point for et rigtigt svar. Hurtige svar giver flere point." : "Alle rigtige svar giver 1.000 point.")</small></span>
+                    </label>
+                    <label class="live-host-setting">
+                        <input type="checkbox" @bind="_shuffle" disabled="@_busy" />
+                        <span>Bland spørgsmålene</span>
+                    </label>
+                    @if (HoldId is Guid holdId)
+                    {
+                        <p class="live-game-muted">Spillet vises også på @(_sources.Holds.FirstOrDefault(h => h.Id == holdId)?.Name ?? "holdets side").</p>
+                    }
                     @if (_error is not null)
                     {
                         <p class="live-host-message" role="alert">@_error</p>
                     }
+                    <button class="live-game-button is-primary" type="submit" disabled="@(_busy || _source.Length == 0)">
+                        @(_busy ? "Åbner lobby…" : "Åbn lobby") <UiIcon Name="arrow" />
+                    </button>
                 </form>
-            }
-        </div>
+            </div>
+        }
     }
     else if (Game is not { } game)
     {
-        <div class="live-game-panel live-host-setup">
+        <div class="live-game-panel live-host-empty">
             <h1 id="live-host-heading">Videnstjek live</h1>
             @if (_loading)
             {
@@ -101,19 +158,40 @@
     }
     else
     {
-        <header class="live-game-header live-host-toolbar">
-            <h1 id="live-host-heading">@game.Title</h1>
+        var finished = game.Phase == LiveQuiz.Finished;
+        var lastQuestion = game.QuestionIndex + 1 == game.QuestionCount;
+        <header class="live-host-toolbar">
+            <div class="live-host-title">
+                <h1 id="live-host-heading">@game.Title</h1>
+                @if (game.Phase == LiveQuiz.Lobby)
+                {
+                    <p>@game.QuestionCount spørgsmål · @game.QuestionSeconds sek. pr. spørgsmål · @(game.SpeedBonus ? "Hastighedsbonus" : "1.000 point pr. rigtigt svar")</p>
+                }
+                else if (finished)
+                {
+                    <p>@PlayerLabel(game.PlayerCount) · @(game.QuestionIndex + 1) af @game.QuestionCount spørgsmål spillet</p>
+                }
+            </div>
             <div class="live-host-controls">
                 @if (!game.Locked && game.Phase is not (LiveQuiz.Lobby or LiveQuiz.Finished))
                 {
                     <a class="live-host-code-reminder" href="@JoinPath" target="_blank" rel="noopener noreferrer">Spilkode <strong>@game.Code</strong></a>
                 }
-                <button class="live-game-button" type="button" aria-pressed="@(_soundOn ? "true" : "false")"
-                        disabled="@_changingSound" @onclick="ToggleSoundAsync">Spillyd</button>
-                <button class="live-game-button" type="button" @onclick="ToggleFullscreenAsync"><UiIcon Name="screen" /> Fuld skærm</button>
-                @if (game.Phase != LiveQuiz.Finished)
+                @if (!finished)
+                {
+                    <button class="live-game-button" type="button" aria-label="Spillyd" aria-pressed="@(_soundOn ? "true" : "false")"
+                            disabled="@_changingSound" @onclick="ToggleSoundAsync">Spillyd @(_soundOn ? "til" : "fra")</button>
+                }
+                <button class="live-game-button" type="button" @onclick="ToggleFullscreenAsync">
+                    <UiIcon Name="screen" /><span class="live-host-enter">Fuld skærm</span><span class="live-host-exit">Luk fuld skærm</span>
+                </button>
+                @if (!finished)
                 {
                     <button class="live-game-button" type="button" @onclick="() => _confirmEnd = true" disabled="@_busy">Afslut spil</button>
+                }
+                else
+                {
+                    <a class="live-game-button is-primary" href="@ReplayUrl"><UiIcon Name="loop" /> Spil igen</a>
                 }
             </div>
         </header>
@@ -138,174 +216,194 @@
 
         @if (game.Phase == LiveQuiz.Lobby)
         {
-            <div class="live-host-lobby">
-                <section class="live-game-panel live-host-pin-panel" aria-labelledby="live-host-pin-label">
-                    <div class="live-host-pin-copy">
-                        <h2 id="live-host-pin-label">Spilkode</h2>
-                        <p class="live-host-pin" aria-label="@string.Join(" ", game.Code.AsEnumerable())">@game.Code</p>
-                        <p>Gå til <a href="@JoinPath">@JoinAddress</a></p>
-                        <button class="live-game-button" type="button" @onclick="CopyInviteAsync">@(_linkCopied ? "Link kopieret" : "Kopiér link")</button>
+            <section class="live-game-panel live-host-pin-panel" aria-labelledby="live-host-pin-label">
+                <div class="live-host-pin-copy">
+                    <h2 id="live-host-pin-label">Gå til <a href="@JoinPath" target="_blank" rel="noopener noreferrer">@JoinAddress</a></h2>
+                    <span class="live-host-label">Spilkode</span>
+                    <strong class="live-host-pin" aria-label="@string.Join(" ", game.Code.AsEnumerable())">@game.Code</strong>
+                    <div class="live-host-controls">
+                        <button class="live-game-button" type="button" @onclick="() => CopyInviteAsync(true)">
+                            <UiIcon Name="@(_copied == "code" ? "check" : "copy")" /> @(_copied == "code" ? "Kode kopieret" : "Kopiér kode")
+                        </button>
+                        <button class="live-game-button" type="button" @onclick="() => CopyInviteAsync(false)">
+                            <UiIcon Name="@(_copied == "link" ? "check" : "external")" /> @(_copied == "link" ? "Link kopieret" : "Kopiér link")
+                        </button>
                     </div>
-                    <div class="live-host-qr">
-                        <LiveGameQr Code="@game.Code" />
-                    </div>
-                </section>
+                </div>
+                <div class="live-host-qr">
+                    <LiveGameQr Code="@game.Code" />
+                    <span>@(game.Locked ? "Lukket for nye deltagere" : "Eller scan QR-koden")</span>
+                </div>
+            </section>
 
-                <section class="live-game-panel live-host-guest-panel" aria-labelledby="live-host-roster">
-                    <header>
-                        <h2 id="live-host-roster" @ref="_stageHeading" tabindex="-1">Deltagere</h2>
-                        <p role="status">@PlayerLabel(game.PlayerCount)</p>
-                    </header>
-                    @if (game.Players.Length == 0)
-                    {
-                        <p>Navnene dukker op her, når eleverne deltager.</p>
-                    }
-                    else
-                    {
-                        <ul class="live-host-roster">
-                            @foreach (var player in game.Players)
-                            {
-                                <li @key="player.Id">
-                                    <span>@player.Nickname</span>
-                                    <button type="button" aria-label="@($"Fjern {player.Nickname}")" disabled="@_busy" @onclick="() => KickAsync(player.Id)">
-                                        <UiIcon Name="close" />
-                                    </button>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </section>
-            </div>
-            <div class="live-host-stage-controls">
-                <button class="live-game-button" type="button" @onclick="ToggleLockAsync" disabled="@_busy">@(game.Locked ? "Åbn for deltagere" : "Luk for nye deltagere")</button>
-                <button class="live-game-button is-primary" type="button" @onclick="AdvanceAsync" disabled="@(_busy || game.PlayerCount == 0)">Start spil</button>
-            </div>
+            <section class="live-game-panel live-host-guest-panel" aria-labelledby="live-host-roster">
+                <header class="live-host-line">
+                    <h2 id="live-host-roster" @ref="_stageHeading" tabindex="-1"><UiIcon Name="people" /> Deltagere</h2>
+                    <span class="live-host-status @(game.Locked ? "is-locked" : null)" role="status">
+                        @PlayerLabel(game.PlayerCount) · @(game.Locked ? "Lukket" : "Åbent")
+                    </span>
+                </header>
+                @if (game.Players.Length == 0)
+                {
+                    <p class="live-game-muted">@(game.Locked ? "Åbn for deltagere, så klassen kan være med." : "Når den første elev er med, kan du starte spillet.")</p>
+                }
+                else
+                {
+                    <ul class="live-host-roster">
+                        @foreach (var player in game.Players)
+                        {
+                            <li @key="player.Id">
+                                <span>@player.Nickname</span>
+                                <button type="button" aria-label="@($"Fjern {player.Nickname}")" disabled="@_busy" @onclick="() => KickAsync(player.Id)">
+                                    <UiIcon Name="close" />
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
         }
-        else if ((game.Phase == LiveQuiz.Question || game.Phase == LiveQuiz.Reveal) && game.Question is { } question)
+        else if (game.Phase is LiveQuiz.Question or LiveQuiz.Reveal && game.Question is { } question)
         {
+            var seconds = RemainingSeconds;
             <section class="live-game-panel live-host-round" aria-labelledby="live-host-question">
-                <div class="live-host-round-meta">
-                    <span>Spørgsmål @(game.QuestionIndex + 1) af @game.QuestionCount</span>
+                <div class="live-host-line live-host-meta">
+                    <div class="live-host-round-label">
+                        <span class="live-host-label">Spørgsmål @(game.QuestionIndex + 1) af @game.QuestionCount</span>
+                        <span>@(question.Kind switch { "multiple" => "Vælg flere svar", "short" => "Skriv dit svar", _ => "Vælg ét svar" })</span>
+                    </div>
                     <span role="status"><strong>@game.AnsweredCount af @game.PlayerCount</strong> har svaret</span>
                     @if (game.Phase == LiveQuiz.Question)
                     {
-                        <span class="live-host-countdown" aria-label="Tid tilbage">@RemainingSeconds s</span>
+                        <span class="live-host-countdown @(seconds <= 5 ? "is-urgent" : null)" role="timer" aria-label="Tid tilbage">@seconds s</span>
                     }
                 </div>
                 @if (game.Phase == LiveQuiz.Question)
                 {
-                    <progress class="live-host-progress" value="@RemainingSeconds" max="@game.QuestionSeconds" aria-label="Tid tilbage"></progress>
+                    <progress class="live-host-progress @(seconds <= 5 ? "is-urgent" : null)" value="@seconds" max="@RoundSeconds" aria-label="Tid tilbage"></progress>
                 }
                 <h2 id="live-host-question" @ref="_stageHeading" tabindex="-1"><LiveQuizText Text="@question.Prompt" /></h2>
-                @if (question.Options.Length > 0)
-                {
-                    <ol class="live-game-answers live-host-answers">
-                        @for (var index = 0; index < question.Options.Length; index++)
-                        {
-                            var tone = index % 4;
-                            var reveal = game.Reveal;
-                            var correct = reveal?.CorrectOptions.Contains(index) == true;
-                            <li class="live-game-answer @(correct ? "is-correct" : null)" data-tone="@tone">
-                                <span class="live-game-shape" data-tone="@tone" aria-hidden="true"></span>
-                                <span class="live-host-option"><LiveQuizText Text="@question.Options[index]" /></span>
-                                @if (reveal is not null)
-                                {
-                                    <span class="live-host-answer-count">
-                                        @if (correct)
-                                        {
-                                            <UiIcon Name="check" /><span class="visually-hidden">Korrekt. </span>
-                                        }
-                                        @AnswerLabel(reveal.AnswerCounts.ElementAtOrDefault(index))
-                                    </span>
-                                }
-                            </li>
-                        }
-                    </ol>
-                }
-                else if (game.Reveal is null)
-                {
-                    <p>Deltagerne skriver deres svar på deres egen enhed.</p>
-                }
-                @if (game.Reveal is { } solution)
-                {
-                    <div class="live-host-solution">
-                        <h3>Facit</h3>
-                        @if (solution.AcceptedAnswers.Length > 0)
-                        {
-                            <p><strong>@string.Join(" / ", solution.AcceptedAnswers)</strong></p>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(solution.Explanation))
-                        {
-                            <p><LiveQuizText Text="@solution.Explanation" /></p>
-                        }
-                        @if (solution.LearnMoreUrl is { Length: > 0 } source)
-                        {
-                            <a href="@source" target="_blank" rel="noopener noreferrer">@(solution.LearnMoreTitle ?? "Læs mere")</a>
-                        }
-                    </div>
-                }
+                <LiveHostAnswers Question="question" Reveal="game.Reveal" PlayerCount="game.PlayerCount" AnsweredCount="game.AnsweredCount" />
             </section>
-            <div class="live-host-stage-controls">
-                <button class="live-game-button" type="button" @onclick="ToggleLockAsync" disabled="@_busy">@(game.Locked ? "Åbn for deltagere" : "Luk for nye deltagere")</button>
-                <button class="live-game-button is-primary" type="button" @onclick="AdvanceAsync" disabled="@_busy">
-                    @(game.Phase == LiveQuiz.Question ? "Vis facit" : "Vis pointtavlen")
-                </button>
-            </div>
         }
         else
         {
-            var finished = game.Phase == LiveQuiz.Finished;
             <section class="live-game-panel live-host-places" aria-labelledby="live-host-places-title">
-                <h2 id="live-host-places-title" @ref="_stageHeading" tabindex="-1">@(finished ? "Podiet" : "Pointtavlen")</h2>
+                <div class="live-host-places-heading">
+                    <span class="live-host-label">@(finished ? "Spillet er slut" : $"Efter spørgsmål {game.QuestionIndex + 1} af {game.QuestionCount}")</span>
+                    <h2 id="live-host-places-title" @ref="_stageHeading" tabindex="-1">@(finished ? "Podiet" : "Pointtavlen")</h2>
+                </div>
                 @if (game.Standings.Length == 0)
                 {
                     <p>Der blev ikke registreret nogen placeringer.</p>
                 }
-                else
+                else if (finished)
                 {
-                    var standings = game.Standings.Take(finished ? 3 : 5).ToArray();
-                    <ol class="@(finished ? "live-host-podium" : "live-host-rankings")">
-                        @for (var index = 0; index < standings.Length; index++)
+                    <ol class="live-host-podium">
+                        @for (var index = 0; index < Math.Min(3, game.Standings.Length); index++)
                         {
-                            var player = standings[index];
+                            var player = game.Standings[index];
                             <li @key="player.Nickname" data-rank="@player.Rank" data-place="@(index + 1)">
-                                <span class="live-host-rank"><span class="visually-hidden">Plads </span>@player.Rank</span>
+                                <span class="live-host-rank">
+                                    @if (player.Rank == 1)
+                                    {
+                                        <UiIcon Name="star" />
+                                    }
+                                    <span class="visually-hidden">Plads </span>@player.Rank
+                                </span>
                                 <strong>@player.Nickname</strong>
                                 <span>@player.Score.ToString("N0", Danish) point</span>
                             </li>
                         }
                     </ol>
-                    @if (finished && game.Standings.Length > 3)
+                    @if (game.Standings.Length > 3)
                     {
                         <details class="live-host-more-places">
-                            <summary>Se flere placeringer</summary>
-                            <ol class="live-host-rankings" start="4">
-                                @foreach (var player in game.Standings.Skip(3))
-                                {
-                                    <li @key="player.Nickname">
-                                        <span class="live-host-rank"><span class="visually-hidden">Plads </span>@player.Rank</span>
-                                        <strong>@player.Nickname</strong>
-                                        <span>@player.Score.ToString("N0", Danish) point</span>
-                                    </li>
-                                }
-                            </ol>
+                            <summary>Se flere placeringer (@(game.Standings.Length - 3))</summary>
+                            @Rankings(game.Standings, 3)
                         </details>
                     }
                 }
-            </section>
-            <div class="live-host-stage-controls">
-                @if (finished)
-                {
-                    <a class="live-game-button is-primary" href="/videnstjek/live">Spil igen</a>
-                }
                 else
                 {
-                    <button class="live-game-button" type="button" @onclick="ToggleLockAsync" disabled="@_busy">@(game.Locked ? "Åbn for deltagere" : "Luk for nye deltagere")</button>
-                    <button class="live-game-button is-primary" type="button" @onclick="AdvanceAsync" disabled="@_busy">
-                        @(game.QuestionIndex + 1 == game.QuestionCount ? "Vis podiet" : "Næste spørgsmål")
+                    @Rankings(game.Standings, 0)
+                }
+            </section>
+            @if (finished && game.Recap is { Length: > 0 } recap)
+            {
+                var rounds = _reviewOrder == "hardest" ? recap.OrderBy(CorrectShare).ThenBy(r => r.QuestionIndex) : recap.OrderBy(r => r.QuestionIndex);
+                <section class="live-game-panel live-host-review" aria-labelledby="live-host-review-heading">
+                    <div class="live-host-line">
+                        <div>
+                            <h2 id="live-host-review-heading">Klassens svar</h2>
+                            <p>Åbn et spørgsmål for at se svarfordeling og facit.</p>
+                        </div>
+                        <select aria-label="Sortér spørgsmål" @bind="_reviewOrder">
+                            <option value="hardest">Sværeste først</option>
+                            <option value="played">I spillets rækkefølge</option>
+                        </select>
+                    </div>
+                    @foreach (var round in rounds)
+                    {
+                        var percentage = (int)Math.Round(100 * CorrectShare(round));
+                        <details @key="round.QuestionIndex" class="live-host-review-round">
+                            <summary>
+                                <UiIcon Name="chevron" />
+                                <strong>@(round.QuestionIndex + 1). <LiveQuizText Text="@round.Question.Prompt" /></strong>
+                                <span class="live-host-share">
+                                    <progress class="live-host-progress" value="@round.CorrectCount" max="@Math.Max(1, round.PlayerCount)" aria-label="Andel rigtige"></progress>
+                                    <span>@round.CorrectCount af @round.PlayerCount rigtige <strong>@percentage %</strong></span>
+                                </span>
+                            </summary>
+                            <LiveHostAnswers Question="round.Question" Reveal="round.Reveal" PlayerCount="round.PlayerCount" AnsweredCount="round.AnsweredCount" />
+                        </details>
+                    }
+                </section>
+            }
+        }
+        @if (!finished)
+        {
+            <div class="live-host-stage-controls">
+                <button class="live-game-button live-host-lock" type="button" @onclick="ToggleLockAsync" disabled="@_busy">
+                    <UiIcon Name="@(game.Locked ? "people" : "lock")" />@(game.Locked ? "Åbn for deltagere" : "Luk for nye deltagere")
+                </button>
+                @if (game.Phase == LiveQuiz.Question)
+                {
+                    <button class="live-game-button" type="button" @onclick="ExtendAsync" disabled="@(_busy || game.ExtraSeconds >= LiveQuiz.MaxExtraSeconds || RemainingSeconds == 0)">
+                        @(game.ExtraSeconds >= LiveQuiz.MaxExtraSeconds ? "Al ekstratid brugt" : $"+{LiveQuiz.ExtensionSeconds} sekunder")
                     </button>
                 }
+                @if (game.Phase == LiveQuiz.Reveal)
+                {
+                    <button class="live-game-button" type="button" @onclick="() => AdvanceAsync()" disabled="@_busy">
+                        <UiIcon Name="chart" /> Vis pointtavlen
+                    </button>
+                }
+                <button class="live-game-button is-primary" type="button" @onclick="() => AdvanceAsync(game.Phase == LiveQuiz.Reveal)"
+                        disabled="@(_busy || game.Phase == LiveQuiz.Lobby && game.PlayerCount == 0)">
+                    @(game.Phase switch
+                    {
+                        LiveQuiz.Lobby => "Start spil",
+                        LiveQuiz.Question => "Vis facit",
+                        _ => lastQuestion ? "Vis podiet" : "Næste spørgsmål"
+                    })
+                    <UiIcon Name="arrow" />
+                </button>
             </div>
         }
     }
 </section>
+
+@code {
+    private static RenderFragment Rankings(LiveQuizStanding[] standings, int skip) => @<ol class="live-host-rankings" start="@(skip + 1)">
+        @foreach (var player in standings.Skip(skip))
+        {
+            <li @key="player.Nickname">
+                <span class="live-host-rank"><span class="visually-hidden">Plads </span>@player.Rank</span>
+                <strong>@player.Nickname</strong>
+                <progress class="live-host-progress" aria-hidden="true" value="@player.Score" max="@Math.Max(1, standings[0].Score)"></progress>
+                <span>@player.Score.ToString("N0", Danish) point</span>
+            </li>
+        }
+    </ol>;
+}

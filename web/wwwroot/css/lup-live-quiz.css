@@ -1,31 +1,30 @@
-/* Hallmark · v2.0.0 · scope: app · direction: LUP projection · material: LUP branding, real quizzes */
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: E, answer tiles name their choices and pair colour with distinct geometry. */
-:root {
-    --live-bg: #1b1530;
-    --live-surface: #292041;
-    --live-raised: #372a55;
-    --live-fg: #fff9ff;
-    --live-muted: #d0c4e4;
-    --live-border: #81709d;
-    --live-primary: #ffc5a4;
-    --live-primary-hover: #ffddc9;
-    --live-on-primary: #311b2b;
-    --live-focus: #fff1b0;
-    --live-good: #b2f7cb;
-    --live-caution: #ffe09c;
-    --live-danger: #ffb5c8;
-    --live-answer-0: #a82c57;
-    --live-answer-1: #29499b;
-    --live-answer-2: #f6c765;
-    --live-on-answer-2: #271b0f;
-    --live-answer-3: #126358;
-    --live-light: #fffaff;
-    --live-disabled: #322845;
-    --live-disabled-ink: #ab9dbd;
-    --live-shadow: #100b1d;
+/* One projection palette on both screens. Every answer colour has a matching shape. */
+.live-game {
+    --live-bg: #0c142a;
+    --live-surface: #172441;
+    --live-raised: #23375c;
+    --live-fg: #f9fbff;
+    --live-muted: #bfcee6;
+    --live-border: #516789;
+    --live-primary: #ffcf52;
+    --live-primary-hover: #ffe08a;
+    --live-on-primary: #221b0b;
+    --live-focus: #fff2aa;
+    --live-good: #77f0c7;
+    --live-caution: #ffda7c;
+    --live-danger: #ffadbc;
+    --live-answer-0: #bb2953;
+    --live-answer-1: #2957bd;
+    --live-answer-2: #ffcf57;
+    --live-on-answer-2: #221b0b;
+    --live-answer-3: #087264;
+    --live-light: #ffffff;
+    --live-disabled: #20304c;
+    --live-disabled-ink: #adbed9;
+    --live-shadow: #050a19;
     --live-font: "DM Sans", system-ui, sans-serif;
     --live-heading: "Space Grotesk", "DM Sans", system-ui, sans-serif;
-    --live-radius: .875rem;
+    --live-radius: 1rem;
     --live-gap: 1rem;
 }
 
@@ -34,19 +33,24 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
 .live-game {
     min-block-size: 100dvh;
     overflow-x: clip;
-    background: var(--live-bg);
+    background: radial-gradient(ellipse 66rem 40rem at 50% 0, #182b50, transparent) var(--live-bg);
     color: var(--live-fg);
     color-scheme: dark;
     font-family: var(--live-font);
     font-size: 1rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    accent-color: var(--live-primary);
+    -webkit-tap-highlight-color: transparent;
 }
 
 .live-game :is(h1,h2,h3) {
     min-inline-size: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     color: var(--live-fg);
     font-family: var(--live-heading);
-    letter-spacing: normal;
+    letter-spacing: -.025em;
+    font-weight: 700;
 }
 
 .live-game :is(h1,h2) { text-wrap: balance; }
@@ -59,7 +63,10 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
 
 .live-game a:not(.live-game-button) { color: var(--live-fg); }
 .live-game a:hover:not(.live-game-button) { color: var(--live-primary); }
-.live-game-bar { border-block-end: 1px solid var(--live-border); }
+.live-game-bar {
+    background: var(--live-bg);
+    border-block-end: 1px solid var(--live-raised);
+}
 .live-game-bar-inner, .live-game-main {
     width: min(calc(100% - 2rem), 77rem);
     margin-inline: auto;
@@ -77,11 +84,27 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     gap: .6rem;
     padding-block: .5rem;
     font-family: var(--live-heading);
+    font-size: 1.15rem;
     font-weight: 700;
     text-decoration: none;
 }
-.live-game-back { padding: .65rem .15rem; text-underline-offset: .2em; }
+.live-game-brand span { color: var(--live-primary); }
+.live-game-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .65rem .15rem;
+    text-decoration: none;
+    font-weight: 600;
+}
+.live-game-back:hover { text-decoration: underline; text-underline-offset: .25em; }
+.live-game-back .ui-icon { transform: rotate(180deg); }
 .live-game-main { padding-block: clamp(1rem, 3dvh, 2.5rem) 2rem; }
+:root:fullscreen .live-game-bar { display: none; }
+:root:fullscreen .live-game-main {
+    width: min(96%, 104rem);
+    padding-block: 2dvh;
+}
 .live-game-header { margin-block-end: 1rem; }
 .live-game-header > :last-child { margin-block-end: 0; }
 .live-game-panel {
@@ -90,6 +113,7 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     border-radius: var(--live-radius);
     background: var(--live-surface);
     color: var(--live-fg);
+    box-shadow: 0 .9rem 2.75rem #050a193d;
 }
 
 .live-game-button {
@@ -100,22 +124,25 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     min-block-size: 2.75rem;
     padding: .6rem 1rem;
     border: 1px solid var(--live-border);
-    border-radius: .65rem;
-    background: var(--live-surface);
+    border-radius: .75rem;
+    background: var(--live-raised);
     color: var(--live-fg);
     font-weight: 700;
     text-align: center;
     text-decoration: none;
+    touch-action: manipulation;
+    overflow-wrap: anywhere;
 }
 .live-game-button:hover:not(:disabled) {
     border-color: var(--live-muted);
-    background: var(--live-raised);
+    background: color-mix(in srgb, var(--live-raised) 85%, var(--live-muted));
     color: var(--live-fg);
 }
 .live-game-button.is-primary {
     border-color: var(--live-primary);
     background: var(--live-primary);
     color: var(--live-on-primary);
+    box-shadow: 0 3px 0 #b88121;
 }
 .live-game-button.is-primary:hover:not(:disabled) {
     border-color: var(--live-primary-hover);
@@ -128,6 +155,7 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     background: var(--live-disabled);
     color: var(--live-disabled-ink);
     cursor: not-allowed;
+    box-shadow: none;
 }
 
 .live-game-field { display: grid; gap: .5rem; }
@@ -142,6 +170,7 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     font-size: 1rem;
 }
 .live-game :is(input,textarea)::placeholder { color: var(--live-muted); }
+.live-game :is(input,select,textarea):focus { border-color: var(--live-primary); }
 .live-game .live-game-qr {
     display: block;
     width: min(100%, 10.5rem);
@@ -168,6 +197,8 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
     border-radius: var(--live-radius);
     background: var(--live-tile-bg);
     color: var(--live-tile-ink);
+    box-shadow: inset 0 -4px 0 #050a192e;
+    touch-action: manipulation;
     font-weight: 700;
     text-align: start;
     overflow-wrap: anywhere;
@@ -175,7 +206,13 @@ html:has(.live-game), body:has(.live-game) { overflow-x: clip; }
 .live-game-answer[data-tone="1"] { --live-tile-bg: var(--live-answer-1); }
 .live-game-answer[data-tone="2"] { --live-tile-bg: var(--live-answer-2); --live-tile-ink: var(--live-on-answer-2); }
 .live-game-answer[data-tone="3"] { --live-tile-bg: var(--live-answer-3); }
-button.live-game-answer:hover:not(:disabled), .live-game-answer[aria-pressed="true"] { border-color: var(--live-tile-ink); }
+@media (hover: hover) {
+    button.live-game-answer:hover:not(:disabled) { border-color: var(--live-tile-ink); }
+}
+.live-game-answer[aria-pressed="true"] {
+    border-color: var(--live-tile-ink);
+    box-shadow: inset 0 0 0 1px var(--live-tile-ink), 0 0 0 2px var(--live-bg);
+}
 button.live-game-answer:active:not(:disabled) { transform: translateY(1px); }
 button.live-game-answer:disabled { cursor: default; }
 
@@ -195,6 +232,22 @@ button.live-game-answer:disabled { cursor: default; }
 .live-game-error { color: var(--live-danger); }
 .live-game-muted { color: var(--live-muted); }
 .live-game :is(code,pre) { color: inherit; }
+.live-quiz-text { min-inline-size: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.live-quiz-code {
+    padding: .08em .25em;
+    background: #050a1930;
+    border-radius: .3em;
+    font-size: .92em;
+    letter-spacing: normal;
+    white-space: break-spaces;
+}
+.live-quiz-code.is-block {
+    margin-block: .6em;
+    padding: .7em 1em;
+    text-align: start;
+    line-height: 1.45;
+    tab-size: 4;
+}
 .live-game pre, .live-quiz-code.is-block {
     display: block;
     max-width: 100%;
@@ -206,7 +259,14 @@ button.live-game-answer:disabled { cursor: default; }
 @media (max-width: 34rem) {
     .live-game-bar-inner, .live-game-main { width: calc(100% - 1.5rem); }
     .live-game-answers { gap: .5rem; }
-    .live-game-answer { flex-wrap: wrap; gap: .5rem; padding: .65rem; }
+    .live-game-answer { gap: .5rem; padding: .65rem; }
+    .live-game-bar-inner { min-block-size: 3rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .live-game-button, button.live-game-answer {
+        transition: background-color .15s, border-color .15s, box-shadow .15s, transform .12s;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

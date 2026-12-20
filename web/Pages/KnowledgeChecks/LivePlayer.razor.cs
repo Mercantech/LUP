@@ -12,6 +12,8 @@ public partial class LivePlayer
 {
     [Parameter] public string? Code { get; set; }
 
+    private static readonly string[] Qualities = ["Hurtig", "Klog", "Sej", "Snedig", "Glad", "Skarp", "Modig", "Nysgerrig"];
+    private static readonly string[] Animals = ["odder", "ræv", "ugle", "panda", "pingvin", "tukan", "delfin", "falk"];
     private readonly HashSet<int> _selected = [];
     private CancellationTokenSource _scope = new();
     private Task? _updates;
@@ -19,14 +21,14 @@ public partial class LivePlayer
     private string? _lastRoute, _roomCode, _playerToken, _entryError;
     private string _typedCode = "", _nickname = "", _writtenAnswer = "";
     private bool _initialized, _restoring, _busy, _refreshing, _connectionError;
-    private bool _focusNickname, _focusQuestion;
+    private bool _focusNickname, _focusQuestion, _reviewMistakes;
     private long _receivedAt;
     private int _mutations;
     private ElementReference _nicknameField, _questionHeading;
 
     private int SecondsLeft => _state is { DeadlineUtc: { } deadline } state
         ? Math.Clamp((int)Math.Ceiling((deadline - state.ServerNowUtc - Stopwatch.GetElapsedTime(_receivedAt)).TotalSeconds),
-            0, state.QuestionSeconds)
+            0, state.QuestionSeconds + state.ExtraSeconds)
         : 0;
 
     private bool CanAnswer => !_busy && SecondsLeft > 0
@@ -48,6 +50,7 @@ public partial class LivePlayer
         _typedCode = _nickname = _writtenAnswer = "";
         _entryError = null;
         _selected.Clear();
+        _reviewMistakes = false;
         _restoring = _busy = _refreshing = _connectionError = _focusNickname = _focusQuestion = false;
         _updates = null;
 
@@ -93,19 +96,27 @@ public partial class LivePlayer
         if (_focusQuestion && _state is { Phase: LiveQuiz.Question, Personal.HasAnswered: false })
         {
             _focusQuestion = false;
-            await FocusAsync(_questionHeading);
+            await FocusAsync(_questionHeading, preventScroll: false);
         }
     }
 
-    private static async Task FocusAsync(ElementReference field)
+    private static async Task FocusAsync(ElementReference field, bool preventScroll = true)
     {
-        try { await field.FocusAsync(preventScroll: true); }
+        try { await field.FocusAsync(preventScroll); }
         catch (JSException) { }
+    }
+
+    private void SuggestNickname()
+    {
+        var random = Random.Shared;
+        _nickname = $"{Qualities[random.Next(Qualities.Length)]} {Animals[random.Next(Animals.Length)]} {random.Next(10, 100)}";
+        _entryError = null;
+        _focusNickname = true;
     }
 
     private void OpenRoom()
     {
-        var code = _typedCode.Trim();
+        var code = string.Concat(_typedCode.Where(c => !char.IsWhiteSpace(c) && c != '-'));
         if (!LiveQuiz.IsCode(code))
         {
             _entryError = "Indtast de seks cifre fra tavlen.";
@@ -316,9 +327,10 @@ public partial class LivePlayer
             _selected.Clear();
             _writtenAnswer = "";
         }
-        if (state.Phase != _state?.Phase || state.Personal?.HasAnswered == true)
+        var newRound = state.QuestionIndex != _state?.QuestionIndex || state.Phase != _state?.Phase;
+        if (newRound || state.Personal?.HasAnswered == true)
             _entryError = null;
-        if (state is { Phase: LiveQuiz.Question, Personal.HasAnswered: false } && _state?.Phase != LiveQuiz.Question)
+        if (newRound && state is { Phase: LiveQuiz.Question, Personal.HasAnswered: false })
             _focusQuestion = true;
         _receivedAt = Stopwatch.GetTimestamp();
         _state = state;
@@ -331,8 +343,10 @@ public partial class LivePlayer
     private static bool IsTransportError(Exception error) =>
         error is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException;
 
-    private static string SelectedText(LiveQuizQuestion question, LiveQuizPersonal personal) =>
-        personal.Text ?? OptionText(question, personal.SelectedOptions);
+    private static LiveQuizResponse? ResponseFor(LiveQuizPersonal personal) =>
+        personal.HasAnswered
+            ? new(personal.SelectedOptions, personal.Text, personal.Correct == true, personal.Points ?? 0)
+            : null;
 
     private static string CorrectText(LiveQuizQuestion? question, LiveQuizReveal reveal) =>
         reveal.AcceptedAnswers.Length > 0
@@ -342,15 +356,20 @@ public partial class LivePlayer
     private static string OptionText(LiveQuizQuestion question, IEnumerable<int> indexes) =>
         string.Join(" / ", indexes.Where(i => i >= 0 && i < question.Options.Length).Select(i => question.Options[i]));
 
+    private static string RevealHeading(LiveQuizState state, LiveQuizPersonal personal) =>
+        personal.JoinedAfterQuestion
+            ? state.QuestionIndex + 1 < state.QuestionCount ? "Du er med fra næste spørgsmål" : "Runden er slut"
+            : personal.Correct == true ? "Helt rigtigt!" : personal.HasAnswered ? "Forkert svar" : "Tiden er gået";
+
     private static string PhaseAnnouncement(LiveQuizState state) => state.Phase switch
     {
-        LiveQuiz.Reveal when state.Personal?.Correct == true => "Svaret er korrekt.",
-        LiveQuiz.Reveal when state.Personal?.HasAnswered == true => "Svaret er forkert.",
-        LiveQuiz.Reveal => "Tiden er gået.",
+        LiveQuiz.Reveal when state.Personal is { } personal => RevealHeading(state, personal),
         LiveQuiz.Leaderboard => "Din placering er klar.",
         LiveQuiz.Finished => "Spillet er slut.",
         _ => ""
     };
+
+    private static string Mascot(string reaction) => $"/images/characters/lupp/reactions/{reaction}.webp";
 
     private static string RankText(LiveQuizPersonal personal) => personal.Rank > 0 ? $"{personal.Rank}." : "–";
 

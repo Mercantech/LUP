@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-20",
+  "title": "Gennemgå et videnstjek ét spørgsmål ad gangen",
+  "description": "Åbn et tidligere forsøg under Videnstjek. Når facit er frigivet, kan du markere spørgsmål, finde dine fejl og vælge Øv dette spørgsmål. Skift til Liste for at se alle svar på én gang. Øvelsen ændrer ikke dit resultat.",
+  "link": { "path": "/videnstjek", "label": "Åbn Videnstjek" },
+  "after": { "id": "videnstjek-gennemgang", "alt": "En gennemgang af et SQL-spørgsmål med elevens svar, facit og forklaring." },
+  "authors": ["Mathias"]
+}

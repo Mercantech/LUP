@@ -735,11 +735,22 @@ test('slideshow starts on the title slide using the same fictional summary as th
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 111);
+  assert.equal(scenarios.length, 115);
+  const live = scenarios.find(s => s.id === 'klassespil-lobby');
+  const room = JSON.parse(fixtureResponse('/api/knowledge-checks/live/435812').body);
+  assert.equal(live.route, `/videnstjek/live/${room.code}/vaert`);
+  assert.equal(room.playerCount, room.players.length);
+  assert.equal(scenarios.find(s => s.id === 'klassespil-elev').guest, true);
+  const review = new URL(scenarios.find(s => s.id === 'videnstjek-gennemgang').route, 'https://example.test');
+  const root = '/api/knowledge-checks/publications/' + review.pathname.split('/').pop();
+  const attempt = JSON.parse(fixtureResponse(root + '/attempts/' + review.searchParams.get('forsog')).body);
+  assert.equal(attempt.questions.length, JSON.parse(fixtureResponse(root).body).questionCount);
+  assert.equal(attempt.results.filter(row => row.correct).length, attempt.score);
   const practice = scenarios.find(s => s.id === 'videnstjek');
   assert.equal(practice.route, '/videnstjek');
   assert.equal(practice.link.path, practice.route);
   const catalog = JSON.parse(fixtureResponse('/api/knowledge-checks').body);
+  assert.ok(scenarios.find(s => s.id === 'klassespil').route.endsWith(catalog.publications[0].id));
   assert.equal(catalog.history[0].publicationId, catalog.publications[0].id);
   assert.ok(catalog.history[0].score < catalog.history[0].questionCount);
   const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');

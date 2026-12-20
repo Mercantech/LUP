@@ -71,6 +71,8 @@ if (calendarQa)
     builder.Services.AddSingleton<AzureGraphCalendarClient>();
 }
 builder.Services.AddSingleton<NotebookServiceKey>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<AchievementFeed>();
 builder.Services.AddHttpClient<NotebookEngineClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<IObjectStorage, QaMemoryStorage>();
 builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();

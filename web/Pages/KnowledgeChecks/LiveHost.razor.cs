@@ -25,14 +25,19 @@ public partial class LiveHost
     [SupplyParameterFromQuery(Name = "fromDraft")] public bool? FromDraft { get; set; }
 
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
-    private static readonly int[] QuestionDurations = [10, 20, 30, 45, 60];
+    private static readonly int[] QuestionDurations = [10, 15, 20, 30, 45, 60, 90, 120];
     private const string LoadError = "Spillet er udløbet, eller du er ikke vært for det.";
 
     private CancellationTokenSource _scope = new();
     private LiveQuizState? Game;
     private KnowledgeCheckIndex? _sources;
-    private KnowledgeCheckOwned[] Drafts = [];
-    private KnowledgeCheckPublicationView[] Publications = [];
+    private sealed record Source(string Key, string Title, string Topic, int Count, bool IsDraft);
+    private Source[] _quizzes = [];
+    private string _search = "";
+    private string _filter = "";
+    private bool _speedBonus = true;
+    private bool _shuffle;
+    private Guid? _sessionHoldId;
     private ElementReference _stageHeading;
     private DateTimeOffset? _deadline;
     private string? _room;
@@ -47,7 +52,9 @@ public partial class LiveHost
     private bool _busy;
     private bool _connectionError;
     private bool _confirmEnd;
-    private bool _linkCopied;
+    private string? _copied;
+    private DateTimeOffset _copiedUntil;
+    private string _reviewOrder = "hardest";
     private bool _focusPhase;
     private bool _soundOn;
     private bool _changingSound;
@@ -55,9 +62,17 @@ public partial class LiveHost
     private bool CanHost => Redirect.ShowsTeacherChrome;
     private string JoinPath => $"/spil/{Game?.Code}";
     private string JoinAddress => new Uri(Nav.BaseUri).Authority + "/spil";
+    private string ReplayUrl => _sessionHoldId is Guid hold ? $"/videnstjek/live?hold={hold:D}" : "/videnstjek/live";
+    private Source? Selected => _quizzes.FirstOrDefault(q => q.Key == _source);
+    private IEnumerable<Source> Matches => _quizzes.Where(q =>
+        (_filter.Length == 0 || q.IsDraft == (_filter == "draft")) &&
+        (string.IsNullOrWhiteSpace(_search) ||
+            Danish.CompareInfo.IndexOf($"{q.Title} {q.Topic}", _search.Trim(), CompareOptions.IgnoreCase) >= 0));
+
     private int RemainingSeconds => _deadline is { } deadline
-        ? Math.Clamp((int)Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds), 0, Game?.QuestionSeconds ?? 60)
+        ? Math.Clamp((int)Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds), 0, RoundSeconds)
         : 0;
+    private int RoundSeconds => Game is { } game ? game.QuestionSeconds + game.ExtraSeconds : 0;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -81,7 +96,8 @@ public partial class LiveHost
         _busy = false;
         _connectionError = false;
         _confirmEnd = false;
-        _linkCopied = false;
+        _copied = null;
+        _reviewOrder = "hardest";
         _focusPhase = false;
         _soundCue = null;
         _announcement = "";
@@ -112,7 +128,7 @@ public partial class LiveHost
         if (!_focusPhase || _stageHeading.Context is null) return;
 
         _focusPhase = false;
-        try { await _stageHeading.FocusAsync(preventScroll: true); }
+        try { await _stageHeading.FocusAsync(preventScroll: false); }
         catch (JSException) { }
     }
 
@@ -127,11 +143,12 @@ public partial class LiveHost
             if (token.IsCancellationRequested) return;
 
             _sources = sources;
-            Drafts = sources.Owned.Where(draft => draft.QuestionCount > 0)
-                .OrderBy(draft => draft.Title, StringComparer.Create(Danish, true)).ToArray();
-            Publications = sources.Publications.Where(publication =>
-                    publication.IsActive && publication.HoldId is null && publication.IsCurrentPractice && publication.QuestionCount > 0)
-                .OrderBy(publication => publication.Title, StringComparer.Create(Danish, true)).ToArray();
+            var drafts = sources.Owned.Where(d => d.QuestionCount > 0)
+                .Select(d => new Source(SourceKey(d.Id, true), d.Title, d.Topic, d.QuestionCount, true));
+            var free = sources.Publications.Where(p => p.IsActive && p.HoldId is null && p.IsCurrentPractice && p.QuestionCount > 0)
+                .Select(p => new Source(SourceKey(p.Id, false), p.Title, p.Topic, p.QuestionCount, false));
+            _quizzes = drafts.Concat(free).OrderByDescending(q => q.IsDraft)
+                .ThenBy(q => q.Title, StringComparer.Create(Danish, true)).ToArray();
             SelectRequestedSource();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -149,10 +166,26 @@ public partial class LiveHost
     {
         if (!Guid.TryParse(SourceId, out var id)) return;
 
-        var fromDraft = FromDraft == true;
-        var exists = fromDraft ? Drafts.Any(draft => draft.Id == id) : Publications.Any(publication => publication.Id == id);
-        _source = exists ? SourceKey(id, fromDraft) : "";
-        _error = exists ? null : "Det valgte videnstjek er ikke tilgængeligt til live spil. Vælg en anden quiz.";
+        ResetFilters();
+        _source = SourceKey(id, FromDraft == true);
+        if (Selected is null)
+        {
+            _source = "";
+            _error = "Det valgte videnstjek er ikke tilgængeligt til klassespil. Vælg en anden quiz.";
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _search = "";
+        _filter = "";
+        _error = null;
+    }
+
+    private void FilterChanged()
+    {
+        _error = null;
+        if (_source.Length > 0 && !Matches.Any(q => q.Key == _source)) _source = "";
     }
 
     private async Task CreateAsync()
@@ -164,8 +197,10 @@ public partial class LiveHost
         _error = null;
         try
         {
-            var state = await Client.CreateAsync(new(source, _source[0] == 'd', _seconds, HoldId), token);
-            if (!token.IsCancellationRequested) Nav.NavigateTo($"/videnstjek/live/{state.Code}/vaert");
+            var state = await Client.CreateAsync(new(source, _source[0] == 'd', _seconds, HoldId, _speedBonus, _shuffle), token);
+            if (token.IsCancellationRequested) return;
+            _sessionHoldId = HoldId;
+            Nav.NavigateTo($"/videnstjek/live/{state.Code}/vaert");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception ex) when (IsRoomError(ex))
@@ -255,8 +290,12 @@ public partial class LiveHost
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
-    private Task AdvanceAsync() => Game is { } game
-        ? CommandAsync((code, token) => Client.AdvanceAsync(code, new(game.Phase, game.QuestionIndex), token))
+    private Task AdvanceAsync(bool skipLeaderboard = false) => Game is { } game
+        ? CommandAsync((code, token) => Client.AdvanceAsync(code, new(game.Phase, game.QuestionIndex, skipLeaderboard), token))
+        : Task.CompletedTask;
+
+    private Task ExtendAsync() => Game is { Phase: LiveQuiz.Question, DeadlineUtc: { } deadline, ExtraSeconds: < LiveQuiz.MaxExtraSeconds } game
+        ? CommandAsync((code, token) => Client.ExtendAsync(code, new(game.QuestionIndex, deadline), token))
         : Task.CompletedTask;
 
     private Task ToggleLockAsync() => Game is { } game
@@ -307,6 +346,8 @@ public partial class LiveHost
 
     private void Show(LiveQuizState state)
     {
+        if (_copied is not null && _copiedUntil <= DateTimeOffset.UtcNow) _copied = null;
+        if (state.Phase == LiveQuiz.Finished) _confirmEnd = false;
         if (Game is { } previous && (previous.Phase != state.Phase || previous.QuestionIndex != state.QuestionIndex))
         {
             _focusPhase = true;
@@ -326,23 +367,28 @@ public partial class LiveHost
             : null;
     }
 
-    private async Task CopyInviteAsync()
+    private async Task CopyInviteAsync(bool codeOnly)
     {
+        if (Game is not { } game) return;
         var token = _scope.Token;
         _error = null;
-        _linkCopied = false;
+        _copied = null;
         var copied = false;
         try
         {
-            copied = await JS.InvokeAsync<bool>("lupLive.copy", token, Nav.ToAbsoluteUri(JoinPath).AbsoluteUri);
+            copied = await JS.InvokeAsync<bool>("lupLive.copy", token, codeOnly ? game.Code : Nav.ToAbsoluteUri(JoinPath).AbsoluteUri);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (JSException) { }
 
         if (token.IsCancellationRequested) return;
-        _linkCopied = copied;
-        if (copied) _announcement = "Link kopieret";
-        else _error = "Kunne ikke kopiere. Åbn deltagerlinket, og kopiér adressen.";
+        if (copied)
+        {
+            _copied = codeOnly ? "code" : "link";
+            _copiedUntil = DateTimeOffset.UtcNow.AddSeconds(3);
+            _announcement = codeOnly ? "Kode kopieret" : "Link kopieret";
+        }
+        else _error = codeOnly ? "Markér og kopiér spilkoden i stedet." : "Åbn deltagerlinket, og kopiér adressen.";
     }
 
     private async Task ToggleSoundAsync()
@@ -389,7 +435,15 @@ public partial class LiveHost
         : "Forbindelsen til spillet svarede ikke. Prøv igen.";
     private static string SourceKey(Guid id, bool fromDraft) => (fromDraft ? "d" : "p") + id;
     private static string PlayerLabel(int count) => count == 1 ? "1 deltager" : $"{count} deltagere";
-    private static string AnswerLabel(int count) => count == 1 ? "1 svar" : $"{count} svar";
+    private static string Duration(int seconds) => (seconds / 60, seconds % 60) switch
+    {
+        (0, var s) => $"{s} sek.",
+        (var m, 0) => $"{m} min.",
+        (var m, var s) => $"{m} min. {s} sek."
+    };
+
+    private static double CorrectShare(LiveQuizRecap round) =>
+        round.PlayerCount > 0 ? (double)round.CorrectCount / round.PlayerCount : 0;
 
     public void Dispose()
     {

@@ -61,7 +61,8 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
         if (questions.Length == 0 || questions.Any(question => !IsReady(question) || question.ManualGrading))
             return BadRequest(new { error = "live_quiz_not_ready" });
 
-        var game = LiveQuizGame.New();
+        if (request.ShuffleQuestions) Random.Shared.Shuffle(questions);
+        var game = LiveQuizGame.New(request.SpeedBonus);
         var now = DateTimeOffset.UtcNow;
         for (var attempt = 0; attempt < 8; attempt++)
         {
@@ -73,7 +74,7 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
                 ListedHoldId = request.HoldId,
                 Title = source.Title,
                 QuestionSeconds = request.QuestionSeconds,
-                QuestionsJson = source.QuestionsJson,
+                QuestionsJson = request.ShuffleQuestions ? Write(questions) : source.QuestionsJson,
                 GameJson = Write(game),
                 ExpiresAtUtc = now.AddHours(6).UtcDateTime
             };
@@ -139,7 +140,8 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
                 return new(null, ConflictError("live_nickname_taken"));
 
             var token = RandomNumberGenerator.GetHexString(TokenLength);
-            var joined = new LiveQuizParticipant(Guid.NewGuid(), nickname, HashToken(token)!);
+            var firstQuestion = phase == LiveQuiz.Question ? game.QuestionIndex : game.QuestionIndex + 1;
+            var joined = new LiveQuizParticipant(Guid.NewGuid(), nickname, HashToken(token)!, FirstQuestionIndex: firstQuestion);
             // Preserve a reveal already reached before a late arrival.
             var next = game with { Phase = phase, Players = [.. game.Players, joined] };
             return new(next, Ok(new LiveQuizJoined(token, next.Project(room, questions, now, isHost: false, joined))));
@@ -176,12 +178,33 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
                 return new(null, ConflictError("live_question_closed"));
 
             var correct = Grade(question, answer).Correct == true;
-            var points = correct ? LiveQuizGame.Points(deadline, room.QuestionSeconds, received) : 0;
+            // Extensions let the class finish without increasing the bonus for later replies.
+            var points = !correct ? 0 : game.SpeedBonus
+                ? LiveQuizGame.Points(deadline.AddSeconds(-game.ExtraSeconds), room.QuestionSeconds, received)
+                : 1000;
             var submitted = new LiveQuizRoundAnswer(player.Id, answer.SelectedOptions, answer.Text, correct, points);
             var next = game with { Answers = [.. game.Answers, submitted] };
             return new(next, Ok(next.Project(room, questions, now, isHost: false, player)));
         }, ct);
     }
+
+    [HttpPost("{code}/extend")]
+    [RequestSizeLimit(2048)]
+    public Task<IActionResult> Extend(string code, LiveQuizExtend request, CancellationToken ct) =>
+        ChangeAsHost(code, (room, game, questions, now) =>
+        {
+            if (game.PhaseAt(now) != LiveQuiz.Question || game.QuestionIndex != request.QuestionIndex
+                || game.DeadlineUtc != request.DeadlineUtc)
+                return new(null, ConflictError("live_stale_state"));
+            if (game.ExtraSeconds >= LiveQuiz.MaxExtraSeconds)
+                return new(null, ConflictError("live_time_limit"));
+            var next = game with
+            {
+                DeadlineUtc = request.DeadlineUtc.AddSeconds(LiveQuiz.ExtensionSeconds),
+                ExtraSeconds = game.ExtraSeconds + LiveQuiz.ExtensionSeconds
+            };
+            return new(next, Ok(next.Project(room, questions, now, isHost: true)));
+        }, ct);
 
     [HttpPost("{code}/advance")]
     [RequestSizeLimit(2048)]
@@ -196,6 +219,8 @@ public sealed class LiveKnowledgeChecksController(AppDbContext db) : ControllerB
             {
                 LiveQuiz.Lobby when game.Players.Length > 0 => game.OpenQuestion(now, room.QuestionSeconds),
                 LiveQuiz.Question => game with { Phase = LiveQuiz.Reveal },
+                LiveQuiz.Reveal when request.SkipLeaderboard => game.QuestionIndex + 1 < questions.Length
+                    ? game.ShowLeaderboard().OpenQuestion(now, room.QuestionSeconds) : game.Finish(),
                 LiveQuiz.Reveal => game.ShowLeaderboard(),
                 LiveQuiz.Leaderboard when game.QuestionIndex + 1 < questions.Length => game.OpenQuestion(now, room.QuestionSeconds),
                 LiveQuiz.Leaderboard => game.Finish(),

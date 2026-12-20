@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-20",
+  "title": "Giv klassen mere tid, og gennemgå svarene sammen",
+  "description": "Vælg Start klassespil under Videnstjek. Du kan blande spørgsmålene, slå hastighedsbonus fra og give 15 sekunder ekstra undervejs. Efter spillet kan du gennemgå de sværeste spørgsmål på tavlen. Eleverne kan se deres egne svar og finde fejl og ubesvarede spørgsmål.",
+  "link": { "path": "/videnstjek/live", "label": "Start klassespil" },
+  "after": { "id": "klassespil", "alt": "Vælg quiz, svartid, hastighedsbonus og rækkefølge før klassespillet." },
+  "authors": ["Mathias"]
+}
