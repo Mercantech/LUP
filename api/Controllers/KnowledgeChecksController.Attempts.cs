@@ -9,6 +9,36 @@ namespace Mercantec.Tech.Api.Controllers;
 
 public sealed partial class KnowledgeChecksController
 {
+    // A rehearsal only reuses feedback already visible to this learner. It never creates or changes an attempt.
+    [HttpPost("rehearsal")]
+    [RequestSizeLimit(2048)]
+    public async Task<IActionResult> Rehearse([FromBody] Guid[] attemptIds, CancellationToken ct)
+    {
+        if (UserClaims.GetSub(User) is not Guid sub) return Unauthorized();
+        if (attemptIds is not { Length: > 0 and <= 10 }) return BadRequest();
+        var sources = await db.KnowledgeCheckAttempts.AsNoTracking()
+            .Where(a => a.UserSub == sub && attemptIds.Contains(a.Id) && a.Status == Graded
+                && a.Publication.IsActive && a.Publication.HoldId == null && a.Publication.FeedbackMode == AfterSubmit)
+            .Select(a => new { a.Publication.Version.Title, a.Publication.Version.QuestionsJson, a.GradesJson })
+            .ToArrayAsync(ct);
+
+        // Interleave sources so a single long quiz cannot fill the whole round.
+        var pool = new List<(int Position, KnowledgeCheckRehearsalItem Item)>();
+        foreach (var source in sources)
+        {
+            var mistakes = Read<StoredGrade>(source.GradesJson).Where(g => g.Correct == false).ToDictionary(g => g.QuestionId);
+            var questions = Read<KnowledgeCheckQuestion>(source.QuestionsJson)
+                .Where(q => !q.ManualGrading && mistakes.ContainsKey(q.Id)).ToArray();
+            Random.Shared.Shuffle(questions);
+            for (var i = 0; i < Math.Min(questions.Length, 10); i++)
+            {
+                var q = questions[i];
+                pool.Add((i, new(source.Title, new(q.Id, q.Prompt, q.Kind, q.Options), Result(q, mistakes[q.Id]))));
+            }
+        }
+        return Ok(pool.OrderBy(row => row.Position).Select(row => row.Item).DistinctBy(item => item.Question.Id).Take(10).ToArray());
+    }
+
     [HttpPost("publications/{id:guid}/attempts")]
     public async Task<IActionResult> StartAttempt(Guid id, KnowledgeCheckStart request, [FromQuery] Guid? pageId,
         [FromQuery] string? blockId, CancellationToken ct)

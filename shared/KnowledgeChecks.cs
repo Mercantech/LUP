@@ -56,6 +56,8 @@ public sealed record KnowledgeCheckSubmit(long Revision);
 
 public sealed record KnowledgeCheckLearnerQuestion(Guid Id, string Prompt, string Kind, string[] Options);
 
+public sealed record KnowledgeCheckRehearsalItem(string Title, KnowledgeCheckLearnerQuestion Question, KnowledgeCheckResult Result);
+
 public sealed record KnowledgeCheckResult(Guid QuestionId, bool Correct, int[] CorrectOptions, string[] AcceptedAnswers,
     string Explanation, string? LearnMoreUrl, string? Comment,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? OptionExplanations = null,

@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const origin = 'http://localhost:9098';
-const fixture = 'http://127.0.0.1:8088';
+const origin = 'http://localhost:' + (process.env.NOTEBOOK_BROWSER_QA_WEB_PORT || '9098');
+const fixture = 'http://127.0.0.1:' + (process.env.NOTEBOOK_BROWSER_QA_API_PORT || '8088');
 const health = await (await fetch(fixture + '/_qa/health')).json();
 assert.equal(health.fixture, 'fictional-notebook-browser-qa');
 const { drafts } = JSON.parse(await readFile(new URL('../../api/KnowledgeChecks/CharacterTemplates.json', import.meta.url)));

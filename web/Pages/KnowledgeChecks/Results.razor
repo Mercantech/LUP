@@ -1,39 +1,12 @@
 @page "/videnstjek/{DistributionId:guid}/resultater"
-@using Mercantec.Tech.Web.KnowledgeChecks
-@inject KnowledgeCheckClient Client
-@inject AuthRedirect Redirect
-@inject ViewAsStudentContext ViewAs
 
 <PageTitle>Holdresultater · Videnstjek · LUP</PageTitle>
 
 <div class="knowledge-results">
-    <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/videnstjek?vis=administrer">Videnstjek</a><span>›</span><span aria-current="page">Holdresultater</span></nav>
-    <header class="page-title">
-        <div>
-            <h1>@(_report?.Publication.Title ?? "Holdresultater")</h1>
-            @if (_report is not null) { <p>Holdresultater · @_report.Publication.HoldName</p> }
-        </div>
-        @if (CanManage && _report is not null)
-        {
-            <a class="secondary" href="/videnstjek/@DistributionId/proev">Prøv som elev</a>
-        }
-        @if (_report?.Publication is { FeedbackMode: "manual", FeedbackReleased: false })
-        {
-            @if (_confirmRelease)
-            {
-                <div class="actions">
-                    <button type="button" class="action" disabled="@_busy" @onclick="ReleaseAsync">Bekræft frigivelse</button>
-                    <button type="button" class="secondary" disabled="@_busy" @onclick="() => _confirmRelease = false">Annuller</button>
-                </div>
-            }
-            else
-            {
-                <button type="button" class="secondary" disabled="@_busy" @onclick="() => _confirmRelease = true">Frigiv facit</button>
-            }
-        }
-    </header>
-
-    @if (!CanManage)
+    <nav class="breadcrumbs" aria-label="Brødkrummer">
+        <a href="/videnstjek?vis=administrer">Videnstjek</a><span>›</span><span aria-current="page">Holdresultater</span>
+    </nav>
+    @if (Account is null)
     {
         <p class="panel">Holdresultater er tilgængelige for holdets undervisere.</p>
     }
@@ -43,154 +16,305 @@
     }
     else
     {
+        @if (_report is { Publication: var publication })
+        {
+            <header class="page-title">
+                <div>
+                    <h1>@publication.Title</h1>
+                    <p class="report-meta">
+                        <span>@publication.HoldName</span>
+                        <span>@(publication.IsActive ? "Aktiv" : "Lukket")</span>
+                        <span>@(publication.FeedbackMode != "manual" ? "Facit efter vurdering" :
+                            publication.FeedbackReleased ? "Facit frigivet" : "Facit skjult")</span>
+                    </p>
+                </div>
+                <div class="actions">
+                    <button class="secondary" type="button" disabled="@Busy" @onclick="LoadAsync">
+                        <UiIcon Name="loop" /> @(_loading ? "Opdaterer…" : "Opdatér resultater")
+                    </button>
+                    <a class="secondary" href="/videnstjek/@DistributionId/proev">Prøv som elev</a>
+                    @if (publication is { FeedbackMode: "manual", FeedbackReleased: false } && !_confirmRelease)
+                    {
+                        <button class="secondary" type="button" disabled="@Busy" @onclick="() => _confirmRelease = true">Frigiv facit</button>
+                    }
+                </div>
+            </header>
+            @if (_confirmRelease)
+            {
+                <div class="panel report-toolbar">
+                    <div>
+                        <strong>Frigiv facit til hele holdet?</strong>
+                        <p>Eleverne kan se facit og kommentarer, så snart deres forsøg er vurderet. Det kan ikke fortrydes.</p>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="action" disabled="@Busy" @onclick="ReleaseAsync">Bekræft frigivelse</button>
+                        <button type="button" class="secondary" disabled="@Busy" @onclick="() => _confirmRelease = false">Annuller</button>
+                    </div>
+                </div>
+            }
+        }
         @if (_message is not null)
         {
-            <p role="status">@_message</p>
+            <p class="report-saved" role="status"><UiIcon Name="check" /> @_message</p>
         }
         @if (_error is not null)
         {
-            <div class="panel">
+            <div class="panel report-toolbar">
                 <p role="alert">@_error</p>
-                <button type="button" class="secondary" @onclick="LoadAsync" disabled="@_busy">Opdatér resultater</button>
+                @if (_report is null)
+                {
+                    <button type="button" class="secondary" @onclick="LoadAsync" disabled="@Busy">Opdatér resultater</button>
+                }
             </div>
         }
         @if (_report is { } report)
         {
-            @if (report.PendingGrades.Length > 0)
+            var graded = report.Questions.Sum(q => q.GradedCount);
+            var correct = report.Questions.Sum(q => q.CorrectCount);
+            <div class="report-sections" role="group" aria-label="Vælg resultatvisning">
+                <button type="button" aria-pressed="@(_section == Section.Distribution ? "true" : "false")" @onclick="() => _section = Section.Distribution">
+                    <span><UiIcon Name="chart" /> Svarfordeling</span>
+                    <strong>@Percentage(correct, graded)</strong>
+                    <small>@(graded == 0 ? "Ingen vurderede svar" : $"{correct} af {graded} vurderede svar rigtige")</small>
+                </button>
+                <button type="button" aria-pressed="@(_section == Section.Participants ? "true" : "false")" @onclick="() => _section = Section.Participants">
+                    <span><UiIcon Name="people" /> Deltagelse</span>
+                    <strong>@report.Participants.Length</strong>
+                    <small>@(report.Participants.Length == 1 ? "Elev har afleveret" : "Elever har afleveret")</small>
+                </button>
+                <button type="button" aria-pressed="@(_section == Section.Review ? "true" : "false")" @onclick="() => _section = Section.Review">
+                    <span><UiIcon Name="message" /> Til vurdering</span>
+                    <strong>@report.PendingGrades.Length</strong>
+                    <small>Svar fra alle forsøg</small>
+                </button>
+            </div>
+
+            @if (_section == Section.Distribution)
             {
-                <section class="knowledge-result-section" aria-labelledby="knowledge-review">
-                    <h2 id="knowledge-review">Svar til vurdering</h2>
-                    @foreach (var item in report.PendingGrades)
-                    {
-                        var key = (item.AttemptId, item.QuestionId);
-                        <article class="panel knowledge-result-card" @key="key">
-                            <h3>@item.DisplayName</h3>
-                            <p class="knowledge-result-prompt">@item.Prompt</p>
-                            <blockquote>@item.Answer</blockquote>
+                var questions = Questions(report).ToArray();
+                <section class="report-section" aria-labelledby="knowledge-distribution">
+                    <div class="report-toolbar">
+                        <div>
+                            <h2 id="knowledge-distribution">Svarfordeling</h2>
+                            <p>Seneste aflevering pr. elev. Kun vurderede svar tæller i procenten.</p>
+                        </div>
+                        <div class="report-filters">
+                            <label class="report-check"><input type="checkbox" @bind="_onlyMistakes" /> Kun spørgsmål med fejl</label>
                             <label class="field">
-                                Kommentar til eleven
-                                <textarea rows="2" maxlength="2000" value="@_comments.GetValueOrDefault(key)" @onchange="e => _comments[key] = e.Value?.ToString() ?? string.Empty"></textarea>
+                                <span class="visually-hidden">Sortér spørgsmål</span>
+                                <select @bind="_sort">
+                                    <option value="mistakes">Flest fejl først</option>
+                                    <option value="rate">Laveste andel rigtige</option>
+                                    <option value="order">Oprindelig rækkefølge</option>
+                                </select>
                             </label>
-                            <div class="actions">
-                                <button type="button" class="action" disabled="@_busy" @onclick="() => GradeAsync(key, true)">Giv 1 point</button>
-                                <button type="button" class="secondary" disabled="@_busy" @onclick="() => GradeAsync(key, false)">Giv 0 point</button>
+                        </div>
+                    </div>
+                    @if (report.Participants.Length == 0)
+                    {
+                        <p class="panel">Ingen elever har afleveret endnu. Vælg Opdatér resultater, når holdet har afleveret.</p>
+                    }
+                    else if (questions.Length == 0)
+                    {
+                        <p class="panel">Ingen fejl blandt de vurderede svar.</p>
+                    }
+                    else
+                    {
+                        <div class="report-list">
+                            @foreach (var (question, number) in questions)
+                            {
+                                var wrong = question.GradedCount - question.CorrectCount;
+                                var pending = question.AnsweredCount - question.GradedCount;
+                                <details class="question-row" @key="question.Id">
+                                    <summary>
+                                        <span class="question-number"><span class="visually-hidden">Spørgsmål </span>@number</span>
+                                        <span class="question-text">
+                                            <strong>@question.Prompt</strong>
+                                            <span class="report-meta">
+                                                <span>@question.CorrectCount rigtige</span>
+                                                <span class="@(wrong > 0 ? "has-errors" : "")">@wrong fejl</span>
+                                                @if (pending > 0)
+                                                {
+                                                    <span>@pending afventer vurdering</span>
+                                                }
+                                            </span>
+                                        </span>
+                                        <span class="question-score">
+                                            <span class="report-meter" aria-hidden="true">
+                                                <span style="@($"flex:{question.CorrectCount}")"></span>
+                                                <span style="@($"flex:{wrong}")"></span>
+                                            </span>
+                                            <strong>@Percentage(question.CorrectCount, question.GradedCount)<span class="visually-hidden"> rigtige</span></strong>
+                                        </span>
+                                        <span class="question-toggle"><UiIcon Name="chevron" /></span>
+                                    </summary>
+                                    <div class="question-options">
+                                        <p>@question.AnsweredCount svar, heraf @question.GradedCount vurderet.@(question.Kind == "multiple" ? " Eleverne kunne vælge flere svar." : "")</p>
+                                        @if (question.Options.Length > 0)
+                                        {
+                                            <ul>
+                                                @for (var index = 0; index < question.Options.Length; index++)
+                                                {
+                                                    var count = question.OptionCounts.ElementAtOrDefault(index);
+                                                    <li>
+                                                        <span>@question.Options[index]</span>
+                                                        <span class="report-meter" aria-hidden="true">
+                                                            <span style="@($"flex:{count}")"></span>
+                                                            <span style="@($"flex:{question.AnsweredCount - count}")"></span>
+                                                        </span>
+                                                        <strong>@count af @question.AnsweredCount</strong>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        else if (pending > 0)
+                                        {
+                                            <button type="button" class="secondary" @onclick="() => ReviewQuestion(question.Id)">Vurder kortsvar</button>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+            else if (_section == Section.Participants)
+            {
+                var people = Participants(report).ToArray();
+                <section class="report-section" aria-labelledby="knowledge-participants">
+                    <div class="report-toolbar">
+                        <div>
+                            <h2 id="knowledge-participants">Deltagelse</h2>
+                            <p role="status">Viser @people.Length af @report.Participants.Length elever med en aflevering. Kun seneste forsøg vises.</p>
+                        </div>
+                        <div class="report-filters">
+                            <label class="field">
+                                <span class="visually-hidden">Søg efter elev</span>
+                                <input type="search" placeholder="Søg efter elev" @bind="_participantSearch" @bind:event="oninput" />
+                            </label>
+                            <label class="field">
+                                <span class="visually-hidden">Vurderingsstatus</span>
+                                <select @bind="_participantStatus">
+                                    <option value="">Alle afleveringer</option>
+                                    <option value="submitted">Afventer vurdering</option>
+                                    <option value="graded">Vurderet</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                    <ul class="report-list report-participants">
+                        @foreach (var pupil in people)
+                        {
+                            <li @key="pupil.AttemptId">
+                                <strong>@pupil.DisplayName</strong>
+                                <time>@pupil.SubmittedAtUtc?.ToLocalTime().ToString("d. MMM yyyy HH:mm", Danish)</time>
+                                @if (report.PendingGrades.FirstOrDefault(item => item.AttemptId == pupil.AttemptId) is { } next)
+                                {
+                                    <button type="button" class="secondary" @onclick="() => OpenReview(next)">Vurder svar<span class="visually-hidden"> fra @pupil.DisplayName</span></button>
+                                }
+                                else
+                                {
+                                    <span>@(pupil.Status == "graded" ? "Vurderet" : "Afventer vurdering")</span>
+                                }
+                            </li>
+                        }
+                        @if (people.Length == 0)
+                        {
+                            <li>@(report.Participants.Length == 0 ? "Ingen elever har afleveret endnu." : "Ingen afleveringer matcher dine filtre.")</li>
+                        }
+                    </ul>
+                </section>
+            }
+            else
+            {
+                var queue = Queue(report);
+                var index = Math.Max(0, Array.FindIndex(queue, item => Key(item) == _selected));
+                <section class="report-section" aria-labelledby="knowledge-review">
+                    <div class="report-toolbar">
+                        <div>
+                            <h2 id="knowledge-review">Svar til vurdering</h2>
+                            <p>Alle forsøg er med. Kun elevens seneste aflevering tæller i svarfordelingen.</p>
+                        </div>
+                        @if (report.PendingGrades.Length > 0)
+                        {
+                            <div class="report-filters">
+                                <label class="field">
+                                    <span class="visually-hidden">Søg i svar efter elev</span>
+                                    <input type="search" placeholder="Søg efter elev" @bind="_reviewSearch" @bind:event="oninput" />
+                                </label>
+                                <label class="field">
+                                    <span class="visually-hidden">Filtrér efter spørgsmål</span>
+                                    <select @bind="_reviewQuestion">
+                                        <option value="">Alle spørgsmål</option>
+                                        @for (var i = 0; i < report.Questions.Length; i++)
+                                        {
+                                            var id = report.Questions[i].Id;
+                                            @if (report.PendingGrades.Any(item => item.QuestionId == id))
+                                            {
+                                                <option value="@id">Spørgsmål @(i + 1)</option>
+                                            }
+                                        }
+                                    </select>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    @if (report.PendingGrades.Length == 0)
+                    {
+                        <div class="panel report-toolbar">
+                            <strong>Der er ingen svar, der venter på vurdering.</strong>
+                            <button type="button" class="secondary" @onclick="() => _section = Section.Distribution">Se svarfordeling</button>
+                        </div>
+                    }
+                    else if (queue.Length == 0)
+                    {
+                        <div class="panel report-toolbar">
+                            <span>Ingen svar matcher dine filtre.</span>
+                            <button type="button" class="secondary" @onclick="ClearReviewFilters">Ryd filtre</button>
+                        </div>
+                    }
+                    else
+                    {
+                        var item = queue[index];
+                        var key = Key(item);
+                        var latest = report.Participants.FirstOrDefault(p => p.AttemptId == item.AttemptId);
+                        var number = Array.FindIndex(report.Questions, q => q.Id == item.QuestionId) + 1;
+                        <article class="panel report-review" @key="key">
+                            <div class="report-toolbar">
+                                <div aria-live="polite">
+                                    <h3>@item.DisplayName</h3>
+                                    <div class="report-meta">
+                                        <span>Spørgsmål @number</span>
+                                        <span>@(latest is null ? "Tidligere forsøg" : "Seneste aflevering")</span>
+                                    </div>
+                                </div>
+                                <div class="actions">
+                                    <button type="button" class="secondary" disabled="@(Busy || index == 0)" @onclick="() => _selected = Key(queue[index - 1])">Forrige</button>
+                                    <span>@(index + 1) af @queue.Length</span>
+                                    <button type="button" class="secondary" disabled="@(Busy || index >= queue.Length - 1)" @onclick="() => _selected = Key(queue[index + 1])">Næste</button>
+                                </div>
+                            </div>
+                            <div class="review-body">
+                                <div>
+                                    <strong class="review-prompt">@item.Prompt</strong>
+                                    <blockquote>@item.Answer</blockquote>
+                                </div>
+                                <div>
+                                    <label class="field">
+                                        Kommentar til eleven
+                                        <textarea rows="3" maxlength="2000" disabled="@Busy" value="@_comments.GetValueOrDefault(key)"
+                                            @oninput="e => WriteComment(key, e.Value?.ToString() ?? string.Empty)"></textarea>
+                                    </label>
+                                    <div class="actions">
+                                        <button type="button" class="action" disabled="@Busy" @onclick="() => GradeAsync(key, true)">Giv 1 point</button>
+                                        <button type="button" class="secondary" disabled="@Busy" @onclick="() => GradeAsync(key, false)">Giv 0 point</button>
+                                    </div>
+                                </div>
                             </div>
                         </article>
                     }
                 </section>
             }
-
-            <div class="knowledge-result-grid">
-                <section class="knowledge-result-section" aria-labelledby="knowledge-distribution">
-                    <h2 id="knowledge-distribution">Svarfordeling</h2>
-                    <p class="knowledge-result-muted">Viser seneste aflevering pr. elev.</p>
-                    @foreach (var question in report.Questions.Select((item, position) => (item, position)))
-                    {
-                        <article class="panel knowledge-result-card" @key="question.item.Id">
-                            <h3>Spørgsmål @(question.position + 1)</h3>
-                            <p class="knowledge-result-prompt">@question.item.Prompt</p>
-                            <p class="knowledge-result-muted">@question.item.AnsweredCount svar · @question.item.CorrectCount af @question.item.GradedCount vurderede svar var korrekte</p>
-                            @if (question.item.Options.Length > 0)
-                            {
-                                <ul class="knowledge-answer-counts">
-                                    @for (var position = 0; position < question.item.Options.Length; position++)
-                                    {
-                                        var count = question.item.OptionCounts.ElementAtOrDefault(position);
-                                        <li><span>@question.item.Options[position]</span><strong>@count</strong></li>
-                                    }
-                                </ul>
-                            }
-                        </article>
-                    }
-                </section>
-                <section class="knowledge-result-section" aria-labelledby="knowledge-participants">
-                    <h2 id="knowledge-participants">Deltagelse</h2>
-                    @if (report.Participants.Length == 0)
-                    {
-                        <p class="panel">Ingen elever har afleveret endnu.</p>
-                    }
-                    else
-                    {
-                        <ul class="panel knowledge-participants">
-                            @foreach (var pupil in report.Participants)
-                            {
-                                <li><strong>@pupil.DisplayName</strong><span>@StatusLabel(pupil.Status)</span></li>
-                            }
-                        </ul>
-                    }
-                </section>
-            </div>
         }
     }
 </div>
-
-@code {
-    [Parameter] public Guid DistributionId { get; set; }
-
-    private KnowledgeCheckReport? _report;
-    private readonly Dictionary<(Guid Attempt, Guid Question), string> _comments = [];
-    private string? _error;
-    private string? _message;
-    private bool _loading;
-    private bool _busy;
-    private bool _confirmRelease;
-    private bool CanManage => !ViewAs.IsActive && Redirect.CurrentAppRole() == AppRole.Underviser;
-    private string PublicationPath => $"publications/{DistributionId}";
-
-    protected override Task OnParametersSetAsync()
-    {
-        _report = null;
-        _confirmRelease = false;
-        _message = null;
-        _comments.Clear();
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
-        if (!CanManage) return;
-        _loading = true;
-        _error = null;
-        var id = DistributionId;
-        try
-        {
-            var result = await Client.GetAsync<KnowledgeCheckReport>($"{PublicationPath}/report");
-            if (DistributionId == id) _report = result;
-        }
-        catch (KnowledgeCheckException ex) { if (DistributionId == id) _error = ex.Message; }
-        catch (HttpRequestException) { if (DistributionId == id) _error = "Resultaterne kunne ikke hentes. Prøv igen."; }
-        finally { if (DistributionId == id) _loading = false; }
-    }
-
-    private Task ReleaseAsync() => MutateAsync(HttpMethod.Post, $"{PublicationPath}/release-feedback", null, "Facit er frigivet.");
-
-    private Task GradeAsync((Guid Attempt, Guid Question) key, bool correct) =>
-        MutateAsync(HttpMethod.Put, $"{PublicationPath}/attempts/{key.Attempt}/grades/{key.Question}",
-            new KnowledgeCheckGrade(correct, _comments.GetValueOrDefault(key)), "Vurderingen er gemt.");
-
-    private async Task MutateAsync(HttpMethod method, string endpoint, object? data, string message)
-    {
-        if (_busy) return;
-        _busy = true;
-        _error = null;
-        _message = null;
-        try
-        {
-            await Client.SendAsync(method, endpoint, data);
-            _message = message;
-            _confirmRelease = false;
-            await LoadAsync();
-        }
-        catch (KnowledgeCheckException ex) { _error = ex.Message; }
-        catch (HttpRequestException) { _error = "Ændringen kunne ikke gemmes. Prøv igen."; }
-        finally { _busy = false; }
-    }
-
-    private static string StatusLabel(string status) => status switch
-    {
-        "started" => "I gang",
-        "submitted" => "Venter på vurdering",
-        "graded" => "Afleveret",
-        _ => status
-    };
-}

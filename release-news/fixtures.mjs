@@ -956,6 +956,22 @@ export function fixtureResponse(urlLike, method = 'GET') {
     contentUrl: '/images/characters/vatson/vatson.webp', altText: 'Vatson – testemoji' }]);
   if (p === 'emojis') return json([{ id: fixtureId(500), name: 'vatson', contentType: 'image/webp', sizeBytes: 1000, updatedAtUtc: stamp,
     contentUrl: '/images/characters/vatson/vatson.webp', category: 'people', keywords: ['lup'], altText: 'Vatson – testemoji' }]);
+  if (p === 'knowledge-checks') {
+    const publications = [
+      ['Find den manglende række', 'SQL', 'raymond', 'Brug et JOIN til at finde kunder uden ordrer.', 8],
+      ['Fra alarm til stabil drift', 'Monitorering', 'uptimedaddy', 'Undersøg, hvorfor en tjeneste er holdt op med at svare.', 6],
+      ['Fra idé til gameplay loop', 'Game Design', 'lupp', 'Hvordan ved spilleren, at en handling lykkedes?', 7]
+    ].map(([title, topic, slug, description, estimatedMinutes], i) => ({
+      id: fixtureId(710 + i), quizId: fixtureId(720 + i), title, topic, description, estimatedMinutes,
+      questionCount: 6, isActive: true, isCurrentPractice: true, holdId: null, feedbackMode: 'after-submit',
+      createdAtUtc: stamp, characterHost: { slug, difficulty: 'Begynder', intro: '' }, attemptsUsed: i < 2 ? 1 : 0,
+      latestAttemptId: i < 2 ? fixtureId(730 + i) : null, activeAttemptId: i === 1 ? fixtureId(731) : null
+    }));
+    return json({ owned: [], holds: [], publications, history: publications.slice(0, 2).map((quiz, i) => ({
+      publicationId: quiz.id, attemptId: quiz.latestAttemptId, title: quiz.title, questionCount: quiz.questionCount,
+      status: i ? 'started' : 'graded', score: i ? null : 4, startedAtUtc: stamp, submittedAtUtc: i ? null : stamp, canOpen: true
+    })) });
+  }
   if (p === 'knowledge-checks/characters/knud') return json([{
     id: '497ea558-c27f-4e8d-a76d-c7b076116638', title: 'Temperaturerne i Knuds iglo', topic: 'Linux, filer og tjenester',
     questionCount: 6, estimatedMinutes: 6, difficulty: 'Begynder'

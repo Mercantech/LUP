@@ -7,20 +7,20 @@
     <header class="page-title knowledge-title">
         <div>
             <h1>Videnstjek</h1>
-            <p>Prøv det, du har lært, og se, hvad du vil øve dig på igen.</p>
+            @if (View == "administrer")
+            {
+                <p>Byg en quiz, del den med et hold, og følg besvarelserne.</p>
+            }
         </div>
         @if (!ViewAs.IsActive)
         {
             <div class="actions">
-                <a class="secondary" href="/flashkort">Øv med flashkort</a>
-                <a class="secondary" href="/spil">Indtast spilkode</a>
+                <a class="secondary" href="/flashkort"><UiIcon Name="book" /> Flashkort</a>
+                <a class="secondary" href="/spil"><UiIcon Name="game" /> Indtast spilkode</a>
                 @if (CanManage)
                 {
-                    <a class="action" href="/videnstjek/live">Start klassespil</a>
-                    @if (View == "administrer")
-                    {
-                        <a class="secondary" href="/videnstjek/rediger/ny"><UiIcon Name="plus" /> Opret videnstjek</a>
-                    }
+                    <a class="secondary" href="/videnstjek/live"><UiIcon Name="screen" /> Start klassespil</a>
+                    <a class="action" href="/videnstjek/rediger/ny"><UiIcon Name="plus" /> Opret videnstjek</a>
                 }
             </div>
         }
@@ -54,7 +54,8 @@
             {
                 @if (tab.Key != "administrer" || CanManage)
                 {
-                    <a href="@ViewUrl(tab.Key)" aria-current="@(View == tab.Key ? "page" : null)">
+                    <a href="@ViewUrl(tab.Key)" aria-current="@((View == "traening" ? "oev" : View) == tab.Key ? "page" : null)">
+                        <UiIcon Name="@(tab.Key switch { "tildelinger" => "people", "historik" => "chart", "administrer" => "sliders", _ => "target" })" />
                         @tab.Label
                         @if (tab.Key == "tildelinger" && AssignmentCount > 0)
                         {
@@ -65,102 +66,148 @@
             }
         </nav>
 
-        @if (View == "administrer")
+        @if (View == "traening")
         {
-            <section class="knowledge-section" aria-labelledby="knowledge-drafts">
-                <div class="knowledge-section-heading">
-                    <h2 id="knowledge-drafts">Kladder</h2>
-                    <button type="button" class="secondary" @onclick="CreatePilotAsync" disabled="@_creatingPilot">Opret fra GF2-eksempel</button>
-                </div>
-                @if (_pilotError is not null)
-                {
-                    <p role="alert">@_pilotError</p>
-                }
-                <details class="panel knowledge-import">
-                    <summary>Importér fra det gamle Videnstjek</summary>
-                    <p>Kopiér hele det gamle quizkatalog til dine egne kladder med forklaringer og kildelinks.</p>
-                    <div class="actions">
-                        <button type="button" class="secondary" @onclick="ImportLegacyAsync" disabled="@_importingLegacy">
-                            @(_importingLegacy ? "Importerer…" : "Importér som kladder")
-                        </button>
+            <Rehearsal AttemptIds="@RehearsalAttempts" ReturnUrl="@ViewUrl("oev")" @key="Nav.Uri" />
+        }
+        else if (View == "administrer")
+        {
+            var drafts = _index.Owned.Where(item => ContainsText($"{item.Title} {item.Topic}", _managementSearch)).ToArray();
+            var publications = Managed.Where(item => ContainsText($"{item.Title} {item.Topic} {item.HoldName}", _managementSearch)
+                && (_managementView switch { "hold" => item.HoldId.HasValue && item.IsActive, "aktive" => item.IsActive, "lukket" => !item.IsActive, _ => true })).ToArray();
+            <div class="knowledge-toolbar">
+                <label class="field">Find kladde eller udgivelse
+                    <input type="search" placeholder="Søg på titel, emne eller hold" @bind="_managementSearch" @bind:event="oninput" maxlength="@SearchLimit" />
+                </label>
+                <label class="field">Vis
+                    <select @bind="_managementView">
+                        <option value="">Kladder og udgivelser</option>
+                        <option value="kladder">Kun kladder</option>
+                        <option value="aktive">Aktive udgivelser</option>
+                        <option value="hold">Aktive holdtjek</option>
+                        <option value="lukket">Lukkede udgivelser</option>
+                    </select>
+                </label>
+            </div>
+            @if (_managementView is "" or "kladder")
+            {
+                <section class="knowledge-section" aria-labelledby="knowledge-drafts">
+                    <div class="knowledge-section-heading">
+                        <h2 id="knowledge-drafts">Kladder <span aria-hidden="true">@drafts.Length</span></h2>
+                        <button type="button" class="secondary" @onclick="CreatePilotAsync" disabled="@_creatingPilot">Opret fra GF2-eksempel</button>
                     </div>
-                    @if (_importError is not null)
+                    @if (_pilotError is not null)
                     {
-                        <p role="alert">@_importError</p>
+                        <p role="alert">@_pilotError</p>
                     }
-                    @if (_importStatus is not null)
-                    {
-                        <p role="status">@_importStatus</p>
-                    }
-                </details>
-                @if (!_index.Owned.Any())
-                {
-                    <p class="panel">Opret et videnstjek, eller prøv med et færdigt GF2-eksempel.</p>
-                }
-                else
-                {
-                    <div class="knowledge-list">
-                        @foreach (var draft in _index.Owned)
+                    <details class="panel knowledge-import">
+                        <summary>Importér fra det gamle Videnstjek</summary>
+                        <p>Kopiér hele det gamle quizkatalog til dine egne kladder med forklaringer og kildelinks.</p>
+                        <div class="actions">
+                            <button type="button" class="secondary" @onclick="ImportLegacyAsync" disabled="@_importingLegacy">
+                                @(_importingLegacy ? "Importerer…" : "Importér som kladder")
+                            </button>
+                        </div>
+                        @if (_importError is not null)
                         {
-                            <article class="panel knowledge-row" @key="draft.Id">
-                                <div>
-                                    <h3>@draft.Title</h3>
-                                    <p class="knowledge-row-meta"><span>@draft.Topic</span><span>@QuestionLabel(draft.QuestionCount)</span></p>
-                                </div>
-                                <div class="actions">
-                                    @if (draft.QuestionCount > 0)
-                                    {
-                                        <a class="secondary" href="@($"/videnstjek/live?sourceId={draft.Id}&fromDraft=true")">Spil live<span class="visually-hidden"> med @draft.Title</span></a>
-                                    }
-                                    <a class="secondary" href="/videnstjek/rediger/@draft.Id">Rediger<span class="visually-hidden"> @draft.Title</span></a>
-                                </div>
-                            </article>
+                            <p role="alert">@_importError</p>
                         }
-                    </div>
-                }
-            </section>
+                        @if (_importStatus is not null)
+                        {
+                            <p role="status">@_importStatus</p>
+                        }
+                    </details>
+                    @if (!_index.Owned.Any())
+                    {
+                        <p class="panel">Opret et videnstjek, eller prøv med et færdigt GF2-eksempel.</p>
+                    }
+                    else
+                    {
+                        @if (drafts.Length == 0) { <p class="panel">Ingen kladder matcher din søgning.</p> }
+                        <div class="knowledge-list">
+                            @foreach (var draft in drafts)
+                            {
+                                <article class="panel knowledge-row" @key="draft.Id">
+                                    <div>
+                                        <h3>@draft.Title</h3>
+                                        <p class="knowledge-row-meta"><span>@draft.Topic</span><span>@QuestionLabel(draft.QuestionCount)</span><span>Rettet @FormatDate(draft.UpdatedAtUtc)</span></p>
+                                    </div>
+                                    <div class="actions">
+                                        @if (draft.QuestionCount > 0)
+                                        {
+                                            <a class="secondary" href="@($"/videnstjek/live?sourceId={draft.Id}&fromDraft=true")">Spil live<span class="visually-hidden"> med @draft.Title</span></a>
+                                        }
+                                        <a class="secondary" href="/videnstjek/rediger/@draft.Id">Rediger<span class="visually-hidden"> @draft.Title</span></a>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                </section>
 
-            <section class="knowledge-section" aria-labelledby="knowledge-publications">
-                <h2 id="knowledge-publications">Udgivelser</h2>
-                @if (!Managed.Any())
-                {
-                    <p class="panel">Udgivne videnstjek vises her.</p>
-                }
-                else
-                {
-                    <div class="knowledge-list">
-                        @foreach (var publication in Managed)
-                        {
-                            <article class="panel knowledge-row" @key="publication.Id">
-                                <div>
-                                    <h3>@publication.Title</h3>
-                                    <p class="knowledge-row-meta"><span>@(publication.HoldName ?? "Fri øvelse")</span><span>@(publication.IsActive ? "Aktiv" : "Lukket")</span></p>
-                                </div>
-                                <div class="actions">
-                                    <a class="secondary" href="/videnstjek/@publication.Id/proev">Prøv som elev<span class="visually-hidden"> @publication.Title</span></a>
-                                    @if (publication.HoldId is not null)
-                                    {
-                                        <a class="secondary" href="/videnstjek/@publication.Id/resultater">Holdresultater<span class="visually-hidden"> for @publication.Title</span></a>
-                                    }
-                                    @if (publication.IsActive)
-                                    {
-                                        <a class="secondary" href="/videnstjek/@publication.Id">Åbn udgivelse<span class="visually-hidden"> @publication.Title</span></a>
-                                    }
-                                    @if (_index.Owned.Any(draft => draft.Id == publication.QuizId))
-                                    {
-                                        <a class="secondary" href="/videnstjek/rediger/@publication.QuizId#udgivelser">Administrér<span class="visually-hidden"> @publication.Title</span></a>
-                                    }
-                                </div>
-                            </article>
-                        }
-                    </div>
-                }
-            </section>
+            }
+            @if (_managementView != "kladder")
+            {
+                <section class="knowledge-section" aria-labelledby="knowledge-publications">
+                    <h2 id="knowledge-publications">Udgivelser <span aria-hidden="true">@publications.Length</span></h2>
+                    @if (publications.Length == 0)
+                    {
+                        <p class="panel">@(Managed.Any() ? "Ingen udgivelser matcher dit valg." : "Udgivne videnstjek vises her.")</p>
+                    }
+                    else
+                    {
+                        <div class="knowledge-list">
+                            @foreach (var publication in publications)
+                            {
+                                <article class="panel knowledge-row" @key="publication.Id">
+                                    <div>
+                                        <h3>@publication.Title</h3>
+                                        <p class="knowledge-row-meta"><span>@(publication.HoldName ?? "Fri øvelse")</span><span class="@(publication.IsActive ? "is-done" : "")">@(publication.IsActive ? "Aktiv" : "Lukket")</span><span>Udgivet @FormatDate(publication.CreatedAtUtc)</span></p>
+                                    </div>
+                                    <div class="actions">
+                                        <a class="secondary" href="/videnstjek/@publication.Id/proev">Prøv som elev<span class="visually-hidden"> @publication.Title</span></a>
+                                        @if (publication.HoldId is not null)
+                                        {
+                                            <a class="secondary" href="/videnstjek/@publication.Id/resultater">Holdresultater<span class="visually-hidden"> for @publication.Title</span></a>
+                                        }
+                                        @if (publication.IsActive)
+                                        {
+                                            <a class="secondary" href="@AttemptUrl(publication.Id)">Åbn udgivelse<span class="visually-hidden"> @publication.Title</span></a>
+                                        }
+                                        @if (_index.Owned.Any(draft => draft.Id == publication.QuizId))
+                                        {
+                                            <a class="secondary" href="/videnstjek/rediger/@publication.QuizId#udgivelser">Administrér<span class="visually-hidden"> @publication.Title</span></a>
+                                        }
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                </section>
+            }
         }
         else if (View == "historik")
         {
             <section class="knowledge-section" aria-labelledby="knowledge-history">
                 <h2 id="knowledge-history">Min historik</h2>
+                @if (_index.History.Length > 0)
+                {
+                    <div class="knowledge-toolbar">
+                        <label class="field">Søg i historik
+                            <input type="search" placeholder="Skriv titlen på en quiz" @bind="_historySearch" @bind:event="oninput" maxlength="@SearchLimit" />
+                        </label>
+                        <label class="field">Forsøg
+                            <select @bind="_historyView">
+                                <option value="">Alle forsøg</option>
+                                <option value="igang">I gang</option>
+                                <option value="venter">Afventer feedback</option>
+                                <option value="fejl">Med fejl</option>
+                                <option value="fuld">Alle rigtige</option>
+                            </select>
+                        </label>
+                    </div>
+                    @if (!History.Any()) { <p class="panel">Ingen forsøg matcher dit valg.</p> }
+                }
                 @if (!_index.History.Any())
                 {
                     <p class="panel">Dine forsøg vises her, når du er begyndt på dit første videnstjek.</p>
@@ -168,17 +215,21 @@
                 else
                 {
                     <div class="knowledge-list">
-                        @foreach (var attempt in _index.History)
+                        @foreach (var attempt in History)
                         {
                             <article class="panel knowledge-row" @key="attempt.AttemptId">
                                 <div>
                                     <h3>@attempt.Title</h3>
                                     <p class="knowledge-row-meta">
-                                        <span>@StatusLabel(attempt.Status)</span>
+                                        <span>@(attempt.Status != "started" && attempt.Score is null ? "Afventer feedback" : StatusLabel(attempt.Status))</span>
                                         <span>@FormatDate(attempt.SubmittedAtUtc ?? attempt.StartedAtUtc)</span>
                                         @if (attempt.Score is not null)
                                         {
-                                            <span>@attempt.Score af @attempt.QuestionCount point</span>
+                                            <span class="@(attempt.Score == attempt.QuestionCount ? "is-done" : "")">@attempt.Score af @attempt.QuestionCount point</span>
+                                            @if (_best[attempt.PublicationId] > attempt.Score)
+                                            {
+                                                <span>Bedste resultat @_best[attempt.PublicationId] af @attempt.QuestionCount</span>
+                                            }
                                         }
                                     </p>
                                 </div>
@@ -205,7 +256,7 @@
                     <div class="knowledge-grid">
                         @foreach (var publication in Assignments)
                         {
-                            <article class="panel knowledge-card" @key="publication.Id">
+                            <article class="knowledge-card" @key="publication.Id">
                                 <div class="knowledge-card-body">
                                     <h3>@publication.Title</h3>
                                     @if (!string.IsNullOrWhiteSpace(publication.Description))
@@ -221,7 +272,11 @@
                                         }
                                     </p>
                                 </div>
-                                <a class="secondary" href="/videnstjek/@publication.Id">@AssignmentAction(publication)<span class="visually-hidden"> @publication.Title</span></a>
+                                <p class="knowledge-row-meta">
+                                        <span>@(publication.MaxAttempts is int max ? $"{publication.AttemptsUsed} af {max} forsøg startet" : "Ubegrænsede forsøg")</span>
+                                        <span>@(publication.FeedbackMode == "manual" && !publication.FeedbackReleased ? "Facit frigives af underviser" : "Facit efter vurdering")</span>
+                                    </p>
+                                <a class="action" href="@AttemptUrl(publication.Id, publication.ActiveAttemptId)">@AssignmentAction(publication)<span class="visually-hidden"> @publication.Title</span></a>
                             </article>
                         }
                     </div>
@@ -230,27 +285,73 @@
         }
         else
         {
-            var items = FilteredPractice.ToArray();
+            var matches = MatchingPractice.ToArray();
+            var items = Sorted(matches.Where(item => Status == "" || Status == ProgressOf(item))).ToArray();
             var hosts = Hosts.ToArray();
+            var topics = Topics.ToArray();
+            var mainTopics = DefaultTopics.Concat(Practice.Where(p => Character != "" && HostOf(p)?.Slug == Character)
+                .SelectMany(TopicsOf)).Append(Topic).Where(t => t.Length > 0).Distinct(Danish).ToArray();
+            var groups = new[] { ("", "Alle"), ("ny", "Ikke prøvet"), ("igang", "I gang"), ("oev", "Med fejl"), ("fuld", "Alle rigtige") };
+            var review = RehearsalAttempts;
+            var ongoing = items.Count(p => p.ActiveAttemptId.HasValue);
             <section class="knowledge-section knowledge-practice" aria-labelledby="knowledge-available">
-                <div class="knowledge-discovery">
-                    <h2 id="knowledge-available">Frie øvelser</h2>
-                    <nav class="knowledge-topics" aria-label="Emne">
-                        <a href="@TopicUrl("")" aria-current="@(Topic.Length == 0 ? "true" : null)">Alle</a>
-                        @foreach (var topic in Topics)
+                <div class="knowledge-focus">
+                    <img src="/images/characters/lupp/reactions/@(review.Length > 0 ? "encouragement" : "idea").webp" width="116" height="116" alt="" />
+                    <div class="knowledge-intro">
+                        <h2 id="knowledge-available">Frie øvelser</h2>
+                        @if (review.Length > 0)
                         {
-                            <a href="@TopicUrl(topic)" aria-current="@(Danish.Equals(Topic, topic) ? "true" : null)">@topic</a>
+                            <p>Prøv de spørgsmål igen, du sidst svarede forkert på.</p>
+                            <a class="action" href="@ViewUrl("traening")"><UiIcon Name="loop" /> Øv mine fejl</a>
+                        }
+                        else if (ongoing > 0)
+                        {
+                            <p>@(ongoing == 1 ? "Du har en quiz i gang." : $"Du har {ongoing} quizzer i gang.") Dine svar er gemt.</p>
+                            @if (Status != "igang")
+                            {
+                                <a class="action" href="@ProgressUrl("igang")">Vis igangværende</a>
+                            }
+                        }
+                        else
+                        {
+                            <p>Vælg en quiz, eller lad LUPP finde en ud fra dine filtre.</p>
+                        }
+                        @if (items.Length > 0)
+                        {
+                            <button type="button" class="@(review.Length > 0 || ongoing > 0 && Status != "igang" ? "secondary" : "action")"
+                                    disabled="@(_startingPublication is not null)" @onclick="() => PickAsync(items)">
+                                <UiIcon Name="shuffle" /> @(_picking ? "Åbner quiz…" : ongoing == items.Length ? "Fortsæt tilfældig quiz" : "Start tilfældig quiz")
+                            </button>
+                        }
+                        @if (_pickError is not null)
+                        {
+                            <p role="alert">@_pickError</p>
+                        }
+                    </div>
+                    <nav class="knowledge-progress" aria-label="Filtrér efter resultat">
+                        @foreach (var (key, label) in groups)
+                        {
+                            var count = key == "" ? matches.Length : matches.Count(p => ProgressOf(p) == key);
+                            <a href="@ProgressUrl(key)" aria-current="@(Status == key ? "true" : null)">
+                                <strong>@count</strong> @label
+                            </a>
                         }
                     </nav>
-                    <div class="knowledge-filters @(hosts.Length > 0 ? "has-hosts" : null)">
+                </div>
+                <div class="knowledge-discovery">
+                    <div class="knowledge-filters @(hosts.Length > 0 ? "has-hosts" : null) @(FiltersOpen ? "expanded" : null)">
                         <label class="field">
                             Søg i øvelser
                             <span class="knowledge-search">
                                 <UiIcon Name="search" />
                                 <input type="search" @ref="_searchInput" value="@Search" @oninput="ChangeSearch" maxlength="@SearchLimit"
-                                       placeholder="Fx C# eller Control Flow" />
+                                       placeholder="Fx SQL" />
                             </span>
                         </label>
+                        <button class="secondary knowledge-filter-toggle" type="button" aria-expanded="@(FiltersOpen ? "true" : "false")"
+                                @onclick="() => _filtersExpanded = !FiltersOpen">
+                            <UiIcon Name="sliders" /> Filtre@(DetailCount > 0 ? $" ({DetailCount})" : "")
+                        </button>
                         <label class="field">
                             Niveau
                             <select value="@Difficulty" @onchange="ChangeDifficulty">
@@ -274,13 +375,46 @@
                                 </select>
                             </label>
                         }
+                        <label class="field">
+                            Varighed
+                            <select value="@(Minutes?.ToString() ?? "")" @onchange='e => ChangeFilter("tid", e)'>
+                                <option value="">Alle længder</option>
+                                <option value="5">Højst 5 min.</option>
+                                <option value="10">Højst 10 min.</option>
+                                <option value="15">Højst 15 min.</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            Sortér efter
+                            <select value="@Sort" @onchange='e => ChangeFilter("sorter", e)'>
+                                <option value="">Anbefalet</option>
+                                <option value="tid">Korteste først</option>
+                                <option value="score">Laveste score</option>
+                                <option value="nyeste">Nyeste først</option>
+                                <option value="titel">Titel A–Å</option>
+                            </select>
+                        </label>
                     </div>
+                    <nav class="knowledge-topics" aria-label="Emne">
+                        <a href="@TopicUrl("")" aria-current="@(Topic.Length == 0 ? "true" : null)">Alle emner</a>
+                        @foreach (var topic in _showAllTopics ? topics : mainTopics)
+                        {
+                            <a href="@TopicUrl(topic)" aria-current="@(Danish.Equals(Topic, topic) ? "true" : null)">@topic</a>
+                        }
+                        @if (topics.Length > mainTopics.Length)
+                        {
+                            <button type="button" class="knowledge-text-button" aria-expanded="@(_showAllTopics ? "true" : "false")"
+                                    @onclick="() => _showAllTopics = !_showAllTopics">
+                                @(_showAllTopics ? "Vis færre" : $"+ {topics.Length - mainTopics.Length} emner")
+                            </button>
+                        }
+                    </nav>
                 </div>
                 <div class="knowledge-result-bar">
                     <p role="status">@QuizCountLabel(items.Length)</p>
                     @if (HasFilters)
                     {
-                        <button type="button" class="knowledge-text-button" @onclick="ClearFilters">Ryd filtre</button>
+                        <button type="button" class="knowledge-text-button" @onclick="ClearFilters"><UiIcon Name="close" /> Ryd filtre</button>
                     }
                 </div>
                 @if (items.Length == 0)
@@ -293,37 +427,57 @@
                         @foreach (var publication in items)
                         {
                             var starting = _startingPublication == publication.Id;
-                            <article class="panel knowledge-card" @key="publication.Id">
+                            var progress = ProgressOf(publication);
+                            var host = HostOf(publication);
+                            <article class="knowledge-card" @key="publication.Id">
                                 <div class="knowledge-card-body">
+                                    <div class="knowledge-card-top">
+                                        @if (host is not null)
+                                        {
+                                            <a class="knowledge-host" href="@host.Path">
+                                                <img src="@(host.Reactions.FirstOrDefault(r => r.Preview.EndsWith("/idea.webp") || r.Preview.EndsWith("/thinking.webp"))?.Preview ?? host.DisplayPortrait?.Image)"
+                                                     alt="" width="56" height="56" loading="lazy" />
+                                                <span>Med @host.Name</span>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="knowledge-emblem"><UiIcon Name="@(publication.Topic switch { "Backend" => "database", "Frontend" => "screen", "GF2" => "terminal", "Flutter" => "chip", _ => "code" })" /></span>
+                                        }
+                                        @if (publication.ActiveAttemptId.HasValue)
+                                        {
+                                            <span class="knowledge-state">I gang</span>
+                                        }
+                                        else if (_lastGraded.TryGetValue(publication.Id, out var latest))
+                                        {
+                                            <span class="knowledge-state @(progress == "fuld" ? "perfect" : "retry")">
+                                                @(progress == "fuld" ? "Alle rigtige" : "Senest") @latest.Score/@latest.QuestionCount
+                                            </span>
+                                        }
+                                    </div>
                                     <h3>@publication.Title</h3>
                                     @if (!string.IsNullOrWhiteSpace(publication.Description))
                                     {
                                         <p class="knowledge-description">@publication.Description</p>
                                     }
+                                </div>
+                                <div class="knowledge-card-footer">
                                     <p class="knowledge-row-meta">
                                         <span>@string.Join(", ", TopicsOf(publication))</span>
-                                    @if (DifficultyOf(publication) is { Length: > 0 } difficulty)
+                                        @if (DifficultyOf(publication) is { Length: > 0 } difficulty)
                                         {
-                                        <span>@difficulty</span>
+                                            <span>@difficulty</span>
                                         }
                                         <span>@QuestionLabel(publication.QuestionCount)</span>
                                         @if (publication.EstimatedMinutes is > 0)
                                         {
                                             <span>@publication.EstimatedMinutes min.</span>
                                         }
+                                        @if (_best.TryGetValue(publication.Id, out var best) && (publication.ActiveAttemptId.HasValue || best > _lastGraded[publication.Id].Score))
+                                        {
+                                            <span class="is-done">Bedst @best/@publication.QuestionCount</span>
+                                        }
                                     </p>
-                                    @if (HostOf(publication) is { } host)
-                                    {
-                                        <a class="knowledge-host" href="@host.Path">
-                                            @if (host.DisplayPortrait is { } portrait)
-                                            {
-                                                <img src="@portrait.Image" alt="" width="28" height="28" loading="lazy" />
-                                            }
-                                            <span>Med @host.Name</span>
-                                        </a>
-                                    }
-                                </div>
-                                <div class="knowledge-card-footer">
                                     @if (_startErrors.TryGetValue(publication.Id, out var error))
                                     {
                                         <p class="knowledge-start-error" role="alert">@error</p>

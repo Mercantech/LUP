@@ -429,6 +429,45 @@ public sealed class KnowledgeChecksControllerTests : IAsyncLifetime
         Assert.Empty(Read<HoldQuizRoom[]>(await pupil.HoldRooms(_hold, default)));
     }
 
+    [Fact]
+    public async Task RehearsalMixesOnlyOwnGradedPracticeMistakesWithoutRecordingAnotherAttempt()
+    {
+        var teacher = As(_teacher, true);
+        var student = As(_student);
+        var questions = Enumerable.Range(0, 13).Select(_ => Choice()).ToArray();
+        var draft = Read<KnowledgeCheckDraftView>(await teacher.Create(Draft(questions), default));
+        var first = Read<KnowledgeCheckPublicationView>(await teacher.Publish(draft.Id, new(null, null, "after-submit"), default));
+        var assigned = Read<KnowledgeCheckPublicationView>(await teacher.Publish(draft.Id, new(_hold, 1, "manual"), default));
+        var otherDraft = Read<KnowledgeCheckDraftView>(await teacher.Create(Draft(Choice()), default));
+        var second = Read<KnowledgeCheckPublicationView>(await teacher.Publish(otherDraft.Id, new(null, null, "after-submit"), default));
+
+        async Task<Guid> Complete(Guid publicationId)
+        {
+            var attempt = Read<KnowledgeCheckAttemptView>(await student.StartAttempt(publicationId, new(), null, null, default));
+            var answers = attempt.Questions.Select(q => new KnowledgeCheckAnswer(q.Id, [q.Id == questions[0].Id ? 0 : 1], null)).ToArray();
+            var saved = Read<KnowledgeCheckAttemptView>(await student.SaveAttempt(publicationId, attempt.Id,
+                new(attempt.Revision, 0, answers), null, null, default));
+            Read<KnowledgeCheckAttemptView>(await student.SubmitAttempt(publicationId, attempt.Id, new(saved.Revision), null, null, default));
+            return attempt.Id;
+        }
+
+        var a = await Complete(first.Id);
+        var b = await Complete(second.Id);
+        var hold = await Complete(assigned.Id);
+        var open = Read<KnowledgeCheckAttemptView>(await student.StartAttempt(first.Id, new(), null, null, default));
+        await student.CheckAnswer(first.Id, open.Id, new(open.Revision, new(questions[2].Id, [1], null)), null, null, default);
+        Assert.IsType<UnauthorizedResult>(await As(null).Rehearse([a], default));
+        Assert.IsType<BadRequestResult>(await student.Rehearse(new Guid[11], default));
+        Assert.Empty(Read<KnowledgeCheckRehearsalItem[]>(await As(_peer).Rehearse([a], default)));
+        Assert.Empty(Read<KnowledgeCheckRehearsalItem[]>(await student.Rehearse([hold, open.Id], default)));
+        var round = Read<KnowledgeCheckRehearsalItem[]>(await student.Rehearse([a, b, b], default));
+        Assert.Equal(10, round.Select(row => row.Question.Id).Distinct().Count());
+        Assert.Contains(round, row => row.Question.Id == otherDraft.Questions[0].Id);
+        Assert.DoesNotContain(round, row => row.Question.Id == questions[0].Id);
+        Assert.All(round, row => Assert.False(row.Result.Correct));
+        Assert.Equal(4, await _db.KnowledgeCheckAttempts.CountAsync());
+    }
+
     private KnowledgeChecksController As(Guid? sub, bool teacher = false, AppDbContext? context = null)
     {
         var claims = new List<Claim>();

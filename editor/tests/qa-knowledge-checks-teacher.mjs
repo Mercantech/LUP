@@ -80,7 +80,7 @@ try {
   await desktop.getByRole('button', { name: 'Bekræft frigivelse' }).click();
   await desktop.getByText('Facit er frigivet.', { exact: true }).waitFor();
   await mobile.reload();
-  await mobile.getByText('Underviserens kommentar. Korrekt forklaring.', { exact: true }).waitFor();
+  await mobile.locator('.lup-knowledge-feedback').filter({ hasText: /^Underviserens kommentar\s+Korrekt forklaring\.$/ }).waitFor();
   await mobile.getByRole('heading', { name: '1 af 1 point', exact: true }).waitFor();
   assert.equal(new URL(mobile.url()).pathname, exercise);
   await mobile.goto(origin + '/videnstjek?vis=historik');

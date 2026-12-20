@@ -42,6 +42,10 @@
     [SupplyParameterFromQuery(Name = "emne")] public string? Topic { get; set; }
     [SupplyParameterFromQuery(Name = "niveau")] public string? Difficulty { get; set; }
     [SupplyParameterFromQuery(Name = "karakter")] public string? Character { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] public string? Status { get; set; }
+    [SupplyParameterFromQuery(Name = "tid")] public string? Time { get; set; }
+    [SupplyParameterFromQuery(Name = "sorter")] public string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "vis")] public string? ReturnView { get; set; }
 
     private static readonly HostPresentation[] Hosts = CharacterCatalog.All
         .Select(character => new HostPresentation(character.Slug, character.Name, character.Path, character.DisplayPortrait?.Image))
@@ -62,10 +66,12 @@
         get
         {
             (string Key, string? Value)[] filters = [
-                ("q", Search), ("emne", Topic), ("niveau", Difficulty), ("karakter", CharacterCatalog.Find(Character)?.Slug)];
+                ("q", Search), ("emne", Topic), ("niveau", Difficulty), ("karakter", CharacterCatalog.Find(Character)?.Slug),
+                ("status", Status), ("tid", Time), ("sorter", Sort)];
             var query = string.Join("&", filters.Where(filter => !string.IsNullOrWhiteSpace(filter.Value))
                 .Select(filter => $"{filter.Key}={Uri.EscapeDataString(filter.Value!)}"));
-            return query.Length > 0 ? $"/videnstjek?vis=oev&{query}" : "/videnstjek";
+            var view = ReturnView is "historik" or "tildelinger" or "administrer" ? ReturnView : "oev";
+            return query.Length > 0 ? $"/videnstjek?vis={view}&{query}" : $"/videnstjek?vis={view}";
         }
     }
 

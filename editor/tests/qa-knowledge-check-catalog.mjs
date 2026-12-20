@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const origin = 'http://localhost:9098';
-const fixture = 'http://127.0.0.1:8088';
+const origin = 'http://localhost:' + (process.env.NOTEBOOK_BROWSER_QA_WEB_PORT || '9098');
+const fixture = 'http://127.0.0.1:' + (process.env.NOTEBOOK_BROWSER_QA_API_PORT || '8088');
 assert.equal((await (await fetch(fixture + '/_qa/health')).json()).fixture, 'fictional-notebook-browser-qa');
 const identities = await (await fetch(fixture + '/_qa/identities')).json();
 const teacher = identities.find(identity => identity.key === 'teacher');
@@ -96,6 +96,10 @@ try {
   const level = page.getByRole('combobox', { name: 'Niveau' });
   await search.pressSequentially('Control Flow', { delay: 25 });
   assert.equal(await search.evaluate(element => element === document.activeElement), true);
+  const filters = page.getByRole('button', { name: 'Filtre', exact: true });
+  assert.equal(await filters.getAttribute('aria-expanded'), 'false');
+  await filters.click();
+  assert.equal(await filters.getAttribute('aria-expanded'), 'true');
   await level.selectOption(controlFlow.legacyDiscovery.difficulty);
   await page.getByText('1 quiz', { exact: true }).waitFor();
   const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: quiz.title, exact: true }) });

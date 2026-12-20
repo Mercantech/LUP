@@ -2,6 +2,8 @@ using Mercantec.Tech.Contracts;
 using Mercantec.Tech.Web.Auth;
 using Mercantec.Tech.Web.KnowledgeChecks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 
 namespace Mercantec.Tech.Web.Pages.KnowledgeChecks;
 
@@ -31,6 +33,17 @@ public partial class Edit
     private bool _busy;
     private bool _loading;
     private bool _ready;
+    private bool _dirty;
+    private readonly Stack<(int Position, KnowledgeCheckQuestion Question)> _removed = [];
+    private readonly Dictionary<(Guid Id, string Family), KnowledgeCheckQuestion> _previousTypes = [];
+    private int _selected;
+    private ElementReference _questionHeading;
+    private ElementReference _publishHeading;
+    private ElementReference _titleInput;
+    private ElementReference _trialExit;
+    private ElementReference _notice;
+    private enum FocusTarget { Question, Trial, Notice, Publications }
+    private FocusTarget? _focus;
     private bool _preview;
     private int _previewIndex;
     private KnowledgeCheckTrial? _trial;
@@ -64,6 +77,13 @@ public partial class Edit
             _topic = draft?.Topic ?? "";
             _minutes = draft?.EstimatedMinutes;
             _trial = null;
+            _removed.Clear();
+            _previousTypes.Clear();
+            _confirmClose = null;
+            _dirty = false;
+            _selected = 0;
+            _maxAttempts = 1;
+            _feedbackMode = "after-submit";
             _preview = false;
             _previewIndex = 0;
             _draftId = draft?.Id;
@@ -82,6 +102,8 @@ public partial class Edit
             }
             else _questions.AddRange(draft?.Questions ?? [NewQuestion()]);
             _publications = index.Publications.Where(item => item.CanManage && item.QuizId == _draftId).ToArray();
+            _focus = Nav.ToAbsoluteUri(Nav.Uri).Fragment == "#udgivelser" && _publications.Length > 0
+                ? FocusTarget.Publications : null;
             _ready = true;
         }
         catch (KnowledgeCheckException ex) { if (requested == Id) _error = ex.Message; }
@@ -91,20 +113,104 @@ public partial class Edit
 
     private async Task<KnowledgeCheckDraftView?> LoadDraftAsync(Guid id) => await Client.GetAsync<KnowledgeCheckDraftView>(id.ToString());
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_ready || _focus is not { } target) return;
+        _focus = null;
+        switch (target)
+        {
+            case FocusTarget.Question: await _questionHeading.FocusAsync(); break;
+            case FocusTarget.Trial: await _trialExit.FocusAsync(); break;
+            case FocusTarget.Notice: await _notice.FocusAsync(); break;
+            case FocusTarget.Publications: await Js.InvokeVoidAsync("lupSectionUi.scrollToSection", "udgivelser", Nav.Uri); break;
+        }
+    }
+
+    private async Task CheckNavigation(LocationChangingContext context)
+    {
+        if (_dirty && !await Js.InvokeAsync<bool>("confirm", "Forlad kladden uden at gemme dine ændringer?"))
+            context.PreventNavigation();
+    }
+
+    private void MarkChanged()
+    {
+        _dirty = true;
+        PublicationSettingsChanged();
+    }
+
+    private void PublicationSettingsChanged()
+    {
+        _error = _status = null;
+        _pendingPublication = null;
+    }
+
+    private static KnowledgeCheckQuestion NormalizeQuestion(KnowledgeCheckQuestion q) => q with
+    {
+        Prompt = q.Prompt.Trim(),
+        Options = q.Options.Select(text => text.Trim()).ToArray(),
+        LearnMoreUrl = q.LearnMoreUrl?.Trim(),
+        AcceptedAnswers = q.ManualGrading ? [] : q.AcceptedAnswers.Select(answer => answer.Trim()).Where(answer => answer.Length > 0).ToArray()
+    };
+
+    // Drafts may be incomplete. Match the API's stricter rules only for publication.
+    private static string? QuestionIssue(KnowledgeCheckQuestion question, bool publish)
+    {
+        question = NormalizeQuestion(question);
+        if (!KnowledgeCheckScoring.IsSafeLink(question.LearnMoreUrl ?? ""))
+            return "Brug et link, der begynder med / eller https://.";
+        if (question.Kind == "short" && !question.ManualGrading
+            && (question.AcceptedAnswers.Length > 20 || question.AcceptedAnswers.Any(answer => answer.Length > 250)))
+            return "Skriv højst 20 svar på højst 250 tegn hver.";
+        if (!publish || KnowledgeCheckScoring.IsReady(question)) return null;
+        if (question.Prompt.Length == 0) return "Skriv et spørgsmål.";
+        if (question.Kind == "short")
+            return "Tilføj et accepteret svar, eller vælg manuel vurdering.";
+        if (question.Options.Any(string.IsNullOrWhiteSpace)) return "Udfyld alle svarmuligheder.";
+        if (question.Options.Distinct(StringComparer.OrdinalIgnoreCase).Count() != question.Options.Length)
+            return "Gør svarmulighederne forskellige.";
+        if (question.Kind == "multiple" && question.CorrectOptions.Length < 2) return "Markér mindst to korrekte svar.";
+        return "Markér det korrekte svar.";
+    }
+
+    private string? SettingsIssue(bool publish)
+    {
+        if (string.IsNullOrWhiteSpace(_title)) return "Giv videnstjekket en titel.";
+        if (_minutes is < 1 or > 240) return "Vælg en varighed på 1 til 240 minutter.";
+        if (!publish) return null;
+        if (_questions.Count == 0) return "Tilføj mindst ét spørgsmål.";
+        if (_holdId is null && _questions.Any(q => q.ManualGrading)) return "Vælg et hold for at kunne vurdere kortsvar manuelt.";
+        if (_holdId is not null && _maxAttempts is < 1 or > 100) return "Vælg 1 til 100 forsøg, eller lad feltet stå tomt.";
+        return null;
+    }
+
     private async Task SaveAsync(bool publish)
     {
         if (_busy) return;
-        _busy = true;
-        _error = null;
         _status = null;
+        _error = SettingsIssue(publish);
+        if (_error is not null)
+        {
+            if (string.IsNullOrWhiteSpace(_title)) await _titleInput.FocusAsync();
+            else _focus = FocusTarget.Notice;
+            return;
+        }
+        var invalid = _questions.FindIndex(q => QuestionIssue(q, publish) is not null);
+        if (invalid >= 0)
+        {
+            SelectQuestion(invalid);
+            _error = $"Spørgsmål {invalid + 1} mangler noget. {QuestionIssue(_questions[invalid], publish)}";
+            return;
+        }
+        _busy = true;
         try
         {
-            var payload = new KnowledgeCheckDraft(_title, _description, _topic, _minutes, _questions.ToArray(), _revision);
+            var payload = new KnowledgeCheckDraft(_title, _description, _topic, _minutes, _questions.Select(NormalizeQuestion).ToArray(), _revision);
             var draft = _draftId is { } id
                 ? await Client.SendAsync<KnowledgeCheckDraftView>(HttpMethod.Put, id.ToString(), payload)
                 : await Client.SendAsync<KnowledgeCheckDraftView>(HttpMethod.Post, "", payload);
             _draftId = draft.Id;
             _revision = draft.Revision;
+            _dirty = false;
             _status = "Kladden er gemt.";
 
             if (publish)
@@ -129,7 +235,7 @@ public partial class Edit
         }
         catch (KnowledgeCheckException ex) { _error = ex.Message; }
         catch (HttpRequestException) { _error = "Ændringen kunne ikke gemmes. Prøv igen."; }
-        finally { _busy = false; }
+        finally { _busy = false; _focus = FocusTarget.Notice; }
     }
 
     private async Task CloseAsync(Guid id)
@@ -147,7 +253,7 @@ public partial class Edit
         }
         catch (KnowledgeCheckException ex) { _error = ex.Message; }
         catch (HttpRequestException) { _error = "Udgivelsen kunne ikke lukkes. Prøv igen."; }
-        finally { _busy = false; }
+        finally { _busy = false; if (_error is not null) _focus = FocusTarget.Notice; }
     }
 
     private static KnowledgeCheckQuestion NewQuestion() => new(Guid.NewGuid(), "single", "", ["", ""], [], [], false, "", null);
@@ -155,18 +261,62 @@ public partial class Edit
         new(Guid.NewGuid(), "single", $"Hvilket sprog er dette?\n```\n{code}\n```", ["Python", "JavaScript", "SQL"],
             [answer], [], false, explanation, null);
 
-    private void AddQuestion() => _questions.Add(NewQuestion());
+    private void AddQuestion()
+    {
+        if (_questions.Count >= 60) return;
+        _questions.Add(NewQuestion());
+        MarkChanged();
+        SelectQuestion(_questions.Count - 1);
+    }
+
+    private void Duplicate()
+    {
+        if (_questions.Count >= 60) return;
+        // The editing helpers replace arrays rather than modifying them in place.
+        _questions.Insert(_selected + 1, _questions[_selected] with { Id = Guid.NewGuid() });
+        MarkChanged();
+        SelectQuestion(_selected + 1);
+    }
+
+    private void SelectQuestion(int index)
+    {
+        if (index < 0 || index >= _questions.Count) return;
+        _selected = _previewIndex = index;
+        _focus = FocusTarget.Question;
+    }
+
+    private static string KindLabel(KnowledgeCheckQuestion question) => question.Kind switch
+    {
+        "multiple" => "Flere korrekte valg",
+        "boolean" => "Sandt eller falsk",
+        "short" => question.ManualGrading ? "Kortsvar med vurdering" : "Kortsvar",
+        _ => "Ét korrekt valg"
+    };
+
+    private static string PromptSummary(KnowledgeCheckQuestion question)
+    {
+        var prompt = question.Prompt.Trim();
+        // In code exercises the introductory question is often identical on every item.
+        var fence = prompt.IndexOf("```", StringComparison.Ordinal);
+        var start = fence >= 0 ? prompt.IndexOf('\n', fence) : -1;
+        if (start >= 0 && start + 1 < prompt.Length)
+            prompt = prompt[(start + 1)..].Trim();
+        prompt = prompt.Replace("`", "").Trim();
+        return prompt.Length == 0 ? "Nyt spørgsmål" : prompt.Length > 80 ? prompt[..80] + "…" : prompt;
+    }
+
+    private void EndTrial()
+    {
+        _trial = null;
+        if (_questions.Count > 0) _focus = FocusTarget.Question;
+    }
 
     private void StartTrial()
     {
         if (!CanManage || _busy) return;
         // Freeze the unsaved draft so trying the questions never changes or publishes it.
-        var questions = _questions.Select(q => q with
-        {
-            Prompt = q.Prompt.Trim(),
-            Options = q.Options.Select(text => text.Trim()).ToArray(),
-            LearnMoreUrl = q.LearnMoreUrl?.Trim()
-        }).ToArray();
+        var questions = _questions.Select(NormalizeQuestion).ToArray();
+        _focus = FocusTarget.Trial;
         _trial = new(string.IsNullOrWhiteSpace(_title) ? "Videnstjek" : _title.Trim(), questions,
             _holdId is not null && _feedbackMode == "manual", _holdId is null);
     }
@@ -174,13 +324,30 @@ public partial class Edit
     private void TogglePreview()
     {
         _preview = !_preview;
-        _previewIndex = 0;
+        _previewIndex = _selected;
     }
 
     private void Remove(int index)
     {
+        _removed.Push((index, _questions[index]));
         _questions.RemoveAt(index);
-        _previewIndex = Math.Clamp(_previewIndex, 0, Math.Max(0, _questions.Count - 1));
+        MarkChanged();
+        if (_questions.Count == 0)
+        {
+            _selected = _previewIndex = 0;
+            _preview = false;
+            return;
+        }
+        SelectQuestion(Math.Min(index, _questions.Count - 1));
+    }
+
+    private void Restore()
+    {
+        if (_questions.Count >= 60 || !_removed.TryPop(out var removal)) return;
+        var index = Math.Min(removal.Position, _questions.Count);
+        _questions.Insert(index, removal.Question);
+        MarkChanged();
+        SelectQuestion(index);
     }
 
     private void Move(int index, int direction)
@@ -188,16 +355,35 @@ public partial class Edit
         var destination = index + direction;
         if (destination < 0 || destination >= _questions.Count) return;
         (_questions[index], _questions[destination]) = (_questions[destination], _questions[index]);
-        _previewIndex = Math.Clamp(_previewIndex, 0, _questions.Count - 1);
+        MarkChanged();
+        SelectQuestion(destination);
     }
 
-    private void Update(int index, Func<KnowledgeCheckQuestion, KnowledgeCheckQuestion> apply) =>
+    private void Update(int index, Func<KnowledgeCheckQuestion, KnowledgeCheckQuestion> apply)
+    {
         _questions[index] = apply(_questions[index]);
+        MarkChanged();
+    }
 
     private void ChangeKind(int index, string kind) => Update(index, question =>
     {
-        if (kind is "single" or "multiple" && question.Kind is "single" or "multiple")
-            return question with { Kind = kind, CorrectOptions = kind == "single" ? question.CorrectOptions.Take(1).ToArray() : question.CorrectOptions };
+        // A temporary change of question type must not wipe the teacher's options.
+        static string Family(string type) => type is "single" or "multiple" ? "choices" : type;
+        _previousTypes[(question.Id, Family(question.Kind))] = question;
+        if (question.Kind == "multiple") _previousTypes[(question.Id, "multiple")] = question;
+        if (_previousTypes.TryGetValue((question.Id, Family(kind)), out var previous))
+        {
+            var correct = previous.CorrectOptions;
+            if (kind == "single") correct = correct.Take(1).ToArray();
+            if (kind == "multiple" && _previousTypes.TryGetValue((question.Id, "multiple"), out var multi)
+                && previous.Options.SequenceEqual(multi.Options) && correct.SequenceEqual(multi.CorrectOptions.Take(1)))
+                correct = multi.CorrectOptions;
+            return question with
+            {
+                Kind = kind, Options = previous.Options, OptionExplanations = previous.OptionExplanations,
+                CorrectOptions = correct, AcceptedAnswers = previous.AcceptedAnswers, ManualGrading = previous.ManualGrading
+            };
+        }
         return question with
         {
             Kind = kind,

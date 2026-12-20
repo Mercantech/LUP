@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-20",
+  "title": "Øv dine fejl på tværs af videnstjek",
+  "description": "Åbn Videnstjek, og vælg Øv mine fejl for at prøve op til ti spørgsmål fra dine frie øvelser igen. Dine point og forsøg ændres ikke. Som underviser kan du duplikere spørgsmål, fortryde en fjernelse og sortere holdets svar efter Flest fejl først under Holdresultater.",
+  "link": { "path": "/videnstjek", "label": "Åbn Videnstjek" },
+  "after": { "id": "videnstjek-oev-mine-fejl", "alt": "Frie øvelser med Øv mine fejl, personlige resultater og filtre for niveau, vært og varighed." },
+  "authors": ["Mathias"]
+}

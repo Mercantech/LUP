@@ -735,7 +735,13 @@ test('slideshow starts on the title slide using the same fictional summary as th
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 110);
+  assert.equal(scenarios.length, 111);
+  const practice = scenarios.find(s => s.id === 'videnstjek');
+  assert.equal(practice.route, '/videnstjek');
+  assert.equal(practice.link.path, practice.route);
+  const catalog = JSON.parse(fixtureResponse('/api/knowledge-checks').body);
+  assert.equal(catalog.history[0].publicationId, catalog.publications[0].id);
+  assert.ok(catalog.history[0].score < catalog.history[0].questionCount);
   const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');
   assert.equal(tools.route, '/teacher/tools');
   assert.equal(tools.link.path, tools.route);

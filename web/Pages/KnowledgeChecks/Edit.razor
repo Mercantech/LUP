@@ -5,16 +5,26 @@
 @inject AuthRedirect Redirect
 @inject ViewAsStudentContext ViewAs
 @inject NavigationManager Nav
+@inject IJSRuntime Js
+
+<NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="CheckNavigation" />
 
 <PageTitle>@(Id is null ? "Opret videnstjek · LUP" : "Rediger videnstjek · LUP")</PageTitle>
 
 <div class="knowledge-editor">
     <nav class="breadcrumbs" aria-label="Brødkrummer"><a href="/videnstjek?vis=administrer">Videnstjek</a><span>›</span><span aria-current="page">@(Id is null ? "Opret" : "Rediger")</span></nav>
     <header class="page-title">
-        <div><h1>@(Id is null ? "Opret videnstjek" : "Rediger videnstjek")</h1><p>Byg spørgsmål med forklaringer, som eleverne kan bruge efter aflevering.</p></div>
-        @if (CanManage && _ready && _trial is null && Id is Guid savedId)
+        <h1>@(Id is null ? "Opret videnstjek" : "Rediger videnstjek")</h1>
+        @if (CanManage && _ready && _trial is null)
         {
-            <a class="secondary" href="@($"/videnstjek/live?sourceId={savedId}&fromDraft=true{(RequestedHoldId is Guid hold ? $"&hold={hold:D}" : "")}")">Spil gemt kladde live</a>
+            <div class="actions">
+                @if (Id is Guid savedId)
+                {
+                    <a class="secondary" href="@($"/videnstjek/live?sourceId={savedId}&fromDraft=true{(RequestedHoldId is Guid hold ? $"&hold={hold:D}" : "")}")"><UiIcon Name="game" /> Spil gemt kladde live</a>
+                }
+                <button type="button" class="secondary trial-start" @onclick="StartTrial" disabled="@(_busy || _questions.Count == 0)"><UiIcon Name="eye" /> Prøv som elev</button>
+                <button type="button" class="action" disabled="@_busy" @onclick="() => SaveAsync(publish: false)">Gem kladde</button>
+            </div>
         }
     </header>
     @if (!CanManage)
@@ -36,82 +46,154 @@
     {
         <div class="knowledge-panel">
             <div class="actions">
-                <button type="button" class="secondary trial-exit" @onclick="() => _trial = null">Tilbage til kladden</button>
+                <button type="button" class="secondary trial-exit" @ref="_trialExit" @onclick="EndTrial">Tilbage til kladden</button>
             </div>
             <TeacherTrialQuiz Source="_trial" />
         </div>
     }
     else
     {
+        var issues = _questions.Select(q => QuestionIssue(q, publish: true)).ToArray();
+        var readyCount = issues.Count(issue => issue is null);
+        var firstMissing = Array.FindIndex(issues, issue => issue is not null);
         <fieldset disabled="@_busy" class="knowledge-editor-form">
-            <section class="panel knowledge-panel">
-                <h2>Om videnstjekket</h2>
-                <label class="field">Titel <input @bind="_title" maxlength="160" /></label>
-                <label class="field">Beskrivelse <textarea @bind="_description" rows="2" maxlength="1000"></textarea></label>
-                <div class="knowledge-fields-pair">
-                    <label class="field">Emne <input @bind="_topic" maxlength="80" placeholder="Fx GF2" /></label>
-                    <label class="field">Forventet tid i minutter <input type="number" @bind="_minutes" min="1" max="240" /></label>
+            <section class="panel knowledge-panel knowledge-info" aria-label="Om videnstjekket">
+                <label class="field">Titel <input @ref="_titleInput" @bind="_title" @bind:event="oninput" @bind:after="MarkChanged" maxlength="160" placeholder="Hvad skal eleverne øve?" /></label>
+                <label class="field">Emne <input @bind="_topic" @bind:event="oninput" @bind:after="MarkChanged" maxlength="80" placeholder="Fx GF2" /></label>
+                <label class="field">Tid i minutter <input type="number" @bind="_minutes" @bind:after="MarkChanged" min="1" max="240" placeholder="Valgfrit" /></label>
+                <details class="knowledge-description">
+                    <summary>Beskrivelse
+                        @if (!string.IsNullOrWhiteSpace(_description)) { <span>@_description</span> }
+                    </summary>
+                    <textarea aria-label="Beskrivelse" class="knowledge-note" @bind="_description" @bind:event="oninput" @bind:after="MarkChanged" rows="2" maxlength="1000" placeholder="Hvad er godt at vide, inden eleverne går i gang?"></textarea>
+                </details>
+                <div class="knowledge-save-state" @ref="_notice" tabindex="-1">
+                    @if (_error is not null) { <span role="alert">@_error</span> }
+                    @if (_busy) { <span role="status">Gemmer…</span> }
+                    else if (_status is not null) { <span class="knowledge-ready" role="status"><UiIcon Name="check" /> @_status</span> }
+                    @if (_dirty) { <span role="status">Ugemte ændringer</span> }
                 </div>
             </section>
 
-            <section class="knowledge-panel">
-                <div class="knowledge-heading">
-                    <h2>Spørgsmål</h2>
-                    <div class="actions">
-                        <button type="button" class="action trial-start" @onclick="StartTrial" disabled="@(_questions.Count == 0)">Prøv som elev</button>
-                        <button type="button" class="secondary" @onclick="TogglePreview" disabled="@(_questions.Count == 0)" aria-expanded="@(_preview ? "true" : "false")"><UiIcon Name="eye" /> Forhåndsvis</button>
-                        <button type="button" class="secondary" @onclick="AddQuestion" disabled="@(_questions.Count >= 60)"><UiIcon Name="plus" /> Tilføj spørgsmål</button>
+            <div class="knowledge-workspace">
+                <nav class="panel knowledge-outline" aria-label="Spørgsmål i kladden">
+                    <div class="knowledge-heading">
+                        <h2>Spørgsmål</h2>
+                        <span class="knowledge-count">@readyCount af @_questions.Count klar</span>
                     </div>
-                </div>
-                @if (_preview && _questions.Count > 0)
-                {
-                    var preview = _questions[_previewIndex];
-                    <section class="panel knowledge-preview" aria-label="Elevvisning">
-                        <p>Forhåndsvisning · Spørgsmål @(_previewIndex + 1) af @_questions.Count</p>
-                        <p class="knowledge-prompt">@preview.Prompt</p>
-                        @if (preview.Kind == "short")
-                        {
-                            <label class="field">Dit svar <input @key="preview.Id" /></label>
-                        }
-                        else
-                        {
-                            <fieldset @key="preview.Id">
-                                <legend class="visually-hidden">Svarmuligheder</legend>
-                                @foreach (var option in preview.Options)
+                    <progress aria-label="Spørgsmål klar til udgivelse" value="@readyCount" max="@Math.Max(1, _questions.Count)"></progress>
+                    @if (_questions.Count > 0)
+                    {
+                        <ol class="knowledge-outline-list">
+                            @for (var index = 0; index < _questions.Count; index++)
+                            {
+                                var target = index;
+                                var item = _questions[target];
+                                <li @key="item.Id">
+                                    <h3>
+                                        <button type="button" class="knowledge-target" aria-current="@(target == _selected ? "step" : null)"
+                                                aria-label="@($"Spørgsmål {target + 1}")" aria-describedby="@($"outline-{item.Id}")"
+                                                title="@(issues[target] ?? "Klar til udgivelse")" @onclick="() => SelectQuestion(target)">
+                                            <span class="knowledge-order">@(target + 1)</span>
+                                            <span id="@($"outline-{item.Id}")" class="knowledge-target-summary">
+                                                <span>@PromptSummary(item)</span>
+                                                <small>@(issues[target] ?? KindLabel(item))</small>
+                                            </span>
+                                            @if (issues[target] is null)
+                                            {
+                                                <span class="knowledge-ready"><UiIcon Name="check" /></span>
+                                            }
+                                        </button>
+                                    </h3>
+                                </li>
+                            }
+                        </ol>
+                        <label class="field knowledge-picker">
+                            <select aria-label="Vælg spørgsmål" @bind:get="_selected" @bind:set="SelectQuestion">
+                                @for (var index = 0; index < _questions.Count; index++)
                                 {
-                                    <label class="knowledge-checkline"><input type="@(preview.Kind == "multiple" ? "checkbox" : "radio")" name="knowledge-preview" /> @option</label>
+                                    <option value="@index">@(index + 1). @(issues[index] is null ? "" : "(Ikke klar) ")@PromptSummary(_questions[index])</option>
                                 }
-                            </fieldset>
-                        }
-                        <div class="actions">
-                            <button type="button" class="secondary" disabled="@(_previewIndex == 0)" @onclick="() => _previewIndex--">Forrige</button>
-                            <button type="button" class="secondary" disabled="@(_previewIndex + 1 == _questions.Count)" @onclick="() => _previewIndex++">Næste</button>
+                            </select>
+                        </label>
+                    }
+                    <div class="knowledge-outline-actions">
+                        <button type="button" class="secondary" @onclick="AddQuestion" disabled="@(_questions.Count >= 60)"><UiIcon Name="plus" /> Tilføj spørgsmål</button>
+                        <button type="button" class="secondary" @onclick="async () => await _publishHeading.FocusAsync()">Til udgivelse <UiIcon Name="arrow" /></button>
+                    </div>
+                    @if (_questions.Count >= 60) { <p>Der er plads til højst 60 spørgsmål.</p> }
+                    @if (_removed.TryPeek(out var removal))
+                    {
+                        <div class="knowledge-restore">
+                            <span role="status">Spørgsmål @(removal.Position + 1) fjernet</span>
+                            <button type="button" class="secondary" disabled="@(_questions.Count >= 60)" @onclick="Restore"><UiIcon Name="loop" /> Fortryd fjernelse</button>
                         </div>
+                    }
+                </nav>
+                @if (_questions.Count == 0)
+                {
+                    <section class="panel knowledge-empty">
+                        <h2>Byg dit første spørgsmål</h2>
+                        <p>Vælg Tilføj spørgsmål for at komme i gang. Du kan vælge mellem ét eller flere korrekte svar, sandt eller falsk og kortsvar.</p>
                     </section>
                 }
-                @for (var index = 0; index < _questions.Count; index++)
+                else
                 {
-                    var position = index;
+                    var position = _selected;
                     var question = _questions[position];
-                    <section class="panel knowledge-question" @key="question.Id">
+                    <section class="panel knowledge-question" @key="question.Id" aria-labelledby="selected-question">
                         <div class="knowledge-heading">
-                            <h3>Spørgsmål @(position + 1)</h3>
-                            <div class="actions">
-                                <button type="button" class="secondary" disabled="@(position == 0)" @onclick="() => Move(position, -1)" aria-label="@($"Flyt spørgsmål {position + 1} op")">↑</button>
-                                <button type="button" class="secondary" disabled="@(position + 1 == _questions.Count)" @onclick="() => Move(position, 1)" aria-label="@($"Flyt spørgsmål {position + 1} ned")">↓</button>
+                            <h2 id="selected-question" @ref="_questionHeading" tabindex="-1">Spørgsmål @(position + 1) af @_questions.Count</h2>
+                            <div class="actions knowledge-tools">
+                                <button type="button" class="secondary move-up" disabled="@(position == 0)" @onclick="() => Move(position, -1)" aria-label="@($"Flyt spørgsmål {position + 1} op")" title="Flyt op"><UiIcon Name="arrow" /></button>
+                                <button type="button" class="secondary move-down" disabled="@(position + 1 == _questions.Count)" @onclick="() => Move(position, 1)" aria-label="@($"Flyt spørgsmål {position + 1} ned")" title="Flyt ned"><UiIcon Name="arrow" /></button>
+                                <button type="button" class="secondary" disabled="@(_questions.Count >= 60)" @onclick="Duplicate"><UiIcon Name="copy" /> Duplikér</button>
                                 <button type="button" class="secondary" @onclick="() => Remove(position)" aria-label="@($"Fjern spørgsmål {position + 1}")">Fjern</button>
                             </div>
                         </div>
-                        <label class="field">Spørgsmålstype
-                            <select value="@question.Kind" @onchange="e => ChangeKind(position, Text(e))">
-                                <option value="single">Ét korrekt valg</option>
-                                <option value="multiple">Flere korrekte valg</option>
-                                <option value="boolean">Sandt eller falsk</option>
-                                <option value="short">Kortsvar</option>
-                            </select>
-                        </label>
+                        <div class="knowledge-kind">
+                            <label class="field">Spørgsmålstype
+                                <select value="@question.Kind" @onchange="e => ChangeKind(position, Text(e))">
+                                    <option value="single">Ét korrekt valg</option>
+                                    <option value="multiple">Flere korrekte valg</option>
+                                    <option value="boolean">Sandt eller falsk</option>
+                                    <option value="short">Kortsvar</option>
+                                </select>
+                            </label>
+                            <button type="button" class="secondary" @onclick="TogglePreview" aria-expanded="@(_preview ? "true" : "false")"><UiIcon Name="eye" /> @(_preview ? "Skjul visning" : "Forhåndsvis")</button>
+                        </div>
+                        @if (_preview)
+                        {
+                            var preview = _questions[_previewIndex];
+                            <section class="knowledge-preview" aria-label="Elevvisning">
+                                <p>Forhåndsvisning · Spørgsmål @(_previewIndex + 1) af @_questions.Count</p>
+                                <div class="knowledge-prompt"><LiveQuizText Text="@preview.Prompt" /></div>
+                                @if (preview.Kind == "short")
+                                {
+                                    <label class="field">Dit svar <input @key="preview.Id" /></label>
+                                }
+                                else
+                                {
+                                    <fieldset @key="preview.Id">
+                                        <legend class="visually-hidden">Svarmuligheder</legend>
+                                        @foreach (var option in preview.Options)
+                                        {
+                                            <label class="knowledge-checkline"><input type="@(preview.Kind == "multiple" ? "checkbox" : "radio")" name="knowledge-preview" /> <LiveQuizText Text="@option" /></label>
+                                        }
+                                    </fieldset>
+                                }
+                                <div class="actions">
+                                    <button type="button" class="secondary" disabled="@(_previewIndex == 0)" @onclick="() => _previewIndex--">Forrige</button>
+                                    <button type="button" class="secondary" disabled="@(_previewIndex + 1 == _questions.Count)" @onclick="() => _previewIndex++">Næste</button>
+                                    @if (_previewIndex != position)
+                                    {
+                                        <button type="button" class="secondary" @onclick="() => SelectQuestion(_previewIndex)">Rediger dette spørgsmål</button>
+                                    }
+                                </div>
+                            </section>
+                        }
                         <label class="field">Spørgsmål
-                            <textarea rows="3" maxlength="2400" value="@question.Prompt" @onchange="e => Update(position, q => q with { Prompt = Text(e) })"></textarea>
+                            <textarea rows="3" maxlength="2400" placeholder="Skriv dit spørgsmål her…" value="@question.Prompt" @oninput="e => Update(position, q => q with { Prompt = Text(e) })"></textarea>
                         </label>
                         @if (question.Kind == "short")
                         {
@@ -119,21 +201,27 @@
                                 <input type="checkbox" checked="@question.ManualGrading" @onchange="e => Update(position, q => q with { ManualGrading = e.Value is true })" />
                                 Vurder svaret manuelt
                             </label>
-                            @if (!question.ManualGrading)
+                            @if (question.ManualGrading)
+                            {
+                                <p>Du vurderer svarene under Holdresultater. Vælg et hold ved udgivelse.</p>
+                            }
+                            else
                             {
                                 <label class="field">Accepterede svar, ét pr. linje
-                                    <textarea rows="2" value="@string.Join('\n', question.AcceptedAnswers)" @onchange="e => Update(position, q => q with { AcceptedAnswers = Text(e).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) })"></textarea>
+                                    <textarea rows="2" placeholder="Fx Console.WriteLine" value="@string.Join('\n', question.AcceptedAnswers)" @oninput="e => Update(position, q => q with { AcceptedAnswers = Text(e).Split('\n') })"></textarea>
                                 </label>
+                                <p>Der skelnes ikke mellem store og små bogstaver. Du kan angive op til 20 svar.</p>
                             }
                         }
                         else
                         {
                             <fieldset class="knowledge-options">
                                 <legend>Svarmuligheder og facit</legend>
+                                <p>@(question.Kind == "multiple" ? "Markér mindst to korrekte svar." : "Markér ét korrekt svar.")</p>
                                 @for (var optionIndex = 0; optionIndex < question.Options.Length; optionIndex++)
                                 {
                                     var choice = optionIndex;
-                                    <div class="knowledge-option">
+                                    <div class="knowledge-option @(question.CorrectOptions.Contains(choice) ? "is-correct" : null)">
                                         <label class="knowledge-checkline">
                                             <input type="@(question.Kind == "multiple" ? "checkbox" : "radio")" name="@($"knowledge-correct-{question.Id}")"
                                                    checked="@question.CorrectOptions.Contains(choice)" @onchange="e => ChangeCorrect(position, choice, e.Value is true)" />
@@ -145,14 +233,14 @@
                                         }
                                         else
                                         {
-                                            <input maxlength="500" value="@question.Options[choice]" @onchange="e => ChangeOption(position, choice, Text(e))" aria-label="@($"Svarmulighed {choice + 1}")" />
-                                            <button type="button" class="secondary" disabled="@(question.Options.Length <= 2)" @onclick="() => RemoveOption(position, choice)" aria-label="@($"Fjern svarmulighed {choice + 1}")">Fjern</button>
+                                            <input maxlength="500" placeholder="@($"Svarmulighed {choice + 1}")" value="@question.Options[choice]" @oninput="e => ChangeOption(position, choice, Text(e))" aria-label="@($"Svarmulighed {choice + 1}")" />
+                                            <button type="button" class="secondary" disabled="@(question.Options.Length <= 2)" @onclick="() => RemoveOption(position, choice)" aria-label="@($"Fjern svarmulighed {choice + 1}")" title="Fjern svarmulighed"><UiIcon Name="close" /></button>
                                         }
                                     </div>
                                 }
                                 @if (question.Kind != "boolean" && question.Options.Length < 8)
                                 {
-                                    <button type="button" class="secondary" @onclick="() => AddOption(position)">Tilføj svarmulighed</button>
+                                    <button type="button" class="secondary" @onclick="() => AddOption(position)"><UiIcon Name="plus" /> Tilføj svarmulighed</button>
                                 }
                             </fieldset>
                             <details class="knowledge-detail">
@@ -163,18 +251,19 @@
                                         var choice = optionIndex;
                                         <label class="field">
                                             Forklaring til svar @(choice + 1)
+                                            <span class="knowledge-option-hint">@question.Options[choice]</span>
                                             <textarea rows="2" maxlength="2400" value="@(question.OptionExplanations?.ElementAtOrDefault(choice))"
-                                                      @onchange="e => ChangeOptionExplanation(position, choice, Text(e))"></textarea>
+                                                      @oninput="e => ChangeOptionExplanation(position, choice, Text(e))"></textarea>
                                         </label>
                                     }
                                 </div>
                             </details>
                         }
-                        <label class="field">Forklaring efter aflevering
-                            <textarea rows="2" maxlength="2400" value="@question.Explanation" @onchange="e => Update(position, q => q with { Explanation = Text(e) })"></textarea>
+                        <label class="field knowledge-feedback">Forklaring efter aflevering
+                            <textarea rows="2" maxlength="2400" placeholder="Hvad kan eleven lære af svaret?" value="@question.Explanation" @oninput="e => Update(position, q => q with { Explanation = Text(e) })"></textarea>
                         </label>
                         <label class="field">Link til stoffet
-                            <input maxlength="1500" value="@question.LearnMoreUrl" @onchange="e => Update(position, q => q with { LearnMoreUrl = Text(e) })" placeholder="/notes/… eller https://…" />
+                            <input maxlength="1500" value="@question.LearnMoreUrl" @oninput="e => Update(position, q => q with { LearnMoreUrl = Text(e) })" placeholder="/notes/… eller https://…" />
                         </label>
                         @if (!string.IsNullOrWhiteSpace(question.LearnMoreUrl))
                         {
@@ -182,23 +271,47 @@
                                 <summary>Kildeoplysninger</summary>
                                 <div class="knowledge-detail-fields">
                                     <label class="field">Kildens titel
-                                        <input maxlength="200" value="@question.LearnMoreTitle" @onchange="e => Update(position, q => q with { LearnMoreTitle = Text(e) })" />
+                                        <input maxlength="200" value="@question.LearnMoreTitle" @oninput="e => Update(position, q => q with { LearnMoreTitle = Text(e) })" />
                                     </label>
                                     <label class="field">Kildens beskrivelse
                                         <textarea rows="2" maxlength="1000" value="@question.LearnMoreDescription"
-                                                  @onchange="e => Update(position, q => q with { LearnMoreDescription = Text(e) })"></textarea>
+                                                  @oninput="e => Update(position, q => q with { LearnMoreDescription = Text(e) })"></textarea>
                                     </label>
                                 </div>
                             </details>
                         }
+                        <div class="knowledge-heading knowledge-question-footer">
+                            @if (issues[position] is { } issue)
+                            {
+                                <span class="knowledge-incomplete">@issue</span>
+                            }
+                            else
+                            {
+                                <span class="knowledge-ready"><UiIcon Name="check" /> Klar til udgivelse</span>
+                            }
+                            <div class="actions">
+                                <button type="button" class="secondary" disabled="@(position == 0)" @onclick="() => SelectQuestion(position - 1)">Forrige spørgsmål</button>
+                                @if (position + 1 < _questions.Count)
+                                {
+                                    <button type="button" class="secondary" @onclick="() => SelectQuestion(position + 1)">Næste spørgsmål <UiIcon Name="arrow" /></button>
+                                }
+                                else if (_questions.Count < 60)
+                                {
+                                    <button type="button" class="secondary" @onclick="AddQuestion"><UiIcon Name="plus" /> Nyt spørgsmål</button>
+                                }
+                            </div>
+                        </div>
                     </section>
                 }
-            </section>
+            </div>
 
-            <section class="panel knowledge-panel" aria-labelledby="knowledge-publish-title">
-                <h2 id="knowledge-publish-title">Udgiv videnstjekket</h2>
+            <section class="panel knowledge-panel knowledge-publish" aria-labelledby="knowledge-publish-title">
+                <div class="knowledge-heading">
+                    <h2 id="knowledge-publish-title" @ref="_publishHeading" tabindex="-1">Udgiv videnstjekket</h2>
+                    <span class="knowledge-count">@readyCount af @_questions.Count spørgsmål klar</span>
+                </div>
                 <label class="field">Målgruppe
-                    <select @bind="_holdId">
+                    <select @bind="_holdId" @bind:after="PublicationSettingsChanged">
                         <option value="">Fri øvelse for alle med LUP-login</option>
                         @foreach (var hold in _holds)
                         {
@@ -209,9 +322,9 @@
                 @if (_holdId is not null)
                 {
                     <div class="knowledge-fields-pair">
-                        <label class="field">Maks. antal forsøg <input type="number" min="1" max="100" @bind="_maxAttempts" placeholder="Ubegrænset" /></label>
+                        <label class="field">Maks. antal forsøg <input type="number" min="1" max="100" @bind="_maxAttempts" @bind:after="PublicationSettingsChanged" placeholder="Ubegrænset" /></label>
                         <label class="field">Facit vises
-                            <select @bind="_feedbackMode">
+                            <select @bind="_feedbackMode" @bind:after="PublicationSettingsChanged">
                                 <option value="after-submit">Efter aflevering og vurdering</option>
                                 <option value="manual">Når underviseren frigiver det</option>
                             </select>
@@ -220,14 +333,28 @@
                 }
                 else
                 {
-                    <p>Frie øvelser har ubegrænsede forsøg og viser facit efter aflevering.</p>
+                    <p>Alle med LUP-login kan øve sig så ofte, de vil, og tjekke svar undervejs.</p>
                 }
-                <div class="actions">
-                    <button type="button" class="secondary" @onclick="() => SaveAsync(publish: false)">Gem kladde</button>
-                    <button type="button" class="action" @onclick="() => SaveAsync(publish: true)">Udgiv</button>
+                <div class="knowledge-heading knowledge-publish-footer">
+                    <div class="knowledge-publication-check">
+                        @if (SettingsIssue(publish: true) is { } settingsIssue)
+                        {
+                            <span class="knowledge-incomplete">@settingsIssue</span>
+                        }
+                        @if (firstMissing >= 0)
+                        {
+                            <button type="button" class="secondary" @onclick="() => SelectQuestion(firstMissing)">Ret spørgsmål @(firstMissing + 1) <UiIcon Name="arrow" /></button>
+                        }
+                        else if (SettingsIssue(publish: true) is null)
+                        {
+                            <span class="knowledge-ready"><UiIcon Name="check" /> Klar til @(_holdId is null ? "fri øvelse" : _holds.FirstOrDefault(h => h.Id == _holdId)?.Name)</span>
+                        }
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="secondary" @onclick="() => SaveAsync(publish: false)">Gem som kladde</button>
+                        <button type="button" class="action" @onclick="() => SaveAsync(publish: true)"><UiIcon Name="rocket" /> Udgiv</button>
+                    </div>
                 </div>
-                @if (_error is not null) { <p role="alert">@_error</p> }
-                @if (_status is not null) { <p role="status">@_status</p> }
             </section>
 
             @if (_publications.Length > 0)

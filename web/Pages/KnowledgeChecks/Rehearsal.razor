@@ -1,0 +1,92 @@
+@using Mercantec.Tech.Web.KnowledgeChecks
+@using Mercantec.Tech.Web.Notion
+@inject KnowledgeCheckClient Client
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@implements IAsyncDisposable
+
+<div class="lup-knowledge-route">
+    <h2 class="visually-hidden" tabindex="-1" @ref="_heading">Øv mine fejl</h2>
+    @if (_error is not null)
+    {
+        <p role="alert">@_error</p>
+        <button type="button" class="secondary" @onclick="Retry">Prøv igen</button>
+    }
+    else if (_items is { Length: 0 })
+    {
+        <p class="panel">Der er ingen fejl at øve i de valgte quizzer. <a href="@ReturnUrl">Vælg en ny øvelse</a></p>
+    }
+    else if (!_mounted)
+    {
+        <p role="status">Samler spørgsmål…</p>
+    }
+    <div @ref="_host"></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid[] AttemptIds { get; set; } = [];
+    [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "";
+    private readonly CancellationTokenSource _stop = new();
+    private ElementReference _host, _heading;
+    private KnowledgeCheckRehearsalItem[]? _items;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<Rehearsal>? _callback;
+    private bool _mounted, _mounting;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => Retry();
+
+    private async Task Retry()
+    {
+        _error = null;
+        try
+        {
+            _items = AttemptIds.Length == 0 ? [] :
+                await Client.SendAsync<KnowledgeCheckRehearsalItem[]>(HttpMethod.Post, "rehearsal", AttemptIds, _stop.Token);
+        }
+        catch (Exception ex) when (ex is KnowledgeCheckException or HttpRequestException or OperationCanceledException)
+        {
+            _error = "Spørgsmålene kunne ikke hentes.";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_mounted || _mounting || _error is not null || _items is not { Length: > 0 } || _stop.IsCancellationRequested) return;
+        _mounting = true;
+        try
+        {
+            var module = _module ?? await JS.InvokeAsync<IJSObjectReference>("import", EditorAssets.KnowledgeCheckScript);
+            if (_stop.IsCancellationRequested) { await module.DisposeAsync(); return; }
+            _module = module;
+            _callback ??= DotNetObjectReference.Create(this);
+            await _heading.FocusAsync();
+            if (_stop.IsCancellationRequested) return;
+            await module.InvokeVoidAsync("mountRehearsal", _host, _items, _callback);
+            _mounted = true;
+        }
+        catch (JSException) { _error = "Træningen kunne ikke åbnes."; }
+        finally
+        {
+            _mounting = false;
+            if (!_stop.IsCancellationRequested) StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void ExitRehearsal() => Nav.NavigateTo(ReturnUrl, replace: true);
+
+    public async ValueTask DisposeAsync()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        _callback?.Dispose();
+        if (_module is null) return;
+        try
+        {
+            try { await _module.InvokeVoidAsync("unmount", _host); }
+            finally { await _module.DisposeAsync(); }
+        }
+        catch (JSException) { }
+    }
+}
