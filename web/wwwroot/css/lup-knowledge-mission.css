@@ -609,6 +609,14 @@
     border-radius: .9rem;
 }
 
+/* Fixed theme shortcuts can cover an answer or its undo button on narrow screens. */
+@media (max-width: 64rem) {
+    body:has(.lup-knowledge-route .is-practice.is-answering)
+    :is(.christmas-corner:not(:has(dialog[open])), .newyear-launcher, .seasonal-launcher, .hacker-launcher, .arcade-launcher) {
+        visibility: hidden;
+    }
+}
+
 @container (min-width: 47rem) {
     .is-practice .lup-knowledge-workspace:has(.lup-knowledge-question-nav) {
         grid-template-columns: minmax(0, 1fr) clamp(16rem, 26cqi, 19rem);

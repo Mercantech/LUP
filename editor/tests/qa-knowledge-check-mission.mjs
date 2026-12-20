@@ -77,6 +77,15 @@ async function mission(width, height, theme, choice) {
   await page.evaluate(() => window.lupTheme.set('christmas'));
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'christmas');
   await capture('besvar-christmas');
+  if (width === 390) {
+    const last = button('Udeluk svar D');
+    assert.ok(await last.evaluate(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }), 'The Christmas shortcut must leave the last answer accessible');
+    await last.click();
+    await button('Gendan svar D').click();
+  }
   await page.evaluate(value => window.lupTheme.set(value), theme);
 
   await button('Få et hint').click();
