@@ -956,6 +956,36 @@ export function fixtureResponse(urlLike, method = 'GET') {
     contentUrl: '/images/characters/vatson/vatson.webp', altText: 'Vatson – testemoji' }]);
   if (p === 'emojis') return json([{ id: fixtureId(500), name: 'vatson', contentType: 'image/webp', sizeBytes: 1000, updatedAtUtc: stamp,
     contentUrl: '/images/characters/vatson/vatson.webp', category: 'people', keywords: ['lup'], altText: 'Vatson – testemoji' }]);
+  if (p === `knowledge-checks/publications/${fixtureId(767)}`) return json({
+    id: fixtureId(767), title: 'Temperaturerne i Knuds iglo', topic: 'Linux, filer og tjenester',
+    description: 'Brug Linux-kommandoer, fortolk rettigheder og find årsagen til en manglende temperaturmåling.',
+    characterHost: { slug: 'knud', difficulty: 'Begynder',
+      intro: 'Der er målt 99 °C under isen. NOOT NOOT! Hjælp mig med at læse filen, undersøge adgangen og få en ny måling fra igloens prøvetjeneste.' },
+    estimatedMinutes: 6, questionCount: 6, feedbackMode: 'after-submit', holdId: null, maxAttempts: null,
+    isActive: true, activeAttemptId: fixtureId(768), latestAttemptId: fixtureId(768), attemptsUsed: 1
+  });
+  if (p === `knowledge-checks/publications/${fixtureId(767)}/attempts/${fixtureId(768)}`) {
+    const prompts = [
+      ['Knud åbner en terminal på Ubuntu Server. Hvordan kommer han tilbage til sin hjemmemappe og ser hele stien?',
+        ['ls -a', 'cd "$HOME" og derefter pwd', 'cd / og derefter whoami', 'pwd og derefter ls -l']],
+      ['Knud står i mappen med temperatur.csv. Filen er lang, og nye målinger tilføjes nederst. Hvilken kommando viser kun den seneste måling?',
+        ['wc -l temperatur.csv', 'head -n 1 temperatur.csv', 'ls -l temperatur.csv', 'tail -n 1 temperatur.csv']],
+      ['Linjerne har formen 2026-01-08T09:14:00Z,99. Hvad tæller grep \',99$\' temperatur.csv | wc -l?',
+        ['Linjer, der slutter med præcis ,99', 'Alle temperaturer på mindst 99 °C', 'Alle forekomster af 99 i tidsstemplerne', 'Antallet af forskellige temperaturer']],
+      ['Mappen iglo tilhører Knud og har rettighederne drwx------. Filen inde i mappen kan læses af alle. Hvorfor kan eleven Lea som almindelig bruger alligevel ikke åbne den?',
+        ['Lea mangler skriveret til selve filen.', 'Filen skal have ret til at blive kørt som program.', 'Lea mangler x på mappen og kan derfor ikke følge stien.', 'Kun den bruger, der oprettede filen, kan læse en CSV-fil.']],
+      ['Brugertjenesten knud-temperatur.service er stoppet. Loggen siger »cannot open ./maal.sh: No such file«. Hvad undersøger du først?',
+        ['Om målefilen har mindst fire linjer', 'Om tjenestens arbejdsmappe indeholder filen maal.sh med det rigtige navn', 'Om maskinen bruger Ubuntu eller Debian', 'Om temperaturen er over 99 °C']],
+      ['Prøvetjenesten skriver én simuleret måling ved hver start. Hvordan viser Knud bedst, at genstarten virkede?',
+        ['Han ser, at der står en gammel måling på 22 °C.', 'Han ser, at mappen iglo stadig findes.', 'Han kontrollerer, at filen har det samme navn som før.', 'Han sammenligner linjetallet før og efter og tjekker det nye UTC-tidsstempel og værdien.']]
+    ];
+    return json({
+      id: fixtureId(768), status: 'started', questionIndex: 0, revision: 1, results: null, score: null,
+      checkedResults: [], answers: [], questions: prompts.map(([prompt, options], index) => ({
+        id: `22cbaaf3-508a-4737-ab8e-787f890b234${index + 1}`, kind: 'single', prompt, options
+      }))
+    });
+  }
   if (p === 'knowledge-checks/live/435812') {
     const players = ['Alma', 'Noah', 'Karla', 'Viggo', 'Asta', 'Mikkel', 'Otto', 'Freja']
       .map((nickname, i) => ({ id: fixtureId(750 + i), nickname }));

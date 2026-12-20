@@ -1,5 +1,9 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import { MissionHeader, MissionIcon, MissionScene, MissionScore } from './knowledge-check-mission';
+import type { CharacterHostPresentation, Mission } from './knowledge-check-mission';
+import { questionHint } from './knowledge-check-coaching';
+export type { CharacterHostPresentation } from './knowledge-check-mission';
 
 type Question = { id: string; prompt: string; kind: 'single' | 'multiple' | 'boolean' | 'short'; options: string[] };
 type Answer = { questionId: string; selectedOptions: number[]; text: string | null };
@@ -44,8 +48,6 @@ type Publication = {
   characterHost?: { slug: string; intro: string; difficulty: string } | null;
 };
 type Draft = Pick<Attempt, 'questionIndex' | 'answers'>;
-
-export type CharacterHostPresentation = { slug: string; name: string; profilePath: string; portrait?: string | null };
 
 export type KnowledgeCheckRunnerProps = {
   distributionId: string;
@@ -211,36 +213,40 @@ export function KnowledgeCheckRunner(props: KnowledgeCheckRunnerProps) {
     && (publication.maxAttempts == null || publication.attemptsUsed < publication.maxAttempts);
   const practice = !inline && publication?.holdId === null && publication.feedbackMode !== 'manual';
   const characterHost = practice ? publication?.characterHost : null;
-  const presenter = characterHost && props.characterHosts?.find(host => host.slug === characterHost.slug);
+  const mission: Mission | undefined = practice && publication ? {
+    id: headingId, title: publication.title, meta: <PublicationMeta publication={publication} />,
+    host: props.characterHosts?.find(host => host.slug === characterHost?.slug), intro: characterHost?.intro,
+  } : undefined;
   const practiceStage = !attempt ? 'is-intro' : attempt.status === 'started' ? 'is-answering' : 'is-reviewing';
   const anotherAttemptIsActive = practice && publication?.activeAttemptId && publication.activeAttemptId !== attempt?.id;
   const retryLabel = anotherAttemptIsActive ? 'Fortsæt igangværende forsøg' : 'Nyt forsøg';
 
   return <section className={`lup-knowledge-player${inline ? ' is-inline' : ' is-standalone'}${practice ? ' is-practice ' + practiceStage : ''}`}
     aria-labelledby={headingId}>
-    <header className="lup-knowledge-header">
+    {mission ? attempt?.status !== 'started' &&
+      <MissionHeader mission={mission} mood={attempt?.status === 'graded' ? 'complete' : 'thinking'} />
+    : <header className="lup-knowledge-header">
       <div>
         <h2 id={headingId}>{publication?.title ?? 'Videnstjek'}</h2>
         {publication && <PublicationMeta publication={publication} />}
       </div>
-      {presenter && characterHost && <aside className="lup-knowledge-host" aria-label="Quizvært">
-        {presenter.portrait && <img src={presenter.portrait} alt="" width="52" height="52" />}
-        <div>
-          <a href={presenter.profilePath}>Vært: {presenter.name}</a>
-          <p>{characterHost.intro}</p>
-        </div>
-      </aside>}
       {inline && publication && attempt?.status !== 'started' &&
         <a className="secondary" href={openUrl}>Åbn på egen side</a>}
-    </header>
+    </header>}
     {loading && <p role="status">Henter videnstjek…</p>}
     {error && <div className="lup-knowledge-error" role="alert">
       <p>{error}</p>
       {!publication && <button type="button" className="secondary" onClick={() => setReload(current => current + 1)}>Prøv igen</button>}
     </div>}
     {publication && !attempt && <div className="lup-knowledge-intro">
+      {mission?.host && <MissionScene host={mission.host} complete={false} />}
       {publication.description && <p className="lup-knowledge-description">{publication.description}</p>}
       {practice && <p className="lup-knowledge-intro-note">Når du tjekker et svar, bliver det låst, og du får facit med det samme.</p>}
+      {mission && <div className="kc-brief">
+        <p><MissionIcon name="hint" /> Få et hint, hvis du går i stå.</p>
+        <p><MissionIcon name="remove" /> Streg svar ud, og hent dem tilbage igen.</p>
+        <p><MissionIcon name="star" /> Du får en stjerne for hvert rigtigt svar.</p>
+      </div>}
       {!practice && !inline && <p className="lup-knowledge-intro-note">
         Du kan ændre dine svar indtil aflevering. {publication.feedbackMode === 'manual'
           ? 'Underviseren frigiver facit senere.' : 'Du får facit, når dine svar er bedømt.'}
@@ -254,7 +260,7 @@ export function KnowledgeCheckRunner(props: KnowledgeCheckRunnerProps) {
     </div>}
     {attempt?.status === 'started' &&
       <AttemptForm key={attempt.id} initialAttempt={attempt} api={api} onAttempt={onAttemptChanged}
-        openUrl={inline ? openUrl : undefined} practice={practice} />}
+        openUrl={inline ? openUrl : undefined} mission={mission} />}
     {attempt && attempt.status !== 'started' &&
       <AttemptReview key={attempt.id} attempt={attempt} inline={inline} actions={
         <>
@@ -357,9 +363,13 @@ function AnswerSummary({ question, answer }: { question: Question; answer?: Answ
   </span>)}</>;
 }
 
-function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
-  initialAttempt: Attempt; api: CheckApi; onAttempt: (attempt: Attempt) => void; openUrl?: string; practice: boolean;
+function AttemptForm({ initialAttempt, api, onAttempt, openUrl, mission }: {
+  initialAttempt: Attempt; api: CheckApi; onAttempt: (attempt: Attempt) => void; openUrl?: string; mission?: Mission;
 }) {
+  const practice = Boolean(mission);
+  const [hintFor, setHintFor] = useState('');
+  const hintId = useId();
+  const [excluded, setExcluded] = useState<Record<string, number[]>>({});
   const [draft, setDraft] = useState(() => draftOf(initialAttempt));
   const [checkedResults, setCheckedResults] = useState<Review[]>(() => initialAttempt.checkedResults ?? []);
   const [saving, setSaving] = useState(false);
@@ -398,13 +408,23 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
   useEffect(() => {
     if (!focusNext.current) return;
     focusNext.current = false;
-    prompt.current?.focus();
-  }, [draft.questionIndex, confirming]);
+    const node = prompt.current;
+    node?.focus({ preventScroll: practice });
+    if (practice && node) {
+      const bounds = node.getBoundingClientRect();
+      if (bounds.top < 105 || bounds.top > window.innerHeight * .65)
+        node.closest('.lup-knowledge-player')?.scrollIntoView({ block: 'start' });
+    }
+  }, [draft.questionIndex, confirming, practice]);
 
   useEffect(() => {
     if (!questionResult || !focusFeedback.current) return;
     focusFeedback.current = false;
-    feedback.current?.focus();
+    const heading = feedback.current;
+    heading?.focus({ preventScroll: true });
+    const panel = heading?.closest('.lup-knowledge-answer-feedback');
+    if (panel && panel.getBoundingClientRect().bottom + 82 > window.innerHeight)
+      panel.scrollIntoView({ block: 'center' });
   }, [questionResult]);
 
   function receiveAttempt(next: Attempt) {
@@ -500,6 +520,7 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
       return;
     }
     focusNext.current = true;
+    setHintFor('');
     setConfirming(false);
     update({ ...currentDraft.current, questionIndex: index });
   }
@@ -582,6 +603,12 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
   const disabled = checking || submitting;
   const locked = Boolean(questionResult);
   const canCheck = Boolean(selected && answered(selected));
+  const showHint = practice && !locked && hintFor === question.id;
+  const excludedOptions = (excluded[question.id] ?? []).filter(i => !selected?.selectedOptions.includes(i));
+  const correctCount = checkedResults.filter(item => item.correct).length;
+  const mood = confirming && missing === -1 ? 'complete'
+    : questionResult ? questionResult.correct ? 'correct' : 'retry'
+    : showHint ? 'hint' : canCheck ? 'ready' : 'thinking';
   const hasNext = draft.questionIndex + 1 < count;
   const QuestionSection = standalone ? 'section' : 'div';
   const markedIndex = initialAttempt.questions.findIndex((q, index) => index > draft.questionIndex && marked.has(q.id));
@@ -589,6 +616,7 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
 
   function confirmSubmission() {
     focusNext.current = true;
+    setHintFor('');
     setConfirming(true);
     void flush();
   }
@@ -606,22 +634,29 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
     }
   }
 
-  return <>
-    <div className="lup-knowledge-attempt-progress">
+  const position = confirming ? 'Aflevering' : `Spørgsmål ${draft.questionIndex + 1} af ${count}`;
+  const progress = <div className="lup-knowledge-attempt-progress">
       <div className="lup-knowledge-topline">
-        <span>{confirming ? 'Aflevering' : `Spørgsmål ${draft.questionIndex + 1} af ${count}`}</span>
+        <span>{position}</span>
         <label className="lup-knowledge-progress-count" htmlFor={progressId}>
           {finishedCount} af {count} {practice ? 'tjekket' : 'besvaret'}
         </label>
         {openUrl && <a className="secondary" href={openUrl} onClick={open}>Åbn på egen side</a>}
       </div>
       <progress className="lup-knowledge-progress" id={progressId} max={count} value={finishedCount} />
-    </div>
+    </div>;
+  return <>
+    {mission ? <MissionHeader mission={mission} mood={mood} index={draft.questionIndex}
+      count={count} done={finishedCount}>{progress}</MissionHeader> : progress}
     <div className={standalone ? 'lup-knowledge-workspace' : undefined}>
       <QuestionSection className={standalone ? 'lup-knowledge-question' : undefined} aria-label={standalone ? 'Aktuelt spørgsmål' : undefined}
         aria-busy={checking || undefined} onKeyDown={standalone && !disabled && !confirming
-          ? event => answerShortcut(event, question, selected, locked, choose, primaryAction) : undefined}>
+          ? event => answerShortcut(event, question, selected, locked, choose, primaryAction, excludedOptions) : undefined}>
         {standalone && !confirming && <div className="lup-knowledge-tools">
+          {mission && !locked && <button className="kc-hint-button" type="button" aria-expanded={showHint}
+            aria-controls={hintId} disabled={disabled} onClick={() => setHintFor(showHint ? '' : question.id)}>
+            <MissionIcon name="hint" />{showHint ? 'Skjul hint' : 'Få et hint'}
+          </button>}
           <MarkButton active={marked.has(question.id)} onClick={() => toggleMark(question.id)} disabled={disabled} />
           <button type="button" className="lup-knowledge-show-nav" onClick={() => {
             const current = overview.current?.querySelector<HTMLButtonElement>('[aria-current="step"]');
@@ -631,6 +666,12 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
         <div className="lup-knowledge-prompt" tabIndex={-1} ref={prompt}>
           {confirming ? <h3>Aflever videnstjek</h3> : <QuestionText key={question.id} text={question.prompt} copyCode={standalone} />}
         </div>
+        {showHint && !confirming && <div id={hintId} className="kc-hint" role="status">
+          <MissionIcon name="hint" />
+          <div><strong>{mission?.host ? 'Hint fra ' + mission.host.name : 'Et lille hint'}</strong>
+            <p>{questionHint(mission?.host?.slug, question)}</p>
+          </div>
+        </div>}
         {confirming ? <>
           {missing === -1 && <p>Du har {practice ? 'tjekket' : 'besvaret'} alle spørgsmål. Du kan ikke ændre svarene efter aflevering.</p>}
           {standalone && marked.size > 0 && <p>
@@ -664,8 +705,14 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
         </> : <>
           <AnswerFields question={question} selected={selected} disabled={disabled} locked={locked} shortcuts={standalone}
             result={practice ? questionResult : undefined} choose={choose}
+            exclude={mission ? {
+              options: excludedOptions,
+              toggle: index => setExcluded({ ...excluded, [question.id]: excludedOptions.includes(index)
+                ? excludedOptions.filter(i => i !== index) : [...excludedOptions, index] }),
+            } : undefined}
             onBlur={() => { if (currentDraft.current !== savedDraft.current && !saveError) void flush(); }} />
-          {practice && questionResult && <AnswerFeedback question={question} review={questionResult} answer={selected} heading={feedback} />}
+          {practice && questionResult && <AnswerFeedback question={question} review={questionResult} answer={selected}
+            mission={mission} heading={feedback} />}
           {!practice && locked && <p className="lup-knowledge-meta">Svaret er tjekket og låst.</p>}
           <div className="lup-knowledge-actions">
             <button type="button" className="secondary" disabled={disabled || draft.questionIndex === 0}
@@ -675,6 +722,7 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
             <button type="button" className="action" disabled={disabled || (practice && !locked && !canCheck)} onClick={primaryAction}
               aria-keyshortcuts={standalone ? 'Enter' : undefined}>
               {checking ? 'Tjekker…' : practice && !locked ? 'Tjek svar' : hasNext ? 'Næste' : 'Gå til aflevering'}
+              {mission && <MissionIcon name={!locked ? 'check' : 'arrow'} />}
             </button>
           </div>
         </>}
@@ -688,8 +736,11 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
         </div>
       </QuestionSection>
       {standalone && <nav ref={overview} className="lup-knowledge-question-nav" aria-label="Spørgsmålsoversigt">
-        <h3>Spørgsmålsoversigt</h3>
-        <ol>
+        {mission ? <div className="kc-map-title">
+          <h3><MissionIcon name="map" /> Din rute</h3>
+          <MissionScore correct={correctCount} />
+        </div> : <h3>Spørgsmålsoversigt</h3>}
+        <ol className={mission && count === 6 ? 'kc-trail' : undefined}>
           {initialAttempt.questions.map((item, index) => {
             const result = resultsById.get(item.id);
             const picked = answeredIds.has(item.id);
@@ -708,13 +759,14 @@ function AttemptForm({ initialAttempt, api, onAttempt, openUrl, practice }: {
         </ol>
         <p className="lup-knowledge-remaining">{missing === -1
           ? practice ? 'Alle svar er tjekket' : 'Alle spørgsmål er besvaret'
-          : practice ? `Du mangler at tjekke ${count - finishedCount} svar` : `Du mangler at besvare ${count - finishedCount} spørgsmål`}</p>
+          : practice ? `${count - finishedCount} svar tilbage` : `Du mangler at besvare ${count - finishedCount} spørgsmål`}</p>
         {nextMarked !== -1 && (nextMarked !== draft.questionIndex || confirming) && <button type="button" className="lup-knowledge-jump" disabled={disabled}
           onClick={() => move(nextMarked)}>Næste markerede ({marked.size})</button>}
         {!confirming && missing !== -1 && missing !== draft.questionIndex && <button type="button" className="lup-knowledge-jump"
           disabled={disabled} onClick={() => move(missing)}>{practice ? 'Første utjekkede' : 'Første ubesvarede'}</button>}
         {!confirming && missing === -1 && hasNext && <button type="button" className="lup-knowledge-jump"
           disabled={disabled} onClick={confirmSubmission}>Se aflevering</button>}
+        {mission?.host && <MissionScene host={mission.host} complete={missing === -1} />}
       </nav>}
     </div>
   </>;
@@ -735,7 +787,7 @@ function optionAnswer(question: Question, selected: Answer | undefined, index: n
 }
 
 function answerShortcut(event: KeyboardEvent<HTMLElement>, question: Question, selected: Answer | undefined,
-  locked: boolean, choose: (answer: Answer) => void, primaryAction: () => void) {
+  locked: boolean, choose: (answer: Answer) => void, primaryAction: () => void, excluded: number[] = []) {
   if (event.defaultPrevented || event.repeat || event.nativeEvent.isComposing
       || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (!(event.target instanceof HTMLElement) || event.target.closest(
@@ -749,14 +801,15 @@ function answerShortcut(event: KeyboardEvent<HTMLElement>, question: Question, s
   const letter = event.key.toLowerCase();
   if (locked || question.kind === 'short' || !/^[a-z]$/.test(letter)) return;
   const index = letter.charCodeAt(0) - 97;
-  if (index >= optionsOf(question).length) return;
+  if (index >= optionsOf(question).length || excluded.includes(index)) return;
   event.preventDefault();
   choose(optionAnswer(question, selected, index, !selected?.selectedOptions.includes(index)));
 }
 
-function AnswerFields({ question, selected, result, choose, locked, disabled = false, shortcuts, onBlur }: {
+function AnswerFields({ question, selected, result, choose, locked, disabled = false, shortcuts, onBlur, exclude }: {
   question: Question; selected?: Answer; result?: Review; choose: (answer: Answer, wait?: number) => void;
   locked: boolean; disabled?: boolean; shortcuts: boolean; onBlur?: () => void;
+  exclude?: { options: number[]; toggle: (index: number) => void };
 }) {
   const fieldId = useId();
   if (question.kind === 'short') return <label className="lup-knowledge-short">
@@ -766,43 +819,59 @@ function AnswerFields({ question, selected, result, choose, locked, disabled = f
       onBlur={onBlur} />
   </label>;
 
-  return <fieldset className="lup-knowledge-options" disabled={disabled || locked}>
+  const options = optionsOf(question);
+  const tiles = options.length <= 4 && options.every(text => text.length <= 86 && !text.includes('\n'));
+  return <fieldset className={'lup-knowledge-options' + (tiles ? ' kc-tiles' : '')} disabled={disabled || locked}>
     <legend>{locked ? 'Svarmuligheder' : question.kind === 'multiple' ? 'Vælg alle korrekte svar' : 'Vælg ét svar'}
       {shortcuts && !locked && <span>
         {question.kind === 'multiple' && <span>{selected?.selectedOptions.length ?? 0} valgt</span>}
         {!!selected?.selectedOptions.length && <button type="button" className="lup-knowledge-jump" disabled={disabled}
           onClick={event => {
-            const first = event.currentTarget.closest('fieldset')?.querySelector('input');
+            const first = event.currentTarget.closest('fieldset')?.querySelector<HTMLInputElement>('input:enabled');
             choose({ questionId: question.id, selectedOptions: [], text: null });
             first?.focus();
           }}>Ryd valg</button>}
       </span>}
     </legend>
-    {optionsOf(question).map((option, index) => {
+    {options.map((option, index) => {
       const checked = selected?.selectedOptions.includes(index) ?? false;
       const letter = String.fromCharCode(65 + index);
       const isCorrect = result?.correctOptions.includes(index);
       const status = isCorrect ? 'is-correct' : result && checked ? 'is-incorrect' : '';
-      return <label className={[checked ? 'is-selected' : '', status].filter(Boolean).join(' ')} key={index}>
+      const muted = !locked && exclude?.options.includes(index);
+      const label = <label className={[checked ? 'is-selected' : '', status, muted ? 'is-excluded' : ''].filter(Boolean).join(' ')} key={index}>
         <input name={fieldId + '-' + question.id} type={question.kind === 'multiple' ? 'checkbox' : 'radio'} checked={checked}
-          aria-keyshortcuts={shortcuts && !locked ? letter : undefined}
+          disabled={muted} aria-keyshortcuts={shortcuts && !locked && !muted ? letter : undefined}
           onChange={event => choose(optionAnswer(question, selected, index, event.target.checked))} />
         {shortcuts && <kbd className="lup-knowledge-option-letter" aria-hidden="true">{letter}</kbd>}
         <QuestionText text={option} />
         {status && <span className="lup-knowledge-option-feedback" aria-hidden="true">{isCorrect ? '✓' : '×'}</span>}
       </label>;
+      if (!exclude) return label;
+      return <div key={index} data-tone={index % 4} className="kc-option">
+        {label}
+        {!locked && <button type="button" className="kc-eliminate" disabled={checked || disabled}
+          aria-label={(muted ? 'Gendan svar ' : 'Udeluk svar ') + letter}
+          title={muted ? 'Gendan svar' : checked ? 'Dit valgte svar' : 'Udeluk svar'}
+          onClick={() => exclude.toggle(index)}>
+          <MissionIcon name={checked ? 'check' : muted ? 'restore' : 'remove'} />
+        </button>}
+      </div>;
     })}
   </fieldset>;
 }
 
-function AnswerFeedback({ question, review, answer, heading }: {
-  question: Question; review: Review; answer?: Answer; heading: Ref<HTMLHeadingElement>;
+function AnswerFeedback({ question, review, answer, heading, mission }: {
+  question: Question; review: Review; answer?: Answer; heading: Ref<HTMLHeadingElement>; mission?: Mission;
 }) {
   const id = useId();
+  const expression = review.correct ? mission?.host?.correct : mission?.host?.retry;
   return <section className={`lup-knowledge-answer-feedback ${review.correct ? 'is-correct' : 'is-incorrect'}`} aria-labelledby={id}>
     <div className="lup-knowledge-feedback-header">
-      <span className="lup-knowledge-feedback-mark" aria-hidden="true">{review.correct ? '✓' : '×'}</span>
+      {expression ? <img src={expression} width="50" height="50" alt="" />
+        : <span className="lup-knowledge-feedback-mark" aria-hidden="true">{review.correct ? '✓' : '×'}</span>}
       <h3 id={id} tabIndex={-1} ref={heading}>{review.correct ? 'Korrekt' : 'Forkert'}</h3>
+      {mission && review.correct && <span className="kc-earned"><MissionIcon name="star" /> 1 stjerne</span>}
     </div>
     <div className="lup-knowledge-feedback-body">
       <ReviewDetails question={question} review={review} answer={answer} immediate compare />

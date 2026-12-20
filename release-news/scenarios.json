@@ -1,4 +1,5 @@
 [
+  {"id":"videnstjek-hints","title":"Få et hint fra Knud i en fri øvelse","route":"/videnstjek/00000767-0000-4000-8000-000000000001?forsog=00000768-0000-4000-8000-000000000001","selector":".lup-knowledge-player.is-answering","ready":".kc-companion img[data-mood='thinking']","link":{"path":"/videnstjek?karakter=knud","label":"Find Knuds videnstjek"}},
   {"id":"klassespil","title":"Vælg quiz, svartid og point","route":"/videnstjek/live?sourceId=00000710-0000-4000-8000-000000000001","selector":".live-host","ready":".live-host-setup button.is-primary:enabled","link":{"path":"/videnstjek/live","label":"Start klassespil"}},
   {"id":"klassespil-lobby","title":"Styr klassespillet fra tavlen","route":"/videnstjek/live/435812/vaert","selector":".live-host","ready":".live-host-roster button","link":{"path":"/videnstjek/live","label":"Start klassespil"}},
   {"id":"klassespil-elev","title":"Deltag i klassespil med en kode","route":"/spil","guest":true,"selector":".player-entry","ready":"#player-code","link":{"path":"/spil","label":"Deltag i et spil"}},

@@ -47,9 +47,38 @@
     [SupplyParameterFromQuery(Name = "sorter")] public string? Sort { get; set; }
     [SupplyParameterFromQuery(Name = "vis")] public string? ReturnView { get; set; }
 
-    private static readonly HostPresentation[] Hosts = CharacterCatalog.All
-        .Select(character => new HostPresentation(character.Slug, character.Name, character.Path, character.DisplayPortrait?.Image))
-        .ToArray();
+    private static readonly HostPresentation[] Hosts = CharacterCatalog.All.Select(PresentHost).ToArray();
+
+    private static HostPresentation PresentHost(CharacterProfile host)
+    {
+        // Use the catalogue preview so each character keeps its image format and version.
+        string? Reaction(string name) => host.Reactions
+            .FirstOrDefault(image => System.IO.Path.GetFileNameWithoutExtension(image.Image) == name)?.Preview;
+
+        HostPresentation Use(string thinking = "thinking", string ready = "listening", string correct = "thumbs-up",
+            string retry = "help", string hint = "idea", string complete = "celebration") =>
+            new(host.Slug, host.Name, host.Path, host.DisplayPortrait?.Image, Reaction(thinking), Reaction(ready),
+                Reaction(correct), Reaction(retry), Reaction(hint), Reaction(complete));
+
+        return host.Slug switch
+        {
+            "knud" => Use(ready: "find", complete: "celebrate"),
+            "lupp" => Use(retry: "encouragement", complete: "victory"),
+            "vatson" => Use("taenker", "noterer", "tommelfinger", "undersoeger", "ide", "konfetti"),
+            "gummianden" => Use(correct: "green-test", retry: "explaining"),
+            "raymond" => Use(ready: "query-ready", hint: "eureka", complete: "applause"),
+            "chameleon" => Use(ready: "ready", correct: "proud", retry: "patient"),
+            "uptimedaddy" => Use(complete: "celebrate"),
+            "whale" => Use(retry: "encouragement", hint: "explaining"),
+            "bat" => Use(correct: "approval"),
+            "gitmejsen" => Use(ready: "review", correct: "approval", retry: "try-again"),
+            "karla" => Use("question", "focus", "integration-test", "retry", "idea", "success"),
+            "iben" => Use(ready: "focus", correct: "success", retry: "retry", complete: "celebrate"),
+            "beaver" => Use(ready: "check-logs", correct: "success", retry: "wave", hint: "help"),
+            "fox" => Use(correct: "success", retry: "inspect"),
+            _ => Use()
+        };
+    }
 
     private DotNetObjectReference<Runner>? _callback;
     private IJSObjectReference? _module;
@@ -158,5 +187,6 @@
     }
 
     private sealed record MountScope(Guid DistributionId, Guid? AttemptId, string Account, string ApiBase);
-    private sealed record HostPresentation(string Slug, string Name, string ProfilePath, string? Portrait);
+    private sealed record HostPresentation(string Slug, string Name, string ProfilePath, string? Portrait,
+        string? Thinking, string? Ready, string? Correct, string? Retry, string? Hint, string? Complete);
 }

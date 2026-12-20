@@ -1,0 +1,733 @@
+/* Frie øvelser. Preserve LUP's theme on all reading and input surfaces. */
+.lup-knowledge-player.is-practice {
+    scroll-margin-top: 5.75rem;
+    --kc-night: #102a50;
+    --kc-sky: #1d5e83;
+    --kc-aurora: #4aa9ae;
+    --kc-ridge: #35869f;
+    --kc-snow: #a4e7ef;
+    --kc-shade: #1c5476;
+    --kc-white: #fff;
+    --kc-light: #daf5ff;
+    --kc-mist: #e6f4fa;
+    --kc-butter: #ffda70;
+    --kc-amber: #ffb82e;
+    --kc-honey: #ffefbf;
+    --kc-cocoa: #533200;
+    --kc-blue: #296bd3;
+    --kc-plum: #814bc6;
+    --kc-coral: #bf512b;
+    --kc-teal: #00846f;
+    --kc-dark: #0c253e;
+    --kc-shadow: rgb(8 38 67 / .13);
+    --kc-outline: color-mix(in srgb, var(--practice-ink) 13%, var(--practice-paper));
+    --kc-radius: 1.15rem;
+    --kc-edge: 0 3px 0 var(--kc-outline);
+    --kc-motion: cubic-bezier(.2, .75, .3, 1);
+}
+
+.is-practice .kc-icon {
+    width: 1.22em;
+    height: 1.22em;
+    flex-shrink: 0;
+    vertical-align: middle;
+    fill: none;
+}
+
+.kc-sky {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3cqi, 3rem);
+    padding: .65rem 1.25rem .65rem clamp(1.25rem, 2.5cqi, 2rem);
+    min-height: 10.6rem;
+    margin-bottom: 1.35rem;
+    border-radius: var(--kc-radius);
+    overflow: clip;
+    color: var(--kc-white);
+    background:
+        radial-gradient(ellipse at 87% 90%, var(--kc-aurora), transparent 49%),
+        linear-gradient(112deg, var(--kc-night) 20%, var(--kc-sky));
+    box-shadow: inset 0 -4px 0 var(--kc-shadow);
+}
+
+.kc-sky[data-host="knud"] {
+    --kc-aurora: #46c0c2;
+    --kc-sky: #185483;
+}
+
+.kc-sky:is([data-host="lupp"], [data-host="chameleon"], [data-host="bat"], [data-host="gitmejsen"]) {
+    --kc-night: #2a1c50;
+    --kc-sky: #784682;
+    --kc-aurora: #df8377;
+    --kc-ridge: #ae698b;
+    --kc-shade: #613a6f;
+    --kc-snow: #ffd9ad;
+}
+
+.kc-sky:is([data-host="bilbo"], [data-host="fox"], [data-host="beaver"], [data-host="bee"]) {
+    --kc-night: #123737;
+    --kc-sky: #136254;
+    --kc-aurora: #8db966;
+    --kc-ridge: #498c6b;
+    --kc-shade: #206653;
+    --kc-snow: #d7ecbf;
+}
+
+.kc-sky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: .56;
+    background:
+        radial-gradient(circle at 30% 45%, var(--kc-light) 0 1px, transparent 1.6px) 0 0 / 6rem 5rem,
+        radial-gradient(circle at 60% 75%, var(--kc-white) 0 1.4px, transparent 2px) 0 0 / 9.5rem 4rem;
+    mask-image: linear-gradient(90deg, transparent 12%, black 70%);
+}
+
+.kc-summit {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0 auto;
+    width: 92%;
+    height: 83%;
+    mask-image: linear-gradient(90deg, transparent 15%, black 78%);
+    pointer-events: none;
+}
+
+.kc-ridge-far { fill: var(--kc-snow); opacity: .42; }
+.kc-ridge { fill: var(--kc-ridge); }
+.kc-snow { fill: var(--kc-snow); }
+.kc-hill { fill: var(--kc-shade); }
+
+.kc-title {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding-block: .75rem;
+    max-width: 41rem;
+}
+
+.is-practice .kc-title h2 {
+    color: var(--kc-white);
+    font-size: clamp(1.5rem, 2.7cqi, 2.05rem);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    margin: 0;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.kc-title .lup-knowledge-meta {
+    color: var(--kc-light);
+    margin: .48rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem 0;
+    font-size: .865rem;
+    line-height: 1.4;
+}
+
+.kc-title .lup-knowledge-meta span + span {
+    border-left: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+    padding-left: .72rem;
+    margin-left: .72rem;
+}
+
+.kc-sky .lup-knowledge-attempt-progress {
+    margin: 1.15rem 0 0;
+    max-width: 33rem;
+}
+
+.kc-sky .lup-knowledge-topline,
+.kc-sky .lup-knowledge-topline > :first-child { color: var(--kc-white); }
+.kc-sky .lup-knowledge-progress-count { color: var(--kc-light); }
+.kc-sky .lup-knowledge-progress {
+    height: .56rem;
+    margin-top: .38rem;
+    background: color-mix(in srgb, var(--kc-mist) 23%, var(--kc-night));
+}
+.kc-sky .lup-knowledge-progress::-webkit-progress-bar { background: transparent; }
+.kc-sky .lup-knowledge-progress::-webkit-progress-value { background: var(--kc-butter); }
+.kc-sky .lup-knowledge-progress::-moz-progress-bar { background: var(--kc-butter); }
+
+.kc-companion {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex: 0 1 47%;
+    gap: 1.1rem;
+    min-width: 0;
+}
+
+.kc-speech {
+    position: relative;
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: 23rem;
+    padding: .88rem 1rem;
+    border-radius: 1.15rem;
+    background: var(--kc-white);
+    color: var(--kc-dark);
+    box-shadow: 0 4px 0 var(--kc-shadow);
+    font-size: .89rem;
+    line-height: 1.4;
+}
+
+.kc-speech::after {
+    content: "";
+    position: absolute;
+    top: 45%;
+    left: calc(100% - 1px);
+    border-block: .6rem solid transparent;
+    border-left: .8rem solid var(--kc-white);
+}
+
+.is-practice .kc-speech a {
+    color: var(--kc-shade);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.is-practice .kc-speech a:hover { text-decoration: underline; }
+.is-practice .kc-speech p { margin: .22rem 0 0; color: var(--kc-dark); }
+.kc-sticker {
+    position: relative;
+    flex: 0 0 clamp(7rem, 13cqi, 10.5rem);
+    min-width: 0;
+    isolation: isolate;
+}
+
+.kc-sticker::before {
+    content: "";
+    position: absolute;
+    inset: 10%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--kc-butter);
+    box-shadow: 0 0 0 .45rem color-mix(in srgb, var(--kc-light) 20%, transparent);
+}
+
+.kc-sticker img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 2px var(--kc-shadow));
+}
+
+.is-practice .lup-knowledge-workspace { gap: 1.25rem; }
+.is-practice .kc-brief {
+    margin-block: 1.25rem;
+    display: grid;
+    gap: .7rem;
+}
+.is-practice .kc-brief p {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+}
+.kc-brief .kc-icon { color: var(--practice-accent); }
+.kc-brief p:last-child .kc-icon, .kc-earned .kc-icon { color: var(--kc-amber); fill: var(--kc-butter); }
+.kc-earned {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    font-weight: 700;
+    margin-left: auto;
+    color: var(--practice-ink);
+    font-size: .95rem;
+}
+.is-practice .lup-knowledge-feedback-header { flex-wrap: wrap; }
+.is-practice .lup-knowledge-feedback-header img { object-fit: contain; }
+.is-practice :is(.lup-knowledge-question, .lup-knowledge-question-nav, .lup-knowledge-intro) {
+    border-color: var(--kc-outline);
+    border-radius: var(--kc-radius);
+    box-shadow: var(--kc-edge), 0 .5rem 1.25rem color-mix(in srgb, var(--kc-shadow) 36%, transparent);
+}
+
+.is-practice .lup-knowledge-question {
+    padding: clamp(1.1rem, 2.25cqi, 1.75rem);
+}
+
+.is-practice .lup-knowledge-prompt {
+    margin: 0 0 .55rem;
+    font-size: clamp(1.18rem, 2.22cqi, 1.68rem);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -.015em;
+    text-wrap: pretty;
+}
+
+/* The next question receives focus for keyboard and screen reader navigation. */
+.is-practice .lup-knowledge-prompt:focus-visible {
+    position: relative;
+    outline-color: transparent;
+}
+
+.is-practice .lup-knowledge-prompt:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: .15em auto .15em -.65rem;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--practice-action, var(--kc-blue));
+}
+
+.is-practice .lup-knowledge-tools {
+    margin: -.25rem 0 .9rem;
+    justify-content: flex-end;
+}
+
+.is-practice .kc-hint-button,
+.is-practice .kc-eliminate,
+.is-practice .kc-picture header button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: .5rem .85rem;
+    border: 0;
+    border-radius: .75rem;
+    min-height: 2.6rem;
+    color: var(--kc-cocoa);
+    background: var(--kc-honey);
+    font: inherit;
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.is-practice .kc-hint-button { margin-right: auto; }
+.is-practice .kc-hint-button:is(:hover, [aria-expanded="true"]) { background: var(--kc-butter); }
+.kc-hint {
+    margin-block: 1rem .7rem;
+    padding: .85rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    border-radius: .86rem;
+    background: color-mix(in srgb, var(--kc-butter) 19%, var(--practice-paper));
+    color: var(--practice-ink);
+    box-shadow: inset 4px 0 var(--kc-amber);
+}
+.is-practice .kc-hint p { margin: .12rem 0 0; line-height: 1.5; }
+.kc-hint .kc-icon { margin-top: .15rem; }
+
+.is-practice .lup-knowledge-options {
+    gap: .9rem;
+    margin-bottom: .65rem;
+}
+
+.kc-option {
+    --tile: var(--kc-blue);
+    --tint: color-mix(in srgb, var(--tile) 8%, var(--practice-paper));
+    --rim: color-mix(in srgb, var(--tile) 42%, var(--practice-paper));
+    position: relative;
+    display: grid;
+    min-width: 0;
+}
+
+.kc-option[data-tone="1"] { --tile: var(--kc-plum); }
+.kc-option[data-tone="2"] { --tile: var(--kc-coral); }
+.kc-option[data-tone="3"] { --tile: var(--kc-teal); }
+
+.is-practice .lup-knowledge-options .kc-option label {
+    position: relative;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    min-height: 5.25rem;
+    gap: .8rem;
+    padding: .9rem 2.5rem .9rem .95rem;
+    color: var(--practice-ink);
+    font-size: 1.025rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border-radius: .95rem;
+    border: 1.5px solid var(--rim);
+    background: var(--tint);
+    box-shadow: 0 3px 0 var(--rim);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.is-practice .kc-option label input {
+    position: absolute;
+    /* The letter is the visible control. Keep the native radio / checkbox focusable. */
+    inset-inline-start: .95rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    grid-area: auto;
+    width: 2.4rem;
+    height: 2.4rem;
+}
+
+.is-practice .lup-knowledge-options .kc-option .lup-knowledge-option-letter {
+    display: inline-grid;
+    place-items: center;
+    border-radius: .7rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    background: var(--tile);
+    color: var(--kc-white);
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 750;
+    border: none;
+    box-shadow: inset 0 -3px 0 var(--kc-shadow);
+}
+
+.is-practice .lup-knowledge-options .kc-option label.is-selected {
+    border-color: var(--tile);
+    background: color-mix(in srgb, var(--tile) 17%, var(--practice-paper));
+    box-shadow: inset 0 0 0 1.5px var(--tile), 0 3px 0 var(--tile);
+}
+
+.is-practice .lup-knowledge-options .kc-option label.is-excluded {
+    box-shadow: none;
+    border-style: dashed;
+    border-color: var(--practice-strong-border);
+    background: var(--practice-surface);
+    color: var(--practice-muted);
+    cursor: default;
+}
+
+.is-practice .kc-option .is-excluded .lup-knowledge-text { text-decoration: line-through; }
+.is-practice .kc-option .is-excluded .lup-knowledge-option-letter { --tile: var(--practice-muted); color: var(--practice-paper); }
+
+.is-practice .kc-option .kc-eliminate {
+    position: absolute;
+    right: .15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5rem;
+    padding: .5rem;
+    background: transparent;
+    color: var(--practice-muted);
+}
+
+.is-practice .kc-eliminate .kc-icon { width: 1.18rem; height: 1.18rem; }
+.is-practice .is-selected + .kc-eliminate {
+    color: color-mix(in srgb, var(--tile) 55%, var(--practice-ink));
+    opacity: 1;
+    pointer-events: none;
+}
+.is-practice .is-selected + .kc-eliminate .kc-icon { stroke-width: 3px; width: 1.45rem; height: 1.45rem; }
+.is-practice .kc-eliminate:not(:disabled):hover,
+.is-practice .is-excluded + .kc-eliminate {
+    background: var(--practice-paper);
+    color: var(--practice-accent);
+}
+
+.is-practice .lup-knowledge-options[disabled] .kc-option:not(:has(.kc-eliminate)) label {
+    min-height: 3.65rem;
+    padding-right: .9rem;
+    padding-block: .65rem;
+}
+
+.is-practice .lup-knowledge-options .kc-option label:is(.is-correct, .is-incorrect) {
+    background: var(--practice-state-bg);
+    color: var(--practice-ink);
+    border-color: var(--practice-state-ink);
+    box-shadow: inset 0 0 0 1px var(--practice-state-ink);
+}
+
+.is-practice .kc-option .lup-knowledge-option-feedback {
+    color: var(--practice-state-ink);
+    font-size: 1.35rem;
+    font-weight: 750;
+}
+
+.is-practice .lup-knowledge-actions { margin-block: 1.55rem .85rem; gap: .95rem; }
+.is-practice .lup-knowledge-actions .action,
+.is-practice .lup-knowledge-intro .action {
+    display: inline-flex;
+    gap: .6rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: 1.4rem;
+    border: 0;
+    border-radius: .8rem;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--practice-accent) 70%, var(--kc-dark));
+}
+
+.is-practice .lup-knowledge-actions .action:disabled {
+    opacity: 1;
+    background: var(--practice-tint);
+    box-shadow: 0 3px 0 var(--kc-outline);
+}
+
+.is-practice .lup-knowledge-save-row { font-size: .875rem; }
+.is-practice .lup-knowledge-save-row .lup-knowledge-meta { color: var(--practice-muted); }
+
+.is-practice .lup-knowledge-question-nav {
+    padding: 1.15rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--practice-border) transparent;
+}
+
+.kc-map-title, .kc-map-title h3, .kc-score {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.kc-map-title { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.is-practice .kc-map-title h3 { margin: 0; font-size: 1.05rem; }
+.is-practice .kc-map-title h3 .kc-icon { color: var(--practice-accent); }
+.kc-score {
+    color: var(--practice-ink);
+    font-size: .88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.is-practice .kc-score .kc-icon { fill: var(--kc-butter); color: var(--kc-amber); width: 1.5rem; height: 1.5rem; }
+
+.is-practice .lup-knowledge-question-nav li button {
+    border: 2px solid var(--kc-outline);
+    border-radius: 50%;
+    max-width: 3.25rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: var(--practice-paper);
+    color: var(--practice-muted);
+    box-shadow: var(--kc-edge);
+}
+
+.is-practice .lup-knowledge-question-nav li button.is-answered {
+    border-color: var(--practice-state-ink);
+    background-color: var(--practice-state-bg);
+    color: var(--practice-state-ink);
+}
+
+.is-practice .lup-knowledge-question-nav li button.is-in-progress { border: 2px dashed var(--practice-accent); }
+.is-practice .lup-knowledge-question-nav button[aria-current="step"]:not(.is-answered) {
+    background: var(--practice-accent);
+    color: var(--on-blue);
+    border-color: var(--practice-accent);
+}
+.is-practice .lup-knowledge-question-nav li button[aria-current="step"] {
+    box-shadow: 0 0 0 4px var(--practice-paper), 0 0 0 7px var(--kc-butter);
+}
+.is-practice .lup-knowledge-question-nav button .lup-knowledge-bookmark {
+    top: -.25rem;
+    right: 0;
+    width: .85rem;
+    height: 1.2rem;
+    color: var(--kc-coral);
+    filter: drop-shadow(0 1px 1px var(--practice-paper));
+}
+.is-practice .lup-knowledge-question-nav ol { gap: .9rem .68rem; padding: .3rem; }
+.is-practice .lup-knowledge-question-nav ol.kc-trail {
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.45rem .7rem;
+    max-width: 19rem;
+    margin-inline: auto;
+}
+.kc-trail::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(50% - 2.35rem) .5rem calc(50% - 2.35rem) 15%;
+    border: 3px dashed var(--practice-strong-border);
+    border-left: none;
+    border-radius: 0 2.2rem 2.2rem 0;
+}
+.kc-trail li:nth-child(4) { grid-row: 2; grid-column: 3; }
+.kc-trail li:nth-child(5) { grid-row: 2; grid-column: 2; }
+.kc-trail li:nth-child(6) { grid-row: 2; grid-column: 1; }
+.is-practice .lup-knowledge-remaining { text-align: center; color: var(--practice-muted); }
+
+.is-practice .kc-scene {
+    position: relative;
+    width: calc(100% + 2.3rem);
+    display: block;
+    overflow: clip;
+    padding: 0;
+    margin: 1rem -1.15rem -1.15rem;
+    border: 0;
+    border-radius: 0 0 var(--kc-radius) var(--kc-radius);
+    background: var(--kc-night);
+    color: var(--kc-white);
+}
+.is-practice .kc-scene img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 1.62;
+    object-fit: cover;
+}
+.is-practice .kc-scene span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    position: absolute;
+    bottom: .7rem;
+    left: .7rem;
+    max-width: calc(100% - 1.4rem);
+    padding: .35rem .7rem;
+    border-radius: .65rem;
+    color: var(--kc-white);
+    background: var(--kc-night);
+    font-size: .82rem;
+    font-weight: 700;
+}
+.is-practice .kc-scene:focus-visible { outline-offset: -4px; outline-color: var(--kc-butter); }
+
+.kc-picture {
+    color: var(--practice-ink);
+    background: var(--practice-paper);
+    margin: auto;
+    padding: 0;
+    border-radius: var(--kc-radius);
+    border: 1px solid var(--practice-border);
+    width: min(94%, 48rem);
+    max-height: 92dvh;
+}
+.kc-picture::backdrop { background: color-mix(in srgb, var(--kc-dark) 72%, transparent); }
+.kc-picture header { display: flex; padding: .6rem 1rem; align-items: center; justify-content: space-between; gap: .6rem; }
+.is-practice .kc-picture header button { background: var(--practice-surface); color: var(--practice-ink); }
+.is-practice .kc-picture h3 { margin: 0; font-size: 1.2rem; }
+.kc-picture img { width: 100%; max-height: 65dvh; height: auto; display: block; object-fit: contain; }
+.kc-picture .secondary, .is-practice .kc-picture p { margin: 1rem; }
+.is-practice .lup-knowledge-intro { display: flow-root; max-width: none; }
+.is-practice .lup-knowledge-intro .lup-knowledge-description { font-size: 1.13rem; font-weight: 600; }
+.is-practice .lup-knowledge-intro .kc-scene {
+    width: 40%;
+    float: right;
+    margin: 0 0 .5rem 1.5rem;
+    border-radius: .9rem;
+}
+
+@container (min-width: 47rem) {
+    .is-practice .lup-knowledge-workspace:has(.lup-knowledge-question-nav) {
+        grid-template-columns: minmax(0, 1fr) clamp(16rem, 26cqi, 19rem);
+    }
+}
+
+@container (min-width: 54rem) {
+    .is-practice .lup-knowledge-options.kc-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .is-practice .kc-tiles legend { grid-column: 1 / -1; }
+    .is-practice .kc-tiles .kc-option:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+@container (max-width: 54rem) {
+    .kc-sky { gap: 1rem; }
+    .kc-companion { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: .85rem; }
+    .kc-speech { padding: .7rem .8rem; font-size: .84rem; }
+    .is-practice .lup-knowledge-options .kc-option label { min-height: 4.25rem; padding-block: .6rem; }
+}
+
+@container (max-width: 47rem) {
+    .is-practice .lup-knowledge-intro .kc-scene { display: none; }
+    .kc-sky { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 1rem; margin-bottom: .95rem; min-height: auto; }
+    .kc-title { padding: 0; max-width: none; }
+    .kc-sky .lup-knowledge-attempt-progress { max-width: none; margin-top: .8rem; }
+    .kc-companion { grid-template-columns: minmax(0, 1fr) 5.75rem; }
+    .kc-speech { max-width: none; }
+    .kc-speech p { font-size: .8rem; }
+    .kc-summit { height: 55%; }
+    .is-practice .kc-scene { margin: 1rem auto 0; width: min(100%, 20rem); border-radius: .8rem; }
+    .is-practice .lup-knowledge-question-nav { scroll-margin-block: 4rem; }
+    .is-practice .lup-knowledge-tools .lup-knowledge-flag { justify-content: center; width: 2.75rem; }
+    .is-practice .lup-knowledge-tools .lup-knowledge-flag span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .is-practice .lup-knowledge-tools .lup-knowledge-bookmark { width: 1.05rem; height: 1.35rem; }
+}
+
+@container (max-width: 31rem) {
+    .is-practice.is-answering .kc-title .lup-knowledge-meta { display: none; }
+    .is-practice.is-answering .kc-sky { padding: .8rem 1rem; gap: .6rem; margin-bottom: .8rem; }
+    .is-practice.is-answering .kc-sky .lup-knowledge-attempt-progress { margin: .55rem 0 0; }
+    .is-practice .lup-knowledge-options legend { line-height: 2rem; }
+    .is-practice .lup-knowledge-options legend .lup-knowledge-jump { min-height: 2rem; padding-block: 0; }
+    .is-practice .lup-knowledge-prompt { margin-bottom: .35rem; }
+    .is-practice .lup-knowledge-key-hint { display: none; }
+    .is-practice .lup-knowledge-options legend > span { line-height: 2rem; }
+    .is-practice .lup-knowledge-question { padding: .9rem; }
+    .kc-title .lup-knowledge-meta { font-size: .8rem; }
+    .kc-title .lup-knowledge-meta span:first-child { display: none; }
+    .kc-title .lup-knowledge-meta span:nth-child(2) { border: 0; padding: 0; margin: 0; }
+    .kc-title .lup-knowledge-topline { font-size: .82rem; gap: .35rem; }
+    .is-practice .kc-title h2 { font-size: 1.25rem; }
+    .is-practice .lup-knowledge-tools { margin-bottom: .65rem; }
+    .is-practice .lup-knowledge-actions { gap: .45rem; margin: 1.2rem 0 .6rem; }
+    .is-practice .lup-knowledge-actions :is(.action, .secondary) { min-width: 0; font-size: .88rem; padding-inline: .65rem; }
+    .is-practice .lup-knowledge-actions .action { min-width: 7rem; }
+    .is-practice .lup-knowledge-options { gap: .67rem; }
+    .is-practice .lup-knowledge-options .kc-option label {
+        grid-template-columns: 2rem minmax(0, 1fr) auto;
+        padding-inline: .65rem 2.15rem;
+        min-height: 3.6rem;
+        gap: .5rem;
+        font-size: .98rem;
+    }
+    .is-practice .lup-knowledge-options .kc-option .lup-knowledge-option-letter { width: 2rem; height: 2rem; font-size: 1rem; }
+    .is-practice .kc-option label input { inset-inline-start: .65rem; width: 2rem; height: 2rem; }
+    .is-practice .kc-eliminate { right: 0; }
+}
+
+@container (max-width: 22rem) {
+    .kc-companion { grid-template-columns: minmax(0, 1fr) 4rem; }
+    .is-practice .lup-knowledge-actions .action { order: -1; width: 100%; }
+    .is-practice .lup-knowledge-actions { justify-content: space-between; }
+    .is-practice .kc-hint-button { padding-inline: .6rem; font-size: .85rem; }
+    .is-practice .kc-trail::before { inset-block: calc(50% - 2.1rem); }
+}
+
+@media (hover: hover) {
+    .is-practice .lup-knowledge-options:not(:disabled) .kc-option label:not(.is-excluded):hover {
+        border-color: var(--tile);
+        box-shadow: 0 4px 0 var(--rim);
+    }
+    .is-practice .lup-knowledge-question-nav li button:hover:not(:disabled) { border-color: var(--practice-accent); }
+    .is-practice .kc-scene:hover span { color: var(--kc-butter); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kc-sticker img { animation: kc-arrive .32s var(--kc-motion); }
+    .kc-sticker img:is([data-mood="correct"], [data-mood="complete"]) { animation: kc-cheer .5s var(--kc-motion); }
+    .kc-score span, .kc-hint { animation: kc-arrive .23s var(--kc-motion); }
+    .is-practice .lup-knowledge-options .kc-option label {
+        transition: transform .16s var(--kc-motion), color .16s, border-color .16s, background-color .16s, box-shadow .16s;
+    }
+    .kc-option .is-selected kbd { animation: kc-arrive .22s var(--kc-motion); }
+    .kc-earned .kc-icon { animation: kc-earn .52s var(--kc-motion); }
+    .is-practice .kc-scene img { transition: transform .32s var(--kc-motion); }
+    .is-practice .kc-scene:hover img { transform: scale(1.05); }
+    .is-practice .lup-knowledge-options:not(:disabled) .kc-option label:not(.is-excluded):active { transform: translateY(2px); }
+}
+@keyframes kc-earn {
+    from { transform: scale(.5) rotate(-35deg); }
+    55% { transform: scale(1.38) rotate(15deg); }
+    to { transform: scale(1) rotate(0); }
+}
+
+@keyframes kc-arrive {
+    from { transform: translateY(4px) scale(.97); opacity: .6; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes kc-cheer {
+    0% { transform: translateY(4px) rotate(-5deg); }
+    38% { transform: translateY(-7px) rotate(4deg); }
+    72% { transform: translateY(1px) rotate(-1deg); }
+    to { transform: translateY(0) rotate(0); }
+}

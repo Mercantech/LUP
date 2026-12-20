@@ -735,7 +735,15 @@ test('slideshow starts on the title slide using the same fictional summary as th
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 115);
+  assert.equal(scenarios.length, 116);
+  const active = new URL(scenarios.find(s => s.id === 'videnstjek-hints').route, 'https://example.test');
+  const path = '/api/knowledge-checks/publications/' + active.pathname.split('/').pop();
+  const exercise = JSON.parse(fixtureResponse(path).body);
+  assert.equal(exercise.characterHost.slug, 'knud');
+  const started = JSON.parse(fixtureResponse(path + '/attempts/' + active.searchParams.get('forsog')).body);
+  assert.equal(started.id, exercise.activeAttemptId);
+  assert.equal(started.questions.length, exercise.questionCount);
+  assert.equal(started.questions[0].correctOptions, undefined);
   const live = scenarios.find(s => s.id === 'klassespil-lobby');
   const room = JSON.parse(fixtureResponse('/api/knowledge-checks/live/435812').body);
   assert.equal(live.route, `/videnstjek/live/${room.code}/vaert`);

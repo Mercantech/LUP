@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-20",
+  "title": "Få et hint fra din quizvært",
+  "description": "Åbn en fri øvelse i Videnstjek. Vælg Få et hint, eller brug minusknappen til at strege et svar ud. Du kan gendanne det, indtil du vælger Tjek svar. Værten reagerer undervejs, og på ruten kan du se, hvor du har fået stjerner.",
+  "link": { "path": "/videnstjek?karakter=knud", "label": "Find Knuds videnstjek" },
+  "after": { "id": "videnstjek-hints", "alt": "Knud guider eleven fra igloen med et hint, fire svarmuligheder og seks trin på ruten." },
+  "authors": ["Mathias"]
+}
