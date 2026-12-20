@@ -1,0 +1,68 @@
+.br-graph {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; min-width: 0;
+}
+.br-graph .br-row .btn, .br-graph .br-row select { font-size: .92rem; padding-inline: .75rem; }
+.br-graph .br-row select {
+  width: 10rem; margin-right: auto; cursor: pointer; color: var(--ink);
+  font-weight: 670; border-color: var(--line); text-overflow: ellipsis;
+}
+.br-graph.br-full {
+  position: fixed; inset: 0; z-index: 1250; padding: var(--pad); background: var(--paper);
+  display: flex; flex-direction: column; height: 100dvh;
+}
+.br-graph.br-full .br-canvas { flex: 1; min-height: 0; }
+.br-canvas {
+  container: graph / inline-size;
+  height: clamp(450px, 70dvh, 880px); min-width: 0; border-radius: 16px;
+  border: 1px solid var(--line); overflow: hidden; background: var(--paper);
+  --xy-controls-button-background-color: var(--surface); --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line); --xy-controls-button-background-color-hover: var(--brand-soft);
+  --xy-minimap-background-color: var(--surface); --xy-edge-stroke: var(--brand);
+  --xy-edge-stroke-width: 2; --xy-edge-label-color: var(--brand);
+  --xy-edge-label-background-color: var(--brand-soft); --xy-connectionline-stroke: var(--brand);
+}
+.br-canvas .react-flow__controls { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.br-canvas .react-flow__controls-button { width: 40px; height: 40px; }
+.br-canvas .react-flow__edge-text { font-size: 15px; font-weight: 700; }
+.br-canvas .react-flow__edge-path { cursor: pointer; }
+.br-canvas .react-flow__minimap { border-radius: 9px; box-shadow: var(--shadow); overflow: hidden; }
+.br-node {
+  width: clamp(208px, 100cqi - 56px, 320px); padding: .68rem 1.12rem .94rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow);
+}
+.br-node.br-section { background: var(--brand-soft); border-color: var(--brand); }
+.br-node:hover, .react-flow__node.selected .br-node { border-color: var(--brand); }
+.br-node > div:not(.react-flow__handle) {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .2rem; min-height: 34px; margin-bottom: .28rem;
+}
+.br-node small, .br-node button { color: var(--brand); font-size: .88rem; font-weight: 690; }
+.br-node button {
+  display: inline-flex; align-items: center; gap: .17rem; margin-right: -.45rem; padding: .28rem .45rem;
+  min-height: 34px; border-radius: 8px; background: var(--brand-soft);
+}
+.br-node.br-section button { background: var(--surface); }
+.br-node button:hover { background: var(--brand); color: var(--surface); }
+.br-node button .r-icon { width: 15px; height: 15px; }
+.br-node strong { display: block; font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+.br-node.br-section strong { font-size: 1.16rem; }
+.br-node .react-flow__handle {
+  display: grid; place-items: center; width: 26px; height: 26px;
+  background: var(--brand); color: var(--surface); border: 2px solid var(--brand);
+}
+.br-node .react-flow__handle svg { pointer-events: none; stroke-width: 2.5; }
+.br-node .react-flow__handle-left { width: 22px; height: 22px; background: var(--surface); }
+.br-node .react-flow__handle:hover, .br-node .react-flow__handle.connectingto {
+  background: var(--accent); color: #242135;
+}
+@container graph (min-width: 1180px) {
+  /* Four sections with a gap of 44 px plus two 28 px margins. */
+  .br-four .br-node { width: min(320px, (100cqi - 188px) / 4); }
+}
+@container teacher (max-width: 790px) {
+  .br-canvas .react-flow__minimap, .br-graph .br-map { display: none; }
+}
+@container teacher (max-width: 660px) {
+  .br-graph .br-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  .br-graph .br-row .btn, .br-graph .br-row select { padding-inline: .35rem; font-size: .86rem; width: 100%; }
+}

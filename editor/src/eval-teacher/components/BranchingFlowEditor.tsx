@@ -1,17 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  ReactFlow, Background, Controls, MiniMap, MarkerType, Handle, Position, useNodesState,
-  type Edge, type Node, type NodeProps, type ReactFlowInstance,
-} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import type { DraftQuestion, DraftSection } from '../lib/draftQuestions';
-import {
-  branchItems, changeOperator, choiceLabels, comparisons, ruleProblem, sameRule, scaleSteps, selectRow,
-  setRules, suggestedRule, type BranchItem,
-} from '../lib/branchRules';
-import { questionTypeLabel } from '../lib/questionTypes';
-import { formatScaleAnswer } from '../lib/scale';
-import type { VisibilityCondition as Rule, VisibilityOp } from '../lib/visibility';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { branchItems, ruleProblem, sameRule, setRules, suggestedRule, type BranchItem } from '../lib/branchRules';
+import type { DraftSection } from '../lib/draftQuestions';
+import type { VisibilityCondition as Rule } from '../lib/visibility';
+import { AnswerFields } from './AnswerFields';
+import { BranchCanvas } from './BranchCanvas';
+import { BranchRoute, SavedRoutes, StartPicker, type RouteDraft } from './BranchRoute';
 import { ResultIcon } from './ResultIcon';
 import { describe } from './TemplateQuestions';
 import './branching.css';
@@ -21,74 +14,6 @@ type Props = {
   onChange: (sections: DraftSection[]) => void;
 };
 type Preset = { targetKey?: string; sourceKey?: string };
-
-function AnswerFields({ question, rule, update }: {
-  question: DraftQuestion; rule: Rule; update: (rule: Rule) => void;
-}) {
-  const name = useId();
-  const choice = ['YES_NO', 'SINGLE_CHOICE', 'MULTI_CHOICE'].includes(question.type);
-  const multiple = question.type === 'MULTI_CHOICE';
-  const scale = question.type === 'SCALE';
-  const matrix = question.matrixItems ?? [];
-  const anyRow = rule.op.startsWith('scaleAnyRow') || (!rule.op.startsWith('scale') && matrix.length > 1);
-  const options = choiceLabels(question);
-  const indexes = rule.choiceIndexes ?? [];
-  const exact = rule.op === 'choiceEquals';
-  const isRating = scale && rule.op.startsWith('scale');
-  const isChoice = choice && rule.op.startsWith('choice');
-  return <>
-    {isRating && (matrix.length > 1 || (rule.matrixItemIndex ?? 0) > 0) && <label>Udsagn
-      <select value={anyRow ? -1 : rule.matrixItemIndex ?? ''} onChange={e => update(selectRow(rule, Number(e.target.value)))}>
-        <option value="" disabled>Vælg udsagn</option>
-        <option value={-1}>Mindst ét af udsagnene</option>
-        {matrix.map((label, i) => <option value={i} key={i}>{label.trim() || 'Udsagn ' + (i + 1)}</option>)}
-      </select>
-    </label>}
-    <div className="br-pair">
-      <label>{isRating ? 'Vurdering' : 'Betingelse'}
-        <select value={rule.op} onChange={e => update(changeOperator(question, rule, e.target.value as VisibilityOp))}>
-          {choice && <>
-            <option value="choiceEquals">{multiple ? 'Kun dette svar' : 'Er lig med'}</option>
-            {(!multiple || rule.op === 'choiceIn') && <option value="choiceIn">Et af disse svar</option>}
-            {(multiple || rule.op === 'choiceIncludesAny') && <option value="choiceIncludesAny">Mindst ét af disse svar</option>}
-            {(multiple || rule.op === 'choiceIncludesAll') && <option value="choiceIncludesAll">Alle disse svar</option>}
-          </>}
-          {scale && comparisons.map(([one, any, text]) => {
-            const op = anyRow ? any : one;
-            return op && <option key={op} value={op}>{text}</option>;
-          })}
-          <option value="answered">Er besvaret</option>
-          <option value="empty">Er ubesvaret</option>
-        </select>
-      </label>
-      {isRating && <label>Skalatrin
-        <select value={rule.scaleValue ?? ''} onChange={e => update({ ...rule, scaleValue: Number(e.target.value) })}>
-          <option value="" disabled>Vælg trin</option>
-          {scaleSteps(question).map(value => <option key={value} value={value}>
-            {formatScaleAnswer(value, question.scaleMin, question.scaleLabels)}
-          </option>)}
-        </select>
-      </label>}
-      {isChoice && exact && <label>Svar
-        <select value={indexes[0] ?? ''} onChange={e => update({ ...rule, choiceIndexes: [Number(e.target.value)] })}>
-          <option value="" disabled>Vælg svar</option>
-          {options.map((text, i) => <option key={i} value={i}>{text.trim() || 'Valg ' + (i + 1)}</option>)}
-        </select>
-      </label>}
-    </div>
-    {isChoice && !exact && <fieldset className="br-options">
-      <legend>Vælg svar</legend>
-      {options.map((option, i) => <label key={i}>
-        <input type="checkbox" name={name} checked={indexes.includes(i)} onChange={e => {
-          const valid = indexes.filter(index => options[index]?.trim());
-          const choiceIndexes = e.target.checked ? [...valid, i] : valid.filter(index => index !== i);
-          update({ ...rule, choiceIndexes });
-        }} />{option.trim() || 'Valg ' + (i + 1)}
-      </label>)}
-    </fieldset>}
-    {rule.op === 'empty' && <small>Gælder også, hvis spørgsmålet var skjult for eleven.</small>}
-  </>;
-}
 
 function ItemName({ item, followUp }: { item: BranchItem; followUp?: boolean }) {
   const title = followUp && item.question && !item.question.text.trim() ? 'Nyt opfølgende spørgsmål' : item.title;
@@ -233,170 +158,60 @@ function BranchList({ items, open }: { items: BranchItem[]; open: OpenDialog }) 
   </ul>;
 }
 
-type GraphNode = Node<{ item: BranchItem; receives: boolean; sends: boolean; open: OpenDialog }, 'branch'>;
-
-function BranchNode({ data: { item, receives, sends, open } }: NodeProps<GraphNode>) {
-  const heading = item.question ? item.number + ' · ' + questionTypeLabel(item.question.type) : item.number;
-  return <div className={'br-node' + (item.question ? '' : ' br-section')}>
-    {receives && <Handle position={Position.Left} type="target" title="Vis dette indhold" />}
-    <div>
-      <small>{heading}</small>
-      <strong title={item.title}>{item.title}</strong>
-    </div>
-    {(receives || sends) && <button type="button" className="nodrag br-icon"
-      aria-label={(item.rules.length ? 'Redigér betingelser for ' : 'Ny forgrening for ') + item.title}
-      onClick={() => open(receives ? { targetKey: item.key } : { sourceKey: item.key })}>
-      <ResultIcon name={item.rules.length ? 'edit' : 'plus'} />
-    </button>}
-    {sends && <Handle position={Position.Right} type="source" title="Træk herfra til næste spørgsmål eller afsnit" />}
-  </div>;
-}
-
-const nodeTypes = { branch: BranchNode };
-
-function edgeLabel(rule: Rule, q: DraftQuestion) {
-  if (rule.op === 'answered') return 'Besvaret';
-  if (rule.op === 'empty') return 'Ubesvaret';
-  if (rule.op.startsWith('choice')) {
-    if ((rule.choiceIndexes?.length ?? 0) > 1) return rule.op === 'choiceIncludesAll' ? 'Alle valgte' : 'Ét af flere';
-    const name = choiceLabels(q)[rule.choiceIndexes?.[0] ?? -1] || 'Vælg svar';
-    return name.length > 16 ? name.slice(0, 15) + '…' : name;
-  }
-  const op = comparisons.find(([one, any]) => rule.op === one || rule.op === any);
-  return op ? op[2] + ' ' + rule.scaleValue : 'Betingelse';
-}
-
-function buildGraph(items: BranchItem[], open: OpenDialog) {
-  const nodes: GraphNode[] = [];
-  const edges: Edge[] = [];
-  const sources = new Map<string, BranchItem>();
-  const columns = new Map<string, number>();
-  let section = 0, right = -1, y = 0;
-  for (const item of items) {
-    if (!item.question) { section = right + 1; y = 0; }
-    // Keep a section's ordinary questions together. Place follow-ups one
-    // column to the right of their sources so arrows never run backwards.
-    let column = section;
-    for (const key of new Set(item.rules.map(rule => rule.sourceKey))) {
-      const source = sources.get(key);
-      if (!source?.question) continue;
-      column = Math.max(column, columns.get(key)! + 1);
-      const rules = item.rules.filter(rule => rule.sourceKey === key);
-      const label = rules.length > 1 ? rules.length + ' betingelser' : edgeLabel(rules[0], source.question);
-      edges.push({
-        id: source.index + '-' + item.index, source: source.key, target: item.key, label,
-        ariaLabel: source.title + ' → ' + item.title + ' · ' + label,
-        markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--brand)' },
-        labelBgBorderRadius: 6, labelBgPadding: [7, 5],
-      });
-    }
-    const sends = !!item.question && item.index < items.length - 1;
-    nodes.push({
-      id: item.key, type: 'branch', position: { x: column * 390, y },
-      ariaLabel: item.number + ' ' + item.title,
-      data: { item, receives: sources.size > 0 || item.rules.length > 0, sends, open },
-    });
-    columns.set(item.key, column);
-    if (item.question) sources.set(item.key, item);
-    right = Math.max(column, right);
-    y += 112;
-  }
-  return { nodes, edges };
-}
-
-function BranchGraph({ items, open }: { items: BranchItem[]; open: OpenDialog }) {
-  const [full, setFull] = useState(false);
-  const [overview, setOverview] = useState(false);
-  const [warning, setWarning] = useState('');
-  const graph = useMemo(() => buildGraph(items, open), [items, open]);
-  const [nodes, setNodes, onNodesChange] = useNodesState(graph.nodes);
-  const moved = useRef(new Set<string>());
-  const flow = useRef<ReactFlowInstance<GraphNode> | null>(null);
-  useEffect(() => {
-    setNodes(previous => graph.nodes.map(node => {
-      const old = moved.current.has(node.id) && previous.find(other => other.id === node.id);
-      return old ? { ...node, position: old.position } : node;
-    }));
-  }, [graph, setNodes]);
-
-  useEffect(() => {
-    if (!full) return;
-    function close(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setFull(false);
-    }
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', close);
-    return () => {
-      window.removeEventListener('keydown', close);
-      document.body.style.overflow = overflow;
-    };
-  }, [full]);
-
-  return <div className={'br-graph' + (full ? ' br-full' : '')}>
-    <div className="br-row">
-      <p>Træk fra højre prik på et spørgsmål til venstre prik på et senere spørgsmål eller afsnit. Vælg en pil for at rette betingelserne.</p>
-      <button type="button" className="btn ghost br-map" aria-pressed={overview} onClick={() => setOverview(!overview)}>Oversigtskort</button>
-      <button type="button" className="btn ghost" onClick={() => {
-        moved.current.clear();
-        setNodes(graph.nodes);
-        requestAnimationFrame(() => { void flow.current?.fitView({ maxZoom: 1 }); });
-      }}>Nulstil placering</button>
-      <button type="button" className="btn ghost" aria-pressed={full} onClick={() => setFull(!full)}>
-        <ResultIcon name={full ? 'close' : 'overview'} />{full ? 'Luk fuld skærm' : 'Fuld skærm'}
-      </button>
-    </div>
-    {warning && <p className="br-warning" role="alert">{warning}</p>}
-    <div className="br-canvas">
-      <ReactFlow nodes={nodes} edges={graph.edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange}
-        onInit={instance => { flow.current = instance; }} onNodeDragStop={(_, node) => moved.current.add(node.id)}
-        onEdgeClick={(_, edge) => open({ targetKey: edge.target })}
-        onConnectStart={() => setWarning('')} onPaneClick={() => setWarning('')}
-        onConnect={({ source, target }) => {
-          const start = items.find(item => item.key === source);
-          const end = items.find(item => item.key === target);
-          if (!start?.question || !end || start.index >= end.index) {
-            setWarning('Vælg et spørgsmål eller afsnit, der kommer senere i evalueringen.');
-            return;
-          }
-          open({ sourceKey: source, targetKey: target });
-        }}
-        deleteKeyCode={null} fitView fitViewOptions={{ maxZoom: 1 }} minZoom={0.1}
-        ariaLabelConfig={{
-          'node.a11yDescription.default': 'Flyt med piletasterne.',
-          'edge.a11yDescription.default': 'Redigér betingelserne på det spørgsmål eller afsnit, pilen peger på.',
-          'controls.ariaLabel': 'Visning', 'controls.zoomIn.ariaLabel': 'Zoom ind',
-          'controls.zoomOut.ariaLabel': 'Zoom ud', 'controls.fitView.ariaLabel': 'Vis hele grafen',
-          'minimap.ariaLabel': 'Oversigtskort',
-        }}>
-        <Background color="var(--line)" gap={18} />
-        <Controls showInteractive={false} fitViewOptions={{ maxZoom: 1 }} />
-        {overview && <MiniMap pannable zoomable nodeColor="var(--brand)" maskColor="color-mix(in srgb, var(--surface) 72%, transparent)" />}
-      </ReactFlow>
-    </div>
-  </div>;
-}
-
 export function BranchingFlowEditor({ sections, onChange }: Props) {
-  const [graph, setGraph] = useState(false);
+  const [view, setView] = useState<'list' | 'graph' | 'canvas'>('graph');
   const [modal, open] = useState<Preset | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState<RouteDraft>();
+  const area = useRef<HTMLDivElement>(null);
   const items = useMemo(() => branchItems(sections), [sections]);
   const available = items.some(item => item.question && item.index < items.length - 1);
   const count = items.reduce((total, item) => total + item.rules.length, 0);
+  const building = view === 'graph' && (!count || creating);
+  const source = items.find(item => item.key === draft?.rule.sourceKey);
 
-  return <div className="branch-editor">
+  function showGraph(start: boolean, question?: BranchItem) {
+    setView('graph');
+    setCreating(start);
+    setDraft(question?.question ? { rule: suggestedRule(question.question) } : undefined);
+    // Keep the new step in view when the teacher picked a question far down the page.
+    requestAnimationFrame(() => {
+      const heading = area.current?.querySelector('h2');
+      heading?.focus({ preventScroll: true });
+      area.current?.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  return <div className="branch-editor" ref={area}>
     <div className="br-row br-tools">
-      <h2>{count === 1 ? '1 betingelse' : count + ' betingelser'}</h2>
+      <h2 tabIndex={-1}>{view === 'canvas' ? 'Hele grafen' : building && available
+        ? 'Ny forgrening' : count === 1 ? '1 betingelse' : count + ' betingelser'}</h2>
       <div className="br-switch" role="group" aria-label="Vis forgreninger som">
-        <button type="button" aria-pressed={!graph} onClick={() => setGraph(false)}><ResultIcon name="list" />Liste</button>
-        <button type="button" aria-pressed={graph} onClick={() => setGraph(true)}><ResultIcon name="branch" />Graf</button>
+        <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}><ResultIcon name="list" />Liste</button>
+        <button type="button" aria-pressed={view !== 'list'} onClick={() => setView('graph')}><ResultIcon name="branch" />Graf</button>
       </div>
-      <button type="button" className="btn" onClick={() => open({})} disabled={!available}>
-        <ResultIcon name="plus" />Ny forgrening
-      </button>
+      {view === 'graph' && !draft && <button type="button" className="btn ghost" onClick={() => setView('canvas')}>
+        <ResultIcon name="overview" />Hele grafen
+      </button>}
+      {building && (count > 0 || draft) && <button type="button" className="btn ghost" onClick={() => showGraph(false)}>
+        Annuller
+      </button>}
+      {!building && view !== 'canvas' && <button type="button" className="btn" disabled={!available}
+        onClick={() => creating ? setView('graph') : showGraph(true)}>
+        <ResultIcon name={creating ? 'arrow' : 'plus'} />{creating ? 'Fortsæt forgrening' : 'Ny forgrening'}
+      </button>}
     </div>
     {!available && <p>Tilføj et spørgsmål og derefter et spørgsmål eller afsnit, du vil vise på baggrund af svaret.</p>}
-    {graph ? <BranchGraph items={items} open={open} /> : <BranchList items={items} open={open} />}
+    {view === 'list' && <BranchList items={items} open={open} />}
+    {view === 'canvas' && <BranchCanvas items={items} open={open} onBack={() => setView('graph')} />}
+    {view === 'graph' && !building && <SavedRoutes items={items} edit={targetKey => open({ targetKey })} />}
+    {building && available && (draft && source?.question
+      ? <BranchRoute items={items} source={source} draft={draft} update={setDraft} restart={() => showGraph(true)}
+          add={target => {
+            onChange(setRules(sections, target.key, [...target.rules, draft.rule]));
+            showGraph(false);
+          }} />
+      : <StartPicker items={items} choose={item => showGraph(true, item)} />)}
     {modal && <BranchDialog {...modal} sections={sections} onChange={onChange} onClose={() => open(null)} />}
   </div>;
 }

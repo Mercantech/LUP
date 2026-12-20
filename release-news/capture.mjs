@@ -168,6 +168,14 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'eval-forgreninger') {
+    await page.locator('.editor-tabs').getByRole('button', { name: 'Forgreninger', exact: true }).click();
+    const graph = page.locator('.branch-editor');
+    await graph.getByRole('button', { name: 'Graf', exact: true }).click();
+    await graph.locator('.br-choose-source').first().click();
+    await graph.locator('.br-choose-target').first().waitFor({ state: 'visible' });
+    await page.mouse.move(0, 0);
+  }
   if (id === 'olc-message') {
     await page.locator('#olc-tab-message').click();
     await page.locator('.message-sample img.custom-emoji').first().waitFor();

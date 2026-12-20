@@ -694,6 +694,28 @@ test('evaluation editor opens a draft from the shared project template and keeps
   assert.equal(fixtureResponse(templates + '/afslutning', 'PATCH').status, 404);
 });
 
+test('branching graph starts on an isolated template with a matrix source and no existing rules', async () => {
+  const scenario = scenarios.find(s => s.id === 'eval-forgreninger');
+  assert.equal(scenario.route, '/teacher/eval/templates/sti42');
+  assert.equal(scenario.link.path, '/teacher/eval/templates');
+  assert.equal(scenario.selector, '.branch-editor');
+  assert.equal(scenario.ready, '.builder-question');
+  assert.ok(browserSeed(scenario).token);
+  const path = '/api' + scenario.route;
+  const request = createCaptureFixtures(scenario.id);
+  const { id, structure } = JSON.parse((await request(path)).body);
+  assert.equal(id, 'sti42');
+  assert.deepEqual(structure.map(s => s.questions.length), [3, 2, 2, 4]);
+  const questions = structure.flatMap(s => s.questions);
+  assert.ok([...structure, ...questions].every(item => !item.showWhen));
+  assert.equal(new Set(questions.map(q => q.stableKey)).size, 11);
+  assert.equal(questions[0].type, 'SCALE');
+  assert.ok(questions[0].matrixItems.length > 1);
+  assert.ok(questions.some(q => q.text.length > 100));
+  assert.equal((await request(path, 'PATCH')).status, 404);
+  assert.equal((await createCaptureFixtures('eval-editor')(path)).status, 404);
+});
+
 test('slideshow starts on the title slide using the same fictional summary as the teacher overview', async () => {
   const scenario = scenarios.find(s => s.id === 'eval-slideshow');
   const results = scenarios.find(s => s.id === 'eval-resultater');
@@ -713,7 +735,7 @@ test('slideshow starts on the title slide using the same fictional summary as th
 });
 
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 109);
+  assert.equal(scenarios.length, 110);
   const tools = scenarios.find(s => s.id === 'find-underviservaerktoejer');
   assert.equal(tools.route, '/teacher/tools');
   assert.equal(tools.link.path, tools.route);

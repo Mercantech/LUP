@@ -68,8 +68,11 @@ try {
     await view.locator('.trial-sheet').getByText('Nej', {exact:true}).click();
     assert.equal(await hidden.count(), 2);
     await tab('Forgreninger');
+    await check('.br-saved');
+    await btn('Liste').click();
     await check('.br-list');
     await btn('Graf').click();
+    await btn('Hele grafen').click();
     await check('.react-flow__node');
     await btn('Fuld skærm').click();
     await check('.br-full');

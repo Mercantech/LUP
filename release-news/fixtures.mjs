@@ -342,48 +342,81 @@ function pupilEvaluation() {
     sections, questions: sections.flatMap(item => item.questions) };
 }
 
-function evaluationTemplates() {
-  const { sections } = pupilEvaluation();
-  const template = (id, name, description, updatedAt, structure) => ({
+function evaluationTemplate(id, name, description, updatedAt, structure) {
+  return {
     id, name, description, createdBy: T, createdAt: '2026-10-19T08:00:00Z', updatedAt,
     structure: structure.map(({ title, stableKey, questions, showWhen }, order) => ({
       title, stableKey, order, showWhen,
       questions: questions.map(({ id, sectionId, ...question }, order) => ({ required: true, ...question, order })),
     })),
+  };
+}
+
+const textQuestion = (stableKey, text) => ({ stableKey, type: 'TEXT', text, required: false });
+
+function branchingTemplate() {
+  const matrix = (stableKey, text, matrixItems) => ({
+    stableKey, type: 'SCALE', text, matrixItems, scaleMin: 1, scaleMax: 4,
+    scaleLabels: ['Helt uenig', 'Uenig', 'Enig', 'Helt enig'],
   });
-  const text = (stableKey, text) => ({ stableKey, type: 'TEXT', text, required: false });
+  return evaluationTemplate('sti42', 'Evaluering af projektugen', 'Fortæl os om din oplevelse af projektugen.',
+    '2026-12-14T08:00:00Z', [
+      { stableKey: 'struktur', title: 'Ugens struktur', questions: [
+        matrix('plan', 'Hvordan fungerede ugeplanen?', ['Jeg kendte dagens mål.', 'Jeg havde tid nok til opgaverne.']),
+        textQuestion('overblik', 'Hvornår manglede du overblik over dagens opgaver?'),
+        textQuestion('aendringer', 'Hvordan kunne vi ændre rækkefølgen af oplæg og øvelser, så du får mere tid til at afprøve det, du lige har lært?'),
+      ] },
+      { stableKey: 'laering', title: 'Din læring', questions: [
+        matrix('udbytte', 'Hvad fik du ud af øvelserne?', ['Jeg lærte noget nyt.', 'Jeg kunne bruge det i projektet.']),
+        textQuestion('oeve', 'Hvad vil du gerne øve dig mere på?'),
+      ] },
+      { stableKey: 'underviser', title: 'Underviseren', questions: [
+        matrix('vejledning', 'Hvordan fungerede vejledningen?', ['Jeg kunne få hjælp.', 'Jeg forstod de råd, jeg fik.']),
+        textQuestion('hjaelp', 'Hvad gjorde underviseren, som hjalp dig videre?'),
+      ] },
+      { stableKey: 'projekt', title: 'Det faglige projekt', questions: [
+        textQuestion('opgave', 'Hvilken opgave lærte du mest af?'),
+        textQuestion('gruppe', 'Hvad fungerede godt i gruppen?'),
+        textQuestion('naeste', 'Hvad ville du gøre anderledes næste gang?'),
+        matrix('loesning', 'Hvordan gik det med løsningen?', ['Jeg kan forklare vores valg.', 'Vi nåede vores mål.']),
+      ] },
+    ]);
+}
+
+function evaluationTemplates() {
+  const { sections } = pupilEvaluation();
   return [
-    template('afslutning', 'Afslutning på projektforløb',
+    evaluationTemplate('afslutning', 'Afslutning på projektforløb',
       'Få feedback på projektet og samarbejdet i grupperne.', '2026-12-10T09:00:00Z', [
         { stableKey: 'projekt', title: 'Dit projekt', questions: [
           { stableKey: 'maal', type: 'SCALE', text: 'Hvor enig er du?', scaleMin: 1, scaleMax: 5,
             scaleLabels: ['Meget uenig', 'Uenig', 'Hverken eller', 'Enig', 'Meget enig'],
             matrixItems: ['Jeg kendte kravene til projektet.', 'Jeg fik afprøvet nye teknikker.', 'Jeg kan forklare min løsning.'] },
-          text('udfordring', 'Hvilken udfordring lærte du mest af?'),
+          textQuestion('udfordring', 'Hvilken udfordring lærte du mest af?'),
           { stableKey: 'gruppe', type: 'YES_NO', text: 'Arbejdede du i en gruppe?', choiceOptions: ['Ja', 'Nej'] },
         ] },
         { stableKey: 'samarbejde', title: 'Samarbejde i gruppen',
           showWhen: { sourceKey: 'gruppe', op: 'choiceEquals', choiceIndexes: [0] }, questions: [
             { stableKey: 'fordeling', type: 'SINGLE_CHOICE', text: 'Hvordan fordelte I opgaverne?',
               choiceOptions: ['Vi skiftedes', 'Vi havde faste roller', 'Vi løste alt sammen'] },
-            text('samarbejde-tips', 'Hvad gjorde det lettere at samarbejde?'),
+            textQuestion('samarbejde-tips', 'Hvad gjorde det lettere at samarbejde?'),
           ] },
         { stableKey: 'fremad', title: 'Næste projekt', questions: [
           { stableKey: 'stoette', type: 'MULTI_CHOICE', text: 'Hvad vil du gerne have mere af næste gang?',
             choiceOptions: ['Eksempler', 'Vejledning', 'Arbejdstid', 'Feedback fra andre elever'] },
-          text('behold', 'Hvad skal vi beholde fra dette forløb?'),
-          text('aendring', 'Hvad ville du selv gøre anderledes?'),
+          textQuestion('behold', 'Hvad skal vi beholde fra dette forløb?'),
+          textQuestion('aendring', 'Hvad ville du selv gøre anderledes?'),
         ] },
       ]),
-    template('kort', 'Kort feedback på dagens lektion',
+    evaluationTemplate('kort', 'Kort feedback på dagens lektion',
       'Find ud af, hvad klassen gerne vil øve i morgen.', '2026-12-11T13:00:00Z', [
         { stableKey: 'dagens-time', title: 'Dagens lektion', questions: [
           { stableKey: 'selv', type: 'SINGLE_CHOICE', text: 'Kan du løse dagens opgave på egen hånd?',
             choiceOptions: ['Ja', 'Med lidt hjælp', 'Ikke endnu'] },
-          text('mere', 'Hvad vil du gerne øve mere i morgen?'),
+          textQuestion('mere', 'Hvad vil du gerne øve mere i morgen?'),
         ] },
       ]),
-    template('midtvejs', 'Midtvejsevaluering',
+    evaluationTemplate('midtvejs', 'Midtvejsevaluering',
       'Justér tempo og arbejdsformer undervejs i forløbet.', '2026-12-14T08:00:00Z', sections),
   ];
 }
@@ -509,6 +542,8 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());
+    if (scenarioId === 'eval-forgreninger' && method === 'GET' && pathname === '/api/teacher/eval/templates/sti42')
+      return json(branchingTemplate());
     if (method === 'GET' && results?.has(pathname)) return json(results.get(pathname));
     if (scenarioId === 'olc-musik' && pathname === '/api/olc/control' && method === 'GET') {
       const settings = JSON.parse(fixtureResponse(url, method).body);
