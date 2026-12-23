@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#1b2030" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cyberbien</title>
+  <defs>
+    <linearGradient id="hood" x2=".36" y2="1">
+      <stop stop-color="#657790"/><stop offset=".23" stop-color="#35445c"/><stop offset=".7" stop-color="#21283a"/><stop offset="1" stop-color="#111725"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".5" y2="1">
+      <stop stop-color="#c1d5df"/><stop offset=".35" stop-color="#637894"/><stop offset="1" stop-color="#374359"/>
+    </linearGradient>
+    <radialGradient id="honey" cx=".62" cy=".35" r=".69">
+      <stop stop-color="#ffe390"/><stop offset=".54" stop-color="#efb332"/><stop offset=".94" stop-color="#c47418"/><stop offset="1" stop-color="#894517"/>
+    </radialGradient>
+    <linearGradient id="glass" x2=".45" y2="1">
+      <stop stop-color="#1b2b40"/><stop offset=".52" stop-color="#115976"/><stop offset=".6" stop-color="#173a52"/><stop offset="1" stop-color="#1a2437"/>
+    </linearGradient>
+    <linearGradient id="silk" x2="1" y2=".6">
+      <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".42" stop-color="#cfedf2" stop-opacity=".8"/><stop offset="1" stop-color="#97b1cb" stop-opacity=".64"/>
+    </linearGradient>
+    <g id="foil" stroke="#55617a" stroke-width="1.7">
+      <path d="M75 110C49 111 16 93 13 70C10 45 45 50 62 77Q72 89 75 110Z" fill="url(#silk)"/>
+      <path d="M18 65L40 78L56 82L73 108M19 90L38 87L53 98L60 90M41 78L38 87M54 82L55 70M53 98L49 104" opacity=".7" fill="none" stroke-width="1.2"/>
+      <path d="M19 68Q22 52 42 63" fill="none" stroke="#fff" stroke-width="3"/>
+    </g>
+    <g id="boot">
+      <path d="M-9 0Q-1 -5 9 0L9 18Q25 19 24 29L-8 29Q-12 26 -9 14Z" fill="url(#hood)"/>
+      <path d="M-9 11L9 9L10 15L-9 17Z" fill="url(#honey)"/>
+      <path d="M-8 26L23 25L24 30H-8Z" fill="#40495a"/>
+      <path d="M7 17L10 21M11 16L14 20" fill="none" stroke="#9eafbf"/>
+    </g>
+    <g id="eye">
+      <path d="M-11 -5L11 -1C11 10 -12 12 -11 -5Z" fill="#fff3d4"/>
+      <ellipse cx="4" cy="2" rx="4" ry="5" fill="#311e1c"/>
+      <circle cx="5" cy="0" r="1.8" fill="#fff" stroke="none"/>
+    </g>
+  </defs>
+  <style>
+    :is(#walk,#stride):target ~ .figure { animation:dash 1.65s ease-in-out infinite }
+    :is(#walk,#stride):target ~ .figure .wing {animation:beat .16s ease-in-out infinite alternate}
+    :is(#walk,#stride):target ~ .figure .far {animation-delay:-.06s}
+    :is(#walk,#stride):target ~ .figure .back-leg {transform:rotate(48deg)}
+    :is(#walk,#stride):target ~ .figure .front-leg {transform:rotate(-30deg)}
+    :is(#walk,#stride):target ~ .figure .back-shin {animation:tuck 1.65s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .figure .front-shin {transform:rotate(37deg)}
+    :is(#walk,#stride):target ~ .figure .near-arm {transform:rotate(23deg)}
+    :is(#walk,#stride):target ~ .figure .far-arm {transform:rotate(-28deg)}
+    :is(#walk,#stride):target ~ .figure .head {transform:rotate(-11deg)}
+    #idle:target ~ .figure .head {animation:watch 4.8s ease-in-out infinite}
+    #idle:target ~ .figure .wing, :is(#work,#still):target ~ .figure .wing {animation:rustle 3s ease-in-out infinite}
+    :is(#work,#still):target ~ .figure .head {animation:inspect 3.2s ease-in-out infinite}
+    :is(#work,#still):target ~ .figure .near-arm {animation:aim 3.2s ease-in-out infinite}
+    :is(#work,#still):target ~ .figure .scanner, :is(#work,#still):target ~ .figure .cargo {display:inline}
+    :is(#work,#still):target ~ .figure .far-arm {transform:rotate(-14deg)}
+    :is(#work,#still):target ~ .figure .beam {animation:read 3.2s linear infinite}
+    :is(#work,#still):target ~ .figure .seal {animation:approve 3.2s ease-out infinite}
+    :target ~ .figure .eyes {animation:blink 4.8s linear infinite}
+    :target ~ .figure .whiskers {animation:listen 1.6s ease-in-out infinite}
+    :target ~ .figure .jacket {animation:breathe 3.2s ease-in-out infinite}
+    .wing {transform-origin:75px 110px}
+    .far {opacity:.76;transform:rotate(25deg)}
+    .figure,.jacket {transform-origin:96px 145px}
+    .front-leg {transform-origin:90px 141px}
+    .back-leg {transform-origin:109px 141px}
+    .front-shin {transform-origin:87px 159px}
+    .back-shin {transform-origin:115px 159px}
+    .near-arm {transform-origin:82px 108px}
+    .far-arm {transform-origin:113px 107px}
+    .head {transform-origin:101px 97px}
+    .whiskers {transform-origin:99px 39px}
+    .eyes {transform-origin:116px 73px}
+    .cargo,.scanner {display:none}
+    .seal {transform-origin:152px 129px}
+    @keyframes watch {0%,30%,100%{transform:rotate(0)} 44%,60%{transform:rotate(-7deg)} 72%,85%{transform:rotate(5deg)}}
+    @keyframes blink {0%,31%,34%,92%,95%,100%{transform:scaleY(1)}32.5%,93.5%{transform:scaleY(.04)}}
+    @keyframes listen {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+    @keyframes breathe {50%{transform:scaleY(.978)}}
+    @keyframes rustle {0%,65%,100%{translate:0 0}76%,89%{translate:-2px -5px}82%{translate:1px 3px}}
+    @keyframes dash {0%,100%{transform:translate(1px -6px) rotate(7deg)}50%{transform:translate(3px -1px) rotate(10deg)}}
+    @keyframes beat {from{transform:rotate(26deg) scaleY(.95)}to{transform:rotate(-22deg) scaleY(.36)}}
+    @keyframes tuck {0%,100%{transform:rotate(50deg)}50%{transform:rotate(34deg)}}
+    @keyframes aim {0%,100%{transform:rotate(18deg)}19%,31%{transform:rotate(-8deg)}57%{transform:rotate(7deg)}68%,80%{transform:rotate(0)}}
+    @keyframes inspect {0%,100%{transform:rotate(-3deg)}30%,69%{transform:rotate(13deg)}75%,82%{transform:rotate(6deg)}}
+    @keyframes read {0%,23%,60%,100%{opacity:0}25%,58%{opacity:1}}
+    @keyframes approve {0%,57%,94%,100%{opacity:0;transform:scale(.6)}63%{opacity:1;transform:scale(1.2)}69%,89%{opacity:1;transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+      /* Static poses selected by the host picture in reduced-motion mode. */
+    :is(#still,#stride):target ~ *, :is(#still,#stride):target ~ * * {
+      animation-play-state:paused!important; animation-delay:-.22s!important;
+    }
+  </style>
+  <g id="idle"/><g id="walk"/><g id="work"/><g id="still"/><g id="stride"/>
+  <g class="figure">
+    <g class="back-leg">
+      <path fill="#202738" d="M99 137L117 134L124 156Q119 166 107 162Z"/>
+      <g class="back-shin"><use href="#boot" x="115" y="158"/></g>
+    </g>
+    <g class="front-leg">
+      <path fill="url(#hood)" d="M81 134L102 141L97 161Q87 166 77 161Z"/>
+      <g class="front-shin"><use href="#boot" x="87" y="158"/></g>
+    </g>
+    <g class="jacket">
+      <g class="far-arm">
+        <path d="M110 101Q124 93 132 124L152 132L148 145Q116 143 110 112Z" fill="url(#hood)"/>
+        <path d="M133 124L142 127L138 144L128 141Z" fill="url(#honey)"/>
+        <path d="M140 131Q145 125 153 126L157 129Q164 130 161 139L156 146Q150 150 140 144Z" fill="url(#hood)"/>
+        <path d="M154 133L161 135M152 137L159 140M151 142L156 145" fill="none" stroke-width="1.6"/>
+      </g>
+      <path d="M47 148L32 157L39 142" fill="#26394a"/>
+      <path d="M82 112C53 102 37 120 37 146C61 164 93 151 94 128Z" fill="url(#honey)"/>
+      <path d="M47 117Q59 138 43 150L53 154Q68 145 57 112ZM70 111Q83 131 68 154L79 150L90 135L82 116Z" fill="url(#hood)"/>
+      <g class="wing far"><use href="#foil"/></g>
+      <g class="wing"><use href="#foil"/></g>
+      <path d="M90 95Q51 75 63 108L74 114L68 142Q95 158 126 143L123 113Q128 94 105 93Z" fill="url(#hood)"/>
+      <path d="M71 140Q94 148 126 137L126 145Q90 155 69 146Z" fill="#111622"/>
+      <path fill="url(#metal)" d="M100 143H113V149H100Z"/>
+      <g fill="none" stroke="#d69731"><path d="M95 102L93 128M118 103L122 125"/><path d="M71 100Q87 106 108 104"/></g>
+      <path d="M99 115L108 110L117 114L115 127L109 131L101 127Z" fill="#202c39" stroke="#e9b045"/>
+      <path d="M106 119V117A2 2 0 0 1 110 117V119M105 120H112V125H105Z" fill="#f3b743" stroke="#f3b743" stroke-width="1.4"/>
+      <g class="head">
+        <g class="whiskers">
+          <path d="M83 47Q73 5 54 22M115 39Q126 6 140 23" fill="none" stroke-width="8"/>
+          <path d="M81 33Q71 11 61 19M120 26Q126 15 135 19" fill="none" stroke="#51627e"/>
+          <path d="M61 15C53 12 41 22 47 30C55 35 68 23 61 15ZM134 15C127 23 144 36 148 27Q149 19 134 15Z" fill="url(#honey)"/>
+        </g>
+        <path d="M64 82C38 38 92 16 125 35Q154 50 138 82L117 100L87 99Z" fill="url(#hood)"/>
+        <path d="M83 66C92 46 132 45 140 62Q148 89 121 97Q101 103 85 89Q79 80 83 66Z" fill="url(#honey)"/>
+        <g class="eyes"><use href="#eye" x="108" y="72"/><g transform="translate(132 72) scale(.67 1)"><use href="#eye"/></g></g>
+        <path d="M96 62Q103 61 119 70M127 69L138 61" stroke-width="3.3" fill="none"/>
+        <path d="M114 87Q121 91 129 85" fill="none"/>
+        <path d="M56 59L88 43L131 39L141 50L90 56L57 73Z" fill="#c68528"/>
+        <path d="M72 51L85 45L84 59L71 65Z" fill="url(#metal)"/>
+        <path d="M85 35L107 32Q115 31 117 44L121 44Q121 29 136 36L143 41Q148 45 145 57Q141 64 126 56L120 51L116 51Q112 60 86 61Q80 60 80 44Z" fill="url(#metal)"/>
+        <path d="M86 41L108 37L111 51L89 56ZM126 40L140 45V55L126 51Z" fill="url(#glass)"/>
+        <path d="M94 44L91 47L95 49M102 42L106 44L103 47M98 49L100 42M131 46L135 47V51L131 50ZM132 46Q133 41 135 47" fill="none" stroke="#7cf9f8" stroke-width="1.7"/>
+      </g>
+      <g class="cargo">
+        <path d="M134 111L172 108L187 117L186 151L147 158L134 145Z" fill="#94643b"/>
+        <path d="M134 111L172 108L187 117L147 123Z" fill="#e2b275"/>
+        <path d="M147 123L187 117L186 151L147 158Z" fill="#bd834e"/>
+        <path d="M152 111L164 120L164 155L171 154V119L158 110Z" fill="#ebc28b" stroke-width="1.2"/>
+        <path d="M138 123L145 128L145 139L138 134Z" fill="#fff3d4" stroke-width="1"/>
+        <path d="M149 151Q151 147 155 150Q159 146 162 150Q167 148 167 153Q163 160 152 160L147 158Z" fill="url(#hood)"/>
+        <path d="M155 150L155 155M162 150L161 154" stroke-width="1.4"/>
+        <g class="seal">
+          <circle cx="156" cy="128" r="11" fill="#126c64" stroke="#98ece3"/>
+          <path d="M150 128L155 132L162 124" stroke="#fff" stroke-width="3" fill="none"/>
+        </g>
+      </g>
+      <g class="near-arm">
+        <path d="M89 109C85 93 65 100 66 122C63 137 80 145 95 137L91 119L81 120" fill="url(#hood)"/>
+        <path d="M84 119L94 117L100 138L90 140Q81 133 84 119Z" fill="url(#honey)"/>
+        <g class="scanner">
+          <path d="M98 112L117 115L111 124L104 145L94 143L100 122Z" fill="#17535c"/>
+          <path d="M93 107Q89 116 100 119L118 122L124 108L103 102Z" fill="#357783"/>
+          <ellipse cx="121" cy="115" rx="6" ry="8" fill="#19384a" stroke="#74e6e1"/>
+          <path class="beam" d="M122 115L144 131" stroke="#8cffff" stroke-width="3"/>
+        </g>
+        <path d="M95 120Q105 114 111 119Q117 122 114 132Q111 139 99 138Q90 133 95 120Z" fill="url(#hood)"/>
+        <path d="M106 123L114 125M106 128L114 130M105 133L111 134" stroke="#121b2c" fill="none" stroke-width="1.6"/>
+      </g>
+    </g>
+  </g>
+</svg>

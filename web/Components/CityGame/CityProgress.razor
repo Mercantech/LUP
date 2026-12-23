@@ -1,6 +1,6 @@
 <div class="sheet-body">
     <div class="heading">
-        <h2>Kvarterer</h2>
+        <div><h2>Kvarterer</h2><small>Vælg et navn for at se figuren arbejde.</small></div>
         <b>@CityRules.Milestones(S) af @(CityCatalog.Districts.Count * 4) milepæle</b>
     </div>
     @for (int index = 0; index < CityCatalog.Districts.Count; index++)
@@ -17,7 +17,14 @@
             </div>
             <div class="grow">
                 <h3>@def.Name</h3>
-                <span>@string.Join(", ", CityCatalog.Buildings.Skip(district * 3).Take(3).Select(b => b.Character))</span>
+                <div class="residents">
+                    @foreach (var person in CityCatalog.Buildings.Skip(district * 3).Take(3))
+                    {
+                        <button type="button" aria-label="Se @person.Character" @onclick="() => ShowActor.InvokeAsync(person.Id)">
+                            @person.Character
+                        </button>
+                    }
+                </div>
                 @if (unlocked)
                 {
                     @foreach (var m in Milestones.Skip(district * 4).Take(4))
@@ -49,6 +56,7 @@
 @code {
     [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
     [Parameter] public EventCallback<int> OpenDistrict { get; set; }
+    [Parameter] public EventCallback<int> ShowActor { get; set; }
     private CityState S => Game.State;
     private IReadOnlyList<CityMilestone> Milestones => CityRules.Achievements(S);
 

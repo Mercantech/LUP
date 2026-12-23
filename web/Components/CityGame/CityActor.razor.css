@@ -1,20 +1,42 @@
-/* Hallmark | LUP City | Existing LUP sprite sheets and character artwork. */
-/* Silhouettes remain identifiable without motion. */
-.actor { --boot:#46382c; display:block; position:relative; width:100%; aspect-ratio:1 }
-.actor-body,.actor-body img { display:block; width:100%; height:100%; position:relative; object-fit:contain; pointer-events:none }
-.boot { position:absolute; bottom:0; left:33%; width:21%; height:17%; background:var(--boot); border-radius:75% 65% 50% 45%; transform-origin:30% 5% }
-.right { left:54% }
-.actor-beaver img,.actor-knud img { height:91% }
-@media(prefers-reduced-motion:no-preference) {
-    .actor-body { animation:breathe 3s ease-in-out infinite }
-    .on-duty .actor-body { animation:work 1.8s ease-in-out infinite; transform-origin:50% 90% }
-    .on-route .actor-beaver,.on-route .actor-knud,.on-route .actor-karla { animation:step .5s ease-in-out infinite }
-    .on-route .boot { animation:stride .5s ease-in-out alternate infinite }
-    .on-route .right { animation-delay:-.5s }
-    .actor-bat,.actor-gitmejsen,.actor-bee,.actor-whale { animation:hover 2.4s ease-in-out infinite }
+/* The route and the two poses share a clock so feet only travel during the walk. */
+.actor {
+    --shift:12s; --offset:0s;
+    position:relative; display:block; width:100%; aspect-ratio:1; pointer-events:none;
 }
-@keyframes breathe { 50% { transform:translateY(-3%) } }
-@keyframes hover { 50% { transform:translateY(-11%) rotate(4deg) } }
-@keyframes work { 30%,65% { transform:rotate(6deg) translateY(3%) } 45%,80% { transform:rotate(-3deg) } }
-@keyframes step { 50% { transform:translateY(-5%) } }
-@keyframes stride { from { transform:rotate(-35deg) translateY(-12%) } to { transform:rotate(35deg) } }
+.actor[data-resident=bilbo] {--offset:-4s}
+.actor[data-resident=raymond] {--offset:-8s}
+.actor[data-resident=beaver] {--shift:14s;--offset:-9s}
+.actor[data-resident=knud] {--shift:10s;--offset:-2s}
+.actor[data-resident=lupp] {--offset:-6s}
+.actor[data-resident=bat] {--shift:9s;--offset:-7s}
+.actor[data-resident=karla] {--shift:13s;--offset:-5s}
+.actor[data-resident=uptimedaddy] {--shift:11s;--offset:-1s}
+.actor[data-resident=gitmejsen] {--shift:10s;--offset:-4s}
+.actor[data-resident=bee] {--shift:7s;--offset:-5s}
+.actor[data-resident=whale] {--shift:15s;--offset:-3s}
+.actor::before {
+    content:""; position:absolute; inset:84% 21% 0;
+    background:radial-gradient(ellipse, rgb(29 30 29 / .34),transparent 70%);
+}
+.pose {display:block;position:absolute;inset:0}
+.figure {display:block;width:100%;height:100%;object-fit:contain}
+.pose ::deep .avatar-sheet {animation-iteration-count:infinite}
+.journey {display:none}
+@media (prefers-reduced-motion:no-preference) {
+    .on-route {animation:patrol var(--shift) linear var(--offset) infinite}
+    .on-route .pose {animation:on-duty var(--shift) steps(1,end) var(--offset) infinite}
+    .on-route .journey {display:block;animation-name:on-foot}
+}
+@media (prefers-reduced-motion:reduce) {
+    .pose ::deep .avatar-sheet {animation:none!important}
+}
+@keyframes on-duty { 0%,94% {visibility:visible} 50% {visibility:hidden} }
+@keyframes on-foot { 0%,94% {visibility:hidden} 50% {visibility:visible} }
+@keyframes patrol {
+    0%,49.99%,94%,100% {transform:translate(0,0)}
+    50% {transform:translate(0,0) scaleX(-1)}
+    56% {transform:translate(-23%,47%) scaleX(-1)}
+    71.99% {transform:translate(-142%,47%) scaleX(-1)}
+    72% {transform:translate(-142%,47%)}
+    88% {transform:translate(-23%,47%)}
+}

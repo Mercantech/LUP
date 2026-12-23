@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#482721" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Karla Eremitkrebs i sit elektronikværksted</title>
+  <defs>
+    <linearGradient id="red" x1=".1" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffac73"/><stop offset=".37" stop-color="#e87049"/><stop offset=".73" stop-color="#c75138"/><stop offset="1" stop-color="#8f302a"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".49" cy=".25" r=".75">
+      <stop stop-color="#ffb074"/><stop offset=".62" stop-color="#f07e50"/><stop offset="1" stop-color="#bd4933"/>
+    </radialGradient>
+    <linearGradient id="foot" x1="0" x2="1" y1=".1" y2=".6">
+      <stop stop-color="#9d362c"/><stop offset=".47" stop-color="#e5623c"/><stop offset=".78" stop-color="#f18452"/><stop offset="1" stop-color="#ae382d"/>
+    </linearGradient>
+    <radialGradient id="tide" cx=".2" cy=".32" r=".82">
+      <stop stop-color="#93d4b8"/><stop offset=".33" stop-color="#419d92"/><stop offset=".7" stop-color="#146268"/><stop offset="1" stop-color="#0b3944"/>
+    </radialGradient>
+    <linearGradient id="lip" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#ffedb2"/><stop offset=".55" stop-color="#afd19a"/><stop offset="1" stop-color="#5a9a7f"/>
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1=".2" x2=".8" y2=".9">
+      <stop stop-color="#b85668"/><stop offset=".5" stop-color="#87344e"/><stop offset="1" stop-color="#5f273e"/>
+    </linearGradient>
+    <linearGradient id="linen" x1="0" y1=".2" x2=".3" y2="1">
+      <stop stop-color="#fff5d8"/><stop offset=".6" stop-color="#eed5af"/><stop offset="1" stop-color="#c38462"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#658082"/><stop offset=".35" stop-color="#e0e7dc"/><stop offset="1" stop-color="#7e8d8a"/>
+    </linearGradient>
+    <pattern id="grain" width="7" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 1l1 1m2 3 1-1m-4 3h1" stroke="#fff4ce" stroke-width=".8" opacity=".28"/>
+      <path d="M1 4h1m3 3h1" stroke="#401d28" stroke-width=".8" opacity=".32"/>
+    </pattern>
+    <path id="shellContour" d="M92 136Q80 145 63 139Q56 142 44 131C33 132 29 120 27 114Q9 109 10 92C4 81 13 70 20 64C20 52 28 46 36 45Q39 28 55 31C66 31 70 18 82 22C92 24 93 29 102 29Q113 27 118 42L114 76Z"/>
+    <path id="tunic" d="M82 65Q61 75 58 92L64 112L56 138Q66 148 105 145L113 137L120 144Q132 144 141 136L135 113L135 96Q133 77 119 71Z"/>
+    <path id="upperLeg" d="M-6 0C-8 7-11 13-7 21C-5 25 4 25 6 21C9 11 8 6 6 0C4-5-4-4-6 0Z" fill="url(#red)"/>
+    <path id="lowerLeg" d="M-6 0C-7 8-7 19-4 26Q-1 30 1 26C4 21 9 10 7 0C5-5-5-5-6 0Z" fill="url(#foot)"/>
+    <g id="eye">
+      <path fill="#fff3d6" d="M-10-3Q0-8 10-4C11 9 5 11 0 10C-7 10-10 5-10-3Z" stroke="#703129" stroke-width="1.45"/>
+      <circle cx="2.7" cy="1.5" r="6" fill="#754021" stroke-width="1.2"/>
+      <circle cx="3.3" cy="1" r="4.3" fill="#2a1815" stroke="none"/>
+      <circle cx="5" cy="-1.7" r="1.65" fill="#fff8d8" stroke="none"/>
+      <circle cx="1" cy="3" r=".7" fill="#fff8d8" stroke="none"/>
+    </g>
+    <style>
+      .rig * {transform-box:view-box}
+      .hip {transform-origin:0 0}
+      .shin {transform-origin:0 20px}
+      .shell {transform-origin:79px 119px}
+      .head {transform-origin:109px 73px}
+      .eyes {transform-origin:118px 43px}
+      .feelers {transform-origin:115px 53px}
+      .far-arm {transform-origin:123px 88px}
+      .near-arm {transform-origin:68px 86px}
+      .elbow {transform-origin:59px 113px}
+      .wrist {transform-origin:75px 129px}
+      .pincer {transform-origin:74px 128px}
+      .tip {transform-origin:157px 88px}
+      .iron {transform-origin:85px 133px}
+      .electronics {display:none}
+      :target ~ .rig .eyes {animation:blink 4.7s ease-in-out infinite}
+      :target ~ .rig .feelers {animation:feeler 2.8s ease-in-out infinite}
+      #idle:target ~ .rig .upper {animation:breathe 3.4s ease-in-out infinite}
+      #idle:target ~ .rig .head {animation:wonder 5s ease-in-out infinite}
+      #idle:target ~ .rig .tip {animation:pinch 5s ease-in-out infinite}
+      #idle:target ~ .rig .pincer {animation:pinch 6s ease-in-out -2.35s infinite}
+      :is(#walk,#stride):target ~ .rig .hip {animation:stride .94s linear var(--phase) infinite}
+      :is(#walk,#stride):target ~ .rig .shin {animation:knee .94s ease-in-out var(--phase) infinite}
+      :is(#walk,#stride):target ~ .rig .upper {animation:bob .47s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .shell {animation:rock .94s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .near-arm {animation:swing .94s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .far-arm {animation:swing .94s ease-in-out -.47s infinite}
+      :is(#work,#still):target ~ .rig .leisure {display:none}
+      :is(#work,#still):target ~ .rig .electronics {display:inline}
+      :is(#work,#still):target ~ .rig .head {transform:rotate(12deg);animation:inspect 3.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .near-arm {transform:rotate(-15deg)}
+      :is(#work,#still):target ~ .rig .elbow {transform:rotate(-25deg);animation:align 3.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .wrist {transform:rotate(40deg)}
+      :is(#work,#still):target ~ .rig .iron {animation:touch 3.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .led {animation:signal 3.1s ease-in-out infinite}
+      @keyframes blink {0%,19%,22%,83%,86%,100% {transform:scaleY(1)} 20.5%,84.5% {transform:scaleY(.04)}}
+      @keyframes feeler {0%,100% {transform:rotate(-4deg)} 42% {transform:rotate(7deg)} 55% {transform:rotate(4deg)}}
+      @keyframes breathe {0%,100% {transform:translateY(0)} 50% {transform:translateY(-1.6px)}}
+      @keyframes wonder {0%,18%,83%,100% {transform:rotate(0)} 38%,62% {transform:rotate(-5deg)}}
+      @keyframes pinch {0%,35%,56%,100% {transform:rotate(0)} 46% {transform:rotate(12deg)}}
+      @keyframes stride {0%,100% {transform:rotate(-19deg)} 50% {transform:rotate(19deg)} 66% {transform:rotate(2deg) translateY(-4px)} 84% {transform:rotate(-27deg) translateY(-5px)}}
+      @keyframes knee {0%,100% {transform:rotate(0)} 52% {transform:rotate(-5deg)} 73% {transform:rotate(35deg)} 90% {transform:rotate(-4deg)}}
+      @keyframes bob {0%,100% {transform:translateY(.4px)} 50% {transform:translateY(-2px)}}
+      @keyframes rock {0%,100% {transform:rotate(-3deg)} 50% {transform:rotate(3deg)}}
+      @keyframes swing {0%,100% {transform:rotate(-13deg)} 50% {transform:rotate(10deg)}}
+      @keyframes inspect {0%,100% {transform:rotate(6deg)} 27%,60% {transform:rotate(14deg)} 79% {transform:rotate(3deg)}}
+      @keyframes align {0%,100% {transform:rotate(-11deg)} 26%,39%,58%,67% {transform:rotate(-25deg)} 48% {transform:rotate(-20deg)}}
+      @keyframes touch {0%,100% {transform:rotate(9deg)} 26%,39%,58%,67% {transform:rotate(0)} 49% {transform:rotate(-5deg)}}
+      @keyframes signal {0%,26%,51%,100% {fill:#696843} 33%,39%,60%,94% {fill:#ddff80}}
+      @media (prefers-reduced-motion:reduce) {* {animation:none!important}}
+        /* Static poses selected by the host picture in reduced-motion mode. */
+    :is(#still,#stride):target ~ *, :is(#still,#stride):target ~ * * {
+      animation-play-state:paused!important; animation-delay:-.22s!important;
+    }
+  </style>
+  </defs>
+  <g id="idle"/><g id="walk"/><g id="work"/><g id="still"/><g id="stride"/>
+  <g class="rig">
+    <path fill="#8d3528" d="M62 131C53 153 126 161 129 135Z"/>
+    <g transform="translate(68 136) rotate(35)" style="--phase:-0s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(-12 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(92 138) rotate(20)" style="--phase:-0.47s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(-7 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(111 138) rotate(-10)" style="--phase:-0.13s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(4 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(126 134) rotate(-27)" style="--phase:-0.58s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(11 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(81 141) rotate(25)" style="--phase:-0.16s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(-14 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(102 140) rotate(6)" style="--phase:-0.64s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(-17 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g transform="translate(119 140) rotate(-15)" style="--phase:-0.3s">
+      <g class="hip">
+        <use href="#upperLeg"/>
+        <g transform="rotate(12 0 20)"><g class="shin"><use href="#lowerLeg" y="20"/>
+          <path d="M-5 29Q0 25 6 29" stroke="#7b3328" stroke-width="1.25"/>
+          <path d="M-1 20Q2 19 4 22M3 32l-2 7" stroke="#f6ad75" stroke-width="1.25"/>
+        </g></g>
+      </g>
+    </g>
+    <g class="upper">
+      <g class="shell">
+        <use href="#shellContour" fill="url(#tide)" stroke="#273d39" stroke-width="2.6"/>
+        <g stroke="#0f5556" stroke-width="7">
+          <path d="M36 49C41 26 55 54 62 44S68 26 93 37Q109 31 111 42"/>
+          <path d="M18 77Q35 48 53 60C65 68 70 61 74 52Q84 36 109 45"/>
+          <path d="M14 99Q20 78 39 75C63 67 72 92 87 57"/>
+        </g>
+        <g stroke="#69b7a3" stroke-width="1.7" opacity=".8">
+          <path d="M25 67Q28 54 45 53M30 65Q37 50 54 55M84 37Q95 37 97 43M59 38Q68 24 83 29M59 60Q64 56 66 47M62 64Q73 56 73 46M69 68Q78 64 83 51M22 94Q35 74 51 84M23 104Q24 118 36 118M32 113Q45 125 64 119M46 109Q56 116 63 108M24 89Q28 81 39 79M40 107L37 117M45 109L45 121M52 110L53 119M54 105L62 114M52 101L62 104"/>
+        </g>
+        <g stroke="url(#lip)" stroke-width="5.6">
+          <path d="M37 45Q48 29 59 42Q65 44 69 36Q76 24 91 33Q101 38 107 34"/>
+          <path d="M15 74Q23 50 47 59C64 70 73 57 77 48Q88 34 106 45"/>
+          <path d="M11 96Q15 72 37 72C51 68 66 89 83 59"/>
+          <path d="M27 114C44 132 72 107 53 89C40 79 27 94 35 103Q45 112 48 101C49 94 39 93 40 99"/>
+        </g>
+        <path stroke="#f7eabd" stroke-width="1.6" d="M12 88Q15 74 34 70M16 68Q26 47 50 58M34 99C29 85 48 77 57 96M78 46Q85 35 95 39M41 39Q47 31 54 37"/>
+        <use href="#shellContour" fill="url(#grain)" stroke="none" opacity=".75"/>
+      </g>
+
+      <g class="far-arm">
+        <path fill="url(#linen)" d="M119 77C133 75 138 92 149 92L145 112Q129 113 113 95Z"/>
+        <path fill="url(#linen)" d="M141 89Q149 85 152 94L148 111C140 117 133 111 135 104Z"/>
+        <g class="leisure">
+          <path fill="url(#red)" d="M147 94L159 83L168 94Q158 109 145 109Q138 103 147 94Z"/>
+          <path fill="url(#red)" d="M152 87Q147 69 169 62Q179 60 172 68Q165 74 170 82Z" class="tip"/>
+          <path fill="url(#red)" d="M152 85Q150 97 164 98C183 99 192 82 187 68Q185 65 181 72C178 78 169 76 162 76Q153 76 152 85Z"/>
+          <path d="M158 83Q162 78 172 80M161 72L166 67" stroke="#ffd394" stroke-width="1.7"/>
+        </g>
+      </g>
+
+      <use href="#tunic" fill="url(#plum)"/>
+      <use href="#tunic" fill="url(#grain)" stroke="none"/>
+      <path d="M79 72Q103 59 122 73L111 102Z" fill="url(#linen)"/>
+      <path fill="#f3d9b8" d="M91 68L109 86L100 87L95 92L85 75ZM109 86L121 73L125 87L116 85L112 93Z" stroke-width="1.2"/>
+      <path fill="url(#plum)" d="M88 63Q72 64 69 77L84 77L82 83L111 104L96 75ZM124 70Q134 73 138 86L129 85L131 90L111 104Z"/>
+      <path d="M73 74L90 71L98 84M109 109L109 134L103 142L69 140M133 133L121 140L115 135L115 109" stroke="#d58985" stroke-dasharray="1 3" stroke-width="1.25"/>
+      <path fill="#62b4b1" d="M78 90L81 89L86 109L82 109Z" stroke-width="1.3"/>
+      <path fill="#e1bb8f" d="M89 92L92 91L93 109L89 109Z" stroke-width="1.3"/>
+      <path fill="url(#plum)" d="M75 100L102 101L100 118Q95 123 77 118ZM119 101L132 99L135 116Q128 120 121 118Z"/>
+      <path fill="#aa4862" d="M75 99L103 100L102 106L90 111L75 106ZM119 100L133 98L134 105L129 108L119 106Z" stroke-width="1.5"/>
+      <g fill="#e2a958" stroke="#6b3924" stroke-width="1.2">
+        <circle cx="90" cy="106" r="2.6"/><circle cx="127" cy="104" r="2.2"/>
+        <circle cx="112" cy="110" r="2"/><circle cx="112" cy="126" r="2"/>
+      </g>
+
+      <g class="head">
+        <path fill="url(#face)" d="M91 60C93 48 126 43 138 54C148 64 132 73 116 80C107 81 87 72 91 60Z"/>
+        <path d="M106 59Q122 69 133 57M105 61L107 57M133 55L135 58" stroke="#753024" stroke-width="1.8"/>
+        <path d="M113 67Q124 72 130 65" stroke="#fec287" stroke-width="1.7"/>
+        <path d="M98 59h.8m2 3h.8m-5 2h.6m39-2h1" stroke="#bc583f" stroke-width="1.7"/>
+        <path fill="url(#red)" d="M99 55L97 40L108 38L107 53Q105 57 99 55ZM126 52L125 38L136 36L133 54Z" stroke-width="1.7"/>
+        <g class="feelers">
+          <path d="M115 53C115 31 104 17 89 13M118 52C123 34 118 17 105 9" stroke="#8e332b" stroke-width="4.3"/>
+          <path d="M115 52C115 31 104 17 89 13M118 52C123 34 118 17 105 9" stroke="#f27f50" stroke-width="2.6"/>
+        </g>
+        <path fill="url(#face)" d="M89 41C88 23 111 24 113 40C116 57 94 59 89 41ZM121 39C121 21 145 18 144 37C144 52 122 56 121 39Z"/>
+        <g class="eyes">
+          <use href="#eye" x="101" y="41"/>
+          <use href="#eye" x="133" y="37"/>
+        </g>
+        <path d="M110 40Q105 35 93 38Q88 39 85 34M94 38L90 33M124 37Q129 31 141 33Q147 33 148 28M139 33L143 28" stroke="#432121" stroke-width="2.7"/>
+        <path d="M91 30Q96 23 108 28M125 26Q132 19 139 23" stroke="#522527" stroke-width="3.6"/>
+      </g>
+
+      <g class="electronics">
+        <path d="M141 106Q145 125 167 133L175 124L150 95Q144 95 141 106Z" fill="url(#red)"/>
+        <g transform="rotate(-6 149 115)">
+          <rect x="125" y="92" width="50" height="48" rx="4" fill="#134d44"/>
+          <rect x="128" y="95" width="44" height="41" rx="2" fill="#277c64" stroke="#72b596" stroke-width="1"/>
+          <path d="M132 100H141V111L153 123V135M132 126H144V134M156 97V104L147 112M164 121V129H157V135" stroke="#d7bb72" stroke-width="1.4"/>
+          <path d="M135 139H161" stroke="#ffd47a" stroke-dasharray="1 3" stroke-width="4"/>
+          <path d="M145 103V123M149 103V123M153 103V123M139 110H159M139 114H159M139 118H159" stroke="#efdfbc"/>
+          <rect x="142" y="106" width="14" height="14" fill="#293d40" rx="1" stroke-width="1.2"/>
+          <circle class="led" cx="165" cy="102" r="3" fill="#d4e75a"/>
+          <circle cx="134" cy="131" r="2" fill="#e0b15d" stroke-width="1"/>
+        </g>
+        <path fill="url(#red)" d="M181 131Q185 124 181 112C178 101 168 104 165 114C168 112 173 116 171 122Q159 115 156 125C155 138 176 142 181 131Z"/>
+        <path d="M164 124L168 123M175 110L178 114" stroke="#f6ac6c"/>
+      </g>
+
+      <g class="near-arm">
+        <path d="M64 78Q49 87 46 107L69 113C71 100 82 98 76 84Q73 76 64 78Z" fill="url(#linen)"/>
+        <path d="M53 88L51 99M72 85L67 98" stroke="#d6ad85" stroke-width="1.5"/>
+        <path fill="url(#linen)" d="M43 102Q47 94 62 100C75 104 71 116 66 116Q59 107 44 111Q41 110 43 102Z"/>
+        <g class="elbow">
+          <path fill="url(#red)" d="M48 109C45 121 56 137 74 137L82 121Q66 117 66 111Q55 103 48 109Z"/>
+          <path d="M54 127Q55 117 67 117" stroke="#943729" stroke-width="1.4"/>
+          <g class="wrist">
+            <path fill="url(#red)" d="M69 125Q84 117 90 132Q93 140 104 137C102 146 81 156 69 145Q59 136 69 125Z"/>
+            <g class="electronics iron">
+              <path d="M83 130L117 124L134 126L117 130L83 139Z" fill="url(#steel)" stroke-width="1.6"/>
+              <path d="M60 129L98 124L101 136L65 143Q58 142 60 129Z" fill="#284451"/>
+              <path d="M95 123L98 137" stroke="#e1ad63" stroke-width="4"/>
+              <path d="M108 127L109 131M112 126L113 130" stroke-width="1.5"/>
+            </g>
+            <path class="pincer" d="M66 142C57 135 62 115 76 114Q94 112 104 128C104 133 97 128 92 127C83 125 79 134 87 140Q82 145 72 145Z" fill="url(#red)"/>
+            <path d="M67 125Q73 112 87 119" stroke="#ffb881" stroke-width="2.2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

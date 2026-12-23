@@ -47,12 +47,12 @@
             <div class="feedback"><span>@_recap</span><button aria-label="Luk indtjeningsoversigt" @onclick="() => _recap = null"><UiIcon Name="close" /></button></div>
         }
         <div hidden="@(_tab != Home)">
-            <CityPlay Game="Game" @ref="_play" Goals="() => Switch(Goals)" />
+            <CityPlay Game="Game" @ref="_play" Goals="() => Switch(Goals)" ShowActor="ShowActor" />
         </div>
         @switch (_tab)
         {
             case Goals:
-                <CityProgress Game="Game" OpenDistrict="GoToDistrict" />
+                <CityProgress Game="Game" OpenDistrict="GoToDistrict" ShowActor="ShowActor" />
                 break;
             case Market:
                 <CityTrade Game="Game" />
@@ -80,6 +80,10 @@
                 </div>
                 break;
         }
+        @if (_actor is int id)
+        {
+            <CityPortrait Start="id" Closed="() => _actor = null" />
+        }
     }
 </section>
 
@@ -95,6 +99,8 @@
     private string _tab = Home;
     private string? _recap;
     private int? _jump;
+    private int? _actor;
+    private void ShowActor(int id) => _actor = id;
 
     protected override async Task OnInitializedAsync()
     {

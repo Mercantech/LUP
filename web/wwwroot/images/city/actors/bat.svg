@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#321c1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Næsebladet</title>
+  <defs>
+    <linearGradient id="velvet" x2=".28" y2="1">
+      <stop stop-color="#863548"/><stop offset=".44" stop-color="#521e33"/><stop offset="1" stop-color="#2e1528"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".3" y2="1">
+      <stop stop-color="#fff5ce"/><stop offset=".55" stop-color="#e7c499"/><stop offset="1" stop-color="#a96c46"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".55" y2="1">
+      <stop stop-color="#ffe4a3"/><stop offset=".5" stop-color="#d89a44"/><stop offset="1" stop-color="#92532a"/>
+    </linearGradient>
+    <linearGradient id="leather" x2=".8" y2="1">
+      <stop stop-color="#b35543"/><stop offset=".58" stop-color="#853533"/><stop offset="1" stop-color="#582335"/>
+    </linearGradient>
+    <radialGradient id="shell" cx=".76" cy=".7" r=".75">
+      <stop stop-color="#59232c"/><stop offset=".46" stop-color="#b44e35"/><stop offset=".83" stop-color="#d87855"/><stop offset="1" stop-color="#914233"/>
+    </radialGradient>
+    <radialGradient id="fur" cx=".5" cy=".15" r=".85">
+      <stop stop-color="#68394a"/><stop offset=".44" stop-color="#442432"/><stop offset=".76" stop-color="#be6235"/><stop offset="1" stop-color="#884128"/>
+    </radialGradient>
+    <pattern id="nap" width="12" height="9" patternUnits="userSpaceOnUse">
+      <path d="M2 4l1-2m4 6 1-3" stroke="#ffca82" stroke-width=".9" opacity=".23"/>
+      <path d="M8 3l2-2" stroke="#291022" stroke-width=".9" opacity=".4"/>
+    </pattern>
+    <pattern id="brocade" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#cf753e" stroke-width="1" opacity=".7" d="M0 7Q5 6 7 0Q8 6 14 7Q8 8 7 14Q6 8 0 7M7 6L7 8"/>
+    </pattern>
+    <path id="face" d="M66 70Q74 37 102 39Q117 30 134 44L148 69L153 74L150 76L161 84L155 85L158 89L148 88L151 92Q129 109 106 108Q86 106 69 92L62 92L64 88L57 89L63 83L56 82L65 77L62 74Z"/>
+    <path id="vest" d="M74 101L106 104L138 96L144 150L121 167L113 161L103 169L80 160Z"/>
+    <g id="button" fill="url(#brass)" stroke-width="1">
+      <circle r="3.3"/><path stroke="#ffe0a2" d="M-1 -1L0 -1"/>
+    </g>
+    <g id="hand" fill="url(#leather)" stroke-width="1.5">
+      <path d="M-7 0Q-1-9 5-6L12-1Q15 4 9 2Q11 7 6 5Q6 10-1 6L-7 5Z"/>
+      <path fill="url(#silk)" d="M8 1Q14 1 14 7L9 5ZM3 5Q8 5 8 10L4 8Z"/>
+    </g>
+    <g id="wing">
+      <path fill="url(#velvet)" d="M82 97Q69 77 51 84Q39 73 24 83L9 99L22 117L70 133Z"/>
+      <path fill="url(#leather)" d="M78 104Q65 99 53 99Q32 86 9 99Q27 123 26 151Q44 139 55 171Q61 150 82 149Z"/>
+      <path fill="#572032" opacity=".54" stroke="none" d="M11 99Q24 103 43 102Q36 118 26 148Q35 127 48 110L55 169Q58 135 52 106Q68 125 80 146Q67 96 53 100Z"/>
+      <path stroke="#492124" stroke-width="4" fill="none" d="M26 149Q33 115 49 99Q55 126 55 169M49 99L80 147"/>
+      <path stroke="#c06b51" stroke-width="1.5" fill="none" d="M26 148Q33 115 49 99Q55 126 55 168M49 99L80 147"/>
+      <path stroke="#c67846" fill="none" d="M10 98Q26 83 48 97Q57 94 74 105"/>
+      <path fill="#dd9c65" d="M45 95Q37 81 49 78Q45 84 51 91Z"/>
+    </g>
+  </defs>
+  <style>
+    .workbench,.iron{display:none}
+    :is(#work,#still):target ~ .workbench,:is(#work,#still):target ~ .actor .iron{display:inline}
+    .actor{transform-origin:98px 126px}
+    .chest{transform-origin:99px 157px}
+    .head{transform-origin:113px 99px}
+    .eyes{transform-origin:115px 69px}
+    .ear{transform-origin:71px 66px}
+    .ear-tip{transform-origin:144px 62px}
+    .brow{transform-origin:102px 57px}
+    .collar{transform-origin:114px 105px}
+    .left-wing{transform-origin:76px 105px}
+    .right-wing{transform-origin:126px 105px}
+    .left-leg{transform-origin:88px 158px}
+    .right-leg{transform-origin:111px 159px}
+    .sleeve{transform-origin:69px 109px}
+    .elbow{transform-origin:58px 136px}
+    .grip{transform-origin:94px 135px}
+    .forearm{transform-origin:145px 121px}
+    .spark{transform-origin:141px 151px}
+    :target ~ .actor .eyes{animation:blink 4.7s ease-in-out infinite}
+    #idle:target ~ .actor .chest{animation:sigh 3.1s ease-in-out infinite}
+    #idle:target ~ .actor .brow{animation:doubt 4.7s ease-in-out infinite}
+    #idle:target ~ .actor .head{animation:peer 4.7s ease-in-out infinite}
+    #idle:target ~ .actor .ear-tip{animation:listen 4.7s ease-in-out infinite}
+    #idle:target ~ .actor .ear{animation:listen 4.7s -.24s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor{animation:soar .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .head{animation:level .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .left-wing{animation:stroke .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .right-wing{animation:sweep .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .left-leg{animation:trail .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .right-leg{animation:trail .89s -.14s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .sleeve{animation:tuck .89s ease-in-out infinite}
+    :is(#walk,#stride):target ~ .actor .collar{animation:ruffle .89s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .head{animation:check 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .eyes{animation:focus 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .brow{animation:doubt 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .elbow{animation:guide 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .grip{animation:solder 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .actor .forearm{animation:steady 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .workbench .spark{animation:flux 3.3s ease-in-out infinite}
+    :is(#work,#still):target ~ .workbench .led{animation:light 3.3s ease-in-out infinite}
+    @keyframes blink{0%,68%,72%,100%{transform:none}70%{transform:scaleY(.04)}}
+    @keyframes sigh{50%{transform:scaleY(1.025)}}
+    @keyframes doubt{0%,63%,100%{transform:none}69%,86%{transform:translateY(-3px) rotate(8deg)}}
+    @keyframes peer{0%,46%,99%,100%{transform:none}56%,85%{transform:rotate(-5deg)}}
+    @keyframes listen{0%,32%,47%,100%{transform:none}36%,43%{transform:rotate(-9deg)}39%{transform:rotate(3deg)}}
+    @keyframes soar{0%,100%{transform:translateY(-3px) rotate(5deg)}51%{transform:translateY(-11px) rotate(8deg)}}
+    @keyframes level{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-9deg)}}
+    @keyframes stroke{0%,100%{transform:rotate(36deg) scale(1.12,1.03)}38%{transform:rotate(-24deg) scale(1.04,.71)}65%{transform:rotate(-10deg) scale(.73,.85)}}
+    @keyframes sweep{0%,100%{transform:rotate(-31deg) scale(1.22,1)}39%{transform:rotate(26deg) scale(1,.68)}66%{transform:rotate(10deg) scale(.74,.82)}}
+    @keyframes trail{0%,100%{transform:rotate(30deg)}42%{transform:rotate(49deg)}}
+    @keyframes tuck{0%,100%{transform:rotate(19deg)}53%{transform:rotate(31deg)}}
+    @keyframes ruffle{0%,100%{transform:rotate(15deg)}65%{transform:rotate(-11deg)}}
+    @keyframes check{0%,100%{transform:rotate(2deg)}24%,63%{transform:rotate(11deg) translateY(3px)}79%{transform:rotate(-4deg)}}
+    @keyframes focus{0%,70%,74%,100%{transform:none}17%,63%{transform:translateY(2px) scaleY(.86)}72%{transform:scaleY(.04)}}
+    @keyframes guide{0%,100%{transform:rotate(-33deg)}29%,34%,55%,60%{transform:none}43%,75%{transform:rotate(-11deg)}}
+    @keyframes solder{0%,100%{transform:rotate(11deg)}29%,34%,55%,60%{transform:none}43%{transform:rotate(7deg)}75%{transform:rotate(-5deg)}}
+    @keyframes steady{0%,100%{transform:rotate(-19deg)}18%,76%{transform:rotate(-4deg)}}
+    @keyframes flux{0%,27%,39%,53%,65%,100%{opacity:0;transform:scale(.3)}31%,57%{opacity:1;transform:scale(1.2)}}
+    @keyframes light{0%,56%,97%,100%{fill:#4d5148}57%,94%{fill:#aeff85}}
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none!important}
+      :is(#work,#still):target ~ .workbench .spark{display:none}
+      :is(#work,#still):target ~ .actor .head{transform:rotate(8deg)}
+    }
+      /* Static poses selected by the host picture in reduced-motion mode. */
+    :is(#still,#stride):target ~ *, :is(#still,#stride):target ~ * * {
+      animation-play-state:paused!important; animation-delay:-.22s!important;
+    }
+  </style>
+  <g id="idle"/><g id="walk"/><g id="work"/><g id="still"/><g id="stride"/>
+  <g class="actor">
+    <g class="right-leg">
+      <path fill="url(#fur)" d="M105 150L126 153L115 178H110Z"/>
+      <path fill="url(#leather)" d="M111 175Q122 175 128 184L121 182L121 187L115 183L108 186Q104 182 111 175Z"/>
+    </g>
+    <g class="left-leg">
+      <path fill="url(#fur)" d="M76 153L97 152L92 179H87Z"/>
+      <path fill="url(#leather)" d="M84 176Q98 175 104 185L97 183L97 188L91 184L82 187Q78 184 84 176Z"/>
+    </g>
+    <g class="chest">
+      <g class="right-wing">
+        <use href="#wing" transform="translate(194 8) scale(-.87 .9)"/>
+      </g>
+      <path d="M68 100Q58 148 66 176L93 161L128 176Q154 167 151 139L139 91Z" fill="url(#velvet)"/>
+      <path d="M74 147Q81 174 99 179Q117 174 125 148Z" fill="url(#fur)"/>
+      <path class="forearm" d="M126 104Q161 99 161 125L168 137L147 148L127 124Z" fill="url(#velvet)"/>
+      <g class="forearm">
+        <path d="M147 135L161 128L169 137L166 145L153 150L150 144Z" fill="url(#silk)"/>
+        <use href="#hand" transform="translate(162 144) rotate(22)"/>
+      </g>
+      <use href="#vest" fill="#822b28"/>
+      <use href="#vest" fill="url(#brocade)"/>
+      <path stroke="#e0a552" stroke-width="1.6" d="M112 125V161L103 167L86 158M113 160L121 165L137 152" fill="none"/>
+      <use href="#button" x="117" y="136"/><use href="#button" x="117" y="146"/><use href="#button" x="117" y="156"/>
+      <g class="left-wing"><use href="#wing"/></g>
+      <path fill="url(#velvet)" d="M80 164Q95 124 55 107L63 103L48 94L77 83L88 96Q114 133 80 164ZM131 94L144 85L164 98L149 101L154 106Q132 123 140 151Q121 121 131 94Z"/>
+      <path stroke="#dea055" stroke-width="1.5" fill="none" d="M84 159Q97 125 58 108L66 104L51 94M160 98L146 100L151 106Q129 121 138 149"/>
+      <use href="#button" x="82" y="123"/><use href="#button" x="140" y="114"/>
+      <g fill="url(#silk)">
+        <path d="M80 95Q85 115 116 118Q132 113 137 95Z"/>
+        <path class="collar" d="M113 103Q101 111 97 120L104 121L104 128L111 125L115 134L120 125L127 128L126 121L132 120Q123 104 113 103Z"/>
+        <path stroke="#a56c41" stroke-width="1.5" d="M115 113L115 125M110 113L106 118M119 113L123 118"/>
+        <circle fill="url(#brass)" cx="114" cy="108" r="6"/>
+        <circle fill="#a53422" cx="114" cy="108" r="3" stroke-width="1.2"/>
+      </g>
+      <g class="head">
+        <g class="ear-tip">
+          <path fill="url(#leather)" d="M127 51Q125 22 148 15Q163 10 171 21Q162 29 175 31Q183 55 151 74Z"/>
+          <path fill="#d27552" d="M134 52Q131 27 151 21Q159 18 164 21Q161 34 171 36Q172 52 149 67Z" stroke="#78382f"/>
+          <path d="M142 54Q138 36 151 29M148 60Q146 44 159 38M154 59Q154 51 164 46" fill="none" stroke="#9e4335"/>
+        </g>
+        <use href="#face" fill="url(#fur)"/>
+        <use href="#face" fill="url(#nap)" stroke="none"/>
+        <g class="ear">
+          <path fill="url(#leather)" d="M87 59Q83 25 52 19Q23 15 24 42Q26 70 67 77L73 73L70 68Z"/>
+          <path fill="url(#shell)" stroke="#65242a" d="M81 57Q72 26 52 25Q28 21 29 44Q31 64 63 72Q64 56 81 57Z"/>
+          <path fill="none" stroke="#8f392d" d="M67 33Q40 30 35 53M74 41Q48 37 43 61M77 48Q55 46 52 66M78 53Q62 53 60 66"/>
+          <path fill="none" stroke="#f59b6c" stroke-width="1.6" d="M30 33Q40 15 63 27M76 45L79 51"/>
+        </g>
+        <path d="M75 66Q85 46 111 64Q124 67 133 52Q145 43 147 65L138 80L116 88L93 82Z" fill="#6e3126" stroke="none"/>
+        <path d="M74 62Q85 56 87 56L79 58Q90 47 112 66L104 77L77 74L82 71L71 73Z" fill="#b65c38" stroke="none"/>
+        <path d="M91 85Q109 75 119 78Q140 73 148 80Q143 94 124 95Q104 96 91 85Z" fill="#d87f51" stroke="none"/>
+        <g class="eyes">
+          <path d="M85 62L111 70Q96 84 85 62ZM128 68L145 59Q145 77 128 68Z" fill="#f3cf95"/>
+          <path d="M96 66Q102 81 109 70ZM134 65Q138 74 142 61Z" fill="#2c1717"/>
+          <path d="M105 70h1M140 65h.6" stroke="#fff4d2" stroke-width="2.1"/>
+        </g>
+        <path class="brow" d="M80 57Q92 48 113 65L111 68Q97 59 80 57Z" fill="#42242a"/>
+        <path d="M127 63Q137 43 145 54Q139 52 127 63Z" fill="#472327"/>
+        <path d="M84 72Q91 79 100 78M137 74Q143 73 145 68M103 88Q113 84 126 86L135 88M112 92L120 91" stroke="#642c24" stroke-width="1.6" fill="none"/>
+        <g fill="#e08469" stroke="#67262b" stroke-width="1.4">
+          <path d="M112 78Q104 66 114 66Q114 61 119 53Q125 59 126 65Q135 64 131 75L122 84Z"/>
+          <path d="M113 72Q105 76 115 80L123 83L131 78Q136 67 126 71L122 75Z" fill="#be5d51"/>
+          <path d="M119 60L122 79M116 65L120 68M125 66L121 70" fill="none"/>
+          <path d="M114 75L118 79M129 74L126 78" stroke="#441d21" stroke-width="2.5"/>
+        </g>
+        <path d="M76 81L83 79M80 87L88 83M90 90L94 87M150 83L153 84M96 48L103 51M106 47L111 50" fill="none" stroke="#edb77e" stroke-width="1.2" opacity=".58"/>
+      </g>
+      <g class="sleeve">
+        <path d="M83 115Q73 97 55 105Q39 110 43 133Q44 147 63 146L75 130Z" fill="url(#velvet)"/>
+        <path d="M46 118Q54 103 69 110M46 122Q53 112 60 114" stroke="#a95751" fill="none" stroke-width="1.5"/>
+        <g class="elbow">
+          <path fill="url(#velvet)" d="M45 134Q55 122 73 125L83 121L88 145L69 150Q50 151 45 134Z"/>
+          <path fill="none" d="M45 134Q60 126 75 128L82 125L87 144" stroke="#da9846" stroke-width="1.6"/>
+          <use href="#button" x="72" y="139"/>
+          <path fill="url(#silk)" d="M81 124L87 125L90 122L94 129L93 141L89 146L84 144Z"/>
+          <g class="grip">
+            <g class="iron">
+              <path d="M112 135L132 142L142 151L128 147L109 142Z" fill="#8d9183"/>
+              <path d="M88 128L115 132L118 137L115 144L86 137Z" fill="#336466"/>
+              <path d="M111 132L117 133L115 144L108 143Z" fill="url(#brass)"/>
+              <path d="M137 148L141 151" stroke="#ffbb5f" stroke-width="3"/>
+            </g>
+            <use href="#hand" x="95" y="134"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g class="workbench">
+    <path d="M123 154L166 145L187 154L186 164L142 173L123 165Z" fill="#164748"/>
+    <path d="M123 154L166 145L187 154L142 164Z" fill="#378577"/>
+    <path stroke="#e1af56" stroke-width="1.7" fill="none" d="M133 158L148 155L143 152M145 161L155 159L160 153L169 152M167 161L167 165M173 160L173 164M179 159L179 163"/>
+    <path d="M146 154V148L161 145L168 148V154L153 158Z" fill="#352837"/>
+    <path d="M146 148L154 152L168 148" fill="none" stroke="#796368" stroke-width="1.5"/>
+    <circle class="led" cx="176" cy="153" r="4" fill="#4d5148"/>
+    <g class="spark" fill="#fff5a2" stroke="#ffa94c" stroke-width="1.6">
+      <path d="M141 139L144 148L151 151L144 153L141 161L138 154L131 152L138 148Z"/>
+      <path d="M131 144L128 139M148 143L152 138M130 157L126 160"/>
+    </g>
+  </g>
+</svg>

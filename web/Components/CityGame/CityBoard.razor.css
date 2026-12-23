@@ -82,6 +82,7 @@
 .row-1 .sign {bottom:115%}
 .row-6 .resident {bottom:0}
 .right-edge .resident {right:-1%}
+.resident ::deep .figure {position:absolute;inset:12% 8.5% 5%;width:83%;height:83%}
 .row-0 .sign b,.row-1 .sign b {position:absolute;right:0;top:95%;background:var(--forest);color:var(--white);border-radius:.5em;padding:.2em .48em}
 .picked .sign{background:var(--forest);color:var(--white)}
 .editing .site {pointer-events:none;opacity:.8}
@@ -93,15 +94,7 @@
 .proposal.invalid{outline-color:var(--warning);background:var(--blocked)}
 .proposal img{height:100%;width:100%;object-fit:contain}
 @media (prefers-reduced-motion:no-preference) {
-    .walking {animation:patrol 11s linear infinite; transform-origin:center bottom}
     .site:enabled:hover .facade{translate:0 -2%}
-}
-@keyframes patrol {
-    0%,100%{transform:translate(0,0)}
-    12%{transform:translate(-45%,53%) scaleX(-1)}
-    40%{transform:translate(-145%,53%) scaleX(-1)}
-    42%{transform:translate(-145%,53%)}
-    80%{transform:translate(-25%,53%)}
 }
 @media(max-width:550px){
     .map-tools{padding:.25rem .4rem}

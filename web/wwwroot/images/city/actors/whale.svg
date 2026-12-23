@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#302324" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Docker, den gamle havnekaptajn, ved eksportkajen</title>
+  <defs>
+    <linearGradient id="ocean" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#7c8e98"/><stop offset=".36" stop-color="#4f6473"/><stop offset=".7" stop-color="#334656"/><stop offset="1" stop-color="#26343e"/>
+    </linearGradient>
+    <linearGradient id="throat" x1=".5" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffe2a8"/><stop offset=".45" stop-color="#f6d399"/><stop offset=".82" stop-color="#d9a171"/><stop offset="1" stop-color="#98614c"/>
+    </linearGradient>
+    <linearGradient id="knit" x1=".6" y1="0" x2=".25" y2="1">
+      <stop stop-color="#696479"/><stop offset=".5" stop-color="#484658"/><stop offset=".84" stop-color="#303144"/><stop offset="1" stop-color="#252836"/>
+    </linearGradient>
+    <linearGradient id="ochre" x1=".26" y1="0" x2=".8" y2=".84">
+      <stop stop-color="#ffce69"/><stop offset=".5" stop-color="#d69227"/><stop offset="1" stop-color="#9f531a"/>
+    </linearGradient>
+    <linearGradient id="crate" x1=".1" y1="0" x2=".8" y2="1">
+      <stop stop-color="#eab16c"/><stop offset=".25" stop-color="#cc834a"/><stop offset=".76" stop-color="#b35c34"/><stop offset="1" stop-color="#824128"/>
+    </linearGradient>
+    <pattern id="salt" width="13" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 3h1m1 4h.3M7 2l1-1m1 5h1.4" stroke="#ffdfaa" opacity=".34" stroke-width="1.25"/>
+      <path d="M1 5h.3M6 4l1-1m5 5h.3" stroke="#26202c" opacity=".5" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="rib" width="5.6" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-17)">
+      <path d="M1-1V11" stroke="#522c24" stroke-width="1.4" opacity=".67"/>
+      <path d="M3-1V11" stroke="#ffdb83" stroke-width="1" opacity=".58"/>
+    </pattern>
+    <pattern id="weave" width="13" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(10)">
+      <path d="M-1 0Q-1 3 6 7Q13 11 13 14M13 0Q13 3 7 6M-1 14Q-1 11 4 9" stroke="#292536" stroke-width="5.1"/>
+      <path d="M-1 0Q-1 3 6 7Q13 11 13 14M13 0Q13 3 7 6M-1 14Q-1 11 4 9" stroke="#686278" stroke-width="2.9"/>
+      <path d="M1 1L4 4M8 9L11 12M11 1L10 3M1 12L3 10" stroke="#8e8590" stroke-width=".95"/>
+    </pattern>
+    <path id="hood" d="M54 46Q48 23 69 20Q80 13 91 28L93 36Z"/>
+    <path id="rim" d="M52 50C43 50 42 39 49 36Q68 23 91 25C99 25 101 36 95 39Q68 41 52 50Z"/>
+    <path id="skull" d="M39 101C36 87 36 54 74 40C103 28 122 39 135 35C160 28 184 31 189 48C195 69 159 99 138 114L103 128Z"/>
+    <path id="chin" d="M48 105C58 105 72 109 79 82C85 62 92 65 100 70C121 84 150 45 183 48Q194 49 186 63C174 87 152 103 132 120L105 128Z"/>
+    <clipPath id="beard"><use href="#chin"/></clipPath>
+    <path id="sweater" d="M43 92C18 116 24 164 49 179Q80 197 117 176C130 169 145 146 140 119Q125 103 43 92Z"/>
+    <path id="fins" d="M44 56C42 49 28 41 18 42Q6 41 8 46C14 57 13 73 28 79Q37 83 46 79C56 86 83 72 81 50Q82 42 73 49C63 56 52 50 44 56Z"/>
+    <path id="frontFlipper" d="M64 133Q51 158 77 165C88 172 114 171 128 164Q133 159 121 152C102 140 102 132 86 128Z"/>
+    <style>
+      .rig * {transform-box:view-box}
+      .rig {transform-origin:92px 108px}
+      .tail {transform-origin:55px 147px}
+      .fluke {transform-origin:44px 77px}
+      .head {transform-origin:87px 107px}
+      .tuft {transform-origin:61px 24px}
+      .blink {transform-origin:108px 60px}
+      .brow {transform-origin:106px 52px}
+      .far {transform-origin:127px 124px}
+      .near {transform-origin:61px 132px}
+      .tip {transform-origin:76px 145px}
+      .stack {transform-origin:118px 162px}
+      .job {display:none}
+      .breath {opacity:0;transform-origin:110px 35px}
+      :target ~ .rig .blink {animation:shut 5.2s ease-in-out infinite}
+      :target ~ .rig .brow {animation:listen 5.2s ease-in-out infinite}
+      #idle:target ~ .rig .head {animation:up 4.8s ease-in-out infinite}
+      #idle:target ~ .rig .near {animation:rest 4.8s ease-in-out -.15s infinite}
+      #idle:target ~ .rig .fluke {animation:wave 4.8s ease-in-out -.7s infinite}
+      #idle:target ~ .rig .breath {animation:spray 4.8s ease-out infinite}
+      :is(#walk,#stride):target ~ .rig {animation:glide 1.65s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .tail {animation:stroke 1.65s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .fluke {animation:sway 1.65s ease-in-out -.15s infinite}
+      :is(#walk,#stride):target ~ .rig .near {animation:paddle 1.65s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .tip {animation:bend 1.65s ease-in-out -.16s infinite}
+      :is(#walk,#stride):target ~ .rig .far {animation:paddle 1.65s ease-in-out -.825s infinite}
+      :is(#walk,#stride):target ~ .rig .tuft {animation:roll 1.65s ease-in-out -.06s infinite}
+      :is(#work,#still):target ~ .rig .job {display:inline}
+      :is(#work,#still):target ~ .rig .unloaded {display:none}
+      :is(#work,#still):target ~ .rig .near {animation:haul 3.4s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .far {animation:steady 3.4s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .head {animation:nod 3.4s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .stack {animation:lift 3.4s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .fluke {animation:wave 3.4s ease-in-out -.26s infinite}
+      :is(#work,#still):target ~ .rig .iris {transform:translate(.4px,1.7px)}
+      @keyframes shut {0%,42%,45%,94%,97%,100% {transform:scaleY(1)} 43.5%,95.5% {transform:scaleY(.04)}}
+      @keyframes listen {0%,14%,52%,100% {transform:translateY(0)} 30%,37% {transform:translateY(-2px) rotate(4deg)}}
+      @keyframes up {0%,53%,100% {transform:rotate(0)} 25%,29% {transform:rotate(-3.3deg)}}
+      @keyframes rest {0%,52%,100% {transform:rotate(0)} 28% {transform:rotate(-5deg)}}
+      @keyframes wave {0%,62%,100% {transform:rotate(0)} 27% {transform:rotate(-9deg)}}
+      @keyframes spray {0%,19%,46%,100% {opacity:0;transform:scale(.06)} 27% {opacity:1;transform:translateY(-2px) scale(.8)} 40% {opacity:0;transform:translateY(-4px) scale(1.05)}}
+      @keyframes glide {0%,100% {transform:translateY(1px) rotate(2deg)} 54% {transform:translateY(-3.3px) rotate(-3deg)}}
+      @keyframes stroke {0%,100% {transform:rotate(-1deg)} 48% {transform:translateY(6px) rotate(9deg)}}
+      @keyframes sway {0%,100% {transform:rotate(4deg)} 50% {transform:rotate(-20deg)}}
+      @keyframes paddle {0%,100% {transform:rotate(-21deg)} 45% {transform:rotate(18deg)}}
+      @keyframes bend {0%,100% {transform:rotate(-9deg)} 50% {transform:rotate(7deg)}}
+      @keyframes roll {0%,100% {transform:rotate(18deg)} 50% {transform:rotate(-18deg)}}
+      @keyframes haul {0%,16%,89%,100% {transform:rotate(0)} 48% {transform:rotate(-35deg)} 56%,67% {transform:rotate(-32deg)}}
+      @keyframes steady {0%,16%,89%,100% {transform:rotate(0)} 48% {transform:rotate(-40deg)} 56%,67% {transform:rotate(-37deg)}}
+      @keyframes lift {0%,16%,89%,100% {transform:translate(0,0)} 48% {transform:translate(9px,-38px) rotate(-5deg)} 56%,67% {transform:translate(9px,-35px) rotate(-3deg)}}
+      @keyframes nod {0%,100% {transform:rotate(1deg)} 15%,88% {transform:rotate(6deg) translateY(3px)} 48%,66% {transform:rotate(-5deg)}}
+      @media (prefers-reduced-motion: reduce) {* {animation:none!important}}
+        /* Static poses selected by the host picture in reduced-motion mode. */
+    :is(#still,#stride):target ~ *, :is(#still,#stride):target ~ * * {
+      animation-play-state:paused!important; animation-delay:-.22s!important;
+    }
+  </style>
+  </defs>
+  <g id="idle"/><g id="walk"/><g id="work"/><g id="still"/><g id="stride"/>
+  <g class="rig">
+    <g class="tail">
+      <path d="M54 157C17 155 17 115 30 88Q38 72 26 58L41 49C45 70 53 89 61 119Z" fill="url(#ocean)"/>
+      <path d="M27 117Q27 109 37 87Q42 74 37 60" stroke="#a9b5b3" stroke-width="2"/>
+      <g transform="translate(38 60) rotate(-39) scale(.6 .72) translate(-44 -77)">
+      <g class="fluke">
+        <use href="#fins" fill="url(#ocean)"/>
+        <path d="M9 45Q14 43 18 46L18 51L21 50L23 58L27 57L26 62Q29 68 36 70L34 73L42 78Q26 80 20 69Q13 59 9 45Z" fill="url(#throat)" stroke="none"/>
+        <path d="M49 78Q64 73 67 62L69 66L73 56L75 57L79 48Q78 69 49 78Z" fill="#e1b080" stroke="none"/>
+        <path d="M22 48Q35 50 41 61M47 64Q54 59 60 59" stroke="#9eacac" stroke-width="1.5"/>
+        <use href="#fins" fill="url(#salt)" stroke="none"/>
+      </g>
+      </g>
+    </g>
+    <g class="far">
+      <path d="M125 106Q149 109 159 130L141 150L124 147Z" fill="url(#knit)"/>
+      <path d="M138 123L146 115M141 131L153 119M144 137L157 124" stroke="#777484" stroke-width="2"/>
+      <path class="unloaded" d="M143 143Q141 119 167 107Q184 100 184 106C184 122 168 148 147 147Z" fill="url(#ocean)"/>
+      <path class="unloaded" d="M153 141L159 134L164 134L165 129L172 126L182 109Q176 135 153 141Z" fill="#ecbf90" stroke="none"/>
+      <path class="job" d="M139 129C159 125 181 139 175 163Q171 170 160 164L134 145Z" fill="url(#ocean)"/>
+      <path class="job" d="M168 149L173 152L172 157L174 160Q169 169 160 161Z" fill="#d2a276" stroke="none"/>
+    </g>
+    <use href="#sweater" fill="url(#knit)"/>
+    <use href="#sweater" fill="url(#weave)" stroke="none" opacity=".81"/>
+    <path d="M38 163Q75 195 123 161L116 176Q89 195 53 181Q38 173 38 163Z" fill="url(#knit)"/>
+    <path d="M47 171L47 175M54 174L53 179M61 176L60 182M69 178L68 184M77 179L77 185M85 179L85 185M93 177L94 183M101 175L102 181M109 172L110 177" stroke="#7f7a8a" stroke-width="2.5"/>
+    <g class="head">
+      <use href="#skull" fill="url(#ocean)"/>
+      <use href="#skull" fill="url(#salt)" stroke="none"/>
+      <use href="#chin" fill="url(#throat)"/>
+      <g clip-path="url(#beard)">
+        <path d="M56 115C72 112 75 98 83 77Q93 67 104 76C125 84 162 44 185 51Q194 54 180 72" stroke="#ad7353" stroke-width="8"/>
+        <g stroke="#be865e" stroke-width="1.85">
+          <path d="M48 117Q76 115 87 70M59 120Q86 111 94 74M73 122Q93 105 102 73M83 125Q102 105 113 73M96 128Q117 97 128 67M106 131Q134 95 144 58M116 132Q147 93 158 54M121 135Q159 92 169 51M143 116Q176 75 180 50"/>
+        </g>
+        <path d="M79 104L87 90M92 101L100 87M105 99L113 84M118 97L130 75M131 93L144 68M148 87L159 64M161 84L172 61" stroke="#fff1cd" stroke-width="2.2"/>
+        <path d="M87 72Q103 86 122 73Q158 47 184 51L183 55L178 54L177 57L173 54L166 57L163 56L154 61L151 60L146 67L144 64L136 71L132 70L130 74L119 79L112 78L108 81L104 78L101 80L99 77L93 78Z" fill="#584139" stroke="none"/>
+      </g>
+      <path d="M57 89Q61 71 77 63Q90 57 100 59Q109 62 110 67Q123 65 130 60" fill="url(#ocean)" stroke="none"/>
+      <path d="M63 81Q74 55 95 63M73 81Q76 68 84 67M100 48Q103 44 112 43M127 53Q144 39 163 39" stroke="#8b999d" stroke-width="1.75"/>
+      <path d="M80 79C82 68 88 64 98 69C113 80 134 63 152 55Q170 46 184 49" stroke="#3b2b29" stroke-width="2.7"/>
+      <path d="M83 73Q89 61 99 68Q113 73 124 67" stroke="#899293" stroke-width="3"/>
+      <path d="M90 64C91 49 111 43 118 58L118 66Q109 70 99 64Z" fill="#394554" stroke="#26303c" stroke-width="1.8"/>
+      <g class="blink">
+        <path d="M92 62Q97 48 110 52Q116 54 117 64Q109 67 100 63Z" fill="#fff1d2" stroke-width="1.65"/>
+        <g class="iris">
+          <ellipse cx="110" cy="58.5" rx="5.6" ry="6" fill="#8f522a" stroke-width="1.45"/>
+          <circle cx="111" cy="59" r="3.9" fill="#281c1b" stroke="none"/>
+          <circle cx="112.3" cy="56.7" r="1.75" fill="#fff6da" stroke="none"/>
+        </g>
+      </g>
+      <path d="M88 64C100 59 105 71 120 64" stroke="#64788a" stroke-width="3.7"/>
+      <path class="brow" d="M87 57Q94 41 110 46Q116 47 119 55Q107 44 93 55Z" fill="#697a88" stroke="#302933" stroke-width="1.8"/>
+      <path d="M68 76Q71 69 77 68M74 62Q78 59 84 59M121 48L126 47M58 90L61 86" stroke="#283743" stroke-width="1.5"/>
+      <g fill="#a3a39c" stroke="#383944" stroke-width="1.15">
+        <ellipse cx="135" cy="45" rx="2.7" ry="1.8"/><ellipse cx="119" cy="39" rx="2.2" ry="1.6"/>
+        <ellipse cx="149" cy="41" rx="3.1" ry="2.3"/><ellipse cx="164" cy="35" rx="3.2" ry="1.8"/>
+        <ellipse cx="174" cy="42" rx="2.9" ry="2.2"/><ellipse cx="182" cy="43" rx="1.8" ry="1.4"/>
+        <ellipse cx="157" cy="46" rx="2" ry="1.3"/><ellipse cx="132" cy="54" rx="1.8" ry="1.4"/>
+      </g>
+      <path d="M134 44h1M149 40h1M174 41h1M163 34h1M119 38h1" stroke="#ffe0a2" stroke-width="1.2"/>
+
+      <g class="breath" fill="#9ad1cc" stroke="#447788" stroke-width="1.4">
+        <path d="M111 33Q107 18 115 15C121 15 119 21 115 22Q112 27 111 33Z"/>
+        <path d="M115 33Q122 21 130 23Q135 26 131 29Q129 30 127 27Q122 27 115 33Z"/>
+        <circle cx="123" cy="17" r="1.8"/><circle cx="134" cy="20" r="1.1"/>
+      </g>
+      <use href="#hood" fill="url(#ochre)"/>
+      <use href="#hood" fill="url(#rib)" stroke="none"/>
+      <g class="tuft">
+        <path d="M52 22Q46 20 50 16Q48 11 54 12Q58 6 61 10Q66 9 66 14Q72 18 65 19Q62 25 57 22Q53 25 52 22Z" fill="url(#ochre)"/>
+        <path d="M52 18L56 15M58 12L58 17M62 15L64 17" stroke="#ffda80" stroke-width="1.55"/>
+      </g>
+      <use href="#rim" fill="url(#ochre)"/>
+      <use href="#rim" fill="url(#rib)" stroke="none"/>
+      <path d="M50 39Q68 28 90 27" stroke="#ffdb7c" stroke-width="1.2"/>
+    </g>
+
+    <path d="M41 83C28 90 31 102 42 110C61 128 101 143 129 138Q148 133 145 116Q143 108 136 111C103 119 66 104 52 85Q47 79 41 83Z" fill="url(#knit)" stroke-width="2.8"/>
+    <path d="M42 86L36 98M46 86L40 104M51 90L45 110M56 96L51 114M62 101L57 118M68 104L64 121M75 107L71 124M82 110L79 127M89 112L87 130M96 113L95 132M104 115L103 134M111 116L111 134M119 116L120 134M126 116L128 133M132 115L135 130M138 113L141 125" stroke="#262637" stroke-width="3.5"/>
+    <path d="M41 87L38 96M48 88L43 99M54 94L49 105M60 100L55 110M66 103L63 112M72 106L70 115M80 110L78 119M87 111L85 122M94 113L93 124M101 115L100 125M108 116L108 126M116 116L116 126M123 116L124 126M130 115L131 124M136 114L138 122" stroke="#898294" stroke-width="2"/>
+
+    <g class="job stack">
+      <path d="M103 130L114 120L173 124L178 166L113 179L103 171Z" fill="#87402a"/>
+      <path d="M103 130L115 119L172 114L179 124L114 138Z" fill="#dfa458"/>
+      <path d="M104 131L116 126L175 119" stroke="#7f472c" stroke-width="1.55"/>
+      <path d="M113 136L179 123L181 165L113 179Z" fill="url(#crate)"/>
+      <path d="M117 141L175 129L176 160L118 172Z" fill="#ad6138"/>
+      <path d="M125 140L126 170M137 137L138 167M149 135L150 165M161 132L162 163" stroke="#763c2a" stroke-width="1.7"/>
+      <path d="M127 142L128 165M140 139L141 165M152 136L153 162M164 134L165 158" stroke="#dc9855" stroke-width="1.2"/>
+      <path d="M117 165L174 129L176 137L118 173Z" fill="#dfa15b" stroke-width="1.7"/>
+      <path d="M115 139L175 127M117 175L177 163" stroke="#ffd484" stroke-width="1.5"/>
+      <path d="M104 130L115 136L115 144L104 141ZM110 176L110 166L115 169L119 166L120 177L114 180ZM168 125L179 123L179 133L175 134L175 129L168 131ZM172 161L177 160L176 156L180 155L181 165L171 167Z" fill="#566264" stroke-width="1.3"/>
+      <path d="M107 136L111 138M171 128L176 126M175 163L178 162" stroke="#e1cf9d" stroke-width="1.2"/>
+    </g>
+
+    <g class="near">
+      <path d="M34 120C31 101 44 99 53 104Q75 108 87 126L64 154Q35 149 34 120Z" fill="url(#knit)"/>
+      <path d="M37 121Q39 105 53 104M38 129Q39 112 61 107M40 136Q45 115 69 113M44 140Q55 121 73 116M53 144Q61 123 78 122" stroke="#80798b" stroke-width="2.5"/>
+      <g class="tip">
+        <use href="#frontFlipper" fill="url(#ocean)"/>
+        <use href="#frontFlipper" fill="url(#salt)" stroke="none"/>
+        <path d="M65 154Q75 163 80 158L85 162L88 158L95 164L104 160L110 165L113 159L119 162L121 159L128 161Q125 166 112 167Q75 172 65 154Z" fill="url(#throat)" stroke="none"/>
+        <path d="M77 138Q89 132 102 144" stroke="#91a2a3" stroke-width="1.6"/>
+        <path d="M80 153L82 155M94 157L96 157M115 156L116 156M71 151H72" stroke="#efc68f" stroke-width="1.9"/>
+      </g>
+      <path d="M54 144Q51 138 61 126Q73 113 84 121Q94 123 93 130C82 125 71 137 68 147Q67 157 61 153Z" fill="url(#knit)"/>
+      <path d="M55 139L65 148M58 134L66 140M62 129L70 135M68 124L75 130M75 122L80 127M81 121L85 126" stroke="#91899b" stroke-width="1.85"/>
+    </g>
+  </g>
+</svg>

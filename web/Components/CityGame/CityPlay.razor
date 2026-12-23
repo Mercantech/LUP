@@ -47,7 +47,9 @@
             <div class="vignette place-@(id/3)" style="--village:url('/images/city/district-@(id/3).svg')">
                 <img src="@Art(id)" alt="" />
                 <div class="host-portrait"><CityActor Id="id" Working="active" /></div>
-                <span>@def.Character</span>
+                <button type="button" class="view-actor" aria-label="Se @def.Character" @onclick="() => ShowActor.InvokeAsync(id)">
+                    <UiIcon Name="eye" /> @def.Character
+                </button>
             </div>
             <div class="heading">
                 <div><small>Niveau @b.Level af @CityCatalog.MaxLevel</small><h2>@def.Name</h2></div>
@@ -142,6 +144,7 @@
 @code {
     [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
     [Parameter] public EventCallback Goals { get; set; }
+    [Parameter] public EventCallback<int> ShowActor { get; set; }
     private CityState S => Game.State;
     private const string Move = "move", Road = "road";
     private static readonly string[] Tools = [Move, Road, "tree", "flower", "fountain", "remove"];

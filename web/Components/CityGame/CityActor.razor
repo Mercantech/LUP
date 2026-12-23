@@ -1,21 +1,8 @@
-@{
-    var definition = CityCatalog.Buildings[Id];
-}
-<span class="actor @(Working ? "on-duty" : "") @(Moving ? "on-route" : "")" aria-hidden="true">
-    @if (Id is 0 or 1 or 2 or 5)
+<span class="actor @(OnRoute ? "on-route" : "")" data-resident="@Avatar" aria-hidden="true">
+    <span class="pose">@Pose(Working ? "work" : Moving ? "walk" : "idle")</span>
+    @if (OnRoute)
     {
-        <AvatarSprite AvatarId="@definition.Avatar" Animation="@(Moving ? "walk" : Working ? "interact" : "idle")" Mini />
-    }
-    else
-    {
-        var pose = Working ? WorkPose(Id) : (Id is 7 or 11 ? "hello" : "wave");
-        <span class="actor-body actor-@definition.Avatar">
-            @if (Id is 3 or 4)
-            {
-                <span class="boot left"></span><span class="boot right"></span>
-            }
-            <img src="@($"/images/characters/{definition.Avatar}/reactions/{pose}.webp")" draggable="false" alt="" />
-        </span>
+        <span class="pose journey">@Pose("walk")</span>
     }
 </span>
 
@@ -23,10 +10,24 @@
     [Parameter] public int Id { get; set; }
     [Parameter] public bool Moving { get; set; }
     [Parameter] public bool Working { get; set; }
+    private bool OnRoute => Moving && Working;
+    private string Avatar => CityCatalog.Buildings[Id].Avatar;
 
-    private static string WorkPose(int id) => id switch
-    {
-        3 => "success", 4 or 9 => "idea", 6 or 10 => "focused",
-        7 => "build", 8 => "check-logs", _ => "happy"
-    };
+    private RenderFragment Pose(string mode) => @<text>
+        @if (Id is 0 or 1 or 2 or 5)
+        {
+            <AvatarSprite AvatarId="@Avatar" Animation="@(mode == "work" ? "interact" : mode)" Mini />
+        }
+        else
+        {
+            var file = $"/images/city/actors/{Avatar}.svg";
+            var still = mode switch { "work" => "#still", "walk" => "#stride", _ => "" };
+            @* Chromium can retain a previous SVG when only its fragment changes. Remount per pose
+               and give the system's reduced-motion alternative its own source URL. *@
+            <picture @key="(Avatar, mode)">
+                <source media="(prefers-reduced-motion: reduce)" srcset="@(file + "?v=static" + still)" />
+                <img class="figure" src="@($"{file}#{mode}")" draggable="false" alt="" />
+            </picture>
+        }
+    </text>;
 }

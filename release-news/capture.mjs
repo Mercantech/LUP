@@ -168,6 +168,12 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'lup-city') {
+    const city = page.locator('.city-app');
+    await city.getByRole('button', { name: 'Kvarterer', exact: true }).click();
+    await city.getByRole('button', { name: 'Se Karla Eremitkrebs' }).click();
+    await city.getByRole('dialog', { name: 'Karla Eremitkrebs' }).waitFor();
+  }
   if (id === 'eval-forgreninger') {
     await page.locator('.editor-tabs').getByRole('button', { name: 'Forgreninger', exact: true }).click();
     const graph = page.locator('.branch-editor');

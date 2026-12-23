@@ -1,0 +1,67 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<dialog class="portrait" @ref="_dialog" @onclose="Closed" aria-labelledby="resident-title">
+    <div class="city-stage" style="--terrain:url('/images/city/district-@(_id / 3).svg');--paving:url('/images/city/path-@(_id / 3).svg')">
+        <picture @key="(_id, _mode)">
+            <source media="(prefers-reduced-motion: reduce)" srcset="@(Art(_id) + "?v=static")" />
+            <img class="studio" src="@Art(_id, _mode == 2)" alt="" />
+        </picture>
+        <div class="subject">
+            <CityActor Id="_id" Moving="@(_mode == 1)" Working="@(_mode == 2)" />
+        </div>
+        <button type="button" class="dismiss" aria-label="Luk figur" @onclick="Close"><UiIcon Name="close" /></button>
+    </div>
+    <div class="details">
+        <div class="byline">
+            <div aria-live="polite">
+                <small>@DistrictName(_id / 3) · @BuildingName(_id)</small>
+                <h2 id="resident-title">@Definition.Character</h2>
+            </div>
+            <div class="arrows">
+                <button aria-label="Forrige figur" @onclick="() => Step(-1)"><UiIcon Name="chevron" /></button>
+                <button aria-label="Næste figur" @onclick="() => Step(1)"><UiIcon Name="chevron" /></button>
+            </div>
+        </div>
+        <div class="modes" role="group" aria-label="Vis bevægelse">
+            @for (int i = 0; i < 3; i++)
+            {
+                var mode = i;
+                <button aria-pressed="@(_mode == mode ? "true" : "false")" @onclick="() => _mode = mode">
+                    @(mode == 0 ? "Hvile" : mode == 1 ? Travel : "Arbejde")
+                </button>
+            }
+        </div>
+        <p>@Definition.Ability</p>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public int Start { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+    private ElementReference _dialog;
+    private IJSObjectReference? _modal;
+    private int _id, _mode = 2;
+    private CityDefinition Definition => CityCatalog.Buildings[_id];
+    private string Travel => _id switch { 6 or 10 => "Flyv", 9 => "Hop", 11 => "Svøm", _ => "Gå" };
+
+    protected override void OnInitialized() => _id = Start;
+    private void Step(int delta) => _id = (_id + delta + CityCatalog.Count) % CityCatalog.Count;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _modal = await JS.InvokeAsync<IJSObjectReference>("import", "./js/modal-dialog.js");
+        await _modal.InvokeVoidAsync("open", _dialog);
+    }
+
+    private async Task Close()
+    {
+        if (_modal is not null) await _modal.InvokeVoidAsync("close", _dialog);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_modal is not null) await _modal.DisposeAsync();
+    }
+}

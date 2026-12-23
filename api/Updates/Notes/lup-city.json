@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
-  "title": "Byg din egen by i LUP City",
-  "description": "Åbn Spil, og vælg LUP City. Høst brombær, kog syltetøj, og sælg de første glas. Hyr Bilbo og de andre figurer til at arbejde videre, mens du er væk. Du kan også besøge venner og handle på markedspladsen.",
+  "title": "Se figurerne arbejde i LUP City",
+  "description": "Åbn LUP City under Spil, og vælg Kvarterer. Tryk på et navn for at se figuren i bevægelse, også inden du har låst kvarteret op. Se Bæver save træ, Karla lodde på et printkort og Cyberbien kontrollere en pakke.",
   "link": { "path": "/games/city", "label": "Åbn LUP City" },
   "after": {
     "id": "lup-city",
-    "alt": "Frugtkvarteret i LUP City med bærplantagen, Bilbos syltetøjskøkken og Raymonds bod."
+    "alt": "Karla Eremitkrebs ved elektronikfabrikken i LUP City. Vælg Hvile, Gå eller Arbejde for at se hendes bevægelser."
   }
 }

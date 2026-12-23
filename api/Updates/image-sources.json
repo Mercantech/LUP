@@ -1990,11 +1990,11 @@
   "lup-city": {
     "source": ".tools/lup-city-qa/lup-city.png",
     "crop": null,
-    "size": [1217, 848],
-    "bytes": 153250,
+    "size": [577, 522],
+    "bytes": 57676,
     "captureDate": "2026-12-23",
-    "sourceRevision": "bd687460 + lokal LUP City",
-    "sourceSha256": "7b9e40ae5ceb00b11f2ec1219b688fb77c0819f91a2d162eb7a3bfc74b15719f",
-    "note": "Frugtkvarteret på /games/city med fiktiv by, serverdata og konto. Optaget med scenariet lup-city i den lokale LUP-klient uden ekstern trafik."
+    "sourceRevision": "af43980b + lokale figuranimationer",
+    "sourceSha256": "33a63bdc23957e3ebf7346b0ac12e8192869e775c1c20ad2f76949bc6a230253",
+    "note": "Karla Eremitkrebs i nærvisning under Kvarterer på /games/city. Optaget med scenariet lup-city på en fiktiv konto uden ekstern trafik."
   }
 }

@@ -32,7 +32,7 @@
                     else
                     {
                         <picture>
-                            <source media="(prefers-reduced-motion: reduce)" srcset="@TileImage(tile.Kind)" />
+                            <source media="(prefers-reduced-motion: reduce)" srcset="@(TileImage(tile.Kind) + "?v=static")" />
                             <img src="@(TileImage(tile.Kind) + (tile.Kind == "fountain" ? "#active" : ""))" alt="" />
                         </picture>
                     }
@@ -47,11 +47,11 @@
                 <button type="button" @key="id" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
                         aria-label="@($"Vælg {BuildingName(id)}, niveau {building.Level}")" aria-pressed="@(selected ? "true" : "false")"
                         disabled="@(Tool is not null)" @onclick="() => Select.InvokeAsync(id)">
-                    <picture>
-                        <source media="(prefers-reduced-motion: reduce)" srcset="@Art(id)" />
+                    <picture @key="running">
+                        <source media="(prefers-reduced-motion: reduce)" srcset="@(Art(id) + "?v=static")" />
                         <img class="facade" src="@Art(id,running)" alt="" draggable="false" />
                     </picture>
-                    <span class="resident @(worker ? "walking" : "")">
+                    <span class="resident">
                         <CityActor Id="id" Moving="worker" Working="running" />
                     </span>
                     @if (Tool is null)

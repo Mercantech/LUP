@@ -131,6 +131,36 @@ try {
   await click(b, 'Kvarterer');
   assert.equal(await app(b).locator('.district').count(), 4);
   await assertFits(b);
+  const portrait = b.getByRole('dialog');
+  await click(b, 'Se Bæver');
+  const residents = [
+    ['beaver', 'Gå'], ['knud', 'Gå'], ['lupp', 'Gå'], ['bat', 'Flyv'], ['karla', 'Gå'],
+    ['uptimedaddy', 'Gå'], ['gitmejsen', 'Hop'], ['bee', 'Flyv'], ['whale', 'Svøm']
+  ];
+  for (const [avatar, travel] of residents) {
+    await portrait.locator('[data-resident="' + avatar + '"]').waitFor();
+    if (avatar !== 'lupp') {
+      for (const [label, mode] of [['Hvile', 'idle'], [travel, 'walk'], ['Arbejde', 'work']]) {
+        await portrait.getByRole('button', { name: label, exact: true }).click();
+        await b.waitForFunction(path => {
+          const image = document.querySelector('dialog.portrait .figure');
+          // Chromium reports the cached resource's first fragment in currentSrc.
+          // The selected pose lives on the image's own URL.
+          return image?.complete && image.naturalWidth && image.src.endsWith(path)
+            && image.currentSrc.split('#')[0] === image.src.split('#')[0];
+        }, '/actors/' + avatar + '.svg#' + mode);
+      }
+    }
+    assert.ok(await portrait.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    if (avatar !== 'whale') await click(b, 'Næste figur');
+  }
+  await b.emulateMedia({ reducedMotion: 'reduce' });
+  await b.waitForFunction(() => document.querySelector('dialog.portrait .figure')?.currentSrc.endsWith('whale.svg?v=static#still'));
+  await b.keyboard.press('Escape');
+  await portrait.waitFor({ state: 'hidden' });
+  assert.equal(await b.evaluate(() => document.activeElement.innerText), 'Bæver');
+  await b.emulateMedia({ reducedMotion: 'no-preference' });
+  console.log('Eight residents, walking, working, resting, reduced motion and keyboard focus OK');
   await click(b, 'Indstillinger');
   const preferences = await submit(b, 'settings', () => app(b).getByRole('checkbox').first().check());
   await b.goto(base + '/student');
