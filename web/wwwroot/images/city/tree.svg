@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+<title>Løvtræ</title>
+<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}</style>
+<defs>
+<radialGradient id="groundshade" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#26412885"/>
+<stop offset="33%" stop-color="#28473070"/>
+<stop offset="67%" stop-color="#35513442"/>
+<stop offset="100%" stop-color="#42603a00"/></radialGradient>
+<linearGradient id="trunk" x2="1" y2="0">
+<stop offset="0%" stop-color="#df9851"/>
+<stop offset="50%" stop-color="#ab622d"/>
+<stop offset="100%" stop-color="#754129"/></linearGradient>
+<radialGradient id="treeb" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#add74a"/>
+<stop offset="50%" stop-color="#58a943"/>
+<stop offset="100%" stop-color="#297249"/></radialGradient>
+<g id="canopyb">
+<path d="M-16 30Q-41 30-38 9Q-53-3-39-21Q-42-37-22-39Q-14-55 3-46Q21-54 31-33Q48-32 44-12Q57 3 39 15Q37 33 16 32Q0 42-16 30Z" fill="url(#treeb)" stroke="#325032" stroke-width="3.3"/>
+<path d="M-34-23Q-32-37-16-33Q-21-19-34-23ZM-10-37Q6-49 14-30Q-4-26-10-37ZM14-3Q21-18 33-14Q31 3 14-3ZM-10 8Q-4-9 4 5L3 13Q-5 17-10 8ZM-33 3Q-23-4-17 10Q-28 15-33 3Z" fill="#badc55" stroke="none"/>
+<path d="M-27-23l5-3M-5-38q7-2 10 1" fill="none" stroke="#f4e978" stroke-width="3.7"/></g>
+<radialGradient id="treea" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#c4de59"/>
+<stop offset="50%" stop-color="#68b846"/>
+<stop offset="100%" stop-color="#33874b"/></radialGradient>
+<g id="canopya">
+<path d="M-16 30Q-41 30-38 9Q-53-3-39-21Q-42-37-22-39Q-14-55 3-46Q21-54 31-33Q48-32 44-12Q57 3 39 15Q37 33 16 32Q0 42-16 30Z" fill="url(#treea)" stroke="#325032" stroke-width="3.3"/>
+<path d="M-34-23Q-32-37-16-33Q-21-19-34-23ZM-10-37Q6-49 14-30Q-4-26-10-37ZM14-3Q21-18 33-14Q31 3 14-3ZM-10 8Q-4-9 4 5L3 13Q-5 17-10 8ZM-33 3Q-23-4-17 10Q-28 15-33 3Z" fill="#badc55" stroke="none"/>
+<path d="M-27-23l5-3M-5-38q7-2 10 1" fill="none" stroke="#f4e978" stroke-width="3.7"/></g>
+<radialGradient id="shrub" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#afd74a"/>
+<stop offset="50%" stop-color="#69b840"/>
+<stop offset="100%" stop-color="#348042"/></radialGradient>
+<g id="leaves">
+<path d="M-25 0Q-30-14-17-12Q-20-23-8-20Q-2-29 8-20Q17-21 17-11Q29-12 25 0Z" fill="url(#shrub)" stroke="#3d5833" stroke-width="2.4"/>
+<path d="M-13-13q0-4 5-4M7-11q2-4 4-3" fill="none" stroke="#d6e471" stroke-width="3"/></g>
+<linearGradient id="petalffdc58" x2="0" y2="1">
+<stop offset="0%" stop-color="#ffdc58"/>
+<stop offset="100%" stop-color="#ff8b31"/></linearGradient>
+<g id="flowerffdc58">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petalffdc58)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+<linearGradient id="petaled795c" x2="0" y2="1">
+<stop offset="0%" stop-color="#ed795c"/>
+<stop offset="100%" stop-color="#d9364d"/></linearGradient>
+<g id="flowered795c">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petaled795c)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+</defs>
+<ellipse cx="123" cy="216" rx="103" ry="23" fill="url(#groundshade)" stroke="none"/>
+<path d="M95 211Q112 192 106 133L71 99L90 89L115 110L131 63L153 77L139 123L172 94L180 111L140 153Q134 201 163 212L141 209Q131 221 112 218Z" fill="url(#trunk)" stroke="#493537" stroke-width="4.2"/>
+<path d="M122 146L116 188M127 185Q124 202 118 211" fill="none" stroke="#eaa15a" stroke-width="4"/>
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation-name:wave;animation-duration:4.8s;animation-timing-function:ease-in-out;animation-delay:0s" class="work wave">
+<g transform="translate(84 118) scale(1.12)">
+<use href="#canopyb"/></g>
+<g transform="translate(160 113) scale(1.29)">
+<use href="#canopyb"/></g>
+<g transform="translate(116 73) scale(1.18)">
+<use href="#canopya"/></g>
+<g transform="translate(119 132) scale(0.72)">
+<use href="#canopya"/></g></g>
+<g transform="translate(83 211) scale(1.11)">
+<use href="#leaves"/></g>
+<g transform="translate(162 213) scale(1.12)">
+<use href="#leaves"/></g>
+<g transform="translate(94 213) rotate(9) scale(0.74)">
+<use href="#flowerffdc58"/></g>
+<g transform="translate(151 213) rotate(-11) scale(0.68)">
+<use href="#flowered795c"/></g>
+</svg>

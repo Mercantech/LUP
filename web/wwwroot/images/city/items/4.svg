@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Brætspilsbrikker</title>
+<defs><g id="piece"><path d="M-7 0Q-12 3-16 10Q-17 16-10 15L-6 13L-12 28H-2L2 20L6 28H15L9 12L14 15Q21 16 19 10Q16 3 9 0A10 10 0 1 0-7 0Z" fill="currentColor"/><path d="M-4-7Q-4-11 0-12M-9 7L-6 5" stroke="#fff4dd" stroke-width="3"/></g></defs>
+<use href="#piece" transform="translate(41 23) rotate(12)" color="#51c5aa"/>
+<use href="#piece" transform="translate(18 28) scale(.92) rotate(-17)" color="#ed6252"/>
+<g transform="translate(44 46) rotate(13)"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="#ffcd5b"/>
+<path d="M-7-8H6" stroke="#ffefb0" stroke-width="2"/><path d="M-5-5h.2M0 0h.2M5 5h.2" stroke-width="5"/></g>
+</svg>

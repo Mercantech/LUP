@@ -1,0 +1,32 @@
+@{
+    var definition = CityCatalog.Buildings[Id];
+}
+<span class="actor @(Working ? "on-duty" : "") @(Moving ? "on-route" : "")" aria-hidden="true">
+    @if (Id is 0 or 1 or 2 or 5)
+    {
+        <AvatarSprite AvatarId="@definition.Avatar" Animation="@(Moving ? "walk" : Working ? "interact" : "idle")" Mini />
+    }
+    else
+    {
+        var pose = Working ? WorkPose(Id) : (Id is 7 or 11 ? "hello" : "wave");
+        <span class="actor-body actor-@definition.Avatar">
+            @if (Id is 3 or 4)
+            {
+                <span class="boot left"></span><span class="boot right"></span>
+            }
+            <img src="@($"/images/characters/{definition.Avatar}/reactions/{pose}.webp")" draggable="false" alt="" />
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [Parameter] public bool Moving { get; set; }
+    [Parameter] public bool Working { get; set; }
+
+    private static string WorkPose(int id) => id switch
+    {
+        3 => "success", 4 or 9 => "idea", 6 or 10 => "focused",
+        7 => "build", 8 => "check-logs", _ => "happy"
+    };
+}

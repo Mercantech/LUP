@@ -102,6 +102,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
         object[] projectLogFeedback = [];
         object[] questGoldAwards = [];
         object? homeGame = null;
+        object? city = null;
         object? profilePhoto = null;
         object[] githubAccounts = [];
         object[] classroomEnrollments = [];
@@ -186,6 +187,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
             dailyRankingVisible = await db.DailyGameRankingPreferences.AsNoTracking()
                 .AnyAsync(preference => preference.UserSub == giftSub, ct);
             homeGame = await BuildHomeGameData(giftSub, ct);
+            city = await BuildCityData(giftSub, ct);
             uploadedGames = await db.UploadedGames.AsNoTracking()
                 .Where(game => game.OwnerSub == giftSub && game.FileAsset.OwnerSub == giftSub)
                 .OrderBy(game => game.CreatedAtUtc)
@@ -304,6 +306,7 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 projectLogFeedback,
                 questGoldAwards,
                 homeGame,
+                city,
                 profilePhoto,
                 githubAccounts,
                 classroomEnrollments,
@@ -336,6 +339,22 @@ public class PrivacyController(AppDbContext db) : ControllerBase
                 "Tokens, refresh-tokens og secrets eksporteres aldrig."
             }
         );
+    }
+
+    private async Task<object?> BuildCityData(Guid subject, CancellationToken ct)
+    {
+        var owner = await db.Cities.AsNoTracking().SingleOrDefaultAsync(c => c.UserSub == subject, ct);
+        if (owner is null) return null;
+        var id = owner.Id;
+        return new
+        {
+            id, owner.ShowCard, owner.Ranked,
+            state = System.Text.Json.JsonSerializer.Deserialize<Mercantec.Tech.Contracts.City.CityState>(owner.StateJson),
+            friendships = await db.CityFriendships.AsNoTracking()
+                .Where(f => f.SenderId == id || f.RecipientId == id).ToArrayAsync(ct),
+            gifts = await db.CityGifts.AsNoTracking().Where(g => g.SenderId == id || g.RecipientId == id).ToArrayAsync(ct),
+            listings = await db.CityLots.AsNoTracking().Where(l => l.SellerId == id || l.BuyerId == id).ToArrayAsync(ct)
+        };
     }
 
     private async Task<object?> BuildHomeGameData(Guid subject, CancellationToken ct)

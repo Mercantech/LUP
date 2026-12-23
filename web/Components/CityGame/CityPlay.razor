@@ -1,0 +1,216 @@
+<div class="play">
+    <div class="map-column">
+        <CityBoard @ref="_map" Buildings="S.Buildings" Tiles="S.Tiles" Selected="_selected" State="S" CityId="Game.View!.CityId"
+                   Tool="@_tool" Candidate="_spot" Preview="SetSpot" Select="Select"
+                   DistrictChanged="i => Select(i*3)" />
+        @if (_tool is null)
+        {
+            <div class="chain" aria-label="Produktion">
+                @foreach (var b in S.Buildings.Skip(_selected / 3 * 3).Take(3))
+                {
+                    var id = b.Id;
+                    var def = CityCatalog.Buildings[id];
+                    var blocked = CityRules.Blocked(S,id);
+                    var waiting = b.NextManualAt > Game.Now;
+                    <div class="link @(id == _selected ? "current" : "")">
+                        <button class="link-name" type="button" @onclick="() => GoTo(id)" aria-pressed="@(id == _selected ? "true" : "false")">
+                            <img src="@($"/images/city/items/{(CityRules.IsItem(id) ? id.ToString() : "coin")}.svg")" alt="" width="38" height="38" />
+                            <span>@def.Name</span>
+                            <strong>@Number(CityRules.IsItem(id) ? S.Inventory[id] : S.Produced[id]) @def.Item</strong>
+                        </button>
+                        @if (!b.Hired)
+                        {
+                            <button class="primary" type="button" title="@blocked" @onclick="() => Work(id)" disabled="@(Game.Busy || blocked is not null || waiting)">
+                                @(waiting ? "Vent…" : def.Verb)
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="auto" @onclick="() => GoTo(id)">
+                                @(S.ActiveUntil <= Game.Now ? "Pause" : blocked is null ? "Automatisk" : "Venter")
+                                <progress max="1" value="@Progress(id)" aria-label="Arbejde"></progress>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <aside class="inspector">
+        @if (_tool is null)
+        {
+            var id = _selected;
+            var def = CityCatalog.Buildings[id];
+            var b = S.Buildings[id];
+            var cost = CityRules.UpgradeCost(S,id);
+            var active = b.Hired && CityRules.Blocked(S,id) is null && S.ActiveUntil > Game.Now;
+            <div class="vignette place-@(id/3)" style="--village:url('/images/city/district-@(id/3).svg')">
+                <img src="@Art(id)" alt="" />
+                <div class="host-portrait"><CityActor Id="id" Working="active" /></div>
+                <span>@def.Character</span>
+            </div>
+            <div class="heading">
+                <div><small>Niveau @b.Level af @CityCatalog.MaxLevel</small><h2>@def.Name</h2></div>
+                <button type="button" class="quiet" @onclick="() => Tool(Move)">Flyt</button>
+            </div>
+            <div class="process">
+                <strong>@CityRules.WorkDescription(S,id)</strong>
+                @if (b.Hired)
+                {
+                    <progress max="1" value="@Progress(id)" aria-label="Tid til næste produktion"></progress>
+                    <small>@(active ? $"Automatisk hvert {CityRules.SecondsPerCycle(S,id):0.#} sek." : "Produktionen venter")</small>
+                }
+                @if (CityRules.IsItem(id))
+                {
+                    <span>Lager @S.Inventory[id] af @CityRules.Capacity(S,id) @if (S.Reserved[id] > 0) { <text>(@S.Reserved[id] til salg)</text> }</span>
+                }
+                @if (CityRules.Blocked(S,id) is { } reason)
+                {
+                    <strong class="attention">@reason</strong>
+                }
+                <small>@(CityRules.HasRoad(S,id) ? "Vejforbindelse giver 20 % ekstra fart" : "Byg en vej ved siden af for 20 % ekstra fart")</small>
+                @if (b.BonusTicks > 0) { <b>Vennebonus +20 % i @Duration(b.BonusTicks) @(active ? "" : "(pause)")</b> }
+            </div>
+            <div class="employee">
+                <div><h3>@(b.Hired ? "Særlig evne" : "Når du hyrer " + def.Character)</h3><span>@def.Ability</span></div>
+            </div>
+            @if (!b.Hired)
+            {
+                <button class="primary pay" disabled="@(Game.Busy || S.Coins < def.HireCost)" @onclick="Hire">
+                    <span>Hyr @def.Character</span><b><i class="coin"></i>@Number(def.HireCost)</b>
+                </button>
+            }
+            else
+            {
+                <strong class="hired"><UiIcon Name="check" /> @def.Character er ansat</strong>
+            }
+            @if (cost > 0)
+            {
+                <button class="pay" disabled="@(Game.Busy || S.Coins < cost)" @onclick="Upgrade">
+                    <span>Opgradér til niveau @(b.Level + 1)</span><b><i class="coin"></i>@Number(cost)</b>
+                </button>
+            }
+            <div class="city-actions">
+                <button @onclick="() => Tool(Road)"><UiIcon Name="tree" /> Indret byen</button>
+                <button @onclick="Goals"><UiIcon Name="target" /> Milepæle</button>
+            </div>
+        }
+        else
+        {
+            <div class="heading"><h2>Indret byen</h2><button class="quiet" @onclick="Done">Færdig</button></div>
+            <div class="tools">
+                @foreach (var kind in Tools)
+                {
+                    var price = CityRules.TileCost(kind);
+                    <button aria-pressed="@(_tool == kind ? "true" : "false")" @onclick="() => Tool(kind)">
+                        @if (kind is "tree" or "flower" or "fountain")
+                        {
+                            <img src="@TileImage(kind)" alt="" />
+                        }
+                        else { <UiIcon Name="@(kind == Move ? "shuffle" : kind == Road ? "map" : "close")" /> }
+                        @TileName(kind) @if (price > 0) { <small>@price</small> }
+                    </button>
+                }
+            </div>
+            @if (_tool == Move)
+            {
+                <label>Bygning<select value="@_selected" @onchange="ChangeBuilding">
+                    @foreach (var b in S.Buildings) { <option value="@b.Id">@BuildingName(b.Id)</option> }
+                </select></label>
+            }
+            @if (_spot is { } spot)
+            {
+                var problem = CityRules.PlacementError(S,spot);
+                <p role="status">@(problem ?? Forecast(spot))</p>
+                <div class="row">
+                    <button class="primary" disabled="@(problem is not null || Game.Busy)" @onclick="Place">Bekræft</button>
+                    <button @onclick="() => _spot = null">Annuller</button>
+                </div>
+            }
+            else
+            {
+                <p>@(_tool == Move ? "Vælg det øverste venstre felt til bygningen. Den fylder 3 × 2 felter." : _tool == "remove" ? "Vælg den vej eller dekoration, du vil fjerne." : "Vælg et lyst felt på kortet for at se placeringen.")</p>
+            }
+        }
+    </aside>
+</div>
+@if (_tool is null)
+{
+    <div class="hint"><UiIcon Name="target" /><span>@Tip()</span></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    [Parameter] public EventCallback Goals { get; set; }
+    private CityState S => Game.State;
+    private const string Move = "move", Road = "road";
+    private static readonly string[] Tools = [Move, Road, "tree", "flower", "fountain", "remove"];
+    private CityBoard? _map;
+    private int _selected;
+    private string? _tool;
+    private CityAction? _spot;
+    private string Progress(int id) => CityRules.Progress(S,id).ToString("0.####",System.Globalization.CultureInfo.InvariantCulture);
+    private void Select(int id) { _selected = id; _spot = null; }
+    public void GoTo(int id)
+    {
+        Done();
+        Select(id);
+        _map?.ShowBuilding(id);
+        StateHasChanged();
+    }
+
+    private void Tool(string kind) { _tool = kind; _spot = null; }
+    private void Done() { _tool = null; _spot = null; }
+    private void SetSpot(CityAction action) => _spot = action;
+    private void ChangeBuilding(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out int id)) Select(id);
+    }
+
+    private string Forecast(CityAction spot)
+    {
+        var next = S.Copy();
+        if (CityRules.Apply(next,spot,Game.Now) is { } reason) return reason;
+        var changes = next.Buildings
+            .Where(b => CityRules.HasRoad(S,b.Id) != CityRules.HasRoad(next,b.Id))
+            .Select(b => $"{BuildingName(b.Id)} {(CityRules.HasRoad(next,b.Id) ? "får" : "mister")} 20 % vejbonus.");
+        string result = string.Join(" ",changes);
+        return result.Length > 0 ? result : $"Felt {spot.X + 1}, {spot.Y + 1}. Vejbonus uændret.";
+    }
+
+    private async Task Place()
+    {
+        if (_spot is not { } spot || !await Game.Act(spot)) return;
+        _spot = null;
+        if (spot.Kind == Move) Done();
+    }
+
+    private async Task Work(int id)
+    {
+        Select(id);
+        await Game.Act(new("work", id));
+    }
+
+    private async Task Hire()
+    {
+        int id = _selected;
+        if (await Game.Act(new("hire",id)))
+            Game.Notify($"{CityCatalog.Buildings[id].Character} har overtaget arbejdet.");
+    }
+
+    private async Task Upgrade()
+    {
+        int id = _selected;
+        if (await Game.Act(new("upgrade",id)))
+            Game.Notify($"{BuildingName(id)} er nu på niveau {S.Buildings[id].Level}.");
+    }
+
+    private string Tip()
+    {
+        if (S.TotalEarned == 0) return S.Inventory[1] > 0 ? "Sælg dit første glas i syltetøjsboden."
+            : S.Inventory[0] >= 2 ? "Kog syltetøj af dine brombær i køkkenet." : "Start i plantagen. Høst bær, kog syltetøj og sælg det i boden.";
+        if (!S.Buildings[1].Hired && S.Coins >= CityCatalog.Buildings[1].HireCost)
+            return "Du kan nu hyre Bilbo Backend. Vælg syltetøjskøkkenet for at automatisere det.";
+        return CityRules.Status(S) ?? "Byen kører. Se dine næste mål under Kvarterer.";
+    }
+}

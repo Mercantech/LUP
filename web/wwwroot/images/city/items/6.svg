@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Elektronisk chip</title>
+<defs>
+  <linearGradient id="chip" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#7fecc0"/><stop offset="1" stop-color="#199b93"/></linearGradient>
+  <path id="pins" d="M17 6V13M27 6V13M37 6V13M47 6V13M17 51V58M27 51V58M37 51V58M47 51V58M6 17H13M6 27H13M6 37H13M6 47H13M51 17H58M51 27H58M51 37H58M51 47H58"/>
+</defs>
+<use href="#pins" stroke-width="8"/><use href="#pins" stroke="#ffca5b" stroke-width="3.3"/>
+<rect x="11" y="11" width="42" height="42" rx="8" fill="url(#chip)"/>
+<path d="M16 30V20Q16 16 21 16H34" stroke="#d1ffdb" fill="none" stroke-width="2.8"/>
+<rect x="21" y="21" width="22" height="22" rx="4" fill="#284969"/>
+<path d="M26 34L34 26M34 38L39 33" stroke="#65deed" stroke-width="3"/>
+<circle cx="47" cy="47" r="2" fill="#ffe490" stroke="none"/>
+</svg>

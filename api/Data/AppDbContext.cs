@@ -78,6 +78,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigurePracticalQuestions(modelBuilder);
         ConfigureAvatarProfiles(modelBuilder);
         ConfigureHomeGame(modelBuilder);
+        ConfigureCity(modelBuilder);
         ConfigureStudentDirectory(modelBuilder);
         ConfigureProfilePhotos(modelBuilder);
         ConfigureGitHubClassroom(modelBuilder);

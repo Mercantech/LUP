@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+<title>Raymonds butik</title>
+<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes trunk{0%,100%{transform:rotate(0)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}}@keyframes spark{0%,66%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}@keyframes bell{0%,68%,100%{transform:rotate(0)}75%{transform:rotate(18deg)}82%{transform:rotate(-19deg)}89%{transform:rotate(9deg)}}</style>
+<defs>
+<linearGradient id="brass" x2=".6" y2="1">
+<stop offset="0%" stop-color="#fff89d"/>
+<stop offset="33%" stop-color="#ffca49"/>
+<stop offset="67%" stop-color="#e89727"/>
+<stop offset="100%" stop-color="#b35617"/></linearGradient>
+<linearGradient id="cart" x2="0" y2="1">
+<stop offset="0%" stop-color="#fec565"/>
+<stop offset="100%" stop-color="#e98331"/></linearGradient>
+<radialGradient id="groundshade" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#26412885"/>
+<stop offset="33%" stop-color="#28473070"/>
+<stop offset="67%" stop-color="#35513442"/>
+<stop offset="100%" stop-color="#42603a00"/></radialGradient>
+<linearGradient id="shopWall" x2="0" y2="1">
+<stop offset="0%" stop-color="#fbf3d9"/>
+<stop offset="100%" stop-color="#f3d190"/></linearGradient>
+<linearGradient id="plinth" x2="0" y2="1">
+<stop offset="0%" stop-color="#c0a184"/>
+<stop offset="100%" stop-color="#857261"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1">
+<stop offset="0%" stop-color="#2c6779"/>
+<stop offset="50%" stop-color="#4099a9"/>
+<stop offset="100%" stop-color="#96e2d8"/></linearGradient>
+<radialGradient id="ear" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#a9d7f0"/>
+<stop offset="50%" stop-color="#7ca4da"/>
+<stop offset="100%" stop-color="#385f93"/></radialGradient>
+<linearGradient id="lobe" x2="0" y2="1">
+<stop offset="0%" stop-color="#7095c8"/>
+<stop offset="100%" stop-color="#a7d8f8"/></linearGradient>
+<linearGradient id="trunk2" x2="0" y2="1">
+<stop offset="0%" stop-color="#99c7ea"/>
+<stop offset="100%" stop-color="#5485b8"/></linearGradient>
+<radialGradient id="blueElephant" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#c2e9fa"/>
+<stop offset="50%" stop-color="#83b6e4"/>
+<stop offset="100%" stop-color="#4f7ca9"/></radialGradient>
+<linearGradient id="lens" x2=".6" y2="1">
+<stop offset="0%" stop-color="#ecffff"/>
+<stop offset="50%" stop-color="#91d8eb"/>
+<stop offset="100%" stop-color="#2b749d"/></linearGradient>
+<g id="lensc98e43">
+<circle cx="0" cy="0" r="21" fill="url(#lens)" stroke="#493537" stroke-width="9"/>
+<circle cx="0" cy="0" r="21" fill="none" stroke="#c98e43" stroke-width="4.5"/>
+<path d="M-13 3L0-10M-5 9L9-5" fill="none" stroke="#fffae7bb" stroke-width="4"/></g>
+<linearGradient id="crateWood" x2="0" y2="1">
+<stop offset="0%" stop-color="#ffcf69"/>
+<stop offset="100%" stop-color="#d9913b"/></linearGradient>
+<g id="produceed5a44">
+<circle cx="0" cy="0" r="6" fill="#ed5a44" stroke="#493537" stroke-width="1.4"/>
+<ellipse cx="-2" cy="-2" rx="1.8" ry="1.3" fill="#fffae7a5" stroke="none"/></g>
+<g id="produce9aca46">
+<circle cx="0" cy="0" r="6" fill="#9aca46" stroke="#493537" stroke-width="1.4"/>
+<ellipse cx="-2" cy="-2" rx="1.8" ry="1.3" fill="#fffae7a5" stroke="none"/></g>
+<g id="produceffab40">
+<circle cx="0" cy="0" r="6" fill="#ffab40" stroke="#493537" stroke-width="1.4"/>
+<ellipse cx="-2" cy="-2" rx="1.8" ry="1.3" fill="#fffae7a5" stroke="none"/></g>
+<radialGradient id="shrub" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#afd74a"/>
+<stop offset="50%" stop-color="#69b840"/>
+<stop offset="100%" stop-color="#348042"/></radialGradient>
+<g id="leaves">
+<path d="M-25 0Q-30-14-17-12Q-20-23-8-20Q-2-29 8-20Q17-21 17-11Q29-12 25 0Z" fill="url(#shrub)" stroke="#3d5833" stroke-width="2.4"/>
+<path d="M-13-13q0-4 5-4M7-11q2-4 4-3" fill="none" stroke="#d6e471" stroke-width="3"/></g>
+<g id="bolt">
+<circle cx="0" cy="0" r="3.8" fill="#ce973a" stroke="#583b2b" stroke-width="1.6"/>
+<circle cx="-1" cy="-1" r="1.8" fill="#fffae7" stroke="none"/></g>
+</defs>
+<ellipse cx="129" cy="198" rx="122" ry="30" fill="url(#groundshade)" stroke="none"/>
+<ellipse cx="118" cy="191" rx="108" ry="27" fill="url(#groundshade)" stroke="none"/>
+<g transform="translate(98 201)">
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="-35" y="-8" width="65" height="21" rx="6" fill="#ad845c" stroke="#73503a" stroke-width="2.2"/>
+<rect x="-35" y="-15" width="65" height="23" rx="6" fill="#e1bc8e" stroke="#805d42" stroke-width="2.2"/>
+<path d="M-28-10H23" fill="none" stroke="#fae6b2" stroke-width="3.3"/></g></g>
+<g transform="translate(115 224)">
+<ellipse cx="0" cy="0" rx="20" ry="6" fill="#cfb793" stroke="#947452" stroke-width="1.8"/>
+<ellipse cx="30" cy="2" rx="8" ry="4" fill="#ecd0a0" stroke="#947452" stroke-width="1.7"/>
+<ellipse cx="-35" cy="-8" rx="10" ry="5" fill="#dcba8d" stroke="#916e49" stroke-width="1.8"/></g>
+<g transform="translate(53 211)">
+<path d="M-8 1l-6-9m11 7l4-13M7-1l6-8" fill="none" stroke="#6a9c39" stroke-width="4"/></g>
+<g transform="matrix(1 0.165 0 1 30 186)">
+<rect x="0" y="-96" width="151" height="96" rx="1" fill="url(#shopWall)" stroke="#493537" stroke-width="3.6"/></g>
+<g transform="matrix(1 -0.52 0 1 181 210.915)">
+<rect x="0" y="-96" width="48" height="96" rx="1" fill="#a08051" stroke="#493537" stroke-width="3.6"/></g>
+<g transform="matrix(1 0.165 -1 0.52 78 65.04)">
+<rect x="0" y="0" width="151" height="48" rx="1" fill="#ffd77f" stroke="#493537" stroke-width="3.6"/></g>
+<g transform="matrix(1 0.165 0 1 30 186)">
+<rect x="0" y="-10" width="151" height="10" rx="1" fill="url(#plinth)" stroke="#493537" stroke-width="2.7"/>
+<path d="M3 -92H148" fill="none" stroke="#60352b3a" stroke-width="8"/></g>
+<g transform="matrix(1 -0.52 0 1 181 210.915)">
+<rect x="0" y="-10" width="48" height="10" rx="1" fill="url(#plinth)" stroke="#493537" stroke-width="2.7"/></g>
+<g transform="matrix(1 -0.52 0 1 181 210.915)">
+<g transform="translate(8 -64)">
+<rect x="0" y="0" width="30" height="39" rx="4" fill="#c7e9c6" stroke="#493537" stroke-width="2.7"/>
+<rect x="4" y="4" width="22" height="31" rx="2" fill="url(#glass)" stroke="#674538" stroke-width="1.5"/>
+<path d="M7 22.62l8.1 -13.65" fill="none" stroke="#fffae7ad" stroke-width="3"/>
+<path d="M15 4V35M4 19.5H26" fill="none" stroke="#c7e9c6" stroke-width="3"/>
+<rect x="-3" y="37" width="36" height="5" rx="2" fill="#c7e9c6" stroke="#493537" stroke-width="2"/></g>
+<path d="M5-79H43" fill="none" stroke="#116d69" stroke-width="4"/></g>
+<g transform="matrix(1 0.165 0 1 30 186)">
+<g transform="translate(96 -1)">
+<path d="M0 0V-47a20 20 0 0 1 40 0V0Z" fill="#b45031" stroke="#493537" stroke-width="3"/>
+<path d="M10 -3v-41" fill="none" stroke="#49353784" stroke-width="1.6"/>
+<path d="M20 -3v-41" fill="none" stroke="#49353784" stroke-width="1.6"/>
+<path d="M30 -3v-41" fill="none" stroke="#49353784" stroke-width="1.6"/>
+<circle cx="20" cy="-47" r="9.2" fill="url(#glass)" stroke="#fff1bc" stroke-width="2.7"/>
+<circle cx="30" cy="-24.12" r="3.1" fill="#ffd050" stroke="#493537" stroke-width="1.5"/>
+<rect x="-4" y="-2" width="48" height="6" rx="2" fill="#cc9d7a" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="translate(11 -65)">
+<rect x="0" y="0" width="71" height="47" rx="4" fill="#ffe9a7" stroke="#493537" stroke-width="2.7"/>
+<rect x="4" y="4" width="63" height="39" rx="2" fill="url(#glass)" stroke="#674538" stroke-width="1.5"/>
+<path d="M7 27.26l19.17 -16.45" fill="none" stroke="#fffae7ad" stroke-width="3"/>
+<rect x="-3" y="45" width="77" height="5" rx="2" fill="#ffe9a7" stroke="#493537" stroke-width="2"/></g>
+<path d="M47-61V-24" fill="none" stroke="#ffe9a7" stroke-width="4"/></g>
+<g transform="matrix(1 0.165 0 1 24 92)">
+<rect x="0" y="-12" width="161" height="12" rx="1" fill="#4874b6" stroke="#493537" stroke-width="3.5"/></g>
+<g transform="matrix(1 -0.52 0 1 185 118.565)">
+<rect x="0" y="-12" width="55" height="12" rx="1" fill="#154e57" stroke="#493537" stroke-width="3.5"/></g>
+<g transform="matrix(1 0.165 -1 0.52 79 51.4)">
+<rect x="0" y="0" width="161" height="55" rx="1" fill="#81bde7" stroke="#493537" stroke-width="3.5"/></g>
+<g transform="matrix(1 0.165 0 1 24 92)">
+<path d="M3 -9H152" fill="none" stroke="#fffae786" stroke-width="2.8"/></g>
+<g transform="translate(124 59) scale(1.1)">
+<path d="M-32 19Q-54 57-84 26Q-105 5-81-23Q-64-48-34-22Z" fill="url(#ear)" stroke="#293541" stroke-width="3.8"/>
+<path d="M-46 15Q-60 39-77 20Q-94 1-71-17Q-59-26-47-13Z" fill="url(#lobe)" stroke="#38608c" stroke-width="2.5"/>
+<g transform="scale(-1 1)">
+<path d="M-32 19Q-54 57-84 26Q-105 5-81-23Q-64-48-34-22Z" fill="url(#ear)" stroke="#293541" stroke-width="3.8"/>
+<path d="M-46 15Q-60 39-77 20Q-94 1-71-17Q-59-26-47-13Z" fill="url(#lobe)" stroke="#38608c" stroke-width="2.5"/></g>
+<path d="M-43 26Q-70-17-21-35Q-11-44 0-35Q12-47 25-35Q66-19 47 30Z" fill="url(#blueElephant)" stroke="#293541" stroke-width="3.8"/>
+<path d="M-54-7H52" fill="none" stroke="#493537" stroke-width="8"/>
+<path d="M-54-8H52" fill="none" stroke="#db983f" stroke-width="4"/>
+<g style="transform-box:fill-box;transform-origin:20% 5%;animation-name:trunk;animation-duration:4.6s;animation-timing-function:ease-in-out;animation-delay:0s" class="work trunk">
+<path d="M-10 6Q-15 47 29 43Q62 38 53 12L37 15Q45 28 27 28Q10 27 13 6Z" fill="url(#trunk2)" stroke="#293541" stroke-width="3.2"/>
+<path d="M-3 23L6 20M6 33L11 28M18 37L21 33M30 37L29 33" fill="none" stroke="#355e91" stroke-width="2.5"/>
+<g transform="translate(46 15) rotate(-22)">
+<ellipse cx="0" cy="0" rx="10" ry="5" fill="#446396" stroke="#294770" stroke-width="2.5"/></g></g>
+<g transform="translate(-25 -4) scale(0.93)">
+<use href="#lensc98e43"/></g>
+<g transform="translate(25 -4) scale(0.93)">
+<use href="#lensc98e43"/></g>
+<g transform="translate(-37 -16) scale(0.73)">
+<g style="transform-box:fill-box;transform-origin:center;animation-name:spark;animation-duration:2s;animation-timing-function:ease-in-out;animation-delay:0s" class="work spark">
+<path d="M0-12Q1-2 9 0Q1 2 0 12Q-2 2-9 0Q-1-2 0-12Z" fill="#fffeba" stroke="#ef961b" stroke-width="1.8"/></g></g>
+<g transform="translate(30 -3) scale(0.5)">
+<g style="transform-box:fill-box;transform-origin:center;animation-name:spark;animation-duration:2s;animation-timing-function:ease-in-out;animation-delay:-1.1s" class="work spark">
+<path d="M0-12Q1-2 9 0Q1 2 0 12Q-2 2-9 0Q-1-2 0-12Z" fill="#fffeba" stroke="#ef961b" stroke-width="1.8"/></g></g></g>
+<g transform="matrix(1 0.165 0 1 18 122)">
+<path d="M0 0H167l10-17H10Z" fill="#fff2ca" stroke="#493537" stroke-width="3"/>
+<path d="M0 0h18.56l10-17h-18.56Z" fill="#60a1d6" stroke="none"/>
+<path d="M0 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#27639b" stroke="#493537" stroke-width="2.4"/>
+<path d="M18.56 0h18.56l10-17h-18.56Z" fill="#fff2ca" stroke="none"/>
+<path d="M18.56 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#fff2ca" stroke="#493537" stroke-width="2.4"/>
+<path d="M37.11 0h18.56l10-17h-18.56Z" fill="#60a1d6" stroke="none"/>
+<path d="M37.11 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#27639b" stroke="#493537" stroke-width="2.4"/>
+<path d="M55.67 0h18.56l10-17h-18.56Z" fill="#fff2ca" stroke="none"/>
+<path d="M55.67 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#fff2ca" stroke="#493537" stroke-width="2.4"/>
+<path d="M74.22 0h18.56l10-17h-18.56Z" fill="#60a1d6" stroke="none"/>
+<path d="M74.22 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#27639b" stroke="#493537" stroke-width="2.4"/>
+<path d="M92.78 0h18.56l10-17h-18.56Z" fill="#fff2ca" stroke="none"/>
+<path d="M92.78 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#fff2ca" stroke="#493537" stroke-width="2.4"/>
+<path d="M111.33 0h18.56l10-17h-18.56Z" fill="#60a1d6" stroke="none"/>
+<path d="M111.33 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#27639b" stroke="#493537" stroke-width="2.4"/>
+<path d="M129.89 0h18.56l10-17h-18.56Z" fill="#fff2ca" stroke="none"/>
+<path d="M129.89 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#fff2ca" stroke="#493537" stroke-width="2.4"/>
+<path d="M148.44 0h18.56l10-17h-18.56Z" fill="#60a1d6" stroke="none"/>
+<path d="M148.44 0h18.56v5a9.28 6 0 0 1 -18.56 0Z" fill="#27639b" stroke="#493537" stroke-width="2.4"/>
+<path d="M0 0l10-17h167L167 0" fill="none" stroke="#493537" stroke-width="3"/></g>
+<g transform="translate(153 154)">
+<g style="transform-box:fill-box;transform-origin:50% 0;animation-name:bell;animation-duration:3.2s;animation-timing-function:ease-in-out;animation-delay:0s" class="work bell">
+<path d="M0-10V5" fill="none" stroke="#493537" stroke-width="2.4"/>
+<circle cx="0" cy="8" r="4" fill="url(#brass)" stroke="#493537" stroke-width="2"/>
+<path d="M-10 6Q-8-6 0-6Q8-6 10 6Z" fill="url(#brass)" stroke="#493537" stroke-width="2"/></g></g>
+<g transform="translate(15 196) scale(0.95)">
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="24" rx="1" fill="url(#crateWood)" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<rect x="0" y="-24" width="13" height="24" rx="1" fill="#b37036" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 0.165 -1 0.52 13 -30.76)">
+<rect x="0" y="0" width="36" height="13" rx="1" fill="#ffd778" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="translate(8 -32)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(17 -31)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(26 -30)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(35 -29)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(13 -27)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(22 -26)">
+<use href="#produceed5a44"/></g>
+<g transform="translate(31 -25)">
+<use href="#produceed5a44"/></g>
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="6" rx="1" fill="#faca71" stroke="#493537" stroke-width="2"/>
+<path d="M4-16L31-3M4-3L31-16" fill="none" stroke="#9d5621" stroke-width="2.6"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<path d="M1-17H12" fill="none" stroke="#874225" stroke-width="1.8"/></g></g>
+<g transform="translate(55 207) scale(0.93)">
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="24" rx="1" fill="url(#crateWood)" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<rect x="0" y="-24" width="13" height="24" rx="1" fill="#b37036" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 0.165 -1 0.52 13 -30.76)">
+<rect x="0" y="0" width="36" height="13" rx="1" fill="#ffd778" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="translate(8 -32)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(17 -31)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(26 -30)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(35 -29)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(13 -27)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(22 -26)">
+<use href="#produce9aca46"/></g>
+<g transform="translate(31 -25)">
+<use href="#produce9aca46"/></g>
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="6" rx="1" fill="#faca71" stroke="#493537" stroke-width="2"/>
+<path d="M4-16L31-3M4-3L31-16" fill="none" stroke="#9d5621" stroke-width="2.6"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<path d="M1-17H12" fill="none" stroke="#874225" stroke-width="1.8"/></g></g>
+<g transform="translate(85 221) scale(0.79)">
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="24" rx="1" fill="url(#crateWood)" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<rect x="0" y="-24" width="13" height="24" rx="1" fill="#b37036" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="matrix(1 0.165 -1 0.52 13 -30.76)">
+<rect x="0" y="0" width="36" height="13" rx="1" fill="#ffd778" stroke="#493537" stroke-width="2.4"/></g>
+<g transform="translate(8 -32)">
+<use href="#produceffab40"/></g>
+<g transform="translate(17 -31)">
+<use href="#produceffab40"/></g>
+<g transform="translate(26 -30)">
+<use href="#produceffab40"/></g>
+<g transform="translate(35 -29)">
+<use href="#produceffab40"/></g>
+<g transform="translate(13 -27)">
+<use href="#produceffab40"/></g>
+<g transform="translate(22 -26)">
+<use href="#produceffab40"/></g>
+<g transform="translate(31 -25)">
+<use href="#produceffab40"/></g>
+<g transform="matrix(1 0.165 0 1 0 0)">
+<rect x="0" y="-24" width="36" height="6" rx="1" fill="#faca71" stroke="#493537" stroke-width="2"/>
+<path d="M4-16L31-3M4-3L31-16" fill="none" stroke="#9d5621" stroke-width="2.6"/></g>
+<g transform="matrix(1 -0.52 0 1 36 5.94)">
+<path d="M1-17H12" fill="none" stroke="#874225" stroke-width="1.8"/></g></g>
+<g transform="translate(205 209) scale(1.08)">
+<use href="#leaves"/></g>
+<g transform="translate(192 198) rotate(-6) scale(0.55)">
+<path d="M-36-35Q0-124 36-35" fill="none" stroke="#493537" stroke-width="12"/>
+<path d="M-36-35Q0-124 36-35" fill="none" stroke="#fbb848" stroke-width="6"/>
+<g transform="translate(-24 -34)">
+<circle cx="0" cy="-8" r="17" fill="#ef5945" stroke="#493537" stroke-width="3.1"/>
+<path d="M0-23Q-6-37-12-36" fill="none" stroke="#493537" stroke-width="4"/>
+<path d="M-2-26Q3-45 19-38Q14-25-2-26Z" fill="#6ebf53" stroke="#493537" stroke-width="2.5"/></g>
+<g transform="translate(12 -29) rotate(18)">
+<path d="M-11 0Q-16-37 0-51Q16-51 14-3Z" fill="url(#brass)" stroke="#493537" stroke-width="3.1"/>
+<path d="M-8-36L4-30M-7-22L5-16" fill="none" stroke="#b77529" stroke-width="3"/></g>
+<path d="M-40-37H40L33-6Q0 1-33-6Z" fill="url(#cart)" stroke="#493537" stroke-width="3.8"/>
+<rect x="-43" y="-40" width="86" height="10" rx="4" fill="#fff1bc" stroke="#493537" stroke-width="3.1"/>
+<path d="M-21-26L-18-12M-1-26V-11M18-26L15-12" fill="none" stroke="#b26326" stroke-width="5"/></g>
+<g transform="translate(53 98) scale(0.72)">
+<use href="#bolt"/></g>
+<g transform="translate(77 102) scale(0.72)">
+<use href="#bolt"/></g>
+<g transform="translate(101 106) scale(0.72)">
+<use href="#bolt"/></g>
+<g transform="translate(125 110) scale(0.72)">
+<use href="#bolt"/></g>
+<g transform="translate(149 114) scale(0.72)">
+<use href="#bolt"/></g>
+</svg>

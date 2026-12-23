@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+<title>Springvand</title>
+<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes foam{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes water{0%,100%{transform:scaleY(.9)}50%{transform:scaleY(1.05)}}</style>
+<defs>
+<linearGradient id="spray" x2="0" y2="1">
+<stop offset="0%" stop-color="#dcffff"/>
+<stop offset="100%" stop-color="#6bcedb"/></linearGradient>
+<radialGradient id="groundshade" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#26412885"/>
+<stop offset="33%" stop-color="#28473070"/>
+<stop offset="67%" stop-color="#35513442"/>
+<stop offset="100%" stop-color="#42603a00"/></radialGradient>
+<linearGradient id="stone" x2="1" y2="0">
+<stop offset="0%" stop-color="#cecbae"/>
+<stop offset="50%" stop-color="#fff4d7"/>
+<stop offset="100%" stop-color="#9ea2a8"/></linearGradient>
+<linearGradient id="pool" x2="0" y2="1">
+<stop offset="0%" stop-color="#158fae"/>
+<stop offset="100%" stop-color="#59e2df"/></linearGradient>
+<linearGradient id="waterSpout" x2="0" y2="1">
+<stop offset="0%" stop-color="#71e6ec"/>
+<stop offset="100%" stop-color="#42b9e2"/></linearGradient>
+</defs>
+<ellipse cx="129" cy="210" rx="119" ry="32" fill="url(#groundshade)" stroke="none"/>
+<g transform="translate(128 176)">
+<path d="M-107 0v24a107 31.03 0 0 0 214 0V0Z" fill="url(#stone)" stroke="#493537" stroke-width="3.8"/>
+<ellipse cx="0" cy="0" rx="107" ry="31.03" fill="#f7f4df" stroke="#493537" stroke-width="3.8"/>
+<ellipse cx="0" cy="0" rx="89.88" ry="21.935" fill="url(#pool)" stroke="#2d6c84" stroke-width="3"/>
+<ellipse cx="0" cy="3" rx="66.34" ry="14.98" fill="none" stroke="#d2fff5" stroke-width="2.4"/></g>
+<g transform="translate(128 180)">
+<ellipse cx="0" cy="0" rx="35" ry="11" fill="#899fa4" stroke="#493537" stroke-width="3.8"/>
+<path d="M-29 0Q-6-32-19-78H19Q5-28 29 0Q0 14-29 0Z" fill="url(#stone)" stroke="#493537" stroke-width="3.8"/>
+<path d="M-2-12V-55" fill="none" stroke="#fffae7" stroke-width="6"/></g>
+<g transform="translate(128 105)">
+<path d="M-47 0v15a47 13.63 0 0 0 94 0V0Z" fill="url(#stone)" stroke="#493537" stroke-width="3.8"/>
+<ellipse cx="0" cy="0" rx="47" ry="13.63" fill="#f7f4df" stroke="#493537" stroke-width="3.8"/>
+<ellipse cx="0" cy="0" rx="39.48" ry="9.635" fill="url(#pool)" stroke="#2d6c84" stroke-width="3"/>
+<ellipse cx="0" cy="3" rx="29.14" ry="6.58" fill="none" stroke="#d2fff5" stroke-width="2.4"/></g>
+<g transform="translate(128 0)">
+<g transform="scale(1 1)">
+<path d="M18 105Q75 108 73 175L66 175Q64 115 18 115Z" fill="url(#spray)" stroke="#307f9a" stroke-width="2.6"/>
+<g style="transform-box:fill-box;transform-origin:center;animation-name:foam;animation-duration:1.8s;animation-timing-function:ease-in-out;animation-delay:0s" class="work foam">
+<path d="M54 178Q56 169 66 174Q70 161 76 174Q87 166 87 178" fill="none" stroke="#fffae7" stroke-width="6"/>
+<circle cx="87" cy="151" r="3.8" fill="#fffae7" stroke="none"/>
+<circle cx="89" cy="161" r="3" fill="#fffae7" stroke="none"/></g></g>
+<g transform="scale(-1 1)">
+<path d="M18 105Q75 108 73 175L66 175Q64 115 18 115Z" fill="url(#spray)" stroke="#307f9a" stroke-width="2.6"/>
+<g style="transform-box:fill-box;transform-origin:center;animation-name:foam;animation-duration:1.8s;animation-timing-function:ease-in-out;animation-delay:-0.7s" class="work foam">
+<path d="M54 178Q56 169 66 174Q70 161 76 174Q87 166 87 178" fill="none" stroke="#fffae7" stroke-width="6"/>
+<circle cx="87" cy="151" r="3.8" fill="#fffae7" stroke="none"/>
+<circle cx="89" cy="161" r="3" fill="#fffae7" stroke="none"/></g></g></g>
+<g style="transform-box:fill-box;transform-origin:center bottom;animation-name:water;animation-duration:2.2s;animation-timing-function:ease-in-out;animation-delay:0s" class="work water">
+<path d="M118 106Q118 69 84 70Q74 45 110 56Q98 25 128 15Q155 24 145 56Q180 42 173 70Q141 65 139 106Z" fill="url(#waterSpout)" stroke="#216782" stroke-width="3.8"/>
+<path d="M126 94Q128 61 118 42M120 32L124 28" fill="none" stroke="#fffae7" stroke-width="5"/>
+<ellipse cx="82" cy="84" rx="5" ry="8" fill="#75eaf5" stroke="#357e9b" stroke-width="2.6"/>
+<ellipse cx="176" cy="82" rx="5" ry="8" fill="#75eaf5" stroke="#357e9b" stroke-width="2.6"/>
+<ellipse cx="97" cy="34" rx="4" ry="7" fill="#75ddee" stroke="#357e9b" stroke-width="2.4"/>
+<ellipse cx="162" cy="31" rx="4" ry="7" fill="#75ddee" stroke="#357e9b" stroke-width="2.4"/></g>
+</svg>

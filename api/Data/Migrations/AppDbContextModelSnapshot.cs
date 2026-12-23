@@ -407,6 +407,146 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityFriendship", b =>
+                {
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Accepted")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("SenderId", "RecipientId");
+
+                    b.HasIndex("RecipientId");
+
+                    b.ToTable("city_friendships", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_friendships_distinct", "\"SenderId\" <> \"RecipientId\"");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityGift", b =>
+                {
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("SenderId", "RecipientId", "Day");
+
+                    b.HasIndex("RecipientId");
+
+                    b.ToTable("city_gifts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_gifts_valid", "\"Quantity\" > 0 AND \"SenderId\" <> \"RecipientId\"");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityLot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BuyerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Price")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SellerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId");
+
+                    b.HasIndex("SellerId");
+
+                    b.HasIndex("ClosedAtUtc", "CreatedAtUtc");
+
+                    b.ToTable("city_lots", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_lots_buyer", "\"BuyerId\" IS NULL OR (\"ClosedAtUtc\" IS NOT NULL AND \"SellerId\" <> \"BuyerId\")");
+
+                            t.HasCheckConstraint("ck_city_lots_positive", "\"Quantity\" > 0 AND \"Price\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Districts")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Ranked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowCard")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("StateJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserSub")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserSub")
+                        .IsUnique();
+
+                    b.ToTable("city_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityReceipt", b =>
+                {
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("CityId", "OperationId");
+
+                    b.ToTable("city_receipts", (string)null);
+                });
+
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ClassroomAssignment", b =>
                 {
                     b.Property<Guid>("QuestId")
@@ -6253,6 +6393,59 @@ namespace Mercantec.Tech.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("NotionPageId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityFriendship", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityGift", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityLot", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("BuyerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.CityReceipt", b =>
+                {
+                    b.HasOne("Mercantec.Tech.Api.Data.Entities.CityProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Mercantec.Tech.Api.Data.Entities.ClassroomAssignment", b =>

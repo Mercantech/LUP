@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Åben kasse</title>
+<path d="M10 19L32 10L54 19V48L32 59L10 48Z" fill="#d88440"/>
+<path d="M10 19L32 10L54 19L32 30Z" fill="#955434" stroke-width="2.8"/>
+<path d="M32 10V30" stroke-width="2.6"/>
+<path d="M10 19L32 30V59L10 48Z" fill="#f3aa50"/>
+<path d="M10 19L6 12L27 4L32 10ZM32 10L37 4L58 12L54 19Z" fill="#ffda86" stroke-width="3"/>
+<path d="M10 19L32 30L25 40L3 29ZM54 19L32 30L39 40L61 29Z" fill="#ffcf72" stroke-width="3.3"/>
+<path d="M11 24L24 31M42 31L53 25M15 42L24 46" stroke="#ffedaf" stroke-width="2.6"/>
+</svg>

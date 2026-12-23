@@ -275,6 +275,30 @@ export function browserSeed({ guest = false, pupil = false, theme = 'light' } = 
 }
 
 // Anchor the timetable, submissions and school periods to the same clock as the browser.
+function cityView() {
+  const tiles = Array.from({ length: 12 }, (_, x) => ({ x, y: 4, kind: 'road' }));
+  for (const [kind, cells] of Object.entries({
+    road: [[4, 5], [4, 6], [6, 5], [6, 6]],
+    tree: [[0, 1], [1, 0], [8, 1], [11, 0], [1, 6], [9, 6], [10, 7]],
+    flower: [[3, 0], [7, 0], [2, 6], [5, 5], [11, 6]],
+    fountain: [[5, 6]]
+  })) for (const [x, y] of cells) tiles.push({ x, y, kind });
+  const buildings = [0, 1, 2].map(id => ({
+    id, x: 1 + id * 4, y: 2, hired: true, level: id === 1 ? 3 : 2,
+    bonusTicks: id === 1 ? 36 * 60 * 10_000_000 : 0, workUnits: (id + 1) * 4_000_000_000
+  }));
+  return {
+    subject: T, cityId: fixtureId(990), name: 'Underviser QA', showCard: true, ranked: true,
+    bonusesLeft: 2, holds: [{ id: H, name: workspace.name }], serverTime: stamp,
+    state: {
+      revision: 15, coins: 2740, totalEarned: 3540, districts: 1, buildings, tiles,
+      inventory: [20, 25, ...Array(10).fill(0)], reserved: Array(12).fill(0),
+      produced: [500, 320, 295, ...Array(9).fill(0)], weekProduction: 4840, week: 20261109,
+      calculatedAt: stamp, activeUntil: '2026-11-10T09:00:00.000Z', bonusDay: 20261109, bonusesToday: 1
+    }
+  };
+}
+
 function pupilOverview(captureTime) {
   const now = new Date(captureTime).getTime();
   const at = minutes => new Date(now + minutes * 60_000).toISOString();
@@ -540,6 +564,12 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
   let temporaryDisplay = false;
   return async (url, method = 'GET', body = null) => {
     const { pathname, searchParams } = new URL(url, 'http://fixture.invalid');
+    if (scenarioId === 'lup-city') {
+      if ((method === 'POST' && pathname === '/api/city/open') || (method === 'GET' && pathname === '/api/city/me'))
+        return json(cityView());
+      if (method === 'GET' && pathname === '/api/city/card')
+        return json({ showCard: true, coins: 2740, income: 18514, used: 45, capacity: 200 });
+    }
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());
     if (scenarioId === 'eval-forgreninger' && method === 'GET' && pathname === '/api/teacher/eval/templates/sti42')
@@ -836,6 +866,7 @@ export function fixtureResponse(urlLike, method = 'GET') {
       memberCount: 18, teamCount: i ? 0 : 6, challengeCount: i ? 8 : 10
     })) });
   if (p === 'me/home-game') return json(homeGame.homeGameFixture());
+  if (p === 'city/card') return json({ showCard: false });
   if (p === 'badges/mine') return json({ holds: [], entries: [{
     id: fixtureId(895), badgeId: 'playtest', rank: 2, status: 'earned', updatedUtc: stamp,
     evidence: 'Du testede prototypen med tre spillere og brugte deres observationer til at forbedre styringen.',

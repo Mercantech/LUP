@@ -16,6 +16,7 @@ using Mercantec.Tech.Api.Integrations.Azure;
 using Mercantec.Tech.Api.KnowledgeChecks;
 using Mercantec.Tech.Api.Learning;
 using Mercantec.Tech.Api.Notebooks;
+using Mercantec.Tech.Api.Services;
 using Mercantec.Tech.Api.Storage;
 using Mercantec.Tech.Api.Wordle;
 using Microsoft.AspNetCore.Authentication;
@@ -53,6 +54,7 @@ builder.Services.AddScoped<FileAuthorization>();
 builder.Configuration["Wordle:ScheduleKey"] = QaIdentities.ServiceKey;
 builder.Configuration["DailyGames:ScheduleKey"] = QaIdentities.ServiceKey;
 builder.Services.AddWordle();
+builder.Services.AddCity();
 builder.Services.AddLiveQuiz();
 var calendarQa = Environment.GetEnvironmentVariable("NOTEBOOK_BROWSER_QA_CALENDAR") == "1";
 if (calendarQa)
@@ -89,8 +91,8 @@ app.Use(async (context, next) =>
     { context.Response.StatusCode = 403; return; }
     await next();
 });
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapGet("/_qa/health", () => Results.Json(new { status = "ok", fixture = "fictional-notebook-browser-qa" }));
 if (calendarQa)

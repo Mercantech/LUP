@@ -1,0 +1,59 @@
+<div class="sheet-body">
+    <div class="heading">
+        <h2>Kvarterer</h2>
+        <b>@CityRules.Milestones(S) af @(CityCatalog.Districts.Count * 4) milepæle</b>
+    </div>
+    @for (int index = 0; index < CityCatalog.Districts.Count; index++)
+    {
+        var district = index;
+        var def = CityCatalog.Districts[district];
+        var unlocked = district < S.Districts;
+        <section class="district">
+            <div class="street" style="--village:url('/images/city/district-@(district).svg')">
+                @foreach (var id in Enumerable.Range(district*3,3))
+                {
+                    <img src="@Art(id)" alt="@BuildingName(id)" />
+                }
+            </div>
+            <div class="grow">
+                <h3>@def.Name</h3>
+                <span>@string.Join(", ", CityCatalog.Buildings.Skip(district * 3).Take(3).Select(b => b.Character))</span>
+                @if (unlocked)
+                {
+                    @foreach (var m in Milestones.Skip(district * 4).Take(4))
+                    {
+                        <div class="goal">
+                            <span>@m.Name</span>
+                            <progress max="@m.Target" value="@Math.Min(m.Value,m.Target)" aria-label="@m.Name"></progress>
+                            <span>@Number(Math.Min(m.Value,m.Target)) / @Number(m.Target)</span>
+                        </div>
+                    }
+                    <button @onclick="() => OpenDistrict.InvokeAsync(district)">Vis kvarter</button>
+                }
+                else
+                {
+                    <p>Hyr alle tre figurer i @DistrictName(district-1). Producér @Number(def.RequiredProduction) @ItemName(district*3 - 2) i det kvarter.</p>
+                    @if (district == S.Districts)
+                    {
+                        var reason = CityRules.UnlockError(S);
+                        <button class="primary" disabled="@(Game.Busy || reason is not null)" @onclick="Unlock">Åbn for @Number(def.Cost) bymønter</button>
+                        @if (reason is not null) { <small>@reason</small> }
+                    }
+                    else { <strong><UiIcon Name="lock" /> @Number(def.Cost) bymønter</strong> }
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    [Parameter] public EventCallback<int> OpenDistrict { get; set; }
+    private CityState S => Game.State;
+    private IReadOnlyList<CityMilestone> Milestones => CityRules.Achievements(S);
+
+    private async Task Unlock()
+    {
+        if (await Game.Act(new("unlock"))) await OpenDistrict.InvokeAsync(S.Districts - 1);
+    }
+}

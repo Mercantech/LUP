@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Forseglet kasse</title>
+<path d="M6 17L31 5L56 17V45L31 57L6 45Z" fill="#db853e"/>
+<path d="M6 17L31 29V57L6 45Z" fill="#f5a94b"/>
+<path d="M6 17L31 5L56 17L31 29Z" fill="#ffcf74"/>
+<path d="M14 13L39 25V35L47 31V21L22 9Z" fill="#fff1c1" stroke-width="2.6"/>
+<path d="M11 26V40L18 43" fill="none" stroke="#ffde8d" stroke-width="3"/>
+<path d="M46 30Q53 35 60 35V41Q59 55 46 61Q33 55 32 41V35Q39 35 46 30Z" fill="#33b4a1"/>
+<path d="M39 44L44 49L53 39" stroke="#fff4d8" stroke-width="4.3" fill="none"/>
+</svg>

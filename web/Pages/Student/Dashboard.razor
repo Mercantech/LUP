@@ -213,6 +213,10 @@ else
             </div>
         </div>
 
+        @if (!ViewAs.IsActive)
+        {
+            <Mercantec.Tech.Web.Components.CityGame.CityShortcut @key="Auth.Subject" />
+        }
         @if (!ViewAs.IsActive && (Favorites.Items.Count > 0 || Favorites.Error is not null))
         {
             <FavoriteShortcutsPanel />

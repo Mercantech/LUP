@@ -1,0 +1,8 @@
+/* Hallmark | LUP dashboard integration. */
+.city-shortcut {display:flex;align-items:center;gap:.8rem 1.4rem;flex-wrap:wrap;background:var(--green-tint);color:var(--ink);border:1px solid var(--rule);border-radius:1rem;margin:1rem 0;padding:.6rem 1.25rem;text-decoration:none}
+.city-shortcut span{display:grid;min-width:0;gap:.18rem}
+.city-shortcut strong{display:flex;align-items:center;gap:.35rem;margin-left:auto}
+.city-shortcut strong ::deep svg{width:1rem;height:1rem}
+.city-shortcut:hover strong{text-decoration:underline}
+.city-shortcut:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:550px){.city-shortcut{gap:.7rem;padding:.75rem}.city-shortcut img{width:52px;height:auto}.city-shortcut>span{flex:1 1 11rem}}

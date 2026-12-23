@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+<title>Blomsterbed</title>
+<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}</style>
+<defs>
+<linearGradient id="terracotta" x2="0" y2="1">
+<stop offset="0%" stop-color="#d7783f"/>
+<stop offset="100%" stop-color="#a04731"/></linearGradient>
+<radialGradient id="groundshade" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#26412885"/>
+<stop offset="33%" stop-color="#28473070"/>
+<stop offset="67%" stop-color="#35513442"/>
+<stop offset="100%" stop-color="#42603a00"/></radialGradient>
+<radialGradient id="shrub" cx="32%" cy="24%" r="80%">
+<stop offset="0%" stop-color="#afd74a"/>
+<stop offset="50%" stop-color="#69b840"/>
+<stop offset="100%" stop-color="#348042"/></radialGradient>
+<g id="leaves">
+<path d="M-25 0Q-30-14-17-12Q-20-23-8-20Q-2-29 8-20Q17-21 17-11Q29-12 25 0Z" fill="url(#shrub)" stroke="#3d5833" stroke-width="2.4"/>
+<path d="M-13-13q0-4 5-4M7-11q2-4 4-3" fill="none" stroke="#d6e471" stroke-width="3"/></g>
+<linearGradient id="petalffdc58" x2="0" y2="1">
+<stop offset="0%" stop-color="#ffdc58"/>
+<stop offset="100%" stop-color="#ff8b31"/></linearGradient>
+<g id="flowerffdc58">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petalffdc58)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+<linearGradient id="petalec6280" x2="0" y2="1">
+<stop offset="0%" stop-color="#ec6280"/>
+<stop offset="100%" stop-color="#d9364d"/></linearGradient>
+<g id="flowerec6280">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petalec6280)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+<linearGradient id="petalf87c45" x2="0" y2="1">
+<stop offset="0%" stop-color="#f87c45"/>
+<stop offset="100%" stop-color="#d9364d"/></linearGradient>
+<g id="flowerf87c45">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petalf87c45)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+<linearGradient id="petalfc6683" x2="0" y2="1">
+<stop offset="0%" stop-color="#fc6683"/>
+<stop offset="100%" stop-color="#d9364d"/></linearGradient>
+<g id="flowerfc6683">
+<path d="M0 0V-25" fill="none" stroke="#315538" stroke-width="6"/>
+<path d="M-1 0Q-16-2-17-16Q-2-13-1 0ZM2 0Q16 0 17-15Q3-14 2 0Z" fill="#7fc339" stroke="#3d6436" stroke-width="2.4"/>
+<path d="M0-20Q-17-21-13-41L-6-34Q-3-45 0-46Q5-44 7-35L15-41Q18-17 0-20Z" fill="url(#petalfc6683)" stroke="#493537" stroke-width="2.4"/>
+<path d="M-8-32Q-8-27-5-26" fill="none" stroke="#fffae7ac" stroke-width="3"/></g>
+</defs>
+<ellipse cx="126" cy="209" rx="111" ry="25" fill="url(#groundshade)" stroke="none"/>
+<g transform="translate(123 201)">
+<path d="M-98-44Q0-8 100-44L77 1Q0 31-77 1Z" fill="url(#terracotta)" stroke="#493537" stroke-width="4.3"/>
+<path d="M-103-52Q0-20 103-52L101-29Q0 7-101-29Z" fill="#ec9851" stroke="#493537" stroke-width="4"/>
+<ellipse cx="0" cy="-52" rx="103" ry="19" fill="#9b582d" stroke="#493537" stroke-width="4.1"/>
+<path d="M-84-30Q-28-10 64-24" fill="none" stroke="#ffcb72" stroke-width="5"/></g>
+<g transform="translate(61 148) scale(1.28)">
+<use href="#leaves"/></g>
+<g transform="translate(178 157) scale(1.35)">
+<use href="#leaves"/></g>
+<g transform="translate(119 149) scale(1.77)">
+<use href="#leaves"/></g>
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation-name:wave;animation-duration:3s;animation-timing-function:ease-in-out;animation-delay:-1s" class="work wave">
+<g transform="translate(89 137) rotate(-14) scale(1.94)">
+<use href="#flowerffdc58"/></g></g>
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation-name:wave;animation-duration:3.7s;animation-timing-function:ease-in-out;animation-delay:0s" class="work wave">
+<g transform="translate(142 140) rotate(14) scale(2.29)">
+<use href="#flowerec6280"/></g></g>
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation-name:wave;animation-duration:4.2s;animation-timing-function:ease-in-out;animation-delay:-1s" class="work wave">
+<g transform="translate(68 158) rotate(-23) scale(1.67)">
+<use href="#flowerf87c45"/></g></g>
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation-name:wave;animation-duration:3.9s;animation-timing-function:ease-in-out;animation-delay:0s" class="work wave">
+<g transform="translate(183 153) rotate(18) scale(1.5)">
+<use href="#flowerffdc58"/></g></g>
+<g transform="translate(121 173) rotate(4) scale(1.99)">
+<use href="#flowerfc6683"/></g>
+<g transform="translate(162 157) scale(1.01)">
+<g transform="translate(0 0)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<g transform="translate(0 0) rotate(60)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<g transform="translate(0 0) rotate(120)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<g transform="translate(0 0) rotate(180)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<g transform="translate(0 0) rotate(240)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<g transform="translate(0 0) rotate(300)">
+<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#fffae7" stroke="#493537" stroke-width="2.2"/></g>
+<circle cx="0" cy="0" r="9" fill="#ffd050" stroke="#493537" stroke-width="2.7"/></g>
+<g transform="translate(67 173) scale(0.76)">
+<use href="#leaves"/></g>
+</svg>

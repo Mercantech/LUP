@@ -1,0 +1,140 @@
+/* Hallmark | LUP City | custom game | playful | a living, editable village. */
+/* Prioritise the playing field and keep the three actions side by side. */
+.city-app {
+    --cc-ink:var(--ink); --cc-soft:var(--muted); --cc-paper:var(--paper); --cc-line:var(--rule);
+    --cc-pine:#154f43; --cc-pine-edge:#10382e; --cc-spring:#24735a; --cc-light:#fffef6;
+    --cc-leaf:light-dark(#e2f1d8,#274039); --cc-leaf-ink:light-dark(#154737,#bef2cb);
+    --cc-shadow:rgb(24 79 60 / .08); --cc-field:color-mix(in srgb,var(--cc-paper) 94%,var(--cc-pine));
+    --cc-warn:light-dark(#903719,#ffb292); --cc-warning:light-dark(#fff0da,#403328);
+    --cc-gold:#ffcd54; --cc-bronze:#b06b16; --cc-sun:#ffe897; --cc-gold-ink:#613910;
+    --cc-focus:var(--blue); --cc-active:light-dark(#25735b,#8fe5ac);
+    color:var(--cc-ink); margin-inline:auto;max-width:76rem;min-width:0;
+    font-variant-numeric:tabular-nums; container-type:inline-size;
+}
+.city-app ::deep * { box-sizing:border-box }
+.city-app ::deep [hidden] {display:none!important}
+.city-app ::deep :is(h1,h2,h3,p) {min-width:0;overflow-wrap:break-word;margin:0;color:inherit;line-height:1.26}
+.city-app ::deep p {max-width:70ch;line-height:1.5}
+.city-app ::deep h1 {font-size:clamp(1.7rem,3.8cqw,2.4rem);font-weight:850;letter-spacing:-.04em}
+.city-app ::deep h2 {font-size:clamp(1.24rem,2.35cqw,1.58rem);font-weight:780;letter-spacing:-.025em}
+.city-app ::deep h3 {font-size:1.08rem;font-weight:750}
+.city-app ::deep :is(.muted,small) {font-size:.86rem;color:var(--cc-soft);display:block;line-height:1.4}
+.city-app ::deep .attention{color:var(--cc-warn)}
+.city-app ::deep .ui-icon {width:1.12em;height:1.12em;flex:none;vertical-align:-.18em}
+.city-app ::deep :is(button,input,select):not(.landscape *) {
+    min-width:0;max-width:100%;margin:0;border:1px solid var(--cc-line);border-radius:.7rem;
+    color:var(--cc-ink);background:var(--cc-paper);box-shadow:none;padding:.55rem .8rem;
+    min-height:2.55rem;font:inherit;font-weight:630;line-height:1.25;cursor:pointer;transform:none;
+    transition:background-color .15s ease, color .15s ease;
+}
+.city-app ::deep button:not(.landscape *) {display:inline-flex;justify-content:center;align-items:center;gap:.45rem}
+.city-app ::deep input:not(.landscape *) {cursor:text;font-weight:500;min-width:0;width:100%}
+.city-app ::deep label{display:grid;gap:.33rem;min-width:0;font-size:.94rem;font-weight:620}
+.city-app ::deep :is(a,button,input,select):focus-visible{outline:3px solid var(--cc-focus);outline-offset:3px}
+.city-app ::deep button:not(.landscape *):enabled:hover {background:var(--cc-leaf);color:var(--cc-leaf-ink)}
+.city-app ::deep :is(button.primary,button[aria-pressed=true]):not(.landscape *):not(.link-name) {
+    background:var(--cc-pine);border-color:var(--cc-pine-edge);color:var(--cc-light);
+}
+.city-app ::deep button.primary:enabled:hover:not(.landscape *) {background:var(--cc-spring);color:var(--cc-light)}
+.city-app ::deep button:not(.landscape *):disabled {cursor:default;opacity:.64}
+.city-app ::deep button.primary:not(.landscape *):disabled {background:var(--cc-field);border-color:var(--cc-line);color:var(--cc-soft);opacity:1}
+.city-app ::deep :is(.row,.heading,.hint,.pay,.employee,.hired,.amount,.entry,.city-actions) {display:flex;align-items:center;gap:.65rem}
+.city-app ::deep .row,.city-app ::deep .heading,.city-app ::deep .entry{flex-wrap:wrap}
+.city-app ::deep .heading {justify-content:space-between}
+.city-app ::deep .heading >div {min-width:0;flex:1}
+.city-app ::deep .grow {flex:1 1 11rem;min-width:0;overflow-wrap:anywhere}
+.city-title,.wallet,.wallet strong,.feedback {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.city-title {justify-content:space-between;gap:.6rem 1rem;margin-bottom:.75rem}
+.city-title a {font-weight:600;font-size:.9rem;color:var(--cc-ink);text-underline-offset:.2em}
+.wallet {margin-left:auto;background:var(--cc-leaf);color:var(--cc-leaf-ink);border-radius:1.5rem;padding:.38rem .85rem .38rem .5rem;font-size:.9rem}
+.wallet strong{gap:.38rem;font-size:1rem}
+.city-app ::deep .coin{display:inline-block;position:relative;width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;background:var(--cc-gold);border-radius:50%;border:2px solid var(--cc-bronze);box-shadow:inset 0 2px var(--cc-sun),0 1px var(--cc-bronze)}
+.city-app ::deep .coin::after{content:"";position:absolute;inset:19% 34%;border-radius:.23em;background:var(--cc-bronze);box-shadow:1px 1px var(--cc-sun)}
+.tabs {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;padding-bottom:.9rem}
+.city-app .tabs button:not(.landscape *) {border-color:transparent;background:transparent;font-size:.95rem;min-height:2.5rem}
+.city-app .tabs button:disabled{opacity:1}
+.city-app ::deep .feedback,.city-app ::deep .hint {justify-content:space-between;gap:.55rem;line-height:1.45;min-height:2.5rem;background:var(--cc-leaf);color:var(--cc-leaf-ink);border-radius:.8rem;margin:0 0 .65rem;padding:.4rem .8rem;overflow-wrap:anywhere}
+.city-app ::deep .feedback.problem {background:var(--cc-warning);color:var(--cc-warn)}
+.city-app ::deep .feedback button:not(.landscape *) {padding:.4rem .55rem;min-height:2rem;font-size:.9rem}
+.city-app ::deep .hint {justify-content:flex-start;background:none;color:var(--cc-soft);font-size:.9rem;padding:.45rem 0;margin:.35rem 0}
+.city-app ::deep .play {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(19.8rem,1fr);align-items:start;gap:1.1rem}
+.city-app ::deep .map-column {min-width:0}
+.city-app ::deep .inspector,.city-app ::deep .sheet-body {
+    display:grid;gap:1rem;min-width:0;background:var(--cc-paper);padding:clamp(.85rem,2cqw,1.5rem);
+    border-radius:1.1rem;border:1px solid var(--cc-line);box-shadow:0 3px 0 var(--cc-shadow)
+}
+.city-app ::deep .inspector {gap:.8rem;align-self:stretch;align-content:start}
+.city-app ::deep button.quiet:not(.landscape *) {min-height:2.15rem;font-size:.88rem;padding:.4rem .65rem}
+.city-app ::deep .process {display:grid;gap:.38rem;border-block:1px solid var(--cc-line);padding-block:.8rem;font-size:.96rem}
+.city-app ::deep .vignette {position:relative;overflow:clip;height:clamp(7.7rem,12cqw,10rem);background:var(--cc-leaf) var(--village) center 82%/cover;border-radius:.9rem;isolation:isolate}
+.city-app ::deep .vignette>img {position:absolute;width:62%;height:98%;left:0;bottom:2%;object-fit:contain;filter:drop-shadow(0 4px 2px var(--cc-shadow))}
+.city-app ::deep .host-portrait {position:absolute;right:5%;bottom:7%;width:45%;max-width:9rem;filter:drop-shadow(0 4px 2px var(--cc-shadow))}
+.city-app ::deep .vignette>span {position:absolute;right:3%;bottom:6%;padding:.32rem .65rem;background:var(--cc-pine);color:var(--cc-light);font-weight:720;font-size:.88rem;border-radius:.7rem;box-shadow:0 2px 0 var(--cc-pine-edge)}
+.city-app ::deep .employee {font-size:.9rem;line-height:1.38}
+.city-app ::deep .employee h3 {margin-bottom:.2rem}
+.city-app ::deep .pay:not(.landscape *) {justify-content:space-between;width:100%;gap:.3rem;font-size:.94rem;text-align:left}
+.city-app ::deep .pay b {display:flex;gap:.4rem;align-items:center}
+.city-app ::deep .hired{color:var(--cc-leaf-ink)}
+.city-app ::deep .city-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.city-app ::deep .city-actions button:not(.landscape *){font-size:.9rem;padding:.58rem .3rem}
+.city-app ::deep .tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.city-app ::deep .tools button:not(.landscape *) {flex-direction:column;gap:.12rem;padding:.4rem .1rem;font-size:.78rem}
+.city-app ::deep .tools :is(img,.ui-icon){width:2.2rem;height:2.2rem}
+.city-app ::deep .tools small {color:inherit}
+.city-app ::deep .chain {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:.58rem}
+.city-app ::deep .link {display:grid;grid-template-rows:1fr auto;gap:.36rem;min-width:0}
+.city-app ::deep .link-name:not(.landscape *) {display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;justify-items:start;text-align:left;overflow-wrap:anywhere;gap:.16rem .6rem;padding:.28rem .3rem;border:0;background:none;font-size:.87rem;font-weight:520}
+.city-app ::deep .link-name img {grid-row:span 2;align-self:center}
+.city-app ::deep .link-name strong{font-size:.95rem}
+.city-app ::deep .link-name span{color:var(--cc-soft)}
+.city-app ::deep .current .link-name span{color:var(--cc-leaf-ink);font-weight:730}
+.city-app ::deep .chain button:not(.link-name){padding:.55rem .25rem;font-size:.94rem;min-height:2.7rem}
+.city-app ::deep .chain .auto:not(.landscape *) {display:grid;justify-content:stretch;gap:.1rem;padding:.32rem .55rem;color:var(--cc-leaf-ink)}
+.city-app ::deep progress {accent-color:var(--cc-active);width:100%;height:.5rem;min-width:0;border:0;border-radius:1rem;overflow:clip;display:block}
+.city-app ::deep progress::-webkit-progress-bar {background:var(--cc-line)}
+.city-app ::deep progress::-webkit-progress-value {background:var(--cc-active)}
+.city-app ::deep .choice {display:flex;align-items:start;gap:.75rem;padding-block:1rem;border-bottom:1px solid var(--cc-line);cursor:pointer}
+.city-app ::deep .choice input[type=checkbox]{width:1.2rem;height:1.2rem;padding:0;min-height:0;flex:none;cursor:pointer;accent-color:var(--cc-active)}
+.city-app ::deep .choice small{font-weight:400;margin-top:.28rem}
+.city-app ::deep .offer-form {display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.55rem;align-items:end}
+.city-app ::deep .entry {border-top:1px solid var(--cc-line);padding-top:.95rem}
+.city-app ::deep .district{display:flex;align-items:center;gap:1.5rem;border-top:1px solid var(--cc-line);padding-top:1rem}
+.city-app ::deep .street {display:flex;align-items:end;flex:0 0 36%;justify-content:center;background:var(--cc-leaf) var(--village) center 78%/cover;padding:.8rem;border-radius:.9rem}
+.city-app ::deep .street img {width:35%;height:auto}
+.city-app ::deep .district .grow{display:grid;gap:.45rem;justify-items:start}
+.city-app ::deep .goal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;align-items:center;font-size:.85rem;width:100%}
+.city-app ::deep .goal span:last-child{text-align:right}
+@container(max-width:850px){
+    .city-app ::deep .play{grid-template-columns:minmax(0,1fr);gap:.8rem}
+    .city-app ::deep .inspector{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+    .city-app ::deep .inspector :is(.heading,.tools,label,p,.row,.vignette){grid-column:1/-1}
+    .city-app ::deep .inspector .city-actions{grid-column:1/-1}
+    .city-app ::deep .offer-form{grid-template-columns:1fr 1fr}
+    .city-app .tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .city-app .tabs button:not(.landscape *){padding:.37rem;font-size:.86rem}
+}
+@container(max-width:570px){
+    .city-app ::deep .inspector {grid-template-columns:minmax(0,1fr);gap:.65rem}
+    .city-app ::deep .vignette {height:6.5rem}
+    .city-app ::deep .host-portrait {max-width:6.7rem}
+    .city-app ::deep .vignette>span {font-size:.77rem}
+    .city-app ::deep .district {display:grid;gap:.8rem}
+    .city-app ::deep .street{max-height:9rem}
+    .city-app ::deep .street img {max-height:8rem}
+    .city-app ::deep .chain{gap:.36rem}
+    .city-app ::deep .chain button:not(.landscape *){padding:.32rem .12rem;font-size:clamp(.73rem,3.2cqw,.9rem)}
+    .city-app ::deep .link-name strong{font-size:clamp(.73rem,3.2cqw,.9rem)}
+    .city-app ::deep .link-name span{display:none}
+    .city-app ::deep .link-name:not(.landscape *){grid-template-columns:1fr;justify-items:center;align-content:start;min-height:2rem;text-align:center}
+    .city-app ::deep .link-name img{grid-row:auto;width:1.75rem;height:1.75rem}
+    .city-app .tabs {gap:.22rem}
+    .city-app .tabs button:not(.landscape *){font-size:clamp(.73rem,3cqw,.87rem);gap:.22rem;padding:.4rem .08rem}
+    .city-title {gap:.5rem}
+    .city-title a {display:none}
+    .wallet strong span:last-child {display:none}
+    .city-app ::deep .heading select {width:100%}
+    .city-app ::deep .hint {font-size:.82rem}
+    .city-app ::deep .entry img{width:44px;height:44px}
+}
+@container(max-width:385px){.tabs ::deep .ui-icon{display:none}.wallet{font-size:.78rem;padding:.3rem .6rem}}
+@media(prefers-reduced-motion:reduce){.city-app ::deep button:not(.landscape *){transition:none}}

@@ -330,3 +330,7 @@
 .social-games-link a { color: var(--ink); }
 .social-games-link a::after { content: ""; position: absolute; inset: 0; }
 .social-games-link:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.city-link .city-row {background:var(--green-tint) url('/images/city/grass.svg');display:flex;align-items:center;justify-content:center;flex:0 0 clamp(6rem,25vw,19rem);padding:.8rem .35rem;align-self:stretch}
+.city-link .city-row img {width:34%;object-fit:contain;align-self:center}
+.city-link .city-row img:nth-child(2) {position:relative;width:42%;margin:0 -6%;z-index:1}
+@media(max-width:550px){.city-link .city-row img:not(:nth-child(2)){display:none}.city-link .city-row img:nth-child(2){width:100%}}

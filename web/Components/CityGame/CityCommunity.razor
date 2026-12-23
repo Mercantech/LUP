@@ -1,0 +1,431 @@
+@implements IDisposable
+
+<section class="sheet-body community" aria-label="@(Scores ? "Ranglister" : "Spillere")" aria-busy="@_loading">
+    @if (_visit is { } visit)
+    {
+        var player = visit.Player;
+        var site = visit.Buildings[_building];
+        <div class="heading">
+            <button type="button" class="quiet" disabled="@Busy" @onclick="Leave">
+                <span class="return"><UiIcon Name="arrow" /></span>@(Scores ? "Ranglisten" : "Spillere")
+            </button>
+            <button type="button" class="quiet" disabled="@Busy" @onclick="Refresh">Opdatér besøg</button>
+        </div>
+        <div class="visiting">
+            <div class="city-map">
+                <CityBoard @ref="_map" Buildings="visit.Buildings" Tiles="visit.Tiles" Selected="_building"
+                           Select="SelectBuilding" DistrictChanged="SelectDistrict" />
+            </div>
+            <div class="host">
+                <h2 tabindex="-1" @ref="_visitTitle">På besøg hos @player.Name</h2>
+                <small>@Districts(player) i byen</small>
+                @switch (player.Relation)
+                {
+                    case "incoming":
+                        <p>@player.Name vil gerne være venner.</p>
+                        <div class="row">
+                            <button type="button" class="primary" disabled="@Busy" @onclick='() => Respond(player, "accept")'>Acceptér</button>
+                            <button type="button" disabled="@Busy" @onclick='() => Respond(player, "decline")'>Afvis</button>
+                        </div>
+                        break;
+                    case "outgoing":
+                        <p>Venneanmodning sendt.</p>
+                        <button type="button" disabled="@Busy" @onclick='() => Respond(player, "remove")'>Træk anmodning tilbage</button>
+                        break;
+                    case "friend":
+                        <h3>Hjælp med produktionen</h3>
+                        <label>Bygning
+                            <select disabled="@Busy" value="@_building" @onchange="PickBuilding">
+                                @foreach (var b in visit.Buildings)
+                                {
+                                    <option value="@b.Id">@BuildingName(b.Id)@(b.BonusTicks > 0 ? " (har bonus)" : "")</option>
+                                }
+                            </select>
+                        </label>
+                        <small>Byen kan stadig modtage @visit.BonusesLeft af 3 bonusser i dag.</small>
+                        @if (site.BonusTicks > 0)
+                        {
+                            <p class="attention">@BuildingName(site.Id) har allerede en bonus. Der er @Duration(site.BonusTicks) tilbage af timen.</p>
+                        }
+                        else if (visit.BonusesLeft == 0)
+                        {
+                            <p>Byen har nået grænsen for bonusser. Højst tre kan være aktive eller på pause ad gangen.</p>
+                        }
+                        else
+                        {
+                            <button type="button" class="primary" disabled="@Busy" @onclick='() => Respond(player, "bonus", _building)'>Giv 20 % ekstra i én time</button>
+                            <small>Tiden tæller kun, mens bygningen arbejder.</small>
+                        }
+                        <h3>Dagens gave</h3>
+                        @if (player.GiftSent)
+                        {
+                            <small>Du har sendt en gave til @player.Name i dag.</small>
+                        }
+                        else
+                        {
+                            <label>Fra dit lager
+                                <select disabled="@Busy" @bind="_gift">
+                                    @foreach (var id in GiftItems(player))
+                                    {
+                                        <option value="@id">@CityLimits.GiftQuantity @ItemName(id) (@Number(Game.State.Inventory[id]) på lager)</option>
+                                    }
+                                </select>
+                            </label>
+                            <button type="button" disabled="@(Busy || Game.State.Inventory[_gift] < CityLimits.GiftQuantity)"
+                                    @onclick='() => Respond(player, "gift", _gift)'>
+                                <UiIcon Name="gift" />Send @CityLimits.GiftQuantity @ItemName(_gift)
+                            </button>
+                            <small>@(Game.State.Inventory[_gift] < CityLimits.GiftQuantity
+                                ? "Du mangler varer på lageret." : "Du kan sende én gave pr. ven om dagen.")</small>
+                        }
+                        @if (_confirmRemove)
+                        {
+                            <p>Vil du afslutte venskabet med @player.Name?</p>
+                            <div class="row">
+                                <button type="button" disabled="@Busy" @onclick='() => Respond(player, "remove")'>Ja, fjern ven</button>
+                                <button type="button" disabled="@Busy" @onclick="() => _confirmRemove = false">Annuller</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="quiet remove" disabled="@Busy" @onclick="() => _confirmRemove = true">Fjern ven</button>
+                        }
+                        break;
+                    default:
+                        <p>Som venner kan I sende varer og hjælpe hinandens bygninger.</p>
+                        <button type="button" class="primary" disabled="@Busy" @onclick='() => Respond(player, "request")'>
+                            <UiIcon Name="people" />Send venneanmodning
+                        </button>
+                        break;
+                }
+                @if (player.Relation != "friend")
+                {
+                    <h3>@BuildingName(site.Id)</h3>
+                    <small>Niveau @site.Level. @(site.Hired ? $"{CityCatalog.Buildings[site.Id].Character} er ansat." : "Bygningen drives manuelt.")</small>
+                }
+            </div>
+        </div>
+    }
+    else if (Scores)
+    {
+        <div class="heading">
+            <h2>Ranglister</h2>
+            <button type="button" class="quiet" disabled="@Busy" @onclick="Refresh">Opdatér</button>
+        </div>
+        <div class="row filters">
+            <label>Rangliste
+                <select @bind="_category" @bind:after="Refresh" disabled="@Busy">
+                    <option value="size">Største by</option>
+                    <option value="production">Højeste produktion</option>
+                    <option value="milestones">Flest milepæle</option>
+                    <option value="weekly">Ugens mest produktive spiller</option>
+                </select>
+            </label>
+            <label>Vis
+                <select @bind="_scope" @bind:after="Refresh" disabled="@Busy">
+                    <option value="all">Alle spillere</option>
+                    <option value="friends">Venner</option>
+                    <option value="hold" disabled="@(Game.View!.Holds.Count == 0)">Eget hold</option>
+                </select>
+            </label>
+            @if (_scope == "hold")
+            {
+                <label>Hold
+                    <select @bind="_hold" @bind:after="Refresh" disabled="@Busy">
+                        @foreach (var hold in Game.View!.Holds)
+                        {
+                            <option value="@hold.Id">@hold.Name</option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>
+        <small>@ScoreRule</small>
+        <label class="choice opt-in">
+            <input type="checkbox" checked="@Game.View!.Ranked" disabled="@Busy" @onchange="SetRanked" />
+            <span>Vis mit profilnavn og min placering på ranglisterne</span>
+        </label>
+        @if (_ranking is { } board)
+        {
+            @if (board.Entries.Count == 0)
+            {
+                <p class="muted">Ingen har en synlig placering her endnu.</p>
+            }
+            else
+            {
+                <ol class="scoreboard" aria-label="Placeringer">
+                    @foreach (var entry in ScoresWithOwn(board))
+                    {
+                        <li @key="entry.CityId" class="@(entry.IsMe ? "me" : "")">
+                            <span class="position">@entry.Rank.</span>
+                            <strong>@entry.Name@(entry.IsMe ? " (dig)" : "")</strong>
+                            <span class="points">@Number(entry.Score)</span>
+                            @if (!entry.IsMe)
+                            {
+                                <button class="quiet" type="button" disabled="@Busy" aria-label="@($"Besøg {entry.Name}")" @onclick="() => Visit(entry.CityId)">Besøg</button>
+                            }
+                        </li>
+                    }
+                </ol>
+            }
+        }
+    }
+    else
+    {
+        <div class="heading">
+            <h2>Spillere</h2>
+            <button type="button" class="quiet" disabled="@Busy" @onclick="Refresh">Opdatér</button>
+        </div>
+        <form class="row search-city" @onsubmit="Search" @onsubmit:preventDefault>
+            <input type="search" aria-label="Søg efter spiller" placeholder="Søg efter spiller eller by" maxlength="80"
+                   @bind="_query" @bind:event="oninput" disabled="@Busy" />
+            <button type="submit" disabled="@Busy"><UiIcon Name="search" />Søg</button>
+            @if (_filter.Length > 0)
+            {
+                <button type="button" class="quiet" disabled="@Busy" @onclick="Clear">Vis alle</button>
+            }
+        </form>
+        @if (_players is { Length: 0 })
+        {
+            <p class="muted">@(_filter.Length > 0 ? "Ingen spillere matcher søgningen." : "Du er først i byen. Når andre åbner LUP City, kan du besøge dem her.")</p>
+        }
+        else if (_players is not null)
+        {
+            @foreach (var group in _players.GroupBy(p => p.Relation))
+            {
+                <h3>@GroupTitle(group.Key)</h3>
+                <ul class="players">
+                    @foreach (var player in group)
+                    {
+                        <li @key="player.CityId">
+                            <div class="player-name"><strong>@player.Name</strong>
+                                <small>@Districts(player)@(player.GiftSent ? ". Gave sendt i dag." : "")</small>
+                            </div>
+                            <div class="row">
+                                @if (player.Relation == "incoming")
+                                {
+                                    <button type="button" class="primary" disabled="@Busy" @onclick='() => Respond(player, "accept")'>Acceptér</button>
+                                    <button type="button" disabled="@Busy" @onclick='() => Respond(player, "decline")'>Afvis</button>
+                                }
+                                <button type="button" disabled="@Busy" aria-label="@($"Besøg {player.Name}")" @onclick="() => Visit(player.CityId)">Besøg</button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (_more)
+            {
+                <button type="button" class="quiet" disabled="@Busy" @onclick="More">Vis flere spillere</button>
+            }
+        }
+    }
+    @if (_loading)
+    {
+        <small role="status">Henter…</small>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    [Parameter] public bool Scores { get; set; }
+
+    private readonly CancellationTokenSource _life = new();
+    private bool _loading, _confirmRemove, _focusVisit;
+    private bool Busy => _loading || Game.Busy;
+    private string _query = "", _filter = "", _category = "size", _scope = "all";
+    private Guid _hold;
+    private int _building, _gift;
+    private CityVisit? _visit;
+    private CityPlayer[]? _players;
+    private bool _more;
+    private int _offset;
+    private CityRanking? _ranking;
+    private ElementReference _visitTitle;
+
+    protected override Task OnInitializedAsync()
+    {
+        _hold = Game.View!.Holds.FirstOrDefault()?.Id ?? Guid.Empty;
+        return Refresh();
+    }
+
+    private string ScoreRule => _category switch
+    {
+        "production" => "Værdien af én times produktion ved fuld drift og normal forsyning.",
+        "milestones" => "Hver gennemført milepæl tæller én gang.",
+        "weekly" => "Værdien af varer fremstillet siden mandag ved midnat, også mens byen var lukket.",
+        _ => "Hver produktionsbygning og hvert ekstra niveau giver ét point."
+    };
+
+    private static IEnumerable<CityRankEntry> ScoresWithOwn(CityRanking board) =>
+        board.Own is { } own && !board.Entries.Any(e => e.IsMe) ? board.Entries.Append(own) : board.Entries;
+
+    private static string GroupTitle(string relation) => relation switch
+    {
+        "incoming" => "Venneanmodninger", "outgoing" => "Sendte anmodninger",
+        "friend" => "Venner", _ => "Andre byer"
+    };
+
+    private static string Districts(CityPlayer p) => p.Districts == 1 ? "1 kvarter" : $"{p.Districts} kvarterer";
+    private IEnumerable<int> GiftItems(CityPlayer p) =>
+        Enumerable.Range(0, 3 * Math.Min(p.Districts, Game.State.Districts)).Where(CityRules.IsItem);
+
+    private Task Search()
+    {
+        _filter = _query.Trim();
+        return Refresh();
+    }
+
+    private Task Clear()
+    {
+        _query = "";
+        return Search();
+    }
+
+    private async Task Refresh()
+    {
+        if (Busy) return;
+        Game.Dismiss();
+        if (_visit is not null)
+        {
+            await Visit(_visit.Player.CityId);
+            return;
+        }
+        _loading = true;
+        await LoadList();
+        _loading = false;
+    }
+
+    private async Task LoadList()
+    {
+        if (Scores)
+        {
+            _ranking = null;
+            var hold = _scope == "hold" ? $"&holdId={_hold}" : "";
+            _ranking = await Game.Read<CityRanking>($"ranking?category={_category}&scope={_scope}{hold}", _life.Token);
+        }
+        else
+        {
+            await LoadPlayers(false);
+        }
+    }
+
+    private async Task More()
+    {
+        if (Busy) return;
+        Game.Dismiss();
+        _loading = true;
+        await LoadPlayers(true);
+        _loading = false;
+    }
+
+    private async Task LoadPlayers(bool append)
+    {
+        int offset = append ? _offset : 0;
+        var players = await Game.Read<CityPlayer[]>($"players?q={Uri.EscapeDataString(_filter)}&offset={offset}", _life.Token);
+        if (players is null) return;
+        _players = append && _players is not null ? [.. _players.Concat(players).DistinctBy(p => p.CityId)] : players;
+        _offset = offset + players.Length;
+        _more = players.Length == 100;
+    }
+
+    private async Task SetRanked(ChangeEventArgs args)
+    {
+        if (await Game.Settings(Game.View!.ShowCard, args.Value is true) && !_life.IsCancellationRequested)
+            await Refresh();
+    }
+
+    private async Task Visit(Guid id)
+    {
+        if (Busy) return;
+        _loading = true;
+        Game.Dismiss();
+        var result = await Game.Read<CityVisit>($"visit/{id}", _life.Token);
+        if (result is not null)
+        {
+            if (_visit is null)
+            {
+                _gift = GiftItems(result.Player).FirstOrDefault(i => Game.State.Inventory[i] >= CityLimits.GiftQuantity);
+                _building = result.Buildings.FirstOrDefault(b => b.X < CityCatalog.Columns)?.Id ?? 0;
+                _focusVisit = true;
+            }
+            _visit = result;
+        }
+        _loading = false;
+    }
+
+    private async Task Leave()
+    {
+        var host = _visit?.Player;
+        _visit = null;
+        _confirmRemove = false;
+        if (!Scores && host is not null && _players is not null)
+        {
+            // Keep the search and all previously loaded pages when returning from a visit.
+            int index = Array.FindIndex(_players, p => p.CityId == host.CityId);
+            if (index >= 0) _players[index] = host;
+            Game.Dismiss();
+            return;
+        }
+        await Refresh();
+    }
+
+    private void SelectBuilding(int id) => _building = id;
+
+    private void SelectDistrict(int index)
+    {
+        if (_visit?.Buildings.FirstOrDefault(b => b.X / CityCatalog.Columns == index) is { } b) _building = b.Id;
+    }
+
+    private void PickBuilding(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out int id) && _visit is not null && (uint)id < _visit.Buildings.Count)
+        {
+            _building = id;
+            _map?.ShowBuilding(id);
+        }
+    }
+
+    private CityBoard? _map;
+
+    private async Task Respond(CityPlayer player, string kind, int id = 0)
+    {
+        if (Busy) return;
+        _loading = true;
+        var sent = await Game.Social(kind, player.CityId, id);
+        if (_life.IsCancellationRequested) return;
+        _confirmRemove = false;
+        if (sent)
+        {
+            Game.Notify(kind switch
+            {
+                "accept" => $"Du og {player.Name} er nu venner.",
+                "decline" => "Venneanmodningen er afvist.",
+                "request" => $"Anmodning sendt til {player.Name}.",
+                "remove" => player.Relation == "friend" ? "Venskabet er afsluttet." : "Anmodningen er trukket tilbage.",
+                "gift" => $"Du har sendt {CityLimits.GiftQuantity} {ItemName(id)} til {player.Name}.",
+                _ => $"{BuildingName(id)} har fået en times bonus."
+            });
+        }
+        // A friend may have filled the final bonus slot while this visit was open.
+        if (_visit is not null)
+            _visit = await Game.Read<CityVisit>($"visit/{player.CityId}", _life.Token) ?? _visit;
+        else
+            await LoadList();
+        _loading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusVisit)
+        {
+            _focusVisit = false;
+            await _visitTitle.FocusAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        _life.Cancel();
+        _life.Dispose();
+    }
+}

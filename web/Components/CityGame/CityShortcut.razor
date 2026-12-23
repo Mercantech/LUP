@@ -1,0 +1,46 @@
+@implements IDisposable
+@inject HttpClient Http
+
+@if (_card is { ShowCard:true } card)
+{
+    <a class="city-shortcut" href="/games/city">
+        <img src="@Art(1)" width="84" height="84" alt="" />
+        <span><b>LUP City</b><span>@Number(card.Coins) bymønter · +@Number(card.Income) / t.</span></span>
+        <span><b>Lager @card.Used / @card.Capacity</b><span>@card.Message</span></span>
+        <strong>Åbn min by <UiIcon Name="chevron" /></strong>
+    </a>
+}
+
+@code {
+    private readonly CancellationTokenSource _life = new();
+    private CityCard? _card;
+    protected override async Task OnInitializedAsync()
+    {
+        var token = _life.Token;
+        await ReadCard(token);
+        if (_card?.ShowCard is true && !token.IsCancellationRequested) _ = Refresh(token);
+    }
+
+    private async Task ReadCard(CancellationToken token)
+    {
+        try { _card = await Http.GetFromJsonAsync<CityCard>("city/card",token); }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException) { _card = null; }
+    }
+
+    private async Task Refresh(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await ReadCard(token);
+                if (token.IsCancellationRequested) return;
+                StateHasChanged();
+                if (_card?.ShowCard is not true) return;
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

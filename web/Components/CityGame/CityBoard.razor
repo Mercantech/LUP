@@ -1,0 +1,181 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="landscape" aria-label="Bykort">
+    <div class="map-tools">
+        <select aria-label="Vis kvarter" value="@_district" @onchange="ChangeDistrict">
+            @for (int i = 0; i < Districts; i++)
+            {
+                <option value="@i">@DistrictName(i)</option>
+            }
+        </select>
+        <div class="zoom">
+            <button type="button" aria-label="Zoom ud" disabled="@(_zoom <= 100)" @onclick="() => Zoom(-25)">−</button>
+            <button type="button" aria-label="Nulstil zoom" @onclick="() => Zoom(100 - _zoom)">@_zoom%</button>
+            <button type="button" aria-label="Zoom ind" disabled="@(_zoom >= 200)" @onclick="() => Zoom(25)">+</button>
+        </div>
+    </div>
+    <div class="viewport" @ref="_viewport">
+        <div class="terrain @(Tool is null ? "" : "editing")" style="--width:@(Districts * _zoom)%;--columns:@Columns">
+            @for (int i = 0; i < Districts; i++)
+            {
+                <img class="district-ground" style="@Cell(i * CityCatalog.Columns,0,CityCatalog.Columns,CityCatalog.Rows)"
+                     src="@($"/images/city/district-{i}.svg")" alt="" draggable="false" />
+            }
+            @foreach (var tile in Tiles)
+            {
+                <span @key="(tile.X,tile.Y)" class="feature @tile.Kind" style="@Cell(tile.X, tile.Y)">
+                    @if (tile.Kind == "road")
+                    {
+                        <i class="path route-@(tile.X / CityCatalog.Columns) @(Road(tile.X-1,tile.Y) ? "west" : "") @(Road(tile.X+1,tile.Y) ? "east" : "") @(Road(tile.X,tile.Y-1) ? "north" : "") @(Road(tile.X,tile.Y+1) ? "south" : "")"></i>
+                    }
+                    else
+                    {
+                        <picture>
+                            <source media="(prefers-reduced-motion: reduce)" srcset="@TileImage(tile.Kind)" />
+                            <img src="@(TileImage(tile.Kind) + (tile.Kind == "fountain" ? "#active" : ""))" alt="" />
+                        </picture>
+                    }
+                </span>
+            }
+            @foreach (var building in Buildings)
+            {
+                var id = building.Id;
+                var selected = id == Selected && Tool is null;
+                var running = building.Hired && (State is null || (State.CalculatedAt < State.ActiveUntil && CityRules.Blocked(State,id) is null));
+                var worker = running && Road(building.X + 1, building.Y + 2);
+                <button type="button" @key="id" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
+                        aria-label="@($"Vælg {BuildingName(id)}, niveau {building.Level}")" aria-pressed="@(selected ? "true" : "false")"
+                        disabled="@(Tool is not null)" @onclick="() => Select.InvokeAsync(id)">
+                    <picture>
+                        <source media="(prefers-reduced-motion: reduce)" srcset="@Art(id)" />
+                        <img class="facade" src="@Art(id,running)" alt="" draggable="false" />
+                    </picture>
+                    <span class="resident @(worker ? "walking" : "")">
+                        <CityActor Id="id" Moving="worker" Working="running" />
+                    </span>
+                    @if (Tool is null)
+                    {
+                        <span class="sign">@BuildingName(id) @if (building.BonusTicks > 0) { <b>+20 %</b> }</span>
+                    }
+                </button>
+            }
+            @if (Tool is not null && State is not null)
+            {
+                @for (int y = 0; y < CityCatalog.Rows; y++)
+                {
+                    @for (int x = 0; x < Columns; x++)
+                    {
+                        var action = new CityAction(Tool, Selected, x, y);
+                        var allowed = CityRules.PlacementError(State, action) is null;
+                        <button class="field @(allowed ? "allowed" : "")" style="@Cell(x,y)" type="button"
+                                aria-label="@($"Felt {x+1}, {y+1}")" @onclick="() => Preview.InvokeAsync(action)"></button>
+                    }
+                }
+                @if (Candidate is { } spot)
+                {
+                    var move = Tool == "move";
+                    <span class="proposal @(CityRules.PlacementError(State,spot) is null ? "" : "invalid")"
+                          style="@Cell(spot.X,spot.Y,move ? 3 : 1,move ? 2 : 1)">
+                        @if (move || Tool is "tree" or "flower" or "fountain")
+                        {
+                            <img src="@(move ? Art(Selected) : TileImage(Tool))" alt="" />
+                        }
+                    </span>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CityBuilding> Buildings { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<CityTile> Tiles { get; set; } = [];
+    [Parameter] public CityState? State { get; set; }
+    [Parameter] public Guid? CityId { get; set; }
+    [Parameter] public int Selected { get; set; }
+    [Parameter] public string? Tool { get; set; }
+    [Parameter] public CityAction? Candidate { get; set; }
+    [Parameter] public EventCallback<int> Select { get; set; }
+    [Parameter] public EventCallback<CityAction> Preview { get; set; }
+    [Parameter] public EventCallback<int> DistrictChanged { get; set; }
+
+    private int _zoom = 100;
+    private int _district;
+    private ElementReference _viewport;
+    private IJSObjectReference? _module;
+    private double? _focus;
+    private (int Zoom, int Site, int District) _lastCamera;
+    private int Districts => Buildings.Count / 3;
+    private int Columns => Districts * CityCatalog.Columns;
+    private static string Edge(CityBuilding building) => (building.X % CityCatalog.Columns) switch
+    {
+        0 => "left-edge",
+        CityCatalog.Columns - CityCatalog.Width => "right-edge",
+        _ => ""
+    };
+    private bool Road(int x, int y) => Tiles.Any(t => t.Kind == "road" && t.X == x && t.Y == y);
+    private static string Cell(int x, int y, int width = 1, int height = 1) =>
+        $"grid-area:{y + 1}/{x + 1}/span {height}/span {width};--depth:{y + height}";
+
+    private async Task ChangeDistrict(ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), out int index) || index < 0 || index >= Districts) return;
+        _district = index;
+        _focus = (index + .5) / Districts;
+        if (Tool is null) await DistrictChanged.InvokeAsync(index);
+    }
+
+    public void ShowBuilding(int id)
+    {
+        var x = Buildings[id].X + 1.5;
+        _district = (int)(x / CityCatalog.Columns);
+        _focus = (_district + .5) / Districts;
+        if (_zoom > 100 || x % CityCatalog.Columns < 1.5 || x % CityCatalog.Columns > 10.5)
+            _focus = x / Columns;
+        StateHasChanged();
+    }
+
+    private async Task Zoom(int change)
+    {
+        var anchor = await Module();
+        await anchor.InvokeVoidAsync("rememberCenter", _viewport);
+        _zoom += change;
+        _focus = -1;
+    }
+
+    private async ValueTask<IJSObjectReference> Module() =>
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/city-board.js");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && CityId is { } city)
+        {
+            var camera = await (await Module()).InvokeAsync<int[]>("attach", _viewport, city);
+            if (camera is [int zoom, int id, int district] && zoom is >= 100 and <= 200 &&
+                zoom % 25 == 0 && (uint)id < Buildings.Count && (uint)district < Districts)
+            {
+                _zoom = zoom;
+                _district = district;
+                await Select.InvokeAsync(id);
+                StateHasChanged();
+                return;
+            }
+        }
+        if (_focus is { } center)
+        {
+            _focus = null;
+            await (await Module()).InvokeVoidAsync("center", _viewport, center);
+        }
+        if (CityId is not null && _module is not null && _lastCamera != (_zoom, Selected, _district))
+        {
+            _lastCamera = (_zoom, Selected, _district);
+            await _module.InvokeVoidAsync("remember", _viewport, _zoom, Selected, _district);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null) await _module.DisposeAsync();
+    }
+}

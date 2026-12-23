@@ -734,8 +734,25 @@ test('slideshow starts on the title slide using the same fictional summary as th
   }
 });
 
+test('LUP City opens a populated city for the capture account without enabling it on other dashboards', async () => {
+  const scenario = scenarios.find(s => s.id === 'lup-city');
+  assert.equal(scenario.route, '/games/city');
+  const user = JSON.parse(Buffer.from(browserSeed(scenario).token.split('.')[1], 'base64url'));
+  const request = createCaptureFixtures(scenario.id);
+  const city = JSON.parse((await request('/api/city/open', 'POST')).body);
+  assert.equal(city.subject, user.sub);
+  assert.deepEqual(city, JSON.parse((await request('/api/city/me')).body));
+  assert.deepEqual(city.state.buildings.filter(b => b.hired).map(b => b.id), [0, 1, 2]);
+  assert.equal(city.state.inventory.length, 12);
+  assert.equal(city.state.calculatedAt, city.serverTime);
+  assert.equal(Date.parse(city.state.activeUntil) - Date.parse(city.serverTime), 86400000);
+  assert.equal(JSON.parse((await request('/api/city/card')).body).coins, city.state.coins);
+  assert.equal(JSON.parse(fixtureResponse('/api/city/card').body).showCard, false);
+  assert.equal(fixtureResponse('/api/city/open', 'POST').status, 404);
+});
+
 test('fixtures and metadata use matching hold/workspace IDs and safe stable filenames', () => {
-  assert.equal(scenarios.length, 116);
+  assert.equal(scenarios.length, 117);
   const active = new URL(scenarios.find(s => s.id === 'videnstjek-hints').route, 'https://example.test');
   const path = '/api/knowledge-checks/publications/' + active.pathname.split('/').pop();
   const exercise = JSON.parse(fixtureResponse(path).body);

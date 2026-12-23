@@ -1,0 +1,36 @@
+/* Hallmark | LUP City, shared game sheet and street map. */
+/* The selected building stays beside its actions on desktop and directly above them on narrow screens. */
+.community { min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+.community h3 { margin-top:1.15rem; }
+.community .return { display:inline-flex; transform:rotate(180deg); }
+.search-city { margin-block:.85rem 1rem; }
+.search-city input { flex:1 1 11rem; min-width:0; }
+.filters { align-items:end; margin-block:.85rem .55rem; }
+.filters label { flex:1 1 9rem; min-width:0; }
+.filters label:first-child { flex-basis:15rem; }
+.filters select, .host select { width:100%; min-width:0; max-width:100%; text-overflow:ellipsis; }
+.opt-in { margin-block:.9rem; }
+.visiting { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(16rem, 1fr); gap:1.25rem; align-items:start; margin-top:.75rem; }
+.city-map, .host { min-width:0; }
+.host { display:grid; gap:.55rem; }
+.host h2:focus { outline:none; }
+.host h3 { margin-top:.65rem; }
+.host p { margin:0; }
+.host .remove { justify-self:start; margin-top:.5rem; }
+.scoreboard,.players { list-style:none; margin:.4rem 0 0; padding:0; }
+.scoreboard li,.players li { border-top:1px solid var(--rule); padding:.55rem .15rem; gap:.65rem; align-items:center; }
+.players li { display:flex; flex-wrap:wrap; justify-content:space-between; }
+.player-name { min-width:0; flex:1 1 9rem; }
+.scoreboard li { display:grid; grid-template-columns:2.5rem minmax(0,1fr) max-content 5.5rem; min-height:3.3rem; }
+.scoreboard .me { background:var(--tint); }
+.position, .points { text-align:right; font-variant-numeric:tabular-nums; }
+.position { color:var(--muted); }
+.points { font-weight:700; }
+@container (max-width: 760px) {
+    .visiting { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+    .host { gap:.45rem; }
+    .scoreboard li { grid-template-columns:2rem minmax(0,1fr) max-content; gap:.2rem .55rem; }
+    .scoreboard .position { grid-row:1/3; }
+    .scoreboard .points { grid-column:2; grid-row:2; text-align:left; font-size:.88rem; font-weight:500; }
+    .scoreboard button { grid-column:3; grid-row:1/3; }
+}

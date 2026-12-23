@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Bymønt</title>
+<defs><linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fff296"/><stop offset="1" stop-color="#ffad2e"/></linearGradient></defs>
+<circle cx="32" cy="34" r="26" fill="#c07128"/>
+<circle cx="32" cy="30" r="26" fill="url(#gold)"/>
+<circle cx="32" cy="30" r="19.5" stroke="#cf7421" stroke-width="3" fill="#ffb331"/>
+<path d="M32 14L37 24L48 26L40 34L42 45L32 40L22 45L24 34L16 26L27 24Z" fill="#ffed83" stroke="#ad591e" stroke-width="2.5"/>
+<path d="M12 24Q15 13 27 9M24 28L29 27L32 21" fill="none" stroke="#fffbd2" stroke-width="3.3"/>
+</svg>

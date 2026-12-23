@@ -1,0 +1,41 @@
+@page "/games/city"
+@using Mercantec.Tech.Web.Components.CityGame
+@inject AuthService Auth
+@inject ViewAsStudentContext ViewAs
+@implements IDisposable
+
+<PageTitle>LUP City · LUP</PageTitle>
+@if (!Auth.IsInitialized)
+{
+    <p role="status">Åbner LUP City…</p>
+}
+else if (!Auth.IsAuthenticated || !Guid.TryParse(Auth.Subject, out var owner))
+{
+    <h1>LUP City</h1>
+    <p>Byg din egen by, hyr figurer og besøg dine venner.</p>
+    <a href="@Auth.LoginPath()">Log ind og spil</a>
+}
+else if (ViewAs.IsActive)
+{
+    <p>Afslut elevvisning for at åbne din egen by.</p>
+}
+else
+{
+    <CityWorkshop @key="owner" Owner="owner" />
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Auth.AuthStateChanged += Refresh;
+        ViewAs.Changed += Refresh;
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Auth.AuthStateChanged -= Refresh;
+        ViewAs.Changed -= Refresh;
+    }
+}

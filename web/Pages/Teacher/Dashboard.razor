@@ -28,6 +28,10 @@ else if (Auth.IsAuthenticated && Redirect.ShowsTeacherChrome)
         </div>
         <PersonalCalendar Teacher="true" WaitForInitialPlan="true" />
     </section>
+    @if (!ViewAs.IsActive)
+    {
+        <Mercantec.Tech.Web.Components.CityGame.CityShortcut @key="Auth.Subject" />
+    }
     <div class="teacher-home-favorites">
         <FavoriteShortcutsPanel />
     </div>

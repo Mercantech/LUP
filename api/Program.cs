@@ -84,6 +84,7 @@ builder.Services.AddRateLimiter(options => options.AddFixedWindowLimiter("olc-co
     limiter.PermitLimit = 20;
     limiter.Window = TimeSpan.FromMinutes(1);
 }));
+builder.Services.AddCity();
 builder.Services.AddRateLimiter(options => options.AddPolicy("ctf-answers", context =>
     RateLimitPartition.GetFixedWindowLimiter(Mercantec.Tech.Api.Auth.UserClaims.GetSub(context.User) ?? Guid.Empty,
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 45, Window = TimeSpan.FromMinutes(1) })));

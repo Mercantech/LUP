@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#432e2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Elektronikenhed</title>
+<defs><linearGradient id="screen" x2=".6" y2="1"><stop stop-color="#89f0f3"/><stop offset="1" stop-color="#3185cb"/></linearGradient></defs>
+<g transform="rotate(-9 32 32)">
+  <rect x="4" y="12" width="56" height="41" rx="10" fill="#527497"/>
+  <rect x="4" y="10" width="56" height="39" rx="9" fill="#ffd264"/>
+  <path d="M11 16H53" stroke="#fff1b0" stroke-width="3"/>
+  <rect x="19" y="17" width="26" height="25" rx="4" fill="url(#screen)" stroke-width="3"/>
+  <path d="M24 28L30 22M25 35L37 23" stroke="#dbffff" stroke-width="2.8"/>
+  <path d="M9 29H15M12 26V32" stroke-width="4"/>
+  <circle cx="52" cy="25" r="3" fill="#ed5654" stroke-width="2.2"/>
+  <circle cx="52" cy="35" r="3" fill="#3ec3aa" stroke-width="2.2"/>
+</g>
+</svg>

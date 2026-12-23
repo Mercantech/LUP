@@ -1,0 +1,132 @@
+@implements IDisposable
+
+<div class="sheet-body">
+    <div class="heading">
+        <h2>Markedsplads</h2>
+        <button disabled="@Busy" @onclick="() => Refresh()"><UiIcon Name="loop" /> Opdatér</button>
+    </div>
+    <div class="offer-form">
+        <label>Fra dit lager
+            <select @bind="_item" disabled="@Busy">
+                @foreach (var id in Enumerable.Range(0,Game.State.Buildings.Count).Where(CityRules.IsItem))
+                {
+                    <option value="@id">@ItemName(id) (@Game.State.Inventory[id])</option>
+                }
+            </select>
+        </label>
+        <label>Antal<input type="number" min="1" max="@Game.State.Inventory[_item]" @bind="_count" disabled="@Busy" /></label>
+        <label>Pris i alt<input type="number" min="1" max="@CityLimits.MaxPrice" @bind="_price" disabled="@Busy" /></label>
+        <button class="primary" disabled="@(Busy || !Valid)" @onclick="Create">Sæt til salg</button>
+    </div>
+    <small>Du har @Game.State.Inventory[_item] @ItemName(_item) til rådighed.
+        @if (Valid) { <text>Salgspris @UnitPrice(_price,_count) bymønter pr. stk.</text> }
+        Varerne ligger reserveret, til de sælges eller trækkes tilbage.
+    </small>
+    <div class="heading">
+        <h3>Varer til salg</h3>
+        <select aria-label="Vis opslag" @bind="_filter">
+            <option value="all">Alle varer</option>
+            <option value="mine">Mine varer</option>
+            <option value="available">Kan købes nu</option>
+        </select>
+    </div>
+    @if (_loading)
+    {
+        <p role="status">Henter varer…</p>
+    }
+    else if (_listings is not null)
+    {
+        @if (!Filtered.Any()) { <p>Der er ingen varer i denne visning.</p> }
+        @foreach (var listing in Filtered)
+        {
+            var reason = Reason(listing);
+            <div class="entry" @key="listing.Id">
+                <img src="/images/city/items/@(listing.ItemId).svg" width="60" height="60" alt="" />
+                <div class="grow">
+                    <strong>@Number(listing.Quantity) @ItemName(listing.ItemId)</strong>
+                    <small>@(listing.Mine ? "Dit opslag" : listing.Seller) · @UnitPrice(listing.Price,listing.Quantity) pr. stk.</small>
+                    @if (reason is not null) { <small>@reason</small> }
+                </div>
+                <b class="amount"><i class="coin"></i> @Number(listing.Price)</b>
+                @if (listing.Mine)
+                {
+                    <button disabled="@Busy" @onclick="() => Trade(listing)">Træk tilbage</button>
+                }
+                else if (_confirm == listing.Id)
+                {
+                    <div class="row">
+                        <button class="primary" disabled="@(Busy || reason is not null)" @onclick="() => Trade(listing)">Betal @Number(listing.Price) bymønter</button>
+                        <button @onclick="() => _confirm = null">Annuller</button>
+                    </div>
+                }
+                else
+                {
+                    <button disabled="@(Busy || reason is not null)" @onclick="() => _confirm = listing.Id">Køb</button>
+                }
+            </div>
+        }
+        @if (_more)
+        {
+            <button disabled="@Busy" @onclick="() => Refresh(true)">Vis flere varer</button>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    private readonly CancellationTokenSource _life = new();
+    private int _item, _count = 1;
+    private long _price = 5;
+    private bool _loading, _more;
+    private Guid? _confirm;
+    private string _filter = "all";
+    private List<CityListing>? _listings;
+    private int _offset;
+    private bool Busy => _loading || Game.Busy;
+    private bool Valid => _count is >= 1 and <= CityLimits.MaxLot && _count <= Game.State.Inventory[_item] && _price is >= 1 and <= CityLimits.MaxPrice;
+    private IEnumerable<CityListing> Filtered => _listings!.Where(l => _filter switch
+    {
+        "mine" => l.Mine, "available" => !l.Mine && Reason(l) is null, _ => true
+    });
+
+    protected override Task OnInitializedAsync() => Refresh();
+
+    private string? Reason(CityListing listing)
+    {
+        if (listing.Mine) return null;
+        if (listing.ItemId >= Game.State.Buildings.Count) return "Lås kvarteret op først.";
+        if (!CityRules.CanReceive(Game.State,listing.ItemId,listing.Quantity)) return "Ikke nok lagerplads.";
+        return Game.State.Coins < listing.Price ? "Ikke nok bymønter." : null;
+    }
+
+    private async Task Refresh(bool more = false)
+    {
+        _loading = true;
+        _confirm = null;
+        var rows = await Game.Read<CityListing[]>($"market?offset={(more ? _offset : 0)}", _life.Token);
+        if (rows is not null)
+        {
+            _listings = more ? [.._listings!.Concat(rows).DistinctBy(l => l.Id)] : [..rows];
+            _offset = (more ? _offset : 0) + rows.Length;
+            _more = rows.Length == 100;
+        }
+        _loading = false;
+    }
+
+    private async Task Create()
+    {
+        if (!Valid || !await Game.Trade("list",_item,_count,_price)) return;
+        _filter = "all";
+        Game.Notify("Varerne er sat til salg.");
+        if (!_life.IsCancellationRequested) await Refresh();
+    }
+
+    private async Task Trade(CityListing lot)
+    {
+        var success = await Game.Trade(lot.Mine ? "cancel" : "buy",lot.ItemId,lot.Quantity,lot.Price,lot.Id);
+        if (success) Game.Notify(lot.Mine ? "Varerne er tilbage på dit lager." : "Købet er gennemført.");
+        if (!_life.IsCancellationRequested) await Refresh();
+    }
+
+    public void Dispose() { _life.Cancel(); _life.Dispose(); }
+}

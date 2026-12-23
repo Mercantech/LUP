@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-23",
+  "title": "Byg din egen by i LUP City",
+  "description": "Åbn Spil, og vælg LUP City. Høst brombær, kog syltetøj, og sælg de første glas. Hyr Bilbo og de andre figurer til at arbejde videre, mens du er væk. Du kan også besøge venner og handle på markedspladsen.",
+  "link": { "path": "/games/city", "label": "Åbn LUP City" },
+  "after": {
+    "id": "lup-city",
+    "alt": "Frugtkvarteret i LUP City med bærplantagen, Bilbos syltetøjskøkken og Raymonds bod."
+  }
+}

@@ -1,0 +1,120 @@
+/* Hallmark | custom game board, based on LUP City concept. */
+/* Silhouettes and labels are separate from the placement grid. */
+.landscape {
+    --grass:#bfdf8a; --sage:#aace76; --lawn:#d0e89b; --soil:#92b866; --clay:#ba8956;
+    --sand:#f5d992; --sand-light:#ffe9b7; --label:#fffbee; --forest:#1c4639; --white:#fff;
+    --shade:rgb(37 83 44 / .17); --line:rgb(57 104 56 / .25); --blocked:rgb(149 51 24 / .38);
+    --available:rgb(255 255 236 / .23); --stamp:rgb(23 99 78 / .36); --warning:#90341c;
+    display:grid; min-width:0; border-radius:1.15rem; border:1px solid var(--rule); overflow:clip;
+    background:var(--paper); grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+}
+.map-tools,.zoom {display:flex;align-items:center;gap:.22rem}
+.map-tools {min-width:0;padding:.42rem .65rem;justify-content:space-between;gap:.5rem}
+.map-tools select,.map-tools button {border:0; background:transparent; color:var(--ink); font:inherit; font-weight:650; border-radius:.6rem;
+    padding:.3rem; min-height:2.1rem; line-height:1.3; min-width:0; box-shadow:none}
+.map-tools select {max-width:65%;text-overflow:ellipsis;cursor:pointer;flex:0 1 auto}
+.map-tools option {background:var(--paper);color:var(--ink)}
+.zoom button {min-width:2.1rem;font-size:1.12rem}
+.zoom button:nth-child(2){font-variant-numeric:tabular-nums;font-size:.81rem}
+.zoom button:disabled{opacity:.42}
+.zoom button:enabled:hover,.map-tools select:hover{background:var(--tint)}
+.landscape :is(button,select):focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.viewport {width:100%; min-width:0; aspect-ratio:1.5;overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; align-self:start; background:var(--grass)}
+.terrain {
+    width:var(--width); aspect-ratio:var(--columns) / 8;
+    display:grid; grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));
+    position:relative; isolation:isolate; overflow:clip; container-type:inline-size;
+    background-color:var(--grass);
+    background-image:url('/images/city/grass.svg'),radial-gradient(ellipse at 42% 42%,var(--lawn),transparent 68%),linear-gradient(to top,var(--sage),transparent 23%);
+    background-size:calc(300% / var(--columns)) auto,calc(1200% / var(--columns)) 100%,100% 100%;
+    box-shadow:inset 0 0 1.6rem var(--shade);user-select:none;-webkit-user-select:none;
+}
+.district-ground {width:100%;height:100%;pointer-events:none;object-fit:fill;z-index:-1}
+.terrain button {appearance:none;display:block;padding:0; min-width:0; min-height:0; height:auto; border:0; border-radius:0; box-shadow:none; background:none; color:var(--forest); margin:0; transform:none;transition:none}
+.terrain button:disabled{opacity:1}
+.feature,.site,.field,.proposal {position:relative;min-width:0;min-height:0;box-sizing:border-box}
+.feature {pointer-events:none;z-index:var(--depth); align-self:stretch}
+.feature img {width:114%;height:114%;position:absolute;bottom:2%;left:-7%;object-fit:contain}
+.feature.tree img {width:130%;height:138%;left:-15%;bottom:0}
+.feature.tree:first-of-type img {left:0}
+.feature.tree[style*="area:1/"] img {height:100%}
+.feature.road {z-index:0}
+.path {
+    --paving:url('/images/city/path-0.svg'); --surface:var(--sand); --rim:var(--sand-light); --bank:var(--clay);
+    --west:13%; --east:13%; --north:13%; --south:13%;
+    --nw:24%; --ne:24%; --se:24%; --sw:24%;
+    --depth-size:clamp(1px,calc(4cqw / var(--columns)),3px);
+    --light-edge:var(--depth-size); --dark-edge:var(--depth-size);
+    position:absolute; inset:0;
+}
+.path.route-1 {--paving:url('/images/city/path-1.svg');--surface:#dcb57a;--rim:#f9d79b;--bank:#a57245}
+.path.route-2 {--paving:url('/images/city/path-2.svg');--surface:#becfc7;--rim:#e3e7d4;--bank:#78938a}
+.path.route-3 {--paving:url('/images/city/path-3.svg');--surface:#d5a469;--rim:#f5ce92;--bank:#916043}
+.path.east {--east:-1%;--ne:0;--se:0}
+.path.west {--west:-1%;--nw:0;--sw:0}
+.path.north {--north:-1%;--nw:0;--ne:0;--light-edge:0px}
+.path.south {--south:-1%;--sw:0;--se:0;--dark-edge:0px}
+/* Overlapping arms keep crossings as narrow as the surrounding paths. */
+.path::before,.path::after {
+    content:""; position:absolute; border-radius:var(--nw) var(--ne) var(--se) var(--sw);
+    background:var(--surface) var(--paving) center / 100% 100% no-repeat;
+}
+.path::before {
+    inset:13% var(--east) 13% var(--west);
+    box-shadow:0 var(--depth-size) 0 var(--bank), inset 0 var(--depth-size) var(--rim);
+}
+.path::after {
+    inset:var(--north) 13% var(--south) 13%;
+    box-shadow:0 var(--dark-edge) 0 var(--bank), inset 0 var(--light-edge) var(--rim);
+}
+.path:not(.north):not(.south)::after,.path:not(.east):not(.west):is(.north,.south)::before {content:none}
+.site {position:relative;z-index:var(--depth);cursor:pointer; overflow:visible; container-type:inline-size; line-height:1.1}
+.facade {width:97%;height:145%;position:absolute;left:1.5%;bottom:0;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 0 var(--shade))}
+.site.picked .facade,.site:enabled:hover .facade {filter:drop-shadow(2px 0 0 var(--label)) drop-shadow(-2px 0 0 var(--label)) drop-shadow(0 2px 0 var(--label)) drop-shadow(0 -2px 0 var(--label)) drop-shadow(0 5px 5px var(--shade))}
+.resident {position:absolute;width:44%;right:-6%;bottom:-9%;pointer-events:none;filter:drop-shadow(0 3px 1px var(--shade))}
+.sign {position:absolute;left:50%;bottom:139%;transform:translateX(-50%);white-space:nowrap;
+    font:inherit;font-weight:720;font-size:clamp(.65rem,7.5cqw,.95rem);padding:.32em .6em;border-radius:.58em;background:var(--label);
+    color:var(--forest);box-shadow:0 2px 0 var(--shade)}
+.sign b {display:block}
+.row-0 .facade {height:84%}
+.row-0 .sign {bottom:77%}
+.row-1 .facade {height:120%}
+.row-1 .sign {bottom:115%}
+.row-6 .resident {bottom:0}
+.right-edge .resident {right:-1%}
+.row-0 .sign b,.row-1 .sign b {position:absolute;right:0;top:95%;background:var(--forest);color:var(--white);border-radius:.5em;padding:.2em .48em}
+.picked .sign{background:var(--forest);color:var(--white)}
+.editing .site {pointer-events:none;opacity:.8}
+.terrain button.field {position:relative;z-index:15;outline:1px solid var(--line);outline-offset:-1px;cursor:not-allowed}
+.terrain button.field.allowed{background:var(--available);cursor:pointer}
+.terrain button.field:hover,.terrain button.field:focus-visible {background:var(--blocked);outline:2px solid var(--warning);outline-offset:-2px}
+.terrain button.field.allowed:hover,.terrain button.field.allowed:focus-visible {background:var(--stamp);outline-color:var(--forest)}
+.proposal {pointer-events:none;z-index:16;outline:3px dashed var(--forest);outline-offset:-3px;background:var(--stamp)}
+.proposal.invalid{outline-color:var(--warning);background:var(--blocked)}
+.proposal img{height:100%;width:100%;object-fit:contain}
+@media (prefers-reduced-motion:no-preference) {
+    .walking {animation:patrol 11s linear infinite; transform-origin:center bottom}
+    .site:enabled:hover .facade{translate:0 -2%}
+}
+@keyframes patrol {
+    0%,100%{transform:translate(0,0)}
+    12%{transform:translate(-45%,53%) scaleX(-1)}
+    40%{transform:translate(-145%,53%) scaleX(-1)}
+    42%{transform:translate(-145%,53%)}
+    80%{transform:translate(-25%,53%)}
+}
+@media(max-width:550px){
+    .map-tools{padding:.25rem .4rem}
+    .map-tools select{font-size:.87rem}
+    .zoom {gap:0}
+    .map-tools select {flex:1}
+    .sign{padding:.26em .32em;bottom:132%;font-size:clamp(.59rem,10cqw,.72rem)}
+    .right-edge .sign{left:auto;right:4%;transform:none}
+    .left-edge .sign{left:4%;transform:none}
+    .sign b {position:absolute;right:0;top:95%;background:var(--forest);color:var(--white);border-radius:.5em;padding:.2em .48em}
+    .row-0 .sign {bottom:60%}
+    .row-0 .facade {height:68%}
+    .row-1 .sign {bottom:104%}
+    .row-1 .facade {height:108%}
+}
+@media(pointer:coarse){.map-tools button,.map-tools select {min-height:44px}}
