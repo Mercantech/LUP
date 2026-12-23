@@ -84,7 +84,14 @@
     box-shadow:inset 0 2px 3px #0003,0 1px #ffffff26;line-height:1.16;min-width:0;
 }
 .wallet img {grid-row:span 2;width:2.05rem;height:2.05rem}
-.wallet strong {color:var(--amber);font-size:1.04rem;font-weight:800}
+.wallet strong {color:var(--amber);font-size:1.19rem;font-weight:850;letter-spacing:-.02em}
+.wallet,.city-app ::deep .dialog-wallet {border:1px solid #e7bd617a}
+.city-app ::deep .dialog-wallet {
+    display:flex;align-items:center;width:fit-content;gap:.45rem;min-height:2.4rem;
+    padding:.25rem .74rem .25rem .38rem;background:var(--night-edge);color:var(--amber);
+    border-radius:1.3rem;font-size:1.05rem;font-weight:820;line-height:1;
+}
+.city-app ::deep .portrait .dialog-wallet {position:sticky;z-index:1;top:.7rem;left:.7rem;margin-bottom:-2.4rem;pointer-events:none}
 .wallet span {font-size:.74rem;color:#c2f0cc;font-weight:600}
 .wallet :is(strong,span) {overflow-wrap:anywhere}
 .city-app>p {color:var(--cream);align-self:center;padding:2rem}
@@ -122,12 +129,15 @@
 .city-app ::deep .street {display:flex;align-items:end;flex:0 0 36%;justify-content:center;background:var(--cc-leaf) var(--village) center 78%/cover;padding:.8rem;border-radius:.9rem}
 .city-app ::deep .street img {width:35%;height:auto}
 .city-app ::deep .district .grow{display:grid;gap:.45rem;justify-items:start}
-.city-app ::deep .goal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;align-items:center;font-size:.85rem;width:100%}
+.city-app ::deep .finished {display:flex;align-items:center;gap:.48rem;background:var(--cc-sun);color:var(--cc-gold-ink);padding:.7rem;border-radius:.72rem}
+.city-app ::deep .goal{display:grid;grid-template-columns:7rem minmax(0,1fr) 9.4rem;gap:.4rem;align-items:center;font-size:.85rem;width:100%}
 .city-app ::deep .goal span:last-child{text-align:right}
 @container(max-width:850px) {
     .city-app ::deep .offer-form{grid-template-columns:1fr 1fr}
 }
 @container(max-width:570px) {
+    .city-app ::deep .goal {grid-template-columns:1fr auto;gap:.2rem;font-size:.79rem}
+    .city-app ::deep .goal progress {grid-area:2/1/3/-1}
     .city-app ::deep .district {display:grid;gap:.8rem}
     .city-app ::deep .street{max-height:9rem}
     .city-app ::deep .street img {max-height:8rem}
@@ -162,15 +172,16 @@
     .city-title h1 img {width:2.1rem;height:2.1rem}
     .wallet {padding:.21rem .56rem .21rem .3rem;column-gap:.28rem}
     .wallet img {width:1.66rem;height:1.66rem}
-    .wallet strong {font-size:.88rem}
+    .wallet strong {font-size:.94rem}
     .wallet span {font-size:.67rem}
     .city-title .back,.city-app .city-title .fullscreen {width:2.25rem;min-height:2.25rem}
     .city-app .feedback{font-size:.78rem}
     .city-panel {width:100%;max-height:100%}
     .city-app .city-panel ::deep .sheet-body {border-radius:.7rem}
 }
-@media(max-width:370px) {
+@media(max-width:410px) {
     .city-title h1 img{display:none}
+    .wallet strong {font-size:clamp(.76rem,3.8vw,.94rem)}
 }
 @media(max-width:520px) and (max-height:500px) {
     .tabs{gap:0}

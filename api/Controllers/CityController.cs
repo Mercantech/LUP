@@ -134,7 +134,11 @@ public sealed partial class CityController(AppDbContext db, TimeProvider clock) 
             case CityActionRequest action:
                 if (action.Action is null || string.IsNullOrWhiteSpace(action.Action.Kind))
                     return Invalid("Vælg en gyldig handling.");
+                var before = state.Coins;
                 if (CityRules.Apply(state, action.Action, now) is { } problem) return Invalid(problem);
+                // Discard the unsaved action if an older tab advertised a different price.
+                if (action.Action.Kind is "upgrade" or "unlock" && action.ExpectedCost != before - state.Coins)
+                    return Invalid("Prisen er ændret. Genindlæs siden, før du køber.");
                 break;
             case CitySettingsRequest settings:
                 owner.ShowCard = settings.ShowCard;

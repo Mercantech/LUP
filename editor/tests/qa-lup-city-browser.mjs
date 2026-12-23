@@ -163,6 +163,8 @@ try {
   }
   await click(b, 'Kvarterer');
   assert.equal(await app(b).locator('.district').count(), 4);
+  assert.equal(await app(b).locator('.goal').count(), 7);
+  await app(b).getByText(/af 28 milepæle/).waitFor();
   await assertFits(b);
   const sheet = app(b).locator('.city-panel .sheet-body');
   await sheet.evaluate(node => node.scrollTop = node.scrollHeight);
@@ -215,6 +217,24 @@ try {
   await click(b, 'Annuller');
   await click(b, 'Færdig');
   assert.equal(await app(b).locator('.field').count(), 0);
+  await b.setViewportSize({width:375,height:800});
+  for (let i = 0; i < 5; i++) {
+    await submit(b, 'action', 'Høst bær');
+    await submit(b, 'action', 'Kog syltetøj');
+    await submit(b, 'action', 'Sælg syltetøj');
+  }
+  const kitchenCard = app(b).locator('.link').nth(1);
+  await click(b, '×5');
+  assert.ok(await kitchenCard.locator('.upgrade').isDisabled());
+  await click(b, 'Maks');
+  const upgraded = await submit(b, 'action', () => kitchenCard.locator('.upgrade').click());
+  assert.equal(upgraded.state.buildings[1].level, 2);
+  assert.equal(upgraded.state.coins, 10);
+  await kitchenCard.getByText('Nv. 2', { exact: true }).waitFor();
+  await kitchenCard.locator('.link-name').click();
+  await app(b).locator('.inspector .dialog-wallet').filter({ hasText: /^\s*10\s*$/ }).waitFor();
+  await click(b, 'Luk bygning');
+  console.log('Mobile upgrade quantities, server price, level and balance OK');
   assert.deepEqual(errors, []);
   console.log('Rankings, four districts, opt-in and dashboard shortcut OK');
 } catch (error) {

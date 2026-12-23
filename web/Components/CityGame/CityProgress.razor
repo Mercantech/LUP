@@ -1,8 +1,17 @@
+@{
+    var milestones = CityRules.Achievements(S);
+    var done = milestones.Count(m => m.Complete);
+    var total = CityCatalog.Districts.Count * CityCatalog.MilestonesPerDistrict;
+}
 <div class="sheet-body">
     <div class="heading">
         <div><h2>Kvarterer</h2><small>Vælg et navn for at se figuren arbejde.</small></div>
-        <b>@CityRules.Milestones(S) af @(CityCatalog.Districts.Count * 4) milepæle</b>
+        <b>@done af @total milepæle</b>
     </div>
+    @if (done == total)
+    {
+        <strong class="finished"><UiIcon Name="trophy" /> Hele byen er på niveau @CityCatalog.MaxLevel og alle storordrer er leveret!</strong>
+    }
     @for (int index = 0; index < CityCatalog.Districts.Count; index++)
     {
         var district = index;
@@ -27,7 +36,7 @@
                 </div>
                 @if (unlocked)
                 {
-                    @foreach (var m in Milestones.Skip(district * 4).Take(4))
+                    @foreach (var m in milestones.Skip(district * CityCatalog.MilestonesPerDistrict).Take(CityCatalog.MilestonesPerDistrict))
                     {
                         <div class="goal">
                             <span>@m.Name</span>
@@ -43,7 +52,7 @@
                     @if (district == S.Districts)
                     {
                         var reason = CityRules.UnlockError(S);
-                        <button class="primary" disabled="@(Game.Busy || reason is not null)" @onclick="Unlock">Åbn for @Number(def.Cost) bymønter</button>
+                        <button class="primary" disabled="@(Game.Busy || reason is not null)" @onclick="() => Unlock(def.Cost)">Åbn for @Number(def.Cost) bymønter</button>
                         @if (reason is not null) { <small>@reason</small> }
                     }
                     else { <strong><UiIcon Name="lock" /> @Number(def.Cost) bymønter</strong> }
@@ -58,10 +67,9 @@
     [Parameter] public EventCallback<int> OpenDistrict { get; set; }
     [Parameter] public EventCallback<int> ShowActor { get; set; }
     private CityState S => Game.State;
-    private IReadOnlyList<CityMilestone> Milestones => CityRules.Achievements(S);
 
-    private async Task Unlock()
+    private async Task Unlock(long cost)
     {
-        if (await Game.Act(new("unlock"))) await OpenDistrict.InvokeAsync(S.Districts - 1);
+        if (await Game.Act(new("unlock"), cost)) await OpenDistrict.InvokeAsync(S.Districts - 1);
     }
 }

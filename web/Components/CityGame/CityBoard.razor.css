@@ -120,7 +120,7 @@
 /* The owner's board fills the scene. The map on a visit keeps its 3:2 frame. */
 .owned {
     display:block;position:relative;min-height:0;border:0;border-radius:0;
-    --top-space:3.85rem;--bottom-space:9.25rem;
+    --top-space:3.85rem;--bottom-space:10.4rem;
 }
 .owned:has(.editing) {--bottom-space:0px}
 .owned .viewport {
@@ -182,7 +182,13 @@
     .owned .zoom button:nth-child(2) {font-size:.74rem;padding-inline:.1rem}
     .owned .sign {font-size:clamp(.65rem,6.8cqw,.87rem)}
 }
+@media(max-width:720px) {
+    .owned {--bottom-space:12.8rem}
+}
 @media(max-height:510px) {
-    .owned {--top-space:3rem;--bottom-space:4.7rem}
+    .owned {--top-space:3rem;--bottom-space:5.6rem}
     .owned .map-tools {top:.4rem}
+}
+@media(max-height:510px) and (max-width:625px) {
+    .owned {--bottom-space:8.3rem}
 }

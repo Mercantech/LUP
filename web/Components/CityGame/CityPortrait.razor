@@ -2,6 +2,7 @@
 @implements IAsyncDisposable
 
 <dialog class="portrait" @ref="_dialog" @onclose="Closed" aria-labelledby="resident-title">
+    <div class="dialog-wallet"><img src="/images/city/items/coin.svg" width="26" height="26" alt="Bymønter" /> @Number(Coins)</div>
     <div class="city-stage" style="--terrain:url('/images/city/district-@(_id / 3).svg');--paving:url('/images/city/path-@(_id / 3).svg')">
         <picture @key="(_id, _mode)">
             <source media="(prefers-reduced-motion: reduce)" srcset="@(Art(_id) + "?v=static")" />
@@ -38,6 +39,7 @@
 
 @code {
     [Parameter] public int Start { get; set; }
+    [Parameter] public long Coins { get; set; }
     [Parameter] public EventCallback Closed { get; set; }
     private ElementReference _dialog;
     private IJSObjectReference? _modal;

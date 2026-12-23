@@ -17,11 +17,11 @@ public static partial class CityRules
         public readonly long Cycle;
         private readonly int _rate;
 
-        public Station(CityState city, int id)
+        public Station(CityState city, int id, int? previewLevel = null)
         {
             Building = city.Buildings[id];
             Id = id;
-            bool hired = Building.Hired;
+            bool hired = Building.Hired || previewLevel.HasValue;
             var spec = CityCatalog.Buildings[id];
             Input = id switch
             {
@@ -45,7 +45,7 @@ public static partial class CityRules
             Price = id == 5 && hired ? 75 : spec.UnitValue;
             AvailableCapacity = Capacity(city, id) - city.Reserved[id];
             Cycle = spec.Seconds * TimeSpan.TicksPerSecond * BaseSpeed;
-            _rate = (3 + Building.Level) * (HasRoad(city, id) ? 6 : 5) * (id == 4 && hired ? 5 : 4);
+            _rate = (3 + (previewLevel ?? Building.Level)) * (HasRoad(city, id) ? 6 : 5) * (id == 4 && hired ? 5 : 4);
         }
 
         public int NormalSpeed => _rate * 5;
@@ -94,7 +94,9 @@ public static partial class CityRules
     private static void ManualWork(CityState city, CityBuilding building)
     {
         var station = new Station(city, building.Id);
-        long cooldown = TimeSpan.TicksPerSecond * BaseSpeed / station.Speed;
+        // High levels accelerate automation without reducing a manual click to a few milliseconds.
+        long cooldown = Math.Max(800 * TimeSpan.TicksPerMillisecond,
+            TimeSpan.TicksPerSecond * BaseSpeed / station.Speed);
         station.Finish(city);
         building.NextManualAt = city.CalculatedAt.AddTicks(cooldown);
         building.BonusTicks = Math.Max(0, building.BonusTicks - cooldown);
@@ -106,9 +108,9 @@ public static partial class CityRules
         return (double)station.Building.WorkUnits / station.Cycle;
     }
 
-    public static double SecondsPerCycle(CityState state, int id)
+    public static double SecondsPerCycle(CityState state, int id, int? previewLevel = null)
     {
-        var station = new Station(state, id);
+        var station = new Station(state, id, previewLevel);
         return (double)station.Cycle / station.Speed / TimeSpan.TicksPerSecond;
     }
 

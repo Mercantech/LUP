@@ -10,6 +10,12 @@ internal static class CityFormat
 {
     private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
     public static string Number(long value) => value.ToString("N0", Danish);
+    public static string ShortNumber(long value) => value switch
+    {
+        >= 1_000_000_000 => (value / 1_000_000_000m).ToString("0.##", Danish) + " mia.",
+        >= 1_000_000 => (value / 1_000_000m).ToString("0.##", Danish) + " mio.",
+        _ => Number(value)
+    };
     public static string UnitPrice(long price, int quantity) => ((decimal)price / quantity).ToString("0.####", Danish);
     public static string Duration(long ticks)
     {
@@ -106,8 +112,8 @@ public sealed class CitySession(HttpClient http, Guid owner, CancellationToken l
         _opening = Guid.NewGuid();
         return true;
     }
-    public Task<bool> Act(CityAction action) =>
-        Send("action", new CityActionRequest(Guid.NewGuid(), owner, View!.State.Revision, action));
+    public Task<bool> Act(CityAction action, long? expectedCost = null) =>
+        Send("action", new CityActionRequest(Guid.NewGuid(), owner, View!.State.Revision, action, expectedCost));
     public Task<bool> Settings(bool showCard, bool ranked) =>
         Send("settings", new CitySettingsRequest(Guid.NewGuid(), owner, View!.State.Revision, showCard, ranked));
     public Task<bool> Social(string kind, Guid cityId, int id = 0) =>

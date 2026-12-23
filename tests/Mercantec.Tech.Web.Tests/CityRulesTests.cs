@@ -10,7 +10,7 @@ public sealed class CityRulesTests
     private static void Run(CityState city, CityAction action) =>
         Assert.Null(CityRules.Apply(city, action, city.CalculatedAt));
 
-    private static CityState Automated(int districts = 1)
+    private static CityState Automated()
     {
         var city = CityRules.Create(Start);
         for (int i = 0; i < 14; i++)
@@ -21,31 +21,60 @@ public sealed class CityRulesTests
             CityRules.Advance(city, city.CalculatedAt.AddSeconds(1));
         }
         Assert.Equal(168, city.Coins);
-        for (int i = 0; i < districts; i++)
+        for (int id = 0; id < 3; id++) Run(city, new("hire", id));
+        return city;
+    }
+
+    // Seed later districts directly for isolated rule tests. The playthrough below earns everything.
+    private static CityState AllDistricts()
+    {
+        var city = CityRules.Create(Start);
+        city.Coins = long.MaxValue / 2;
+        for (int i = 0; i < CityCatalog.Districts.Count; i++)
         {
             if (i > 0)
             {
-                CityRules.Activate(city, city.CalculatedAt.AddDays(1));
+                city.Produced[i * 3 - 2] = CityCatalog.ProductionGoal(i - 1);
                 Run(city, new("unlock"));
             }
             for (int id = i * 3; id < (i + 1) * 3; id++)
                 Run(city, new("hire", id));
         }
+        Array.Clear(city.Produced);
         return city;
     }
 
     [Fact]
-    public void A_new_city_can_afford_every_district_and_hire_all_twelve_without_learning_or_trade()
+    public void Daily_visits_can_earn_every_milestone_from_a_new_city_without_trade_or_bonuses()
     {
-        var city = Automated(4);
+        var city = Automated();
+        int goals = CityCatalog.Districts.Count * CityCatalog.MilestonesPerDistrict;
+        for (int day = 1; day <= 180 && CityRules.Milestones(city) < goals; day++)
+        {
+            CityRules.Activate(city, city.CalculatedAt.AddDays(1));
+            if (CityRules.UnlockError(city) is null) Run(city, new("unlock"));
+            foreach (var b in city.Buildings.Where(b => !b.Hired))
+                if (city.Coins >= CityCatalog.Buildings[b.Id].HireCost) Run(city, new("hire", b.Id));
+
+            // Spend the day's remaining income on the cheapest available upgrades.
+            while (city.Buildings.Where(b => b.Hired && b.Level < CityCatalog.MaxLevel)
+                .MinBy(b => CityRules.UpgradeCost(city, b.Id)) is { } next &&
+                city.Coins >= CityRules.UpgradeCost(city, next.Id))
+                Run(city, new("upgrade", next.Id));
+        }
         Assert.Equal(4, city.Districts);
         Assert.Equal(12, city.Buildings.Count);
-        Assert.All(city.Buildings, b => Assert.True(b.Hired));
+        Assert.All(city.Buildings, b =>
+        {
+            Assert.True(b.Hired);
+            Assert.Equal(CityCatalog.MaxLevel, b.Level);
+        });
         Assert.Equal(12, CityCatalog.Buildings.Select(b => b.Avatar).Distinct().Count());
         Assert.NotNull(CityRules.UnlockError(city));
+        Assert.Equal(goals, CityRules.Milestones(city));
         CityRules.Advance(city, city.CalculatedAt.AddHours(2));
         Assert.All(city.Produced, quantity => Assert.True(quantity > 0));
-        Assert.True(CityRules.Milestones(city) >= 11);
+        Assert.True(city.TotalEarned > int.MaxValue);
         Assert.True(CityRules.ProductionRate(city) > 0);
         Assert.True(CityRules.CoinsPerHour(city) > 0);
         Assert.Null(CityRules.PlacementError(city, new("move", 0, 40, 0)));
@@ -54,17 +83,52 @@ public sealed class CityRulesTests
     }
 
     [Fact]
+    public void Even_unlimited_funds_supplies_and_continuous_bonuses_need_ten_weeks_of_local_work()
+    {
+        var city = CityRules.Create(Start);
+        city.Coins = long.MaxValue / 2;
+        double seconds = 0;
+        for (int district = 0; district < CityCatalog.Districts.Count; district++)
+        {
+            int id = district * 3 + 1;
+            int goal = CityCatalog.ProductionGoal(district);
+            Assert.Equal(0, city.Produced[id]);
+            var sample = city.Copy();
+            Run(sample, new("upgrade", id, Levels: CityCatalog.MaxLevel - 1));
+            Assert.True(CityRules.HasRoad(sample, id));
+            Assert.Null(CityRules.GiveBonus(sample, id, Start));
+            sample.Inventory[id - 1] = CityRules.Capacity(sample, id - 1);
+            Run(sample, new("work", id));
+            long manual = sample.Produced[id];
+            double cooldown = (sample.Buildings[id].NextManualAt - Start).TotalSeconds;
+            Run(sample, new("hire", id));
+            double cycle = CityRules.SecondsPerCycle(sample, id);
+            CityRules.Advance(sample, Start.AddTicks((long)Math.Ceiling(cycle * TimeSpan.TicksPerSecond)));
+            long automated = sample.Produced[id] - manual;
+            Assert.True(manual > 0 && automated > 0);
+
+            // Grant the first click for free, then always use the faster rate, even for partial batches.
+            seconds += (goal - manual) * Math.Min(cooldown / manual, cycle / automated);
+
+            // A district cannot start its order in parallel with the previous one.
+            for (int b = id - 1; b <= id + 1; b++) Run(city, new("hire", b));
+            city.Produced[id] = goal - 1;
+            int before = CityRules.Milestones(city);
+            Assert.NotNull(CityRules.Apply(city, new("unlock"), Start));
+            city.Produced[id]++;
+            Assert.Equal(before + 1, CityRules.Milestones(city));
+            if (district + 1 < CityCatalog.Districts.Count) Run(city, new("unlock"));
+        }
+        double days = TimeSpan.FromSeconds(seconds).TotalDays;
+        Assert.True(days >= 70, $"The fastest workshops could finish in {days:F2} days.");
+    }
+
+    [Fact]
     public void Each_hired_figure_delivers_its_catalog_ability_at_the_end_of_one_cycle()
     {
-        var full = Automated(4);
-        foreach (var b in full.Buildings)
-        {
-            b.Hired = false;
-            b.WorkUnits = 0;
-        }
+        var full = AllDistricts();
+        foreach (var b in full.Buildings) b.Hired = false;
         full.Tiles.Clear();
-        Array.Clear(full.Produced);
-        Array.Clear(full.Inventory);
         int[] needs = [0, 3, 2, 0, 3, 1, 0, 2, 1, 0, 3, 4];
         int[] creates = [4, 2, 2, 5, 1, 1, 6, 1, 1, 8, 3, 4];
         for (int id = 0; id < CityCatalog.Count; id++)
@@ -112,14 +176,76 @@ public sealed class CityRulesTests
     }
 
     [Fact]
-    public void A_projection_cannot_extend_the_deadline_and_equal_timestamps_cannot_award_twice()
+    public void Bulk_upgrades_charge_exactly_the_sum_of_single_levels_in_every_district()
     {
-        var city = Automated();
+        var city = AllDistricts();
+        var singles = city.Copy();
+        foreach (var b in city.Buildings)
+        {
+            long previous = 0;
+            foreach (int target in new[] { CityCatalog.MaxLevel / 2, CityCatalog.MaxLevel })
+            {
+                int levels = target - b.Level;
+                long quote = CityRules.UpgradeCost(city, b.Id, levels);
+                long before = city.Coins;
+                for (int i = 0; i < levels; i++)
+                {
+                    long price = CityRules.UpgradeCost(singles, b.Id);
+                    Assert.True(price > previous);
+                    previous = price;
+                    Run(singles, new("upgrade", b.Id));
+                }
+                Assert.Equal(before - singles.Coins, quote);
+                Run(city, new("upgrade", b.Id, Levels: levels));
+                Assert.Equal(target, b.Level);
+                Assert.Equal(singles.Coins, city.Coins);
+            }
+            Assert.Equal(0, CityRules.UpgradeCost(city, b.Id));
+            Assert.NotNull(CityRules.Apply(city, new("upgrade", b.Id), Start));
+        }
+        Assert.Equal(CityCatalog.MaxLevel * CityCatalog.Count, CityRules.Size(city));
+        Assert.Equal(singles.Coins, city.Coins);
+    }
+
+    [Fact]
+    public void Invalid_or_unaffordable_bulk_upgrades_never_buy_a_partial_batch()
+    {
+        var city = CityRules.Create(Start);
+        city.Coins = CityRules.UpgradeCost(city, 0, 5) - 1;
+        string before = JsonSerializer.Serialize(city);
+        foreach (int levels in new[] { int.MinValue, -1, 0, CityCatalog.MaxLevel, int.MaxValue })
+        {
+            Assert.Equal(0, CityRules.UpgradeCost(city, 0, levels));
+            Assert.NotNull(CityRules.Apply(city, new("upgrade", 0, Levels: levels), Start));
+        }
+        Assert.NotNull(CityRules.Apply(city, new("upgrade", 0, Levels: 5), Start));
+        Assert.Equal(before, JsonSerializer.Serialize(city));
+        city.Coins++;
+        Run(city, new("upgrade", 0, Levels: 5));
+        Assert.Equal(6, city.Buildings[0].Level);
+        Assert.Equal(0, city.Coins);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_projection_cannot_extend_the_deadline_and_equal_timestamps_cannot_award_twice(bool maxLevel)
+    {
+        var city = maxLevel ? AllDistricts() : Automated();
+        if (maxLevel)
+        {
+            foreach (var b in city.Buildings)
+                Run(city, new("upgrade", b.Id, Levels: CityCatalog.MaxLevel - 1));
+            city.Coins = 0;
+        }
         var copy = city.Copy();
-        var limit = city.ActiveUntil;
+        var limit = city.CalculatedAt.AddHours(24);
+        Assert.Equal(limit, city.ActiveUntil);
         CityRules.Advance(copy, limit);
         Assert.Equal(0, city.Coins);
         Assert.True(copy.Coins > 0);
+        Assert.All(copy.Buildings, b => Assert.True(copy.Produced[b.Id] > 0));
+        CityRules.Advance(copy, limit);
         CityRules.Advance(city, limit.AddDays(1));
         Assert.Equal(copy.Coins, city.Coins);
         Assert.Equal(copy.Inventory, city.Inventory);
@@ -135,9 +261,8 @@ public sealed class CityRulesTests
     [Fact]
     public void Offline_calculation_matches_small_steps_with_mixed_levels_week_change_and_a_saved_bonus()
     {
-        var city = Automated(4);
-        var now = city.CalculatedAt; // Monday
-        CityRules.Activate(city, now.AddDays(6));
+        var city = AllDistricts();
+        CityRules.Activate(city, Start.AddDays(2)); // Sunday
         foreach (var b in city.Buildings)
             for (int i = 0; i < b.Id % 5; i++)
                 Run(city, new("upgrade", b.Id));

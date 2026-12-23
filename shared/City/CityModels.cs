@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts.City;
 
-public sealed record CityAction(string Kind, int Id = 0, int X = 0, int Y = 0);
+public sealed record CityAction(string Kind, int Id = 0, int X = 0, int Y = 0, int Levels = 1);
 public sealed record CityTile(int X, int Y, string Kind);
 
 public sealed record CityBuilding(int Id)

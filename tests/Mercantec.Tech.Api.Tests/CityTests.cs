@@ -92,6 +92,29 @@ public sealed class CityTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task BulkUpgradesChargeTheServerPriceOnceAndRejectOutOfRangeCounts()
+    {
+        var city = await Open(Guid.NewGuid());
+        var price = CityRules.UpgradeCost(city.State, 0, 5);
+        await Edit(city.Subject, s => s.Coins = price);
+        var request = new CityActionRequest(Guid.NewGuid(), city.Subject, city.State.Revision, new("upgrade", 0, Levels: 5), price);
+        foreach (var expected in new long?[] { null, price - 1 })
+        {
+            var stale = request with { OperationId = Guid.NewGuid(), ExpectedCost = expected };
+            Assert.IsType<UnprocessableEntityObjectResult>(await Call(city.Subject, c => c.Act(stale, default)));
+        }
+        var invalid = request with { OperationId = Guid.NewGuid(), Action = new("upgrade", 0, Levels: int.MaxValue) };
+        Assert.IsType<UnprocessableEntityObjectResult>(await Call(city.Subject, c => c.Act(invalid, default)));
+        Assert.Equal(price, (await Me(city.Subject)).State.Coins);
+        var result = Ok<CityView>(await Call(city.Subject, c => c.Act(request, default)));
+        Assert.Equal(0, result.State.Coins);
+        Assert.Equal(6, result.State.Buildings[0].Level);
+        var retry = Ok<CityView>(await Call(city.Subject, c => c.Act(request, default)));
+        Assert.Equal(result.State.Revision, retry.State.Revision);
+        Assert.Equal(6, retry.State.Buildings[0].Level);
+    }
+
+    [Fact]
     public async Task OnlyAcceptedFriendsCanHelpAndFailedGiftsDoNotConsumeTheDanishDay()
     {
         var a = await Open(Guid.NewGuid());

@@ -1,6 +1,6 @@
 namespace Mercantec.Tech.Contracts.City;
 
-public sealed record CityDistrict(string Name, int Cost, int RequiredProduction);
+public sealed record CityDistrict(string Name, int Cost, int RequiredProduction, int UpgradeFactor, int FirstOrder);
 public sealed record CityDefinition(int Id, string Name, string Character, string Avatar,
     string Item, string Verb, string Ability, int Seconds, int HireCost, int UnitValue);
 
@@ -12,15 +12,21 @@ public static class CityCatalog
     public const int Rows = 8;
     public const int Width = 3;
     public const int Height = 2;
-    public const int MaxLevel = 5;
+    public const int MaxLevel = 50;
+    public const int MilestonesPerDistrict = 7;
 
     public static readonly IReadOnlyList<CityDistrict> Districts = Array.AsReadOnly<CityDistrict>(
     [
-        new("Frugtkvarteret", 0, 0),
-        new("Værkstedskvarteret", 10_000, 1_000),
-        new("Teknologikvarteret", 150_000, 2_000),
-        new("Havnekvarteret", 1_000_000, 4_000)
+        new("Frugtkvarteret", 0, 0, 9, 1_000),
+        new("Værkstedskvarteret", 1_500_000, 3_400_000, 58, 2_000),
+        new("Teknologikvarteret", 6_000_000, 2_100_000, 235, 4_000),
+        new("Havnekvarteret", 16_000_000, 2_200_000, 1_270, 10_000)
     ]);
+
+    // Each order depends on local output. Even with max speed and continuous bonuses
+    // the four sequential workshops need over ten weeks to fill them.
+    public static int ProductionGoal(int district) =>
+        district + 1 < Districts.Count ? Districts[district + 1].RequiredProduction : 6_900_000;
 
     public static readonly IReadOnlyList<CityDefinition> Buildings = Array.AsReadOnly<CityDefinition>(
     [

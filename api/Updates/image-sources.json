@@ -1991,10 +1991,10 @@
     "source": ".tools/lup-city-qa/lup-city.png",
     "crop": null,
     "size": [1440, 1100],
-    "bytes": 251964,
+    "bytes": 259024,
     "captureDate": "2026-12-23",
-    "sourceRevision": "d0603fd0 + varetransport i LUP City",
-    "sourceSha256": "e34c36f4e5c038f36879de8dd4a18da523ac04b75e4581c89b6008fc5197cfb4",
-    "note": "BIP-01 og Bilbo på vej med bær og syltetøj. Lokalt scenarie lup-city med fiktive data, 1,55 sekunder inde i leveringen."
+    "sourceRevision": "e9fb11cb + hurtige opgraderinger i LUP City",
+    "sourceSha256": "9bc42c4381b6b8e2d97e635df93da187814522743d67a1e2fc695af9087f0a7a",
+    "note": "Frugtkvarteret med storordre, niveauer og priser på bykortet. Lokalt scenarie lup-city med fiktive data."
   }
 }

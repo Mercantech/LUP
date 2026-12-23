@@ -284,16 +284,16 @@ function cityView() {
     fountain: [[5, 6]]
   })) for (const [x, y] of cells) tiles.push({ x, y, kind });
   const buildings = [0, 1, 2].map(id => ({
-    id, x: 1 + id * 4, y: 2, hired: true, level: id === 1 ? 3 : 2,
+    id, x: 1 + id * 4, y: 2, hired: true, level: [14, 18, 12][id],
     bonusTicks: id === 1 ? 36 * 60 * 10_000_000 : 0, workUnits: (id + 1) * 4_000_000_000
   }));
   return {
     subject: T, cityId: fixtureId(990), name: 'Underviser QA', showCard: true, ranked: true,
     bonusesLeft: 2, holds: [{ id: H, name: workspace.name }], serverTime: stamp,
     state: {
-      revision: 15, coins: 2740, totalEarned: 3540, districts: 1, buildings, tiles,
+      revision: 159, coins: 326740, totalEarned: 1488000, districts: 1, buildings, tiles,
       inventory: [20, 25, ...Array(10).fill(0)], reserved: Array(12).fill(0),
-      produced: [500, 320, 295, ...Array(9).fill(0)], weekProduction: 4840, week: 20261109,
+      produced: [186058, 124025, 124000, ...Array(9).fill(0)], weekProduction: 2040000, week: 20261109,
       calculatedAt: stamp, activeUntil: '2026-11-10T09:00:00.000Z', bonusDay: 20261109, bonusesToday: 1
     }
   };
@@ -568,7 +568,7 @@ export function createCaptureFixtures(scenarioId, captureTime = FIXED_TIME) {
       if ((method === 'POST' && pathname === '/api/city/open') || (method === 'GET' && pathname === '/api/city/me'))
         return json(cityView());
       if (method === 'GET' && pathname === '/api/city/card')
-        return json({ showCard: true, coins: 2740, income: 18514, used: 45, capacity: 200 });
+        return json({ showCard: true, coins: cityView().state.coins, income: 55542, used: 45, capacity: 1280 });
     }
     if (scenarioId === 'eval-elev' && method === 'GET' && pathname === '/api/eval/DEMO42')
       return json(pupilEvaluation());

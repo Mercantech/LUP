@@ -10,7 +10,7 @@ public static class CityLimits
 
 // Subject is an account-switch guard. Only the authenticated token determines ownership.
 public sealed record CityOpenRequest(Guid OperationId, Guid? Subject = null);
-public sealed record CityActionRequest(Guid OperationId, Guid Subject, long Revision, CityAction Action);
+public sealed record CityActionRequest(Guid OperationId, Guid Subject, long Revision, CityAction Action, long? ExpectedCost = null);
 public sealed record CitySettingsRequest(Guid OperationId, Guid Subject, long Revision, bool ShowCard, bool Ranked);
 
 // request, accept, decline, remove, gift (item id) or bonus (building id).

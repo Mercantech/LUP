@@ -1,0 +1,50 @@
+@{
+    var city = Game.State;
+    var site = city.Buildings[Id];
+    var levels = Math.Min(Quantity, CityCatalog.MaxLevel - site.Level);
+    // Keep the advertised count and price together, even if another batch sells during the click.
+    if (Quantity == CityCatalog.MaxLevel)
+    {
+        while (levels > 1 && CityRules.UpgradeCost(city, Id, levels) > city.Coins) levels--;
+    }
+    var cost = CityRules.UpgradeCost(city, Id, levels);
+    var target = site.Level + levels;
+}
+@if (levels == 0)
+{
+    <strong class="max-level"><UiIcon Name="trophy" /> Niveau @CityCatalog.MaxLevel</strong>
+}
+else
+{
+    var label = $"Opgradér {BuildingName(Id)} fra niveau {site.Level} til {target} for {Number(cost)} bymønter";
+    var missing = cost - city.Coins;
+    @if (Detailed)
+    {
+        var current = CityRules.SecondsPerCycle(city, Id, site.Level);
+        var next = CityRules.SecondsPerCycle(city, Id, target);
+        <div class="next-level">
+            <b>Niveau @site.Level → @target</b>
+            <span>Automatisk produktion <b>@Seconds(current) → @Seconds(next) sek.</b></span>
+            @if (CityRules.IsItem(Id))
+            {
+                var capacity = CityRules.Capacity(city, Id);
+                <span>Lagerplads <b>@Number(capacity) → @Number(capacity / site.Level * target)</b></span>
+            }
+            @if (missing > 0) { <small>Du mangler @Number(missing) bymønter.</small> }
+        </div>
+    }
+    <button class="upgrade @(Detailed ? "full-price" : "")" disabled="@(Game.Busy || missing > 0)"
+            title="@(missing > 0 ? $"Du mangler {Number(missing)} bymønter" : label)" aria-label="@label"
+            @onclick='() => Game.Act(new CityAction("upgrade", site.Id, Levels: levels), cost)'>
+        <span class="increase"><UiIcon Name="level-up" /> <span>Opgradér</span> <b>@site.Level → @target</b></span>
+        <span class="price"><img src="/images/city/items/coin.svg" width="21" height="21" alt="" />@(Detailed ? Number(cost) : ShortNumber(cost))</span>
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    [Parameter] public int Id { get; set; }
+    [Parameter] public int Quantity { get; set; }
+    [Parameter] public bool Detailed { get; set; }
+    private static string Seconds(double seconds) => seconds.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("da-DK"));
+}

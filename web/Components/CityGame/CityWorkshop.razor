@@ -88,6 +88,8 @@
                                 </label>
                                 <h3>Sådan arbejder byen</h3>
                                 <p>Høst, forarbejd og sælg selv, indtil du har råd til at hyre figurer. Hver ansat arbejder automatisk i sin bygning. En tilstødende vej øger tempoet med 20 %.</p>
+                                <p>Vælg ×1, ×5 eller Maks og tryk på prisen under en bygning. Maks køber så mange niveauer, du har råd til, op til niveau @CityCatalog.MaxLevel. Vælg bygningen for at se, hvad du får for pengene.</p>
+                                <p>Til en storordre tæller kun varer, du selv producerer i kvarteret. Du kan frit sælge dem undervejs. Se kravene til næste kvarter under Kvarterer.</p>
                                 <p>Din by arbejder i op til 24 timer, efter du åbner den eller udfører en handling. Der er
                                     <b>@Duration((Game.State.ActiveUntil - Game.Now).Ticks)</b> tilbage. En åben fane og besøg fra venner forlænger ikke tiden.</p>
                                 <p>Bygninger venter på råvarer og ledig lagerplads. En ven kan give en times ekstra fart. Resttiden gemmes ved stop og bruges automatisk, når arbejdet fortsætter.</p>
@@ -99,7 +101,7 @@
         </div>
         @if (_actor is int id)
         {
-            <CityPortrait Start="id" Closed="() => _actor = null" />
+            <CityPortrait Start="id" Coins="Game.State.Coins" Closed="() => _actor = null" />
         }
     }
 </section>

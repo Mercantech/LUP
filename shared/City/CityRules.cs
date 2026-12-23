@@ -92,10 +92,13 @@ public static partial class CityRules
             int id = i * 3;
             result.Add(new("Første salg", state.Produced[id + 2], 1));
             result.Add(new("Alle ansat", state.Buildings.Count(b => b.Id / 3 == i && b.Hired), 3));
-            result.Add(new("Produktion", state.Produced[id + 1],
-                i + 1 < CityCatalog.Districts.Count ? CityCatalog.Districts[i + 1].RequiredProduction : 10_000));
-            result.Add(new("Fuldt udbygget", state.Buildings.Where(b => b.Id / 3 == i).Sum(b => b.Level),
-                CityCatalog.MaxLevel * 3));
+            // Keep the original four achievements for existing cities.
+            result.Add(new("Første ordre", state.Produced[id + 1], CityCatalog.Districts[i].FirstOrder));
+            var sites = state.Buildings.Skip(id).Take(3);
+            result.Add(new("Samlet niveau", sites.Sum(b => b.Level), 15));
+            result.Add(new("På niveau 25", sites.Count(b => b.Level >= 25), 3));
+            result.Add(new("På niveau 50", sites.Count(b => b.Level == CityCatalog.MaxLevel), 3));
+            result.Add(new("Storordre", state.Produced[id + 1], CityCatalog.ProductionGoal(i)));
         }
         return result;
     }
@@ -147,10 +150,14 @@ public static partial class CityRules
              || (t.Y == b.Y - 1 || t.Y == b.Y + CityCatalog.Height) && t.X >= b.X && t.X < b.X + CityCatalog.Width));
     }
 
-    public static int UpgradeCost(CityState state, int id)
+    public static long UpgradeCost(CityState state, int id, int levels = 1)
     {
         int level = state.Buildings[id].Level;
-        return level == CityCatalog.MaxLevel ? 0 : CityCatalog.Buildings[id].HireCost * (1 << level);
+        if (levels < 1 || levels > CityCatalog.MaxLevel - level) return 0;
+        // Sum the individual cubic prices in constant time, including for a bulk purchase.
+        static long Cubes(long n) { long triangle = n * (n + 1) / 2; return triangle * triangle; }
+        return 2L * CityCatalog.Buildings[id].HireCost * levels +
+            CityCatalog.Districts[id / 3].UpgradeFactor * (Cubes(level + levels - 1) - Cubes(level - 1));
     }
 
     public static void Activate(CityState state, DateTimeOffset now)
@@ -189,10 +196,11 @@ public static partial class CityRules
                 else
                 {
                     if (building.Level >= CityCatalog.MaxLevel) return "Bygningen er fuldt opgraderet.";
-                    int cost = UpgradeCost(state, id);
+                    long cost = UpgradeCost(state, id, action.Levels);
+                    if (cost <= 0) return "Vælg et gyldigt antal niveauer.";
                     if (state.Coins < cost) return "Du mangler bymønter til opgraderingen.";
                     state.Coins -= cost;
-                    building.Level++;
+                    building.Level += action.Levels;
                 }
                 break;
             case "unlock":
