@@ -1,39 +1,9 @@
-/* The route and the two poses share a clock so feet only travel during the walk. */
 .actor {
-    --shift:12s; --offset:0s;
     position:relative; display:block; width:100%; aspect-ratio:1; pointer-events:none;
 }
-.actor[data-resident=bip01] {--shift:10s}
-.actor[data-resident=bilbo] {--shift:13s;--offset:-4s}
-.actor[data-resident=raymond] {--shift:15s;--offset:-8s}
-.actor[data-resident=beaver] {--shift:14s;--offset:-9s}
-.actor[data-resident=knud] {--shift:10s;--offset:-2s}
-.actor[data-resident=lupp] {--shift:9s;--offset:-6s}
-.actor[data-resident=bat] {--shift:9s;--offset:-7s}
-.actor[data-resident=karla] {--shift:13s;--offset:-5s}
-.actor[data-resident=uptimedaddy] {--shift:11s;--offset:-1s}
-.actor[data-resident=gitmejsen] {--shift:10s;--offset:-4s}
-.actor[data-resident=bee] {--shift:7s;--offset:-5s}
-.actor[data-resident=whale] {--shift:15s;--offset:-3s}
 .actor::before {
     content:""; position:absolute; inset:84% 21% 0;
     background:radial-gradient(ellipse, rgb(29 30 29 / .34),transparent 70%);
 }
 .pose {display:block;position:absolute;inset:0}
 .figure {display:block;width:100%;height:100%;object-fit:contain}
-.journey {display:none}
-@media (prefers-reduced-motion:no-preference) {
-    .on-route {animation:patrol var(--shift) linear var(--offset) infinite}
-    .on-route .pose {animation:on-duty var(--shift) steps(1,end) var(--offset) infinite}
-    .on-route .journey {display:block;animation-name:on-foot}
-}
-@keyframes on-duty { 0%,94% {visibility:visible} 50% {visibility:hidden} }
-@keyframes on-foot { 0%,94% {visibility:hidden} 50% {visibility:visible} }
-@keyframes patrol {
-    0%,49.99%,94%,100% {transform:translate(0,0)}
-    50% {transform:translate(0,0) scaleX(-1)}
-    56% {transform:translate(-23%,47%) scaleX(-1)}
-    71.99% {transform:translate(-142%,47%) scaleX(-1)}
-    72% {transform:translate(-142%,47%)}
-    88% {transform:translate(-23%,47%)}
-}

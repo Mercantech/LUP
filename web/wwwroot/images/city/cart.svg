@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 74" stroke="#38231b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<title>Transportvogn</title>
+<defs>
+  <linearGradient id="oak" x2="0" y2="1">
+    <stop stop-color="#ffe2a1"/><stop offset=".48" stop-color="#e5984e"/><stop offset="1" stop-color="#ad5528"/>
+  </linearGradient>
+  <linearGradient id="pine" x2=".15" y2="1">
+    <stop stop-color="#8ce7bb"/><stop offset=".45" stop-color="#38ae89"/><stop offset="1" stop-color="#146452"/>
+  </linearGradient>
+  <linearGradient id="brass" x2=".2" y2="1">
+    <stop stop-color="#fff5a8"/><stop offset=".55" stop-color="#efac3d"/><stop offset="1" stop-color="#af571a"/>
+  </linearGradient>
+  <g id="wheel">
+    <circle r="12" fill="#624132" stroke-width="3.3"/>
+    <circle r="8.6" fill="#351f19" stroke="url(#brass)" stroke-width="1.8"/>
+    <path d="M0-8V8M-7-4L7 4M-7 4L7-4" stroke="#dc9850" stroke-width="2.6"/>
+    <circle r="4.3" fill="url(#brass)" stroke-width="1.8"/>
+    <circle r="1.5" fill="#6a3720" stroke="none"/>
+  </g>
+</defs>
+<style>
+  @media (prefers-reduced-motion:no-preference) {
+    #rolling:target .spokes { animation: turn 1.24s linear infinite }
+    @keyframes turn { to { transform:rotate(360deg) } }
+  }
+</style>
+<path d="M9 22H17L31 37L26 42L14 28H9Z" fill="url(#oak)"/>
+<path d="M5 20H15V29H5Q2 29 2 25Q2 20 5 20Z" fill="url(#pine)"/>
+<path d="M13 21V28" stroke="#ffca64" stroke-width="2.5"/>
+<path d="M24 50L93 50L91 57L29 58Z" fill="#864228"/>
+<path d="M23 31L95 30L91 53L28 54Z" fill="url(#oak)"/>
+<path d="M24 32L32 35L35 53H28Z" fill="#ab5526" stroke-width="2"/>
+<path d="M33 44L91 43" stroke="#85431d" stroke-width="2.5"/>
+<path d="M35 46L89 45M41 38L57 37M63 38L79 37" stroke="#ffda88" stroke-width="1.6"/>
+<path d="M47 41L54 40L60 41M64 49L72 48" stroke="#ae5927" stroke-width="1.3"/>
+<path d="M21 27L97 27L96 34L22 35Z" fill="url(#pine)"/>
+<path d="M25 29L93 29" stroke="#acf3bd" stroke-width="1.6"/>
+<path d="M31 27H39L42 52L34 53ZM83 27H91L88 52H80Z" fill="url(#brass)" stroke-width="2.4"/>
+<path d="M35 31L36 31M86 31L87 31M36 40L37 40M85 40L86 40" stroke="#6b381d" stroke-width="2.8"/>
+<path d="M53 36L67 36Q68 48 60 51Q52 48 53 36Z" fill="url(#pine)" stroke-width="2"/>
+<path d="M57 46Q56 40 64 39Q64 46 57 46Z" fill="#ffe080" stroke="none"/>
+<g id="rolling">
+  <g transform="translate(37 60)"><use class="spokes" href="#wheel"/></g>
+  <g transform="translate(81 60)"><use class="spokes" href="#wheel"/></g>
+</g>
+</svg>

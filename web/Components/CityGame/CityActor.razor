@@ -1,16 +1,11 @@
-<span class="actor @(OnRoute ? "on-route" : "")" data-resident="@Avatar" aria-hidden="true">
+<span class="actor" data-resident="@Avatar" aria-hidden="true">
     <span class="pose">@Pose(Working ? "work" : Moving ? "walk" : "idle")</span>
-    @if (OnRoute)
-    {
-        <span class="pose journey">@Pose("walk")</span>
-    }
 </span>
 
 @code {
     [Parameter] public int Id { get; set; }
     [Parameter] public bool Moving { get; set; }
     [Parameter] public bool Working { get; set; }
-    private bool OnRoute => Moving && Working;
     private string Avatar => CityCatalog.Buildings[Id].Avatar;
 
     private RenderFragment Pose(string mode)

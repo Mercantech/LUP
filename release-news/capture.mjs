@@ -168,6 +168,17 @@ function initializeBrowser(seed) {
 }
 
 async function prepare(page, id) {
+  if (id === 'lup-city') {
+    // Sample the real delivery midway between the plantation, kitchen and shop.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.locator('.city-app .courier.en-route .wagon').first().waitFor();
+    await page.locator('.city-app .terrain').evaluate(map => {
+      for (const animation of map.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = 1550;
+      }
+    });
+  }
   if (id === 'eval-forgreninger') {
     await page.locator('.editor-tabs').getByRole('button', { name: 'Forgreninger', exact: true }).click();
     const graph = page.locator('.branch-editor');
@@ -391,7 +402,7 @@ async function saveImage(page, locator, outputDir, id) {
   let clip = captureBounds(region);
   let bytes;
   for (let attempt = 0; attempt < 5; attempt++) {
-    bytes = await page.screenshot({ type: 'png', clip, animations: 'disabled', caret: 'hide', scale: 'css' });
+    bytes = await page.screenshot({ type: 'png', clip, animations: id === 'lup-city' ? 'allow' : 'disabled', caret: 'hide', scale: 'css' });
     pngDimensions(bytes);
     if (bytes.length <= MAX_IMAGE_BYTES) break;
     if (clip.height <= 180) throw new CaptureFailure('image_too_large');

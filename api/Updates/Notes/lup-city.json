@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
-  "title": "LUP City fylder nu hele vinduet",
-  "description": "Træk i kortet for at se dig omkring. Du kan høste, forarbejde og sælge fra bjælken nederst. Tryk på en bygning for at hyre en figur, opgradere eller flytte den. Knappen øverst til højre åbner fuldskærm, hvis din browser understøtter det.",
+  "title": "Følg varerne gennem LUP City",
+  "description": "Høst bær, og se BIP-01 trille dem hen til Bilbos køkken. Bilbo leverer syltetøjet til boden, og Raymond tager betalingen med tilbage. Byg en sammenhængende vej mellem bygningerne for at se turene i alle fire kvarterer.",
   "link": { "path": "/games/city", "label": "Åbn LUP City" },
   "after": {
     "id": "lup-city",
-    "alt": "Frugtkvarteret i LUP City med bærplantagen, syltetøjskøkkenet og boden over produktionsknapperne."
+    "alt": "BIP-01 kører brombær til køkkenet, mens Bilbo skubber en vogn med syltetøj hen til Raymonds bod."
   }
 }

@@ -1,0 +1,65 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="traffic" @ref="_layer" aria-hidden="true">
+    @foreach (var site in Buildings)
+    {
+        var id = site.Id;
+        if (_routes[id] is not { } route) continue;
+        var item = CityRules.IsItem(id);
+        var ready = site.Hired && (State is null || item && State.Inventory[id] > 0 && CityRules.Blocked(State, id) is null);
+        <div class="courier" @key="(id, route)" data-id="@id" data-road="@route"
+             data-produced="@State?.Produced[id]" data-ready="@(ready ? "yes" : null)">
+            <div class="driver"><CityActor Id="id" Moving="true" /></div>
+            <div class="wagon">
+                <img class="goods" src="@($"/images/city/items/{(item ? id.ToString() : "coin")}.svg")" alt="" />
+                <img class="cart" src="/images/city/cart.svg#rolling" alt="" />
+                <span class="spark"></span>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CityBuilding> Buildings { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<CityTile> Tiles { get; set; } = [];
+    [Parameter] public CityState? State { get; set; }
+    private readonly string?[] _routes = new string?[CityCatalog.Count];
+    private IReadOnlyList<CityTile>? _tiles;
+    private IReadOnlyList<CityBuilding>? _buildings;
+    private ElementReference _layer;
+    private IJSObjectReference? _traffic;
+
+    protected override void OnParametersSet()
+    {
+        // Ticks change production in place. A layout change arrives as a new snapshot.
+        if (ReferenceEquals(_tiles, Tiles) && ReferenceEquals(_buildings, Buildings)) return;
+        var unchanged = _tiles is not null && _tiles.SequenceEqual(Tiles) && _buildings!.Count == Buildings.Count &&
+            Buildings.All(b => _buildings[b.Id].X == b.X && _buildings[b.Id].Y == b.Y);
+        _tiles = Tiles;
+        _buildings = Buildings;
+        if (unchanged) return;
+
+        foreach (var b in Buildings)
+        {
+            // Each shop brings the payment back to the workshop along the goods route.
+            _routes[b.Id] = CityRules.IsItem(b.Id)
+                ? CityRoutes.Find(b, Buildings[b.Id + 1], Tiles)
+                : _routes[b.Id - 1];
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/city-traffic.js");
+        _traffic = await module.InvokeAsync<IJSObjectReference>("connect", _layer);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_traffic is null) return;
+        await _traffic.InvokeVoidAsync("dispose");
+        await _traffic.DisposeAsync();
+    }
+}

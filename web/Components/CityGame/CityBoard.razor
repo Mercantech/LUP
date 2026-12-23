@@ -47,8 +47,7 @@
                 var id = building.Id;
                 var selected = id == Selected && Tool is null;
                 var running = building.Hired && (State is null || (State.CalculatedAt < State.ActiveUntil && CityRules.Blocked(State,id) is null));
-                var worker = running && Road(building.X + 1, building.Y + 2);
-                <button type="button" @key="id" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
+                <button type="button" @key="id" data-site="@id" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
                         aria-label="@($"Vælg {BuildingName(id)}, niveau {building.Level}")" aria-pressed="@(selected ? "true" : "false")"
                         disabled="@(Tool is not null)" @onclick="() => Select.InvokeAsync(id)">
                     <picture @key="running">
@@ -56,7 +55,7 @@
                         <img class="facade" src="@Art(id,running)" alt="" draggable="false" />
                     </picture>
                     <span class="resident">
-                        <CityActor Id="id" Moving="worker" Working="running" />
+                        <CityActor Id="id" Working="running" />
                     </span>
                     @if (Tool is null)
                     {
@@ -64,7 +63,11 @@
                     }
                 </button>
             }
-            @if (Tool is not null && State is not null)
+            @if (Tool is null && (State is null || State.CalculatedAt < State.ActiveUntil))
+            {
+                <CityTraffic Buildings="Buildings" Tiles="Tiles" State="State" />
+            }
+            else if (Tool is not null && State is not null)
             {
                 @for (int y = 0; y < CityCatalog.Rows; y++)
                 {

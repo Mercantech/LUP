@@ -1,0 +1,31 @@
+/* Use the playable grid, excluding the extra grass under the controls. */
+.traffic {
+    grid-area:1/1/-1/-1; position:relative; min-width:0; min-height:0;
+    container-type:size; pointer-events:none; z-index:12;
+}
+.courier {
+    --unit:min(100cqw / var(--columns),12.5cqh);
+    display:none; position:absolute; inset:0; pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+    .courier.en-route {display:block}
+}
+.driver,.wagon {
+    position:absolute; top:0; left:0; transform-origin:50% 95%; translate:-50% -95%;
+    filter:drop-shadow(0 2px 1px rgb(34 45 27 / .18));
+}
+.driver {width:calc(1.16 * var(--unit));aspect-ratio:1}
+.wagon {width:calc(.83 * var(--unit));aspect-ratio:100/74}
+.wagon::before {
+    content:""; position:absolute; inset:84% -3% -8% 12%;
+    background:radial-gradient(ellipse,rgb(29 30 29 / .35),transparent 70%);
+}
+.cart {position:relative;width:100%;display:block}
+.goods {
+    position:absolute;left:25%;bottom:49%;width:67%;height:auto;
+    filter:drop-shadow(0 1px 0 #fff8cc) drop-shadow(0 -1px 0 #fff8cc);
+}
+.spark {
+    position:absolute;left:56%;top:-27%;width:22%;aspect-ratio:1;
+    background:#fffbd1;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);opacity:0;
+}

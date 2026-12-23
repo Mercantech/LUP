@@ -62,9 +62,16 @@ try {
   await click(a, 'Afslut fuldskærm');
   await a.waitForFunction(() => !document.fullscreenElement);
   for (const p of [a, b]) {
+    const delivery = app(p).locator('.courier[data-id="0"]');
+    assert.equal(await delivery.getAttribute('data-road'), '2,4 3,4 4,4 5,4 6,4');
     const harvest = await submit(p, 'action', 'Høst bær');
     assert.equal(harvest.state.inventory[0], 3, 'use a fresh fixture');
+    await delivery.locator('.driver').waitFor();
+    assert.equal(await delivery.locator('.goods').getAttribute('src'), '/images/city/items/0.svg');
+    assert.ok(await delivery.locator('.driver').evaluate(node => node.getAnimations().some(animation =>
+      animation.effect.getKeyframes().some(frame => frame.transform?.includes('translate')))));
     assert.equal((await submit(p, 'action', 'Kog syltetøj')).state.inventory[1], 1);
+    await app(p).locator('.courier[data-id="1"] .wagon').waitFor();
     assert.equal((await submit(p, 'action', 'Sælg syltetøj')).state.coins, 12);
   }
   await submit(a, 'action', 'Høst bær');
@@ -102,10 +109,12 @@ try {
   await click(a, 'Felt 7, 6');
   const moved = await submit(a, 'action', 'Bekræft');
   assert.deepEqual([moved.state.buildings[1].x, moved.state.buildings[1].y], [6, 5]);
+  await app(a).locator('.courier[data-id="0"][data-road$="7,4"]').waitFor({ state: 'attached' });
   await click(b, 'Zoom ind');
   await app(b).getByText('125%').waitFor();
   await click(b, 'Nulstil zoom');
   await click(b, 'Indret byen');
+  assert.equal(await app(b).locator('.traffic').count(), 0);
   await click(b, 'Felt 4, 6');
   assert.ok((await submit(b, 'action', 'Bekræft')).state.tiles.some(t => t.x === 3 && t.y === 5 && t.kind === 'road'));
   await click(b, 'Færdig');
