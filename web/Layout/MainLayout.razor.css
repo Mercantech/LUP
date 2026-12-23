@@ -9,9 +9,10 @@ html[data-theme="newyear"] .app:has(> .lup-viewport-art:not([hidden])) .body { b
 .lup.public-shell ::deep .characters { max-width:none; margin:0; padding-top:5px; }
 @media(max-width:620px) { .lup.public-shell { --lup-page-gutter:16px; } }
 
-.lup.notion-ide-shell{height:100dvh;min-height:0}
-.lup.notion-ide-shell .app{height:100%;min-height:0;border-radius:0;overflow:hidden}
-.lup.notion-ide-shell .body{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;max-width:none;margin:0;padding:0;overflow:auto}
+.lup:is(.notion-ide-shell,.city-shell){height:100dvh;min-height:0}
+.lup:is(.notion-ide-shell,.city-shell) .app{height:100%;min-height:0;border-radius:0;overflow:hidden}
+.lup:is(.notion-ide-shell,.city-shell) .body{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;max-width:none;margin:0;padding:0;overflow:auto}
+.lup.city-shell :is(.lup-header,.footer){display:none}
 .lup.notion-ide-shell .lup-header{position:sticky;top:0;z-index:40;flex:none}
 .lup.notion-ide-shell .lup-header:has(details[open]){z-index:100}
 .lup.notion-ide-shell .footer{display:none}

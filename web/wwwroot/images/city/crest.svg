@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#382824" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<title>LUP City</title>
+<defs>
+  <linearGradient id="stone" x2=".16" y2="1">
+    <stop stop-color="#ffe2a6"/><stop offset=".5" stop-color="#fff5cf"/><stop offset="1" stop-color="#edae63"/>
+  </linearGradient>
+  <linearGradient id="tile" x2=".24" y2="1">
+    <stop stop-color="#ff9953"/><stop offset=".5" stop-color="#f45b39"/><stop offset="1" stop-color="#b73525"/>
+  </linearGradient>
+  <linearGradient id="patina" x2=".36" y2="1">
+    <stop stop-color="#87ecce"/><stop offset=".49" stop-color="#26b6a6"/><stop offset="1" stop-color="#126673"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".22" y2="1">
+    <stop stop-color="#ffeb71"/><stop offset="1" stop-color="#ff9c12"/>
+  </linearGradient>
+</defs>
+<!-- Clock tower -->
+<path fill="url(#gold)" stroke-width="2.6" d="M50 5Q57 1 66 5Q71 7 78 5L72 11L77 17Q70 19 63 16Q57 13 50 17Z"/>
+<path fill="none" stroke="#ffed84" stroke-width="3" d="M50 4V24"/>
+<path fill="url(#stone)" d="M33 40H69V93H33Z"/>
+<path fill="#b7582e" stroke="none" d="M35 43H67V90H60V48L35 51Z"/>
+<path fill="url(#tile)" d="M28 40Q38 33 50 17Q62 32 74 40L71 43H30Z"/>
+<path fill="#a52b23" stroke="none" d="M51 23L68 40H60Z"/>
+<path fill="none" stroke="#ffd779" stroke-width="2.5" d="M34 39L49 22"/>
+<circle cx="50" cy="57" r="10.6" fill="url(#gold)" stroke-width="2.8"/>
+<circle cx="50" cy="57" r="7.6" fill="#fff5cc" stroke="none"/>
+<path fill="none" stroke-width="2.7" d="M50 52V57L54 59"/>
+<path fill="#703923" d="M43 93V81A7 7 0 0 1 57 81V93Z"/>
+<path fill="none" stroke="#e99646" stroke-width="2.5" d="M46 88V81Q47 77 50 77"/>
+<!-- Gabled house -->
+<path fill="#d98749" d="M9 55V39H18V55"/>
+<path fill="#ffcf83" stroke-width="2.4" d="M7 36H20V42H7Z"/>
+<path fill="url(#stone)" d="M7 62L24 45L39 61V93L7 89Z"/>
+<path fill="#c67b3a" stroke="none" d="M10 65L24 50L37 64V91L31 90V65L23 57Z"/>
+<path fill="url(#patina)" d="M2 62L22 40Q24 38 26 41L44 62L39 67L24 51L7 68Z"/>
+<path fill="none" stroke="#bafbd3" stroke-width="2.4" d="M7 61L24 43L30 50"/>
+<path fill="#174653" stroke-width="2.8" d="M16 82V72A6 6 0 0 1 28 72V83Z"/>
+<path fill="none" stroke="#fee28f" stroke-width="2.5" d="M22 69V81M14 83L30 84"/>
+<!-- Warehouse -->
+<path fill="url(#stone)" d="M61 65L80 49L93 65V89L61 93Z"/>
+<path fill="#b96835" stroke="none" d="M83 64L91 66V87L83 88Z"/>
+<path fill="url(#stone)" d="M66 70L82 51L93 67V89L66 93Z"/>
+<path fill="url(#patina)" d="M60 66L79 45Q81 42 84 46L98 65L93 70L81 55L66 71Z"/>
+<path fill="none" stroke="#c6ffdc" stroke-width="2.4" d="M65 65L81 48L85 53"/>
+<path fill="#174653" stroke-width="2.8" d="M75 82V73Q75 68 80 68Q85 68 85 73V81Z"/>
+<path fill="none" stroke="#ffdb78" stroke-width="2.5" d="M80 71V81M72 84L87 82"/>
+<path fill="#f3b35a" d="M5 88L41 92H59L95 88V93L59 97H41L5 93Z"/>
+</svg>

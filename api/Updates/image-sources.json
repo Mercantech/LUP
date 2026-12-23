@@ -1990,11 +1990,11 @@
   "lup-city": {
     "source": ".tools/lup-city-qa/lup-city.png",
     "crop": null,
-    "size": [577, 522],
-    "bytes": 54188,
+    "size": [1440, 1100],
+    "bytes": 244470,
     "captureDate": "2026-12-23",
-    "sourceRevision": "f1778b33 + fire nye figuranimationer",
-    "sourceSha256": "c4829651360ee56550a65119ce5943dffed1e59e279ce1af522717762f34b539",
-    "note": "Bilbo Backend i nærvisning under Kvarterer på /games/city. Optaget med scenariet lup-city på en fiktiv konto uden ekstern trafik."
+    "sourceRevision": "882eda90 + LUP City i hele vinduet",
+    "sourceSha256": "646bec837b2e081adae214f619a7ae089e20254126f9e05fe94e4492916c1355",
+    "note": "Frugtkvarteret med produktion og bymenu på /games/city. Optaget med scenariet lup-city på en fiktiv konto uden ekstern trafik."
   }
 }

@@ -8,11 +8,13 @@
     display:grid; min-width:0; border-radius:1.15rem; border:1px solid var(--rule); overflow:clip;
     background:var(--paper); grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
 }
-.map-tools,.zoom {display:flex;align-items:center;gap:.22rem}
+.map-tools,.location,.zoom {display:flex;align-items:center;gap:.22rem}
 .map-tools {min-width:0;padding:.42rem .65rem;justify-content:space-between;gap:.5rem}
 .map-tools select,.map-tools button {border:0; background:transparent; color:var(--ink); font:inherit; font-weight:650; border-radius:.6rem;
     padding:.3rem; min-height:2.1rem; line-height:1.3; min-width:0; box-shadow:none}
-.map-tools select {max-width:65%;text-overflow:ellipsis;cursor:pointer;flex:0 1 auto}
+.location {min-width:0}
+.location ::deep .ui-icon {flex:none}
+.map-tools select {max-width:100%;text-overflow:ellipsis;cursor:pointer;flex:0 1 auto}
 .map-tools option {background:var(--paper);color:var(--ink)}
 .zoom button {min-width:2.1rem;font-size:1.12rem}
 .zoom button:nth-child(2){font-variant-numeric:tabular-nums;font-size:.81rem}
@@ -20,6 +22,8 @@
 .zoom button:enabled:hover,.map-tools select:hover{background:var(--tint)}
 .landscape :is(button,select):focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .viewport {width:100%; min-width:0; aspect-ratio:1.5;overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; align-self:start; background:var(--grass)}
+.viewport.dragging,.viewport.dragging * {cursor:grabbing!important}
+.viewport:focus-visible {outline:3px solid var(--blue);outline-offset:-3px}
 .terrain {
     width:var(--width); aspect-ratio:var(--columns) / 8;
     display:grid; grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));
@@ -75,6 +79,7 @@
 .sign {position:absolute;left:50%;bottom:139%;transform:translateX(-50%);white-space:nowrap;
     font:inherit;font-weight:720;font-size:clamp(.65rem,7.5cqw,.95rem);padding:.32em .6em;border-radius:.58em;background:var(--label);
     color:var(--forest);box-shadow:0 2px 0 var(--shade)}
+.sign>span {display:none}
 .sign b {display:block}
 .row-0 .facade {height:84%}
 .row-0 .sign {bottom:77%}
@@ -111,3 +116,73 @@
     .row-1 .facade {height:108%}
 }
 @media(pointer:coarse){.map-tools button,.map-tools select {min-height:44px}}
+
+/* The owner's board fills the scene. The map on a visit keeps its 3:2 frame. */
+.owned {
+    display:block;position:relative;min-height:0;border:0;border-radius:0;
+    --top-space:3.85rem;--bottom-space:9.25rem;
+}
+.owned:has(.editing) {--bottom-space:0px}
+.owned .viewport {
+    height:100%;aspect-ratio:auto;container-type:size;scrollbar-width:none;cursor:grab;
+    scroll-padding-block:var(--top-space) var(--bottom-space);overflow-anchor:none;
+}
+.owned .viewport::-webkit-scrollbar {display:none}
+/* Extra meadow above and below the grid lets the edge rows scroll clear of the controls. */
+.owned .terrain {
+    width:calc(max(1cqw, (100cqh - var(--top-space) - var(--bottom-space)) * .015) * var(--zoom) * var(--columns) / 12);
+    box-sizing:content-box;padding-block:var(--top-space) var(--bottom-space);
+}
+/* Foreshorten the ground in wide windows without stretching the drawings. */
+.owned .terrain:not(.editing) {
+    max-height:calc(max(3.2px,1.34cqh - 1.4px) * var(--zoom));
+}
+.owned .district-ground {object-fit:cover;mask-image:linear-gradient(transparent,#000 4% 96%,transparent)}
+.owned .site {container-type:size}
+.owned .resident {width:min(44%,70cqh)}
+.site:enabled :is(.facade,.resident) {pointer-events:auto}
+.owned .map-tools {
+    position:absolute;inset:var(--gutter) max(var(--gutter),env(safe-area-inset-right)) auto max(var(--gutter),env(safe-area-inset-left));
+    gap:.55rem;pointer-events:none;z-index:2;padding:0;justify-content:start;
+}
+.owned .map-tools ::deep > * {pointer-events:auto}
+.owned .location,.owned .zoom {
+    background:var(--cream);border:2px solid var(--night);color:var(--night);border-radius:.95rem;
+    box-shadow:inset 0 -3px #f1dfb3,var(--hud-shadow);padding:0 .25rem;
+}
+.owned .location {padding-left:.62rem;gap:.08rem}
+.owned .location ::deep .ui-icon {font-size:1.13rem}
+.owned .zoom {margin-left:auto;flex:none;gap:0}
+.owned .map-tools :is(select,button) {
+    color:inherit;min-height:2.55rem;font-weight:780;line-height:1.1;cursor:pointer;
+}
+.owned .map-tools :is(select,button):enabled:hover {background:#eddbab80}
+.owned .map-tools select {padding-inline:.25rem;font-size:.95rem}
+.owned .zoom button {font-size:1.35rem}
+.owned .zoom button:nth-child(2) {font-size:.86rem}
+.owned .zoom button:disabled{cursor:default}
+.owned .sign {
+    display:flex;gap:.4em;align-items:center;padding:.3em .72em .3em .35em;
+    color:var(--night);border:2px solid var(--night);background:var(--cream);border-radius:1.4em;
+    box-shadow:0 3px 0 rgb(19 53 32 / .23);font-weight:780;bottom:140%;font-size:clamp(.72rem,6.6cqw,1.04rem);
+}
+.owned .sign>span {display:grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;background:var(--night);color:var(--cream);font-size:.85em}
+.owned .sign b {position:absolute;top:88%;left:50%;right:auto;transform:translateX(-50%);color:var(--cream);background:#196147;font-size:.8em;border-radius:.9em;padding:.16em .62em}
+.owned .picked .sign {color:var(--cream);background:var(--night)}
+.owned .picked .sign>span {color:var(--night);background:var(--amber)}
+.owned .row-0 .sign {bottom:77%}
+.owned .row-1 .sign {bottom:115%}
+@media(max-width:620px),(max-height:510px) {
+    .owned .map-tools {gap:.35rem}
+    .owned .location,.owned .zoom {padding-inline:.12rem;border-radius:.77rem}
+    .owned .map-tools :is(button,select) {min-height:2.3rem}
+    .owned .map-tools select {font-size:.82rem}
+    .owned .location ::deep .ui-icon {display:none}
+    .owned .zoom button {min-width:1.9rem}
+    .owned .zoom button:nth-child(2) {font-size:.74rem;padding-inline:.1rem}
+    .owned .sign {font-size:clamp(.65rem,6.8cqw,.87rem)}
+}
+@media(max-height:510px) {
+    .owned {--top-space:3rem;--bottom-space:4.7rem}
+    .owned .map-tools {top:.4rem}
+}

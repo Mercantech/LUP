@@ -37,6 +37,12 @@ const click = (p, name) => app(p).getByRole('button', { name, exact: typeof name
 const assertFits = async page => {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.ok(await app(page).evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+  assert.ok(await page.evaluate(() => {
+    const board = document.querySelector('.city-app .viewport').getBoundingClientRect();
+    const dock = document.querySelector('.city-app .chain').getBoundingClientRect();
+    return board.width === innerWidth && board.height >= innerHeight * .74 &&
+      dock.top > board.top && dock.bottom <= innerHeight && document.documentElement.scrollHeight <= innerHeight;
+  }), 'the map and all production actions fit the window');
 };
 async function submit(p, endpoint, trigger) {
   const wait = p.waitForResponse(r => r.url().endsWith('/api/city/' + endpoint) && r.request().method() === 'POST');
@@ -51,6 +57,10 @@ try {
   await assertFits(b);
   assert.equal(await app(a).locator('.site').count(), 3);
   assert.equal(await app(a).locator('.field').count(), 0);
+  await click(a, 'Fuldskærm');
+  await a.waitForFunction(() => document.fullscreenElement === document.querySelector('.city-app'));
+  await click(a, 'Afslut fuldskærm');
+  await a.waitForFunction(() => !document.fullscreenElement);
   for (const p of [a, b]) {
     const harvest = await submit(p, 'action', 'Høst bær');
     assert.equal(harvest.state.inventory[0], 3, 'use a fresh fixture');
@@ -64,14 +74,28 @@ try {
   const hired = await submit(a, 'action', /^Hyr Bilbo Backend/);
   assert.equal(hired.state.buildings[1].hired, true);
   assert.equal(hired.state.coins, 0);
+  await click(a, 'Luk bygning');
   await click(a, 'Zoom ind');
   await app(a).getByText('125%').waitFor();
   await a.waitForFunction(() => document.querySelector('.city-app .viewport').scrollLeft > 10);
+  const kitchen = await app(a).locator('.site.picked').boundingBox();
+  const before = await app(a).locator('.viewport').evaluate(node => node.scrollLeft);
+  await a.mouse.move(kitchen.x + kitchen.width / 2, kitchen.y + kitchen.height / 2);
+  await a.mouse.down();
+  await a.mouse.move(kitchen.x + kitchen.width / 2 - 60, kitchen.y + kitchen.height / 2, { steps: 5 });
+  await a.mouse.up();
+  const after = await app(a).locator('.viewport').evaluate(node => node.scrollLeft);
+  assert.ok(after > before + 50, 'dragging a building pans the map');
+  assert.equal(await app(a).getByRole('dialog').count(), 0);
+  await click(a, 'Kvarterer');
+  await click(a, 'Tilbage til byen');
+  assert.equal(await app(a).locator('.viewport').evaluate(node => node.scrollLeft), after);
   await a.reload();
   await app(a).getByText('125%').waitFor();
-  await a.waitForFunction(() => document.querySelector('.city-app .viewport').scrollLeft > 10);
-  await app(a).getByText('Bilbo Backend er ansat').waitFor();
+  await a.waitForFunction(x => Math.abs(document.querySelector('.city-app .viewport').scrollLeft - x) <= 1, after);
   await click(a, 'Nulstil zoom');
+  await app(a).locator('.link.current .link-name').click();
+  await app(a).getByText('Bilbo Backend er ansat').waitFor();
   await click(a, 'Flyt');
   await click(a, 'Felt 2, 3');
   assert.equal(await app(a).getByRole('button', { name: 'Bekræft' }).isDisabled(), true);
@@ -131,6 +155,10 @@ try {
   await click(b, 'Kvarterer');
   assert.equal(await app(b).locator('.district').count(), 4);
   await assertFits(b);
+  const sheet = app(b).locator('.city-panel .sheet-body');
+  await sheet.evaluate(node => node.scrollTop = node.scrollHeight);
+  assert.ok(await sheet.locator('.district').last().evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
+  await sheet.evaluate(node => node.scrollTop = 0);
   const portrait = b.getByRole('dialog');
   await click(b, 'Se BIP-01');
   const residents = [
@@ -172,6 +200,7 @@ try {
   await assertFits(b);
   await b.setViewportSize({width:780,height:375});
   await assertFits(b);
+  await app(b).locator('.link.current .link-name').click();
   await click(b, 'Flyt');
   await click(b, 'Felt 7, 6');
   await click(b, 'Annuller');

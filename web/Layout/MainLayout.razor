@@ -16,7 +16,7 @@
 
 <ThemeDecorations />
 <a class="skip-link" href="@SkipToContentHref">Spring til indhold</a>
-<div class="lup @(!Auth.IsAuthenticated ? "public-shell" : null) @(IsNotebookWorkspace ? "notion-ide-shell" : null)">
+<div class="lup @(!Auth.IsAuthenticated ? "public-shell" : null) @(IsNotebookWorkspace ? "notion-ide-shell" : null) @(IsCityWorkspace ? "city-shell" : null)">
     <div class="app">
         <ViewportThemeArt />
         <ViewAsStudentBanner />
@@ -142,7 +142,7 @@
                 </div>
             }
         </header>
-        @if (NewsEnabled == true && _newsOwner is Guid owner && !IsNotebookWorkspace)
+        @if (NewsEnabled == true && _newsOwner is Guid owner && !IsNotebookWorkspace && !IsCityWorkspace)
         {
             <AchievementRibbon @key="owner" Subject="owner" Disable="() => SetNewsEnabled(false)" />
         }
@@ -183,6 +183,8 @@
     private IReadOnlyList<NotebookNavigationLink> NotebookLinks => WorkspaceNavigation.NotebookLinks(IsTeacher);
     private bool NotebookIsCurrent => CurrentPath == "/journal" || (CurrentPath is "/notes" || CurrentPath.StartsWith("/notes/", StringComparison.Ordinal)) || CurrentPath.StartsWith("/notebook", StringComparison.Ordinal) || CurrentPath.StartsWith("/teacher/notebook", StringComparison.Ordinal);
     private bool IsTeacher => Redirect.ShowsTeacherChrome;
+    private bool IsCityWorkspace => RoutedPage == typeof(Pages.LupCity) && Auth.IsAuthenticated
+        && !ViewAs.IsActive && Guid.TryParse(Auth.Subject, out _);
     private bool ElectivesIsCurrent => CurrentPath is "/valgfag" or "/electives";
     private bool IsNotebookWorkspace
     {

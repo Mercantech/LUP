@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
-  "title": "Alle 12 figurer i LUP City har fået egne bevægelser",
-  "description": "Åbn LUP City under Spil, og vælg Kvarterer. Tryk på et navn for at se figuren i hvile, på vej og på arbejde. BIP-01 plukker bær, Bilbo rører i gryden, Raymond sælger syltetøj, og LUPP viser brætspil frem. Du kan se alle 12, før du låser dem op.",
+  "title": "LUP City fylder nu hele vinduet",
+  "description": "Træk i kortet for at se dig omkring. Du kan høste, forarbejde og sælge fra bjælken nederst. Tryk på en bygning for at hyre en figur, opgradere eller flytte den. Knappen øverst til højre åbner fuldskærm, hvis din browser understøtter det.",
   "link": { "path": "/games/city", "label": "Åbn LUP City" },
   "after": {
     "id": "lup-city",
-    "alt": "Bilbo Backend rører i en kobbergryde med brombærsyltetøj ved sit køkken i LUP City."
+    "alt": "Frugtkvarteret i LUP City med bærplantagen, syltetøjskøkkenet og boden over produktionsknapperne."
   }
 }

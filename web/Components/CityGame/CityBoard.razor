@@ -1,22 +1,26 @@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<div class="landscape" aria-label="Bykort">
+<div class="landscape @(CityId.HasValue ? "owned" : "")" aria-label="Bykort">
     <div class="map-tools">
-        <select aria-label="Vis kvarter" value="@_district" @onchange="ChangeDistrict">
-            @for (int i = 0; i < Districts; i++)
-            {
-                <option value="@i">@DistrictName(i)</option>
-            }
-        </select>
+        <div class="location">
+            <UiIcon Name="pin" />
+            <select aria-label="Vis kvarter" value="@_district" @onchange="ChangeDistrict">
+                @for (int i = 0; i < Districts; i++)
+                {
+                    <option value="@i">@DistrictName(i)</option>
+                }
+            </select>
+        </div>
+        @ChildContent
         <div class="zoom">
             <button type="button" aria-label="Zoom ud" disabled="@(_zoom <= 100)" @onclick="() => Zoom(-25)">−</button>
-            <button type="button" aria-label="Nulstil zoom" @onclick="() => Zoom(100 - _zoom)">@_zoom%</button>
+            <button type="button" aria-label="Nulstil zoom" @onclick="ResetZoom">@_zoom%</button>
             <button type="button" aria-label="Zoom ind" disabled="@(_zoom >= 200)" @onclick="() => Zoom(25)">+</button>
         </div>
     </div>
-    <div class="viewport" @ref="_viewport">
-        <div class="terrain @(Tool is null ? "" : "editing")" style="--width:@(Districts * _zoom)%;--columns:@Columns">
+    <div class="viewport" @ref="_viewport" tabindex="0" role="region" aria-label="Bykort, brug piletasterne eller træk for at flytte kortet">
+        <div class="terrain @(Tool is null ? "" : "editing")" style="--width:@(Districts * _zoom)%;--zoom:@_zoom;--columns:@Columns">
             @for (int i = 0; i < Districts; i++)
             {
                 <img class="district-ground" style="@Cell(i * CityCatalog.Columns,0,CityCatalog.Columns,CityCatalog.Rows)"
@@ -56,7 +60,7 @@
                     </span>
                     @if (Tool is null)
                     {
-                        <span class="sign">@BuildingName(id) @if (building.BonusTicks > 0) { <b>+20 %</b> }</span>
+                        <span class="sign"><span>@building.Level</span> @BuildingName(id) @if (building.BonusTicks > 0) { <b>+20 %</b> }</span>
                     }
                 </button>
             }
@@ -89,6 +93,7 @@
 </div>
 
 @code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter, EditorRequired] public IReadOnlyList<CityBuilding> Buildings { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<CityTile> Tiles { get; set; } = [];
     [Parameter] public CityState? State { get; set; }
@@ -97,6 +102,7 @@
     [Parameter] public string? Tool { get; set; }
     [Parameter] public CityAction? Candidate { get; set; }
     [Parameter] public EventCallback<int> Select { get; set; }
+    [Parameter] public EventCallback<int> RestoreSelection { get; set; }
     [Parameter] public EventCallback<CityAction> Preview { get; set; }
     [Parameter] public EventCallback<int> DistrictChanged { get; set; }
 
@@ -104,8 +110,9 @@
     private int _district;
     private ElementReference _viewport;
     private IJSObjectReference? _module;
-    private double? _focus;
-    private (int Zoom, int Site, int District) _lastCamera;
+    private DotNetObjectReference<CityBoard>? _listener;
+    private (double X, double Y)? _focus;
+    private (int Zoom, int Site, int District, int Districts) _lastCamera;
     private int Districts => Buildings.Count / 3;
     private int Columns => Districts * CityCatalog.Columns;
     private static string Edge(CityBuilding building) => (building.X % CityCatalog.Columns) switch
@@ -122,60 +129,75 @@
     {
         if (!int.TryParse(args.Value?.ToString(), out int index) || index < 0 || index >= Districts) return;
         _district = index;
-        _focus = (index + .5) / Districts;
+        FocusDistrict();
         if (Tool is null) await DistrictChanged.InvokeAsync(index);
     }
 
+    [JSInvokable]
+    public async Task PannedTo(int index)
+    {
+        if (index == _district || (uint)index >= Districts) return;
+        _district = index;
+        if (Tool is null) await DistrictChanged.InvokeAsync(index);
+        StateHasChanged();
+    }
+
+    private void FocusDistrict() => _focus = ((_district + .5) / Districts, 3d / CityCatalog.Rows);
+
     public void ShowBuilding(int id)
     {
-        var x = Buildings[id].X + 1.5;
-        _district = (int)(x / CityCatalog.Columns);
-        _focus = (_district + .5) / Districts;
-        if (_zoom > 100 || x % CityCatalog.Columns < 1.5 || x % CityCatalog.Columns > 10.5)
-            _focus = x / Columns;
+        if (Buildings.FirstOrDefault(b => b.Id == id) is not { } site) return;
+        _district = site.X / CityCatalog.Columns;
+        _focus = ((site.X + CityCatalog.Width / 2d) / Columns, (site.Y + CityCatalog.Height / 2d) / CityCatalog.Rows);
         StateHasChanged();
+    }
+
+    private void ResetZoom()
+    {
+        _zoom = 100;
+        FocusDistrict();
     }
 
     private async Task Zoom(int change)
     {
-        var anchor = await Module();
-        await anchor.InvokeVoidAsync("rememberCenter", _viewport);
-        _zoom += change;
-        _focus = -1;
+        if (_module is null) return;
+        await _module.InvokeVoidAsync("rememberCenter", _viewport);
+        _zoom = Math.Clamp(_zoom + change, 100, 200);
     }
-
-    private async ValueTask<IJSObjectReference> Module() =>
-        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/city-board.js");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && CityId is { } city)
+        if (firstRender)
         {
-            var camera = await (await Module()).InvokeAsync<int[]>("attach", _viewport, city);
-            if (camera is [int zoom, int id, int district] && zoom is >= 100 and <= 200 &&
-                zoom % 25 == 0 && (uint)id < Buildings.Count && (uint)district < Districts)
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/city-board.js");
+            _listener = DotNetObjectReference.Create(this);
+            var camera = await _module.InvokeAsync<int[]>("attach", _viewport, CityId, Districts, _listener);
+            if (camera is [int zoom, int id, int district])
             {
                 _zoom = zoom;
                 _district = district;
-                await Select.InvokeAsync(id);
+                await RestoreSelection.InvokeAsync(id);
                 StateHasChanged();
                 return;
             }
+            if (CityId.HasValue) ShowBuilding(Selected);
         }
-        if (_focus is { } center)
+        if (_module is null) return;
+        if (_lastCamera != (_zoom, Selected, _district, Districts))
+        {
+            _lastCamera = (_zoom, Selected, _district, Districts);
+            await _module.InvokeVoidAsync("remember", _viewport, _zoom, Selected, _district, Districts);
+        }
+        if (_focus is { } focus)
         {
             _focus = null;
-            await (await Module()).InvokeVoidAsync("center", _viewport, center);
-        }
-        if (CityId is not null && _module is not null && _lastCamera != (_zoom, Selected, _district))
-        {
-            _lastCamera = (_zoom, Selected, _district);
-            await _module.InvokeVoidAsync("remember", _viewport, _zoom, Selected, _district);
+            await _module.InvokeVoidAsync("center", _viewport, focus.X, focus.Y);
         }
     }
 
     public async ValueTask DisposeAsync()
     {
+        _listener?.Dispose();
         if (_module is not null) await _module.DisposeAsync();
     }
 }

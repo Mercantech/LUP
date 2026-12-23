@@ -1,6 +1,6 @@
 /* Keep the page rail still when navigation adds or removes the scrollbar.
-   The edge-to-edge document editor manages its own internal scrolling. */
-html:has(.lup:not(.notion-ide-shell)) { scrollbar-gutter:stable; }
+   Edge-to-edge workspaces manage their own internal scrolling. */
+html:has(.lup:not(.notion-ide-shell,.city-shell)) { scrollbar-gutter:stable; }
 
 :root {
     --slides-rail: #0c1525;

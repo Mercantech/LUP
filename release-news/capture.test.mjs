@@ -737,7 +737,7 @@ test('slideshow starts on the title slide using the same fictional summary as th
 test('LUP City opens a populated city for the capture account without enabling it on other dashboards', async () => {
   const scenario = scenarios.find(s => s.id === 'lup-city');
   assert.equal(scenario.route, '/games/city');
-  assert.equal(scenario.selector, '.city-app dialog.portrait');
+  assert.equal(scenario.selector, '.city-app');
   const user = JSON.parse(Buffer.from(browserSeed(scenario).token.split('.')[1], 'base64url'));
   const request = createCaptureFixtures(scenario.id);
   const city = JSON.parse((await request('/api/city/open', 'POST')).body);
