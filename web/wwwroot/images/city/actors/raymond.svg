@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#302933" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Raymond ved syltetøjsboden</title>
+  <defs>
+    <linearGradient id="blue" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#b3d5ee"/><stop offset=".42" stop-color="#81aade"/><stop offset=".76" stop-color="#5a83b9"/><stop offset="1" stop-color="#304b76"/>
+    </linearGradient>
+    <radialGradient id="cheek" cx=".58" cy=".35" r=".7">
+      <stop stop-color="#bad6ef"/><stop offset=".6" stop-color="#82a8d7"/><stop offset=".86" stop-color="#5c86be"/><stop offset="1" stop-color="#324d78"/>
+    </radialGradient>
+    <radialGradient id="ear" cx=".29" cy=".45" r=".68">
+      <stop stop-color="#acc8e2"/><stop offset=".67" stop-color="#7895bf"/><stop offset="1" stop-color="#3b557e"/>
+    </radialGradient>
+    <linearGradient id="shirt" x1=".1" y1=".5" x2=".95" y2=".3">
+      <stop stop-color="#394e67"/><stop offset=".53" stop-color="#5d82ac"/><stop offset=".79" stop-color="#83a6c1"/><stop offset="1" stop-color="#415c7b"/>
+    </linearGradient>
+    <linearGradient id="wool" x1=".2" y1=".14" x2=".8" y2=".9">
+      <stop stop-color="#fff0d6"/><stop offset=".4" stop-color="#edd4ae"/><stop offset=".74" stop-color="#d5b38c"/><stop offset="1" stop-color="#a17c62"/>
+    </linearGradient>
+    <linearGradient id="pants" x1=".1" y1=".2" x2=".8" y2=".94">
+      <stop stop-color="#513b32"/><stop offset=".47" stop-color="#795b47"/><stop offset=".81" stop-color="#664a3c"/><stop offset="1" stop-color="#4c382e"/>
+    </linearGradient>
+    <linearGradient id="brass" x1=".22" y1="0" x2=".7" y2="1">
+      <stop stop-color="#ae6835"/><stop offset=".28" stop-color="#ffdb7d"/><stop offset=".5" stop-color="#bf7430"/><stop offset=".78" stop-color="#8b4926"/><stop offset="1" stop-color="#d39a47"/>
+    </linearGradient>
+    <linearGradient id="berry" x1="0" y1=".2" x2="1" y2=".65">
+      <stop stop-color="#892438"/><stop offset=".28" stop-color="#da4554"/><stop offset=".65" stop-color="#ab2042"/><stop offset="1" stop-color="#651c3d"/>
+    </linearGradient>
+    <pattern id="weave" width="4.8" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(13)">
+      <path d="M.6 0Q.6 3.4 2.4 4.3M4.2 0Q4.2 3.4 2.4 4.3" stroke="#865e41" stroke-width=".76" opacity=".39"/>
+      <path d="M2.4.4V3" stroke="#fff4d9" stroke-width=".9" opacity=".76"/>
+    </pattern>
+    <pattern id="hide" width="8" height="9.5" patternUnits="userSpaceOnUse">
+      <path d="M2 3l1-1m1 5h1.7M7 1h.5" stroke="#ffffff" opacity=".18" stroke-width=".94"/>
+      <path d="M5 4l1 1M1 7l.5 1" stroke="#19314e" opacity=".19" stroke-width=".8"/>
+    </pattern>
+    <path id="face" d="M68 49C68 28 79 15 98 15Q123 12 131 35C135 44 131 51 130 58Q127 74 105 76Q86 78 71 65Q65 59 68 49Z"/>
+    <path id="lobes" d="M80 29C74 24 65 13 54 18C47 20 48 26 37 33C24 43 23 55 31 64Q34 68 40 69C46 72 44 78 54 80Q72 82 73 58Q74 45 80 38Z"/>
+    <path id="jacket" d="M82 65L68 76Q51 88 60 112L56 132Q73 141 98 140L103 116C103 96 92 77 82 65Z"/>
+    <path id="lapel" d="M81 63C101 82 110 111 103 141L93 141C97 108 93 98 72 71Z"/>
+    <path id="sleeve" d="M73 80Q60 72 52 89Q46 98 49 109C54 121 72 117 74 105Q81 85 73 80Z"/>
+    <g id="shoe">
+      <path d="M-13 1Q-19 6-16 13C-11 17 11 17 17 14Q23 3 6-2Z" fill="url(#blue)"/>
+      <path d="M-11 15Q-10 6-6 7Q-2 7-2 15M1 16Q1 8 6 8Q10 9 10 15M11 15Q10 8 14 8Q18 9 18 13" fill="#ead5b1" stroke="#4b4140" stroke-width="1.25"/>
+      <path d="M-13 5Q-4 0 8 3" stroke="#405878" stroke-width="1.35"/>
+    </g>
+    <g id="jam">
+      <path d="M-8 2L8 2L8 5L10 8V21Q10 25 6 25H-6Q-10 25-10 21V8L-8 5Z" fill="url(#berry)" stroke-width="1.6"/>
+      <path d="M-9 10Q1 11 9 10V20Q0 21-9 20Z" fill="#f3dcab" stroke-width=".8"/>
+      <path d="M-7 8V20M-5 23H3" stroke="#ffe0bf" stroke-width="1.35" opacity=".8"/>
+      <path d="M-2 14L-5 11Q-2 9 0 14L2 11Q6 10 4 13L1 14" stroke="#376642" fill="#578f47" stroke-width="1"/>
+      <g fill="#9d2541" stroke="#5d2431" stroke-width=".65">
+        <circle cx="-2" cy="15" r="2"/><circle cx="2" cy="15" r="2"/><circle cx=".2" cy="17.5" r="2"/>
+      </g>
+      <rect x="-10" y="-1" width="20" height="5" rx="1.6" stroke-width="1.5" fill="#cc3b3e"/>
+      <path d="M-8 0H8M-5 .3V3M0 .3V3M5 .3V3" stroke="#ffedcd" stroke-width="1.15"/>
+    </g>
+    <style>
+      .rig * {transform-box:view-box}
+      .hip {transform-origin:0 0}
+      .knee {transform-origin:0 24px}
+      .ankle {transform-origin:0 43px}
+      .tail {transform-origin:64px 134px}
+      .near {transform-origin:67px 86px}
+      .far {transform-origin:118px 83px}
+      .elbow {transform-origin:60px 104px}
+      .head {transform-origin:100px 69px}
+      .ear {transform-origin:76px 41px}
+      .eyes {transform-origin:112px 41px}
+      .curl,.reach {transform-origin:117px 48px}
+      .jar {transform-origin:133px 112px}
+      .change {transform-origin:175px 101px}
+      .shop {display:none}
+      :target ~ .rig .eyes {animation:blink 4.9s ease-in-out infinite}
+      :target ~ .rig .tail {animation:swish 2.8s ease-in-out infinite}
+      #idle:target ~ .rig .torso {animation:breathe 3.9s ease-in-out infinite}
+      #idle:target ~ .rig .head {animation:listen 4.9s ease-in-out infinite}
+      #idle:target ~ .rig .ear {animation:flick 4.9s ease-in-out infinite}
+      #idle:target ~ .rig .curl {animation:sniff 4.9s ease-in-out infinite}
+      #idle:target ~ .rig .elbow {animation:relax 3.9s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .hip {animation:step 1.36s linear var(--offset) infinite}
+      :is(#walk,#stride):target ~ .rig .knee {animation:bend 1.36s ease-in-out var(--offset) infinite}
+      :is(#walk,#stride):target ~ .rig .ankle {animation:roll 1.36s linear var(--offset) infinite}
+      :is(#walk,#stride):target ~ .rig .torso {animation:weight .68s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .ear {animation:flap .68s ease-in-out -.1s infinite}
+      :is(#walk,#stride):target ~ .rig .head {animation:nod .68s ease-in-out -.16s infinite}
+      :is(#walk,#stride):target ~ .rig .near {animation:arm 1.36s ease-in-out infinite}
+      :is(#walk,#stride):target ~ .rig .far {animation:arm 1.36s ease-in-out -.68s infinite}
+      :is(#walk,#stride):target ~ .rig .curl {animation:sway 1.36s ease-in-out -.16s infinite}
+      :is(#work,#still):target ~ .rig {transform:translateX(-12px)}
+      :is(#work,#still):target ~ .rig .stroll {display:none}
+      :is(#work,#still):target ~ .rig .shop {display:inline}
+      :is(#work,#still):target ~ .rig .iris {transform:translate(.4px,1.35px)}
+      :is(#work,#still):target ~ .rig .reach {animation:serve 4.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .jar {animation:balance 4.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .change {animation:payment 4.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .elbow {transform:rotate(-25deg);animation:receive 4.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .ear {animation:flick 4.1s ease-in-out infinite}
+      :is(#work,#still):target ~ .rig .carried {animation:release 4.1s linear infinite}
+      :is(#work,#still):target ~ .rig .sold {animation:collect 4.1s ease-in-out infinite;transform-origin:166px 93px}
+      @keyframes release {0%,54.99%,96%,100% {opacity:1} 55%,90% {opacity:0}}
+      @keyframes collect {0%,54.99% {opacity:0;transform:translateX(0)} 55%,61% {opacity:1;transform:translateX(0)} 74% {opacity:1;transform:translateX(17px)} 80%,100% {opacity:0;transform:translateX(22px)}}
+      @keyframes blink {0%,19%,22%,77%,80%,100% {transform:scaleY(1)} 20.5%,78.5% {transform:scaleY(.04)}}
+      @keyframes swish {0%,100% {transform:rotate(-9deg)} 42% {transform:rotate(12deg)} 61% {transform:rotate(5deg)}}
+      @keyframes breathe {0%,100% {transform:translateY(.3px)} 50% {transform:translateY(-1.6px)}}
+      @keyframes relax {0%,100% {transform:rotate(3deg)} 48% {transform:rotate(-5deg)}}
+      @keyframes listen {0%,20%,80%,100% {transform:rotate(0)} 38%,62% {transform:rotate(-4deg)}}
+      @keyframes flick {0%,23%,47%,100% {transform:rotate(0)} 29% {transform:rotate(-9deg)} 34% {transform:rotate(4deg)}}
+      @keyframes sniff {0%,28%,78%,100% {transform:rotate(2deg)} 44% {transform:rotate(-10deg)} 58% {transform:rotate(-5deg)}}
+      @keyframes step {
+        0%,100% {transform:translateY(3px) rotate(-22deg)}
+        12% {transform:translateY(1px) rotate(-12deg)}
+        26% {transform:translateY(0) rotate(0)}
+        50% {transform:translateY(3px) rotate(17deg)}
+        62% {transform:translateY(-1px) rotate(6deg)}
+        81% {transform:translateY(-5px) rotate(-25deg)}
+        93% {transform:translateY(-1px) rotate(-28deg)}
+      }
+      @keyframes bend {0%,25%,100% {transform:rotate(0)} 50% {transform:rotate(5deg)} 68% {transform:rotate(33deg)} 85% {transform:rotate(12deg)}}
+      @keyframes roll {0%,100% {transform:rotate(14deg)} 12% {transform:rotate(12deg)} 26% {transform:rotate(0)} 50% {transform:rotate(-16deg)} 67% {transform:rotate(-24deg)} 85% {transform:rotate(2deg)}}
+      @keyframes weight {0%,100% {transform:translateY(.8px)} 14% {transform:translateY(1.7px)} 56% {transform:translateY(-1.55px)}}
+      @keyframes nod {0%,100% {transform:rotate(2deg)} 55% {transform:rotate(-1.7deg)}}
+      @keyframes arm {0%,100% {transform:rotate(20deg)} 53% {transform:rotate(-23deg)}}
+      @keyframes sway {0%,100% {transform:rotate(8deg)} 50% {transform:rotate(-9deg)}}
+      @keyframes flap {0%,100% {transform:rotate(4deg)} 55% {transform:rotate(-4deg)}}
+      @keyframes serve {0%,15%,92%,100% {transform:rotate(0)} 37% {transform:rotate(-42deg)} 47%,61% {transform:rotate(-33deg)} 70% {transform:rotate(-39deg)}}
+      @keyframes balance {0%,15%,92%,100% {transform:rotate(0)} 37% {transform:rotate(42deg)} 47%,61% {transform:rotate(33deg)} 70% {transform:rotate(39deg)}}
+      @keyframes payment {0%,55%,84%,100% {opacity:0;transform:translate(0,0) scale(.5)} 59% {opacity:1;transform:translate(-5px,-6px) scale(1)} 68% {opacity:1;transform:translate(-29px,-20px) rotate(-20deg) scaleX(.3)} 80% {opacity:1;transform:translate(-76px,2px) scale(1)} 83% {opacity:0;transform:translate(-78px,7px) scale(.8)}}
+      @keyframes receive {0%,57%,100% {transform:rotate(-12deg)} 76% {transform:rotate(-25deg)} 83% {transform:rotate(-14deg)}}
+      @media (prefers-reduced-motion:reduce) {
+        * {animation:none!important}
+        #stride:target ~ .rig .hip {transform:rotate(var(--stance))}
+        #stride:target ~ .rig .ankle {transform:rotate(calc(-1 * var(--stance)))}
+        #stride:target ~ .rig .near {transform:rotate(-18deg)}
+        #stride:target ~ .rig .far {transform:rotate(18deg)}
+      }
+      :is(#still,#stride):target ~ *, :is(#still,#stride):target ~ * * {
+        animation-play-state:paused!important; animation-delay:-.22s!important;
+      }
+      #stride:target ~ .rig * {animation-delay:-.535s!important}
+      #stride:target ~ .rig :is(.hip,.knee,.ankle) {animation-delay:calc(var(--offset) - .535s)!important}
+    </style>
+  </defs>
+  <g id="idle"/><g id="walk"/><g id="work"/><g id="still"/><g id="stride"/>
+  <g class="rig">
+    <g class="tail">
+      <path d="M66 134Q61 153 49 151" stroke="#29324b" stroke-width="5.6"/>
+      <path d="M65 134Q60 151 49 150" stroke="#7792b0" stroke-width="2.6"/>
+      <path d="M51 149C42 143 43 159 32 156Q35 161 40 158L36 163Q53 162 51 149Z" fill="#394e73"/>
+      <path d="M41 158L47 152" stroke="#7997c4" stroke-width="1.25"/>
+    </g>
+    <g transform="translate(113 127)" style="--offset:-.68s;--stance:-19deg">
+      <g class="hip">
+        <path d="M-15-9L14-8L13 24Q0 32-16 25Z" fill="url(#pants)"/>
+        <g class="knee">
+          <g class="ankle"><use href="#shoe" x="4" y="43"/></g>
+          <path d="M-16 22Q-12 34-15 44Q-3 49 14 44L13 22Q1 13-16 22Z" fill="url(#pants)" stroke="none"/>
+          <path d="M-16 20Q-15 31-16 42M13 21L15 41" stroke="#41322c"/>
+          <path d="M-11 0Q-10 15-12 30L-11 40" stroke="#a9815f" stroke-width="1.3"/>
+          <path d="M-7 31L3 25L10 26M1 22L10 26M-12 36L-7 34" stroke="#523b32" stroke-width="1.4"/>
+          <path d="M-16 39Q-2 42 14 38L16 45Q0 49-17 45Z" fill="#85644e" stroke-width="1.65"/>
+          <path d="M-14 41Q1 44 12 40" stroke="#ae8664" stroke-width="1.1"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(79 130)" style="--offset:0s;--stance:14deg">
+      <g class="hip">
+        <path d="M-15-9L14-8L13 24Q0 32-16 25Z" fill="url(#pants)"/>
+        <g class="knee">
+          <g class="ankle"><use href="#shoe" x="1" y="43"/></g>
+          <path d="M-16 22Q-12 34-15 44Q-3 49 14 44L13 22Q1 13-16 22Z" fill="url(#pants)" stroke="none"/>
+          <path d="M-16 20Q-15 31-16 42M13 21L15 41" stroke="#41322c"/>
+          <path d="M-11 0Q-10 15-12 30L-11 40" stroke="#a9815f" stroke-width="1.3"/>
+          <path d="M-7 31L3 25L10 26M1 22L10 26M-12 36L-7 34" stroke="#523b32" stroke-width="1.4"/>
+          <path d="M-16 39Q-2 42 14 38L16 45Q0 49-17 45Z" fill="#85644e" stroke-width="1.65"/>
+          <path d="M-14 41Q1 44 12 40" stroke="#ae8664" stroke-width="1.1"/>
+        </g>
+      </g>
+    </g>
+    <g class="torso">
+      <path d="M64 112L128 109Q135 126 124 142Q111 149 98 144Q85 149 64 139Z" fill="url(#pants)" stroke="none"/>
+      <path d="M95 143L100 138M106 119L105 134L99 139" stroke="#44332e" stroke-width="1.5"/>
+      <g class="far">
+        <path d="M111 75Q127 71 135 89L144 107L132 119Q119 114 113 99Z" fill="url(#wool)"/>
+        <path d="M123 79L135 88M123 84L137 95M128 95L138 96" stroke="#b48b6a" stroke-width="1.3"/>
+        <path d="M129 109L140 96L146 102L134 117Z" fill="#b9c9d2"/>
+        <path d="M136 101Q138 90 146 95Q151 89 155 94Q163 100 160 110C158 116 144 116 139 112Q134 110 136 101Z" fill="url(#blue)"/>
+        <path d="M146 96L150 101M149 107L159 104M151 111L158 110" stroke="#364461" stroke-width="1.35"/>
+      </g>
+      <path d="M83 64L113 66Q127 78 130 111L85 121L73 76Z" fill="url(#shirt)"/>
+      <path d="M83 67L104 78L94 90L82 81M104 78L114 68L119 81L111 79Z" fill="#80a1c1" stroke-width="1.35"/>
+      <path d="M106 81L113 112" stroke="#375371" stroke-width="1.4"/>
+      <path d="M80 110Q111 116 131 107L132 118Q110 126 79 120Z" fill="#4a3228"/>
+      <path d="M110 113L124 112L125 119L112 121Z" fill="none" stroke="#d7a259" stroke-width="2"/>
+      <path d="M122 116L126 115" stroke="#efd39a" stroke-width="1.45"/>
+      <path d="M108 87L109 87M111 98L112 98M113 108H114" stroke="#efd4a7" stroke-width="2.3"/>
+      <path d="M115 69L120 70C135 87 143 123 136 137L128 140Q129 91 115 69Z" fill="url(#wool)"/>
+      <path d="M126 84Q137 112 133 136" stroke="#a87657" stroke-width="1.25"/>
+      <path d="M133 108L133 109M134 121L134 122M133 132L133 133" stroke="#70402f" stroke-width="3.1"/>
+      <use href="#jacket" fill="url(#wool)"/>
+      <use href="#jacket" fill="url(#weave)" stroke="none"/>
+      <path d="M63 113L88 115L85 131Q75 134 63 128Z" fill="#dbc09c" stroke="#8f6c55" stroke-width="1.2"/>
+      <path d="M67 119L87 120M62 132L92 137" stroke="#fff0d4" stroke-dasharray="2 2" stroke-width="1.3"/>
+      <use href="#lapel" fill="url(#wool)" stroke="#634838" stroke-width="1.5"/>
+      <path d="M77 72L84 68M80 76L86 72M83 80L90 76M87 85L94 81M89 89L96 86M92 94L99 91M94 100L101 97M95 105L102 103M96 112L103 109M96 118L103 116M96 124L103 122M95 130L102 128M94 136L102 134" stroke="#af8867" stroke-width="1.05"/>
+
+      <g class="head">
+        <path d="M113 26Q126 6 136 19C144 32 166 32 155 52Q151 60 136 63Q116 66 113 26Z" fill="url(#ear)"/>
+        <path d="M121 26Q133 13 140 27L151 38Q137 25 134 27Q129 28 126 38Z" fill="url(#blue)" stroke-width="1.4"/>
+        <g class="ear">
+          <use href="#lobes" fill="url(#ear)"/>
+          <use href="#lobes" fill="url(#hide)" stroke="none"/>
+          <path d="M79 29Q66 11 54 18C47 20 48 26 37 33C30 38 26 45 27 50Q31 39 44 35Q58 23 64 34Q70 46 77 40Z" fill="url(#blue)" stroke-width="1.7"/>
+          <path d="M35 55Q39 40 52 38M43 69Q48 60 53 59M63 71L68 62" stroke="#b3cde3" stroke-width="1.35" opacity=".8"/>
+        </g>
+        <use href="#face" fill="url(#cheek)"/>
+        <use href="#face" fill="url(#hide)" stroke="none"/>
+        <path d="M82 25Q82 16 77 15Q85 12 89 19Q86 13 89 10Q89 15 92 14Q97 7 105 8Q100 10 101 13Q107 9 113 14Q108 14 107 17Q117 15 120 23" fill="url(#blue)" stroke="#24304b" stroke-width="1.5"/>
+        <path d="M89 22Q94 14 101 16M92 25Q98 18 105 18" stroke="#4b6596" stroke-width="1.2"/>
+        <path d="M83 50Q72 47 71 57Q72 71 92 73Q101 76 111 68" fill="url(#cheek)" stroke="none"/>
+        <path d="M88 60Q96 72 112 61Q107 77 97 70Z" fill="#512930" stroke-width="1.35"/>
+        <path d="M98 68L107 66Q105 72 98 68Z" fill="#de8271" stroke="none"/>
+        <path d="M85 62Q88 58 92 60M87 32Q91 25 99 27M121 25Q127 22 131 27" stroke="#25314e" stroke-width="2.9"/>
+        <g class="eyes">
+          <path d="M91 46C90 32 105 31 105 43C105 51 94 52 91 46ZM121 39Q122 28 129 31Q135 34 132 42C128 46 121 46 121 39Z" fill="#fff5df" stroke-width="1.15"/>
+          <g class="iris">
+            <ellipse cx="99" cy="42.5" rx="4.85" ry="6.1" fill="#8b4721" stroke-width="1"/>
+            <ellipse cx="128.4" cy="37.6" rx="3.9" ry="5.8" fill="#8b4721" stroke-width="1"/>
+            <g stroke="none">
+              <ellipse cx="100" cy="42.3" rx="3.45" ry="4.65" fill="#251912"/>
+              <ellipse cx="129" cy="37.7" rx="2.7" ry="4.2" fill="#251912"/>
+              <circle cx="101" cy="39.7" r="1.55" fill="#fff"/><circle cx="130" cy="35.2" r="1.4" fill="#fff"/>
+            </g>
+          </g>
+        </g>
+        <g stroke="#45281e" stroke-width="3">
+          <path d="M71 47Q78 42 87 43M108 42Q115 34 120 38M137 35L141 33"/>
+          <circle cx="98" cy="43" r="11.4"/>
+          <ellipse cx="128" cy="38" rx="9.5" ry="10.6"/>
+        </g>
+        <g stroke="url(#brass)" stroke-width="1.7">
+          <circle cx="98" cy="43" r="11.4"/>
+          <ellipse cx="128" cy="38" rx="9.5" ry="10.6"/>
+          <path d="M71 47Q78 42 87 43M108 42Q115 34 120 38" stroke="#dc9b51" stroke-width="1.3"/>
+        </g>
+        <path d="M90 39Q92 34 97 34M122 34Q124 30 127 30" stroke="#fffce1" stroke-width="1.3" opacity=".86"/>
+        <circle cx="86" cy="43" r="1.8" fill="#cd8431" stroke-width=".8"/>
+        <circle cx="139" cy="35" r="1.65" fill="#cd8431" stroke-width=".8"/>
+        <g class="stroll curl">
+          <path d="M107 48C113 36 123 41 129 48C135 55 138 67 148 66C157 66 160 55 154 52Q149 50 149 56C151 60 145 61 143 56C140 47 151 40 160 46C176 57 164 83 145 82C129 83 117 73 107 62" fill="url(#blue)"/>
+          <path d="M108 49C110 45 117 42 122 44M111 55Q118 47 127 49M114 61Q122 51 131 55M119 67Q124 58 133 60M126 73Q129 65 135 64M135 77Q134 72 139 68M146 79L145 71M155 78L151 70M163 70L158 66M165 58L160 58M157 47L156 50" stroke="#426494" stroke-width="1.25" opacity=".9"/>
+          <path d="M117 48Q123 46 127 52M144 70Q155 73 160 63M146 50Q148 46 152 46" stroke="#d3e2ec" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g class="shop">
+        <path d="M151 118L193 112L201 116V187L153 185Z" fill="#9d5834"/>
+        <path d="M158 125L158 182M171 126L172 182M185 126L186 182M197 126L197 182" stroke="#69371f" stroke-width="1.5"/>
+        <path d="M161 128L162 180M175 130L175 168M189 127L190 162" stroke="#ce8c50" stroke-width="2.1"/>
+        <path d="M149 118L202 117L202 125H149Z" fill="#e1a666"/>
+        <path d="M151 120H199" stroke="#ffdda0" stroke-width="1.6"/>
+        <path d="M146 173L202 176L202 185L146 182Z" fill="#77452e"/>
+        <path d="M93 126L150 129L155 159L93 161Z" fill="#7a4332"/>
+        <use href="#jam" x="106" y="115"/>
+        <g class="reach">
+          <g class="jar"><use href="#jam" class="carried" x="133" y="112"/></g>
+          <path d="M105 48C108 39 121 37 125 46C135 67 119 93 136 101Q145 106 140 113C137 117 124 113 118 105C107 92 116 71 106 60" fill="url(#blue)"/>
+          <path d="M109 51Q116 43 125 48M111 57Q118 50 126 55M113 63Q120 57 128 61M115 70Q121 63 127 68M116 77Q123 73 127 76M116 84Q121 79 126 83M116 90Q122 86 127 90M118 98L127 95M123 106L130 100M131 110L135 104"
+                stroke="#416296" stroke-width="1.3"/>
+          <path d="M120 45L123 47M122 91Q125 103 134 105" stroke="#c6e1f4" stroke-width="1.7"/>
+        </g>
+        <use href="#jam" class="sold" x="166" y="93" opacity="0"/>
+        <path d="M91 139L151 135L161 141L158 168L102 171L92 165Z" fill="#ab673f"/>
+        <path d="M92 140L101 144L160 141M102 143L102 169M103 156L158 151M104 165L157 162" stroke="#68432e" stroke-width="1.6"/>
+        <path d="M106 146L155 143M109 158L152 154" stroke="#e8a264" stroke-width="1.85"/>
+        <path d="M99 142L104 143L105 170L100 170ZM151 142L158 140L156 168L150 168Z" fill="#e8a063" stroke-width="1.25"/>
+        <path d="M102 146L102 147M102 165L102 166M154 145L154 146M153 164L153 165" stroke="#604734" stroke-width="1.9"/>
+        <path d="M123 151L140 149L142 160L125 162Z" fill="#f3d9a1" stroke-width="1.3"/>
+        <path d="M131 154Q126 150 128 150Q131 150 132 154Q135 149 137 151Q136 155 133 154" fill="#47714c" stroke="#35542d" stroke-width=".8"/>
+        <circle cx="130" cy="156" r="2" fill="#8b2946" stroke-width=".65"/>
+        <circle cx="134" cy="156" r="2" fill="#8b2946" stroke-width=".65"/>
+        <circle cx="132" cy="158" r="2" fill="#8b2946" stroke-width=".65"/>
+      </g>
+      <g class="near">
+        <use href="#sleeve" fill="url(#wool)"/>
+        <use href="#sleeve" fill="url(#weave)" stroke="none"/>
+        <path d="M52 93L65 95M51 97Q55 95 64 99" stroke="#a27957" stroke-width="1.2"/>
+        <g class="elbow">
+          <path d="M50 101C43 117 62 126 79 125L84 108Q65 105 63 99" fill="url(#wool)"/>
+          <path d="M57 105L53 114M61 106L58 119M66 107L63 121M72 108L69 123" stroke="#b48b69" stroke-width="1.3"/>
+          <path d="M75 105Q81 102 85 108L81 125Q77 128 72 124Q70 113 75 105Z" fill="url(#wool)" stroke-width="1.65"/>
+          <path d="M80 107L85 109L83 123L78 125Z" fill="#7e98bc" stroke-width="1.2"/>
+          <path d="M80 123Q75 113 83 105Q91 100 95 104Q98 107 93 110Q105 107 105 115C105 128 88 130 80 123Z" fill="url(#blue)"/>
+          <path d="M92 110Q87 111 86 114M98 115L104 114M98 120L103 119" stroke="#364461" stroke-width="1.35"/>
+          <path d="M81 112Q85 105 91 106" stroke="#c6def2" stroke-width="1.6"/>
+        </g>
+      </g>
+      <g class="shop change" opacity="0">
+        <circle cx="175" cy="101" r="9" stroke="#7b471e" fill="url(#brass)"/>
+        <circle cx="175" cy="101" r="6.8" stroke="#ffdf88" stroke-width="1.3" fill="#e3a342"/>
+        <path d="M175 96L179 101L175 106L171 101Z" stroke="#9e6124" stroke-width="1.3" fill="#ffdb7d"/>
+        <path d="M168 97L170 95M182 103L181 105" stroke="#fff1b1" stroke-width="1.45"/>
+      </g>
+    </g>
+  </g>
+</svg>

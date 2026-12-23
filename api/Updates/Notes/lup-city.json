@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
-  "title": "Se figurerne arbejde i LUP City",
-  "description": "Åbn LUP City under Spil, og vælg Kvarterer. Tryk på et navn for at se figuren i bevægelse, også inden du har låst kvarteret op. Se Bæver save træ, Karla lodde på et printkort og Cyberbien kontrollere en pakke.",
+  "title": "Alle 12 figurer i LUP City har fået egne bevægelser",
+  "description": "Åbn LUP City under Spil, og vælg Kvarterer. Tryk på et navn for at se figuren i hvile, på vej og på arbejde. BIP-01 plukker bær, Bilbo rører i gryden, Raymond sælger syltetøj, og LUPP viser brætspil frem. Du kan se alle 12, før du låser dem op.",
   "link": { "path": "/games/city", "label": "Åbn LUP City" },
   "after": {
     "id": "lup-city",
-    "alt": "Karla Eremitkrebs ved elektronikfabrikken i LUP City. Vælg Hvile, Gå eller Arbejde for at se hendes bevægelser."
+    "alt": "Bilbo Backend rører i en kobbergryde med brombærsyltetøj ved sit køkken i LUP City."
   }
 }

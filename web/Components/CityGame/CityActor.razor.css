@@ -3,11 +3,12 @@
     --shift:12s; --offset:0s;
     position:relative; display:block; width:100%; aspect-ratio:1; pointer-events:none;
 }
-.actor[data-resident=bilbo] {--offset:-4s}
-.actor[data-resident=raymond] {--offset:-8s}
+.actor[data-resident=bip01] {--shift:10s}
+.actor[data-resident=bilbo] {--shift:13s;--offset:-4s}
+.actor[data-resident=raymond] {--shift:15s;--offset:-8s}
 .actor[data-resident=beaver] {--shift:14s;--offset:-9s}
 .actor[data-resident=knud] {--shift:10s;--offset:-2s}
-.actor[data-resident=lupp] {--offset:-6s}
+.actor[data-resident=lupp] {--shift:9s;--offset:-6s}
 .actor[data-resident=bat] {--shift:9s;--offset:-7s}
 .actor[data-resident=karla] {--shift:13s;--offset:-5s}
 .actor[data-resident=uptimedaddy] {--shift:11s;--offset:-1s}
@@ -20,15 +21,11 @@
 }
 .pose {display:block;position:absolute;inset:0}
 .figure {display:block;width:100%;height:100%;object-fit:contain}
-.pose ::deep .avatar-sheet {animation-iteration-count:infinite}
 .journey {display:none}
 @media (prefers-reduced-motion:no-preference) {
     .on-route {animation:patrol var(--shift) linear var(--offset) infinite}
     .on-route .pose {animation:on-duty var(--shift) steps(1,end) var(--offset) infinite}
     .on-route .journey {display:block;animation-name:on-foot}
-}
-@media (prefers-reduced-motion:reduce) {
-    .pose ::deep .avatar-sheet {animation:none!important}
 }
 @keyframes on-duty { 0%,94% {visibility:visible} 50% {visibility:hidden} }
 @keyframes on-foot { 0%,94% {visibility:hidden} 50% {visibility:visible} }

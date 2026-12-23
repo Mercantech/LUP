@@ -1991,10 +1991,10 @@
     "source": ".tools/lup-city-qa/lup-city.png",
     "crop": null,
     "size": [577, 522],
-    "bytes": 57676,
+    "bytes": 54188,
     "captureDate": "2026-12-23",
-    "sourceRevision": "af43980b + lokale figuranimationer",
-    "sourceSha256": "33a63bdc23957e3ebf7346b0ac12e8192869e775c1c20ad2f76949bc6a230253",
-    "note": "Karla Eremitkrebs i nærvisning under Kvarterer på /games/city. Optaget med scenariet lup-city på en fiktiv konto uden ekstern trafik."
+    "sourceRevision": "f1778b33 + fire nye figuranimationer",
+    "sourceSha256": "c4829651360ee56550a65119ce5943dffed1e59e279ce1af522717762f34b539",
+    "note": "Bilbo Backend i nærvisning under Kvarterer på /games/city. Optaget med scenariet lup-city på en fiktiv konto uden ekstern trafik."
   }
 }
