@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-23",
-  "title": "Byg videre til niveau 50 i LUP City",
-  "description": "Følg dine bymønter, og køb ét, fem eller så mange niveauer, du har råd til, direkte på bykortet. Hvert kvarter har nu syv milepæle. Producér varer til storordrer, og spar op til næste kvarter. Din by og dine fremskridt er gemt.",
+  "date": "2026-12-24",
+  "title": "Se bygningerne vokse i LUP City",
+  "description": "Vælg en bygning på bykortet for at se den næste udbygning. For hvert femte niveau får bygningen nye detaljer, helt op til niveau 50. Byen bruger også færre kræfter på at tegne leveringer uden for skærmen.",
   "link": { "path": "/games/city", "label": "Åbn LUP City" },
   "after": {
     "id": "lup-city",
-    "alt": "Frugtkvarteret med møntsaldo, storordre og opgraderingspriser for plantagen, køkkenet og boden."
+    "alt": "BIP-01 har fået solpaneler og en glaskuppel over plantagen. Ved siden af står Bilbos udbyggede køkken og Raymonds bod."
   }
 }

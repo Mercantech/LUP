@@ -23,6 +23,9 @@ button.full-price.upgrade {flex-direction:row;justify-content:space-between;padd
 .next-level {display:grid;gap:.32rem;font-size:.84rem}
 .next-level span {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.28rem}
 .next-level b {font-weight:750}
+.preview {display:flex;align-items:center;gap:.7rem;line-height:1.3}
+.preview img {flex:none;border-radius:.72rem;background:var(--cc-leaf);padding:.13rem}
+.preview small {display:block;margin-top:.18rem}
 @container(max-width:345px) {
     .upgrade:not(.full-price) .increase span {display:none}
 }

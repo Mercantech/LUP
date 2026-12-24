@@ -17,6 +17,16 @@ export function attach(viewport, city, districts, listener) {
     }
     cameras.set(viewport, camera);
     enablePan(viewport);
+    const upgrades = new MutationObserver(changes => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        for (const {target, oldValue} of changes) {
+            if (oldValue === null || Number(target.dataset.stage) <= Number(oldValue)) continue;
+            target.querySelector('.facade')?.animate([
+                {transform:'scale(.94)'}, {transform:'scale(1.035)', offset:.55}, {transform:'scale(1)'}
+            ], {duration:420, easing:'ease-out'});
+        }
+    });
+    upgrades.observe(viewport, {subtree:true, attributeFilter:['data-stage'], attributeOldValue:true});
     viewport.addEventListener('scrollend', () => {
         if (!viewport.isConnected || camera.districts < 2) return;
         const district = Math.floor(camera.x);
@@ -32,8 +42,10 @@ export function attach(viewport, city, districts, listener) {
     }, { passive: true });
 
     const observer = new ResizeObserver(() => {
-        if (!viewport.isConnected) observer.disconnect();
-        else frame(viewport, camera);
+        if (!viewport.isConnected) {
+            observer.disconnect();
+            upgrades.disconnect();
+        } else frame(viewport, camera);
     });
     observer.observe(viewport);
     observer.observe(viewport.firstElementChild);

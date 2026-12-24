@@ -5,8 +5,8 @@
     <div class="dialog-wallet"><img src="/images/city/items/coin.svg" width="26" height="26" alt="Bymønter" /> @Number(Coins)</div>
     <div class="city-stage" style="--terrain:url('/images/city/district-@(_id / 3).svg');--paving:url('/images/city/path-@(_id / 3).svg')">
         <picture @key="(_id, _mode)">
-            <source media="(prefers-reduced-motion: reduce)" srcset="@(Art(_id) + "?v=static")" />
-            <img class="studio" src="@Art(_id, _mode == 2)" alt="" />
+            <source media="(prefers-reduced-motion: reduce)" srcset="@Art(_id, Level, still:true)" />
+            <img class="studio" src="@Art(_id, Level, _mode == 2)" alt="" />
         </picture>
         <div class="subject">
             <CityActor Id="_id" Moving="@(_mode == 1)" Working="@(_mode == 2)" />
@@ -38,6 +38,8 @@
 </dialog>
 
 @code {
+    [Parameter, EditorRequired] public IReadOnlyList<CityBuilding> Buildings { get; set; } = [];
+    private int Level => _id < Buildings.Count ? Buildings[_id].Level : 1;
     [Parameter] public int Start { get; set; }
     [Parameter] public long Coins { get; set; }
     [Parameter] public EventCallback Closed { get; set; }

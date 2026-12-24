@@ -54,7 +54,7 @@
         }
         <div class="city-scene">
             <div class="stage" inert="@(_tab != Home)">
-                <CityPlay Game="Game" @ref="_play" Goals="() => Switch(Goals)" ShowActor="ShowActor" />
+                <CityPlay Game="Game" Paused="@(_tab != Home || _actor.HasValue)" @ref="_play" Goals="() => Switch(Goals)" ShowActor="ShowActor" />
             </div>
             @if (_tab != Home)
             {
@@ -101,7 +101,7 @@
         </div>
         @if (_actor is int id)
         {
-            <CityPortrait Start="id" Coins="Game.State.Coins" Closed="() => _actor = null" />
+            <CityPortrait Start="id" Buildings="Game.State.Buildings" Coins="Game.State.Coins" Closed="() => _actor = null" />
         }
     }
 </section>

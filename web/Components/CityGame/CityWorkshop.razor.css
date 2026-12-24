@@ -103,7 +103,7 @@
 .city-scene {flex:1;min-height:0;display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr);position:relative;isolation:isolate}
 .stage,.shade,.city-panel {grid-area:1/1;min-height:0;min-width:0;position:relative}
 .stage {isolation:isolate}
-.shade {background:rgb(8 35 33 / .56);backdrop-filter:blur(4px)}
+.shade {background:rgb(8 35 33 / .65)}
 .city-panel {
     align-self:center;justify-self:center;width:min(66rem,96%);max-height:96%;
     display:flex;flex-direction:column;container-type:inline-size;

@@ -1,6 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
 <title>Knuds træværksted</title>
-<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes hammer{0%,56%,100%{transform:rotate(-5deg)}29%,76%{transform:rotate(12deg)}}@keyframes electric{0%,55%,77%,100%{opacity:0}64%,85%{opacity:1}}@keyframes screen{0%,60%,100%{opacity:1}72%,86%{opacity:.08}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes spark{0%,66%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}</style>
+<!-- A fragment enables its tier and every earlier one, in both still and working views. -->
+<g id="lv5"/><g id="work5" class="running"/>
+<g id="lv10"/><g id="work10" class="running"/>
+<g id="lv15"/><g id="work15" class="running"/>
+<g id="lv20"/><g id="work20" class="running"/>
+<g id="lv25"/><g id="work25" class="running"/>
+<g id="lv30"/><g id="work30" class="running"/>
+<g id="lv35"/><g id="work35" class="running"/>
+<g id="lv40"/><g id="work40" class="running"/>
+<g id="lv45"/><g id="work45" class="running"/>
+<g id="lv50"/><g id="work50" class="running"/>
+<style>
+.tier{display:none}
+svg:has(> #lv5:target, > #lv5 ~ :target) .t1,
+svg:has(> #lv10:target, > #lv10 ~ :target) .t2,
+svg:has(> #lv15:target, > #lv15 ~ :target) .t3,
+svg:has(> #lv20:target, > #lv20 ~ :target) .t4,
+svg:has(> #lv25:target, > #lv25 ~ :target) .t5,
+svg:has(> #lv30:target, > #lv30 ~ :target) .t6,
+svg:has(> #lv35:target, > #lv35 ~ :target) .t7,
+svg:has(> #lv40:target, > #lv40 ~ :target) .t8,
+svg:has(> #lv45:target, > #lv45 ~ :target) .t9,
+svg:has(> #lv50:target, > #lv50 ~ :target) .t10{display:inline}
+.work{animation-iteration-count:infinite;animation-play-state:paused}svg:is(:target,:has(> .running:target)) .work{animation-play-state:running}svg:not(:target,:has(> .running:target)) .work{animation:none!important}svg:not(:target,:has(> .running:target)) .steam,svg:not(:target,:has(> .running:target)) .spark,svg:not(:target,:has(> .running:target)) .rain{opacity:0}@media(prefers-reduced-motion:reduce){svg:is(:target,:has(> .running:target)) .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes hammer{0%,56%,100%{transform:rotate(-5deg)}29%,76%{transform:rotate(12deg)}}@keyframes electric{0%,55%,77%,100%{opacity:0}64%,85%{opacity:1}}@keyframes screen{0%,60%,100%{opacity:1}72%,86%{opacity:.08}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes spark{0%,66%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}</style>
 <defs>
 <linearGradient id="glass" x2="0" y2="1">
 <stop offset="0%" stop-color="#2c6779"/>
@@ -75,6 +98,54 @@
 </defs>
 <ellipse cx="129" cy="198" rx="122" ry="30" fill="url(#groundshade)" stroke="none"/>
 <ellipse cx="118" cy="191" rx="108" ry="27" fill="url(#groundshade)" stroke="none"/>
+<g class="tier t2">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M8 110L35 95L70 105V175L37 194L8 188Z" fill="url(#beam)"/>
+<path d="M10 112L39 117V191L10 187Z" fill="#623834"/>
+<path d="M9 123L38 128M9 153L38 158M9 183L40 188" stroke="url(#handle)" stroke-width="6"/>
+<path d="M13 112V183M34 118V187" stroke="#db975d" stroke-width="5"/>
+<path d="M17 131L23 150M29 135V151M19 163L30 180" stroke="#f8cf82" stroke-width="4"/>
+</g></g>
+<g class="tier t3">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M23 90V35Q23 19 39 19H60Q76 19 76 34V51H62V38Q62 32 56 32H41Q36 32 36 38V86Z" fill="url(#copper)"/>
+<path d="M28 42V35Q28 24 40 24H57" stroke="#ffdc90" stroke-width="3"/>
+<path d="M19 46H40V55H19ZM48 15H57V36H48Z" fill="url(#brass)"/>
+<rect x="17" y="58" width="25" height="41" rx="6" fill="url(#steel)"/>
+<path d="M23 65H36M23 72H36M23 79H36" stroke-width="3.5"/>
+</g></g>
+<g class="tier t5">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M201 91L222 78L245 84V153L213 173Z" fill="url(#wall)"/>
+<path d="M219 95L246 82V147L219 160Z" fill="url(#beam)"/>
+<path d="M227 104L238 98V118L227 124Z" fill="url(#glass)"/>
+<path d="M222 131L251 117V127L221 142Z" fill="url(#steel)"/>
+<path d="M218 96L249 80V90L218 107Z" fill="#f5ba66"/>
+</g></g>
+<g class="tier t9">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M207 74L219 40L244 51V83L213 102Z" fill="url(#wall)"/>
+<path d="M224 53L245 47V80L224 92Z" fill="url(#beam)"/>
+<path d="M230 60L239 55V74L230 79Z" fill="url(#glass)"/>
+<path d="M209 58L218 25L234 22L251 47L225 61Z" fill="#b64528"/>
+<path d="M216 48L222 29L234 27L228 51" fill="#fe9540" stroke-width="2.5"/>
+<path d="M209 54L224 57L249 45V54L225 67L207 62Z" fill="url(#brass)"/>
+</g></g>
+<g class="tier t10">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M63 40V12H222V40" stroke-width="11"/>
+<path d="M63 40V12H222V40" stroke="url(#logHusk)" stroke-width="6"/>
+<path d="M64 34L88 13M194 13L221 37" stroke-width="9"/>
+<path d="M64 34L88 13M194 13L221 37" stroke="#e9a458" stroke-width="4"/>
+<path d="M92 12V32M170 11V33" stroke="#8c4a28" stroke-width="4"/>
+<g transform="translate(166 25)">
+<path d="M-5-21H5L7-14L13-11L20-12L23-3L17 2L15 8L18 14L10 20L5 16L-2 17L-8 22L-16 17L-14 10L-17 5L-23 2L-22-7L-15-8L-11-14Z" fill="url(#brass)"/>
+<circle r="12" fill="url(#beam)"/><circle r="6" fill="url(#steel)"/>
+<path d="M-10-11Q-4-16 5-15" stroke="#fff6bb" stroke-width="2.6"/>
+</g>
+<rect x="56" y="6" width="13" height="15" rx="4" fill="url(#brass)"/>
+<rect x="215" y="6" width="13" height="15" rx="4" fill="url(#brass)"/>
+</g></g>
 <g transform="translate(98 201)">
 <g transform="matrix(1 0.165 0 1 0 0)">
 <rect x="-35" y="-8" width="65" height="21" rx="6" fill="#ad845c" stroke="#73503a" stroke-width="2.2"/>
@@ -256,4 +327,54 @@
 <g transform="translate(115 34) scale(0.76)">
 <g style="transform-box:fill-box;transform-origin:center;animation-name:spark;animation-duration:2s;animation-timing-function:ease-in-out;animation-delay:-1.2s" class="work spark">
 <path d="M0-12Q1-2 9 0Q1 2 0 12Q-2 2-9 0Q-1-2 0-12Z" fill="#fffeba" stroke="#ef961b" stroke-width="1.8"/></g></g>
+<g class="tier t1">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M21 218L78 227L100 215L44 207Z" fill="#33221f" opacity=".23" stroke="none"/>
+<path d="M13 203L30 194L85 202V211L70 221L13 213Z" fill="url(#beam)"/>
+<path d="M13 203L30 194L85 202L70 212Z" fill="#f3bd72"/>
+<path d="M15 193L31 185L84 193V202L69 212L15 203Z" fill="url(#handle)"/>
+<path d="M15 193L31 185L84 193L69 203Z" fill="#ffda91"/>
+<path d="M22 193L62 199M28 211L50 214" stroke="#fff1ba" stroke-width="2"/>
+<path d="M57 190L63 191L48 199V217L41 216V198Z" fill="url(#steel)" stroke-width="2"/>
+</g></g>
+<g class="tier t4">
+<g stroke="#493537" stroke-width="3" fill="none">
+<g transform="translate(219 154) skewY(-16)">
+<circle r="30" fill="#764027"/>
+<circle r="25" fill="#523730" stroke="#ee9d3e" stroke-width="5"/>
+<path d="M0-23V23M-20-12L20 12M-20 12L20-12" stroke="#b7693b" stroke-width="7"/>
+<path d="M0-23V23M-20-12L20 12M-20 12L20-12" stroke="#f6bf66" stroke-width="2.2"/>
+<circle r="10" fill="url(#brass)"/><circle r="4" fill="url(#steel)" stroke-width="2"/>
+<path d="M-25-11Q-19-24-8-26" stroke="#fce2a4"/>
+</g>
+</g></g>
+<g class="tier t6">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M90 225L124 208L166 219L136 240Z" fill="#372a26" opacity=".22" stroke="none"/>
+<path d="M87 220L117 207L165 214V222L136 238L87 230Z" fill="url(#beam)"/>
+<path d="M87 220L117 207L165 214L136 230Z" fill="#f9d79c"/>
+<g fill="url(#handle)" stroke-width="2.4">
+<path d="M102 222V216L107 209H115L120 217V224Z"/><circle cx="111" cy="207" r="7"/>
+<path d="M126 225V219L131 212H139L145 220V227Z" fill="url(#cedar)"/><circle cx="135" cy="209" r="7" fill="url(#cedar)"/>
+<path d="M106 207L109 204M130 209L133 206" stroke="#fff5c3"/>
+</g>
+</g></g>
+<g class="tier t7">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M4 123L22 91L47 94L58 112L36 129Z" fill="#9d472a"/>
+<path d="M4 117L22 87L45 92L29 121Z" fill="#c35a30"/>
+<path d="M13 103L36 108M24 91L11 114M37 94L24 118" stroke="#f68d48" stroke-width="2"/>
+<path d="M4 118L30 122L52 105V113L31 132L4 127Z" fill="url(#handle)"/>
+<path d="M8 120L28 124" stroke="#ffd286" stroke-width="2.3"/>
+</g></g>
+<g class="tier t8">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M5 163L10 143L14 138L19 144L15 167Z" fill="url(#steel)"/>
+<path d="M12 158L20 160L17 177H8Z" fill="#bf4931"/>
+<path d="M25 168L28 137L34 134L39 139L37 146L33 148L32 168Z" fill="url(#handle)"/>
+<path d="M22 170L22 149L35 151L33 175Z" fill="url(#glass)"/>
+<path d="M5 159L35 164L34 187L5 182Z" fill="url(#beam)"/>
+<path d="M4 158L37 163V172L4 167Z" fill="url(#brass)"/>
+<path d="M12 175L25 177" stroke="#f6ba65" stroke-width="2.5"/>
+</g></g>
 </svg>

@@ -78,6 +78,7 @@ try {
   await submit(a, 'action', 'Kog syltetøj');
   await submit(a, 'action', 'Sælg syltetøj');
   await click(a, /^Vælg Syltetøjskøkken/);
+  assert.ok((await app(a).locator('.inspector .preview img').getAttribute('src')).endsWith('/1.svg#lv5'));
   const hired = await submit(a, 'action', /^Hyr Bilbo Backend/);
   assert.equal(hired.state.buildings[1].hired, true);
   assert.equal(hired.state.coins, 0);
@@ -95,7 +96,9 @@ try {
   assert.ok(after > before + 50, 'dragging a building pans the map');
   assert.equal(await app(a).getByRole('dialog').count(), 0);
   await click(a, 'Kvarterer');
+  assert.equal(await app(a).locator('.stage .traffic').count(), 0, 'pause deliveries behind panels');
   await click(a, 'Tilbage til byen');
+  await app(a).locator('.stage .traffic').waitFor({ state: 'attached' });
   assert.equal(await app(a).locator('.viewport').evaluate(node => node.scrollLeft), after);
   await a.reload();
   await app(a).getByText('125%').waitFor();
@@ -226,6 +229,9 @@ try {
   const kitchenCard = app(b).locator('.link').nth(1);
   await click(b, '×5');
   assert.ok(await kitchenCard.locator('.upgrade').isDisabled());
+  await kitchenCard.locator('.link-name').click();
+  await app(b).locator('.inspector .preview').getByText('Med udbygning på niveau 5').waitFor();
+  await click(b, 'Luk bygning');
   await click(b, 'Maks');
   const upgraded = await submit(b, 'action', () => kitchenCard.locator('.upgrade').click());
   assert.equal(upgraded.state.buildings[1].level, 2);

@@ -1,0 +1,37 @@
+.district-ground {width:100%;height:100%;pointer-events:none;object-fit:fill;z-index:-1}
+.feature {position:relative;min-width:0;min-height:0;box-sizing:border-box;pointer-events:none;z-index:var(--depth);align-self:stretch}
+.feature img {width:114%;height:114%;position:absolute;bottom:2%;left:-7%;object-fit:contain}
+.feature.tree img {width:130%;height:138%;left:-15%;bottom:0}
+.feature.tree:first-of-type img {left:0}
+.feature.tree[style*="area:1/"] img {height:100%}
+.feature.road {z-index:0}
+.path {
+    --paving:url('/images/city/path-0.svg'); --surface:var(--sand); --rim:var(--sand-light); --bank:var(--clay);
+    --west:13%; --east:13%; --north:13%; --south:13%;
+    --nw:24%; --ne:24%; --se:24%; --sw:24%;
+    --depth-size:clamp(1px,calc(4cqw / var(--columns)),3px);
+    --light-edge:var(--depth-size); --dark-edge:var(--depth-size);
+    position:absolute; inset:0;
+}
+.path.route-1 {--paving:url('/images/city/path-1.svg');--surface:#dcb57a;--rim:#f9d79b;--bank:#a57245}
+.path.route-2 {--paving:url('/images/city/path-2.svg');--surface:#becfc7;--rim:#e3e7d4;--bank:#78938a}
+.path.route-3 {--paving:url('/images/city/path-3.svg');--surface:#d5a469;--rim:#f5ce92;--bank:#916043}
+.path.east {--east:-1%;--ne:0;--se:0}
+.path.west {--west:-1%;--nw:0;--sw:0}
+.path.north {--north:-1%;--nw:0;--ne:0;--light-edge:0px}
+.path.south {--south:-1%;--sw:0;--se:0;--dark-edge:0px}
+/* Overlapping arms keep crossings as narrow as the surrounding paths. */
+.path::before,.path::after {
+    content:""; position:absolute; border-radius:var(--nw) var(--ne) var(--se) var(--sw);
+    background:var(--surface) var(--paving) center / 100% 100% no-repeat;
+}
+.path::before {
+    inset:13% var(--east) 13% var(--west);
+    box-shadow:0 var(--depth-size) 0 var(--bank), inset 0 var(--depth-size) var(--rim);
+}
+.path::after {
+    inset:var(--north) 13% var(--south) 13%;
+    box-shadow:0 var(--dark-edge) 0 var(--bank), inset 0 var(--light-edge) var(--rim);
+}
+.path:not(.north):not(.south)::after,.path:not(.east):not(.west):is(.north,.south)::before {content:none}
+.district-ground.wide {object-fit:cover;mask-image:linear-gradient(transparent,#000 4% 96%,transparent)}

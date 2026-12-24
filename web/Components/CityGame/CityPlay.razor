@@ -2,7 +2,7 @@
 @implements IAsyncDisposable
 
 <div class="play @(_tool is null ? "" : "building")">
-    <CityBoard @ref="_map" Buildings="S.Buildings" Tiles="S.Tiles" Selected="_selected" State="S" CityId="Game.View!.CityId"
+    <CityBoard @ref="_map" Buildings="S.Buildings" Tiles="S.Tiles" Selected="_selected" Paused="Paused" State="S" CityId="Game.View!.CityId"
                Tool="@_tool" Candidate="_spot" Preview="SetSpot" Select="Inspect" RestoreSelection="Select"
                DistrictChanged="i => Select(i*3)">
         @if (_tool is null)
@@ -67,7 +67,7 @@
                 <button type="button" class="close-detail" aria-label="Luk bygning" @onclick="CloseInspector"><UiIcon Name="close" /></button>
             </div>
             <div class="vignette place-@(id/3)" style="--village:url('/images/city/district-@(id/3).svg')">
-                <img src="@Art(id)" alt="" />
+                <img src="@Art(id, b.Level)" alt="" />
                 <div class="host-portrait"><CityActor Id="id" Working="active" /></div>
                 <button type="button" class="view-actor" aria-label="Se @def.Character" @onclick="() => ShowActor.InvokeAsync(id)">
                     <UiIcon Name="eye" /> @def.Character
@@ -159,6 +159,7 @@
 
 @code {
     [Parameter, EditorRequired] public CitySession Game { get; set; } = null!;
+    [Parameter] public bool Paused { get; set; }
     [Parameter] public EventCallback Goals { get; set; }
     [Parameter] public EventCallback<int> ShowActor { get; set; }
     private CityState S => Game.State;

@@ -1991,10 +1991,10 @@
     "source": ".tools/lup-city-qa/lup-city.png",
     "crop": null,
     "size": [1440, 1100],
-    "bytes": 259024,
-    "captureDate": "2026-12-23",
-    "sourceRevision": "e9fb11cb + hurtige opgraderinger i LUP City",
-    "sourceSha256": "9bc42c4381b6b8e2d97e635df93da187814522743d67a1e2fc695af9087f0a7a",
-    "note": "Frugtkvarteret med storordre, niveauer og priser på bykortet. Lokalt scenarie lup-city med fiktive data."
+    "bytes": 267736,
+    "captureDate": "2026-12-24",
+    "sourceRevision": "c475aa54 + udbygninger i LUP City",
+    "sourceSha256": "658a71f47c53362088a39ca6c7c787a87e25b1254646141bdd5643112070ada2",
+    "note": "Frugtkvarterets bygninger på niveau 50, 39 og 29. Lokalt scenarie lup-city med fiktive data."
   }
 }

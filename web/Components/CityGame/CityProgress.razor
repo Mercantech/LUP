@@ -21,7 +21,7 @@
             <div class="street" style="--village:url('/images/city/district-@(district).svg')">
                 @foreach (var id in Enumerable.Range(district*3,3))
                 {
-                    <img src="@Art(id)" alt="@BuildingName(id)" />
+                    <img src="@Art(id, unlocked ? S.Buildings[id].Level : 1)" alt="@BuildingName(id)" />
                 }
             </div>
             <div class="grow">

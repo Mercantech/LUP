@@ -6,16 +6,18 @@
     [Parameter] public int Id { get; set; }
     [Parameter] public bool Moving { get; set; }
     [Parameter] public bool Working { get; set; }
+    [Parameter] public bool Still { get; set; }
     private string Avatar => CityCatalog.Buildings[Id].Avatar;
 
     private RenderFragment Pose(string mode)
     {
         var file = $"/images/city/actors/{Avatar}.svg";
         var still = mode switch { "work" => "#still", "walk" => "#stride", _ => "" };
+        var source = Still ? file + "?v=static" + still : $"{file}#{mode}";
         // A fragment change alone may leave a running image in Chromium.
-        return @<picture @key="(Avatar, mode)">
+        return @<picture @key="source">
             <source media="(prefers-reduced-motion: reduce)" srcset="@(file + "?v=static" + still)" />
-            <img class="figure" src="@($"{file}#{mode}")" draggable="false" alt="" />
+            <img class="figure" src="@source" draggable="false" alt="" />
         </picture>;
     }
 }

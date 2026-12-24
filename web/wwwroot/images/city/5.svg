@@ -1,6 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="active" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
 <title>LUPPs spilbutik</title>
-<style>.work{animation-iteration-count:infinite;animation-play-state:paused}#active:target .work{animation-play-state:running}svg:not(:target) .work{animation:none!important}svg:not(:target) .steam,svg:not(:target) .spark,svg:not(:target) .rain{opacity:0}@media(prefers-reduced-motion:reduce){#active:target .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes look{0%,60%,100%{transform:translateX(0)}71%,94%{transform:translateX(6px)}}@keyframes game{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes spark{0%,66%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}</style>
+<!-- A fragment enables its tier and every earlier one, in both still and working views. -->
+<g id="lv5"/><g id="work5" class="running"/>
+<g id="lv10"/><g id="work10" class="running"/>
+<g id="lv15"/><g id="work15" class="running"/>
+<g id="lv20"/><g id="work20" class="running"/>
+<g id="lv25"/><g id="work25" class="running"/>
+<g id="lv30"/><g id="work30" class="running"/>
+<g id="lv35"/><g id="work35" class="running"/>
+<g id="lv40"/><g id="work40" class="running"/>
+<g id="lv45"/><g id="work45" class="running"/>
+<g id="lv50"/><g id="work50" class="running"/>
+<style>
+.tier{display:none}
+svg:has(> #lv5:target, > #lv5 ~ :target) .t1,
+svg:has(> #lv10:target, > #lv10 ~ :target) .t2,
+svg:has(> #lv15:target, > #lv15 ~ :target) .t3,
+svg:has(> #lv20:target, > #lv20 ~ :target) .t4,
+svg:has(> #lv25:target, > #lv25 ~ :target) .t5,
+svg:has(> #lv30:target, > #lv30 ~ :target) .t6,
+svg:has(> #lv35:target, > #lv35 ~ :target) .t7,
+svg:has(> #lv40:target, > #lv40 ~ :target) .t8,
+svg:has(> #lv45:target, > #lv45 ~ :target) .t9,
+svg:has(> #lv50:target, > #lv50 ~ :target) .t10{display:inline}
+.work{animation-iteration-count:infinite;animation-play-state:paused}svg:is(:target,:has(> .running:target)) .work{animation-play-state:running}svg:not(:target,:has(> .running:target)) .work{animation:none!important}svg:not(:target,:has(> .running:target)) .steam,svg:not(:target,:has(> .running:target)) .spark,svg:not(:target,:has(> .running:target)) .rain{opacity:0}@media(prefers-reduced-motion:reduce){svg:is(:target,:has(> .running:target)) .work,.work{animation:none!important}.steam,.spark{opacity:0}}@keyframes look{0%,60%,100%{transform:translateX(0)}71%,94%{transform:translateX(6px)}}@keyframes game{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes spark{0%,66%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}</style>
 <defs>
 <radialGradient id="lupper" cx="32%" cy="24%" r="80%">
 <stop offset="0%" stop-color="#bb68fa"/>
@@ -49,6 +72,46 @@
 </defs>
 <ellipse cx="129" cy="198" rx="122" ry="30" fill="url(#groundshade)" stroke="none"/>
 <ellipse cx="118" cy="191" rx="108" ry="27" fill="url(#groundshade)" stroke="none"/>
+<g class="tier t2">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M8 82L29 69L49 77V177L27 191L8 181Z" fill="url(#pwall)"/>
+<path d="M8 87L37 91V163L8 168Z" fill="#e1aeed"/>
+<path d="M13 146V115Q13 98 23 99Q33 100 33 115V147Z" fill="url(#glass)"/>
+<path d="M23 104V146M13 123L31 126" stroke="#ffeda9"/>
+<path d="M5 83L36 86L50 77V87L36 96L5 92Z" fill="url(#brass)"/>
+<path d="M7 140L35 145V154L7 150Z" fill="#a772c9"/>
+</g></g>
+<g class="tier t3">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M195 76L230 71L247 82V178Q231 196 203 186Z" fill="url(#pwall)"/>
+<path d="M222 95L246 86V178L222 189Z" fill="#8452af"/>
+<path d="M227 146V115Q232 98 240 107L241 140Z" fill="url(#glass)"/>
+<path d="M228 125L240 119M234 110V141" stroke="#ffe096" stroke-width="2.5"/>
+<path d="M218 155L249 139V148L218 164Z" fill="url(#brass)"/>
+<path d="M215 179L249 164V176L215 192Z" fill="#bd84e6"/>
+</g></g>
+<g class="tier t5">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M6 80V52H16V61L25 62V50L36 51V60L44 59V49L53 50V79L32 88Z" fill="#bf7cde"/>
+<path d="M32 64L53 53V77L32 88Z" fill="#79468d"/>
+<path d="M8 78L29 82M8 68L29 71" stroke="#efb8f5" stroke-width="2.4"/>
+<rect x="14" y="68" width="9" height="11" rx="3" fill="#483255" stroke-width="2"/>
+</g></g>
+<g class="tier t6">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M190 82Q213 63 223 27Q232 62 251 78Q235 98 197 94Z" fill="url(#pawn)"/>
+<path d="M198 79Q216 62 223 33L216 88Z" fill="#d5ffdf" opacity=".6" stroke="none"/>
+<path d="M207 74L227 77L243 70" stroke="#ffdb6f" stroke-width="4.5"/>
+<path d="M191 82Q223 91 250 76L251 87Q222 101 194 93Z" fill="url(#brass)"/>
+<circle cx="223" cy="24" r="8" fill="url(#brass)"/>
+</g></g>
+<g class="tier t8">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M25 51V10" stroke-width="5"/>
+<path d="M25 13Q36 4 52 10L63 9L55 16L66 25Q53 30 44 27Q35 26 25 32Z" fill="#e94a56"/>
+<path d="M42 13L49 23L42 28L35 21Z" fill="url(#brass)" stroke-width="1.5"/>
+<circle cx="25" cy="9" r="5" fill="url(#brass)"/>
+</g></g>
 <g transform="translate(98 201)">
 <g transform="matrix(1 0.165 0 1 0 0)">
 <rect x="-35" y="-8" width="65" height="21" rx="6" fill="#ad845c" stroke="#73503a" stroke-width="2.2"/>
@@ -203,4 +266,55 @@
 <g transform="translate(160 49) scale(0.92)">
 <g style="transform-box:fill-box;transform-origin:center;animation-name:spark;animation-duration:2s;animation-timing-function:ease-in-out;animation-delay:-1.2s" class="work spark">
 <path d="M0-12Q1-2 9 0Q1 2 0 12Q-2 2-9 0Q-1-2 0-12Z" fill="#fffeba" stroke="#ef961b" stroke-width="1.8"/></g></g>
+<g class="tier t1">
+<g stroke="#493537" stroke-width="3" fill="none">
+<g transform="translate(48 226) rotate(-17)">
+<rect x="-20" y="-19" width="31" height="27" rx="4" fill="#ca495b"/>
+<path d="M-15-13H5V2H-15Z" stroke="#ffd895" stroke-width="2.3"/>
+</g>
+<g transform="translate(58 219) rotate(8)">
+<rect x="-11" y="-16" width="31" height="34" rx="4" fill="#fff3cd"/>
+<path d="M4-4C-6-14-10-2 4 9C19-2 14-14 4-4Z" fill="#d64852" stroke="none"/>
+<path d="M-6-10V-9M15 10V11" stroke="#cc435a" stroke-width="3.5"/>
+</g>
+</g></g>
+<g class="tier t4">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M75 219L113 203L191 215V222L153 246L75 233Z" fill="#713e75"/>
+<path d="M75 219L113 203L191 215L152 240Z" fill="#fff2c3"/>
+<path d="M77 219L95 212L114 215L96 224ZM114 215L131 206L151 209L134 219ZM134 219L154 223L136 235L115 230ZM154 223L171 212L190 215L172 227Z" fill="#884995" stroke="none"/>
+<path d="M77 219L151 240L189 216" stroke="url(#brass)" stroke-width="4"/>
+</g></g>
+<g class="tier t7">
+<g stroke="#493537" stroke-width="3" fill="none">
+<g transform="translate(224 210) rotate(-7)">
+<path d="M-14-8L-11-17Q-1-24-6-35L-17-28Q-23-31-21-38L-10-52L-11-60L-1-54L7-59L11-50Q23-39 15-18L17-9Z" fill="#c14d59"/>
+<path d="M4-48Q15-36 8-20" stroke="#f98972" stroke-width="4"/>
+<path d="M-14-8L-9-17L13-17L16-8Z" fill="#9d3555"/>
+<path d="M-19-10H20V0H-19Z" fill="url(#brass)"/>
+<path d="M-8-44H-7M-19-34H-17" stroke-width="3.3"/>
+</g>
+</g></g>
+<g class="tier t9">
+<g stroke="#493537" stroke-width="3" fill="none">
+<path d="M27 130L159 152Q175 155 180 140" stroke="#5d3863" stroke-width="8"/>
+<path d="M27 130L159 152Q175 155 180 140" stroke="#ffc855" stroke-width="4"/>
+<path d="M28 130L159 152Q175 155 180 140" stroke="#65426d" stroke-width="9" stroke-dasharray=".1 16.4"/>
+<path d="M28 130L159 152Q175 155 180 140" stroke="#fff9cd" stroke-width="6" stroke-dasharray=".1 16.4"/>
+<path d="M36 118L19 110L18 95Q30 92 43 102L46 116Z" fill="#c74a65"/>
+<path d="M20 111L17 93L29 98L38 89L41 106L33 115Z" fill="url(#brass)"/>
+<path d="M33 106L54 109" stroke-width="5"/>
+<circle cx="30" cy="105" r="5" fill="url(#pawn2)"/>
+</g></g>
+<g class="tier t10">
+<g stroke="#493537" stroke-width="3" fill="none">
+<g transform="translate(109 14) rotate(4)">
+<path d="M-36 13L-44-5L-23 4L-19-5L-9 4L0-10L10 3L22-6L24 4L43-6L34 16L0 21Z" fill="url(#brass)"/>
+<path d="M-33 9Q-2 14 33 9L34 17Q1 23-34 17Z" fill="#f3a229"/>
+<path d="M-29 12L-17 13M17 13L29 12" stroke="#fff2a4"/>
+<path d="M0-2L9 10L0 19L-9 10Z" fill="url(#pawn2)"/>
+<circle cx="-24" cy="9" r="3" fill="#e64567" stroke-width="1.8"/>
+<circle cx="24" cy="9" r="3" fill="#e64567" stroke-width="1.8"/>
+</g>
+</g></g>
 </svg>

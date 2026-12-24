@@ -22,8 +22,15 @@ else
     {
         var current = CityRules.SecondsPerCycle(city, Id, site.Level);
         var next = CityRules.SecondsPerCycle(city, Id, target);
+        var reveal = Math.Max(site.Level / LevelsPerStage + 1, target / LevelsPerStage) * LevelsPerStage;
         <div class="next-level">
-            <b>Niveau @site.Level → @target</b>
+            <div class="preview">
+                <img src="@Art(Id, reveal)" width="60" height="60" alt="Udbygning på niveau @reveal" />
+                <div>
+                    <b>Niveau @site.Level → @target</b>
+                    <small>@(target >= reveal ? $"Med udbygning på niveau {reveal}" : $"Næste udbygning på niveau {reveal}")</small>
+                </div>
+            </div>
             <span>Automatisk produktion <b>@Seconds(current) → @Seconds(next) sek.</b></span>
             @if (CityRules.IsItem(Id))
             {

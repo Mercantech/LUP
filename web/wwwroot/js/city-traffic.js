@@ -8,9 +8,40 @@ export function connect(layer) {
     const pending = new Set();
     const trips = new Map();
 
-    function flush() {
+    const viewport = layer.closest('.viewport');
+    const paths = new WeakMap();
+
+    // Include a tile on each side so a cart appears before the player pans onto its road.
+    // Test the whole route, since two buildings can sit in different districts.
+    function visibleRoads() {
+        const board = viewport.getBoundingClientRect();
+        const plot = layer.getBoundingClientRect();
+        const columns = Number(layer.parentElement.style.getPropertyValue('--columns'));
+        const left = (board.left - plot.left) * columns / plot.width - 1;
+        const right = (board.right - plot.left) * columns / plot.width + 1;
+        const top = (board.top - plot.top) * 8 / plot.height - 1;
+        const bottom = (board.bottom - plot.top) * 8 / plot.height + 1;
+        return courier => {
+            let path = paths.get(courier);
+            if (!path) {
+                path = courier.dataset.road.split(' ').map(pair => pair.split(',').map(Number));
+                if (Number(courier.dataset.id) % 3 === 2) path.reverse();
+                paths.set(courier, path);
+            }
+            return path.some(([x,y]) => x >= left && x < right && y >= top && y < bottom) ? path : null;
+        };
+    }
+
+    function flush(visible) {
+        if (!pending.size) return;
+        visible ??= visibleRoads();
         for (const courier of pending) {
             if (!courier.isConnected || motion.matches || document.hidden) {
+                pending.delete(courier);
+                continue;
+            }
+            const path = visible(courier);
+            if (!path) {
                 pending.delete(courier);
                 continue;
             }
@@ -18,7 +49,7 @@ export function connect(layer) {
             const road = courier.dataset.road;
             if (trips.has(road)) continue;
             pending.delete(courier);
-            const travel = deliver(courier, () => {
+            const travel = deliver(courier, path, () => {
                 trips.delete(road);
                 flush();
             });
@@ -30,11 +61,21 @@ export function connect(layer) {
         pending.clear();
         for (const trip of trips.values()) trip.cancel();
         trips.clear();
-        if (motion.matches || document.hidden) return;
-        for (const node of layer.children) {
-            if (node.dataset.ready) pending.add(node);
+        refresh();
+    }
+
+    function refresh() {
+        if (motion.matches || document.hidden || !layer.isConnected) return;
+        const visible = visibleRoads();
+        for (const [road, trip] of trips) {
+            if (visible(trip.courier)) continue;
+            trip.cancel();
+            trips.delete(road);
         }
-        flush();
+        for (const node of layer.children) {
+            if (node.dataset.ready && !trips.has(node.dataset.road)) pending.add(node);
+        }
+        flush(visible);
     }
 
     // Blazor keeps the counters on stable elements. Never replay a day's worth of offline
@@ -59,17 +100,17 @@ export function connect(layer) {
 
     // Visits have a public staffing snapshot, never the owner's live production figures.
     const visit = !layer.querySelector('[data-produced]');
-    const timer = visit && setInterval(() => {
-        for (const node of layer.children) {
-            if (node.dataset.ready) pending.add(node);
-        }
-        flush();
-    }, 12500);
+    const timer = visit && setInterval(refresh, 12500);
+    viewport.addEventListener('scrollend', refresh);
+    const resize = new ResizeObserver(refresh);
+    resize.observe(layer);
     reset();
 
     return {
         dispose() {
             updates.disconnect();
+            resize.disconnect();
+            viewport.removeEventListener('scrollend', refresh);
             if (timer) clearInterval(timer);
             motion.removeEventListener('change', reset);
             document.removeEventListener('visibilitychange', reset);
@@ -83,15 +124,12 @@ function position(x, y, facing) {
     return 'translate(calc(' + (x * 100) + 'cqw / var(--columns)), ' + (y * 12.5) + 'cqh) scaleX(' + facing + ')';
 }
 
-function deliver(courier, finished) {
+function deliver(courier, path, finished) {
     const id = Number(courier.dataset.id);
-    const path = courier.dataset.road.split(' ').map(pair => pair.split(',').map(Number));
-    if (id % 3 === 2) path.reverse();
     // Two buildings can share one road tile. Keep the whole hand-off on that tile.
     if (path.length === 1) {
         const [x,y] = path[0];
-        path[0] = [x - .15, y];
-        path.push([x + .15, y]);
+        path = [[x - .15, y], [x + .15, y]];
     }
 
     const layer = courier.parentElement;

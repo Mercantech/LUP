@@ -21,41 +21,21 @@
     </div>
     <div class="viewport" @ref="_viewport" tabindex="0" role="region" aria-label="Bykort, brug piletasterne eller træk for at flytte kortet">
         <div class="terrain @(Tool is null ? "" : "editing")" style="--width:@(Districts * _zoom)%;--zoom:@_zoom;--columns:@Columns">
-            @for (int i = 0; i < Districts; i++)
-            {
-                <img class="district-ground" style="@Cell(i * CityCatalog.Columns,0,CityCatalog.Columns,CityCatalog.Rows)"
-                     src="@($"/images/city/district-{i}.svg")" alt="" draggable="false" />
-            }
-            @foreach (var tile in Tiles)
-            {
-                <span @key="(tile.X,tile.Y)" class="feature @tile.Kind" style="@Cell(tile.X, tile.Y)">
-                    @if (tile.Kind == "road")
-                    {
-                        <i class="path route-@(tile.X / CityCatalog.Columns) @(Road(tile.X-1,tile.Y) ? "west" : "") @(Road(tile.X+1,tile.Y) ? "east" : "") @(Road(tile.X,tile.Y-1) ? "north" : "") @(Road(tile.X,tile.Y+1) ? "south" : "")"></i>
-                    }
-                    else
-                    {
-                        <picture>
-                            <source media="(prefers-reduced-motion: reduce)" srcset="@(TileImage(tile.Kind) + "?v=static")" />
-                            <img src="@(TileImage(tile.Kind) + (tile.Kind == "fountain" ? "#active" : ""))" alt="" />
-                        </picture>
-                    }
-                </span>
-            }
+            <CityGround Tiles="Tiles" Districts="Districts" Owned="CityId.HasValue" />
             @foreach (var building in Buildings)
             {
                 var id = building.Id;
                 var selected = id == Selected && Tool is null;
-                var running = building.Hired && (State is null || (State.CalculatedAt < State.ActiveUntil && CityRules.Blocked(State,id) is null));
-                <button type="button" @key="id" data-site="@id" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
+                var running = !Paused && building.Hired && (State is null || (State.CalculatedAt < State.ActiveUntil && CityRules.Blocked(State,id) is null));
+                <button type="button" @key="id" data-site="@id" data-stage="@(building.Level / LevelsPerStage)" class="site row-@building.Y @(selected ? "picked" : "") @(Edge(building))" style="@Cell(building.X,building.Y,3,2)"
                         aria-label="@($"Vælg {BuildingName(id)}, niveau {building.Level}")" aria-pressed="@(selected ? "true" : "false")"
                         disabled="@(Tool is not null)" @onclick="() => Select.InvokeAsync(id)">
-                    <picture @key="running">
-                        <source media="(prefers-reduced-motion: reduce)" srcset="@(Art(id) + "?v=static")" />
-                        <img class="facade" src="@Art(id,running)" alt="" draggable="false" />
+                    <picture @key="(running, building.Level / LevelsPerStage)">
+                        <source media="(prefers-reduced-motion: reduce)" srcset="@Art(id,building.Level,still:true)" />
+                        <img class="facade" src="@Art(id,building.Level,running)" alt="" draggable="false" />
                     </picture>
                     <span class="resident">
-                        <CityActor Id="id" Working="running" />
+                        <CityActor Id="id" Working="running" Still="Paused" />
                     </span>
                     @if (Tool is null)
                     {
@@ -63,7 +43,7 @@
                     }
                 </button>
             }
-            @if (Tool is null && (State is null || State.CalculatedAt < State.ActiveUntil))
+            @if (!Paused && Tool is null && (State is null || State.CalculatedAt < State.ActiveUntil))
             {
                 <CityTraffic Buildings="Buildings" Tiles="Tiles" State="State" />
             }
@@ -86,7 +66,7 @@
                           style="@Cell(spot.X,spot.Y,move ? 3 : 1,move ? 2 : 1)">
                         @if (move || Tool is "tree" or "flower" or "fountain")
                         {
-                            <img src="@(move ? Art(Selected) : TileImage(Tool))" alt="" />
+                            <img src="@(move ? Art(Selected, Buildings[Selected].Level) : TileImage(Tool))" alt="" />
                         }
                     </span>
                 }
@@ -102,6 +82,7 @@
     [Parameter] public CityState? State { get; set; }
     [Parameter] public Guid? CityId { get; set; }
     [Parameter] public int Selected { get; set; }
+    [Parameter] public bool Paused { get; set; }
     [Parameter] public string? Tool { get; set; }
     [Parameter] public CityAction? Candidate { get; set; }
     [Parameter] public EventCallback<int> Select { get; set; }
@@ -124,9 +105,6 @@
         CityCatalog.Columns - CityCatalog.Width => "right-edge",
         _ => ""
     };
-    private bool Road(int x, int y) => Tiles.Any(t => t.Kind == "road" && t.X == x && t.Y == y);
-    private static string Cell(int x, int y, int width = 1, int height = 1) =>
-        $"grid-area:{y + 1}/{x + 1}/span {height}/span {width};--depth:{y + height}";
 
     private async Task ChangeDistrict(ChangeEventArgs args)
     {

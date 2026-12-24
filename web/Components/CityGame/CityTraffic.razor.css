@@ -12,7 +12,6 @@
 }
 .driver,.wagon {
     position:absolute; top:0; left:0; transform-origin:50% 95%; translate:-50% -95%;
-    filter:drop-shadow(0 2px 1px rgb(34 45 27 / .18));
 }
 .driver {width:calc(1.16 * var(--unit));aspect-ratio:1}
 .wagon {width:calc(.83 * var(--unit));aspect-ratio:100/74}
@@ -23,7 +22,6 @@
 .cart {position:relative;width:100%;display:block}
 .goods {
     position:absolute;left:25%;bottom:49%;width:67%;height:auto;
-    filter:drop-shadow(0 1px 0 #fff8cc) drop-shadow(0 -1px 0 #fff8cc);
 }
 .spark {
     position:absolute;left:56%;top:-27%;width:22%;aspect-ratio:1;

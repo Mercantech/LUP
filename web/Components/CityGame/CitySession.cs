@@ -22,7 +22,18 @@ internal static class CityFormat
         var time = TimeSpan.FromTicks(Math.Max(0, ticks));
         return time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}" : $"{time.Minutes:00}:{time.Seconds:00}";
     }
-    public static string Art(int id, bool working = false) => $"/images/city/{id}.svg{(working ? "#active" : "")}";
+    public const int LevelsPerStage = 5;
+
+    public static string Art(int id, int level = 1, bool working = false, bool still = false)
+    {
+        int stage = level / LevelsPerStage * LevelsPerStage;
+        var fragment = stage > 0 ? $"#{(working ? "work" : "lv")}{stage}" : working ? "#active" : "";
+        return $"/images/city/{id}.svg{(still ? "?v=static" : "")}{fragment}";
+    }
+
+    public static string Cell(int x, int y, int width = 1, int height = 1) =>
+        $"grid-area:{y + 1}/{x + 1}/span {height}/span {width};--depth:{y + height}";
+
     public static string TileImage(string kind) => $"/images/city/{(kind == "flower" ? "flowers" : kind)}.svg";
     public static string ItemName(int id) => CityCatalog.Buildings[id].Item;
     public static string DistrictName(int id) => CityCatalog.Districts[id].Name;

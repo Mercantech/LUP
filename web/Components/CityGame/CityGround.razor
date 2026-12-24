@@ -1,0 +1,48 @@
+@for (int i = 0; i < Districts; i++)
+{
+    <img class="district-ground @(Owned ? "wide" : "")" style="@Cell(i * CityCatalog.Columns,0,CityCatalog.Columns,CityCatalog.Rows)"
+         src="@($"/images/city/district-{i}.svg")" alt="" draggable="false" />
+}
+@foreach (var tile in Tiles)
+{
+    <span @key="(tile.X,tile.Y)" class="feature @tile.Kind" style="@Cell(tile.X, tile.Y)">
+        @if (tile.Kind == "road")
+        {
+            <i class="path route-@(tile.X / CityCatalog.Columns) @(Road(tile.X-1,tile.Y) ? "west" : "") @(Road(tile.X+1,tile.Y) ? "east" : "") @(Road(tile.X,tile.Y-1) ? "north" : "") @(Road(tile.X,tile.Y+1) ? "south" : "")"></i>
+        }
+        else
+        {
+            <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset="@(TileImage(tile.Kind) + "?v=static")" />
+                <img src="@(TileImage(tile.Kind) + (tile.Kind == "fountain" ? "#active" : ""))" alt="" />
+            </picture>
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CityTile> Tiles { get; set; } = [];
+    [Parameter] public int Districts { get; set; }
+    [Parameter] public bool Owned { get; set; }
+
+    private IReadOnlyList<CityTile>? _previous;
+    private readonly HashSet<(int X, int Y)> _roads = [];
+    private bool Road(int x, int y) => _roads.Contains((x, y));
+
+    // The simulation changes stock every tick, but only a new layout changes the ground.
+    private bool _changed;
+    private int _districts;
+    private bool _owned;
+    protected override bool ShouldRender() => _changed;
+
+    protected override void OnParametersSet()
+    {
+        _changed = _previous is null || _districts != Districts || _owned != Owned ||
+            !ReferenceEquals(_previous, Tiles) && !_previous.SequenceEqual(Tiles);
+        (_previous, _districts, _owned) = (Tiles, Districts, Owned);
+        if (!_changed) return;
+        _roads.Clear();
+        foreach (var tile in Tiles)
+            if (tile.Kind == "road") _roads.Add((tile.X, tile.Y));
+    }
+}
