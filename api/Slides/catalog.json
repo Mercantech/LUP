@@ -566,6 +566,185 @@
     ]
   },
   {
+    "slug": "h5-dataarkitektur",
+    "title": "Dataarkitektur",
+    "subject": "Big Data",
+    "level": "H5",
+    "description": "Følg en køletur hos Nordic ColdChain. Placér software lokalt og i skyen, udvid en model med Kimball og Inmon, og afprøv en datakontrakt på to rapporter. Tegn derefter løsninger til to kunder.",
+    "keywords": [
+      "H5",
+      "20555",
+      "20556",
+      "Big Data",
+      "data warehouse",
+      "data lake",
+      "lakehouse",
+      "data mesh",
+      "Kimball",
+      "Inmon",
+      "star",
+      "snowflake",
+      "BigQuery",
+      "Redshift",
+      "RabbitMQ",
+      "TimescaleDB",
+      "datakontrakt",
+      "Nordic ColdChain",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "case",
+        "title": "Dataarkitektur",
+        "thumbnail": "previews/case.webp"
+      },
+      {
+        "id": "files",
+        "title": "Hvilke spor har vi fra T-42?",
+        "thumbnail": "previews/files.webp"
+      },
+      {
+        "id": "map",
+        "title": "Byg vejen fra kilder til rapport",
+        "thumbnail": "previews/map.webp"
+      },
+      {
+        "id": "pipeline",
+        "title": "Hvor kan en besked blive talt to gange?",
+        "thumbnail": "previews/pipeline.webp"
+      },
+      {
+        "id": "arrivals",
+        "title": "Hvad kom først, m-103 eller m-104?",
+        "thumbnail": "previews/arrivals.webp"
+      },
+      {
+        "id": "alarm",
+        "title": "Hvornår går alarmen?",
+        "thumbnail": "previews/alarm.webp"
+      },
+      {
+        "id": "cloud",
+        "title": "Hvor hører cloudtjenesten hjemme?",
+        "thumbnail": "previews/cloud.webp"
+      },
+      {
+        "id": "storage",
+        "title": "Hvad skal vi kunne gøre med råfilerne?",
+        "thumbnail": "previews/storage.webp"
+      },
+      {
+        "id": "layers",
+        "title": "Hvad skifter, når vi flytter i skyen?",
+        "thumbnail": "previews/layers.webp"
+      },
+      {
+        "id": "grain",
+        "title": "Hvad betyder én række?",
+        "thumbnail": "previews/grain.webp"
+      },
+      {
+        "id": "star",
+        "title": "Skal bilens oplysninger stå i turen?",
+        "thumbnail": "previews/star.webp"
+      },
+      {
+        "id": "change",
+        "title": "Økonomi vil kende prisen pr. alarmtur",
+        "thumbnail": "previews/change.webp"
+      },
+      {
+        "id": "model",
+        "title": "Tilføj økonomi til driftsmodellen",
+        "thumbnail": "previews/model.webp"
+      },
+      {
+        "id": "integration",
+        "title": "Hvor skal økonomi vente på drift?",
+        "thumbnail": "previews/integration.webp"
+      },
+      {
+        "id": "multiplication",
+        "title": "Hvad koster turen efter et direkte JOIN?",
+        "thumbnail": "previews/multiplication.webp"
+      },
+      {
+        "id": "sql",
+        "title": "Saml tabellerne på samme korn",
+        "thumbnail": "previews/sql.webp"
+      },
+      {
+        "id": "mesh",
+        "title": "Hvem retter en forkert alarm?",
+        "thumbnail": "previews/mesh.webp"
+      },
+      {
+        "id": "contract",
+        "title": "Kan to rapporter dele ordet afvigelse?",
+        "thumbnail": "previews/contract.webp"
+      },
+      {
+        "id": "answer",
+        "title": "Hvor opstod forskellen på T-42?",
+        "thumbnail": "previews/answer.webp"
+      },
+      {
+        "id": "clients",
+        "title": "To kunder vil bruge de samme målinger",
+        "thumbnail": "previews/clients.webp"
+      },
+      {
+        "id": "brief",
+        "title": "Kan en anden gruppe efterprøve jeres valg?",
+        "thumbnail": "previews/brief.webp"
+      },
+      {
+        "id": "local",
+        "title": "A · Alarmen skal virke uden internet",
+        "thumbnail": "previews/local.webp"
+      },
+      {
+        "id": "network",
+        "title": "B · Alarmen bor i bilen, historikken i skyen",
+        "thumbnail": "previews/network.webp"
+      },
+      {
+        "id": "compare",
+        "title": "Består begge løsninger samme kontrol?",
+        "thumbnail": "previews/compare.webp"
+      },
+      {
+        "id": "sources",
+        "title": "Hvor kan I efterprøve valgene?",
+        "thumbnail": "previews/sources.webp"
+      },
+      {
+        "id": "goals",
+        "title": "Hvad kan du nu begrunde?",
+        "thumbnail": "previews/goals.webp"
+      },
+      {
+        "id": "q-time",
+        "title": "Er to varme leveringer nok?",
+        "thumbnail": "previews/q-time.webp"
+      },
+      {
+        "id": "q-model",
+        "title": "Hvordan skal økonomi kobles på?",
+        "thumbnail": "previews/q-model.webp"
+      },
+      {
+        "id": "q-contract",
+        "title": "Kan et nyt lager få tallene til at passe?",
+        "thumbnail": "previews/q-contract.webp"
+      }
+    ],
+    "cover": "previews/case.webp"
+  },
+  {
     "slug": "idempotency",
     "title": "Idempotency med Bilbo Backend",
     "subject": "Backend",

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dataarkitektur</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="labs.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="case" data-title="Dataarkitektur" data-steps="0" class="night">
+      <img src="assets/door.webp" alt="Syntetisk foto af den åbne kølebil ved rampen">
+      <header>Mercantec &nbsp; / &nbsp; H5 &nbsp; / &nbsp; Datatekniker med speciale i programmering</header>
+      <h1>Dataarkitektur</h1>
+      <p class="question">Drift, økonomi og kvalitet har tre forskellige tal for samme køletur. <strong>Hvor i arkitekturen opstod forskellen?</strong></p>
+      <div class="headline-stats"><span>Drift<b>3</b></span><span>Økonomi<b>1</b></span><span>Kvalitet<b>2</b></span></div>
+      <div class="cover-note">Nordic ColdChain &nbsp; / &nbsp; T-42 &nbsp; / &nbsp; Fiktiv case og syntetisk foto</div>
+    </section>
+
+    <section data-slide id="files" data-title="Hvilke spor har vi fra T-42?" data-steps="2">
+      <header>Datagrundlag · 17. marts 2027</header>
+      <h2>Hvilke spor har vi fra T-42?</h2>
+      <p class="lead">Sensoren måler hvert minut. Vi har et udsnit på seks minutter fra en times kørsel. Alle tider er i UTC.</p>
+      <div class="files">
+        <div>
+          <div class="tabs"><button data-slide-step="0">readings.jsonl</button><button data-slide-step="1">trips.csv</button><button data-slide-step="2">expenses.csv</button></div>
+          <pre data-syntax-theme="dark"><code id="file-data" data-syntax="json"></code></pre>
+          <button data-select-file>Markér filindhold</button> &nbsp; Kopiér med Ctrl+C, og gem under det viste navn.
+        </div>
+        <figure><img src="assets/door.webp" alt="Åben bagdør ved rampen"><figcaption>door.webp · T-42 · 08.02<br>Syntetisk dørfoto</figcaption></figure>
+      </div>
+      <div class="cue"><p data-at="0">Hver linje er ét JSON-objekt. Find hændelsens id og måletid. Hvornår nåede beskeden frem?</p><p data-at="1">CSV-rækken forbinder sensor TC-07 med bil TR-07 i tidsrummet fra og med 08.00 til før 09.00.</p><p data-at="2">De to ekstra udgifter er syntetiske. Begge vedrører T-42. Gem dem til økonomis nye rapport.</p></div>
+    </section>
+
+    <section data-slide id="map" data-title="Byg vejen fra kilder til rapport" data-steps="3">
+      <header>Forsøg 1 af 3 · Simulation</header>
+      <h2>Byg vejen fra kilder til rapport</h2>
+      <p class="lead">Vælg en placering i hver kolonne. Tryk på et valgt felt for at fjerne det. Hvor stopper data på vej til rapporten?</p>
+      <div class="lab" data-lab="map"></div>
+    </section>
+
+    <section data-slide id="pipeline" data-title="Hvor kan en besked blive talt to gange?" data-steps="3" data-preview="1">
+      <header>Opsamling · Simulation</header>
+      <h2>Hvor kan en besked blive talt to gange?</h2>
+      <p class="lead">Følg m-104 fra kølebilen. Den samme besked kan blive leveret igen, hvis en kvittering går tabt.</p>
+      <div class="chain">
+        <div><img src="assets/arduino.svg" alt=""><b>Arduino</b>Måler 8,6 °C</div>
+        <div><strong>Pi</strong><b>Raspberry Pi</b>Giver id og tid</div>
+        <div><img src="assets/rabbitmq.svg" alt=""><b>RabbitMQ</b>Sætter i kø</div>
+        <div><strong>C#</strong><b>Service</b>Validerer id</div>
+        <div><img src="assets/timescale.svg" alt=""><b>PostgreSQL</b>+ TimescaleDB</div>
+        <div><strong>↗</strong><b>Grafana</b>Viser en kurve</div>
+        <span class="packet">m-104</span>
+      </div>
+      <div class="log"></div>
+      <div class="cue"><p data-at="0">Raspberry Pi sender JSON. Et id skal identificere den samme måling ved alle forsøg.</p><p data-at="1">Køen afkobler afsender og modtager. C#-servicen læser beskeden og gemmer den, før den kvitterer.</p><p data-at="2">Forbindelsen brød før kvittering. Servicen genkender m-104 ved genlevering og undgår en ekstra række.</p><p data-at="3">Grafana læser måletid og temperatur i PostgreSQL. TimescaleDB opdeler tidsserien i tidsintervaller.</p></div>
+    </section>
+
+    <section data-slide id="arrivals" data-title="Hvad kom først, m-103 eller m-104?" data-steps="2">
+      <header>Datakvalitet · Simulation</header>
+      <h2>Hvad kom først, m-103 eller m-104?</h2>
+      <p class="lead">Se på måletiden under id’et. Udpeg den dublet og den forsinkede besked, som ændrer rapporten.</p>
+      <div class="ribbon"><strong>TC-07</strong><span id="order-label"></span></div>
+      <div class="tiles"></div>
+      <div class="cue"><p data-at="0">Ankomstrækkefølgen er bevaret i råloggen. Gæt antallet af unikke målinger, før du går videre.</p><p data-at="1">Fjern den ekstra kopi af m-104 efter event_id. Lige værdier alene gør ikke to hændelser identiske.</p><p data-at="2">Sortér efter measured_at inden for hver sensor. Nu er m-103 og m-104 naboer i tid.</p></div>
+    </section>
+
+    <section data-slide id="alarm" data-title="Hvornår går alarmen?" data-steps="2" data-preview="1">
+      <header>Kvalitet · Fiktiv regel · Simulation</header>
+      <h2>Hvornår går alarmen?</h2>
+      <p class="lead">To unikke målinger fra samme sensor skal ligge ét minut fra hinanden og begge være over 8,0 °C. Én alarm pr. sammenhængende forløb.</p>
+      <div class="chart"></div>
+      <div class="row"><label for="prediction">Mit bud i UTC</label><input id="prediction" placeholder="tt.mm" maxlength="5" autocomplete="off">
+      <button data-slide-step="2" class="primary">Tjek mit bud</button><button data-reset data-slide-step="0">Nulstil</button></div>
+      <div class="cue" aria-live="polite"></div>
+    </section>
+
+    <section data-slide id="cloud" data-title="Hvor hører cloudtjenesten hjemme?" data-steps="1">
+      <header>Software · Bearbejdning</header>
+      <h2>Hvor hører cloudtjenesten hjemme?</h2>
+      <p class="lead">Vi vil bevare originalerne i Google Cloud og beregne daglige rapporter med SQL.</p>
+      <div class="quiz" data-correct="1">
+        <h3>Hvilket valg dækker begge opgaver med de angivne funktioner?</h3>
+        <div class="choices"><button data-guess="0"><b>A</b>RabbitMQ til filer og Grafana til råarkiv</button><button data-guess="1"><b>B</b>Cloud Storage til filer og BigQuery til SQL</button><button data-guess="2"><b>C</b>BigQuery som kø og Redshift til billeder</button></div>
+        <div class="check"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-reset data-slide-step="0">Nulstil</button></div>
+        <div aria-live="polite" class="verdict"><p data-feedback="0">RabbitMQ fordeler beskeder, og Grafana viser resultater. Hvilket led bevarer de oprindelige filer?</p><p data-feedback="1">Cloud Storage gemmer objekter. BigQuery kan både lagre tabeller og køre SQL. Hos AWS kan S3 og Redshift udfylde tilsvarende roller.</p><p data-feedback="2">BigQuery og Redshift er begge analytiske tjenester. Et objektlager som S3 er et naturligt sted til dørfotoet.</p></div>
+      </div>
+    </section>
+
+    <section data-slide id="storage" data-title="Hvad skal vi kunne gøre med råfilerne?" data-steps="3" data-preview="2">
+      <header>Lagring · Simulation</header>
+      <h2>Hvad skal vi kunne gøre med råfilerne?</h2>
+      <p class="lead">Følg T-42. Vi kan bevare råfiler, bygge pålidelige tabeller og udstille et fælles mål i samme løsning.</p>
+      <div class="storage-path">
+        <div><b>Data lake</b>Originaler og bearbejdede filer med katalog og adgangsregler.</div>
+        <div><b>Lakehouse</b>Et tabellag over filer med fx Delta Lake, skemakontrol og transaktioner.</div>
+        <div><b>Warehouse</b>Integrerede tabeller til analyse af ture og udgifter på tværs af tid.</div>
+        <span class="packet">T-42</span>
+      </div>
+      <div class="storage-detail"></div>
+      <div class="cue"><p data-at="0">Hvilket lag kan bevare dørfotoet, også før vi ved, hvad vi skal bruge det til?</p><p data-at="1">Et objektlager opbevarer filerne. En lake kræver også orden, så andre kan finde og læse dem.</p><p data-at="2">I dette lakehouse kan vi opdatere flere rækker samlet og afvise felter med forkert type. Råfotoet ligger stadig separat.</p><p data-at="3">Her læser økonomi en tabel pr. tur. Den kan ligge i et særskilt warehouse eller i selve lakehouset. Forløbet viser én mulig kombination.</p></div>
+    </section>
+
+    <section data-slide id="layers" data-title="Hvad skifter, når vi flytter i skyen?" data-steps="1">
+      <header>Arkitekturvalg</header>
+      <h2>Hvad skifter, når vi flytter i skyen?</h2>
+      <p class="lead">Behold det samme forretningskrav. Find den beslutning, der stadig mangler, når alle tjenester er valgt.</p>
+      <table>
+        <thead><tr><th>Spørgsmål</th><th>På eget udstyr</th><th>Eksempel i skyen</th></tr></thead>
+        <tbody><tr><th>Hvad gemmes hvor?</th><td>Filer på disk og PostgreSQL</td><td>Cloud Storage og BigQuery-tabeller</td></tr>
+        <tr><th>Hvem udfører arbejdet?</th><td>C# renser, PostgreSQL samler</td><td>C# i Cloud Run, SQL i BigQuery</td></tr>
+        <tr><th>Hvordan ser vi tallet?</th><td>Grafana viser alarm pr. tur</td><td>Grafana læser en rapporttabel</td></tr>
+        <tr><th>Hvem definerer alarm?</th><td><span data-from="1">Kvalitet vedligeholder reglen</span></td><td><span data-from="1">Samme team og samme regel</span></td></tr></tbody>
+      </table>
+      <div class="cue"><p data-at="0">Giver en fælles database automatisk en fælles definition af en afvigelse?</p><p data-at="1">Et data mesh handler bl.a. om domæneansvar for dataprodukter. Det kan godt bruge et fælles warehouse, en lake eller et lakehouse.</p></div>
+    </section>
+
+    <section data-slide id="grain" data-title="Hvad betyder én række?" data-steps="2">
+      <header>Datamodellering · Korn</header>
+      <h2>Hvad betyder én række?</h2>
+      <p class="lead">Raymond spørger, om man kan lægge prisen på en tur ind på hver temperaturmåling.</p>
+      <div class="grain">
+        <img src="assets/question.webp" alt="Raymond spørger">
+        <div><table>
+        <thead><tr><th>Tabel</th><th>Én række pr.</th><th>Nøgle</th></tr></thead>
+        <tbody><tr><th>FactReading</th><td>Måling</td><td>event_id</td></tr>
+        <tr><th><span data-from="1">FactExpense</span></th><td><span data-from="1">Udgiftspost</span></td><td><span data-from="1">expense_id</span></td></tr>
+        <tr><th><span data-from="2">TripReport</span></th><td><span data-from="2">Tur</span></td><td><span data-from="2">trip_id</span></td></tr></tbody>
+      </table></div>
+      </div>
+      <div class="cue"><p data-at="0">Korn er det, én række repræsenterer. T-42 har mange målinger. Hvor mange gange vil prisen så stå der?</p><p data-at="1">En måling beskriver temperatur, og en udgift beskriver kroner. De har forskelligt korn, selv om de har samme tur-id.</p><p data-at="2">Saml hver type for sig til én række pr. tur. Først nu kan vi sætte beløb og måletal ved siden af hinanden.</p></div>
+    </section>
+
+    <section data-slide id="star" data-title="Skal bilens oplysninger stå i turen?" data-steps="2" data-preview="1">
+      <header>Star og snowflake · Simulation</header>
+      <h2>Skal bilens oplysninger stå i turen?</h2>
+      <p class="lead">Følg TR-07. En faktatabel rummer målinger. Dimensioner fortæller, hvilken tur, sensor og dag de tilhører.</p>
+      <div class="schema">
+        <svg viewBox="0 0 1456 357" aria-hidden="true"><path d="M296 173H435M755 173H866M595 224V257"/><path class="extra-link" d="M1123 173H1190"/></svg>
+        <div class="entity date"><b>DimDate</b>date_id · 2027-03-17</div>
+        <div class="entity fact"><b>FactReading</b>m-104 · 8,6 °C</div>
+        <div class="entity trip"><b>DimTrip</b>T-42<span data-from="1"> · truck_id</span></div>
+        <div class="entity truck"><b>DimTruck</b></div>
+        <div class="entity sensor"><b>DimSensor</b>TC-07</div>
+        <span class="attribute">TR-07 · 12 m³</span>
+      </div>
+      <div class="cue"><p data-at="0">Star. Hver dimension hænger direkte på fakta. Turdimensionen gentager bilens kapacitet på hver tur med TR-07.</p><p data-at="1">Snowflake. Flyt bilens egenskaber til DimTruck. DimTrip peger nu på bilen med truck_id. Én bil kan have mange ture.</p><p data-at="2">Hvad koster det at finde kapaciteten? Ét ekstra JOIN via DimTrip. Til gengæld har vi samlet den fælles bilbeskrivelse ét sted.</p></div>
+    </section>
+
+    <section data-slide id="change" data-title="Økonomi vil kende prisen pr. alarmtur" data-steps="1">
+      <header>Forretningsændring</header>
+      <h2>Økonomi vil kende prisen pr. alarmtur</h2>
+      <p class="lead">Vi har allerede målinger pr. tur. Nu får vi expenses.csv med flere udgifter pr. tur. Hvad kan vi genbruge?</p>
+      <div class="paired">
+        <div><h3>Drift · målinger</h3><table>
+        <thead><tr><th>event_id</th><th>trip_id</th><th>temp_c</th></tr></thead>
+        <tbody><tr><th>m-103</th><td>T-42</td><td>8.2</td></tr>
+        <tr><th>m-104</th><td>T-42</td><td>8.6</td></tr></tbody>
+      </table><p>To af de seks rækker er vist.</p></div>
+        <div><h3>Økonomi · udgifter</h3><table>
+        <thead><tr><th>expense_id</th><th>trip_id</th><th>amount_dkk</th></tr></thead>
+        <tbody><tr><th>E-7</th><td>T-42</td><td>80</td></tr>
+        <tr><th>E-8</th><td>T-42</td><td>40</td></tr></tbody>
+      </table><p>Begge rækker er vist.</p></div>
+      </div>
+      <div class="cue"><p data-at="0">Peg på den nøgle, som begge områder skal være enige om. Giver sensoren alene en entydig tur?</p><p data-at="1">T-42 skal betyde samme tur hos begge. Sensoren kan bruges igen. Målinger knyttes til en tur via sensor og et entydigt tidsinterval.</p></div>
+    </section>
+
+    <section data-slide id="model" data-title="Tilføj økonomi til driftsmodellen" data-steps="3" data-preview="1">
+      <header>Forsøg 2 af 3 · Simulation</header>
+      <h2>Tilføj økonomi til driftsmodellen</h2>
+      <p class="lead">En datamart er et udsnit til en bestemt gruppe. Gæt, hvor økonomis data skal kobles på, og følg T-42 gennem modellen.</p>
+      <div class="lab" data-lab="model"></div>
+    </section>
+
+    <section data-slide id="integration" data-title="Hvor skal økonomi vente på drift?" data-steps="2">
+      <header>Kimball og Inmon · Samme forretningsændring</header>
+      <h2>Hvor skal økonomi vente på drift?</h2>
+      <p class="lead">Økonomi vil sammenligne udgifter og alarmer pr. tur. Find afhængigheden, som kan forsinke den nye rapport.</p>
+      <table>
+        <thead><tr><th>Beslutning</th><th>Kimball-inspireret</th><th>Inmon-inspireret</th></tr></thead>
+        <tbody><tr><th>Fælles grundlag</th><td>En busmatrix forbinder processer med fælles dimensioner. Begge bruger DimTrip.</td><td>En integreret kerne samler historik om fx ture og biler i adskilte, forbundne tabeller.</td></tr>
+        <tr><th>Ny indlæsning</th><td><span data-from="1">Oversæt økonomis tur-id, og indlæs FactExpense med én række pr. udgift.</span></td><td><span data-from="1">Integrér Expense i kernen. Afled derefter økonomis datamart.</span></td></tr>
+        <tr><th>Ved ændringer</th><td><span data-from="2">Begge processer skal forstå en ændring i den fælles turdimension.</span></td><td><span data-from="2">En ændring i kernen kan kræve nye udtræk til begge datamarts.</span></td></tr></tbody>
+      </table>
+      <div class="cue"><p data-at="0">Hvilken fælles definition skal ligge fast, før E-7 kan kobles til T-42?</p><p data-at="1">Begge løsninger kræver en entydig tur. I den første genbruger vi en dimension. I den anden knytter vi posten til en tur i kernen.</p><p data-at="2">Vælg ud fra det, I allerede deler. En stabil dimension gør udvidelsen enkel. En eksisterende kerne kan genbruges af mange datamarts.</p></div>
+    </section>
+
+    <section data-slide id="multiplication" data-title="Hvad koster turen efter et direkte JOIN?" data-steps="2" data-preview="1">
+      <header>SQL · Simulation</header>
+      <h2>Hvad koster turen efter et direkte JOIN?</h2>
+      <p class="lead">Raymond forbinder alle målinger med alle udgifter for T-42 på trip_id. Gæt summen, før han kører forespørgslen.</p>
+      <div class="join-view">
+        <img src="assets/foreign-key.webp" alt="Raymond undersøger en fremmednøgle">
+        <div><pre data-syntax="sql" data-syntax-theme="dark"><code>SELECT SUM(e.amount_dkk) AS total_dkk
+FROM FactReading r
+JOIN FactExpense e ON e.trip_id = r.trip_id
+WHERE r.trip_id = 'T-42';</code></pre>
+        <div class="products"></div></div>
+      </div>
+      <div class="cue"><p data-at="0">Hver af de seks målinger finder både E-7 og E-8. Hvor mange par giver det?</p><p data-at="1">Seks gange to giver tolv par. SQL lægger 80 + 40 sammen for hver måling og får 720 kr.</p><p data-at="2">Saml først udgifter pr. tur. Summen på 120 kr. må kun optræde én gang, når vi forbinder den med turens nøgletal.</p></div>
+    </section>
+
+    <section data-slide id="sql" data-title="Saml tabellerne på samme korn" data-steps="2">
+      <header>SQL · Kontrolforespørgsel</header>
+      <h2>Saml tabellerne på samme korn</h2>
+      <p class="lead">FactReading indeholder én række pr. unik måling med tilknyttet tur. FactExpense har én række pr. udgift.</p>
+      <div class="query">
+        <pre data-syntax="sql" data-syntax-theme="dark"><code>WITH temperatures AS (
+  SELECT trip_id, COUNT(*) AS readings
+  FROM FactReading GROUP BY trip_id
+), costs AS (
+  SELECT trip_id, SUM(amount_dkk) AS total_dkk
+  FROM FactExpense GROUP BY trip_id
+)
+SELECT t.trip_id, t.readings, c.total_dkk
+FROM temperatures t
+JOIN costs c ON c.trip_id = t.trip_id;</code></pre>
+        <div>
+          <div data-from="1"><h3>Efter GROUP BY</h3><table>
+        <thead><tr><th>trip_id</th><th>readings</th></tr></thead>
+        <tbody><tr><th>T-42</th><td>6</td></tr></tbody>
+      </table><table>
+        <thead><tr><th>trip_id</th><th>total_dkk</th></tr></thead>
+        <tbody><tr><th>T-42</th><td>120</td></tr></tbody>
+      </table></div>
+          <div data-from="2"><h3>Efter JOIN</h3><table>
+        <thead><tr><th>trip_id</th><th>readings</th><th>total_dkk</th></tr></thead>
+        <tbody><tr><th>T-42</th><td>6</td><td>120</td></tr></tbody>
+      </table></div>
+        </div>
+      </div>
+      <div class="cue"><p data-at="0">Forudsig antallet af rækker i de to delresultater.</p><p data-at="1">Begge har én række for T-42. Udgifterne bliver kun summeret én gang.</p><p data-at="2">Et indre JOIN viser kun ture med data på begge sider. Brug fx LEFT JOIN fra ture, hvis også ture uden udgifter skal vises.</p></div>
+    </section>
+
+    <section data-slide id="mesh" data-title="Hvem retter en forkert alarm?" data-steps="2" data-preview="1">
+      <header>Data mesh · Simulation</header>
+      <h2>Hvem retter en forkert alarm?</h2>
+      <p class="lead">Vi beholder PostgreSQL med TimescaleDB. Følg ansvaret fra det centrale datateam til dem, der kender målingerne og reglen.</p>
+      <div class="owners"><div>Drift<span>Målinger · TC-07</span></div><div>Datateam<span>Fælles platform</span></div><div>Kvalitet<span>Alarmer · T-42</span></div>
+        <b class="owner-reading">Ejer målinger</b><b class="owner-alarm">Ejer alarmer</b>
+        <strong>PostgreSQL &nbsp; + &nbsp; TimescaleDB</strong>
+      </div>
+      <div class="cue"><p data-at="0">Centralt. Ét team udgiver begge datasæt. Kvalitet må bestille en rettelse. Hvilket team har den bedste viden om reglen?</p><p data-at="1">Domæneejerskab og data som produkt. Drift lover unikke målinger med tid. Kvalitet beskriver alarmen, tester reglen og svarer brugerne.</p><p data-at="2">Selvbetjening og fælles styring. Platformen tilbyder lager og automatiske test. Domænerne aftaler id og UTC i fællesskab. Alle fire principper indgår i data mesh.</p></div>
+    </section>
+
+    <section data-slide id="contract" data-title="Kan to rapporter dele ordet afvigelse?" data-steps="4" data-preview="2">
+      <header>Forsøg 3 af 3 · Simulation</header>
+      <h2>Kan to rapporter dele ordet afvigelse?</h2>
+      <p class="lead">Gæt tallene. Skift ejer og kontrakt, og sammenlign rapporterne på de samme rensede data. En temperatur skal ligge strengt over grænsen.</p>
+      <div class="lab" data-lab="contract"></div>
+    </section>
+
+    <section data-slide id="answer" data-title="Hvor opstod forskellen på T-42?" data-steps="3" class="night">
+      <header>Tilbage til Nordic ColdChain</header>
+      <h2>Hvor opstod forskellen på T-42?</h2>
+      <p class="lead">Drift, økonomi og kvalitet kaldte alle deres tal for afvigelser. Rekonstruér de tre tal med casens oprindelige grænse på 8,0 °C.</p>
+      <div class="reconcile">
+        <div><h3>Drift</h3><b>3</b><p data-from="1">Varme leveringer<br>m-104 · m-104 · m-103</p></div>
+        <div><h3>Økonomi</h3><b>1</b><p data-from="3">Tur med alarm<br>T-42 · 120 kr. i udgifter</p></div>
+        <div><h3>Kvalitet</h3><b>2</b><p data-from="2">Unikke overskridelser<br>m-103 · m-104</p></div>
+      </div>
+      <div class="cue"><p data-at="0">Hvilket tal ændres, når vi fjerner dubletten? Hvilket ændres, når vi grupperer pr. tur?</p><p data-at="1">Drift talte før rensning. Dubletten gav en ekstra varm levering.</p><p data-at="2">Kvalitet talte unikke målinger. Begge lå over grænsen i to på hinanden følgende minutter.</p><p data-at="3">Økonomi talte ture med mindst én alarm. Samme tur tæller kun én gang. Skriv altid enhed, tidsvindue og regel på rapporten.</p></div>
+    </section>
+
+    <section data-slide id="clients" data-title="To kunder vil bruge de samme målinger" data-steps="0">
+      <header>Gruppeøvelse · 25 minutter</header>
+      <h2>To kunder vil bruge de samme målinger</h2>
+      <p class="lead">Arbejd i grupper på 2–3. Start med T-42, og tegn en løsning til hver kunde. Alarmer følger casens regel.</p>
+      <table>
+        <thead><tr><th>Krav</th><th>A · Lokalt kølelager</th><th>B · Nordisk transportnet</th></tr></thead>
+        <tbody><tr><th>Historik</th><td>30 dages målinger. Ingen fotos.</td><td>Fem års målinger, ture og fotos.</td></tr>
+        <tr><th>Svartid</th><td>Alarm inden 5 sekunder fra den anden varme måling.</td><td>Alarm på bilen inden 5 sekunder. Rapport klar kl. 06 UTC næste dag.</td></tr>
+        <tr><th>Drift</th><td>Lokalt net virker uden internet.</td><td>Bilen kan være offline i 2 timer.</td></tr>
+        <tr><th>Ejerskab</th><td>Ét lokalt driftsteam.</td><td>Drift, økonomi og kvalitet har hver sit ansvar.</td></tr></tbody>
+      </table>
+      <p class="foot"><button data-slide-jump="files">Åbn startfiler</button> Tag udgangspunkt i readings.jsonl og trips.csv. Brug også udgifter og dørfoto til B.</p>
+    </section>
+
+    <section data-slide id="brief" data-title="Kan en anden gruppe efterprøve jeres valg?" data-steps="0">
+      <header>Aflevering · 5 + 12 + 8 minutter</header>
+      <h2>Kan en anden gruppe efterprøve jeres valg?</h2>
+      <p class="lead">Fordel rollerne som udvikler, kunde og kritiker. Arbejder du alene, så skift selv perspektiv.</p>
+      <div class="work">
+        <div><h3>1 · Find risici</h3><p>Markér dubletten og den sene måling. Aftal, hvornår de fem sekunder kan måles.</p>
+        <h3>2 · Tegn to dataflow</h3><p>Navngiv software, dataformat og ejer ved hver pil. Markér, hvor I renser, gemmer, beregner og viser data.</p>
+        <h3>3 · Forsvar et fravalg</h3><p>Aflevér begge diagrammer, et begrundet fravalg pr. kunde og én fælles test med forventet resultat.</p></div>
+        <div><label for="notes">Jeres noter til fremlæggelsen</label>
+        <textarea id="notes" placeholder="Kunde A …&#10;Kunde B …&#10;Vi fravælger … fordi …&#10;Vores test …"></textarea><p>Kopiér noterne, før I lukker sættet.</p></div>
+      </div>
+      <p class="foot">I er i mål, når en anden gruppe kan følge m-104, genskabe alarmen og forklare, hvad der sker ved netudfald.</p>
+    </section>
+
+    <section data-slide id="local" data-title="A · Alarmen skal virke uden internet" data-steps="3">
+      <header>Muligt facit · Simulation</header>
+      <h2>A · Alarmen skal virke uden internet</h2>
+      <p class="lead">Vi antager et stabilt lokalnet og højst to sekunders levering fra sensor til lokal tjeneste. Test resten af tidsbudgettet på udstyret.</p>
+      <div class="solution"><div data-from="0"><strong>01</strong><h3>Opsamling</h3><b>Arduino → Pi</b><p>Send JSON til RabbitMQ over lokalnettet. Pi’en gemmer ubekræftede beskeder.</p></div>
+      <div data-from="1"><strong>02</strong><h3>Bearbejdning</h3><b>C#-service</b><p>Fjern dubletter. Tjek begge nabominutter ved sen ankomst. Giv lokal alarm.</p></div>
+      <div data-from="2"><strong>03</strong><h3>Historik</h3><b>PostgreSQL</b><p>Brug TimescaleDB til målinger. Indlæs trips.csv. Slet data efter 30 dage.</p></div>
+      <div data-from="3"><strong>04</strong><h3>Visning</h3><b>Grafana</b><p>Drift ejer både kurven og reglen. Vis måletid og det tidspunkt, alarmen blev sendt.</p></div></div>
+      <div class="cue"><p data-at="0">Hvor får drift besked, hvis forbindelsen til skyen ryger?</p><p data-at="1">Målingen ved 08.03 udløser reglen, når begge hændelser er kendt. En forsinket m-103 kan forsinke beskeden.</p><p data-at="2">Tjek, at genlevering af m-104 kun giver én række. Afprøv også det planlagte udløb af historikken.</p><p data-at="3">Vi fravælger et cloudkrav i alarmvejen. Afbryd internettet og mål tiden til den lokale alarm. Højst tre sekunder er tilbage efter levering.</p></div>
+    </section>
+
+    <section data-slide id="network" data-title="B · Alarmen bor i bilen, historikken i skyen" data-steps="3">
+      <header>Muligt facit · Simulation</header>
+      <h2>B · Alarmen bor i bilen, historikken i skyen</h2>
+      <p class="lead">Vi antager plads til to timers kø i bilen, forbindelse igen før kl. 03 UTC og en fælles tur-id-standard.</p>
+      <div class="solution"><div data-from="0"><strong>01</strong><h3>På bilen</h3><b>Pi + C#</b><p>Brug SQLite til lokal kø og id-kontrol. Beregn alarmen straks, også uden forbindelse.</p></div>
+      <div data-from="1"><strong>02</strong><h3>Råarkiv</h3><b>Cloud Storage</b><p>Drift sender JSONL, CSV og fotos efter udfald. Arkivér originaler i fem år.</p></div>
+      <div data-from="2"><strong>03</strong><h3>Fælles model</h3><b>BigQuery SQL</b><p>Rens og saml data pr. tur. Kvalitet ejer alarmreglen. Økonomi ejer udgifterne.</p></div>
+      <div data-from="3"><strong>04</strong><h3>Rapport</h3><b>Grafana</b><p>Læs turens tal fra BigQuery. Vis datadækning og tidspunkt for sidste indlæsning.</p></div></div>
+      <div class="cue"><p data-at="0">Hvilken del skal stadig køre, når mobilnettet forsvinder?</p><p data-at="1">Afprøv gentagen upload efter to timers udfald. Brug de samme id’er ved alle forsøg.</p><p data-at="2">Ved ankomst kl. 03 er der tre timer til fristen. Test indlæsning og rapport med den forventede datamængde.</p><p data-at="3">Vi fravælger en fælles kø i skyen som eneste alarmvej. Mangler en bil ved fristen, markeres rapporten som ufuldstændig.</p></div>
+    </section>
+
+    <section data-slide id="compare" data-title="Består begge løsninger samme kontrol?" data-steps="1">
+      <header>Muligt facit · Fælles kriterier</header>
+      <h2>Består begge løsninger samme kontrol?</h2>
+      <p class="lead">Afspil m-101, m-102, m-104, m-104, m-103, m-105, m-106. Notér både måletid og faktisk leveringstid.</p>
+      <table>
+        <thead><tr><th>Kontrol</th><th>A · Lokalt kølelager</th><th>B · Nordisk transportnet</th></tr></thead>
+        <tbody><tr><th>Svartid</th><td>Stop internet. Mål til lokal alarm.</td><td>Afbryd mobilnettet i 2 timer. Mål til bilens alarm.</td></tr>
+        <tr><th>Historik</th><td>30 dage, ingen billeder.</td><td>Fem år. Genfind tur, foto og udgifter efter gensendelse.</td></tr>
+        <tr><th>Ansvar</th><td>Drift retter reglen og rapporten.</td><td>Kvalitet tester reglen. Drift gensender. Økonomi afstemmer.</td></tr>
+        <tr><th>Datakontrol</th><td><span data-from="1">6 unikke · 2 over · alarm 08.03</span></td><td><span data-from="1">Samme resultat · 120 kr. på én tur</span></td></tr></tbody>
+      </table>
+      <div class="cue"><p data-at="0">Hvilke krav kan testfilen alene afgøre?</p><p data-at="1">Filerne beviser regnestykket. Fem sekunder og fristen kl. 06 kræver tidsmåling under realistisk belastning. Vi kender ikke ankomsttiderne her.</p></div>
+    </section>
+
+    <section data-slide id="sources" data-title="Hvor kan I efterprøve valgene?" data-steps="0">
+      <header>Primærkilder · Videre læsning</header>
+      <h2>Hvor kan I efterprøve valgene?</h2>
+      <p class="lead">Vælg en kilde, kopiér adressen med Ctrl+C, og åbn den i en ny fane. Kun kilderne kræver internet.</p>
+      <div class="sources"><div><h3>Modeller og ansvar</h3><a target="_blank" rel="noopener noreferrer" href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/kimball-data-warehouse-bus-architecture/">Kimball Group · Bus architecture ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/">Kimball Group · Conformed dimensions ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://catalogimages.wiley.com/images/db/pdf/0471415790.01.pdf#page=26">Inmon m.fl. · CIF, tabel 1.4 ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://catalogimages.wiley.com/images/db/pdf/9781118530801.excerpt.pdf#page=28">Kimball og Ross · CIF, figur 1-9 ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema#snowflake-dimensions">Microsoft · Snowflake dimensions ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://martinfowler.com/articles/data-mesh-principles.html#CorePrinciplesAndLogicalArchitectureOfDataMesh">Dehghani · De fire principper ↗</a></div>
+        <div><h3>Lagring og analyse</h3><a target="_blank" rel="noopener noreferrer" href="https://docs.cloud.google.com/storage/docs/introduction#how-it-works">Google · Objekter og buckets ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.cloud.google.com/bigquery/docs/introduction#bigquery-architecture">Google · BigQuery-arkitektur ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html">AWS · Amazon S3 ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html">AWS · Amazon Redshift ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.databricks.com/aws/en/lakehouse/#lakehouse-vs-data-lake-vs-data-warehouse">Databricks · Lakehouse, lake og DW ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.delta.io/">Delta Lake · Transaktioner ↗</a></div>
+        <div><h3>Fra kø til rapport</h3><a target="_blank" rel="noopener noreferrer" href="https://www.rabbitmq.com/docs/reliability#consumer-side">RabbitMQ · Genlevering ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables">TimescaleDB · Hypertables ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN">PostgreSQL · Joined tables ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://grafana.com/docs/grafana/latest/datasources/postgres/#key-capabilities">Grafana · PostgreSQL ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://grafana.com/docs/plugins/grafana-bigquery-datasource/latest/">Grafana · BigQuery ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">Google · Cloud Run ↗</a></div></div>
+      <input class="source-url" aria-label="Valgt kildeadresse" readonly placeholder="Vælg en kilde ovenfor">
+    </section>
+
+    <section data-slide id="goals" data-title="Hvad kan du nu begrunde?" data-steps="0">
+      <header>Opsamling · H5 · Datatekniker med speciale i programmering</header>
+      <h2>Hvad kan du nu begrunde?</h2>
+      <p class="lead">Vælg et eksempel fra T-42 til hver målpind. Brug jeres tegninger og resultater som belæg.</p>
+      <table>
+        <thead><tr><th>Fag og målpind</th><th>Afprøvet i sættet</th><th>Introduceret uden driftstest</th></tr></thead>
+        <tbody><tr><th><a target="_blank" rel="noopener noreferrer" href="https://lup.dk/notes/498c70d4-46f7-47df-a7af-c1e8b1cfd1bb">20555 · 7 ↗</a></th><td>Placér software til opsamling, lagring, rensning, analyse og visning. Forklar et fravalg.</td><td>Cloud Storage, BigQuery og Redshift som tjenester i et rigtigt miljø.</td></tr>
+        <tr><th><a target="_blank" rel="noopener noreferrer" href="https://lup.dk/notes/857b17e8-5137-4ead-940b-4f2f58175e23">20556 · 3 ↗</a></th><td>Sammenlign lake og warehouse. Flyt ansvar til domæner, og afprøv en fælles datakontrakt.</td><td>Drift af lakehouse og fælles automatiske regler i data mesh.</td></tr>
+        <tr><th><a target="_blank" rel="noopener noreferrer" href="https://lup.dk/notes/857b17e8-5137-4ead-940b-4f2f58175e23">20556 · 4 ↗</a></th><td>Følg bilnøglen i star og snowflake. Tilføj økonomi med Kimball og Inmon, og udpeg afhængighederne.</td><td>Opbygning af en fuld integreret kerne og datamarts i SQL.</td></tr></tbody>
+      </table>
+      <input class="source-url" aria-label="Valgt målpind" readonly placeholder="Vælg et fagnummer for at kopiere linket til LUP">
+    </section>
+
+    <section data-slide id="q-time" data-title="Er to varme leveringer nok?" data-steps="1" class="exit">
+      <header>Klassespørgsmål 1 af 3</header>
+      <h2>Er to varme leveringer nok?</h2>
+      <p class="lead">Vælg et svar, og begrund det for din sidemakker, før I ser forklaringen.</p>
+      <div class="quiz" data-correct="2">
+        <h3>Kun m-104 og kopien af m-104 er kommet frem. Hvad gør alarmtjenesten?</h3>
+        <div class="choices"><button data-guess="0"><b>A</b>Sender en alarm nu</button><button data-guess="1"><b>B</b>Bruger modtagelsestiden som næste minut</button><button data-guess="2"><b>C</b>Venter på en unik nabomåling</button></div>
+        <div class="check"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-reset data-slide-step="0">Nulstil</button></div>
+        <div aria-live="polite" class="verdict"><p data-feedback="0">To leveringer har samme id og samme måletid. Det er kun én måling.</p><p data-feedback="1">Modtagelsestid kan ændre sig under genlevering. Reglen bruger sensorens måletid.</p><p data-feedback="2">Servicen gemmer én m-104. Når m-103 ankommer, er 08.02 og 08.03 begge over 8,0 °C. Alarmens måletid bliver 08.03 UTC.</p></div>
+      </div>
+    </section>
+
+    <section data-slide id="q-model" data-title="Hvordan skal økonomi kobles på?" data-steps="1" class="exit">
+      <header>Klassespørgsmål 2 af 3</header>
+      <h2>Hvordan skal økonomi kobles på?</h2>
+      <p class="lead">Vælg et svar, og begrund det for din sidemakker, før I ser forklaringen.</p>
+      <div class="quiz" data-correct="0">
+        <h3>I vælger den Kimball-inspirerede model. Hvad kan genbruges på tværs af målinger og udgifter?</h3>
+        <div class="choices"><button data-guess="0"><b>A</b>En fælles DimTrip og to faktatabeller</button><button data-guess="1"><b>B</b>Udgiften kopieret til hver måling</button><button data-guess="2"><b>C</b>En privat turkode uden oversættelse</button></div>
+        <div class="check"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-reset data-slide-step="0">Nulstil</button></div>
+        <div aria-live="polite" class="verdict"><p data-feedback="0">DimTrip giver T-42 samme betydning begge steder. Saml hver faktatabel pr. tur før sammenligningen.</p><p data-feedback="1">Et beløb på hver måling kan blive summeret seks gange. Prisen hører til en udgiftspost.</p><p data-feedback="2">En privat kode kan ikke sammenlignes sikkert uden en fælles nøgle eller oversættelse.</p></div>
+      </div>
+    </section>
+
+    <section data-slide id="q-contract" data-title="Kan et nyt lager få tallene til at passe?" data-steps="1" class="exit">
+      <header>Klassespørgsmål 3 af 3</header>
+      <h2>Kan et nyt lager få tallene til at passe?</h2>
+      <p class="lead">Vælg et svar, og begrund det for din sidemakker, før I ser forklaringen.</p>
+      <div class="quiz" data-correct="1">
+        <h3>Drift tæller målinger, mens kvalitet tæller alarmer. Hvad skal de aftale først?</h3>
+        <div class="choices"><button data-guess="0"><b>A</b>At flytte alle data til en lake</button><button data-guess="1"><b>B</b>Enhed, nøgle, tid og regel</button><button data-guess="2"><b>C</b>At lade ét team eje databasen</button></div>
+        <div class="check"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-reset data-slide-step="0">Nulstil</button></div>
+        <div aria-live="polite" class="verdict"><p data-feedback="0">En lake ændrer placeringen af data. De to optællinger kan stadig være forskellige.</p><p data-feedback="1">Aftal, hvad én række betyder, og hvordan id, måletid og grænse bruges. Så kan begge teams teste samme resultat for T-42.</p><p data-feedback="2">En fælles ejer kan stadig udgive to forskellige definitioner. Gør reglen synlig og testbar.</p></div>
+      </div>
+    </section>
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="case.js"></script>
+  <script src="labs.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

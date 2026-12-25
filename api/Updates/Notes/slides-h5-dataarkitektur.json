@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "title": "Undersøg tre tal for samme køletur i Dataarkitektur",
+  "description": "Søg efter Dataarkitektur i Slides, og åbn H5-sættet. Vælg software på arkitekturkortet, og tryk på Følg data. Skift mellem Kimball og Inmon, og prøv en fælles datakontrakt for at se, hvorfor to rapporter viser forskellige tal.",
+  "link": {
+    "path": "/slides/h5-dataarkitektur/#contract",
+    "label": "Sammenlign rapporterne"
+  },
+  "after": {
+    "id": "slides-h5-dataarkitektur",
+    "alt": "Drift tæller to varme målinger, mens kvalitet tæller én alarm på samme fiktive tur."
+  }
+}
