@@ -1,0 +1,212 @@
+#retry-lab {
+    display: grid;
+    grid-template-columns: 490px 1fr;
+    grid-template-rows: 456px 144px;
+    gap: 26px;
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1.32;
+}
+#retry-lab :is(.retry-model, .retry-config) {
+    background: white;
+    padding: 26px 28px;
+    border: 2px solid var(--line);
+    border-radius: 22px;
+}
+#retry-lab .retry-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 29px;
+    font-weight: 700;
+}
+#retry-lab .retry-head small {
+    margin-left: auto;
+    font-size: 20px;
+    color: var(--teal);
+}
+#retry-lab label {
+    display: block;
+    margin: 24px 0 15px;
+}
+#retry-lab .retry-diff {
+    border-radius: 10px;
+    overflow: hidden;
+}
+#retry-lab .retry-diff > div {
+    display: flex;
+    align-items: center;
+    height: 65px;
+    background: #fff1ea;
+    color: var(--warm);
+}
+#retry-lab .retry-diff > div + div {
+    color: var(--teal);
+    background: #e3f6f1;
+}
+#retry-lab .retry-unchanged > div { background: #edf3f6; }
+#retry-lab .retry-unchanged span { visibility: hidden; }
+#retry-lab .retry-diff span {
+    width: 52px;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+}
+#retry-lab .retry-diff code,
+#retry-lab .retry-diff input {
+    font: 600 26px/1.3 var(--mono);
+}
+#retry-lab input {
+    width: 155px;
+    text-align: center;
+    color: var(--syntax-string);
+    border: 0;
+    border-bottom: 3px solid var(--teal);
+    border-radius: 4px;
+    padding: 3px 4px;
+}
+#retry-lab input[aria-invalid="true"] { border-color: var(--warm); }
+#retry-lab .retry-options {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0;
+}
+#retry-lab .retry-options button {
+    flex: 1 0 auto;
+    padding: 0 9px;
+    font: 600 22px var(--mono);
+}
+#retry-lab .retry-help { font-size: 23px; }
+#retry-lab .retry-route {
+    height: 160px;
+    display: flex;
+    position: relative;
+    justify-content: space-between;
+    font-size: 26px;
+    font-weight: 650;
+}
+#retry-lab .retry-route > div:nth-child(-n+3) {
+    width: 24%;
+    text-align: center;
+}
+#retry-lab .retry-route::before {
+    content: "";
+    position: absolute;
+    top: 79px;
+    left: 12%;
+    right: 12%;
+    height: 6px;
+    background: var(--line);
+}
+#retry-lab .retry-route::after {
+    content: "";
+    width: 17px;
+    height: 17px;
+    position: absolute;
+    top: 73px;
+    left: calc(50% - 8px);
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: -334px 0 var(--teal), 334px 0 var(--teal);
+}
+#retry-lab .retry-packet {
+    z-index: 1;
+    position: absolute;
+    top: 55px;
+    left: 12%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font: 700 25px/54px var(--mono);
+    color: white;
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 0 22px;
+}
+#retry-lab .retry-arrived {
+    left: 88%;
+    background: var(--teal);
+}
+#retry-lab .retry-conflict { background: var(--warm); }
+#retry-lab .retry-return {
+    left: 12%;
+    background: var(--warm);
+}
+#retry-lab .retry-ack {
+    position: absolute;
+    text-align: center;
+    top: 107px;
+    left: 12%;
+    width: 38%;
+    color: var(--teal);
+    font-size: 23px;
+}
+#retry-lab .retry-row {
+    display: grid;
+    grid-template-columns: 216px repeat(7, 1fr) 88px;
+    align-items: center;
+    gap: 7px;
+    text-align: center;
+    height: 62px;
+    font-size: 22px;
+    font-weight: 600;
+}
+#retry-lab .retry-row > div:first-child {
+    text-align: left;
+}
+#retry-lab .retry-row > div > span { font: 600 21px var(--mono); }
+#retry-lab .retry-row:first-child {
+    height: 52px;
+    border-bottom: 2px solid var(--line);
+}
+#retry-lab .retry-row:first-child span {
+    font: 600 21px var(--mono);
+}
+#retry-lab .retry-current {
+    color: var(--warm);
+    text-decoration: underline 3px;
+    text-underline-offset: 6px;
+}
+#retry-lab .retry-row strong { font-size: 32px; }
+#retry-lab .retry-cell {
+    line-height: 48px;
+    border-radius: 8px;
+    font-size: 30px;
+    background: #edf3f6;
+}
+#retry-lab [data-state="saved"] {
+    background: #def5ee;
+    color: var(--teal);
+}
+#retry-lab [data-state="skipped"] {
+    background: #ffede3;
+    color: var(--warm);
+}
+#retry-lab .retry-legend {
+    display: flex;
+    gap: 36px;
+    margin-top: 21px;
+    font-size: 22px;
+    font-weight: 600;
+}
+#retry-lab .retry-legend span:first-child { color: var(--teal); }
+#retry-lab .retry-error,
+#retry-lab .retry-legend span:nth-child(2) { color: var(--warm); }
+#retry-lab .retry-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    grid-column: 1/-1;
+    border-top: 2px solid var(--line);
+}
+#retry-lab .retry-controls > div {
+    font-size: 29px;
+    font-weight: 600;
+    margin-right: auto;
+    max-width: 1030px;
+}
+#retry-lab .retry-controls button { flex-shrink: 0; }
+#retry-lab .retry-controls .primary { min-width: 222px; }
+#retry-lab .retry-controls button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}

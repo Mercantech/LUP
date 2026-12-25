@@ -1,0 +1,135 @@
+#clock-lab {
+    display: grid;
+    grid-template-rows: 60px 146px 238px 128px;
+    gap: 18px;
+    color: var(--ink);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+#clock-lab :is(.clock-options, .clock-options > div, .clock-summary, .clock-controls) {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+#clock-lab .clock-options { justify-content: space-between; }
+#clock-lab .clock-options button { min-width: 104px; }
+#clock-lab .clock-options strong {
+    font: 700 28px var(--mono);
+    color: var(--teal);
+}
+#clock-lab .clock-flow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+#clock-lab .clock-node {
+    width: 304px;
+    height: 126px;
+    position: relative;
+    border-radius: 17px;
+    padding: 14px 0 0 24px;
+    border: 2px solid var(--line);
+    background: white;
+}
+#clock-lab .clock-node > div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 29px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+#clock-lab .clock-node b {
+    display: inline-block;
+    width: 46px;
+    line-height: 46px;
+    border-radius: 50%;
+    text-align: center;
+    color: white;
+    background: var(--ink);
+}
+#clock-lab [data-node="transform"] {
+    border-color: var(--teal);
+    background: #e3f6f1;
+    z-index: 1;
+}
+#clock-lab [data-node="transform"] b { background: var(--teal); }
+#clock-lab [data-node="report"] {
+    order: 3;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: white;
+}
+#clock-lab [data-node="report"] b { background: white; color: var(--ink); }
+#clock-lab .clock-node:not([data-node="report"])::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 2px);
+    transform: translateY(-55%);
+    width: 80px;
+    text-align: center;
+    color: var(--teal);
+    font-size: 54px;
+}
+#clock-lab .clock-board {
+    border: 2px solid var(--line);
+    background: white;
+    border-radius: 20px;
+    padding-top: 17px;
+}
+#clock-lab .clock-summary {
+    justify-content: space-between;
+    padding: 0 28px;
+    font-size: 28px;
+    font-weight: 700;
+}
+#clock-lab .clock-summary strong { color: var(--warm); }
+#clock-lab strong.clock-visible { color: var(--teal); }
+#clock-lab .clock-axis {
+    margin: 89px 164px 0;
+    height: 7px;
+    background: var(--line);
+    position: relative;
+}
+#clock-lab .clock-progress {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--teal);
+}
+#clock-lab .clock-mark,
+#clock-lab .clock-token {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+#clock-lab .clock-mark {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--ink);
+}
+#clock-lab .clock-mark :is(div, span) {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+#clock-lab .clock-mark div { bottom: 40px; }
+#clock-lab .clock-mark span { top: 44px; font: 600 24px var(--mono); }
+#clock-lab .clock-token {
+    padding: 10px 24px;
+    font: 700 26px var(--mono);
+    border-radius: 11px;
+    background: var(--warm);
+    color: white;
+}
+#clock-lab .clock-token.clock-visible { background: var(--teal); }
+#clock-lab .clock-controls > div {
+    margin-right: auto;
+    font-size: 28px;
+    max-width: 1015px;
+}
+#clock-lab .clock-controls button { flex-shrink: 0; }
+#clock-lab .clock-controls .primary { min-width: 238px; }

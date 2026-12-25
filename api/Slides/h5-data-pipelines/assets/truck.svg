@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Kølebil TR-07 på sin rute med temperaturføler TC-07</title>
+  <g stroke="#32586f" stroke-width="2">
+    <path d="M66 401H729M33 416H444M264 439H622"/>
+    <path d="M3 285L137 147L171 171L235 93L352 213L515 40L700 241L746 195" stroke-dasharray="9 10"/>
+    <path d="M419 142L471 135L485 111L508 126L539 100L588 120L515 40Z" fill="#204660"/>
+  </g>
+  <g fill="#071f34" stroke="#77e3d3" stroke-width="4"><circle cx="137" cy="147" r="8"/><circle cx="515" cy="40" r="8"/><circle cx="700" cy="241" r="8"/></g>
+  <path d="M38 207H99M73 229H109M12 265H85M53 287H110" stroke="#65dbc6" stroke-width="6"/>
+  <path d="M134 146H510V330H134Z" fill="#e1f3f6"/>
+  <path d="M144 156H498V313H144Z" fill="#f7fcfc"/>
+  <path d="M132 301H509V330H132Z" fill="#aeccd7"/>
+  <path d="M521 329V195Q521 180 536 180H603Q621 180 629 197L666 262L701 276Q710 279 710 294V346H521Z" fill="#67dfc9"/>
+  <path d="M580 200H609L645 263H580Z" fill="#183f55"/>
+  <path d="M538 200H564V263H538Z" fill="#214d66"/>
+  <path d="M536 282H564" stroke="#0c4056" stroke-width="6"/>
+  <path d="M135 340H666" stroke="#437489" stroke-width="20"/>
+  <rect x="675" y="306" width="36" height="14" rx="4" fill="#ffb57d"/>
+  <rect x="103" y="335" width="76" height="13" rx="4" fill="#6a96a9"/>
+  <g fill="#0b2132" stroke="#a3c8d6" stroke-width="7">
+    <circle cx="217" cy="358" r="40"/><circle cx="315" cy="358" r="40"/><circle cx="608" cy="358" r="40"/>
+  </g>
+  <g fill="#6193a9"><circle cx="217" cy="358" r="15"/><circle cx="315" cy="358" r="15"/><circle cx="608" cy="358" r="15"/></g>
+  <g stroke="#007a70" stroke-width="7">
+    <path d="M217 184V274M180 207L254 251M180 251L254 207M202 191L217 206L232 191M202 267L217 252L232 267M181 222L196 217L194 202M240 256L238 241L254 237M181 237L196 241L194 256M240 202L238 217L254 222"/>
+  </g>
+  <text x="281" y="246" fill="#133954" font-family="Consolas,monospace" font-size="54" font-weight="bold">TR-07</text>
+  <path d="M384 170V89H338" stroke="#ff9b67" stroke-width="4"/>
+  <circle cx="384" cy="170" r="10" fill="#bf4315"/>
+  <rect x="156" y="58" width="191" height="62" rx="12" fill="#ffb07d"/>
+  <text x="251" y="101" font-size="36" fill="#132f45" text-anchor="middle" font-family="Consolas,monospace" font-weight="bold">TC-07</text>
+</svg>

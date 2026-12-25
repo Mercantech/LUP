@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Dataens rejse</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="timing.css">
+  <link rel="stylesheet" href="retry.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="departure" data-title="Dataens rejse" data-steps="1" class="night">
+    <header><span>H5 <b>/</b> Datatekniker · Programmering</span><span>Nordic ColdChain <b>·</b> 01</span></header>
+    <div class="opening"><div>
+      <h1>Dataens<br>rejse<span>.</span></h1>
+      <p>En varm måling bliver sendt to gange, og den foregående kommer for sent. Hvilke rækker bør lande i rapporten?</p>
+    </div><div class="truck"><img src="assets/truck.svg" alt="Kølebil TR-07 med sensor TC-07"><div class="cargo" data-from="1">m-104 &nbsp; 8,6 °C</div></div></div>
+    <div class="bottom"><span data-at="0">17. marts 2027 &nbsp; / &nbsp; Tur T-42 &nbsp; / &nbsp; Alle tider i UTC</span><span data-at="1">Følg m-104 fra kølebilen til driftsrapporten.</span><button data-slide-jump="starter">Til øvelsen</button></div>
+  </section>
+
+  <section data-slide id="prediction" data-title="Hvor mange målinger vil du gemme?" data-steps="1" >
+    <header><span>H5 <b>/</b> Gæt før du kører</span><span>Nordic ColdChain <b>·</b> 02</span></header>
+    <h2>Hvor mange målinger vil du gemme?</h2>
+    <p class="lead">Samme sensor sender én måling i minuttet. Her er de syv leveringer i ankomstrækkefølge.</p>
+    <div class="strip" data-order></div>
+    <div class="poll" data-poll="0"><div class="votes"></div><div class="feedback" aria-live="polite"></div></div>
+  </section>
+
+  <section data-slide id="journey" data-title="Hvad sker der mellem sensor og rapport?" data-steps="5" data-preview="2">
+    <header><span>H5 <b>/</b> Fra drift til analyse</span><span>Nordic ColdChain <b>·</b> 03</span></header>
+    <h2>Hvad sker der mellem sensor og rapport?</h2>
+    <p class="lead">Chaufføren skal kende temperaturen nu. Driftslederen skal kunne forklare hele turen bagefter.</p>
+    <div class="conveyor" data-stations="Arduino|Raspberry Pi|RabbitMQ|C#-service|PostgreSQL|Grafana"></div>
+    <div class="explain">
+      <p data-at="0"><strong>Driftsdata.</strong> Arduino aflæser TC-07. Målingen får tidspunktet 08.03 og id’et m-104 ved kilden.</p>
+      <p data-at="1"><strong>Gateway.</strong> Raspberry Pi pakker felterne som JSON. Ved genforsøg bruger den samme hændelse samme id.</p>
+      <p data-at="2"><strong>Transport.</strong> Pi’en publicerer via MQTT over TLS. RabbitMQs MQTT-plugin fører beskeden videre til den bundne kø.</p>
+      <p data-at="3"><strong>Behandling.</strong> En C#-forbruger validerer, tjekker dubletter og finder turen for sensoren på måletidspunktet.</p>
+      <p data-at="4"><strong>Lagring.</strong> PostgreSQL med TimescaleDB gemmer tidsserien. En rapportvisning samler de valgte målinger pr. tur.</p>
+      <p data-at="5"><strong>Analyse.</strong> Grafana læser visningen. Hvornår blev det varmt, og hvor længe varede det?</p>
+    </div>
+  </section>
+
+  <section data-slide id="contract" data-title="Hvordan finder en måling sin tur?" data-steps="2" >
+    <header><span>H5 <b>/</b> To datakilder</span><span>Nordic ColdChain <b>·</b> 04</span></header>
+    <h2>Hvordan finder en måling sin tur?</h2>
+    <div class="split join">
+      <article><h3>readings.jsonl</h3><div class="caption">Ét JSON-objekt pr. linje · vist udvidet</div>
+        <pre data-syntax="json" data-reading></pre>
+      </article>
+      <article><h3>trips.csv</h3><div class="caption">Én tur pr. række · 17. marts, UTC</div>
+        <div class="manifest"></div>
+      </article>
+    </div>
+    <div class="bottom"><span data-at="0">Hvilke to oplysninger skal vi slå op på?</span><span data-at="1">Samme sensor er nødvendig. Men TC-07 kan køre flere ture.</span><span data-at="2">08.03 ligger fra og med 08.00 til før 09.00. Derfor tilhører m-104 tur T-42.</span></div>
+  </section>
+
+  <section data-slide id="trace" data-title="Åbn målingens vej gennem pipelinen" data-steps="5" data-preview="3">
+    <header><span>H5 <b>/</b> Simulation 01 · Fra JSON til graf</span><span>Nordic ColdChain <b>·</b> 05</span></header>
+    <h2>Åbn målingens vej gennem pipelinen</h2>
+    <div class="lab" id="trace-lab">
+      <div class="tools"><label>Temperatur i °C <input id="temp" value="8.6" maxlength="16" spellcheck="false" autocomplete="off"></label>
+        <button id="bad">Indsæt ugyldig række</button><button id="duplicate">Send igen</button>
+        <button id="trace-reset" data-slide-step="0">Nulstil</button></div>
+      <div class="rail"><div class="stops"></div><span class="parcel">m-104</span></div>
+      <div class="inspection"><article><div class="caption" id="payload-label"></div><pre data-syntax="json" id="payload"></pre></article>
+        <aside aria-live="polite"><h3></h3><p></p><button class="primary" data-play id="continue"></button></aside>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="failure" data-title="Hvem tager sig af en afvist måling?" data-steps="2" data-preview="1">
+    <header><span>H5 <b>/</b> Drift · Fejlkø</span><span>Nordic ColdChain <b>·</b> 06</span></header>
+    <h2>Hvem tager sig af en afvist måling?</h2>
+    <div class="split issues">
+      <article><h3>Ugyldigt indhold</h3>
+        <pre data-syntax="json">{ "event_id": "m-107", "temp_c": "hot" }</pre>
+        <p>Samme tekst bliver aldrig til et tal ved at blive sendt igen.</p>
+        <div class="route"><span>C#</span><i></i><span>Fejlkø</span><b data-from="1">m-107</b></div>
+        <p data-from="1">Afvis uden genkø. En konfigureret dead-letter exchange sender til fejlkøen. Gem årsagen, og ret kilden.</p></article>
+      <article><h3>Midlertidigt nedbrud</h3>
+        <pre data-syntax="text">Database unavailable</pre>
+        <p>Databasen svarer ikke. Indholdet kan stadig være korrekt.</p>
+        <div class="route"><span>C#</span><i></i><span>Ny tur i køen</span><b data-from="2">m-104</b></div>
+        <p data-from="2">Undlad at kvittere for succes. Begræns antal forsøg, læg pauser imellem, og giv drift besked ved fortsatte fejl.</p></article>
+    </div>
+  </section>
+
+  <section data-slide id="protocol" data-title="Skal afsenderen bede om et svar?" data-steps="2" >
+    <header><span>H5 <b>/</b> Transport · To forskellige behov</span><span>Nordic ColdChain <b>·</b> 07</span></header>
+    <h2>Skal afsenderen bede om et svar?</h2>
+    <div class="split issues">
+      <article><h3>REST over HTTPS</h3><p>En planlægger slår en bestemt tur op. Klienten kender serverens ressource og får et HTTP-svar.</p>
+        <pre data-syntax="http">GET /trips/T-42 HTTP/1.1
+Host: api.example.test</pre>
+        <div class="route"><span>Klient</span><i></i><span>API</span><b data-from="1">GET</b></div>
+        <p data-from="1">Et svar med status 200 kan indeholde turen. Serveren har ikke lovet, at en anden rapport er opdateret.</p></article>
+      <article><h3>MQTT over TLS</h3><p>Pi’en publicerer gentagne målinger til et emne. En broker fordeler dem til matchende abonnementer.</p>
+        <pre data-syntax="text">PUBLISH  QoS 1
+fleet/TR-07/temperature</pre>
+        <div class="route"><span>Pi</span><i></i><span>Broker</span><b data-from="2">m-104</b></div>
+        <p data-from="2">QoS 1 tillader gentagelser. En PUBACK på dette led fortæller ikke, om m-104 er gemt i databasen.</p></article>
+    </div>
+  </section>
+
+  <section data-slide id="log" data-title="Hvad er der tilbage efter en læsning?" data-steps="2" >
+    <header><span>H5 <b>/</b> Transport · Kø og log</span><span>Nordic ColdChain <b>·</b> 08</span></header>
+    <h2>Hvad er der tilbage efter en læsning?</h2>
+    <div class="stream-row"><h3>RabbitMQ<small>Arbejdskø</small></h3><div class="sequence" data-queue></div><p data-at="0">En ledig forbruger henter næste opgave.</p><p data-from="1">Efter manuel ACK er leveringen færdig i køen. Ved tabt forbindelse før ACK kan den blive leveret igen.</p></div>
+    <div class="stream-row"><h3>Kafka<small>Én partition</small></h3><div class="sequence" data-log></div><p data-at="0 1">To forbrugergrupper læser samme log uafhængigt.</p><p data-from="2">A flytter sin position. B kan stadig læse den første hændelse, så længe den er bevaret.</p></div>
+    <div class="bottom"><span data-at="0 1">Hvilken model ville du vælge til en ny analyse af gårsdagens tur?</span><span data-at="2">Rækkefølgen i en partition følger skrivningerne. m-103 kan stadig ligge efter m-104.</span></div>
+  </section>
+
+  <section data-slide id="jobs" data-title="Hvem bestemmer, hvornår jobbet må starte?" data-steps="3" data-preview="2">
+    <header><span>H5 <b>/</b> Orkestrering</span><span>Nordic ColdChain <b>·</b> 09</span></header>
+    <h2>Hvem bestemmer, hvornår jobbet må starte?</h2>
+    <p class="lead">Rapporten må først bygges, når både målinger og turfil er klar.</p>
+    <div class="dag">
+      <svg viewBox="0 0 1456 330" aria-hidden="true"><path d="M290 88H1150M290 251H680Q738 251 738 195V160Q738 88 822 88"/></svg>
+      <span>RabbitMQ<small>Leverer beskeder</small></span><span>C#-service<small>Validerer og gemmer</small></span><span>Turfil<small>Import af CSV</small></span><span>Rapportjob<small>Samler turen</small></span><b class="dag-event">m-104</b>
+    </div>
+    <div class="explain">
+      <p data-at="0">Køen fordeler arbejdet. Den ved ikke, om turfilen er klar.</p>
+      <p data-at="1">Forbrugeren udfører beregningen. Et job kan fx bruge Apache Beam til at beskrive og køre en kæde af transformationer.</p>
+      <p data-at="2">Turimporten fejler. En orkestrator som Airflow kan genstarte importen og holde rapportjobbet tilbage.</p>
+      <p data-at="3">Begge afhængigheder er opfyldt. Orkestratoren starter rapportjobbet for det valgte tidsrum.</p>
+    </div>
+  </section>
+
+  <section data-slide id="placement" data-title="Hvor skal vi omforme data?" data-steps="2" >
+    <header><span>H5 <b>/</b> Arkitektur · Placering</span><span>Nordic ColdChain <b>·</b> 10</span></header>
+    <h2>Hvor skal vi omforme data?</h2>
+    <p class="lead">E henter data. T omformer dem. L indlæser dem i målsystemet.</p>
+    <div class="placement"><strong>ETL</strong><div><span>Hent</span><span>Berig</span><span>Indlæs</span></div></div>
+    <div class="explain">
+      <p data-at="0">Ved ETL finder C#-servicen turen før indlæsning. Hvor ligger råmålingen, hvis vi vil prøve en ny regel?</p>
+      <p data-at="1">Ved ELT gemmer vi rådata i målet først. Her kan SQL berige dem igen. Begræns adgang til rålaget.</p>
+      <p data-at="2">Placering afgør, hvor arbejdet sker. Et separat valg afgør tempoet. Prøv begge placeringer som batch og som streaming.</p>
+    </div>
+  </section>
+
+  <section data-slide id="timing" data-title="Hvornår kan Grafana vise målingen?" data-steps="3" data-preview="2">
+    <header><span>H5 <b>/</b> Simulation 02 · Placering og tempo</span><span>Nordic ColdChain <b>·</b> 11</span></header>
+    <h2>Hvornår kan Grafana vise målingen?</h2>
+    <div id="clock-lab" class="lab"></div>
+  </section>
+
+  <section data-slide id="event-time" data-title="Hvilket ur styrer alarmen?" data-steps="3" data-preview="2">
+    <header><span>H5 <b>/</b> Måletid og ankomsttid</span><span>Nordic ColdChain <b>·</b> 12</span></header>
+    <h2>Hvilket ur styrer alarmen?</h2>
+    <p class="lead">Casens regel kræver to unikke målinger over 8,0 °C i to på hinanden følgende minutter fra samme sensor.</p>
+    <div class="strip" data-sort></div>
+    <div class="explain">
+      <p data-at="0">Ankomstrækkefølge. De orange målinger ser ud som tre varme minutter. Kig på id og måletid.</p>
+      <p data-at="1">Fjern anden levering af m-104. Den første måling er allerede registreret.</p>
+      <p data-at="2">Sortér på måletid pr. sensor. Den sene m-103 udfylder hullet mellem 08.01 og 08.03.</p>
+      <p data-at="3">m-103 og m-104 danner parret. Alarmens måletid er 08.03. Systemet kan tidligst opdage det, når m-103 ankommer 08.04.10.</p>
+    </div>
+  </section>
+
+  <section data-slide id="report" data-title="Hvad skal driftslederen se?" data-steps="2" >
+    <header><span>H5 <b>/</b> Analyse · Grafana-simulation</span><span>Nordic ColdChain <b>·</b> 13</span></header>
+    <h2>Hvad skal driftslederen se?</h2>
+    <div class="report"><div class="plot"></div>
+      <aside><div class="caption">Tur T-42 · TC-07</div>
+      <h3 data-at="0">Tegn din forventning</h3><p data-at="0">Hvilke punkter over grænsen hører sammen? Find alarmens minut, før du ser kurven.</p>
+      <div class="summary" data-from="1"></div>
+      <p data-at="1">Er én overskridelse nok?</p>
+      <p data-at="2">Alarmen placeres ved den anden varme måling. Værdien 8,0 præcis ville bryde parret.</p></aside>
+    </div>
+  </section>
+
+  <section data-slide id="late" data-title="Hvor længe må rapporten ændre sig?" data-steps="2" >
+    <header><span>H5 <b>/</b> Streaming · Forsinkede hændelser</span><span>Nordic ColdChain <b>·</b> 14</span></header>
+    <h2>Hvor længe må rapporten ændre sig?</h2>
+    <p class="lead">En mulig politik for et minutvindue i Beam. Tiderne på aksen er måletider.</p>
+    <div class="water"><div class="window">08.02–08.03</div><div class="allowed">Tillad to minutters forsinkelse</div><strong>08.05</strong><span>Vandmærke</span><em data-from="1">m-103</em></div>
+    <div class="explain">
+      <p data-at="0">Vandmærket er et skøn over, hvor langt strømmen er nået i hændelsestid. Ved vinduets slutning kan vi udsende en foreløbig værdi.</p>
+      <p data-at="1">m-103 ankommer efter vinduets slutning, mens vandmærket er 08.04. En sen udløsning kan nu rette resultatet.</p>
+      <p data-at="2">Når vandmærket passerer 08.05, kan tilstanden ryddes. Gem rådata særskilt, hvis endnu senere rettelser kræver genkørsel.</p>
+    </div>
+  </section>
+
+  <section data-slide id="rule" data-title="Hvad ændrer én linje i Git?" data-steps="2" >
+    <header><span>H5 <b>/</b> Deklarative regler</span><span>Nordic ColdChain <b>·</b> 15</span></header>
+    <h2>Hvad ændrer én linje i Git?</h2>
+    <div class="split rules">
+      <article><h3>rules.json</h3>
+        <div class="diff"><pre data-syntax="json" class="removed">{ "key": "sensor_id" }</pre><pre data-syntax="json" class="added" data-from="1">{ "key": "event_id" }</pre></div>
+        <p>Reglen beskriver, hvilket felt der afgør lighed. Programmet implementerer opslaget. Gem begge versioner i Git.</p>
+      </article>
+      <article><h3>Samme to målinger</h3><div class="key-pair"><span>m-101</span><span>m-102</span></div>
+        <p data-at="0">Begge kommer fra TC-07. Hvad går tabt, hvis vi kun beholder første række pr. sensor?</p>
+        <p data-at="1">Med hændelsens id kan begge rækker overleve. En gentaget m-101 deler stadig nøgle med den første.</p>
+        <p data-at="2">Et større eksempel er Beam YAML, hvor man kan beskrive kilder, transformationer og udgange. Her fortolker vores eget program JSON.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-slide id="retry" data-title="Kan forbrugeren tåle en genlevering?" data-steps="4" data-preview="2">
+    <header><span>H5 <b>/</b> Simulation 03 · Git og genkørsel</span><span>Nordic ColdChain <b>·</b> 16</span></header>
+    <h2>Kan forbrugeren tåle en genlevering?</h2>
+    <div id="retry-lab" class="lab"></div>
+  </section>
+
+  <section data-slide id="transaction" data-title="Hvornår må C# sende ACK?" data-steps="3" >
+    <header><span>H5 <b>/</b> Raymond · PostgreSQL</span><span>Nordic ColdChain <b>·</b> 17</span></header>
+    <h2>Hvornår må C# sende ACK?</h2>
+    <div class="split sql">
+      <article><div class="caption">Almindelig PostgreSQL-tabel</div>
+        <pre data-syntax="sql">CREATE TABLE inbox (
+  event_id text PRIMARY KEY
+);
+
+BEGIN;
+INSERT INTO inbox (event_id)
+VALUES ('m-104')
+ON CONFLICT DO NOTHING
+RETURNING event_id;</pre>
+        <pre data-syntax="sql" data-from="2">COMMIT;</pre>
+      </article>
+      <article><img src="assets/raymond.webp" alt="Raymond stiller et spørgsmål om kvitteringen">
+        <p data-at="0">Hvad sker der, hvis vi kvitterer, og transaktionen så ruller tilbage?</p>
+        <p data-at="1">Beskeden kan gå tabt. Får C# et id tilbage, skal den også skrive målingen i samme transaktion.</p>
+        <p data-at="2">Først efter et bekræftet commit sender vi ACK. Ved genlevering giver konflikten ingen ny række. Spring måleskrivningen over.</p>
+        <p data-at="3">Hold id-registret i en almindelig tabel. Et unikt indeks på en TimescaleDB-hypertabel skal også indeholde alle partitioneringskolonner.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-slide id="access" data-title="Hvem må se rådata?" data-steps="2" >
+    <header><span>H5 <b>/</b> Transport og adgang</span><span>Nordic ColdChain <b>·</b> 18</span></header>
+    <h2>Hvem må se rådata?</h2>
+    <div class="split issues">
+      <article><h3>Pi → RabbitMQ</h3>
+        <p>Hvordan opdager Pi’en en forkert broker? Hvordan afviser vi en afsender fra en anden bil?</p>
+        <div class="route"><span>TR-07</span><i></i><span>Broker</span><b data-from="1">TLS</b></div>
+        <p data-from="1">Brug TLS, kontrollér certifikatkæde og værtsnavn, og giv hver bil sit eget login. Tillad kun publicering til bilens emne.</p>
+      </article>
+      <article><h3>Grafana → PostgreSQL</h3>
+        <p>Skal en rapportbruger kunne læse fejlkøen eller ændre målinger?</p>
+        <pre data-syntax="sql" data-from="2">GRANT USAGE ON SCHEMA report
+TO dashboard;
+GRANT SELECT ON report.trip_summary
+TO dashboard;</pre>
+        <p data-from="2">Brug en særskilt rolle uden bredere rettigheder. Test også, at læsning af råtabellen afvises.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-slide id="starter" data-title="Tag startfilerne med" data-steps="0" >
+    <header><span>H5 <b>/</b> Værksted · Python 3.11+ og Git</span><span>Nordic ColdChain <b>·</b> 19</span></header>
+    <h2>Tag startfilerne med</h2>
+    <div class="files"><div class="file-list"><h3>Lokalt projekt</h3><p>Opret en tom mappe. Kopiér hver fil uændret, og gem den i UTF-8 under det viste navn.</p><div id="files"></div></div>
+    <div class="editor"><div><strong></strong><button id="copy">Kopiér fil</button></div><pre tabindex="0" aria-label="Filens indhold" data-syntax="text"></pre><span role="status">Vælg en fil til venstre. Rul i koden for at læse resten.</span></div></div>
+  </section>
+
+  <section data-slide id="first-run" data-title="Kør samme leveringer som i bilen" data-steps="1" >
+    <header><span>H5 <b>/</b> Værksted · Før ændringen</span><span>Nordic ColdChain <b>·</b> 20</span></header>
+    <h2>Kør samme leveringer som i bilen</h2>
+    <div class="split">
+      <article><h3>1 / Start i den nye mappe</h3>
+        <pre data-syntax="shell">git init
+git add rules.json
+git commit -m "Group by sensor"
+python pipeline.py --replay --invalid</pre>
+        <p>Brug Python 3.11 eller nyere. De seks linjer i filen bliver til syv leveringer plus en ugyldig testmåling.</p>
+        <button data-slide-jump="starter">Se startfiler</button>
+      </article>
+      <article><h3>2 / Undersøg begge udgange</h3>
+        <p>Hvilke id’er mangler i report.json? Find den afviste række og begrundelsen i errors.json.</p>
+        <p>Gem terminalens output som dit før-billede. Begge resultatfiler overskrives ved hver kørsel.</p>
+        <pre data-from="1" data-syntax="text">Rows: 1 Hot: 0 Rejected: 1
+Alarms: none</pre>
+      </article>
+    </div>
+    <div class="bottom">Simuleringen bruger filer og et sæt nøgler i hukommelsen. Der er ingen aktiv broker eller database.</div>
+  </section>
+
+  <section data-slide id="change" data-title="Skift reglen og bevis forskellen" data-steps="1" >
+    <header><span>H5 <b>/</b> Værksted · Efter ændringen</span><span>Nordic ColdChain <b>·</b> 21</span></header>
+    <h2>Skift reglen og bevis forskellen</h2>
+    <div class="split">
+      <article><h3>3 / Ret kun rules.json</h3>
+        <p>Vælg en nøgle, der genkender samme hændelse på tværs af leveringer. Forudsig antal rækker og alarmens tidspunkt.</p>
+        <pre data-syntax="shell">git diff -- rules.json
+python pipeline.py --replay --invalid
+python pipeline.py --replay --invalid</pre>
+        <p>Gem dit diff og begge efter-resultater. Forklar, hvorfor målerækkernes orden har betydning.</p>
+      </article>
+      <article><h3>4 / Kontrollér løsningen</h3>
+        <p>Åbn report.json. Matcher hver måling kun én tur? Kan to leveringer af m-104 udløse alarmen alene?</p>
+        <div data-from="1"><pre data-syntax="shell">git add rules.json
+git commit -m "Deduplicate by event"
+git log -2 --oneline</pre>
+        <p>Hver kørsel starter tom. En levende forbruger skal også beskytte nøglen ved genstart og samtidige skrivninger.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-slide id="policy" data-title="Få tre sikkerhedstjek til at bestå" data-steps="1" >
+    <header><span>H5 <b>/</b> Værksted · Adgangspolitik</span><span>Nordic ColdChain <b>·</b> 22</span></header>
+    <h2>Få tre sikkerhedstjek til at bestå</h2>
+    <div class="split">
+      <article><h3>5 / Kør kontrollen</h3>
+        <pre data-syntax="shell">python check_policy.py</pre>
+        <p>Ret policy.json. Kræv en TLS-forbindelse til den samme broker, kontrol af værtsnavnet og kun læseadgang til rapporten.</p>
+        <p>Kør igen. Tilføj derefter adgang til rådata, og vis hvilket tjek der fejler. Fjern adgangen igen.</p>
+      </article>
+      <article><h3>Hvad beviser testen?</h3>
+        <p>Den sammenligner indstillinger med casens krav. Den åbner ingen forbindelse og tildeler ingen virkelige rettigheder.</p>
+        <div data-from="1"><pre data-syntax="json">{
+  "transport": "mqtts://broker.example.test",
+  "verify_hostname": true,
+  "dashboard": ["report:read"]
+}</pre></div>
+      </article>
+    </div><div class="bottom">I drift skal klienten afvise et forkert certifikat, og serveren skal afvise et forsøg på at læse rådata.</div>
+  </section>
+
+  <section data-slide id="delivery" data-title="Hvad skal afleveres?" data-steps="0" >
+    <header><span>H5 <b>/</b> Værksted · Succeskriterier</span><span>Nordic ColdChain <b>·</b> 23</span></header>
+    <h2>Hvad skal afleveres?</h2>
+    <div class="ledger">
+      <div><b>01</b><strong>Projekt og Git</strong><span>Vedlæg startfiler, dine ændringer, to commits og dit diff. En makker skal kunne gentage kørslen fra en tom mappe.</span></div>
+      <div><b>02</b><strong>Før og efter</strong><span>Vis antal rækker, varme målinger, alarmtid og afvisninger. Forklar m-103, begge leveringer af m-104 og T-42.</span></div>
+      <div><b>03</b><strong>Robusthed</strong><span>To kørsler skal give samme resultat. Tegn bruddet før ACK, og forklar hvilken databasegaranti der mangler lokalt.</span></div>
+      <div><b>04</b><strong>Sikkerhed</strong><span>Vis både afviste og godkendte indstillinger. Beskriv en negativ test på en rigtig broker og én på databasen.</span></div>
+    </div>
+  </section>
+
+  <section data-slide id="solution" data-title="Facit til værkstedet" data-steps="4" >
+    <header><span>H5 <b>/</b> Værksted · Trin for trin</span><span>Nordic ColdChain <b>·</b> 24</span></header>
+    <h2>Facit til værkstedet</h2>
+    <div class="split answer">
+      <article><h3>Kontrollér én ting ad gangen</h3>
+        <div class="milestones"><span>Første kørsel</span><span>Ny nøgle</span><span>Sortering og alarm</span><span>Adgang og transport</span></div>
+      </article>
+      <article><div data-at="0"><h3>Har I et resultat?</h3><p>Notér jeres tal og begrundelse, før I går videre. Hvert tryk afslører ét trin.</p></div>
+        <div data-at="1"><h3>Kun m-101 overlever</h3><p>Alle seks målinger deler sensor. Første række vinder. m-107 havner i errors.json på grund af tekst i temperaturfeltet.</p><pre data-syntax="text">Rows: 1 Hot: 0 Rejected: 1
+Alarms: none</pre></div>
+        <div data-at="2"><h3>Ét id pr. hændelse</h3><pre data-syntax="json">{ "key": "event_id" }</pre><p>m-104 bliver nu kun gemt én gang. De andre fem id’er overlever også. Alle seks tidspunkter falder inden for T-42.</p></div>
+        <div data-at="3"><h3>08.02 før 08.03</h3><p>8,2 og 8,6 er begge over 8,0. Den anden måling udløser alarmen. Begge genkørsler ender med</p><pre data-syntax="text">Rows: 6 Hot: 2 Rejected: 1
+Alarms: TC-07 08:03 UTC</pre></div>
+        <div data-at="4"><h3>Begræns rettighederne</h3><pre data-syntax="text">TLS endpoint PASS
+Hostname check PASS
+Read-only report PASS</pre><p>Med adgang til rådata fejler sidste tjek. I produktion skal rollen også nægtes adgang til råtabellen.</p><button data-slide-jump="policy">Se sikkerhedsopgaven</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-slide id="goals" data-title="Hvad har du selv afprøvet?" data-steps="0" >
+    <header><span>H5 <b>/</b> Opsamling</span><span>Nordic ColdChain <b>·</b> 25</span></header>
+    <h2>Hvad har du selv afprøvet?</h2>
+    <div class="goals">
+      <div><h3>20555 · Big Data begreber, teknikker og processer</h3>
+        <p><b>1</b> Følg en driftsmåling til rapporten.</p><p><b>6</b> Ret en deklarativ regel, og forklar ændringen i Git.</p><p><b>11</b> Kør JSONL og CSV gennem en lokal pipeline. Afprøv en adgangspolitik.</p>
+        <p class="intro"><b>5</b> Sammenlign REST, MQTT, kø og log. Transporten er kun introduceret.</p></div>
+      <div><h3>20556 · Big Data modeller og datamodellering</h3>
+        <p><b>6</b> Kombinér ETL og ELT med begge former for behandling.</p><p><b>7</b> Åbn mellemresultater fra kilde til lager, og spor en afvist måling.</p>
+        <p class="intro"><b>11</b> Forklar, hvem der fordeler, behandler og starter job. Orkestrering er kun introduceret.</p></div>
+    </div><div class="bottom">Grønne målnumre er afprøvet i simulation eller øvelse. Orange målnumre er introduceret.</div>
+  </section>
+
+  <section data-slide id="sources" data-title="Kilder til transport og behandling" data-steps="0" >
+    <header><span>H5 <b>/</b> Læs videre · Primærkilder</span><span>Nordic ColdChain <b>·</b> 26</span></header>
+    <h2>Kilder til transport og behandling</h2>
+    <div class="refs"></div><div class="bottom">Vælg et afsnit, og kopiér adressen til en browser med netadgang.</div>
+  </section>
+
+  <section data-slide id="references" data-title="Kilder til værksted og målpinde" data-steps="0" >
+    <header><span>H5 <b>/</b> Læs videre · Primærkilder</span><span>Nordic ColdChain <b>·</b> 27</span></header>
+    <h2>Kilder til værksted og målpinde</h2>
+    <div class="refs"></div><div class="bottom">Vælg et afsnit, og kopiér adressen til en browser med netadgang.</div>
+  </section>
+
+  <section data-slide id="question-one" data-title="Kan samme varme måling tælle to gange?" data-steps="1" >
+    <header><span>H5 <b>/</b> Klassen svarer · 1 af 3</span><span>Nordic ColdChain <b>·</b> 28</span></header>
+    <h2>Kan samme varme måling tælle to gange?</h2>
+    <p class="lead">m-104 ankommer kl. 08.03.05 og igen kl. 08.03.15. Begge viser 8,6 °C. m-103 er endnu ikke ankommet.</p>
+    <div class="poll" data-poll="1"><div class="votes"></div><div class="feedback" aria-live="polite"></div></div>
+  </section>
+
+  <section data-slide id="question-two" data-title="Hvor og hvornår behandles data?" data-steps="1" >
+    <header><span>H5 <b>/</b> Klassen svarer · 2 af 3</span><span>Nordic ColdChain <b>·</b> 29</span></header>
+    <h2>Hvor og hvornår behandles data?</h2>
+    <p class="lead">Råmålinger gemmes direkte i målsystemet. Hvert femte minut kører et SQL-job, som tilføjer turen og opdaterer rapporten.</p>
+    <div class="poll" data-poll="2"><div class="votes"></div><div class="feedback" aria-live="polite"></div></div>
+  </section>
+
+  <section data-slide id="question-three" data-title="Hvilke rækker bør lande i rapporten?" data-steps="1" >
+    <header><span>H5 <b>/</b> Klassen svarer · 3 af 3</span><span>Nordic ColdChain <b>·</b> 30</span></header>
+    <h2>Hvilke rækker bør lande i rapporten?</h2>
+    <p class="lead">Forbrugeren nåede at gemme m-104 før nedbruddet. Den får samme hændelse igen, og m-103 kommer for sent. Hvilken løsning vil du forsvare?</p>
+    <div class="poll" data-poll="3"><div class="votes"></div><div class="feedback" aria-live="polite"></div></div>
+    <div class="bottom"><button data-slide-jump="trace">Følg m-104</button><button data-slide-jump="timing">Prøv tid igen</button><button data-slide-jump="retry">Prøv genlevering</button><button data-slide-jump="starter">Til øvelsen</button></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="exercise.js"></script>
+<script src="timing.js"></script>
+<script src="retry.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "title": "Følg en temperaturmåling i Dataens rejse",
+  "description": "Åbn slide 11 i Dataens rejse. Vælg Batch eller Streaming, og tryk på Modtag m-104 × 2 og derefter Send m-103. Se, hvornår den forsinkede måling ændrer rapporten. På slide 19 kan du kopiere startfilerne til en lokal Python-øvelse.",
+  "link": { "path": "/slides/h5-data-pipelines/#timing", "label": "Prøv slide 11" },
+  "after": {
+    "id": "slides-h5-data-pipelines",
+    "alt": "Tidslinjen viser måletiden 08.02 og ankomsten 08.04.10 for m-103. Ved streaming vises nu fire målinger."
+  },
+  "authors": ["Mathias"]
+}

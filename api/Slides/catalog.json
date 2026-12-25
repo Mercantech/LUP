@@ -745,6 +745,191 @@
     "cover": "previews/case.webp"
   },
   {
+    "slug": "h5-data-pipelines",
+    "title": "Dataens rejse",
+    "subject": "Big Data",
+    "level": "H5",
+    "description": "Følg en temperaturmåling fra kølebil til rapport. Afprøv ETL, ELT, batch, streaming og genlevering, og byg en lokal pipeline med Python og Git.",
+    "keywords": [
+      "Nordic ColdChain",
+      "datatekniker",
+      "20555",
+      "20556",
+      "data pipelines",
+      "RabbitMQ",
+      "Kafka",
+      "REST",
+      "MQTT",
+      "HTTPS",
+      "orkestrering",
+      "Apache Beam",
+      "TimescaleDB",
+      "Grafana",
+      "JSONL",
+      "CSV",
+      "sensor",
+      "forsinkede hændelser",
+      "idempotens",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "departure",
+        "title": "Dataens rejse",
+        "thumbnail": "previews/departure.webp"
+      },
+      {
+        "id": "prediction",
+        "title": "Hvor mange målinger vil du gemme?",
+        "thumbnail": "previews/prediction.webp"
+      },
+      {
+        "id": "journey",
+        "title": "Hvad sker der mellem sensor og rapport?",
+        "thumbnail": "previews/journey.webp"
+      },
+      {
+        "id": "contract",
+        "title": "Hvordan finder en måling sin tur?",
+        "thumbnail": "previews/contract.webp"
+      },
+      {
+        "id": "trace",
+        "title": "Åbn målingens vej gennem pipelinen",
+        "thumbnail": "previews/trace.webp"
+      },
+      {
+        "id": "failure",
+        "title": "Hvem tager sig af en afvist måling?",
+        "thumbnail": "previews/failure.webp"
+      },
+      {
+        "id": "protocol",
+        "title": "Skal afsenderen bede om et svar?",
+        "thumbnail": "previews/protocol.webp"
+      },
+      {
+        "id": "log",
+        "title": "Hvad er der tilbage efter en læsning?",
+        "thumbnail": "previews/log.webp"
+      },
+      {
+        "id": "jobs",
+        "title": "Hvem bestemmer, hvornår jobbet må starte?",
+        "thumbnail": "previews/jobs.webp"
+      },
+      {
+        "id": "placement",
+        "title": "Hvor skal vi omforme data?",
+        "thumbnail": "previews/placement.webp"
+      },
+      {
+        "id": "timing",
+        "title": "Hvornår kan Grafana vise målingen?",
+        "thumbnail": "previews/timing.webp"
+      },
+      {
+        "id": "event-time",
+        "title": "Hvilket ur styrer alarmen?",
+        "thumbnail": "previews/event-time.webp"
+      },
+      {
+        "id": "report",
+        "title": "Hvad skal driftslederen se?",
+        "thumbnail": "previews/report.webp"
+      },
+      {
+        "id": "late",
+        "title": "Hvor længe må rapporten ændre sig?",
+        "thumbnail": "previews/late.webp"
+      },
+      {
+        "id": "rule",
+        "title": "Hvad ændrer én linje i Git?",
+        "thumbnail": "previews/rule.webp"
+      },
+      {
+        "id": "retry",
+        "title": "Kan forbrugeren tåle en genlevering?",
+        "thumbnail": "previews/retry.webp"
+      },
+      {
+        "id": "transaction",
+        "title": "Hvornår må C# sende ACK?",
+        "thumbnail": "previews/transaction.webp"
+      },
+      {
+        "id": "access",
+        "title": "Hvem må se rådata?",
+        "thumbnail": "previews/access.webp"
+      },
+      {
+        "id": "starter",
+        "title": "Tag startfilerne med",
+        "thumbnail": "previews/starter.webp"
+      },
+      {
+        "id": "first-run",
+        "title": "Kør samme leveringer som i bilen",
+        "thumbnail": "previews/first-run.webp"
+      },
+      {
+        "id": "change",
+        "title": "Skift reglen og bevis forskellen",
+        "thumbnail": "previews/change.webp"
+      },
+      {
+        "id": "policy",
+        "title": "Få tre sikkerhedstjek til at bestå",
+        "thumbnail": "previews/policy.webp"
+      },
+      {
+        "id": "delivery",
+        "title": "Hvad skal afleveres?",
+        "thumbnail": "previews/delivery.webp"
+      },
+      {
+        "id": "solution",
+        "title": "Facit til værkstedet",
+        "thumbnail": "previews/solution.webp"
+      },
+      {
+        "id": "goals",
+        "title": "Hvad har du selv afprøvet?",
+        "thumbnail": "previews/goals.webp"
+      },
+      {
+        "id": "sources",
+        "title": "Kilder til transport og behandling",
+        "thumbnail": "previews/sources.webp"
+      },
+      {
+        "id": "references",
+        "title": "Kilder til værksted og målpinde",
+        "thumbnail": "previews/references.webp"
+      },
+      {
+        "id": "question-one",
+        "title": "Kan samme varme måling tælle to gange?",
+        "thumbnail": "previews/question-one.webp"
+      },
+      {
+        "id": "question-two",
+        "title": "Hvor og hvornår behandles data?",
+        "thumbnail": "previews/question-two.webp"
+      },
+      {
+        "id": "question-three",
+        "title": "Hvilke rækker bør lande i rapporten?",
+        "thumbnail": "previews/question-three.webp"
+      }
+    ],
+    "cover": "previews/departure.webp"
+  },
+  {
     "slug": "idempotency",
     "title": "Idempotency med Bilbo Backend",
     "subject": "Backend",
