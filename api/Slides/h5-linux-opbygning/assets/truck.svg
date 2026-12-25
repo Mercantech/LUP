@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#466779"/></pattern>
+    <g id="wheel"><circle r="51" fill="#092132" stroke="#90d5d9" stroke-width="5"/><circle r="29" fill="#2c5366"/><circle r="15" stroke="#cff3ed" stroke-width="5"/></g>
+  </defs>
+  <rect x="0" y="12" width="756" height="470" rx="60" fill="url(#grid)"/>
+  <path d="M25 444H745" stroke="#537080" stroke-width="3"/>
+  <g stroke="#c6efef" stroke-width="5" stroke-linejoin="round">
+    <rect x="56" y="108" width="442" height="249" rx="12" fill="#164253"/>
+    <path d="M515 196V159H610Q622 159 629 172L695 281V362H515Z" fill="#50dec9"/>
+    <path d="M547 189H610L658 268H547Z" fill="#102b3c"/>
+    <path d="M57 356H699V387H57Z" fill="#347486"/>
+  </g>
+  <path d="M58 324H495M88 118V315M465 118V315" stroke="#547c88" stroke-width="3"/>
+  <path d="M534 295h30M683 323h13M56 306h10" stroke="#102b3c" stroke-width="9"/>
+  <path d="M673 327h21" stroke="#ffca55" stroke-width="12"/>
+  <use href="#wheel" x="156" y="391"/><use href="#wheel" x="604" y="391"/>
+  <g stroke="#ffca55" stroke-width="5" stroke-linecap="round">
+    <path d="M174 212h64v55h67v-55h71"/>
+    <rect x="329" y="177" width="88" height="70" rx="6" fill="#102b3c"/>
+    <path d="M351 192h28v29h-28zM398 193v10M398 216v10"/>
+    <path d="M166 216v-43a11 11 0 0 0-22 0v43a21 21 0 1 0 22 0" fill="#102b3c"/>
+    <path d="M155 192v38"/><circle cx="155" cy="233" r="8" fill="#ffca55"/>
+  </g>
+  <path d="M155 152V70h-42M373 162V70h48" stroke="#c6efef" stroke-width="3"/>
+  <g font-family="Consolas,monospace" font-size="29" font-weight="bold">
+    <text x="20" y="78" fill="#f3fdfa">TC-07</text><text x="434" y="78" fill="#f3fdfa">edge-07</text>
+    <text x="533" y="342" fill="#0c2536">TR-07</text><text x="245" y="299" fill="#ffca55">USB</text>
+  </g>
+</svg>

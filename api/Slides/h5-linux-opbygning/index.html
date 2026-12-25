@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Hvad er Linux egentlig?</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+
+  <section data-slide id="linux" data-title="Hvad er Linux egentlig?" class="cover night">
+    <div class="eyebrow">Mercantec &nbsp; / &nbsp; H5 &nbsp; / &nbsp; Datatekniker med speciale i programmering</div>
+    <h1>Hvad er Linux<br>egentlig?</h1>
+    <p>Hvorfor kan samme Python-program tale med en sensor på en Raspberry Pi, men kun læse en testfil på udviklerens laptop?</p>
+    <img class="truck" src="assets/truck.svg" alt="Kølebil TR-07 med temperaturføler TC-07 og gateway edge-07 i lastrummet">
+    <div class="decknav">
+      <button data-class data-slide-jump="turen">Start med klikker</button>
+      <button data-slide-jump="spor">01 &nbsp; Følg en måling</button>
+      <button data-slide-jump="platform">02 &nbsp; Byt platform</button>
+      <button data-slide-jump="fejl">03 &nbsp; Find fejlen</button>
+      <button data-slide-jump="profiler">Øvelse</button>
+      <button data-slide-jump="kilder">Kilder</button>
+    </div>
+  </section>
+
+  <section data-slide id="turen" data-title="Seks minutter med TR-07" data-steps="1">
+    <div class="eyebrow">Nordic ColdChain &nbsp; / &nbsp; Fiktiv tur T-42</div>
+    <h2>Hvornår går temperaturen over 8 °C?</h2>
+    <p>TC-07 sender én måling i minuttet. Vælg den første over testgrænsen. Tryk frem for at tjekke.</p>
+    <div class="chart">
+      <span class="threshold">8 °C</span>
+      <div class="bars"></div>
+    </div>
+    <div class="strip"><span id="chart-answer"></span><button data-reset>Nulstil</button></div>
+  </section>
+
+  <section data-slide id="spor" data-title="Følg en måling" data-steps="11" data-preview="4">
+    <div class="eyebrow">01 &nbsp; / &nbsp; Følg en måling &nbsp; / &nbsp; Simulation på edge-07</div>
+    <h2>Hvem taler med USB-enheden?</h2>
+    <div class="tools" id="guess">
+      <span>Mit bud</span>
+      <button data-guess="bash">Bash</button><button data-guess="python">Python-koden</button><button data-guess="driver">Driveren</button>
+      <span class="push">Måling</span><div class="samples"></div>
+      <button data-reset>Nulstil</button>
+    </div>
+    <div class="columns trace">
+      <div class="stack">
+        <div>Shell <small>starter processen</small></div>
+        <div>Python <small>brugerprogram</small></div>
+        <div>Bibliotek <small>CPython og libc</small></div>
+        <div>Kerne <small>systemkald og TTY</small></div>
+        <div>USB-driver <small>i kernen</small></div>
+        <div>Arduino <small>hardware med TC-07</small></div>
+        <b class="packet"></b>
+      </div>
+      <div class="terminal">
+        <div class="caption">Kontrolleret spor · forenklet</div>
+        <ol class="log"></ol>
+      </div>
+    </div>
+    <div class="strip" id="trace-answer" aria-live="polite"></div>
+  </section>
+
+  <section data-slide id="buffer" data-title="Kan data komme før read?" data-steps="3" data-preview="2">
+    <div class="eyebrow">TC-07 &nbsp; / &nbsp; Simulation af seriel modtagelse</div>
+    <h2>Kan data komme før <code data-syntax="python">os.read</code>?</h2>
+    <p>Porten er åben og indstillet til hele linjer. Arduino sender selv, når sensoren er aflæst.</p>
+    <div class="lane" id="buffer-lane">
+      <div>Arduino<small>USB CDC ACM</small></div><div>USB-driver<small>cdc_acm</small></div>
+      <div>TTY-buffer<small>Kø i kernen</small></div><div>Python<small>Brugerproces</small></div>
+      <b class="parcel"></b>
+    </div>
+    <div class="steps strip">
+      <p>Hvad sker der med de fire bytes, mens Python laver noget andet?</p>
+      <p>USB-driveren modtager data fra kortet. Det er Arduino, der har aflæst sensoren.</p>
+      <p>TTY er kernens lag for bl.a. serielle porte. Her ligger linjen klar, selv om programmet endnu ikke har bedt om den.</p>
+      <p>Nu kalder Python <code data-syntax="python">os.read(fd, 4)</code>. Her får det fire bytes fra køen. Ved en tom kø kan et blokerende kald vente.</p>
+    </div>
+  </section>
+
+  <section data-slide id="lag" data-title="Hvor går grænsen til kernen?" data-steps="2" data-preview="1">
+    <div class="eyebrow">Linux &nbsp; / &nbsp; Opbygning</div>
+    <h2>Hvor går grænsen til kernen?</h2>
+    <div class="columns wide">
+      <div class="cross-section">
+        <div>Brugerrum <span>Bash</span><span>Python + bibliotek</span></div>
+        <div>Systemkald <b>read</b></div>
+        <div>Linux-kernen <span>Filer</span><span>TTY + driver</span></div>
+        <div>Hardware <span>CPU</span><span>RAM</span><span>USB</span></div>
+        <i></i>
+      </div>
+      <div class="steps">
+        <article><h3>To programmer</h3><p>Bash fortolker kommandoen. Den starter Python, der kører dit script. Begge arbejder i brugerrummet.</p><p>Hvorfor behøver Bash ikke at læse hver måling?</p></article>
+        <article><h3>Ét kontrolleret kald</h3><p>Biblioteket hjælper processen med at kalde kernen. Systemkaldet er grænsefladen. Kernen kan se, hvad det åbne filnummer peger på.</p></article>
+        <article><h3>Driveren er med i kernen</h3><p>Kernen fordeler CPU-tid, styrer hukommelse og formidler adgang til enheder. Her håndterer USB-driveren den konkrete enhed.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="sti" data-title="Samme kode, to datakilder" data-steps="2" data-preview="1">
+    <div class="eyebrow">Tilbage til spørgsmålet &nbsp; / &nbsp; Simulation</div>
+    <h2>Samme kode, to datakilder</h2>
+    <div class="columns wide">
+      <div class="terminal">
+        <div class="caption">Udsnit af reader.py</div>
+        <pre data-syntax="python" data-syntax-theme="dark">fd = os.open(sys.argv[1], os.O_RDONLY)
+raw = os.read(fd, 4)</pre>
+        <div class="caption">Kommando</div>
+        <pre data-syntax="shell" data-syntax-theme="dark" id="command"></pre>
+        <pre data-syntax="text" id="read-output"></pre>
+      </div>
+      <div class="fork">
+        <strong>reader.py</strong>
+        <div>Testfil på laptop<code data-syntax="text">sample.txt</code></div>
+        <div>USB på edge-07<code data-syntax="text">/dev/ttyACM0</code></div>
+        <i></i>
+      </div>
+    </div>
+    <div class="strip steps">
+      <p>På udviklerens Linux-laptop ligger en gemt linje fra m-103. Hvilket argument får programmet?</p>
+      <p>Filnavnet vælger testdata. Samme resultat på skærmen kan komme fra en gammel måling.</p>
+      <p>Her har Pi’en en tilsluttet Arduino, driver, konfigureret port og læseadgang. En laptop med de samme forudsætninger kan også læse enheden.</p>
+    </div>
+  </section>
+
+  <section data-slide id="rute" data-title="Fra TC-07 til Grafana" data-steps="5" data-preview="3">
+    <div class="eyebrow">Nordic ColdChain &nbsp; / &nbsp; Fiktiv datavej &nbsp; / &nbsp; T-42</div>
+    <h2>Hvor opstår <code data-syntax="text">event_id</code>?</h2>
+    <p>Følg den samme måling fra TR-07. Skeln mellem de fire bytes og den besked, der ender på serveren.</p>
+    <div class="lane" id="route-lane">
+      <div>Arduino<small>TC-07</small></div><div>Raspberry Pi<small>edge-07</small></div><div>RabbitMQ<small>Kø</small></div>
+      <div>C#-service<small>Forbruger</small></div><div>PostgreSQL<small>TimescaleDB</small></div><div>Grafana<small>Kurve</small></div>
+      <b class="parcel"></b>
+    </div>
+    <div class="strip" id="route-answer"></div>
+  </section>
+
+  <section data-slide id="distribution" data-title="Hvad samler en distribution?" data-steps="3" data-preview="2">
+    <div class="eyebrow">Fra kerne til system &nbsp; / &nbsp; Debian</div>
+    <h2>Hvad samler en distribution?</h2>
+    <div class="columns">
+      <div class="bundle">
+        <div>Programmer <small>Python · Bash</small></div>
+        <div>Biblioteker og værktøjer <small>glibc · APT</small></div>
+        <div>Linux-kerne <small>med drivere</small></div>
+        <strong>Debian &nbsp; / &nbsp; Pakker og opdateringer</strong>
+      </div>
+      <div class="steps">
+        <article><h3>Begynd med kernen</h3><p>Linux er navnet på kernen. I daglig tale kalder vi også hele systemer for Linux.</p><p>Hvad mangler der, før du kan starte dit script?</p></article>
+        <article><h3>Fælles byggesten</h3><p>Et bibliotek som glibc leverer funktioner til programmer. APT kan hente pakker og få de nødvendige afhængigheder med.</p></article>
+        <article><h3>Vælg programmer</h3><p>Vi installerer Python til målingerne og Bash til drift. En minimal installation har ikke nødvendigvis vores programmer fra start.</p></article>
+        <article><h3>Et vedligeholdt udvalg</h3><p>Debian samler pakker, standardvalg, pakkekilder og opdateringer. Raspberry Pi OS bygger på Debian og tilpasser systemet til Pi-hardware.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="maskinkode" data-title="Hvad skal bygges igen?" data-steps="2" data-preview="1">
+    <div class="eyebrow">Programformat &nbsp; / &nbsp; Linux i 64 bit</div>
+    <h2>Hvad skal bygges igen?</h2>
+    <p>Vi flytter to filer fra en x86-64-server til en ARM64-enhed uden emulering.</p>
+    <div class="transfer">
+      <div>Server <small>x86-64</small></div><div>Raspberry Pi <small>ARM64</small></div>
+      <b>reader.py <small>Python-tekst</small></b><b>probe <small>ELF · x86-64</small></b>
+    </div>
+    <div class="strip steps">
+      <p>Den ene fil er kildekode. Den anden er et lille, kompileret testprogram. Kan begge køre uændret?</p>
+      <p>Scriptet kan bruges med en kompatibel Python og de rette biblioteker. Selve fortolkeren indeholder maskinkode til ARM64.</p>
+      <p>ELF er et filformat. CPU-målet står i filens header. Byg eller hent <code data-syntax="text">probe</code> til AArch64 og kontrollér også dets afhængigheder.</p>
+    </div>
+  </section>
+
+  <section data-slide id="platform" data-title="Byt platform" data-steps="3" data-preview="2">
+    <div class="eyebrow">02 &nbsp; / &nbsp; Byt platform &nbsp; / &nbsp; Simulation</div>
+    <h2>Hvad følger med et CPU-skift?</h2>
+    <p>Skift én ting ad gangen, eller brug frem for at gå fra server til gateway. Forudsig næste ændring.</p>
+    <div class="columns platform">
+      <div>
+        <fieldset><legend>Maskine</legend><button data-cpu="x86">Server · x86-64</button><button data-cpu="arm">Pi 4 · ARM64</button></fieldset>
+        <fieldset><legend>Distribution</legend><button data-os="debian">Debian</button><button data-os="pi">Raspberry Pi OS</button></fieldset>
+        <fieldset><legend>Arduino via USB</legend><button data-usb="no">Frakoblet</button><button data-usb="yes">Tilsluttet</button></fieldset>
+      </div>
+      <dl class="spec"></dl>
+    </div>
+    <div class="strip"><span id="platform-answer" aria-live="polite"></span><button data-reset>Nulstil</button></div>
+  </section>
+
+  <section data-slide id="beviser" data-title="Hvad kan du dokumentere?" data-steps="3" data-preview="1">
+    <div class="eyebrow">Tre undersøgelser &nbsp; / &nbsp; Simuleret terminal på edge-07</div>
+    <h2>Hvad kan du dokumentere?</h2>
+    <div class="columns wide">
+      <div class="terminal evidence">
+        <pre data-syntax="shell" data-syntax-theme="dark">$ uname -m</pre><pre data-syntax="text">aarch64</pre>
+        <pre data-syntax="shell" data-syntax-theme="dark">$ cat /etc/os-release</pre><pre data-syntax="text">PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+ID=debian
+…</pre>
+        <pre data-syntax="shell" data-syntax-theme="dark">$ ls -l /dev/ttyACM0</pre><pre data-syntax="text">crw-rw---- 1 root dialout 166, 0 Dec  1
+08:00 /dev/ttyACM0</pre>
+      </div>
+      <div class="steps">
+        <article><h3>Vælg dit bevis</h3><p>Du vil finde CPU-målet, udgaven af systemet og hvem der må læse porten.</p><p>Hvilket svar forventer du fra hver kommando?</p></article>
+        <article><h3>Maskinarkitektur</h3><p>Kernen rapporterer AArch64, også kaldet ARM64. Det fortæller hverken distributionsnavn eller målarkitekturen for en bestemt programfil.</p></article>
+        <article><h3>Systemets egne oplysninger</h3><p>Filen viser navn og version. Et afledt system kan vise Debian her. Vi bruger også installationsloggen til at bekræfte det valgte Pi-image.</p></article>
+        <article><h3>Enhedsfilens adgang</h3><p>Her må ejeren og gruppen læse og skrive. Undersøg også processen, dens grupper og eventuelle ekstra adgangsregler.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="licens" data-title="Hvad giver open source jer lov til?" data-steps="2" data-preview="1">
+    <div class="eyebrow">Open source &nbsp; / &nbsp; Valg af platform</div>
+    <h2>Hvad giver open source jer lov til?</h2>
+    <div class="columns">
+      <div>
+        <h3>En gammel USB-driver fejler</h3>
+        <p>Leverandøren er stoppet. I skal holde 40 biler kørende i tre år.</p>
+        <p>Kan I selv rette driveren og levere en opdatering? Hvem tester den næste kerneversion?</p>
+        <img class="peeking" src="assets/thinking.webp" alt="Knud overvejer valget">
+      </div>
+      <div class="steps">
+        <article class="note"><h3>Før I vælger</h3><p>Undersøg, om I kan få kildekode, hvilke rettigheder licensen giver, og hvem der vedligeholder pakken.</p></article>
+        <article class="note"><h3>Retten til at ændre</h3><p>En open source-licens tillader at bruge, undersøge, ændre og dele koden på licensens vilkår.</p><p>Linux-kernen som helhed er GPL-2.0-only. Andre pakker kan have andre licenser.</p></article>
+        <article class="note"><h3>Ansvaret følger med</h3><p>Ved viderelevering af en ændret kerne i binær form skal I opfylde GPLv2’s krav om bl.a. tilsvarende kildekode.</p><p>Vælg en platform med en aktivt vedligeholdt driver, og aftal, hvem der opdaterer bilerne.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="bidrag" data-title="Fra lokal rettelse til fælles bidrag" data-steps="3" data-preview="2">
+    <div class="eyebrow">Open source &nbsp; / &nbsp; Fiktivt fejlforløb</div>
+    <h2>Hvem skal passe rettelsen næste år?</h2>
+    <p>Efter en opdatering taber gatewayen første linje, når USB-kablet har været ude. Kun jeres testbil er ramt indtil videre.</p>
+    <div class="lane" id="patch-lane">
+      <div>Genskab<small>TR-07</small></div><div>Ret og test<small>Lokalt</small></div>
+      <div>Send bidrag<small>Til projektet</small></div><div>Opdatér<small>Testbil først</small></div>
+      <b class="parcel">m-101</b>
+    </div>
+    <div class="strip steps">
+      <p>Notér kortmodel, kerneversion og præcise trin. Tjek om m-101 også mangler med en anden USB-driver.</p>
+      <p>Find årsagen og afprøv en lille rettelse. Ved en lokal version skal I selv tilpasse og teste ændringen ved næste opdatering.</p>
+      <p>Send fejlbeskrivelse, rettelse og testresultat til projektets vedligeholdere. De kan bede om ændringer eller afvise forslaget.</p>
+      <p>Hvis rettelsen når distributionens pakke, så test den i én bil. Tjek alle seks id’er før resten af flåden opdateres.</p>
+    </div>
+  </section>
+
+  <section data-slide id="fejl" data-title="Find fejlen" data-steps="2" data-preview="0">
+    <div class="eyebrow">03 &nbsp; / &nbsp; Find fejlen &nbsp; / &nbsp; Simulation på edge-07</div>
+    <h2>Hvor standser programmet?</h2>
+    <div class="tools">
+      <button data-fault="denied">Slå adgang fra</button><button data-fault="missing">Fjern enheden</button><button data-fault="target">Vælg x86-64 til Pi</button>
+      <button class="push" data-slide-jump="aflever">Arbejdsark</button><button data-reset>Nulstil</button>
+    </div>
+    <div class="failure-path"><span>Start ELF</span><span>Find sti</span><span>Tjek adgang</span><span>Læs port</span><i></i></div>
+    <div class="columns fault">
+      <div class="terminal">
+        <div class="caption">Sidste kald · uddrag</div>
+        <pre data-syntax="text" id="last-call"></pre>
+        <pre id="diagnostic" data-syntax="text"></pre>
+      </div>
+      <div>
+        <h3>Hvad vil du undersøge?</h3>
+        <div class="checks"><button data-test="target">CPU og programfil</button><button data-test="missing">Sti og USB</button><button data-test="denied">Rettigheder og grupper</button></div>
+        <button data-explain data-slide-step="2">Vis forklaring</button>
+      </div>
+    </div>
+    <div class="strip" id="fault-answer" aria-live="polite"></div>
+  </section>
+
+  <section data-slide id="rettigheder" data-title="Hvem må åbne porten?" data-steps="3" data-preview="2">
+    <div class="eyebrow">Knuds fejlsøgning &nbsp; / &nbsp; Simuleret adgang uden ekstra regler</div>
+    <h2>Hvorfor får <code data-syntax="text">logger</code> afslag?</h2>
+    <div class="columns wide">
+      <div>
+        <div class="mode"><span>c<small>Type</small></span><span>rw-<small>root</small></span><span>rw-<small>dialout</small></span><span>---<small>Andre</small></span><i></i></div>
+        <div class="terminal">
+          <pre data-syntax="shell" data-syntax-theme="dark">$ id -nG</pre><pre data-syntax="text" id="groups"></pre>
+        </div>
+      </div>
+      <div class="steps">
+        <article><h3>“Jeg kan se to r’er!”</h3><p>Knud har fundet læseret to steder. Hvilket sæt rettigheder gælder for processen?</p><img class="knud" src="assets/debugging.webp" alt="Knud leder efter fejlen"></article>
+        <article><h3>Start med ejeren</h3><p>Første tegn betyder tegnenhed. De næste tre tegn gælder ejeren. Processen kører som <code data-syntax="text">logger</code>, og ejeren er <code data-syntax="text">root</code>.</p></article>
+        <article><h3>Heller ingen gruppe</h3><p>Processen har kun gruppen <code data-syntax="text">logger</code>. Derfor gælder de sidste tre tegn. Der er intet <code data-syntax="text">r</code>, og åbningen afvises.</p></article>
+        <article><h3>Giv mindst mulig adgang</h3><p>Her får tjenesten den nødvendige gruppe og genstartes. Den nye proces har gruppen <code data-syntax="text">dialout</code>, så den må læse.</p><p>Gruppen kan også give adgang til andre porte. Overvej en regel for netop denne enhed.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="profiler" data-title="Startmateriale · to maskinprofiler">
+    <div class="eyebrow">Praktisk øvelse &nbsp; / &nbsp; 1 af 4 &nbsp; / &nbsp; Fiktiv maskinpark</div>
+    <h2>Hvilken maskine skal med i bilen?</h2>
+    <p>TR-07 skal måle lokalt via USB. På kontoret skal en maskine gemme ture fra 40 biler og vise historik. Vælg ud fra de to profiler.</p>
+    <div class="columns profiles">
+      <article><h3>A &nbsp; / &nbsp; Server i rack</h3>
+        <pre data-syntax="text">CPU       x86_64       RAM   32 GiB
+Storage   2 TB SSD     Power 230 V
+Image     Debian 13    Arch  amd64
+USB       No sensor attached
+Packages  PostgreSQL, TimescaleDB,
+          RabbitMQ, Grafana, .NET</pre>
+      </article>
+      <article><h3>B &nbsp; / &nbsp; Raspberry Pi 4</h3>
+        <pre data-syntax="text">CPU       aarch64      RAM   4 GiB
+Storage   32 GB        Power 5 V
+Image     Raspberry Pi OS Lite (64-bit)
+Arch      arm64
+USB       Arduino on /dev/ttyACM0
+Packages  Python 3, systemd</pre>
+      </article>
+    </div>
+    <div class="strip">I bilen er der en egnet 5 V-forsyning. Brug to konkrete oplysninger pr. valg, og nævn én driftsopgave for hver maskine.</div>
+  </section>
+
+  <section data-slide id="program" data-title="Startmateriale · kør reader.py">
+    <div class="eyebrow">Praktisk øvelse &nbsp; / &nbsp; 2 af 4 &nbsp; / &nbsp; Python 3 på Linux</div>
+    <h2>Læs én linje fra en fil</h2>
+    <div class="columns">
+      <div class="terminal program">
+        <div class="tools"><strong>reader.py</strong><button data-select="reader">Markér kode</button></div>
+        <pre data-syntax="python" data-syntax-theme="dark" id="reader">import os
+import re
+import sys
+
+fd = os.open(sys.argv[1], os.O_RDONLY)
+try:
+    raw = os.read(fd, 4)
+finally:
+    os.close(fd)
+
+if len(raw) != 4 or raw[-1:] != b"\n":
+    raise ValueError("Incomplete frame")
+if not re.fullmatch(rb"\d\.\d\n", raw):
+    raise ValueError("Invalid frame")
+print(f"{float(raw):.1f} C")</pre>
+      </div>
+      <div class="practice">
+        <p>Gem koden i en tom øvelsesmappe. Opret testfilen i Bash, og kør programmet.</p>
+        <pre data-syntax="shell">printf '8.2\n' &gt; sample.txt
+python3 reader.py sample.txt</pre>
+        <p>Prøv også <code data-syntax="shell">printf '8.' &gt; sample.txt</code>. Kør igen. Her forventer vi ét ciffer på hver side af punktummet og et linjeskift. Et læsekald kan give færre bytes end ønsket.</p>
+        <h3>Uden terminal · simulation</h3>
+        <div class="tools"><input type="text" id="frame" value="8.2\n" maxlength="6" aria-label="Testlinje med synligt linjeskift" data-syntax="text" spellcheck="false"><button data-run>Kør</button><button data-reset>Nulstil</button></div>
+        <pre data-syntax="text" id="run-output" aria-live="polite"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="svar" data-title="Aflevering · begrund dine valg">
+    <div class="eyebrow">Praktisk øvelse &nbsp; / &nbsp; 3 af 4 &nbsp; / &nbsp; Arbejdsark</div>
+    <h2>Begrund dine platformvalg</h2>
+    <p>Udfyld her eller i dit eget dokument. Dine felter bevares, mens sættet er åbent. Kopiér dem før du lukker.</p>
+    <div class="columns answers">
+      <label>Bil · maskine, distribution og drift<textarea id="car" placeholder="Jeg vælger … fordi …"></textarea></label>
+      <label>Server · maskine, distribution og drift<textarea id="server" placeholder="Jeg vælger … fordi …"></textarea></label>
+    </div>
+    <label>Hvad viser de to kørsler? Hvorfor kan det samme script læse porten?<textarea id="results" placeholder="Notér output, antal bytes og betingelserne for at bruge enheden."></textarea></label>
+    <div class="tools"><button data-slide-jump="profiler">Se profiler</button><button data-slide-jump="program">Se læseprogram</button><button data-slide-jump="aflever">Videre til fejlene</button></div>
+  </section>
+
+  <section data-slide id="aflever" data-title="Aflevering · placér tre fejl">
+    <div class="eyebrow">Praktisk øvelse &nbsp; / &nbsp; 4 af 4 &nbsp; / &nbsp; Afleveringskrav</div>
+    <h2>Hvor vil du lede efter hver fejl?</h2>
+    <p>Angiv lag, undersøgelse, forventet fund og handling i hver række. Brug simulationen til at efterprøve dit bud.</p>
+    <div class="worksheet">
+      <label><code data-syntax="text">open → EACCES</code><input id="case1" aria-label="Svar om EACCES"></label>
+      <label><code data-syntax="text">open → ENOENT</code><input id="case2" aria-label="Svar om ENOENT"></label>
+      <label><code data-syntax="text">execve → ENOEXEC</code><input id="case3" aria-label="Svar om ENOEXEC"></label>
+    </div>
+    <div class="tools"><button data-slide-jump="fejl">Find fejlen</button><button data-slide-jump="svar">Mine platformvalg</button><button data-collect>Saml mine svar</button></div>
+    <p class="criteria">Aflevér ét dokument med begge valg, to kørsler og tre fejlkæder. Du er i mål, når hvert valg bygger på to profiloplysninger og en driftsopgave, og hvert fund kan skelne fejlen fra de to andre.</p>
+    <div class="collection" hidden>
+      <h3>Kopiér til din aflevering med Ctrl+C</h3>
+      <textarea readonly aria-label="Samlede svar"></textarea>
+      <button data-close>Tilbage til arbejdsarket</button>
+    </div>
+  </section>
+
+  <section data-slide id="facit" data-title="Trinvist facit til øvelsen" data-steps="5">
+    <div class="eyebrow">Øvelse &nbsp; / &nbsp; Mulig løsning</div>
+    <h2>Sammenlign ét valg ad gangen</h2>
+    <div class="columns">
+      <ol class="answer-index"><li>TR-07 og edge-07</li><li>Kontorets server</li><li>Testkørsler</li><li>Adgang og sti</li><li>Programformat</li></ol>
+      <div class="note steps">
+        <article><h3>Før du ser facit</h3><p>Læs dine begrundelser op. Hvilket resultat ville få dig til at vælge anderledes?</p><p>Tryk frem for at vise næste del.</p></article>
+        <article><h3>B i bilen</h3><p>Pi’en passer til 5 V og har Arduino på USB. Pi OS Lite giver os en ARM64-platform med Python uden krav om et skrivebord.</p><p>Test driveren og genforbindelse efter hver opdatering.</p></article>
+        <article><h3>A på kontoret</h3><p>32 GiB RAM og 2 TB SSD giver plads til database og historik. De valgte Debian-pakker og tjenester er allerede installeret.</p><p>Planlæg sikkerhedsopdateringer og test gendannelse af databasen.</p></article>
+        <article><h3>Fire bytes mod to</h3><pre data-syntax="text">8.2 C
+ValueError: Incomplete frame</pre><p>Den anden fil slutter efter to bytes. Programmet afviser den. Med den rigtige enhedssti, portopsætning, driver og rettigheder kan samme program læse Arduino.</p></article>
+        <article><h3>To stop ved åbning</h3><p><strong>EACCES</strong> · Sammenhold <code data-syntax="shell">ls -l</code> og <code data-syntax="shell">id</code>. I casen mangler processen gruppen. Ret adgangen og genstart tjenesten.</p><p><strong>ENOENT</strong> · Tjek stien og USB-listen. Her er kortet frakoblet. Tilslut det og find portens aktuelle navn.</p></article>
+        <article><h3>Stop før første læsning</h3><p><strong>ENOEXEC</strong> · <code data-syntax="shell">uname -m</code> viser <code data-syntax="text">aarch64</code>, mens <code data-syntax="shell">file ./probe</code> viser x86-64. Brug den rigtige ARM64-binærfil.</p><p>Fejlkoden alene kan også dække et ugyldigt filformat.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="kilder" data-title="Kilder til læsning og fejl">
+    <div class="eyebrow">Primærkilder &nbsp; / &nbsp; Til selvstudie</div>
+    <h2>Kilder til læsning og fejl</h2>
+    <p>Vælg en kilde. Scan koden, eller kopiér adressen til din browser. Opslag på nettet kræver forbindelse.</p>
+    <div class="sources">
+      <div>
+        <a href="https://docs.kernel.org/driver-api/tty/index.html#tty-structures" target="_blank" rel="noopener noreferrer"><strong>Linux-kernen</strong><span>TTY og drivere</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages-dev/syscalls.2.en.html#DESCRIPTION" target="_blank" rel="noopener noreferrer"><strong>Linux man-pages</strong><span>Systemkald og libc</span></a>
+        <a href="https://docs.python.org/3/library/os.html#os.read" target="_blank" rel="noopener noreferrer"><strong>Python 3</strong><span>os.read</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages-dev/read.2.en.html#RETURN_VALUE" target="_blank" rel="noopener noreferrer"><strong>read(2)</strong><span>Returværdi</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages-dev/open.2.en.html#ERRORS" target="_blank" rel="noopener noreferrer"><strong>open(2)</strong><span>Fejl ved åbning</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages-dev/execve.2.en.html#ERRORS" target="_blank" rel="noopener noreferrer"><strong>execve(2)</strong><span>Fejl ved start</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages/inode.7.en.html#The_file_type_and_mode" target="_blank" rel="noopener noreferrer"><strong>inode(7)</strong><span>Rettighedsbit</span></a>
+        <a href="https://manpages.debian.org/trixie/coreutils/uname.1.en.html#DESCRIPTION" target="_blank" rel="noopener noreferrer"><strong>uname(1)</strong><span>Maskinarkitektur</span></a>
+        <a href="https://manpages.debian.org/trixie/manpages/elf.5.en.html#DESCRIPTION" target="_blank" rel="noopener noreferrer"><strong>elf(5)</strong><span>ELF og e_machine</span></a>
+      </div>
+      <div class="scan">
+        <img src="assets/tty.png" alt="QR-kode til Linux-kernen">
+        <img src="assets/calls.png" alt="QR-kode til Linux man-pages" hidden>
+        <img src="assets/python.png" alt="QR-kode til Python 3" hidden>
+        <img src="assets/read.png" alt="QR-kode til read(2)" hidden>
+        <img src="assets/open.png" alt="QR-kode til open(2)" hidden>
+        <img src="assets/exec.png" alt="QR-kode til execve(2)" hidden>
+        <img src="assets/mode.png" alt="QR-kode til inode(7)" hidden>
+        <img src="assets/uname.png" alt="QR-kode til uname(1)" hidden>
+        <img src="assets/elf.png" alt="QR-kode til elf(5)" hidden>
+        <textarea readonly aria-label="Kildeadresse"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="systemkilder" data-title="Kilder til valg af platform">
+    <div class="eyebrow">Primærkilder &nbsp; / &nbsp; Til selvstudie</div>
+    <h2>Kilder til valg af platform</h2>
+    <p>Vælg en kilde. Scan koden, eller kopiér adressen til din browser. Opslag på nettet kræver forbindelse.</p>
+    <div class="sources">
+      <div>
+        <a href="https://www.debian.org/intro/about#what" target="_blank" rel="noopener noreferrer"><strong>Debian</strong><span>Distributionens indhold</span></a>
+        <a href="https://www.debian.org/ports/#portlist-released" target="_blank" rel="noopener noreferrer"><strong>Debian Ports</strong><span>amd64 og arm64</span></a>
+        <a href="https://www.raspberrypi.com/documentation/computers/os.html#architecture" target="_blank" rel="noopener noreferrer"><strong>Raspberry Pi OS</strong><span>Arkitektur</span></a>
+        <a href="https://www.freedesktop.org/software/systemd/man/latest/os-release.html#PRETTY_NAME=" target="_blank" rel="noopener noreferrer"><strong>os-release</strong><span>PRETTY_NAME</span></a>
+        <a href="https://www.debian.org/social_contract#guidelines" target="_blank" rel="noopener noreferrer"><strong>Debian</strong><span>Fri software</span></a>
+        <a href="https://docs.kernel.org/process/license-rules.html#linux-kernel-licensing-rules" target="_blank" rel="noopener noreferrer"><strong>Linux-kernen</strong><span>Licensregler</span></a>
+        <a href="https://github.com/torvalds/linux/blob/master/LICENSES/preferred/GPL-2.0#L138-L154" target="_blank" rel="noopener noreferrer"><strong>GPLv2</strong><span>Afsnit 3 om kildekode</span></a>
+        <a href="https://docs.kernel.org/process/submitting-patches.html#describe-your-changes" target="_blank" rel="noopener noreferrer"><strong>Linux-kernen</strong><span>Beskriv en rettelse</span></a>
+        <a href="https://lup.dk/notes/2c7a17e5-59cc-490b-973d-46c6cb1fefe1" target="_blank" rel="noopener noreferrer"><strong>LUP · 16481</strong><span>Målpinde 1, 3 og 4</span></a>
+      </div>
+      <div class="scan">
+        <img src="assets/debian.png" alt="QR-kode til Debian">
+        <img src="assets/ports.png" alt="QR-kode til Debian Ports" hidden>
+        <img src="assets/pi.png" alt="QR-kode til Raspberry Pi OS" hidden>
+        <img src="assets/os.png" alt="QR-kode til os-release" hidden>
+        <img src="assets/source.png" alt="QR-kode til Debian" hidden>
+        <img src="assets/licence.png" alt="QR-kode til Linux-kernen" hidden>
+        <img src="assets/gpl.png" alt="QR-kode til GPLv2" hidden>
+        <img src="assets/patch.png" alt="QR-kode til Linux-kernen" hidden>
+        <img src="assets/goals.png" alt="QR-kode til LUP · 16481" hidden>
+        <textarea readonly aria-label="Kildeadresse"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="maal" data-title="H5 · målpind 1, 3 og 4">
+    <div class="eyebrow">Mercantec &nbsp; / &nbsp; H5 &nbsp; / &nbsp; Datatekniker med speciale i programmering</div>
+    <h2>16481 · Linux rettet mod server og embedded</h2>
+    <table>
+      <thead><tr><th>Målpind</th><th>Afprøvet i sættet</th><th>Introduceret</th></tr></thead>
+      <tbody>
+        <tr><th>1 · Linux-miljø</th><td>Vælg en undersøgelse, læs resultatet og placér fejlen.</td><td>Drift og adgang for en tjeneste på en fysisk gateway.</td></tr>
+        <tr><th>3 · Distributioner og open source</th><td>Skift distribution, hold CPU’en fast og begrund et platformvalg.</td><td>Licensvilkår, fælles rettelser og vedligeholdelse.</td></tr>
+        <tr><th>4 · Opbygning og kerne</th><td>Følg bytes gennem driver, kerne og bibliotek til programmet.</td><td>TTY-bufferens virkemåde og kernens ressourcestyring.</td></tr>
+      </tbody>
+    </table>
+    <p>Brug dine svar som dokumentation for det, du har afprøvet. De næste tre spørgsmål besvares før hvert facit.</p>
+  </section>
+
+  <section data-slide id="slut-et" data-title="Hvem læser efter start?" class="quiz night" data-steps="1">
+    <div class="eyebrow">Klassen svarer &nbsp; / &nbsp; 1 af 3</div>
+    <h2>Bash har startet Python. Hvem beder nu kernen om fire bytes?</h2>
+    <div class="quiz-options">
+      <button data-answer="0"><b>A</b>Bash</button>
+      <button data-answer="1" data-correct><b>B</b>Python via biblioteket</button>
+      <button data-answer="2"><b>C</b>Grafana</button>
+    </div>
+    <div class="strip steps"><p>Vælg et svar, eller stem i klassen. Tryk frem for at få forklaringen.</p><p>Bash starter programmet. Python kalder via biblioteket ind i kernen, som kan hente bytes fra TTY-bufferen. USB-driveren håndterer forbindelsen til Arduino.</p></div>
+    <img src="assets/thinking.webp" alt="Knud">
+  </section>
+
+  <section data-slide id="slut-to" data-title="Hvad kan flyttes uændret?" class="quiz night" data-steps="1">
+    <div class="eyebrow">Klassen svarer &nbsp; / &nbsp; 2 af 3</div>
+    <h2>Begge maskiner kører Debian. Hvad kan du normalt flytte fra x86-64 til ARM64 uden at bygge det igen?</h2>
+    <div class="quiz-options">
+      <button data-answer="0"><b>A</b>Testprogrammet i x86-64 ELF</button>
+      <button data-answer="1"><b>B</b>Hele Python-fortolkeren</button>
+      <button data-answer="2" data-correct><b>C</b>Vores Python-script</button>
+    </div>
+    <div class="strip steps"><p>Vælg et svar, eller stem i klassen. Tryk frem for at få forklaringen.</p><p>Scriptet er tekst og kan bruges med en kompatibel Python på ARM64. Fortolkeren og et kompileret testprogram skal passe til maskinen.</p></div>
+    <img src="assets/experiment.webp" alt="Knud">
+  </section>
+
+  <section data-slide id="slut-tre" data-title="Hvad mangler du at bevise?" class="quiz night" data-steps="1">
+    <div class="eyebrow">Klassen svarer &nbsp; / &nbsp; 3 af 3</div>
+    <h2>Enheden findes, men åbningen giver EACCES. Hvad undersøger du først?</h2>
+    <div class="quiz-options">
+      <button data-answer="0" data-correct><b>A</b>Filens rettigheder og processens grupper</button>
+      <button data-answer="1"><b>B</b>Systemets navn</button>
+      <button data-answer="2"><b>C</b>Grafana-kurven</button>
+    </div>
+    <div class="strip steps"><p>Vælg et svar, eller stem i klassen. Tryk frem for at få forklaringen.</p><p>Sammenhold rettighederne med den proces, der åbner enheden. I vores case mangler gruppen dialout. Får du stadig afslag, så undersøg også stiens mapper og andre adgangsregler.</p></div>
+    <img src="assets/success.webp" alt="Knud">
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

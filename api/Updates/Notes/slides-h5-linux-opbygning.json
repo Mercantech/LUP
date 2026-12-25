@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "title": "Hvad er Linux egentlig?",
+  "description": "Søg efter H5 i Slides, og åbn Hvad er Linux egentlig? Vælg Følg en måling, gæt på et lag, og tryk frem for at følge læsekaldet. I Byt platform kan du skifte CPU og distribution hver for sig. Brug Find fejlen til at undersøge, hvorfor en måling mangler.",
+  "link": {
+    "path": "/slides/h5-linux-opbygning",
+    "label": "Åbn H5-sættet om Linux"
+  },
+  "after": {
+    "id": "slides-h5-linux-opbygning",
+    "alt": "Knuds Linux-øvelse viser m-103 på vej fra Arduino til Python. Driveren og den tilhørende linje i sporet er fremhævet."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}

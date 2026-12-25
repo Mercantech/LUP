@@ -5309,6 +5309,172 @@
     "cover": "previews/terminalen.webp"
   },
   {
+    "slug": "h5-linux-opbygning",
+    "title": "Hvad er Linux egentlig?",
+    "subject": "Linux",
+    "level": "H5",
+    "description": "Følg en temperaturmåling fra kølebilen TR-07 gennem Linux-kernen. Skift mellem Debian og Raspberry Pi OS, find tre fejl, og begrund dit platformvalg for Nordic ColdChain.",
+    "characterSlugs": [
+      "knud"
+    ],
+    "keywords": [
+      "Knud Kernal",
+      "16481",
+      "H5",
+      "datatekniker",
+      "programmering",
+      "Linux",
+      "kerne",
+      "systemkald",
+      "driver",
+      "shell",
+      "distribution",
+      "open source",
+      "Debian",
+      "Raspberry Pi OS",
+      "ARM64",
+      "x86-64",
+      "Python",
+      "embedded",
+      "Nordic ColdChain",
+      "rettigheder",
+      "fejlsøgning"
+    ],
+    "slides": [
+      {
+        "id": "linux",
+        "title": "Hvad er Linux egentlig?",
+        "thumbnail": "previews/linux.webp"
+      },
+      {
+        "id": "turen",
+        "title": "Seks minutter med TR-07",
+        "thumbnail": "previews/turen.webp"
+      },
+      {
+        "id": "spor",
+        "title": "Følg en måling",
+        "thumbnail": "previews/spor.webp"
+      },
+      {
+        "id": "buffer",
+        "title": "Kan data komme før read?",
+        "thumbnail": "previews/buffer.webp"
+      },
+      {
+        "id": "lag",
+        "title": "Hvor går grænsen til kernen?",
+        "thumbnail": "previews/lag.webp"
+      },
+      {
+        "id": "sti",
+        "title": "Samme kode, to datakilder",
+        "thumbnail": "previews/sti.webp"
+      },
+      {
+        "id": "rute",
+        "title": "Fra TC-07 til Grafana",
+        "thumbnail": "previews/rute.webp"
+      },
+      {
+        "id": "distribution",
+        "title": "Hvad samler en distribution?",
+        "thumbnail": "previews/distribution.webp"
+      },
+      {
+        "id": "maskinkode",
+        "title": "Hvad skal bygges igen?",
+        "thumbnail": "previews/maskinkode.webp"
+      },
+      {
+        "id": "platform",
+        "title": "Byt platform",
+        "thumbnail": "previews/platform.webp"
+      },
+      {
+        "id": "beviser",
+        "title": "Hvad kan du dokumentere?",
+        "thumbnail": "previews/beviser.webp"
+      },
+      {
+        "id": "licens",
+        "title": "Hvad giver open source jer lov til?",
+        "thumbnail": "previews/licens.webp"
+      },
+      {
+        "id": "bidrag",
+        "title": "Fra lokal rettelse til fælles bidrag",
+        "thumbnail": "previews/bidrag.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Find fejlen",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "rettigheder",
+        "title": "Hvem må åbne porten?",
+        "thumbnail": "previews/rettigheder.webp"
+      },
+      {
+        "id": "profiler",
+        "title": "Startmateriale · to maskinprofiler",
+        "thumbnail": "previews/profiler.webp"
+      },
+      {
+        "id": "program",
+        "title": "Startmateriale · kør reader.py",
+        "thumbnail": "previews/program.webp"
+      },
+      {
+        "id": "svar",
+        "title": "Aflevering · begrund dine valg",
+        "thumbnail": "previews/svar.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "Aflevering · placér tre fejl",
+        "thumbnail": "previews/aflever.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Trinvist facit til øvelsen",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Kilder til læsning og fejl",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "systemkilder",
+        "title": "Kilder til valg af platform",
+        "thumbnail": "previews/systemkilder.webp"
+      },
+      {
+        "id": "maal",
+        "title": "H5 · målpind 1, 3 og 4",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "slut-et",
+        "title": "Hvem læser efter start?",
+        "thumbnail": "previews/slut-et.webp"
+      },
+      {
+        "id": "slut-to",
+        "title": "Hvad kan flyttes uændret?",
+        "thumbnail": "previews/slut-to.webp"
+      },
+      {
+        "id": "slut-tre",
+        "title": "Hvad mangler du at bevise?",
+        "thumbnail": "previews/slut-tre.webp"
+      }
+    ],
+    "cover": "previews/linux.webp"
+  },
+  {
     "slug": "h5-embedded-linux",
     "title": "Embedded Linux",
     "subject": "Linux og IoT",
