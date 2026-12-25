@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Fra kode til kørende service</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="natten" data-title="Fra kode til kørende service" data-steps="1" class="night">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; / &nbsp; Datatekniker med speciale i programmering</span><b>Linux &nbsp; · &nbsp; systemd</b></header>
+    <h1>Fra kode til<br>kørende service</h1>
+    <p class="question">Loggeren kører i din terminal.<br>Hvorfor mangler hele nattens<br>målinger efter en genstart?</p>
+    <svg class="sky" viewBox="0 0 1600 515" aria-hidden="true">
+      <circle cx="1345" cy="111" r="88" fill="#fcda88"/>
+      <path d="M845 241 1000 114 1065 174 1145 82 1380 260 1550 118 1600 153V460H0V341Z" fill="#274971"/>
+      <path d="m1080 157 65-75 88 67-69-27-12 21-15-30zM1490 168l60-50 50 35v23l-50-30-13 18-11-12z" fill="#97bbd6"/>
+      <path d="M0 370Q270 261 636 323T1260 306Q1470 242 1600 215V420H0Z" fill="#426788"/>
+      <path d="M0 322Q215 256 647 370T1600 305V440H0Z" fill="#96c7dd"/>
+      <path d="M0 402Q390 347 809 390T1600 359V440H0Z" fill="#deedf2"/>
+      <path d="M0 440H1600" stroke="#68859e" stroke-width="14"/>
+      <path d="M0 469H1600" stroke="#426788" stroke-width="5" stroke-dasharray="75 55"/>
+      <g id="truck">
+        <path d="M1380 372 1600 340V405H1380Z" fill="#ffe5a0" opacity=".6"/>
+        <rect x="841" y="215" width="392" height="166" fill="#fffdf3" rx="8"/>
+        <path d="M841 347H1233V382H841Z" fill="#53d5c6"/>
+        <path d="M1245 380V254H1331L1385 327V380Z" fill="#ff8752"/>
+        <path d="M1284 270H1324L1363 324H1284Z" fill="#163656"/>
+        <path d="M1245 346H1268M1371 362H1386" stroke="#fff4cc" stroke-width="10"/>
+        <path d="M833 386H1395" stroke="#12233d" stroke-width="26"/>
+        <g fill="#bfd6df" stroke="#12233d" stroke-width="20">
+          <circle cx="913" cy="397" r="29"/><circle cx="995" cy="397" r="29"/><circle cx="1321" cy="397" r="29"/>
+        </g>
+        <text x="878" y="285" font-size="35" font-weight="800" fill="#163656">Nordic ColdChain</text>
+        <text x="880" y="326" font-size="25" font-weight="700" fill="#287073">TR-07 &nbsp; / &nbsp; T-42</text>
+      </g>
+    </svg>
+    <div class="night-tag" data-from="1">Hvem starter programmet igen?</div>
+    <div class="index"><button data-slide-jump="proceslinje">Prøv simulationen</button><button data-slide-jump="opgave">Gå til øvelsen</button><button data-slide-jump="kilder">Kilder</button></div>
+  </section>
+
+  <section data-slide id="forgrund" data-title="Hvor ender det, Python skriver?" data-steps="2">
+    <header><span>01 &nbsp; / &nbsp; I terminalen</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvor ender det, Python skriver?</h2>
+    <div class="columns top"><div><p>Du er logget på gatewayen <b>edge-07</b> med SSH. Kør loggeren i forgrunden fra mappen med testfilen.</p></div><div><pre data-syntax="shell" data-syntax-theme="dark">SOURCE=readings.csv python3 -u agent.py</pre><div data-from="2"><pre data-syntax="text" data-syntax-theme="dark">m-101 2026-01-08T08:00:00Z 4.1 C</pre></div></div></div><div class="rail" data-route="0 1 2"><div class="track"><i></i><strong>m-101</strong></div><div class="station"><b>Bash</b><span>venter på jobbet</span></div><div class="station"><b>Python</b><span>PID 412</span></div><div class="station"><b>Terminal</b><span>standardoutput</span></div></div><div class="beat"><div data-at="0">Gæt, hvilken proces der læser testfilen. Brug → til næste trin.</div><div data-at="1">Bash starter Python. Kernen tildeler processen et nummer, her PID 412.</div><div data-at="2">Python skriver til terminalen. <code data-syntax="text">-u</code> slår buffering af standardoutput og fejloutput fra. Hvem gemmer målingen?</div></div>
+  </section>
+
+  <section data-slide id="proceslinje" data-title="Hvem måler videre?" data-steps="2" class="work">
+    <header><span>Simulation 1 &nbsp; / &nbsp; To ens gatewaymaskiner</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvem måler videre?</h2>
+    <div class="lab" data-lab="process"></div>
+  </section>
+
+  <section data-slide id="tur" data-title="Seks målinger på tur T-42" data-steps="2">
+    <header><span>02 &nbsp; / &nbsp; Fiktive testdata</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Seks målinger på tur T-42</h2>
+    <p>Sensor <b>TC-07</b> i kølebil <b>TR-07</b> · 8. januar 2026 · UTC · Hvilke målinger ligger over 8 °C?</p>
+    <div class="plot" role="img" aria-label="Temperatur ved hvert minut fra klokken 08.00 til 08.05 UTC">
+      <svg viewBox="0 0 1400 350" aria-hidden="true">
+        <g stroke="#c1d3d9" stroke-width="2"><path d="M95 300H1325M95 200H1325M95 100H1325"/></g>
+        <path class="threshold" data-from="1" d="M95 100H1325" stroke="#ab461b" stroke-dasharray="10 9" stroke-width="4"/>
+        <polyline stroke="#175da7" stroke-width="7" fill="none" stroke-linejoin="round" points="95,295 341,280 587,90 833,70 1079,265 1325,270"/>
+        <g transform="translate(95 295)" class="cool"><circle r="13"/><text y="-29">4,1 °C</text></g><g transform="translate(341 280)" class="cool"><circle r="13"/><text y="-29">4,4 °C</text></g><g transform="translate(587 90)" class="hot"><circle r="13"/><text y="-29">8,2 °C</text></g><g transform="translate(833 70)" class="hot"><circle r="13"/><text y="-29">8,6 °C</text></g><g transform="translate(1079 265)" class="cool"><circle r="13"/><text y="-29">4,7 °C</text></g><g transform="translate(1325 270)" class="cool"><circle r="13"/><text y="-29">4,6 °C</text></g>
+      </svg>
+      <div class="ticks"><div>08.00<b>m-101</b></div><div>08.01<b>m-102</b></div><div>08.02<b>m-103</b></div><div>08.03<b>m-104</b></div><div>08.04<b>m-105</b></div><div>08.05<b>m-106</b></div></div>
+    </div><div class="beat"><div data-at="0">Læs måletiden langs den vandrette akse. Grænsen er valgt til øvelsen.</div><div data-at="1">m-103 og m-104 ligger over grænsen. To høje punkter fortæller ikke, hvad der skete mellem dem.</div><div data-at="2">Ved genafspilning kommer samme event_id igen. Brug id’et til at genkende den samme måling.</div></div>
+  </section>
+
+  <section data-slide id="kaede" data-title="Følg m-103 fra bil til graf" data-steps="5">
+    <header><span>02 &nbsp; / &nbsp; Nordic ColdChain</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Følg m-103 fra bil til graf</h2>
+    <p>I den fiktive flåde læser en Arduino sensoren. Raspberry Pi’en <b>edge-07</b> er gateway.</p><div class="rail" data-route="0 1 2 3 4 5"><div class="track"><i></i><strong>m-103</strong></div><div class="station"><b>Arduino</b><span>TC-07</span></div><div class="station"><b>Raspberry Pi</b><span>edge-07</span></div><div class="station"><b>RabbitMQ</b><span>kø</span></div><div class="station"><b>C#-service</b><span>forbruger</span></div><div class="station"><b>PostgreSQL</b><span>TimescaleDB</span></div><div class="station"><b>Grafana</b><span>visning</span></div></div><div class="beat"><div data-at="0">Sensoren måler 8,2 °C kl. 08.02 UTC. Hvor kan målingen forsvinde?</div><div data-at="1">Gatewayen knytter måletid, tur og id til værdien. Vi bygger den lokale logger på dette led.</div><div data-at="2">En udgiver kan sende målingen til RabbitMQ. Lokal logning beviser endnu ingen levering.</div><div data-at="3">C#-servicen læser beskeden og validerer felterne.</div><div data-at="4">Servicen skriver rækken i PostgreSQL med TimescaleDB. Brug event_id til at opdage gentagelser.</div><div data-at="5">Grafana viser gemte målinger efter måletid. Begynd ved gatewayen, hvis rækken mangler.</div></div><p class="minor">Øvelsen slutter ved journalen. Testfilen eller en direkte 1-Wire-sensor erstatter Arduino-leddet.</p>
+  </section>
+
+  <section data-slide id="arbejdsmappe" data-title="Samme kode, forskellig arbejdsmappe" data-steps="2">
+    <header><span>03 &nbsp; / &nbsp; Procesmiljø</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Samme kode, forskellig arbejdsmappe</h2>
+    <div class="columns wide"><div><pre data-syntax="python" data-syntax-theme="dark">source = Path(os.getenv("SOURCE", "readings.csv"))</pre><p>Miljøvariablen vælger kilden. En relativ sti begynder i processens arbejdsmappe.</p></div><div><p class="eyebrow">Bruger · sensor</p><p>Brugeren skal kunne passere alle mapper i stien og læse filen.</p></div></div><div class="rail" data-route="0 1 2"><div class="track"><i></i><strong>readings.csv</strong></div><div class="station"><b>SOURCE</b><span>readings.csv</span></div><div class="station"><b>Fra /</b><span>/readings.csv</span></div><div class="station"><b>Fra /opt/sensor-agent</b><span>/opt/sensor-agent/readings.csv</span></div></div><div class="beat"><div data-at="0">Hvilken fil åbner en systemservice uden angivet arbejdsmappe i vores eksempel?</div><div data-at="1">Standardmappen er / for denne systemservice. Her findes ingen readings.csv.</div><div data-at="2">WorkingDirectory peger på projektmappen. Nu finder den relative sti testfilen.</div></div>
+  </section>
+
+  <section data-slide id="signaler" data-title="Hvad sker der, når du trykker Ctrl+C?" data-steps="3">
+    <header><span>03 &nbsp; / &nbsp; Signaler og exitstatus</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvad sker der, når du trykker Ctrl+C?</h2>
+    <div class="columns "><div><pre data-syntax="python" data-syntax-theme="dark">def stop(signum, frame):
+    global running
+    running = False
+
+signal.signal(signal.SIGINT, stop)
+signal.signal(signal.SIGTERM, stop)</pre></div><div><p>Terminalen sender <b>SIGINT</b> til forgrundens procesgruppe. Ved et normalt servicestop sender systemd som standard <b>SIGTERM</b>.</p><p>Vores program håndterer begge signaler.</p></div></div><div class="rail" data-route="0 1 2 3"><div class="track"><i></i><strong>PID 412</strong></div><div class="station"><b>Signal</b><span>SIGINT</span></div><div class="station"><b>stop()</b><span>running = False</span></div><div class="station"><b>Løkken slutter</b><span>stopped</span></div><div class="station"><b>Exit</b><span>0</span></div></div><div class="beat"><div data-at="0">Hvilken værdi skal ændres, før løkken kan slutte?</div><div data-at="1">Signalhandleren sætter et flag. Den skriver ingen loglinjer.</div><div data-at="2">Løkken tjekker flaget mellem korte pauser. En igangværende læsning kan forsinke stoppet.</div><div data-at="3">Normal afslutning giver 0. En læsefejl i vores kode skriver til stderr og giver 1.</div></div>
+  </section>
+
+  <section data-slide id="unit" data-title="Hvordan starter systemd agenten?" data-steps="3" class="file">
+    <header><span>04 &nbsp; / &nbsp; sensor-agent.service</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvordan starter systemd agenten?</h2>
+    <div class="columns wide"><div><pre class="unit" data-file="sensor-agent.service" data-syntax="text" data-syntax-theme="dark"><span data-line="1"><em>[Unit]</em></span>
+<span data-line="2"><b>Description</b>=ColdChain sensor agent</span>
+<span data-line="3"></span>
+<span data-line="4"><em>[Service]</em></span>
+<span data-line="5"><b>Type</b>=exec</span>
+<span data-line="6"><b>User</b>=sensor</span>
+<span data-line="7"><b>WorkingDirectory</b>=/opt/sensor-agent</span>
+<span data-line="8"><b>Environment</b>=SOURCE=readings.csv</span>
+<span data-line="9"><b>ExecStart</b>=/usr/bin/python3 -u /opt/sensor-agent/agent.py</span>
+<span data-line="10"><b>Restart</b>=on-failure</span>
+<span data-line="11"><b>RestartSec</b>=5</span>
+<span data-line="12"></span>
+<span data-line="13"><em>[Install]</em></span>
+<span data-line="14"><b>WantedBy</b>=multi-user.target</span></pre></div><div><p class="eyebrow">Systemservice · PID 1</p><p>En unit-fil fortæller systemd, hvordan processen skal startes og overvåges.</p><div class="beat"><div data-at="0">Find brugeren, startkommandoen og forbindelsen til boot.</div><div data-at="1">Linje 6–8 giver processen en bruger, en arbejdsmappe og en kilde. Den får ikke din interaktive SSH-shell.</div><div data-at="2">Linje 9–11 starter Python direkte. Ved fejl forsøger systemd igen efter fem sekunder.</div><div data-at="3">Linje 14 fortæller enable, hvilket target der skal trække servicen med ved opstart.</div></div><p class="minor">Gem filen i <b>/etc/systemd/system/</b> med navnet sensor-agent.service.</p></div></div>
+  </section>
+
+  <section data-slide id="exec" data-title="Hvornår er den klar?" data-steps="3">
+    <header><span>04 &nbsp; / &nbsp; Type=exec</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvornår er den klar?</h2>
+    <pre data-syntax="shell" data-syntax-theme="dark">ExecStart=/usr/bin/python3 -u /opt/sensor-agent/agent.py</pre><div class="rail" data-route="0 1 2 3"><div class="track"><i></i><strong>PID 728</strong></div><div class="station"><b>systemd</b><span>starter et job</span></div><div class="station"><b>Arbejdsmappe</b><span>skift mappe</span></div><div class="station"><b>execve</b><span>start Python</span></div><div class="station"><b>Agent</b><span>læs og log</span></div></div><div class="beat"><div data-at="0">Hvad ved du om den første måling, når startkommandoen lykkes?</div><div data-at="1">Opsætning sker før Python kører. Kan systemd ikke skifte mappe, kommer scriptet aldrig i gang.</div><div data-at="2">Type=exec venter på, at det angivne program er startet. Her er det Python-fortolkeren.</div><div data-at="3">Først nu læser Python filen. Kontrollér en frisk loglinje med den forventede måling.</div></div><p class="minor">Et manglende script og en manglende Python-fortolker fejler derfor på hvert sit trin.</p>
+  </section>
+
+  <section data-slide id="boot" data-title="Hvad kører nu og ved næste boot?" data-steps="3" class="work">
+    <header><span>Simulation 2 &nbsp; / &nbsp; Isoleret systemd</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvad kører nu og ved næste boot?</h2>
+    <div class="lab" data-lab="boot"></div>
+  </section>
+
+  <section data-slide id="genforsog" data-title="Hvad udløser et nyt forsøg?" data-steps="3">
+    <header><span>04 &nbsp; / &nbsp; Restart=on-failure</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvad udløser et nyt forsøg?</h2>
+    <div class="columns "><div><pre data-syntax="shell" data-syntax-theme="dark">Restart=on-failure
+RestartSec=5</pre></div><div><p>Filen findes, men brugeren mangler læseadgang. Forudsig næste PID.</p></div></div><div class="rail" data-route="0 1 2 3"><div class="track"><i></i><strong>agent.py</strong></div><div class="station"><b>Python</b><span>PID 728</span></div><div class="station"><b>Læsefejl</b><span>exit 1</span></div><div class="station"><b>systemd</b><span>vent 5 s</span></div><div class="station"><b>Nyt forsøg</b><span>PID 735</span></div></div><div class="beat"><div data-at="0">Kan processen reparere rettigheden ved at starte igen?</div><div data-at="1">Python skriver PermissionError til stderr og afslutter med 1. Det er en fejl i agenten.</div><div data-at="2">systemd venter før næste forsøg. Et bevidst systemctl stop udløser ikke genstart.</div><div data-at="3">Ny proces, samme fejl. Stop tjenesten og ret adgangen. En startgrænse kan standse gentagne forsøg.</div></div><p class="minor">Efter en rettelse kan <code data-syntax="shell">sudo systemctl reset-failed sensor-agent</code> rydde en ramt startgrænse.</p>
+  </section>
+
+  <section data-slide id="journal" data-title="Tre steder at lede efter spor" data-steps="2">
+    <header><span>05 &nbsp; / &nbsp; Fejlsøgning</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Tre steder at lede efter spor</h2>
+    <div class="evidence">
+    <article><pre data-syntax="shell" data-syntax-theme="dark">systemctl status sensor-agent</pre><p><b>Hvad er tilstanden?</b> Se seneste proces, exitstatus og et kort udsnit af loggen.</p></article>
+    <article data-from="1"><pre data-syntax="shell" data-syntax-theme="dark">sudo journalctl -b -u sensor-agent -n 20</pre><p><b>Hvad skete først?</b> Vælg denne boot, kun agentens unit og de sidste 20 linjer.</p></article>
+    <article data-from="2"><pre data-syntax="shell" data-syntax-theme="dark">systemctl cat sensor-agent</pre><p><b>Hvad står på disken?</b> Se unit og eventuelle tillægsfiler. Indlæste værdier kan afvige.</p></article>
+    </div><div class="beat"><div data-at="0">Hvilken kommando giver dig tidsrækkefølgen?</div><div data-at="1">Brug <code data-syntax="text">-f</code> til at følge nye linjer. Ctrl+C stopper visningen og lader servicen køre.</div><div data-at="2">Sammenlign med <code data-syntax="shell">systemctl show -p WorkingDirectory sensor-agent</code> for at se systemds indlæste værdi.</div></div>
+  </section>
+
+  <section data-slide id="fejl" data-title="Hvor stopper starten?" data-steps="4" class="work">
+    <header><span>Simulation 3 &nbsp; / &nbsp; Fejlsøgning</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvor stopper starten?</h2>
+    <img hidden id="detective" src="assets/debugging.webp" alt="Knud undersøger fejlen"><div class="lab" data-lab="fault"></div>
+  </section>
+
+  <section data-slide id="indlaes" data-title="Hvilken version kører stadig?" data-steps="3">
+    <header><span>05 &nbsp; / &nbsp; Fra disk til ny proces</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvilken version kører stadig?</h2>
+    <p>Du ændrer en unit fra testfil til sensor. Følg indstillingen <b>SOURCE</b> gennem tre kopier.</p>
+    <div class="copies"><article><h3>Unit på disk</h3><span data-copy="0"></span></article><article><h3>systemd i hukommelsen</h3><span data-copy="1"></span></article><article><h3>Kørende proces</h3><span data-copy="2"></span></article></div><div class="beat"><div data-at="0">Alle tre bruger testfilen. Hvad ændrer sig, når du gemmer unit-filen?</div><div data-at="1">Kun filen på disken er ændret. En genstart nu kan stadig bruge den gamle indstilling.</div><div data-at="2"><code data-syntax="shell">sudo systemctl daemon-reload</code> genindlæser unit-filer. Den kørende proces beholder sit miljø.</div><div data-at="3"><code data-syntax="shell">sudo systemctl restart sensor-agent</code> stopper og starter servicen. Den nye proces får den nye kilde.</div></div><p class="minor">Ved en ren ændring af filrettigheder er unit-filen uændret. Så kan du springe daemon-reload over.</p>
+  </section>
+
+  <section data-slide id="pi" data-title="Samme agent på Raspberry Pi" data-steps="2">
+    <header><span>06 &nbsp; / &nbsp; Fra testfil til 1-Wire</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Samme agent på Raspberry Pi</h2>
+    <pre data-syntax="shell" data-syntax-theme="dark">ls /sys/bus/w1/devices/28-*/temperature
+sudo -u sensor cat /sys/bus/w1/devices/28-000000000007/temperature</pre><div class="rail" data-route="0 1 2"><div class="track"><i></i><strong>8200</strong></div><div class="station"><b>1-Wire</b><span>temperature</span></div><div class="station"><b>Python</b><span>divider med 1.000</span></div><div class="station"><b>Journal</b><span>8,2 °C</span></div></div><div class="beat"><div data-at="0">Brug en klargjort Pi med systemd, 1-Wire og en tilsluttet DS18B20. Erstat eksempel-id’et med det fundne id.</div><div data-at="1">Kernelens temperature-fil indeholder tusindedele af en grad. Programmet omregner 8200 til 8,2 °C.</div><div data-at="2">Agenten laver et nyt UUID og tidsstempel i UTC ved hver læsning og venter ca. 60 sekunder. Brug en Pi med korrekt ur.</div></div><p class="minor">Ingen sensor? Test filformatet lokalt i øvelsen. En testfil kan ikke påvise en fysisk måling.</p>
+  </section>
+
+  <section data-slide id="opgave" data-title="Byg en logger, der kommer tilbage" data-steps="0">
+    <header><span>07 &nbsp; / &nbsp; Praktisk øvelse · 35–50 min.</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Byg en logger, der kommer tilbage</h2>
+    <div class="columns "><div><h3>På din egen øvemaskine</h3><p>Brug en ren Debian- eller Ubuntu-VM med systemd som PID 1, Python 3, sudo og man-db. Aftal en genstart med din makker.</p>
+<pre data-syntax="shell" data-syntax-theme="dark">ps -p 1 -o comm=
+python3 --version
+man --version</pre>
+<p class="minor">Brug en ledig servicekonto og tomme stier. Arbejd ikke på en delt server.</p></div><div><ol><li>Kør de seks rækker i forgrunden. Stop programmet og aflæs exitstatus.</li><li>Installér agenten som <b>sensor</b>. Påvis automatisk opstart efter boot.</li><li>Fremkald én læsefejl. Find årsag og dokumentér rettelsen.</li><li>Skift kilde. Skriv og åbn din egen man-side.</li></ol><div class="row"><button data-slide-jump="startfiler">Startmateriale</button><button data-slide-jump="aflevering">Afleveringskrav</button><button data-slide-jump="facit">Facit</button></div></div></div>
+  </section>
+
+  <section data-slide id="startfiler" data-title="Start med to filer i en ny mappe" data-steps="0">
+    <header><span>07 &nbsp; / &nbsp; Startmateriale</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Start med to filer i en ny mappe</h2>
+    <div class="columns "><div><p>Gem blokken som <b>readings.csv</b>. Filen afspilles i ring med to sekunders pause. Måletiden står stadig i UTC.</p><pre data-syntax="text" data-syntax-theme="dark">event_id,measured_at,temp_c
+m-101,2026-01-08T08:00:00Z,4.1
+m-102,2026-01-08T08:01:00Z,4.4
+m-103,2026-01-08T08:02:00Z,8.2
+m-104,2026-01-08T08:03:00Z,8.6
+m-105,2026-01-08T08:04:00Z,4.7
+m-106,2026-01-08T08:05:00Z,4.6</pre><p class="minor">Kopiér hele startpakken til en tom mappe via terminalen, eller skriv Python-koden fra de næste to slides.</p></div><div><p class="eyebrow">Kopiér til Bash</p><p>Vælg en pakke, brug Ctrl+C og indsæt i en tom øvemappe. Fuldt facit indeholder også unit og manual.</p>
+<div class="row"><button data-pack="start">Startpakke</button><button data-pack="all">Fuldt facit</button></div>
+<textarea id="package" data-syntax="text" readonly aria-label="Shellkommandoer til de valgte filer" spellcheck="false"></textarea>
+<p class="minor">Ingen installation sker automatisk. Tilpas selv unit og manual.</p></div></div>
+  </section>
+
+  <section data-slide id="python-a" data-title="Læs testfilen én gang ved start" data-steps="1" class="sourcepage">
+    <header><span>07 &nbsp; / &nbsp; agent.py · del 1 af 2</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Læs testfilen én gang ved start</h2>
+    <div class="columns codecol"><div><pre class="source part-a" data-syntax="python" data-syntax-theme="dark">import csv, os, signal, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+source = Path(os.getenv("SOURCE", "readings.csv"))
+replay = source.suffix == ".csv"
+running = True
+
+def stop(signum, frame):
+    global running
+    running = False
+
+signal.signal(signal.SIGINT, stop)
+signal.signal(signal.SIGTERM, stop)
+
+try:
+    if replay:
+        with source.open(newline="") as file:
+            rows = list(csv.DictReader(file))
+        if not rows:
+            raise ValueError("No readings")
+        index = 0</pre></div><div><p class="eyebrow">Bevar indrykningen</p><p>Indsæt begge dele i samme fil. Denne del åbner en CSV-fil og husker rækkerne i en liste.</p>
+<p>En sti uden endelsen <b>.csv</b> vælger sensorgrenen.</p><div class="beat"><div data-at="0">Hvordan håndteres en fil med kun en kolonneoverskrift?</div><div data-at="1">Listen er tom. ValueError sendes videre til fejlbehandlingen i del 2.</div></div><div class="row"><button data-slide-jump="startfiler">Kopiér filerne</button></div></div></div>
+  </section>
+
+  <section data-slide id="python-b" data-title="Skriv målingen og vent på næste" data-steps="1" class="sourcepage">
+    <header><span>07 &nbsp; / &nbsp; agent.py · del 2 af 2</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Skriv målingen og vent på næste</h2>
+    <pre class="source part-b" data-syntax="python" data-syntax-theme="dark">    while running:
+        if replay:
+            row = rows[index]
+            event_id = row["event_id"]
+            measured_at = row["measured_at"]
+            temp_c = float(row["temp_c"])
+            index = (index + 1) % len(rows)
+        else:
+            temp_c = int(source.read_text()) / 1000
+            measured_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            event_id = str(uuid4())
+        print(f"{event_id} {measured_at} {temp_c:.1f} C")
+        for _ in range(20 if replay else 600):
+            if not running:
+                break
+            time.sleep(0.1)
+except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
+    print(f"{type(error).__name__}: {error}", file=sys.stderr)
+    sys.exit(1)
+
+print("stopped")</pre><aside class="edge-note"><b>Efter sidste række</b><p>Hvor peger index efter m-106?</p><p data-from="1">Resten af 6 divideret med 6 er 0. Næste række er m-101.</p></aside>
+  </section>
+
+  <section data-slide id="manual" data-title="Giv næste vagt en lokal manual" data-steps="1">
+    <header><span>07 &nbsp; / &nbsp; sensor-agent.1</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Giv næste vagt en lokal manual</h2>
+    <div class="columns wide"><div><pre class="manpage" data-syntax="text" data-syntax-theme="dark">.TH SENSOR-AGENT 1
+.SH NAME
+sensor-agent \- log temperature readings
+.SH SYNOPSIS
+.B python3 \-u agent.py
+.SH ENVIRONMENT
+.B SOURCE
+defaults to readings.csv in the working directory.
+Replay CSV rows every two seconds.
+For live readings, use a 1-Wire temperature path
+in millidegrees Celsius, sampled every minute.
+.SH EXIT STATUS
+0 on SIGINT or SIGTERM, 1 on input error.
+.SH EXAMPLES
+.nf
+cd /opt/sensor-agent
+SOURCE=readings.csv python3 \-u agent.py
+.fi</pre></div><div><p>Opret <b>sensor-agent.1</b>. Beskriv programmet, variablen SOURCE og en fejl, du faktisk har set.</p>
+<p>Brug <b>.TH</b> til navn og sektion, <b>.SH</b> til overskrifter og <b>.nf</b> til at bevare linjeskift i dit eksempel.</p>
+<pre data-syntax="shell" data-syntax-theme="dark">man -l ./sensor-agent.1</pre>
+<div class="beat"><div data-at="0">Hvilket afsnit hjælper din makker med exit 1?</div><div data-at="1">EXIT STATUS forklarer fejlkoden. Tilføj fx et konkret læsetjek under EXAMPLES. Tryk q for at lukke visningen.</div></div></div></div>
+  </section>
+
+  <section data-slide id="aflevering" data-title="Kan en makker gentage din test?" data-steps="0">
+    <header><span>07 &nbsp; / &nbsp; Aflevering og succeskriterier</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Kan en makker gentage din test?</h2>
+    <div class="rubric"><h3>Aflevér</h3><h3>Sådan ser vi, at det virker</h3>
+<b>Fire filer</b><p>agent.py, readings.csv, sensor-agent.service og din egen sensor-agent.1 kan kopieres til en ren øvemaskine.</p>
+<b>En boot før og efter</b><p>To forskellige boot-id’er, active og enabled samt en frisk journal med m-101 til m-106 i rækkefølge uden manuel start.</p>
+<b>En fejl med bevis</b><p>Vis fejllinje, kommando, exitstatus, mindste rettelse og første vellykkede måling. Forklar behovet for daemon-reload.</p>
+<b>Kilde og hjælp</b><p>Vis sensorstien og værdien i °C. Angiv testfil eller fysisk Pi. Lad makkeren finde exit 1 via man -l.</p></div>
+<div class="row"><button data-slide-jump="startfiler">Tilbage til filerne</button><button data-slide-jump="facit">Sammenlign med facit</button></div>
+  </section>
+
+  <section data-slide id="facit" data-title="Kan du læse alle seks målinger?" data-steps="2">
+    <header><span>08 &nbsp; / &nbsp; Trinvist facit · 1 af 4</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Kan du læse alle seks målinger?</h2>
+    <div class="columns "><div><p>Start i øvemappen. Vent til m-106, tryk Ctrl+C og aflæs straks returværdien i samme shell.</p>
+<pre data-syntax="shell" data-syntax-theme="dark">SOURCE=readings.csv python3 -u agent.py
+# Press Ctrl+C after m-106
+echo $?</pre>
+<p>Forudsig tidspunkt og værdi for m-104 samt programmets exitstatus.</p></div><div><h3>Forventet terminaludsnit</h3><div data-from="1"><pre data-syntax="text" data-syntax-theme="dark">m-101 2026-01-08T08:00:00Z 4.1 C
+m-102 2026-01-08T08:01:00Z 4.4 C
+m-103 2026-01-08T08:02:00Z 8.2 C
+m-104 2026-01-08T08:03:00Z 8.6 C
+m-105 2026-01-08T08:04:00Z 4.7 C
+m-106 2026-01-08T08:05:00Z 4.6 C</pre></div>
+<div data-from="2"><pre data-syntax="text" data-syntax-theme="dark">^Cstopped
+0</pre></div></div></div><div class="beat"><div data-at="0">Brug → til at sammenligne med dine egne linjer.</div><div data-at="1">Målingerne er taget med ét minuts mellemrum. Testen afspiller dem hurtigere.</div><div data-at="2">Flaget fik løkken til at slutte normalt. I journalen ser du målingerne uden terminalens ^C.</div></div>
+  </section>
+
+  <section data-slide id="installer" data-preview="1" data-title="Kan brugeren læse testfilen?" data-steps="2">
+    <header><span>08 &nbsp; / &nbsp; Trinvist facit · 2 af 4</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Kan brugeren læse testfilen?</h2>
+    <p>Brug en frisk øve-VM med ledigt kontonavn og tomme stier. Gem <code data-syntax="text">sensor-agent.service</code> fra eksemplet.</p>
+<div class="cue" data-at="0"><img src="assets/question.webp" alt="Knud spørger om filadgang"><div><b>sensor</b><span>→</span>/opt/sensor-agent<span>→</span>readings.csv</div></div>
+    <div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark">sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin sensor
+sudo install -d -o root -g sensor -m 0750 /opt/sensor-agent
+sudo install -o root -g sensor -m 0640 agent.py readings.csv /opt/sensor-agent/
+sudo -u sensor head -n 2 /opt/sensor-agent/readings.csv</pre></div>
+<div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark">sudo install -m 0644 sensor-agent.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/sensor-agent.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now sensor-agent</pre></div><div class="beat"><div data-at="0">Hvilken rettighed behøver sensor på mappen for at nå filen?</div><div data-at="1">Gruppen har læse- og søgeadgang på mappen samt læseadgang på filerne. Kun root kan ændre dem.</div><div data-at="2">Ret eventuelle fejl fra verify før start. enable --now forbinder unit med boot og starter den med det samme.</div></div><div class="row"><button data-slide-jump="unit">Se unit-filen</button><button data-slide-jump="startfiler">Gå til filerne</button></div>
+  </section>
+
+  <section data-slide id="bevis" data-title="Bevis start uden en åben terminal" data-steps="2">
+    <header><span>08 &nbsp; / &nbsp; Trinvist facit · 3 af 4</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Bevis start uden en åben terminal</h2>
+    <div class="columns "><div><h3>Før og efter boot</h3><p>Gem første boot-id. Genstart kun din egen øve-VM, når arbejdet er gemt. Log ind igen.</p>
+<div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark">cat /proc/sys/kernel/random/boot_id
+# Reboot the lab VM, then reconnect
+cat /proc/sys/kernel/random/boot_id
+systemctl is-active sensor-agent
+systemctl is-enabled sensor-agent
+sudo journalctl -b -u sensor-agent -o cat</pre></div></div><div><h3>Forventet udsnit fra ny boot</h3><div data-from="2"><pre data-syntax="text" data-syntax-theme="dark">active
+enabled
+m-101 2026-01-08T08:00:00Z 4.1 C
+m-102 2026-01-08T08:01:00Z 4.4 C
+m-103 2026-01-08T08:02:00Z 8.2 C</pre><p>Se resten frem til m-106. Skiftet i boot-id beviser en ny opstart. En PID kan genbruges.</p></div></div></div><div class="beat"><div data-at="0">Hvad ville du gemme som bevis ud over en grøn status?</div><div data-at="1">Vent mindst 12 sekunder. Brug q til at forlade journalen, hvis den vises i en tekstlæser.</div><div data-at="2">Filteret -b afgrænser journalen til denne boot. Datoen i selve beskeden er måletid fra testfilen.</div></div>
+  </section>
+
+  <section data-slide id="provoker" data-preview="1" data-title="Genskab og ret læsefejlen" data-steps="2">
+    <header><span>08 &nbsp; / &nbsp; Trinvist facit · 4 af 4</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Genskab og ret læsefejlen</h2>
+    <p>Brug kun øvelsens testfil, mens SOURCE er readings.csv. Hvorfor kræver testen en ny proces?</p>
+<div class="cue" data-at="0"><img src="assets/debugging.webp" alt="Knud undersøger adgangen til filen"><div><b>0600</b><span>→</span>root læser<span>→</span>Hvad med sensor?</div></div>
+    <div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark">sudo chmod 0600 /opt/sensor-agent/readings.csv
+sudo systemctl restart sensor-agent
+sudo journalctl -b -u sensor-agent -n 12 -o cat
+sudo systemctl stop sensor-agent</pre>
+<pre class="errorlog" data-syntax="text" data-syntax-theme="dark">PermissionError: [Errno 13] Permission denied: 'readings.csv'</pre></div>
+<div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark">sudo chmod 0640 /opt/sensor-agent/readings.csv
+sudo systemctl reset-failed sensor-agent
+sudo systemctl start sensor-agent
+sudo journalctl -b -u sensor-agent -n 8 -o cat</pre></div><div class="beat"><div data-at="0">Knud ændrer rettighederne, men m-106 bliver stadig vist. Hvor læser agenten rækkerne fra?</div><div data-at="1">Filen lå i hukommelsen. Ved start åbnes den igen, og gruppen har mistet læseadgang. Find exit 1 i journalen.</div><div data-at="2">Giv gruppen læseadgangen igen. Kontrollér en ny m-101. Unit-filen er uændret.</div></div>
+  </section>
+
+  <section data-slide id="kildeskift" data-title="Skift kilde og kontrollér enheden" data-steps="2">
+    <header><span>08 &nbsp; / &nbsp; Udvidelse · sensor</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Skift kilde og kontrollér enheden</h2>
+    <div class="columns "><div><h3>På øveserveren</h3><p>Efterlign en temperaturfil. Den har ingen .csv-endelse.</p>
+<pre data-syntax="shell" data-syntax-theme="dark">echo 8200 | sudo tee /opt/sensor-agent/raw
+sudo chmod 0644 /opt/sensor-agent/raw</pre>
+<div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark">Environment=SOURCE=/opt/sensor-agent/raw</pre></div></div><div><h3>På Pi’en</h3><p>Installér samme filer og konto. Brug den sti, du har læsetestet som sensor.</p>
+<div data-from="1"><pre class="wrap" data-syntax="shell" data-syntax-theme="dark">Environment=SOURCE=/sys/bus/w1/devices/28-000000000007/temperature</pre></div></div></div><div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark">sudo systemctl daemon-reload
+sudo systemctl restart sensor-agent
+sudo journalctl -b -u sensor-agent -n 6 -o cat</pre></div><div class="beat"><div data-at="0">Vælg ét spor. Ret linje 8 i /etc/systemd/system/sensor-agent.service med sudoedit.</div><div data-at="1">Erstat hele Environment-linjen med din valgte kilde. Brug dit eget sensor-id på Pi’en.</div><div data-at="2">Find UUID, UTC-tid og temperatur. Testfilen giver 8,2 °C. Skift tilbage til readings.csv på samme måde.</div></div>
+  </section>
+
+  <section data-slide id="kilder" data-title="Slå forklaringen op" data-steps="0" class="references">
+    <header><span>Opslag &nbsp; / &nbsp; Primærkilder · kræver net ved åbning</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Slå forklaringen op</h2>
+    <div class="refs"><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Type=" target="_blank" rel="noopener"><img src="assets/ref-service.png" alt="QR til systemd.service"><div><b>systemd.service</b><span>Type=exec · Hvornår er start lykkedes?</span></div></a>
+<a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Process%20Exit%20Codes" target="_blank" rel="noopener"><img src="assets/ref-exec.png" alt="QR til systemd.exec"><div><b>systemd.exec</b><span>Process Exit Codes · 200 og 203</span></div></a>
+<a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--now" target="_blank" rel="noopener"><img src="assets/ref-control.png" alt="QR til systemctl"><div><b>systemctl</b><span>--now · Kør ved aktivering</span></div></a>
+<a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html#-u" target="_blank" rel="noopener"><img src="assets/ref-journal.png" alt="QR til journalctl"><div><b>journalctl</b><span>-u · Afgræns til én unit</span></div></a>
+<a href="https://docs.python.org/3/library/signal.html#signal.signal" target="_blank" rel="noopener"><img src="assets/ref-python.png" alt="QR til Python · signal"><div><b>Python · signal</b><span>signal.signal · Vælg handler</span></div></a>
+<a href="https://manpages.debian.org/bookworm/man-db/man.1.en.html#OPTIONS" target="_blank" rel="noopener"><img src="assets/ref-manual.png" alt="QR til man-db · man(1)"><div><b>man-db · man(1)</b><span>OPTIONS · Find -l, --local-file</span></div></a></div>
+<div class="links"><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#WorkingDirectory=" target="_blank" rel="noopener">Arbejdsmappe</a><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Environment=" target="_blank" rel="noopener">Miljø</a><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#WantedBy=" target="_blank" rel="noopener">Boot</a></div>
+<label>Scan koden eller vælg et link og kopiér adressen til en ny fane.<input class="address" readonly aria-label="Valgt kildeadresse" value="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Type="></label>
+  </section>
+
+  <section data-slide id="mere" data-title="Fordybelse og officielle fagmål" data-steps="0" class="references">
+    <header><span>Opslag &nbsp; / &nbsp; Primærkilder · kræver net ved åbning</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Fordybelse og officielle fagmål</h2>
+    <div class="refs"><a href="https://manpages.debian.org/bookworm/bash/bash.1.en.html#SIGNALS" target="_blank" rel="noopener"><img src="assets/ref-bash.png" alt="QR til Bash · SIGNALS"><div><b>Bash · SIGNALS</b><span>Hvad sender en interaktiv shell videre?</span></div></a>
+<a href="https://docs.kernel.org/w1/slaves/w1_therm.html#description" target="_blank" rel="noopener"><img src="assets/ref-kernel.png" alt="QR til Linux · w1_therm"><div><b>Linux · w1_therm</b><span>Description · Hvilken enhed får du?</span></div></a>
+<a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#daemon-reload" target="_blank" rel="noopener"><img src="assets/ref-reload.png" alt="QR til systemctl"><div><b>systemctl</b><span>daemon-reload · Hvad genindlæses?</span></div></a>
+<a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Restart=" target="_blank" rel="noopener"><img src="assets/ref-restart.png" alt="QR til systemd.service"><div><b>systemd.service</b><span>Restart · Hvornår prøves der igen?</span></div></a>
+<a href="https://lup.dk/notes/2c7a17e5-59cc-490b-973d-46c6cb1fefe1" target="_blank" rel="noopener"><img src="assets/ref-linux.png" alt="QR til 16481 · Linux"><div><b>16481 · Linux</b><span>Server og embedded · 5, 6, 7 og 9</span></div></a>
+<a href="https://lup.dk/notes/dcd54299-895c-4980-a8cc-66a7bd1826bd" target="_blank" rel="noopener"><img src="assets/ref-iot.png" alt="QR til 17683 · IoT"><div><b>17683 · IoT</b><span>Embeddede Linux-systemer · 6</span></div></a></div>
+<div class="links"><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html#KillSignal=" target="_blank" rel="noopener">Stop</a><a href="https://docs.python.org/3/using/cmdline.html#cmdoption-u" target="_blank" rel="noopener">Python · -u</a><a href="https://lup.dk/notes/c44a846a-db90-467c-99a1-6eeb3116c9ac" target="_blank" rel="noopener">LUP · Logs, målinger og fejlfinding</a></div>
+<label>Scan koden eller vælg et link og kopiér adressen til en ny fane.<input class="address" readonly aria-label="Valgt kildeadresse" value="https://manpages.debian.org/bookworm/bash/bash.1.en.html#SIGNALS"></label>
+  </section>
+
+  <section data-slide id="maal" data-title="Hvad kan du nu vise?" data-steps="0">
+    <header><span>Opsamling &nbsp; / &nbsp; H5 · Datatekniker med speciale i programmering</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvad kan du nu vise?</h2>
+    <div class="goals">
+<h3>Afprøvet i serverøvelsen</h3>
+<p><b>16481 · 5</b> Kør Python med en valgt datakilde, og aflæs programmets exitstatus.</p>
+<p><b>16481 · 6</b> Styr processen med systemd. Find, ret og efterprøv en fejl i journalen.</p>
+<p><b>16481 · 9</b> Skriv en man-side, og lad en makker finde betydningen af exit 1.</p>
+<h3>Introduceret på serveren · afprøvet med Pi-udvidelsen</h3>
+<p><b>16481 · 7</b> Kør samme agent på server og Pi. Forklar forskellen i datakilde og adgang.</p>
+<p><b>17683 · 6</b> Tilpas agenten på Pi’en, og påvis en måling fra den tilsluttede sensor.</p></div>
+<div class="row"><button data-slide-jump="aflevering">Se afleveringskrav</button><button data-slide-jump="kilder">Kilder og fagmål</button><button data-slide-jump="slut-boot">Til de tre spørgsmål</button></div>
+  </section>
+
+  <section data-slide id="slut-boot" data-title="Hvem starter loggeren i morgen?" data-steps="1" class="quiz">
+    <header><span>Klassespørgsmål 1 &nbsp; / &nbsp; 3 · svar før næste klik</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvem starter loggeren i morgen?</h2>
+    <div class="columns "><div><div class="bigquote">Du kørte kun <code data-syntax="shell">sudo systemctl start sensor-agent</code>. Unit-filen var disabled, og intet andet starter den. Maskinen genstarter.</div><label for="slut-boot-guess">Dit bud</label><textarea class="guess" id="slut-boot-guess" placeholder="Skriv dit bud, eller svar højt …"></textarea><p class="minor">Tryk Esc for at forlade feltet. Brug → for at se forklaringen.</p></div><div><div data-at="0"><img class="knud" src="assets/question.webp" alt="Knud venter på klassens bud"></div><div class="answer" data-at="1"><h3>Ingen starter den.</h3><p>start virkede i den gamle boot. Tilføj boot-forbindelsen med enable. Brug enable --now, hvis den også skal startes straks. Det forklarer også hullet efter den manuelle terminalstart.</p></div></div></div>
+  </section>
+
+  <section data-slide id="slut-exec" data-title="Hvor skal du lede ved 203/EXEC?" data-steps="1" class="quiz">
+    <header><span>Klassespørgsmål 2 &nbsp; / &nbsp; 3 · svar før næste klik</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvor skal du lede ved 203/EXEC?</h2>
+    <div class="columns "><div><div class="bigquote">Journalen viser <code data-syntax="text">status=203/EXEC</code>. Er det arbejdsmappe, Python-fortolker eller CSV-fil, du undersøger først?</div><label for="slut-exec-guess">Dit bud</label><textarea class="guess" id="slut-exec-guess" placeholder="Skriv dit bud, eller svar højt …"></textarea><p class="minor">Tryk Esc for at forlade feltet. Brug → for at se forklaringen.</p></div><div><div data-at="0"><img class="knud" src="assets/debugging.webp" alt="Knud venter på klassens bud"></div><div class="answer" data-at="1"><h3>Find programmet i ExecStart.</h3><p>Kontrollér stien og retten til at køre /usr/bin/python3. Et mislykket mappeskift giver 200/CHDIR. En ulæselig CSV-fil giver PermissionError fra vores Python-kode og exit 1.</p></div></div></div>
+  </section>
+
+  <section data-slide id="slut-kilde" data-title="Hvorfor viser loggen stadig m-101?" data-steps="1" class="quiz">
+    <header><span>Klassespørgsmål 3 &nbsp; / &nbsp; 3 · svar før næste klik</span><b>Nordic ColdChain &nbsp; / &nbsp; TR-07</b></header>
+    <h2>Hvorfor viser loggen stadig m-101?</h2>
+    <div class="columns "><div><div class="bigquote">Du har ændret SOURCE i unit-filen og kørt daemon-reload. Den gamle proces afspiller stadig testfilen. Hvad mangler du?</div><label for="slut-kilde-guess">Dit bud</label><textarea class="guess" id="slut-kilde-guess" placeholder="Skriv dit bud, eller svar højt …"></textarea><p class="minor">Tryk Esc for at forlade feltet. Brug → for at se forklaringen.</p></div><div><div data-at="0"><img class="knud" src="assets/logs.webp" alt="Knud venter på klassens bud"></div><div class="answer" data-at="1"><h3>Giv den nye proces det nye miljø.</h3><p>Kør <code data-syntax="shell">sudo systemctl restart sensor-agent</code>. Kontrollér en frisk loglinje med UUID og UTC-tid. Nu kan du vise, at loggeren bruger sensorkilden.</p></div></div></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="labs.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

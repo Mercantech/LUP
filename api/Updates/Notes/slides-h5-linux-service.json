@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-26",
+  "title": "Fra kode til kørende service på H5",
+  "description": "Åbn Fra kode til kørende service under Slides, og vælg Prøv simulationen. Luk SSH eller genstart maskinerne, og følg loggerens PID og målinger. Klassen kan også fejlfinde en systemd-service og afprøve eksemplet på en Linux-server eller Raspberry Pi.",
+  "link": { "path": "/slides/h5-linux-service/", "label": "Åbn Fra kode til kørende service" },
+  "after": { "id": "slides-h5-linux-service", "alt": "Proceslinjen viser en afsluttet SSH-proces og en genstartet systemservice med ny PID på en fiktiv gateway." },
+  "authors": ["Mathias"]
+}

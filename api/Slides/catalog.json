@@ -4590,5 +4590,197 @@
       }
     ],
     "cover": "previews/big-data.webp"
+  },
+  {
+    "slug": "h5-linux-service",
+    "title": "Fra kode til kørende service",
+    "subject": "Linux",
+    "level": "H5",
+    "description": "Følg en temperaturlogger fra SSH til systemd på server og Raspberry Pi. Prøv tre simulationer, ret en læsefejl og byg en service med Python, journal og egen man-side.",
+    "keywords": [
+      "systemd",
+      "Python",
+      "SSH",
+      "Knud",
+      "Raspberry Pi",
+      "journalctl",
+      "systemctl",
+      "Linux",
+      "man-db",
+      "Nordic ColdChain",
+      "16481",
+      "17683",
+      "IoT",
+      "WorkingDirectory",
+      "ExecStart",
+      "signaler",
+      "PID"
+    ],
+    "characterSlugs": [
+      "knud"
+    ],
+    "slides": [
+      {
+        "id": "natten",
+        "title": "Fra kode til kørende service",
+        "thumbnail": "previews/natten.webp"
+      },
+      {
+        "id": "forgrund",
+        "title": "Hvor ender det, Python skriver?",
+        "thumbnail": "previews/forgrund.webp"
+      },
+      {
+        "id": "proceslinje",
+        "title": "Hvem måler videre?",
+        "thumbnail": "previews/proceslinje.webp"
+      },
+      {
+        "id": "tur",
+        "title": "Seks målinger på tur T-42",
+        "thumbnail": "previews/tur.webp"
+      },
+      {
+        "id": "kaede",
+        "title": "Følg m-103 fra bil til graf",
+        "thumbnail": "previews/kaede.webp"
+      },
+      {
+        "id": "arbejdsmappe",
+        "title": "Samme kode, forskellig arbejdsmappe",
+        "thumbnail": "previews/arbejdsmappe.webp"
+      },
+      {
+        "id": "signaler",
+        "title": "Hvad sker der, når du trykker Ctrl+C?",
+        "thumbnail": "previews/signaler.webp"
+      },
+      {
+        "id": "unit",
+        "title": "Hvordan starter systemd agenten?",
+        "thumbnail": "previews/unit.webp"
+      },
+      {
+        "id": "exec",
+        "title": "Hvornår er den klar?",
+        "thumbnail": "previews/exec.webp"
+      },
+      {
+        "id": "boot",
+        "title": "Hvad kører nu og ved næste boot?",
+        "thumbnail": "previews/boot.webp"
+      },
+      {
+        "id": "genforsog",
+        "title": "Hvad udløser et nyt forsøg?",
+        "thumbnail": "previews/genforsog.webp"
+      },
+      {
+        "id": "journal",
+        "title": "Tre steder at lede efter spor",
+        "thumbnail": "previews/journal.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Hvor stopper starten?",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "indlaes",
+        "title": "Hvilken version kører stadig?",
+        "thumbnail": "previews/indlaes.webp"
+      },
+      {
+        "id": "pi",
+        "title": "Samme agent på Raspberry Pi",
+        "thumbnail": "previews/pi.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Byg en logger, der kommer tilbage",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "startfiler",
+        "title": "Start med to filer i en ny mappe",
+        "thumbnail": "previews/startfiler.webp"
+      },
+      {
+        "id": "python-a",
+        "title": "Læs testfilen én gang ved start",
+        "thumbnail": "previews/python-a.webp"
+      },
+      {
+        "id": "python-b",
+        "title": "Skriv målingen og vent på næste",
+        "thumbnail": "previews/python-b.webp"
+      },
+      {
+        "id": "manual",
+        "title": "Giv næste vagt en lokal manual",
+        "thumbnail": "previews/manual.webp"
+      },
+      {
+        "id": "aflevering",
+        "title": "Kan en makker gentage din test?",
+        "thumbnail": "previews/aflevering.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Kan du læse alle seks målinger?",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "installer",
+        "title": "Kan brugeren læse testfilen?",
+        "thumbnail": "previews/installer.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Bevis start uden en åben terminal",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "provoker",
+        "title": "Genskab og ret læsefejlen",
+        "thumbnail": "previews/provoker.webp"
+      },
+      {
+        "id": "kildeskift",
+        "title": "Skift kilde og kontrollér enheden",
+        "thumbnail": "previews/kildeskift.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Slå forklaringen op",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "mere",
+        "title": "Fordybelse og officielle fagmål",
+        "thumbnail": "previews/mere.webp"
+      },
+      {
+        "id": "maal",
+        "title": "Hvad kan du nu vise?",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "slut-boot",
+        "title": "Hvem starter loggeren i morgen?",
+        "thumbnail": "previews/slut-boot.webp"
+      },
+      {
+        "id": "slut-exec",
+        "title": "Hvor skal du lede ved 203/EXEC?",
+        "thumbnail": "previews/slut-exec.webp"
+      },
+      {
+        "id": "slut-kilde",
+        "title": "Hvorfor viser loggen stadig m-101?",
+        "thumbnail": "previews/slut-kilde.webp"
+      }
+    ],
+    "cover": "previews/natten.webp"
   }
 ]
