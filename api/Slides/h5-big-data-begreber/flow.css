@@ -1,0 +1,20 @@
+#flow .policy {display:flex; align-items:center; gap:14px}
+#flow .policy>button.primary {margin-left:auto}
+#flow .primary:disabled {background:#496779}
+#flow .arrivals {display:grid; grid-template-columns:repeat(8,1fr); gap:12px; margin:21px 0 16px}
+#flow .arrivals>div {background:#e2edf2; padding:7px; color:#466578; font-size:22px; text-align:center; border-radius:11px}
+#flow .arrivals b {display:block; font-size:28px}
+#flow .arrivals .recent {color:white; background:var(--navy)}
+#flow .arrivals .sent {color:#07574f; background:#d4ede8}
+#flow .journey {display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:24px; font-weight:600; height:93px; position:relative}
+#flow .journey::before {content:""; left:12.5%; right:12.5%; height:5px; background:#88b3bd; position:absolute; top:58px}
+#flow .journey span {position:relative}
+#flow .journey span::after {content:""; position:absolute; height:17px; width:17px; top:52px; left:calc(50% - 8px); background:var(--sea); border-radius:50%}
+#flow .token {position:absolute; top:38px; width:262px; left:calc(50% - 131px); padding:6px; border-radius:8px; z-index:1; color:white; background:var(--navy)}
+#flow .lanes {display:grid; grid-template-columns:1fr 1fr; gap:24px}
+#flow .lanes>div {background:white; border:3px solid transparent; padding:16px 21px; height:208px; border-radius:14px}
+#flow .lanes .chosen {border-color:var(--sea); background:#e2f5ef}
+#flow strong {display:block; font-size:34px; margin-top:3px}
+#flow p {margin:6px 0; font-size:25px}
+#flow .decision {font-size:26px; font-weight:700; color:var(--sea); margin:18px 0 10px}
+#flow .limit {font-size:22px; color:#426073}

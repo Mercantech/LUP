@@ -4415,5 +4415,180 @@
       }
     ],
     "cover": "previews/reinforcement-learning.webp"
+  },
+  {
+    "slug": "h5-big-data-begreber",
+    "title": "Hvornår bliver data til Big Data?",
+    "subject": "Big Data",
+    "level": "H5",
+    "description": "Følg en temperaturmåling fra kølebil til rapport. Beregn flådens datamængde, undersøg fire filformater og afgør, hvornår en forsinket måling bekræfter en alarm.",
+    "keywords": [
+      "20555",
+      "Big Data",
+      "Nordic ColdChain",
+      "volume",
+      "velocity",
+      "variety",
+      "veracity",
+      "value",
+      "Arduino",
+      "Raspberry Pi",
+      "RabbitMQ",
+      "C#",
+      "PostgreSQL",
+      "TimescaleDB",
+      "Grafana",
+      "CSV",
+      "JSONL",
+      "HDF5",
+      "JPEG",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "big-data",
+        "title": "Hvornår bliver data til Big Data?",
+        "thumbnail": "previews/big-data.webp"
+      },
+      {
+        "id": "valg",
+        "title": "Hvad skal chaufføren se nu?",
+        "thumbnail": "previews/valg.webp"
+      },
+      {
+        "id": "kaede",
+        "title": "Følg m-104 fra kølebil til rapport",
+        "thumbnail": "previews/kaede.webp"
+      },
+      {
+        "id": "doegn",
+        "title": "Fra ét minut til et døgn",
+        "thumbnail": "previews/doegn.webp"
+      },
+      {
+        "id": "scale",
+        "title": "Hvor meget fylder et døgn?",
+        "thumbnail": "previews/scale.webp"
+      },
+      {
+        "id": "koe",
+        "title": "Hvornår begynder køen at vokse?",
+        "thumbnail": "previews/koe.webp"
+      },
+      {
+        "id": "spids",
+        "title": "Hvad hvis alle sender på sekund nul?",
+        "thumbnail": "previews/spids.webp"
+      },
+      {
+        "id": "definition",
+        "title": "Er 8,64 GB så Big Data?",
+        "thumbnail": "previews/definition.webp"
+      },
+      {
+        "id": "fem",
+        "title": "Fem spørgsmål til flådens data",
+        "thumbnail": "previews/fem.webp"
+      },
+      {
+        "id": "parser",
+        "title": "Hvad kan en parser læse?",
+        "thumbnail": "previews/parser.webp"
+      },
+      {
+        "id": "sorter",
+        "title": "Hvad er det egentlig, vi sorterer?",
+        "thumbnail": "previews/sorter.webp"
+      },
+      {
+        "id": "kontrakt",
+        "title": "Kan JSON være struktureret?",
+        "thumbnail": "previews/kontrakt.webp"
+      },
+      {
+        "id": "tur",
+        "title": "Hvordan finder vi bilen bag TC-07?",
+        "thumbnail": "previews/tur.webp"
+      },
+      {
+        "id": "regel",
+        "title": "Giver to høje tal altid en alarm?",
+        "thumbnail": "previews/regel.webp"
+      },
+      {
+        "id": "flow",
+        "title": "Hvornår skal vi advare chaufføren?",
+        "thumbnail": "previews/flow.webp"
+      },
+      {
+        "id": "rapport",
+        "title": "Hvordan ændrer dubletten rapporten?",
+        "thumbnail": "previews/rapport.webp"
+      },
+      {
+        "id": "vaerdi",
+        "title": "Hvad er en hurtigere advarsel værd?",
+        "thumbnail": "previews/vaerdi.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Kan den nye flåde følge med?",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "filer",
+        "title": "Læs målingerne og turen",
+        "thumbnail": "previews/filer.webp"
+      },
+      {
+        "id": "python",
+        "title": "Hvordan læser du én linje ad gangen?",
+        "thumbnail": "previews/python.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "Kan en anden efterprøve jeres svar?",
+        "thumbnail": "previews/aflever.webp"
+      },
+      {
+        "id": "facit-filer",
+        "title": "Hvilken tur hører målingen til?",
+        "thumbnail": "previews/facit-filer.webp"
+      },
+      {
+        "id": "facit-tal",
+        "title": "Hvor vokser køen for de 2.400 biler?",
+        "thumbnail": "previews/facit-tal.webp"
+      },
+      {
+        "id": "maal",
+        "title": "Big Data begreber, teknikker og processer",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Hvor kan du undersøge det nærmere?",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "slut-maengde",
+        "title": "Vi halverer intervallet. Hvad sker der?",
+        "thumbnail": "previews/slut-maengde.webp"
+      },
+      {
+        "id": "slut-format",
+        "title": "Fortæller metadata, at døren er åben?",
+        "thumbnail": "previews/slut-format.webp"
+      },
+      {
+        "id": "slut-alarm",
+        "title": "Hvornår ved vi, at reglen er opfyldt?",
+        "thumbnail": "previews/slut-alarm.webp"
+      }
+    ],
+    "cover": "previews/big-data.webp"
   }
 ]

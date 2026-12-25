@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "title": "Undersøg Big Data med en flåde af kølebiler",
+  "description": "Åbn Slides, vælg Big Data og derefter Hvornår bliver data til Big Data? I beregneren kan du ændre antal biler, gætte på datamængden og vælge Beregn. Følg også en forsinket måling fra kølebilen til rapporten.",
+  "link": {
+    "path": "/slides/h5-big-data-begreber/#scale",
+    "label": "Prøv beregneren"
+  },
+  "after": {
+    "id": "slides-h5-big-data-begreber",
+    "alt": "Beregneren viser nyttelast og ekstra trafik for 10.000 fiktive kølebiler med seks sensorer hver."
+  },
+  "authors": ["Mathias"]
+}

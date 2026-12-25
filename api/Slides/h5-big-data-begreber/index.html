@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hvornår bliver data til Big Data?</title>
+    <link rel="stylesheet" href="../shared/base.css">
+    <link rel="stylesheet" href="../shared/components/syntax.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="scale.css">
+    <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<main id="stage">
+    <section data-slide id="big-data" data-title="Hvornår bliver data til Big Data?" data-steps="0">
+        <img src="assets/door.jpg" alt="Fiktivt foto af en kølebil med åben bagdør ved terminalen">
+        <div class="opening">
+            <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Programmering</span></header>
+            <h1>Hvornår bliver<br>data til <em>Big Data?</em></h1>
+            <p>Vi kan åbne én kølebils målinger i et regneark. Hvilken del af løsningen får først problemer, når flåden bliver <strong>10.000 gange større?</strong></p>
+            <div class="route-label">Nordic ColdChain &nbsp; / &nbsp; Fiktiv case</div>
+            <small>Brug → til næste trin og ← til at gå tilbage.</small>
+        </div>
+    </section>
+
+    <section data-slide id="valg" data-title="Hvad skal chaufføren se nu?" data-steps="1">
+        <header><span>Drift · dit første valg</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 02</span></header>
+        <h2>Hvad skal chaufføren se nu?</h2>
+        <p class="lead">Sensor TC-07 sender en måling hvert minut. Chaufføren har få sekunder til at beslutte, om døren skal tjekkes.</p>
+        <div class="sample-line"><span>TR-07</span><span>08.03 UTC</span><strong>8,6 °C</strong><span>Ny måling</span></div>
+        <div class="choices"><button aria-pressed="false" data-option="0"><b>A</b>Gennemsnittet for hele turen</button><button aria-pressed="false" data-option="1"><b>B</b>Den nye måling og minuttet før</button><button aria-pressed="false" data-option="2"><b>C</b>Antal modtagne beskeder</button></div><div class="verdict" data-correct="1"><div data-at="0"><button class="primary" data-slide-step="1">Vis forklaring</button> Vælg først, eller aftal et svar i klassen.</div><div data-at="1"><p class="feedback"></p><b>B.</b> Vi skal kende temperaturen nu og se, om den blev ved med at være høj. Et gennemsnit kan skjule en kort stigning. En besked kan komme flere gange. <button data-slide-step="0">Prøv igen</button></div></div>
+    </section>
+
+    <section data-slide id="kaede" data-title="Følg m-104 fra kølebil til rapport" data-steps="4" data-preview="2">
+        <header><span>Drift, transport og analyse</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 03</span></header>
+        <h2>Følg m-104 fra kølebil til rapport</h2>
+        <p class="lead">Hvem måler, hvem flytter oplysningerne, og hvem bruger dem?</p>
+        <div class="rail">
+            <div class="track"></div><div class="parcel">m-104 &nbsp; 8,6 °C</div>
+            <div class="stop"><strong>Arduino</strong>Måler</div><div class="stop"><strong>Raspberry Pi</strong>Pakker</div><div class="stop"><strong>RabbitMQ</strong>Sætter i kø</div><div class="stop"><strong>C#-service</strong>Kontrollerer</div><div class="stop"><strong>PostgreSQL</strong>Gemmer</div>
+        </div>
+        <div class="explain"><div data-at="0"><b>Drift.</b> Arduino aflæser TC-07 kl. 08.03. Det er måletiden, også hvis nettet er nede.</div><div data-at="1"><b>Drift.</b> Raspberry Pi giver målingen id’et m-104 og pakker id, sensor, måletid og temperatur i en besked.</div><div data-at="2"><b>Transport.</b> RabbitMQ holder beskeden i en kø, til en forbruger henter den. Ventetid ændrer ankomsttiden.</div><div data-at="3"><b>Behandling.</b> En C#-service tjekker id og værdi og vurderer, om chaufføren skal advares.</div><div data-at="4"><b>Analyse.</b> Tidsserien gemmes i PostgreSQL med TimescaleDB. Grafana viser den pr. tur, så driftslederen kan undersøge forløbet.</div></div>
+        <p class="caption">En pipeline forbinder leddene fra indsamling til brug. Her er rollerne fordelt som et designvalg i casen.</p>
+    </section>
+
+    <section data-slide id="doegn" data-title="Fra ét minut til et døgn" data-steps="2">
+        <header><span>Volume · mængde</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 04</span></header>
+        <h2>Fra ét minut til et døgn</h2>
+        <div class="pair">
+            <div><p class="lead">Én bil har seks sensorer. Hver sender én måling i minuttet hele døgnet.</p>
+                <div class="readout"><small data-at="0">Målinger på ét minut</small><small data-at="1">Målinger på ét døgn</small><small data-at="2">Nyttelast på ét døgn</small><strong id="counter">6</strong></div>
+            </div>
+            <div class="calendar" aria-label="Seks sensorer i op til 24 timer"></div>
+        </div>
+        <div class="explain"><div data-at="0">Hvor mange målinger skal vi gemme fra én bil? Regn med 24 timer uden udfald.</div><div data-at="1"><b>6 × 60 × 24 = 8.640 målinger.</b> Hver søjle viser en time. Hvert felt står for én sensors 60 målinger.</div><div data-at="2"><b>8.640 × 100 B = 864.000 B = 0,864 MB.</b> Vi regner med 100 B pr. måling. Det er en antagelse, som vi kan ændre.</div></div>
+    </section>
+
+    <section data-slide id="scale" data-title="Hvor meget fylder et døgn?" data-steps="2" data-preview="1">
+        <header><span>Simulation 01 · volume og velocity</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 05</span></header>
+        <h2>Hvor meget fylder et døgn?</h2>
+        <div class="lab"></div>
+    </section>
+
+    <section data-slide id="koe" data-title="Hvornår begynder køen at vokse?" data-steps="2" data-preview="2">
+        <header><span>Velocity · simulation af jævn trafik</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 06</span></header>
+        <h2>Hvornår begynder køen at vokse?</h2>
+        <p class="lead">10.000 biler × 6 sensorer ÷ 60 s = <b>1.000 målinger/s</b>. Tjenesten kan skrive 800/s. Køen starter tom.</p>
+        <div class="queue"><div><strong>1.000/s</strong>ind</div><div class="buffer"></div><div><strong>800/s</strong>ud</div></div>
+        <div class="legend"><span>Ét felt = 200 målinger</span><b id="waiting"></b></div>
+        <div class="explain"><div data-at="0">Hvad står tilbage efter ét sekund? Hvad sker der efter ét minut?</div><div data-at="1"><b>Efter 1 s</b> er 1.000 − 800 = 200 målinger tilbage. I denne model er det skrivningen, der bremser flåden.</div><div data-at="2"><b>Efter 60 s</b> venter 60 × 200 = 12.000 målinger. En større kø køber tid. Den vedvarende mangel på 200/s kræver mere kapacitet eller lavere tilgang.</div></div>
+    </section>
+
+    <section data-slide id="spids" data-title="Hvad hvis alle sender på sekund nul?" data-steps="2">
+        <header><span>Velocity · simulation af spidsbelastning</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 07</span></header>
+        <h2>Hvad hvis alle sender på sekund nul?</h2>
+        <p class="lead">Samme 60.000 målinger pr. minut. Nu kan vi behandle 1.200/s, og alarmen skal frem inden 5 sekunder fra målingen.</p>
+        <div class="bars"><span>Jævnt fordelt</span><div><i></i><b>1.000/s</b></div><span>Én samlet sending</span><div><i></i><b>60.000 på én gang</b></div></div>
+        <p class="caption">Søjlerne viser restkøen efter behandling. Vi ser bort fra netværkstid og starter med tom kø.</p>
+        <div class="explain"><div data-at="0">Gennemsnittet er under kapaciteten i begge tilfælde. Kan vi så love fem sekunder for enhver måling?</div><div data-at="1"><b>Efter 5 s</b> er 6.000 behandlet i den samlede sending. 54.000 venter stadig. Ved jævn tilgang kan tjenesten følge med.</div><div data-at="2"><b>Efter 50 s</b> er sidste måling behandlet. Fordel afsendelserne, eller lad bilen vurdere alarmen lokalt, hvis det skal gå hurtigere.</div></div>
+    </section>
+
+    <section data-slide id="definition" data-title="Er 8,64 GB så Big Data?" data-steps="1">
+        <header><span>Big Data · NIST SP 1500-1r2</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 08</span></header>
+        <h2>Er 8,64 GB så Big Data?</h2>
+        <p class="lead">En maskine kan klare nattens rapport. Den samme maskine overskrider fristen, når alle målinger kommer på én gang.</p>
+        <div class="choices"><button aria-pressed="false" data-option="0"><b>A</b>Ja, over 8 GB er altid Big Data</button><button aria-pressed="false" data-option="1"><b>B</b>Nej, kun terabyte tæller</button><button aria-pressed="false" data-option="2"><b>C</b>Det afhænger af krav og kapacitet</button></div><div class="verdict" data-correct="2"><div data-at="0"><button class="primary" data-slide-step="1">Vis forklaring</button> Vælg først, eller aftal et svar i klassen.</div><div data-at="1"><p class="feedback"></p><b>C.</b> NIST knytter store datasæt til behovet for en skalerbar arkitektur. Mål mængde, tempo og variation mod kravene. En enkelt langsom skrivning kan måske løses med samlede indsatser. <button data-slide-step="0">Prøv igen</button></div></div>
+    </section>
+
+    <section data-slide id="fem" data-title="Fem spørgsmål til flådens data" data-steps="1" data-preview="1">
+        <header><span>Fem V’er · fagligt overblik</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 09</span></header>
+        <h2>Fem spørgsmål til flådens data</h2>
+        <div class="matrix">
+        <div><strong>Volume</strong><span>Hvor meget skal gemmes?</span><span data-from="1">8,64 GB pr. døgn × 30 = 259,2 GB</span></div>
+        <div><strong>Velocity</strong><span>Hvor hurtigt skal vi reagere?</span><span data-from="1">1.000/s i snit kan dække over en spids.</span></div>
+        <div><strong>Variety</strong><span>Hvilke former møder vi?</span><span data-from="1">Målinger, turdata og et foto af døren.</span></div>
+        <div><strong>Veracity</strong><span>Hvad kan vi stole på?</span><span data-from="1">Kan to beskeder være samme måling?</span></div>
+        <div><strong>Value</strong><span>Hvilken beslutning forbedres?</span><span data-from="1">Tjek døren nu, eller undersøg turen senere.</span></div></div>
+        <p class="caption">Her bruger vi fem arbejdsspørgsmål. NIST fremhæver også <i>variability</i> om skiftende belastning og behandler troværdighed og værdi som analysetemaer.</p>
+    </section>
+
+    <section data-slide id="parser" data-title="Hvad kan en parser læse?" data-steps="7" data-preview="3">
+        <header><span>Simulation 02 · variety</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 10</span></header>
+        <h2>Hvad kan en parser læse?</h2>
+        <div class="tabrow" aria-label="Åbn data"><button data-format="0" data-slide-step="0">CSV</button><button data-format="1" data-slide-step="2">JSON</button><button data-format="2" data-slide-step="4">HDF5</button><button data-format="3" data-slide-step="6">Foto + metadata</button><button data-slide-step="0">Nulstil</button></div>
+        <div class="inspect">
+            <div class="source">
+                <div data-format-view="0"><h3>Samme måling som tabelrække</h3><pre data-syntax="text" data-syntax-theme="dark">event_id,sensor_id,measured_at,<mark>temp_c</mark>
+m-104,TC-07,2027-03-17T08:03:00Z,<mark>8.6</mark></pre><p>Første linje navngiver kolonnerne. Hvilket felt skal konverteres fra tekst til tal?</p></div>
+                <div data-format-view="1"><h3>Samme måling som objekt</h3><pre data-syntax="json" data-syntax-theme="dark">{
+  "event_id": "m-104",
+  "sensor_id": "TC-07",
+  "measured_at": "2027-03-17T08:03:00Z",
+  <mark>"temp_c": 8.6</mark>
+}</pre><p>Kan vi stadig finde temperaturen, hvis nøglerne bytter plads?</p></div>
+                <div data-format-view="2"><h3>truck.h5 &nbsp; / &nbsp; temperaturserie</h3><pre data-syntax="text" data-syntax-theme="dark">TC-07
+└─ temp_c   float64[6]
+   start_utc = 2027-03-17T08:00:00Z
+   interval_s = 60     unit = degC</pre><div class="array"></div><p>Indeks 0 er kl. 08.00. Hvilket element hører til kl. 08.03?</p></div>
+                <div data-format-view="3" class="photo"><img alt="En åben bagdør på kølebilen ved terminalen" src="assets/door.jpg"><pre data-syntax="json" data-syntax-theme="dark"><mark>{"truck_id":"TR-07","captured_at":"2027-03-17T08:03:00Z","camera_id":"rear-1"}</mark></pre></div>
+            </div>
+            <div class="reader"><small>Parserens fund</small><strong></strong><p></p><button class="primary" data-slide-step="1">Aflæs</button></div>
+        </div>
+    </section>
+
+    <section data-slide id="sorter" data-title="Hvad er det egentlig, vi sorterer?" data-steps="1">
+        <header><span>Simulation 02 · sortér eksemplerne</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 11</span></header>
+        <h2>Hvad er det egentlig, vi sorterer?</h2>
+        <p class="caption">Vælg en struktur for hver del. Begrund især forskellen mellem det, kameraet ser, og det, der står om billedet.</p>
+        <div class="sort-list"><div><label for="kind-0">CSV med faste kolonner</label><select id="kind-0"><option value="">Vælg struktur …</option><option>Struktureret</option><option>Semistruktureret</option><option>Ustruktureret</option></select><span></span></div><div><label for="kind-1">JSON med valgfrie felter</label><select id="kind-1"><option value="">Vælg struktur …</option><option>Struktureret</option><option>Semistruktureret</option><option>Ustruktureret</option></select><span></span></div><div><label for="kind-2">HDF5-serien af tal</label><select id="kind-2"><option value="">Vælg struktur …</option><option>Struktureret</option><option>Semistruktureret</option><option>Ustruktureret</option></select><span></span></div><div><label for="kind-3">Motivet på fotoet</label><select id="kind-3"><option value="">Vælg struktur …</option><option>Struktureret</option><option>Semistruktureret</option><option>Ustruktureret</option></select><span></span></div><div><label for="kind-4">Fast kameratabel med id og tid</label><select id="kind-4"><option value="">Vælg struktur …</option><option>Struktureret</option><option>Semistruktureret</option><option>Ustruktureret</option></select><span></span></div></div>
+        <div class="entry"><input type="text" aria-label="Begrund dit valg om fotoet" placeholder="Hvad kan du læse direkte, og hvad kræver fortolkning?" maxlength="180"><button class="primary" data-slide-step="1">Tjek svar</button><button data-reset-sort data-slide-step="0">Nulstil</button></div>
+        <button data-slide-step="0" hidden>Redigér svar</button>
+        <p class="summary" aria-live="polite"></p>
+    </section>
+
+    <section data-slide id="kontrakt" data-title="Kan JSON være struktureret?" data-steps="2">
+        <header><span>Variety · skema og indhold</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 12</span></header>
+        <h2>Kan JSON være struktureret?</h2>
+        <div class="pair compare"><div><h3>Med frivillige felter</h3><pre data-syntax="json" data-syntax-theme="dark">{
+  "sensor_id": "TC-07",
+  "temp_c": 8.6,
+  "extra": { "door": "open" }
+}</pre></div>
+        <div><h3>Efter validering i tjenesten</h3><div class="mapping"><span>sensor_id</span><span>temp_c</span><b data-from="1">TC-07</b><b data-from="1">8.6</b></div><p data-from="2">Manglende temperatur? Markér målingen til kontrol. Et tomt felt og 0 °C har forskellig betydning.</p></div></div>
+        <div class="explain"><div data-at="0">Er filtypen nok til at vælge mellem struktureret og semistruktureret?</div><div data-at="1"><b>Ja, JSON kan følge et fast skema.</b> Her kræver vi tekst i sensor_id og tal i temp_c. De validerede rækker har en fast struktur.</div><div data-at="2"><b>Undersøg aftalen om felterne.</b> Det fleksible objekt kan bære ekstra oplysninger. En JPEG har også en filstruktur, selv om dørens tilstand skal tolkes ud fra motivet.</div></div>
+    </section>
+
+    <section data-slide id="tur" data-title="Hvordan finder vi bilen bag TC-07?" data-steps="2">
+        <header><span>Analyse · Raymond spørger</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 13</span></header>
+        <h2>Hvordan finder vi bilen bag TC-07?</h2>
+        <div class="join"><div><p class="lead">Kan vi nøjes med sensorens id, hvis den flyttes til en anden bil i morgen?</p>
+        <div class="records"><div>m-104 <b>TC-07</b><span>08.03 UTC</span></div><div>T-42 <b>TC-07</b><span>08.00 – 09.00 UTC</span><strong>TR-07</strong></div></div>
+        <pre data-syntax="sql" data-syntax-theme="dark">SELECT r.event_id, t.truck_id
+FROM readings r JOIN trips t
+  ON r.sensor_id = t.sensor_id
+ AND r.measured_at>= t.start_utc
+ AND r.measured_at &lt; t.end_utc;</pre></div>
+        <img src="assets/raymond.webp" alt="Raymond undersøger sammenkoblingen"></div>
+        <div class="explain"><div data-at="0">Peg på de felter, der binder målingen til en bestemt tur.</div><div data-at="1">Først matcher vi TC-07. Den samme sensor kan optræde på flere ture.</div><div data-at="2">Dernæst tjekker vi start ≤ måletid &lt; slut. Kl. 08.03 giver det T-42 og TR-07. Kl. 09.00 tilhører ikke denne tur.</div></div>
+    </section>
+
+    <section data-slide id="regel" data-title="Giver to høje tal altid en alarm?" data-steps="2" data-preview="0">
+        <header><span>Veracity · fiktiv alarmregel</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 14</span></header>
+        <h2>Giver to høje tal altid en alarm?</h2>
+        <p class="lead">Vi kræver to unikke målinger <b>over 8,0 °C</b> fra samme sensor i to på hinanden følgende minutter. Brug måletid i UTC.</p>
+        <div class="timeline"></div>
+        <div class="explain"><div data-at="0">Du modtager m-104 to gange. Hvor mange forskellige minutter har du observeret over grænsen?</div><div data-at="1"><b>Ét minut.</b> Begge beskeder har id m-104. Den anden levering må hverken give en ny observation eller udløse alarm.</div><div data-at="2"><b>Nu kommer m-103.</b> Den blev målt kl. 08.02. Sorteret på måletid opfylder 8,2 og 8,6 °C reglen kl. 08.03. Det ved vi først ved den sene ankomst.</div></div>
+    </section>
+
+    <section data-slide id="flow" data-title="Hvornår skal vi advare chaufføren?" data-steps="8" data-preview="4">
+        <header><span>Simulation 03 · veracity og value</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 15</span></header>
+        <h2>Hvornår skal vi advare chaufføren?</h2>
+        <div class="lab"></div>
+    </section>
+
+    <section data-slide id="rapport" data-title="Hvordan ændrer dubletten rapporten?" data-steps="2" data-preview="2">
+        <header><span>Veracity · kontrollér rapporten</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 16</span></header>
+        <h2>Hvordan ændrer dubletten rapporten?</h2>
+        <div class="pair chart"><div id="plot"></div>
+        <div><small>Andel over 8,0 °C</small><strong id="fraction"></strong><p id="fraction-note"></p></div></div>
+        <div class="explain"><div data-at="0">Tæl de syv leveringer fra m-101 til m-106. Testværdien m-107 er sat til side. Hvorfor er den rå andel misvisende?</div><div data-at="1">Fjern den ekstra m-104 efter id. Den samme varme måling talte før både i tælleren og i nævneren.</div><div data-at="2">Sortér nu på måletid. Andelen ændres ikke, men de to minutter og tidspunktet for alarmen bliver tydelige.</div></div>
+    </section>
+
+    <section data-slide id="vaerdi" data-title="Hvad er en hurtigere advarsel værd?" data-steps="2">
+        <header><span>Value · fiktivt regneeksempel</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 17</span></header>
+        <h2>Hvad er en hurtigere advarsel værd?</h2>
+        <p class="lead">På 100 ture kan hurtige advarsler forhindre tre tab på hver 600 kr. De medfører også 20 forgæves tjek til 40 kr. stykket.</p>
+        <div class="ledger"><div><small>Undgåede tab</small><strong data-from="1">+1.800 kr.</strong></div><div><small>Forgæves tjek</small><strong data-from="1">−800 kr.</strong></div><div><small>Før systemudgifter</small><strong data-from="2">1.000 kr.</strong></div></div>
+        <div class="explain"><div data-at="0">Hvad er gevinsten på de 100 ture, hvis antagelserne holder?</div><div data-at="1">3 × 600 kr. sparet, 20 × 40 kr. brugt. Hvad har vi tilbage til at drive løsningen?</div><div data-at="2"><b>1.000 kr. pr. 100 ture.</b> Koster driften mere, forsvinder den beregnede gevinst. Mål både undgåede tab og falske advarsler i et forsøg.</div></div>
+    </section>
+
+    <section data-slide id="opgave" data-title="Kan den nye flåde følge med?" data-steps="1">
+        <header><span>Værksted · 15 minutter</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 18</span></header>
+        <h2>Kan den nye flåde følge med?</h2>
+        <p class="lead">Læs de to filer på næste slide. Find tur og bil for m-104. Beregn derefter et døgn for <b>2.400 biler med 5 sensorer hver</b>. Hver sensor sender hvert 10. sekund.</p>
+        <div class="spec"><div><b>Nyttelast</b>100 B pr. måling<br>Ét døgn uden udfald</div><div><b>Transport</b>40 B ekstra pr. måling<br>Link på 200.000 B/s</div><div><b>Behandling</b>C#-service på 1.500/s<br>Database på 1.000/s</div></div>
+        <p>Antag jævn trafik, én række pr. måling og en kø uden anden begrænsning. Brug 1 GB = 10⁹ B. Se bort fra indeks, replikering og komprimering.</p>
+        <div class="explain"><div data-at="0">Hvad vil I måle først? Skriv en hypotese, før I regner.</div><div data-at="1"><b>Aflevér</b> et kodeudsnit eller et billede af filresultatet, jeres regnestykke med enheder og en anbefaling med mindst to V’er. Sammenlign alle tre kapaciteter.</div></div>
+    </section>
+
+    <section data-slide id="filer" data-title="Læs målingerne og turen" data-steps="0">
+        <header><span>Værksted · startmateriale</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 19</span></header>
+        <h2>Læs målingerne og turen</h2>
+        <div class="files">
+            <div class="entry"><h3>readings.jsonl</h3><button data-select-file="readings">Markér JSONL</button><button data-load="readings">Åbn fil</button></div>
+            <textarea id="readings" aria-label="readings.jsonl" data-syntax="text" spellcheck="false" wrap="off">{"event_id":"m-101","sensor_id":"TC-07","measured_at":"2027-03-17T08:00:00Z","temp_c":4.1}
+{"event_id":"m-102","sensor_id":"TC-07","measured_at":"2027-03-17T08:01:00Z","temp_c":4.4}
+{"event_id":"m-103","sensor_id":"TC-07","measured_at":"2027-03-17T08:02:00Z","temp_c":8.2}
+{"event_id":"m-104","sensor_id":"TC-07","measured_at":"2027-03-17T08:03:00Z","temp_c":8.6}
+{"event_id":"m-105","sensor_id":"TC-07","measured_at":"2027-03-17T08:04:00Z","temp_c":4.7}
+{"event_id":"m-106","sensor_id":"TC-07","measured_at":"2027-03-17T08:05:00Z","temp_c":4.6}</textarea>
+            <div class="entry"><h3>trips.csv</h3><button data-select-file="trips">Markér CSV</button><button data-load="trips">Åbn fil</button></div>
+            <textarea id="trips" aria-label="trips.csv" data-syntax="text" spellcheck="false" wrap="off">trip_id,truck_id,sensor_id,start_utc,end_utc
+T-42,TR-07,TC-07,2027-03-17T08:00:00Z,2027-03-17T09:00:00Z</textarea>
+            <input id="file" type="file" hidden>
+            <div class="entry"><button class="primary" data-run>Læs begge filer</button><button data-reset-files>Nulstil</button><span>Ret i filerne, eller kopiér med Ctrl+C. Esc slipper feltet.</span></div>
+            <p id="file-result" role="status">Prøv også at ændre sensor-id’et i turen. Kan I stadig placere m-104?</p>
+        </div>
+    </section>
+
+    <section data-slide id="python" data-title="Hvordan læser du én linje ad gangen?" data-steps="1">
+        <header><span>Værksted · alternativ i Python 3</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 20</span></header>
+        <h2>Hvordan læser du én linje ad gangen?</h2>
+        <p class="caption">Gem begge filer som UTF-8 ved siden af programmet. Kør fra samme mappe. JSONL har én JSON-værdi pr. linje.</p>
+        <pre data-syntax="python" data-syntax-theme="dark">import csv, json
+
+with open("trips.csv", encoding="utf-8", newline="") as file:
+    trip = next(csv.DictReader(file))
+with open("readings.jsonl", encoding="utf-8") as file:
+    rows = [json.loads(line) for line in file]
+print(trip["trip_id"], rows[0]["sensor_id"])</pre>
+        <div class="explain"><div data-at="0">Hvad bliver udskrevet med de oprindelige filer? Udvid koden, så den vælger m-104 og kontrollerer sensor og tidsrum.</div><div data-at="1"><code data-syntax="text">T-42 TC-07</code> &nbsp;·&nbsp; Første række i CSV bliver til feltnavne. Hver JSON-linje bliver til et objekt. Brug tidspunkter i UTC, når du sammenligner.</div></div>
+    </section>
+
+    <section data-slide id="aflever" data-title="Kan en anden efterprøve jeres svar?" data-steps="0">
+        <header><span>Værksted · succeskriterier</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 21</span></header>
+        <h2>Kan en anden efterprøve jeres svar?</h2>
+        <div class="checklist"><label><input type="checkbox"><b>01</b><span>Vis m-104 med bil, tur, temperatur og måletid. Forklar, hvordan filerne hænger sammen.</span></label><label><input type="checkbox"><b>02</b><span>Beregn målinger/s, målinger/døgn og GB/døgn. Skriv nettrafikken separat i B/s.</span></label><label><input type="checkbox"><b>03</b><span>Udpeg den første flaskehals med tal og enheder. Beregn, hvor meget der hober sig op på ét minut.</span></label><label><input type="checkbox"><b>04</b><span>Brug mindst to V’er til at begrunde én ændring. Forklar, hvordan I vil teste den.</span></label></div>
+        <div class="entry"><button data-slide-jump="opgave">Se kapaciteter</button><button data-slide-jump="filer">Åbn startdata</button><span>Aflevér jeres kode eller skærmbillede sammen med beregning og begrundelse.</span></div>
+    </section>
+
+    <section data-slide id="facit-filer" data-title="Hvilken tur hører målingen til?" data-steps="2">
+        <header><span>Trinvist facit · 1 af 2</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 22</span></header>
+        <h2>Hvilken tur hører målingen til?</h2>
+        <div class="facit-data"><pre data-syntax="json" data-syntax-theme="dark">{"event_id":"m-104","sensor_id":"TC-07",
+ "measured_at":"2027-03-17T08:03:00Z","temp_c":8.6}</pre><pre data-syntax="text" data-syntax-theme="dark">trip_id,truck_id,sensor_id,start_utc,end_utc
+T-42,TR-07,TC-07,2027-03-17T08:00:00Z,2027-03-17T09:00:00Z</pre></div>
+        <div class="explain"><div data-at="0">Læs først målingen og turen hver for sig. Hvilke værdier skal stemme?</div><div data-at="1"><b>1.</b> m-104 kommer fra TC-07 kl. 08.03 UTC den 17. marts. Temperaturen er 8,6 °C. Sensor-id’et findes også i turfilen.</div><div data-at="2"><b>2.</b> Måletiden ligger fra og med 08.00 til før 09.00 UTC på T-42. Turen placerer målingen i TR-07. Alle seks målinger ligger i samme tidsrum.</div></div>
+    </section>
+
+    <section data-slide id="facit-tal" data-title="Hvor vokser køen for de 2.400 biler?" data-steps="4">
+        <header><span>Trinvist facit · 2 af 2</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 23</span></header>
+        <h2>Hvor vokser køen for de 2.400 biler?</h2>
+        <div class="math"><div><b>Målinger</b><span data-from="1">2.400 × 5 ÷ 10 s = 1.200/s &nbsp; → &nbsp; 103.680.000 pr. døgn</span></div><div><b>Volume</b><span data-from="2">103.680.000 × 100 B = 10.368.000.000 B = 10,368 GB/døgn</span></div><div><b>Transport</b><span data-from="3">1.200 × (100 + 40) B/s = 168.000 B/s &lt; 200.000 B/s</span></div><div><b>Velocity</b><span data-from="4">1.200/s &lt; 1.500/s i tjenesten, men 1.200/s &gt; 1.000/s i databasen.</span></div></div>
+        <div class="explain"><div data-at="0">Start med alle sensorerne. Hvor mange sender i gennemsnit på ét sekund?</div><div data-at="1">Et døgn har 86.400 sekunder. Hvilken størrelse skal vi bruge for at beregne lageret?</div><div data-at="2">Indeks og kopier er udeladt. Hvad koster det at flytte målingerne?</div><div data-at="3">Linket kan følge med i denne model. Hvor mange rækker skal hvert af de næste led kunne behandle?</div><div data-at="4"><b>Databaseskrivningen mangler 200/s.</b> Efter et minut venter 12.000. Prøv at skrive i grupper. Mål, om køen falder ved 1.200/s, og afsæt plads til 10,368 GB/døgn.</div></div>
+    </section>
+
+    <section data-slide id="maal" data-title="Big Data begreber, teknikker og processer" data-steps="0">
+        <header><span>Opsamling · fag 20555</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 24</span></header>
+        <h2>Big Data begreber, teknikker og processer</h2>
+        <div class="goals"><div><b>Mål 1</b><strong>Drift og analyse</strong><span>Følg m-104 gennem køen. Forklar forskellen på en advarsel nu og en rapport om turen.</span><button data-slide-jump="flow">Prøv igen</button></div><div><b>Mål 2</b><strong>Big Data</strong><span>Brug mængde og tempo til at begrunde, hvornår løsningen skal kunne skaleres.</span><button data-slide-jump="scale">Prøv igen</button></div><div><b>Mål 3</b><strong>Struktur</strong><span>Sortér eksemplerne, og begrund forskellen på motiv og metadata.</span><button data-slide-jump="sorter">Prøv igen</button></div><div><b>Mål 4</b><strong>Filformater</strong><span>Læs og sammenkobl CSV og JSONL. HDF5 og JPEG er introduceret i parseren.</span><button data-slide-jump="filer">Prøv igen</button></div></div>
+        <p class="caption">Mål 1–4 er afprøvet i casen. Selvstændig behandling af HDF5 og JPEG er kun introduceret.</p>
+    </section>
+
+    <section data-slide id="kilder" data-title="Hvor kan du undersøge det nærmere?" data-steps="0">
+        <header><span>Fordybelse · primærkilder</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 25</span></header>
+        <h2>Hvor kan du undersøge det nærmere?</h2>
+        <div class="refs"><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-6r2.pdf#page=25" target="_blank" rel="noopener noreferrer">NIST · Reference Architecture, § 3.2–3.3 ↗</a>
+        <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-1r2.pdf#page=20" target="_blank" rel="noopener noreferrer">NIST · Definitions, § 3.1–3.2 ↗</a>
+        <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-1r2.pdf#page=40" target="_blank" rel="noopener noreferrer">NIST · Veracity og Value, § 5.4.1 og 5.4.5 ↗</a>
+        <a href="https://www.rfc-editor.org/rfc/rfc8259#section-4" target="_blank" rel="noopener noreferrer">RFC 8259 · JSON-objekter, § 4 ↗</a>
+        <a href="https://www.rfc-editor.org/rfc/rfc4180#section-2" target="_blank" rel="noopener noreferrer">RFC 4180 · CSV-felter, § 2 ↗</a>
+        <a href="https://support.hdfgroup.org/documentation/hdf5/latest/_h5_d_m__u_g.html" target="_blank" rel="noopener noreferrer">HDF Group · The Abstract Data Model ↗</a>
+        <a href="https://jsonlines.org/" target="_blank" rel="noopener noreferrer">JSON Lines · én værdi pr. linje, pkt. 2 ↗</a>
+        <a href="https://www.rabbitmq.com/docs/reliability#consumer-side" target="_blank" rel="noopener noreferrer">RabbitMQ · Consumers and Data Safety ↗</a>
+        <a href="https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables" target="_blank" rel="noopener noreferrer">TimescaleDB · Understand hypertables ↗</a>
+        <a href="https://lup.dk/notes/498c70d4-46f7-47df-a7af-c1e8b1cfd1bb" target="_blank" rel="noopener noreferrer">LUP · fag 20555, målpind 1–4 ↗</a></div>
+        <p class="caption">I LUP kan du markere en kildeadresse og kopiere den til en ny fane. Kilder kræver net. Tal, kapaciteter, alarmregel og det AI-genererede foto er del af den fiktive case.</p>
+        <input aria-label="Kildeadresse til kopiering" readonly id="url" placeholder="Vælg en kilde for at markere adressen">
+    </section>
+
+    <section data-slide id="slut-maengde" data-title="Vi halverer intervallet. Hvad sker der?" data-steps="1">
+        <header><span>Slutspørgsmål · 1 af 3</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 26</span></header>
+        <h2>Vi halverer intervallet. Hvad sker der?</h2>
+        <p class="lead">10.000 biler med seks sensorer går fra 60 s til 30 s mellem målingerne. Hver måling fylder fortsat 100 B.</p>
+        <div class="choices"><button aria-pressed="false" data-option="0"><b>A</b>Uændret trafik</button><button aria-pressed="false" data-option="1"><b>B</b>Dobbelt så mange målinger pr. sekund</button><button aria-pressed="false" data-option="2"><b>C</b>Halvt så meget lager pr. døgn</button></div><div class="verdict" data-correct="1"><div data-at="0"><button class="primary" data-slide-step="1">Vis forklaring</button> Vælg først, eller aftal et svar i klassen.</div><div data-at="1"><p class="feedback"></p><b>B.</b> 60.000 sensorer ÷ 30 s = 2.000/s. Med uændret størrelse fordobles både tempo og døgnlager til 17,28 GB. Tjek skrivehastigheden igen. <button data-slide-step="0">Prøv igen</button></div></div>
+    </section>
+
+    <section data-slide id="slut-format" data-title="Fortæller metadata, at døren er åben?" data-steps="1">
+        <header><span>Slutspørgsmål · 2 af 3</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 27</span></header>
+        <h2>Fortæller metadata, at døren er åben?</h2>
+        <p class="lead">Et JPEG-billede indeholder bil-id, kamera-id og optagetidspunkt. Vi har endnu ikke undersøgt billedets pixels.</p>
+        <div class="choices"><button aria-pressed="false" data-option="0"><b>A</b>Ja, fordi filen har et skema</button><button aria-pressed="false" data-option="1"><b>B</b>Ja, fordi tidspunktet kendes</button><button aria-pressed="false" data-option="2"><b>C</b>Nej, vi må tolke motivet</button></div><div class="verdict" data-correct="2"><div data-at="0"><button class="primary" data-slide-step="1">Vis forklaring</button> Vælg først, eller aftal et svar i klassen.</div><div data-at="1"><p class="feedback"></p><b>C.</b> Felterne kan koble fotoet til en tur. For at afgøre, om døren er åben, skal vi se på motivet eller have et særskilt felt fra en dørsensor. <button data-slide-step="0">Prøv igen</button></div></div>
+    </section>
+
+    <section data-slide id="slut-alarm" data-title="Hvornår ved vi, at reglen er opfyldt?" data-steps="1">
+        <header><span>Slutspørgsmål · 3 af 3</span><span>Nordic ColdChain &nbsp; / &nbsp; H5 &nbsp; · &nbsp; 28</span></header>
+        <h2>Hvornår ved vi, at reglen er opfyldt?</h2>
+        <p class="lead">Vi modtager m-104, m-104 og så m-103. Hvilken levering bekræfter to unikke målinger over 8,0 °C i to på hinanden følgende minutter?</p>
+        <div class="choices"><button aria-pressed="false" data-option="0"><b>A</b>Første m-104</button><button aria-pressed="false" data-option="1"><b>B</b>Anden m-104</button><button aria-pressed="false" data-option="2"><b>C</b>Den sene m-103</button></div><div class="verdict" data-correct="2"><div data-at="0"><button class="primary" data-slide-step="1">Vis forklaring</button> Vælg først, eller aftal et svar i klassen.</div><div data-at="1"><p class="feedback"></p><b>C.</b> Vi ved det først, når m-103 ankommer. I historikken ligger 8,2 °C kl. 08.02 før 8,6 °C kl. 08.03 UTC. Alarmens måletid er derfor 08.03. <button data-slide-step="0">Prøv igen</button></div></div>
+    </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="sample.js"></script>
+<script src="scale.js"></script>
+<script src="flow.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

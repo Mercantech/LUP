@@ -1,0 +1,20 @@
+#scale .measures {display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:26px; font-weight:600}
+#scale input {width:100%; display:block; font-size:31px; margin-top:7px; padding:8px 16px}
+#scale [aria-invalid=true] {border-color:var(--rust); background:#fff0e3}
+#scale .guess {display:flex; align-items:center; gap:13px; margin:21px 0}
+#scale .guess b {margin-right:auto}
+#scale .scale-result {display:grid; grid-template-columns:1fr 1fr; gap:33px; height:303px}
+#scale .answer {background:var(--navy); color:white; padding:22px 30px; border-radius:14px}
+#scale small {color:#81dfd2}
+#scale strong {display:block; font-size:57px; letter-spacing:-1px; line-height:1.16; margin:7px 0}
+#scale .graphic {display:flex; margin-top:20px; overflow:hidden; border-radius:7px}
+#scale i {text-align:center; font-size:23px; line-height:47px; height:47px; color:var(--navy); font-style:normal; font-weight:700; background:#81dfd2; white-space:nowrap; overflow:hidden}
+#scale i+i {background:#ffc183}
+#scale .key {display:flex; justify-content:space-between; color:#81dfd2; margin-top:6px; font-size:21px}
+#scale .key b+b {color:#ffc183}
+#scale .arithmetic {font-size:27px; padding:4px 10px}
+#scale p {margin:10px 0 16px}
+#scale p:first-child {font-weight:700}
+#scale [role=status] {font-size:26px; font-weight:600; color:var(--sea); margin-top:18px}
+#scale [role=status].error {color:var(--rust)}
+#scale .assumptions {font-size:22px; color:#426073; margin-top:12px}
