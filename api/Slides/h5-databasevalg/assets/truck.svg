@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 580" fill="none">
+  <defs>
+    <linearGradient id="ice" x2=".2" y2="1"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#99dce5"/></linearGradient>
+    <linearGradient id="cab" x2=".3" y2="1"><stop stop-color="#5aebd8"/><stop offset="1" stop-color="#0eafa5"/></linearGradient>
+    <pattern id="ribs" width="17" height="180" patternUnits="userSpaceOnUse"><path d="M8 0v180" stroke="#326f8c" stroke-opacity=".14" stroke-width="2"/></pattern>
+    <g id="wheel"><circle r="50" fill="#081729" stroke="#244462" stroke-width="5"/><circle r="32" fill="#80a9bc"/><circle r="24" fill="#395d7e" stroke="#e1fcff" stroke-width="4"/><circle r="9" fill="#d2e8ec"/><circle r="16" stroke="#8ab6ca" stroke-width="4" stroke-dasharray="4 8.57"/></g>
+    <path id="pine" d="M0 0l-24 47h12l-21 36h23l-31 50h82l-31-50h23L12 47h12Z"/>
+    <path id="branch" d="M0 0V-66M-20-50L0-33L20-50"/>
+  </defs>
+  <circle cx="414" cy="279" r="248" fill="#133650"/>
+  <circle cx="512" cy="130" r="67" fill="#ffb060"/>
+  <path d="M48 348L213 133l97 89L391 90l172 185 60-47 124 146Z" fill="#2a5974"/>
+  <path d="M159 204L213 133l70 65-48-15-22 12-10-25ZM320 205L391 90l89 96-48-28-14 19-28-54-16 38-20-2Z" fill="#add5de"/>
+  <g fill="#1e4b66"><use href="#pine" x="48" y="286"/><use href="#pine" x="693" y="247"/><use href="#pine" x="737" y="309"/></g>
+  <g stroke="#86c8dd" stroke-dasharray="2 12" stroke-linecap="round" stroke-width="3"><path d="M64 150H156M543 70H694M600 95H739M67 125h55"/></g>
+  <ellipse cx="381" cy="488" rx="361" ry="19" fill="#081b31"/>
+  <path d="M22 482H742M135 510H423M486 510H610" stroke="#6099b3" stroke-width="3" stroke-linecap="round"/>
+  <rect x="73" y="382" width="609" height="62" rx="11" fill="#0b1c34"/>
+  <rect x="59" y="207" width="427" height="191" rx="12" fill="url(#ice)" stroke="#d7f8ff" stroke-width="5"/>
+  <rect x="70" y="217" width="405" height="170" fill="url(#ribs)"/>
+  <path d="M62 369H484" stroke="#6ea2b6" stroke-width="4"/>
+  <path d="M72 384H480" stroke="#f8ffff" stroke-width="9" stroke-dasharray="45 7"/>
+  <path d="M84 215V396M456 215V396" stroke="#86b9c9" stroke-width="4"/>
+  <g transform="translate(270 290)" stroke="#15516b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#branch"/><use href="#branch" transform="rotate(60)"/><use href="#branch" transform="rotate(120)"/><use href="#branch" transform="rotate(180)"/><use href="#branch" transform="rotate(240)"/><use href="#branch" transform="rotate(300)"/>
+  </g>
+  <path d="M500 417V240q0-12 12-12H594q30 0 43 23l44 94 9 23v75H500Z" fill="url(#cab)"/>
+  <path d="M522 257H603q12 0 20 17l26 63H522Z" fill="#163751" stroke="#006974" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M615 259l37 80M536 267h57l-46 60h-11Z" fill="#2f5874"/>
+  <rect x="648" y="282" width="21" height="54" rx="7" fill="#0b2038"/>
+  <path d="M498 363H685M519 245V394H543L564 371H651" stroke="#087e82" stroke-width="4"/>
+  <path d="M522 348h29" stroke="#102943" stroke-width="7" stroke-linecap="round"/>
+  <rect x="654" y="377" width="35" height="20" rx="6" fill="#ffce78"/>
+  <rect x="630" y="415" width="70" height="31" rx="6" fill="#91bfc9"/>
+  <rect x="52" y="404" width="37" height="19" rx="4" fill="#ff8758"/>
+  <rect x="306" y="406" width="150" height="49" rx="9" fill="#7092a6"/>
+  <path d="M340 406v49m83-49v49" stroke="#213e57" stroke-width="9"/>
+  <use href="#wheel" x="132" y="431"/><use href="#wheel" x="245" y="431"/><use href="#wheel" x="592" y="431"/>
+  <path d="M108 101h31l49 49v95" stroke="#66ead7" stroke-width="3"/>
+  <circle cx="188" cy="245" r="14" fill="#0d364f" stroke="#60e9cc" stroke-width="5"/>
+  <g font-family="Consolas,monospace" font-size="24" font-weight="bold"><text x="24" y="109" fill="#71edd7">TC-07</text><text x="343" y="439" fill="#0d243d">TR-07</text><text x="305" y="556" fill="#b9dbe6" letter-spacing="3">T-42</text></g>
+</svg>

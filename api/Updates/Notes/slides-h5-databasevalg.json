@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-26",
+  "title": "Hvilken database passer til kølebilen?",
+  "description": "Åbn Den rigtige database i Slides under H5. Vælg Tidsblokke i forsøget om tidsintervaller, og skift starttid. Tryk på Vis kandidater og derefter Vis resultat for at se, hvilke målinger der opfylder begge krav.",
+  "link": { "path": "/slides/h5-databasevalg/", "label": "Åbn Den rigtige database" },
+  "after": { "id": "slides-h5-databasevalg", "alt": "Forsøget med tidsblokke viser tre målinger fra TC-07 blandt otte kandidater." }
+}

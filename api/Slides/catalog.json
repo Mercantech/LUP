@@ -6017,5 +6017,193 @@
       }
     ],
     "cover": "previews/docker-og-containere.webp"
+  },
+  {
+    "slug": "h5-databasevalg",
+    "title": "Den rigtige database",
+    "subject": "Big Data modeller og datamodellering",
+    "level": "H5",
+    "description": "Følg en kølebils temperatur fra sensor til alarm. Afprøv fire datamodeller, undersøg et tidsinterval med forskellige indeks, og se, hvad der går tabt i et gennemsnit. Slut med to SQL-opgaver og et lagervalg for målinger og fotos.",
+    "keywords": [
+      "20556",
+      "databaser",
+      "SQL",
+      "NoSQL",
+      "PostgreSQL",
+      "TimescaleDB",
+      "hypertabel",
+      "tidsserier",
+      "indeks",
+      "objektlager",
+      "dokumenter",
+      "key-value",
+      "kolonnelagring",
+      "geodata",
+      "rådata",
+      "aggregering",
+      "Nordic ColdChain",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "h5-databasevalg",
+        "title": "Den rigtige database",
+        "thumbnail": "previews/h5-databasevalg.webp"
+      },
+      {
+        "id": "dataflow",
+        "title": "Fra kølebil til Grafana",
+        "thumbnail": "previews/dataflow.webp"
+      },
+      {
+        "id": "lager",
+        "title": "Vælg behov og afprøv fire datamodeller",
+        "thumbnail": "previews/lager.webp"
+      },
+      {
+        "id": "relation",
+        "title": "Datamodel for sensor, tur og måling",
+        "thumbnail": "previews/relation.webp"
+      },
+      {
+        "id": "dokument",
+        "title": "Dokument og nøgle-værdi ved sene beskeder",
+        "thumbnail": "previews/dokument.webp"
+      },
+      {
+        "id": "foto",
+        "title": "Fotodata og objektnøgler",
+        "thumbnail": "previews/foto.webp"
+      },
+      {
+        "id": "kolonner",
+        "title": "Rækker eller kolonner ved analyse",
+        "thumbnail": "previews/kolonner.webp"
+      },
+      {
+        "id": "geodata",
+        "title": "Geodata og afstand med PostGIS",
+        "thumbnail": "previews/geodata.webp"
+      },
+      {
+        "id": "overlap",
+        "title": "SQL, NoSQL og overlappende kategorier",
+        "thumbnail": "previews/overlap.webp"
+      },
+      {
+        "id": "leverancer",
+        "title": "Syv leverancer, seks målinger",
+        "thumbnail": "previews/leverancer.webp"
+      },
+      {
+        "id": "alarm",
+        "title": "Alarmreglen på måletid",
+        "thumbnail": "previews/alarm.webp"
+      },
+      {
+        "id": "skema",
+        "title": "Primærnøgle og typer i PostgreSQL",
+        "thumbnail": "previews/skema.webp"
+      },
+      {
+        "id": "indeks",
+        "title": "Hvad koster et ekstra B-træ?",
+        "thumbnail": "previews/indeks.webp"
+      },
+      {
+        "id": "chunks",
+        "title": "Hypertabel og tidsblokke i TimescaleDB",
+        "thumbnail": "previews/chunks.webp"
+      },
+      {
+        "id": "unik",
+        "title": "Unik på tværs af chunks",
+        "thumbnail": "previews/unik.webp"
+      },
+      {
+        "id": "interval",
+        "title": "Afprøv indekser og tidsintervaller",
+        "thumbnail": "previews/interval.webp"
+      },
+      {
+        "id": "plan",
+        "title": "Læs en målt PostgreSQL-plan",
+        "thumbnail": "previews/plan.webp"
+      },
+      {
+        "id": "vinduer",
+        "title": "To minutters vinduer og løbende aggregater",
+        "thumbnail": "previews/vinduer.webp"
+      },
+      {
+        "id": "aggregation",
+        "title": "Genskab alarmen fra rådata eller ét tal",
+        "thumbnail": "previews/aggregation.webp"
+      },
+      {
+        "id": "bevaring",
+        "title": "Bevaring og nye alarmregler",
+        "thumbnail": "previews/bevaring.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Kilder til valg af datalager",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "start",
+        "title": "Startmateriale til PostgreSQL",
+        "thumbnail": "previews/start.webp"
+      },
+      {
+        "id": "opgaver",
+        "title": "Skriv to forespørgsler og kontrollér resultater",
+        "thumbnail": "previews/opgaver.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "Afleveringskrav og succeskriterier",
+        "thumbnail": "previews/aflever.webp"
+      },
+      {
+        "id": "seneste",
+        "title": "Facit i trin · Seneste værdi pr. sensor",
+        "thumbnail": "previews/seneste.webp"
+      },
+      {
+        "id": "maksimum",
+        "title": "Facit i trin · Periodens topværdi",
+        "thumbnail": "previews/maksimum.webp"
+      },
+      {
+        "id": "loesning",
+        "title": "Facit i trin · Lager til målinger og fotos",
+        "thumbnail": "previews/loesning.webp"
+      },
+      {
+        "id": "maal",
+        "title": "H5 · 20556 · Målpind 2, 5 og 9",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "quiz-model",
+        "title": "Spørgsmål 1 · Hvilket opslag?",
+        "thumbnail": "previews/quiz-model.webp"
+      },
+      {
+        "id": "quiz-indeks",
+        "title": "Spørgsmål 2 · Et ekstra indeks?",
+        "thumbnail": "previews/quiz-indeks.webp"
+      },
+      {
+        "id": "quiz-alarm",
+        "title": "Spørgsmål 3 · Kan vi bevise alarmen?",
+        "thumbnail": "previews/quiz-alarm.webp"
+      }
+    ],
+    "cover": "previews/h5-databasevalg.webp"
   }
 ]

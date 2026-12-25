@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Den rigtige database</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interval.css">
+  <link rel="stylesheet" href="aggregate.css">
+</head>
+<body>
+<main id="stage">
+  <header>
+    <img src="assets/pixel-lup.svg" alt="LUP">
+    <strong>H5 <span>/</span> 20556</strong>
+    <span id="chapter"></span>
+    <div id="progress"></div>
+    <span id="counter"></span>
+  </header>
+
+  <section data-slide id="h5-databasevalg" data-title="Den rigtige database" data-chapter="Datatekniker med speciale i programmering" data-steps="1">
+    <div class="opening">
+      <div class="label">Mercantec · Nordic ColdChain · Fiktiv case</div>
+      <h1>Den rigtige<br>database</h1>
+      <p>Driften vil kende seneste temperatur. Analytikeren vil genberegne alle alarmer fra sidste år. <strong>Hvilke data skal vi gemme?</strong></p>
+    </div>
+    <img class="truck" src="assets/truck.svg" alt="Kølebil TR-07 på tur T-42 med sensoren TC-07">
+    <div class="dispatch">
+      <span data-when="0">Giv dit bud, før du går videre.</span>
+      <span data-when="1">Gem målingernes id, sensor, måletid og temperatur. Så kan vi både vælge den nyeste og genafspille året.</span>
+      <div class="trail" aria-label="Målinger i historikken"></div>
+    </div>
+  </section>
+
+  <section data-slide id="dataflow" data-title="Fra kølebil til Grafana" data-chapter="Fra sensor til skærm" data-steps="3">
+    <h2>Hvor bliver målingen til historik?</h2>
+    <p class="lead">Følg m-104 fra kølerummet i TR-07. Alle tider i casen er UTC den 17. marts 2027.</p>
+    <div class="route"></div>
+    <div class="pipeline-note">
+      <p data-when="0"><b>Arduino</b> aflæser TC-07 kl. 08.03. Raspberry Pi giver beskeden et stabilt id og sender den videre.</p>
+      <p data-when="1"><b>RabbitMQ</b> afleverer beskeden til C#-servicen. En besked kan komme igen, fx hvis kvitteringen går tabt.</p>
+      <p data-when="2"><b>C#-servicen</b> kontrollerer id og skriver målingen i en transaktion i PostgreSQL med TimescaleDB. Først efter commit kvitterer den.</p>
+      <p data-when="3"><b>Grafana</b> spørger PostgreSQL efter en serie. Grafen kan tegnes igen, så længe vi bevarer de nødvendige målinger.</p>
+    </div>
+  </section>
+
+  <section data-slide id="lager" data-preview="1" data-title="Vælg behov og afprøv fire datamodeller" data-chapter="Forsøg 1 af 3 · Simulering" data-steps="2">
+    <h2>Hvordan vil du gemme m-104?</h2>
+    <div class="lab" id="store-lab">
+      <div class="tools" role="group" aria-label="Behov"><b>Vi vil se</b>
+        <button data-need="0">Seneste værdi</button><button data-need="1">Sensorens historik</button><button data-need="2">Fotos fra turen</button>
+        <button class="reset" data-slide-step="0">Nulstil</button>
+      </div>
+      <div class="parcel"><b>m-104</b> TC-07 · 08.03 · 8,6 °C <span>Tur T-42 · Ét tilknyttet foto i eksemplet</span></div>
+      <div class="models" role="group" aria-label="Gæt en datamodel"></div>
+      <div class="actions"><div class="feedback" aria-live="polite"></div><button class="primary" data-slide-step="1">Vis lagring</button></div>
+    </div>
+  </section>
+
+  <section data-slide id="relation" data-title="Datamodel for sensor, tur og måling" data-chapter="Relationer · PostgreSQL" data-steps="2">
+    <h2>Hvilken tur hører m-104 til?</h2>
+    <p class="lead">En sensor kan bruges på flere ture. En måling kender kun sin sensor og sin måletid.</p>
+    <div class="relations">
+      <div><h3>readings</h3><span>event_id <b>m-104</b></span><span class="key">sensor_id <b>TC-07</b></span><span class="period">measured_at <b>08:03</b></span></div>
+      <div><h3>sensors</h3><span class="key">sensor_id <b>TC-07</b></span><p>Én sensor har mange målinger og kan optræde på mange ture.</p></div>
+      <div><h3>trips</h3><span>trip_id <b>T-42</b></span><span class="key">sensor_id <b>TC-07</b></span><span class="period">start → end <b>08:00 → 09:00</b></span></div>
+      <svg viewBox="0 0 1456 350" aria-hidden="true">
+        <path data-from="1" d="M398 190 H466 V123 H536 M920 123 H990 V190 H1058"/>
+        <path data-from="2" d="M398 253 H446 V332 H1010 V253 H1058"/>
+      </svg>
+    </div>
+    <div class="note">
+      <p data-when="0">Start med kardinalitet. Hvilket felt forbinder de tre tabeller?</p>
+      <p data-when="1">Følg sensor_id. En kobling alene på TC-07 ville også ramme gårsdagens tur.</p>
+      <p data-when="2">Kræv også start ≤ måletid &lt; slut. Kl. 08.03 rammer T-42. Tillad højst én aktiv tur pr. sensor, ellers kan én måling få to match.</p>
+    </div>
+  </section>
+
+  <section data-slide id="dokument" data-title="Dokument og nøgle-værdi ved sene beskeder" data-chapter="NoSQL · MongoDB og Redis" data-steps="2">
+    <h2>Hvad sker der, når m-103 kommer sent?</h2>
+    <p class="lead">Vi sammenligner ét dokument pr. måling med én nøgle pr. sensor. m-104 er allerede gemt.</p>
+    <div class="pair">
+      <div><h3>MongoDB · dokument</h3>
+        <pre data-syntax="json" data-syntax-theme="dark"><code>{
+  "_id": "m-104",
+  "sensor_id": "TC-07",
+  "measured_at": "2027-03-17T08:03:00Z",
+  "temp_c": 8.6
+}</code></pre>
+        <p>Gem felter, der læses sammen. Brug et indeks på sensor og tid til historikken.</p>
+      </div>
+      <div><h3>Redis · nøgle og værdi</h3>
+        <div class="cache"><b>latest:TC-07</b><span></span></div>
+        <p data-when="0">Hvis vi altid erstatter værdien ved ankomst, hvilken temperatur viser driften så?</p>
+        <p data-when="1">En blind opdatering viser 8,2 °C. Dokumentlageret kan gemme både m-103 og m-104 under hver sit id.</p>
+        <p data-when="2">Sammenlign og skriv atomisk. Opdatér kun ved nyere måletid. Denne nøgle alene kan aldrig afspille en hel tur.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="foto" data-title="Fotodata og objektnøgler" data-chapter="Objektlager · Amazon S3" data-steps="2">
+    <h2>Find billedet af leveringen</h2>
+    <p class="lead">En tur kan have mange fotos. Hvordan henter vi kun det billede, chaufføren vælger?</p>
+    <div class="photo-flow">
+      <div><small>Valgt tur</small><strong>T-42</strong><span>TR-07</span></div>
+      <div><small>PostgreSQL · photos</small><strong>trip_id → T-42</strong><span>object_key</span><code data-syntax="text">T-42/m-104.jpg</code></div>
+      <div><small>S3 · cold-photos</small><div class="photo"><img src="assets/truck.svg" alt="Illustration af et leveringsfoto"></div></div>
+      <b class="packet">T-42</b>
+    </div>
+    <div class="note">
+      <p data-when="0">Tænk i to spørgsmål. Hvilke fotos har turen, og hvor ligger de konkrete bytes?</p>
+      <p data-when="1">Slå T-42 op i photos. En fremmednøgle til trips binder metadata til turen. object_key peger på ét objekt i den valgte bucket.</p>
+      <p data-when="2">Hent objektet med nøglen. Upload og SQL er to skrivninger. Hvis SQL fejler, skal vi genprøve eller rydde det efterladte objekt op.</p>
+    </div>
+  </section>
+
+  <section data-slide id="kolonner" data-title="Rækker eller kolonner ved analyse" data-chapter="Kolonneorienteret lager · ClickHouse" data-steps="2">
+    <h2>Hvilke felter læser årets analyse?</h2>
+    <div class="split">
+      <div class="orientation" aria-label="De samme seks målinger pakket efter rækker eller kolonner"></div>
+      <div>
+        <div class="label">Model af fysisk placering</div>
+        <pre data-syntax="sql" data-syntax-theme="dark"><code>SELECT AVG(temp_c)
+FROM readings;</code></pre>
+        <p data-when="0">Her står hver målings felter sammen. Markér med fingeren de seks tal, forespørgslen bruger.</p>
+        <p data-when="1">Følg tallene, når vi samler hver kolonne for sig. Logisk er det stadig samme tabel med samme SQL.</p>
+        <p data-when="2">Et kolonnelager kan læse temperaturerne uden id-felterne. Det er nyttigt ved brede tabeller og analyse af få kolonner over mange rækker.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="geodata" data-title="Geodata og afstand med PostGIS" data-chapter="Geodata · PostGIS" data-steps="2">
+    <h2>Var bilen ved rampen?</h2>
+    <div class="split">
+      <div class="map">
+        <svg viewBox="0 0 760 470" role="img" aria-label="Syntetisk kort med to positioner, 150 og 300 meter fra rampen">
+          <path fill="#dbe6ea" d="M0 75H760V152H0ZM508 0H578V470H508ZM0 344H760V410H0Z"/>
+          <path stroke="white" stroke-width="5" stroke-dasharray="16 14" d="M0 115H760M545 0V470M0 377H760"/>
+          <circle class="radius" data-from="1" cx="300" cy="235" r="200"/>
+          <path class="distance" data-from="2" d="M300 235H600"/>
+          <circle cx="300" cy="235" r="12" fill="#102942"/>
+          <circle cx="450" cy="235" r="13" fill="#007669"/><circle cx="600" cy="235" r="13" fill="#b93d16"/>
+          <text x="220" y="200">Rampe</text><text x="407" y="283">150 m</text><text x="560" y="198">300 m</text>
+        </svg>
+      </div>
+      <div><div class="label">Syntetiske GPS-punkter</div><h3>Inden for 200 meter</h3>
+        <p>Gem position og rampe som geografiske punkter. Hvilket punkt opfylder afstandskravet?</p>
+        <div data-from="1"><p>Med PostGIS-typen <code data-syntax="sql">geography</code> angives grænsen i meter.</p></div>
+        <p class="answer" data-from="2">ST_DWithin giver sand for 150 m og falsk for 300 m. Vi kan kombinere afstand og tur i PostgreSQL.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="overlap" data-title="SQL, NoSQL og overlappende kategorier" data-chapter="Fra model til teknologi" data-steps="2">
+    <h2>Er en tidsserie også en relation?</h2>
+    <div class="overlap">
+      <div class="hub">PostgreSQL<span>SQL · relationer · nøgler</span></div>
+      <div data-from="1"><b>jsonb</b>Fleksible dokumentfelter til forskelligt sensorudstyr</div>
+      <div data-from="1"><b>PostGIS</b>Positioner og geografiske opslag som udvidelse</div>
+      <div data-from="2"><b>TimescaleDB</b>Rækker opdelt efter tid som udvidelse</div>
+    </div>
+    <div class="note">
+      <p data-when="0">Del valget op. Hvad beskriver data, hvordan spørger vi, og hvordan placeres værdierne?</p>
+      <p data-when="1">PostgreSQL kan både koble tabeller og søge i dokumentfelter. Et behov for JSON er derfor ikke i sig selv en grund til at drive to databaser.</p>
+      <p data-when="2">Ja. Tid beskriver målingernes orden. Tabeller beskriver relationer. Rækker eller kolonner beskriver fysisk lagring. De valg kan kombineres.</p>
+    </div>
+  </section>
+  <section data-slide id="leverancer" data-title="Syv leverancer, seks målinger" data-chapter="Datakvalitet · Simulering" data-steps="2">
+    <h2>Har vi modtaget syv målinger?</h2>
+    <p class="lead">C#-servicen ser beskederne i denne rækkefølge. Peg på dubletten og den forsinkede besked.</p>
+    <div class="rail" aria-label="Leverancer fra RabbitMQ"></div>
+    <div class="note">
+      <p data-when="0">Hvis vi bare tæller beskeder over 8,0 °C, hvad tæller vi så to gange?</p>
+      <p data-when="1">Samme event_id og samme indhold. Tæl m-104 én gang. Hvis indholdet afviger ved samme id, skal konflikten undersøges.</p>
+      <p data-when="2">Sortér på måletid pr. sensor. m-103 falder på plads før m-104. Den sene måling kan ændre en alarm, vi allerede har beregnet.</p>
+    </div>
+  </section>
+
+  <section data-slide id="alarm" data-title="Alarmreglen på måletid" data-chapter="Datakvalitet · Alarmregel" data-steps="2">
+    <h2>Hvornår går alarmen?</h2>
+    <p class="lead">Fiktiv regel · To unikke målinger fra samme sensor i to nabominutter. Begge skal være over 8,0 °C.</p>
+    <div class="chart"></div>
+    <div class="note">
+      <p data-when="0">Vælg først minutterne. Ville to beskeder fra kl. 08.03 være nok?</p>
+      <p data-when="1">m-103 og m-104 ligger begge over grænsen. Kontrollér nu afstanden mellem deres måletider.</p>
+      <p data-when="2">Seks unikke målinger → to overskridelser → én alarm kl. 08.03 UTC. Det er det andet minuts måletid. Detektion kan ske senere.</p>
+    </div>
+  </section>
+
+  <section data-slide id="skema" data-title="Primærnøgle og typer i PostgreSQL" data-chapter="PostgreSQL · Øvelsens tabel" data-steps="2">
+    <h2>Hvad må databasen afvise?</h2>
+    <div class="split">
+      <pre class="schema" data-syntax="sql" data-syntax-theme="dark"><code>SET TIME ZONE 'UTC';
+
+CREATE TEMP TABLE readings (
+  event_id text PRIMARY KEY,
+  sensor_id text NOT NULL,
+  measured_at timestamptz NOT NULL,
+  temp_c numeric(4,1) NOT NULL
+);</code></pre>
+      <div>
+        <div class="label">Én række pr. måling</div>
+        <div class="records"><b>m-104</b><b data-from="1">m-104</b></div>
+        <p data-when="0">Hvad sker der ved endnu en almindelig indsættelse af m-104?</p>
+        <p data-when="1">Primærnøglen afviser dubletten. En service kan håndtere en kendt gentagelse med <code data-syntax="sql">ON CONFLICT DO NOTHING</code>.</p>
+        <p data-when="2">Måletid er et tidspunkt på tværs af tidszoner. Sessionen viser UTC. Temperaturen lagres med én decimal. Ingen af felterne må mangle.</p>
+      </div>
+    </div>
+    <p class="foot">Brug den midlertidige tabel i én PostgreSQL-session. Den forsvinder, når forbindelsen lukkes.</p>
+  </section>
+
+  <section data-slide id="indeks" data-title="Hvad koster et ekstra B-træ?" data-chapter="PostgreSQL · Læsning og skrivning" data-steps="2">
+    <h2>Hvor lander den næste måling?</h2>
+    <pre class="index-sql" data-syntax="sql" data-syntax-theme="dark"><code>CREATE INDEX readings_by_sensor_time
+ON readings (sensor_id, measured_at DESC);</code></pre>
+    <div class="writes">
+      <div><b>Tabellen</b><span>m-102</span><span>m-104</span><span data-from="1">m-103</span></div>
+      <div><b>Primærnøglens indeks</b><span>m-102</span><span data-from="1">m-103</span><span>m-104</span></div>
+      <div><b>Ekstra B-træ · TC-07</b><span>08:03</span><span data-from="2">08:02</span><span>08:01</span></div>
+    </div>
+    <div class="note">
+      <p data-when="0">Forenklet udsnit. Vi indsætter m-103 efter m-104. Hvilke strukturer skal PostgreSQL vedligeholde?</p>
+      <p data-when="1">Tabellen får en række. Primærnøglens unikke indeks får en post, så vi kan finde id’et og opdage gentagelser.</p>
+      <p data-when="2">Det ekstra indeks får også en post. Lighed på sensor og et interval på tid passer til nøglernes orden. Prisen er plads og ekstra arbejde ved skrivning.</p>
+    </div>
+  </section>
+
+  <section data-slide id="chunks" data-preview="1" data-title="Hypertabel og tidsblokke i TimescaleDB" data-chapter="TimescaleDB · Simulering" data-steps="2">
+    <h2>Én hypertabel, flere tidsblokke</h2>
+    <p class="lead">En hypertabel er en PostgreSQL-tabel, som TimescaleDB opdeler i såkaldte chunks. Her bruger vi to minutter pr. blok for at vise princippet.</p>
+    <div class="time-blocks"></div>
+    <div class="note">
+      <p data-when="0">En forsinket m-103 ankommer efter m-104 med måletid 08.02. Hvilken blok får rækken?</p>
+      <p data-when="1">Måletiden bestemmer blokken. Kl. 08.02 er med i den midterste blok, fordi start er inklusiv og slut er eksklusiv.</p>
+      <p data-when="2">Spørg fra 08.02 til før 08.04. De ydre blokke kan udelukkes. Et indeks kan derefter hjælpe med at finde sensoren i den relevante blok.</p>
+    </div>
+  </section>
+
+  <section data-slide id="unik" data-title="Unik på tværs af chunks" data-chapter="TimescaleDB · Nøgler" data-steps="2">
+    <h2>Kan event_id stå alene som nøgle?</h2>
+    <div class="pair">
+      <div>
+        <div class="label">Hypertabel opdelt på measured_at</div>
+        <h3>Samme id, ændret måletid</h3>
+        <div class="collision"><span>m-104 · 08:03</span><span data-from="1">m-104 · 08:04</span></div>
+        <p>En fejl i afsenderen har flyttet den anden besked til næste blok. Hvad opdager en sammensat nøgle?</p>
+      </div>
+      <div>
+        <p data-when="0"><img class="ray" src="assets/thinking.webp" alt="Raymond tænker">Kan vi genbruge øvelsens primærnøgle uændret?</p>
+        <div data-from="1"><h3>Alle opdelingskolonner skal med</h3><p>Et unikt indeks skal her omfatte måletid. Kombinationen af event_id og measured_at er forskellig i de to rækker.</p></div>
+        <p data-from="2" class="answer">Kræver vi globalt unikke id’er, kan vi registrere event_id i en almindelig tabel og skrive målingen i samme transaktion. Undersøg afvigende gentagelser.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="interval" data-title="Afprøv indekser og tidsintervaller" data-chapter="Forsøg 2 af 3 · Simulering" data-steps="2">
+    <h2>Hvor meget skal vi læse?</h2>
+    <div id="range-lab" class="lab"></div>
+  </section>
+
+  <section data-slide id="plan" data-title="Læs en målt PostgreSQL-plan" data-chapter="PostgreSQL · Målt eksekveringsplan" data-steps="2">
+    <h2>Valgte PostgreSQL vores indeks?</h2>
+    <p class="lead">Vi kørte start.sql, oprettede indekset på sensor og tid og opdaterede statistikken. Her er kun de seks målinger fra TC-07.</p>
+    <div class="plan-grid">
+      <pre data-syntax="sql" data-syntax-theme="dark"><code>ANALYZE readings;
+EXPLAIN (ANALYZE, BUFFERS,
+         TIMING OFF, SUMMARY OFF)
+SELECT measured_at, temp_c
+FROM readings
+WHERE sensor_id = 'TC-07'
+  AND measured_at >= '2027-03-17 08:02Z'
+  AND measured_at &lt;  '2027-03-17 08:04Z'
+ORDER BY measured_at;</code></pre>
+      <div>
+        <div class="label">PGlite · PostgreSQL 19.0 · Lokalt</div>
+        <p data-when="0">EXPLAIN viser planen. Med ANALYZE udføres forespørgslen også. Gæt, om seks rækker gør indeksopslag attraktive.</p>
+        <div data-from="1"><h3>Uddrag af målingen</h3>
+          <pre data-syntax="text" data-syntax-theme="dark">Seq Scan on readings
+(actual rows=2.00 loops=1)
+Rows Removed by Filter: 4
+Buffers: local hit=1</pre></div>
+        <p data-when="1">To rækker kom ud af scanningen. Hvor mange blev vurderet?</p>
+        <p data-when="2">To ud og fire frasorteret giver seks. Hele tabellen var lille. Mål igen med en realistisk mængde data og samme filter.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="vinduer" data-title="To minutters vinduer og løbende aggregater" data-chapter="TimescaleDB · Aggregering" data-steps="2">
+    <h2>Hvad skal Grafana læse hver gang?</h2>
+    <p class="lead">Læg TC-07 i faste vinduer på to minutter. Et vindue navngives her efter sin start.</p>
+    <div class="buckets"></div>
+    <div class="note">
+      <p data-when="0">Beregn gennemsnittet i det midterste vindue. Hvilke målinger hører med?</p>
+      <p data-when="1">TimescaleDB-funktionen time_bucket kan gruppere på tid. Gruppér også på sensor, så værdier fra forskellige biler ikke blandes.</p>
+      <p data-when="2">Et kontinuerligt aggregat gemmer beregnede vinduer. En opdateringspolitik skal dække forsinkede målinger. Genberegn ældre vinduer særskilt, hvis data ankommer senere.</p>
+    </div>
+  </section>
+
+  <section data-slide id="aggregation" data-title="Genskab alarmen fra rådata eller ét tal" data-chapter="Forsøg 3 af 3 · Simulering" data-steps="2">
+    <h2>Kan du genskabe alarmen?</h2>
+    <div id="aggregate-lab" class="lab"></div>
+  </section>
+
+  <section data-slide id="bevaring" data-title="Bevaring og nye alarmregler" data-chapter="Fra forsøg til beslutning" data-steps="2">
+    <h2>Kan vi genberegne hele sidste år?</h2>
+    <p class="lead">Ved udgangen af 2027 skal vi kunne genberegne hele 2026. Vi har gemt et års rådata og tre års dagsgennemsnit.</p>
+    <div class="retention">
+      <div><b>År</b><span>2025</span><span>2026</span><span>2027</span></div>
+      <div><b>Dagsgennemsnit</b><span></span></div>
+      <div><b>Råmålinger</b><span></span></div>
+      <div><b>Behov</b><span></span></div>
+    </div>
+    <div class="note">
+      <p data-when="0">Antag hele årsgrænser ved årets slutning. Er et rullende år nok til en ny alarmregel?</p>
+      <p data-when="1">Rådata fra 2026 er væk. Dagsgennemsnit kan hverken vise de enkelte temperaturer eller deres rækkefølge.</p>
+      <p data-when="2">Aftal en konkret frist. Bevar fx hele forrige år og indeværende år med id, sensor og måletid, hvis analysen kræver det. Test, at arkivet kan læses tilbage.</p>
+    </div>
+  </section>
+
+  <section data-slide id="kilder" data-title="Kilder til valg af datalager" data-chapter="Fordybelse · Primærkilder">
+    <h2>Undersøg dit designvalg</h2>
+    <p class="lead">Vælg en kilde. Kopiér den markerede adresse med Ctrl+C eller ⌘C, og åbn den i en ny fane. Kun kilderne kræver net.</p>
+    <div class="sources"></div>
+    <input class="url" readonly aria-label="Kildens webadresse">
+  </section>
+
+  <section data-slide id="start" data-title="Startmateriale til PostgreSQL" data-chapter="Værksted · Forberedelse">
+    <h2>Start med de seks målinger</h2>
+    <div class="files">
+      <div>
+        <div class="tools"><button data-file="start.sql">start.sql</button><button data-file="readings.jsonl">readings.jsonl</button><button data-file="trips.csv">trips.csv</button><button class="primary" id="select-file">Markér alt</button></div>
+        <pre data-syntax="sql" data-syntax-theme="dark" tabindex="0" aria-label="Indhold af valgt fil"></pre>
+      </div>
+      <div><h3>Brug PostgreSQL</h3>
+        <ol><li>Markér start.sql og kopiér med Ctrl+C eller ⌘C.</li><li>Kør hele scriptet én gang i en ny SQL-session.</li><li>Behold forbindelsen åben til begge opgaver.</li></ol>
+        <p>Scriptet indeholder alle seks rækker. JSONL og CSV er til kontrol af model og tur. Du behøver ingen udvidelser.</p>
+        <button data-slide-jump="opgaver">Til opgaverne →</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="opgaver" data-title="Skriv to forespørgsler og kontrollér resultater" data-chapter="Værksted · SQL">
+    <h2>Hvad viser dine forespørgsler?</h2>
+    <p class="lead">Skriv og kør SQL i din egen session. Indtast svarene her. Vi kontrollerer værdierne mod rådata.</p>
+    <div class="tasks">
+      <div><h3>1 · Seneste værdi pr. sensor</h3><p>Returnér sensor, måletid og temperatur. Vælg højeste event_id ved ens tid.</p>
+        <label>Tid for TC-07 <input id="latest-time" placeholder="hh:mm" maxlength="5"></label>
+        <label>Temperatur <input id="latest-value" placeholder="°C" inputmode="decimal"></label>
+        <p class="hint" aria-live="polite"></p>
+      </div>
+      <div><h3>2 · Topværdi i perioden</h3><p>Find maksimum for TC-07 den 17. marts 2027 fra 08.00 til før 08.06 UTC.</p>
+        <label>Højeste temperatur <input id="max-value" placeholder="°C" inputmode="decimal"></label>
+        <p class="hint" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="tools"><button class="primary" id="check-results">Kontrollér svar</button><button id="reset-results">Nulstil</button><button data-slide-jump="start">Se startmateriale</button></div>
+  </section>
+
+  <section data-slide id="aflever" data-title="Afleveringskrav og succeskriterier" data-chapter="Værksted · Design">
+    <h2>Forsvar jeres lagervalg</h2>
+    <p class="lead">Tegn løsningen i makkerpar eller alene. Vis med pile, hvad der skrives, og hvad der læses.</p>
+    <div class="checklist">
+      <div><h3>Aflever</h3><h3>Sådan ser I, om det virker</h3></div>
+      <div><b>To SQL-forespørgsler med resultater</b><span>Én nyeste række pr. sensor. Kun værdier i det halvåbne interval tæller med i toppen.</span></div>
+      <div><b>Datamodel for sensor, tur og foto</b><span>Navngiv nøgler, vis relationer og følg én måling og ét foto hele vejen til deres lager.</span></div>
+      <div><b>Kort begrundelse for begge lagre</b><span>Kobl hvert valg til et opslag og en omkostning. Vis med to serier, hvorfor ét gennemsnit kan skjule en alarm.</span></div>
+    </div>
+    <p class="foot">Gem besvarelsen uden for slides. Sammenlign først med facit, når I har prøvet selv.</p>
+  </section>
+
+  <section data-slide id="seneste" data-title="Facit i trin · Seneste værdi pr. sensor" data-chapter="Facit · PostgreSQL" data-steps="2">
+    <h2>Hvordan kommer den nyeste først?</h2>
+    <div class="solution">
+      <div class="query">
+        <p data-when="0">Angiv de tre sorteringsfelter i den rigtige rækkefølge. Hvad afgør en uafgjort?</p>
+        <pre data-from="1" data-syntax="sql" data-syntax-theme="dark"><code></code></pre>
+        <p data-when="1">Saml rækkerne pr. sensor. Nyeste tid først, derefter højeste id ved lighed.</p>
+        <p data-when="2">DISTINCT ON beholder den første række i hver gruppe. Sensoren står først i både grupperingen og sorteringen.</p>
+      </div>
+      <div class="result"></div>
+    </div>
+    <button data-slide-jump="opgaver">Tilbage til opgaverne</button>
+  </section>
+
+  <section data-slide id="maksimum" data-title="Facit i trin · Periodens topværdi" data-chapter="Facit · PostgreSQL" data-steps="2">
+    <h2>Hvorfor er maksimum ikke den nyeste?</h2>
+    <div class="solution">
+      <div class="query">
+        <p data-when="0">Udpeg først de målinger, som må indgå. Hvilket sammenligningstegn skal bruges ved 08.06?</p>
+        <pre data-from="1" data-syntax="sql" data-syntax-theme="dark"><code></code></pre>
+        <p data-when="1">Filtrér på sensor og tid. Vi udelader slutpunktet, så næste vindue kan begynde ved 08.06 uden overlap.</p>
+        <p data-when="2">MAX vælger den højeste temperatur. Den ligger ved m-104 i rådata. Selve resultatet indeholder kun værdien.</p>
+      </div>
+      <div class="result"></div>
+    </div>
+    <button data-slide-jump="opgaver">Tilbage til opgaverne</button>
+  </section>
+
+  <section data-slide id="loesning" data-title="Facit i trin · Lager til målinger og fotos" data-chapter="Facit · Et muligt design" data-steps="2">
+    <h2>Hvad skal kunne hentes igen?</h2>
+    <div class="design">
+      <div><b>Seneste måling<br>og historik</b><strong data-from="1">PostgreSQL<br>sensor + tid</strong><p data-from="1">Bevar rådata til nye regler. Indekset hjælper med opslag og koster skrivninger. Tilføj TimescaleDB ved behov for tidsopdeling.</p></div>
+      <div><b>Leveringens<br>fotos</b><strong data-from="2">SQL-metadata<br>+ objektlager</strong><p data-from="2">Find objektnøgler på trip_id og hent valgte filer. Kontrollér manglende eller efterladte objekter på tværs af de to lagre.</p></div>
+    </div>
+    <p class="foot" data-when="0">Forklar jeres valg først. Hvilken forespørgsel eller driftsomkostning kunne få jer til at vælge anderledes?</p>
+    <p class="foot" data-when="1">Ved få målinger er en almindelig PostgreSQL-tabel et enkelt udgangspunkt. Mål før I udvider.</p>
+    <p class="foot" data-when="2">Et ekstra lager til en hurtig seneste værdi er kun relevant, hvis målinger af svartiden begrunder det.</p>
+  </section>
+
+  <section data-slide id="maal" data-title="H5 · 20556 · Målpind 2, 5 og 9" data-chapter="Opsamling · H5">
+    <h2>20556 · Big Data modeller og datamodellering</h2>
+    <div class="checklist goals">
+      <div><h3>Mål</h3><h3>Afprøvet i dag</h3><h3>Kun introduceret</h3></div>
+      <div><b>2</b><span>Tegn sensor, måling og tur. Forklar koblingen med nøgle og tidsinterval.</span><span>Hvordan man håndhæver turenes tidsgrænser i databasen.</span></div>
+      <div><b>5</b><span>Afprøv SQL, sammenlign fire modeller og vælg lager til målinger og fotos.</span><span>Kolonnelagring, PostGIS og drift af en TimescaleDB-hypertabel.</span></div>
+      <div><b>9</b><span>Genskab alarmen. Vis med et modeksempel, hvad gennemsnit og maksimum mister.</span><span>Drift af kontinuerlige aggregater og automatisk sletning af rådata.</span></div>
+    </div>
+    <div class="tools"><button data-slide-jump="kilder">Fagets målpinde og kilder</button><span>Nu følger tre spørgsmål. Svar før hvert klik.</span></div>
+  </section>
+
+  <section data-slide id="quiz-model" data-title="Spørgsmål 1 · Hvilket opslag?" data-chapter="Slutspørgsmål 1 af 3 · Datamodel" data-steps="1">
+    <h2>En sensor skifter bil ved middagstid</h2>
+    <div class="quiz">
+      <div><p>Hvordan knytter vi målingen kl. 12.00 til den nye tur, når den gamle slutter præcis kl. 12.00?</p>
+        <button>Brug kun sensorens id</button><button>Brug sensor og start ≤ tid &lt; slut</button><button>Inkludér begge sluttidspunkter</button>
+      </div>
+      <img src="assets/question.webp" alt="Raymond spørger">
+    </div>
+    <div class="note"><p data-when="0">Vælg et svar og forklar det. Tryk frem for at se hvorfor.</p>
+      <p data-when="1">Den gamle tur udelukker 12.00. Den nye inkluderer 12.00. Med samme sensor og ture uden overlap har vi præcis ét match.</p></div>
+  </section>
+
+  <section data-slide id="quiz-indeks" data-title="Spørgsmål 2 · Et ekstra indeks?" data-chapter="Slutspørgsmål 2 af 3 · Lagring" data-steps="1">
+    <h2>Vi skriver ofte og læser sjældent</h2>
+    <div class="quiz">
+      <div><p>Hvad ved vi med sikkerhed, når vi tilføjer et almindeligt B-træ på sensor og tid?</p>
+        <button>Alle forespørgsler bliver hurtigere</button><button>PostgreSQL vælger altid indekset</button><button>Hver indsættelse skal også vedligeholde indekset</button>
+      </div>
+      <img src="assets/thinking.webp" alt="Raymond overvejer prisen">
+    </div>
+    <div class="note"><p data-when="0">Vælg et svar. Brug den målte plan som argument, før du trykker frem.</p>
+      <p data-when="1">En ny række giver også en ny indekspost. På seks rækker valgte PostgreSQL en sekventiel læsning. Mål både læsning og skrivning på realistiske data.</p></div>
+  </section>
+
+  <section data-slide id="quiz-alarm" data-title="Spørgsmål 3 · Kan vi bevise alarmen?" data-chapter="Slutspørgsmål 3 af 3 · Rådata" data-steps="1">
+    <h2>Vi har kun maksimum på 8,6 °C</h2>
+    <div class="quiz">
+      <div><p>Kan vi afgøre, om samme sensor lå over 8,0 °C i to på hinanden følgende minutter?</p>
+        <button>Nej, rækkefølgen og naboens værdi mangler</button><button>Ja, 8,6 er over grænsen</button><button>Ja, hvis vi også får gennemsnittet</button>
+      </div>
+      <img src="assets/eureka.webp" alt="Raymond med en idé">
+    </div>
+    <div class="note"><p data-when="0">Vælg et svar. Giv et modeksempel, før du trykker frem.</p>
+      <p data-when="1">Byt 8,2 og 4,4. Top og gennemsnit er uændrede, men de varme minutter er adskilt. Bevar råmålingerne til genberegning, og udled den seneste værdi til driften.</p></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="../shared/components/table.js"></script>
+<script src="data.js"></script>
+<script src="interval.js"></script>
+<script src="aggregate.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>
