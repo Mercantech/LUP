@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Docker og containere</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="docker-og-containere" data-title="Docker og containere" data-steps="0" class="night">
+    <header><span>Nordic ColdChain</span> Mercantec · Datatekniker med speciale i programmering <b>H5 &nbsp; / &nbsp; 01</b></header>
+
+    <h1>Docker og<br>containere</h1>
+    <p class="question">Servicen virker på din laptop. Hvorfor kan den hverken finde databasen på gatewayen eller huske data efter en ny container?</p>
+    <div class="cover-art">
+      <svg viewBox="0 0 560 560" aria-hidden="true">
+        <circle cx="280" cy="280" r="260" fill="#18455b"/>
+        <circle cx="280" cy="280" r="246" fill="none" stroke="#75dfca" stroke-width="8" stroke-dasharray="2 16"/>
+      </svg>
+      <img src="assets/cold.webp" alt="Knud fryser med halstørklædet om halsen">
+      <div class="sensor">TC-07 <b>8,2 °C</b> <span>08.02 UTC</span></div>
+    </div>
+    <nav><button data-slide-jump="build">01 &nbsp; Byg</button><button data-slide-jump="net">02 &nbsp; Forbind</button><button data-slide-jump="lager">03 &nbsp; Gem</button><button data-slide-jump="start">Øvelse ↗</button><button data-slide-jump="kilder">Kilder</button></nav>
+    <p class="keys">Brug → eller Page Down til næste trin. Klik igen under en bevægelse for at se slutbilledet.</p>
+  </section>
+
+  <section data-slide id="turen" data-title="Hvad skete der i kølebilen TR-07?" data-steps="1">
+    <header><span>Nordic ColdChain</span> T-42 · Fiktiv case <b>H5 &nbsp; / &nbsp; 02</b></header>
+    <h2>Hvad skete der i kølebilen TR-07?</h2>
+    <p class="lead">Sensor TC-07 sender én måling i minuttet til Raspberry Pi’en <b>edge-07</b>.</p>
+    <div class="readings">
+      <svg viewBox="0 0 970 490" role="img" aria-label="Temperatur i grader Celsius den 15. januar 2026 klokken 08.00 til 08.05 UTC">
+        <path d="M56 321H860" class="gridline"/><text x="8" y="330">4°</text>
+        <path d="M56 213H860" class="gridline"/><text x="8" y="222">6°</text>
+        <path d="M56 105H860" class="gridline"/><text x="8" y="114">8°</text>
+        <polyline points="100,315.6 260,299.4 420,94.20000000000005 580,72.60000000000002 740,283.2 900,288.6" class="series"/>
+        <g transform="translate(100 315.6)"><circle r="11"/><text y="-25">4,1</text><text class="event" y="104.39999999999998">m-101</text><text y="141.39999999999998">08.00</text></g>
+        <g transform="translate(260 299.4)"><circle r="11"/><text y="-25">4,4</text><text class="event" y="120.60000000000002">m-102</text><text y="157.60000000000002">08.01</text></g>
+        <g transform="translate(420 94.20000000000005)"><circle r="11"/><text y="-25">8,2</text><text class="event" y="325.79999999999995">m-103</text><text y="362.79999999999995">08.02</text></g>
+        <g transform="translate(580 72.60000000000002)"><circle r="11"/><text y="-25">8,6</text><text class="event" y="347.4">m-104</text><text y="384.4">08.03</text></g>
+        <g transform="translate(740 283.2)"><circle r="11"/><text y="-25">4,7</text><text class="event" y="136.8">m-105</text><text y="173.8">08.04</text></g>
+        <g transform="translate(900 288.6)"><circle r="11"/><text y="-25">4,6</text><text class="event" y="131.39999999999998">m-106</text><text y="168.39999999999998">08.05</text></g>
+        <circle class="focusPoint" r="21" cx="420" cy="94.20000000000005" data-from="1"/>
+      </svg>
+      <aside><div class="tag">15. januar 2026 · UTC</div>
+        <p data-at="0">Hvilket event vil du følge, hvis du skal finde den første måling over 8 °C?</p>
+        <div data-from="1"><b class="big">m-103</b><p>08.02 UTC · 8,2 °C</p><p>Samme <code data-syntax="sql">event_id</code> skal kunne findes i databasen efter en udskiftning.</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section data-slide id="hypotese" data-title="Hvor begynder du at lede?" data-steps="1" class="choice">
+    <header><span>Nordic ColdChain</span> Fejlsøgning · Første bud <b>H5 &nbsp; / &nbsp; 03</b></header>
+    <h2>Hvor begynder du at lede?</h2>
+    <div class="quiz">
+      <div><p class="lead">C#-processen i <b>ingest</b> skriver denne fejl, mens databasen kører i en anden container.<pre data-syntax="text">Connection refused: localhost:5432</pre></p>
+        <div class="answers" role="group" aria-label="Dit bud">
+          <button data-answer="0" data-correct><b>A</b>Tjek afsenderens netværk</button>
+          <button data-answer="1"><b>B</b>Hent samme image igen</button>
+          <button data-answer="2"><b>C</b>Gør processen til root</button>
+        </div>
+      </div>
+      <img class="knud" src="assets/debugging.webp" alt="Knud Kernal">
+    </div>
+    <div class="reveal" data-at="0"><button data-slide-step="1" class="primary">Vis forklaring</button><span>Giv dit bud først. Brug knapperne eller svar højt.</span></div>
+    <div class="note" data-at="1" aria-live="polite"><strong>A · Start ved afsenderen.</strong> Her svarer ingen på port 5432 hos ingest selv. Et nyt image eller flere rettigheder flytter ikke forbindelsen til db. <button data-reset>Nulstil</button></div>
+  </section>
+
+  <section data-slide id="ruten" data-title="Følg m-103 fra sensor til graf" data-steps="5" data-preview="3">
+    <header><span>Nordic ColdChain</span> T-42 · Målingens vej <b>H5 &nbsp; / &nbsp; 04</b></header>
+    <h2>Følg m-103 fra sensor til graf</h2>
+    <div class="route diagram">
+      <div class="stops">
+        <div data-current="0"><strong>Arduino</strong><span>TC-07</span></div>
+        <div data-current="1"><strong>Raspberry Pi</strong><span>edge-07</span></div>
+        <div data-current="2"><strong>RabbitMQ</strong><span>kø</span></div>
+        <div data-current="3"><strong>C#</strong><span>ingest</span></div>
+        <div data-current="4"><strong>PostgreSQL</strong><span>TimescaleDB</span></div>
+        <div data-current="5"><strong>Grafana</strong><span>graf</span></div>
+      </div>
+      <div class="track"><span class="parcel">m-103</span></div>
+      <div class="caption">
+        <span data-at="0">Arduino aflæser TC-07. Vi følger målingen på 8,2 °C.</span>
+        <span data-at="1">Gatewayen knytter tid, tur og et stabilt event-id til målingen.</span>
+        <span data-at="2">Gatewayen sender beskeden til en kø i RabbitMQ.</span>
+        <span data-at="3">C#-servicen læser beskeden og validerer felterne.</span>
+        <span data-at="4">Servicen gemmer rækken i PostgreSQL med TimescaleDB og kvitterer derefter for beskeden.</span>
+        <span data-at="5">Grafana spørger databasen. Det samme event vises nu som et punkt på kurven.</span>
+      </div>
+    </div>
+    <div class="note">I øvelsen erstatter vi køen med seks faste events og bruger almindelig PostgreSQL. Du kan nøjes med din laptop.</div>
+  </section>
+
+  <section data-slide id="isolation" data-title="Hvem ejer kernen?" data-steps="2" data-preview="1">
+    <header><span>Nordic ColdChain</span> Linux · Isolation <b>H5 &nbsp; / &nbsp; 05</b></header>
+    <h2>Hvem ejer kernen?</h2>
+    <p class="lead">Følg den samme C#-opgave i tre mulige kørselsmiljøer.</p>
+    <div class="machines diagram">
+      <div data-current="0"><b>Almindelig proces</b><span>Værtens brugermiljø</span></div>
+      <div data-current="1"><b>Linux-container</b><span>Isoleret procesrum og net</span></div>
+      <div data-current="2"><b>Virtuel maskine</b><span>Gæstens egen Linux-kerne</span></div>
+      <strong class="runtime parcel">dotnet Ingest.dll</strong>
+      <strong class="kernel">Værtens Linux-kerne</strong><strong class="vm">Hypervisor</strong>
+    </div>
+    <div class="note">
+      <span data-at="0">En proces kører med en bruger, åbne filer og en PID. Den beder kernen om fx at åbne en netværksforbindelse.</span>
+      <span data-at="1">Namespaces afgrænser, hvad processen ser. Cgroups kan sætte grænser for CPU og hukommelse. Processen bruger stadig værtens kerne.</span>
+      <span data-at="2">En VM starter sit eget operativsystem. På Windows og macOS kører Docker Desktop typisk Linux-containerne i en Linux-VM.</span>
+    </div>
+  </section>
+
+  <section data-slide id="lag" data-title="Ét image kan starte flere containere" data-steps="3" data-preview="2">
+    <header><span>Nordic ColdChain</span> Linux · Filsystem <b>H5 &nbsp; / &nbsp; 06</b></header>
+    <h2>Ét image kan starte flere containere</h2>
+    <div class="split">
+      <div class="layers diagram">
+        <div class="writes"><b data-from="1">A · <span data-at="1">tomt</span><span data-from="2">/tmp/last.json</span></b><b data-from="3">B · tomt</b></div>
+        <div class="layer app">Ingest.dll + Npgsql</div>
+        <div class="layer">.NET runtime</div>
+        <div class="layer">Linux-brugermiljø</div>
+      </div>
+      <div class="explain">
+        <div class="tag">Forenklet lagmodel</div>
+        <h3 data-at="0">Image</h3><h3 data-at="1">Opret A</h3><h3 data-at="2">Skriv i A</h3><h3 data-at="3">Opret B</h3>
+        <p data-at="0">Docker samler skrivebeskyttede fillag og konfiguration. Der kører endnu ingen proces.</p>
+        <p data-at="1">A får sit eget skrivbare lag oven på de fælles filer. Ved start kører kommandoen fra imaget.</p>
+        <p data-at="2">Processen gemmer en kopi af m-103 i en midlertidig fil. Imagefilerne ændrer sig ikke.</p>
+        <p data-at="3">B ser de samme imagefiler, men får et nyt skrivbart lag. Filen fra A er usynlig for B.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="dockerfile" data-title="Hvad flytter med fra byggefasen?" data-steps="3" data-preview="2">
+    <header><span>Nordic ColdChain</span> Byg · Dockerfile <b>H5 &nbsp; / &nbsp; 07</b></header>
+    <h2>Hvad flytter med fra byggefasen?</h2>
+    <div class="split">
+      <pre class="console" data-syntax="dockerfile" data-syntax-theme="dark"><mark data-current="0">FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY Ingest.csproj .
+RUN dotnet restore</mark>
+<mark data-current="1">COPY Program.cs .
+RUN dotnet publish -c Release --no-restore -o /out</mark>
+
+<mark data-current="2">FROM mcr.microsoft.com/dotnet/runtime:10.0
+WORKDIR /app
+COPY --from=build /out .</mark>
+<mark data-current="3">USER app
+ENTRYPOINT ["dotnet", "Ingest.dll"]</mark></pre>
+      <div class="explain">
+        <div class="tag">To stadier</div>
+        <div class="artifact"><span>SDK</span><strong class="parcel" data-from="1">/out</strong><span>Runtime</span></div>
+        <p data-at="0">SDK’et henter NuGet-pakker ud fra projektfilen. Hvorfor venter vi med Program.cs?</p>
+        <p data-at="1">En kodeændring kan genbruge de hentede pakker. Nu kompilerer vi til /out.</p>
+        <p data-at="2">Et nyt FROM starter et selvstændigt stadie. Vi kopierer resultatet til /app. SDK’et bliver tilbage.</p>
+        <p data-at="3">Brugeren app kører dotnet uden root. Når programmet slutter, stopper containeren.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="platform" data-title="Samme tag på to processorer" data-steps="2" data-preview="1">
+    <header><span>Nordic ColdChain</span> Registry · Platforme <b>H5 &nbsp; / &nbsp; 08</b></header>
+    <h2>Samme tag på to processorer</h2>
+    <p class="lead">Et registry opbevarer images. Tagget <b>ingest:v2</b> peger her på et indeks med to Linux-varianter.</p>
+    <div class="registry diagram">
+      <div class="manifest"><strong>ingest:v2</strong><span>Indeks</span></div>
+      <svg viewBox="0 0 1400 320" aria-hidden="true"><path d="M300 160H440V81H586M440 160V239H586M900 81H1050M900 239H1050"/></svg>
+      <div class="variants"><div data-current="1">linux/amd64</div><div data-current="2">linux/arm64</div></div>
+      <div class="hosts"><div>x86-64 · laptop</div><div>ARM64 · edge-07</div></div>
+      <b class="dot"></b>
+    </div>
+    <div class="note">
+      <span data-at="0">Hvilket manifest og hvilke lag skal Docker hente til hver maskine?</span>
+      <span data-at="1">Laptoppen vælger amd64. Manifestet henviser til konfiguration og lag med indholdsbaserede id’er, kaldet digests.</span>
+      <span data-at="2">Pi’en med 64-bit Linux vælger arm64. Et tag kan flyttes. Gem indeksets digest for at kunne hente samme udgave igen.</span>
+    </div>
+  </section>
+
+  <section data-slide id="build" data-title="Hvor brydes cachen?" data-steps="2" class="lab" data-preview="1">
+    <header><span>Nordic ColdChain</span> Simulation 01 · BuildKit <b>H5 &nbsp; / &nbsp; 09</b></header>
+    <h2>Hvor brydes cachen?</h2>
+    <div class="toolbar">
+      <span>Ændr</span><button data-edit="code">Program.cs</button><button data-edit="package">Npgsql</button>
+      <span>Mål</span><button data-arch="amd64">x86-64</button><button data-arch="arm64">ARM64</button><button data-reset>Nulstil</button>
+    </div>
+    <div class="build-grid">
+      <div class="build-list diagram" data-syntax-theme="dark">
+        <div><code data-syntax="dockerfile">FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build</code><b></b></div>
+        <div><code data-syntax="dockerfile">COPY Ingest.csproj .</code><b></b></div>
+        <div><code data-syntax="dockerfile">RUN dotnet restore</code><b></b></div>
+        <div><code data-syntax="dockerfile">COPY Program.cs .</code><b></b></div>
+        <div><code data-syntax="dockerfile">RUN dotnet publish -c Release --no-restore -o /out</code><b></b></div>
+        <div><code data-syntax="dockerfile">FROM mcr.microsoft.com/dotnet/runtime:10.0</code><b></b></div>
+        <div><code data-syntax="dockerfile">COPY --from=build /out .</code><b></b></div>
+      </div>
+      <div class="build-out">
+        <b class="change"></b>
+        <div><small>Lokalt image</small><strong class="image-id"></strong></div>
+        <div><small>Kørende container</small><strong class="container-id"></strong></div>
+        <div class="actions"><button class="primary" data-act="build">Byg image</button><button data-act="replace">Erstat</button></div>
+      </div>
+    </div>
+    <div class="note result" aria-live="polite"></div>
+  </section>
+
+  <section data-slide id="compose" data-title="Hvad deler de to services?" data-steps="2" data-preview="1">
+    <header><span>Nordic ColdChain</span> Compose · Konfiguration <b>H5 &nbsp; / &nbsp; 10</b></header>
+    <h2>Hvad deler de to services?</h2>
+    <div class="split">
+      <pre class="console" data-syntax="yaml" data-syntax-theme="dark">services:
+  <mark data-current="0">ingest:
+    build: .
+    environment:
+      DB_HOST: localhost</mark>
+  <mark data-current="1">db:
+    image: postgres:17</mark>
+    <mark data-current="2">volumes:
+      - readings:/var/lib/postgresql/data
+volumes:
+  readings:</mark></pre>
+      <div class="explain">
+        <div class="tag">docker-compose.yml · Uddrag</div>
+        <h3 data-at="0">Byg lokalt</h3><h3 data-at="1">Fælles netværk</h3><h3 data-at="2">Eget datalager</h3>
+        <p data-at="0">Compose læser opskriften i den aktuelle mappe. DB_HOST bliver en miljøvariabel i den nye proces. Kan du se fejlen?</p>
+        <p data-at="1">Compose henter et databaseimage efter behov. Begge services er på projektets standardnet og kan slå hinandens navne op.</p>
+        <p data-at="2">Kun db monterer det navngivne volume readings på PostgreSQL 17’s datasti. Ingest går via TCP.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="net" data-title="Hvor ender forbindelsen?" data-steps="3" class="lab">
+    <header><span>Nordic ColdChain</span> Simulation 02 · TCP <b>H5 &nbsp; / &nbsp; 11</b></header>
+    <h2>Hvor ender forbindelsen?</h2>
+    <div class="toolbar">
+      <span>Fra</span><button data-origin="app">ingest</button><button data-origin="host">Værten</button>
+      <span>Til</span><button data-target="local">localhost:5432</button><button data-target="service">db:5432</button><button data-target="port">127.0.0.1:15432</button><button data-reset>Nulstil</button>
+    </div>
+    <div class="netmap diagram">
+      <svg viewBox="0 0 1450 356" aria-hidden="true"><path class="route-path"/></svg>
+      <div class="bridge">Compose-netværk</div>
+      <div class="node host">Værten<small>psql</small></div>
+      <div class="node port">127.0.0.1:15432<small>Publiceret port</small></div>
+      <div class="node app">ingest<small>C# · egen localhost</small></div>
+      <div class="node db">db<small>PostgreSQL · 5432</small></div>
+      <span class="packet"></span>
+    </div>
+    <div class="net-response"><button data-act="connect" class="primary">Forbind</button><code data-syntax="text" aria-live="polite"></code></div>
+    <div class="note result"></div>
+  </section>
+
+  <section data-slide id="dns" data-title="Hvad hvis db får en ny IP-adresse?" data-steps="2">
+    <header><span>Nordic ColdChain</span> Netværk · Genforbindelse <b>H5 &nbsp; / &nbsp; 12</b></header>
+    <h2>Hvad hvis db får en ny IP-adresse?</h2>
+    <p class="lead">Compose erstatter db. En eksisterende TCP-forbindelse til den gamle proces brydes.</p>
+    <div class="dns diagram">
+      <div><b>ingest</b><span>Forbindelsespool</span></div>
+      <div><b>Docker DNS</b><span>db → <i data-at="0">172.19.0.3</i><i data-from="1">172.19.0.5</i></span></div>
+      <div><b data-at="0">db · A</b><b data-from="1">db · B</b><span data-at="0">172.19.0.3</span><span data-from="1">172.19.0.5</span></div>
+      <span class="parcel">TCP</span>
+    </div>
+    <div class="note">
+      <span data-at="0">Vi har gemt IP-adressen i klienten. Hvad sker der ved næste måling?</span>
+      <span data-at="1">Den gamle adresse fører ikke længere til db. Kassér den brudte forbindelse.</span>
+      <span data-at="2">Slå db op igen ved ny forbindelse. Begræns antal forsøg, og genbrug event-id’et, hvis svaret på en skrivning gik tabt.</span>
+    </div>
+  </section>
+
+  <section data-slide id="klar" data-title="Kører processen, eller er databasen klar?" data-steps="2" data-preview="1">
+    <header><span>Nordic ColdChain</span> Opstart · Healthcheck <b>H5 &nbsp; / &nbsp; 13</b></header>
+    <h2>Kører processen, eller er databasen klar?</h2>
+    <div class="split">
+      <pre class="console" data-syntax="yaml" data-syntax-theme="dark">services:
+  db:
+    healthcheck:
+      <mark data-current="1">test: ["CMD", "pg_isready",
+             "-h", "127.0.0.1",
+             "-U", "lab", "-d", "coldchain"]</mark>
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  ingest:
+    depends_on:
+      db:
+        <mark data-current="2">condition: service_healthy</mark></pre>
+      <div class="explain">
+        <div class="tag">Compose · Uddrag</div>
+        <div class="check-track"><b>db</b><span class="parcel">✓</span><b>ingest</b></div>
+        <p data-at="0">PostgreSQL er startet, men initialiserer stadig. Hvorfor virker loopback her?</p>
+        <p data-at="1">Proben kører inde i db. Når serveren accepterer forbindelser, returnerer pg_isready 0.</p>
+        <p data-at="2">Compose kan nu starte ingest. Tjekket garanterer hverken korrekte rettigheder eller en vellykket INSERT.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="montering" data-title="Én sti, to mulige levetider" data-steps="2" data-preview="2">
+    <header><span>Nordic ColdChain</span> Lagring · PostgreSQL 17 <b>H5 &nbsp; / &nbsp; 14</b></header>
+    <h2>Én sti, to mulige levetider</h2>
+    <p class="lead">Forestil dig en database, der skriver til en mappe uden mount. Sammenlign med øvelsens volume.</p>
+    <div class="disk diagram">
+      <strong class="parcel">m-103</strong>
+      <div class="directory">/var/lib/postgresql/data</div>
+      <div class="under" data-current="1">Skrivbart lag · db-A</div><div class="under" data-current="2">Volume · readings</div>
+    </div>
+    <div class="note">
+      <span data-at="0">Hvor finder den næste container rækken, når vi udskifter db-A?</span>
+      <span data-at="1">Uden et mount på datastien ligger filerne i det skrivbare lag. De går tabt, når containeren fjernes.</span>
+      <span data-at="2">Ved et mount går skrivningen direkte til volumet. Næste db skal montere samme volume på den rigtige sti. Det er stadig nødvendigt at tage backup.</span>
+    </div>
+  </section>
+
+  <section data-slide id="lager" data-title="Kan du finde målingen igen?" data-steps="7" class="lab" data-preview="1">
+    <header><span>Nordic ColdChain</span> Simulation 03 · Levetid og opdatering <b>H5 &nbsp; / &nbsp; 15</b></header>
+    <h2>Kan du finde målingen igen?</h2>
+    <div class="toolbar">
+      <label for="temperature">m-107 · 08.06 UTC</label><input id="temperature" inputmode="decimal" maxlength="6" value="5,2" autocomplete="off" aria-label="Testmåling i grader Celsius"><span>°C</span>
+      <button data-act="write" class="primary">Skriv</button><button data-act="stop">Stop db</button><button data-act="start">Genstart db</button><button data-act="replace">Erstat db</button><button data-reset>Nulstil</button>
+    </div>
+    <div class="stores diagram">
+      <div><small>Uden mount · skrivbart lag</small><b class="db-status"></b><span class="record ephemeral"></span></div>
+      <div><small>Med mount · readings</small><b class="db-status"></b><span class="record persistent"></span></div>
+      <div><small>C#-service · ingest</small><b class="app-status"></b><code data-syntax="text" class="health"></code></div>
+    </div>
+    <div class="actions"><span>Image til ingest</span><button data-version="v1">v1</button><button data-version="v2">v2</button><button data-act="update">Udrul</button><button data-act="check">Tjek helbred</button><button data-act="rollback">Rul tilbage</button></div>
+    <div class="note result" aria-live="polite"></div>
+  </section>
+
+  <section data-slide id="opdater" data-title="Ville du sende v2 ud til hele flåden?" data-steps="2" data-preview="1">
+    <header><span>Nordic ColdChain</span> Sikkerhed · Vedligehold <b>H5 &nbsp; / &nbsp; 16</b></header>
+    <h2>Ville du sende v2 ud til hele flåden?</h2>
+    <div class="split">
+      <div class="board diagram" data-syntax-theme="dark">
+        <div class="tag">Pilot · edge-07 · Simulation</div>
+        <pre data-syntax="http">GET /health HTTP/1.1</pre>
+        <pre data-at="0" data-syntax="text">ingest:v2   running</pre>
+        <pre data-at="1" data-syntax="text">HTTP 503 · database unavailable
+3/3 failed · unhealthy</pre>
+        <pre data-at="2" data-syntax="text">ingest:v1   HTTP 200 · healthy
+m-103       8.2 °C</pre>
+        <div class="fleet"><span>ARM64</span><span>x86-64</span></div>
+      </div>
+      <div class="explain">
+        <p data-at="0">En baseopdatering retter en sårbarhed. Vurder risiko og frist. Test det nye image med app-brugeren på begge platforme og tag en gendannelig backup først.</p>
+        <p data-at="1">Stands udrulningen. Docker registrerer fejlen, men ruller ikke automatisk tilbage. Efterse log, DB_HOST og kompatibilitet med skemaet.</p>
+        <p data-at="2">Genopret ingest med den tidligere verificerede digest. Kontrollér både probe og event. Ret v2 og gentest inden den aftalte frist.</p>
+      </div>
+    </div>
+    <div class="note">En inkompatibel datamigrering kræver sin egen plan. At skifte app-image fortryder ikke ændringer i databasen.</div>
+  </section>
+
+  <section data-slide id="start" data-title="Opret din egen testtur" data-steps="0">
+    <header><span>Nordic ColdChain</span> Lokalt værksted · 1 af 4 <b>H5 &nbsp; / &nbsp; 17</b></header>
+    <h2>Opret din egen testtur</h2>
+    <div class="starter">
+      <div>
+        <p>Åbn en ny PowerShell i en arbejdsmappe. Brug en lokal Docker-motor til Linux-containere med Compose v2 eller nyere.</p>
+        <p>Læs scriptet. Markér det, kopiér med <kbd>Ctrl+C</kbd> og indsæt i terminalen. Det opretter og åbner en unik mappe med egen .env og eget projektnavn.</p>
+        <p>Bliv i mappen. Kun første build og hentning af images og pakker kræver net ved tom cache.</p>
+        <button class="primary" data-select="setup">Markér hele scriptet</button>
+      </div>
+      <div class="files">
+        <select id="files" aria-label="Vis startscript eller fil"></select>
+        <textarea id="setup" spellcheck="false" aria-label="Startmateriale" readonly wrap="off" data-syntax="text"></textarea>
+      </div>
+    </div>
+    <div class="note">Del aldrig .env. Brug kun nye testprojekter. Sletning og tab af data afprøves udelukkende i simulationen.</div>
+  </section>
+
+  <section data-slide id="fejl" data-title="Find og ret forbindelsesfejlen" data-steps="0">
+    <header><span>Nordic ColdChain</span> Lokalt værksted · 2 af 4 <b>H5 &nbsp; / &nbsp; 18</b></header>
+    <h2>Find og ret forbindelsesfejlen</h2>
+    <p class="lead">Start kun db. Kør så ingest som et engangsjob, og gem den første fejl.</p>
+    <pre class="console wide" data-syntax="shell" data-syntax-theme="dark">docker compose config --quiet
+docker compose up -d --wait db
+docker compose run --rm --build ingest</pre>
+    <div class="task">
+      <b>01</b><p>Lokalisér afsender og modtager. Ret én miljøvariabel i <strong>docker-compose.yml</strong> uden at åbne en værtsport.</p>
+      <b>02</b><p>Kontrollér app-brugeren. Kør så jobbet igen, og gem svaret.</p>
+    </div>
+    <pre data-syntax="shell">docker compose run --rm --entrypoint id ingest -u
+docker compose run --rm ingest</pre>
+  </section>
+
+  <section data-slide id="bevis" data-title="Skift db ud, og sammenlign to svar" data-steps="0">
+    <header><span>Nordic ColdChain</span> Lokalt værksted · 3 af 4 <b>H5 &nbsp; / &nbsp; 19</b></header>
+    <h2>Skift db ud, og sammenlign to svar</h2>
+    <div class="split">
+      <div>
+        <p class="tag">A · Gem id og forespørgslens svar</p>
+        <pre data-syntax="shell" data-syntax-theme="dark" class="console">docker compose ps -q db
+docker compose exec -T db psql -U lab -d coldchain -f /check.sql</pre>
+        <p class="tag">B · Opret kun db på ny</p>
+        <pre data-syntax="shell" data-syntax-theme="dark" class="console">docker compose up -d --force-recreate --wait db</pre>
+        <p>Gentag A uden at køre ingest. Gem begge resultater. Afslut med <code data-syntax="shell">docker compose stop</code>.</p>
+      </div>
+      <div>
+        <h3>check.sql</h3>
+        <pre data-syntax="sql">SELECT count(*) AS total,
+       max(temp_c) AS peak,
+       string_agg(event_id, ','
+         ORDER BY measured_at)
+         AS events
+FROM readings;</pre>
+        <p>Hvad skal ændre sig, og hvad skal være ens?</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="aflever" data-title="Hvad skal din makker kunne bekræfte?" data-steps="0">
+    <header><span>Nordic ColdChain</span> Lokalt værksted · 4 af 4 <b>H5 &nbsp; / &nbsp; 20</b></header>
+    <h2>Hvad skal din makker kunne bekræfte?</h2>
+    <div class="checklist">
+      <div><b>01</b><strong>Diagnose</strong><span>Vis fejlen og den ændrede linje. Forklar fra hvilken proces adressen fortolkes.</span></div>
+      <div><b>02</b><strong>Rettigheder</strong><span>Vis en UID forskellig fra 0. Forklar, hvorfor appen kan bruge databasen uden root eller publiceret port.</span></div>
+      <div><b>03</b><strong>Persistens</strong><span>Aflevér to forskellige db-id’er og to ens SQL-svar med alle seks id’er i rækkefølge og samme maksimum.</span></div>
+      <div><b>04</b><strong>Opdatering</strong><span>Angiv platform for edge-07, en konkret fejlgrænse, en plan for rollback og hvornår du følger op på en sårbarhed.</span></div>
+    </div>
+    <nav><button data-slide-jump="start">Til startmaterialet</button><button data-slide-jump="facit" class="primary">Gennemgå facit</button><button data-slide-jump="maal">Spring til opsamling</button></nav>
+  </section>
+
+  <section data-slide id="facit" data-title="Hvilken linje vil du rette?" data-steps="2">
+    <header><span>Nordic ColdChain</span> Facit · 1 af 3 <b>H5 &nbsp; / &nbsp; 21</b></header>
+    <h2>Hvilken linje vil du rette?</h2>
+    <div class="split">
+      <pre class="console" data-syntax="yaml" data-syntax-theme="dark">ingest:
+  build: .
+  environment:
+    <mark data-at="0">DB_HOST: localhost</mark><mark data-from="1">DB_HOST: db</mark>
+  depends_on:
+    db:
+      condition: service_healthy</pre>
+      <div class="explain">
+        <div data-at="0"><h3>Før ændringen</h3><pre data-syntax="text">Connection refused: localhost:5432</pre><p>Forklar fejlen med udgangspunkt i ingest.</p></div>
+        <div data-at="1"><h3>1 · Ret adressen</h3><p>localhost peger ind i ingest. Navnet db slås op på Compose-nettet. Npgsql bruger som standard port 5432.</p></div>
+        <div data-at="2"><h3>2 · Kør en ny proces</h3><pre data-syntax="shell">docker compose run --rm ingest</pre><pre data-syntax="text">Inserted: 6</pre><p>En eksisterende container får ikke nye miljøvariabler ved en genstart.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="facit-data" data-title="Hvad beviser de to id’er?" data-steps="2">
+    <header><span>Nordic ColdChain</span> Facit · 2 af 3 <b>H5 &nbsp; / &nbsp; 22</b></header>
+    <h2>Hvad beviser de to id’er?</h2>
+    <div class="evidence diagram" data-syntax-theme="dark">
+      <div><strong>Før</strong><pre data-syntax="text">db  36d229036194</pre></div>
+      <pre data-syntax="text">total | peak | events
+    6 |  8.6 | m-101,m-102,m-103,m-104,m-105,m-106</pre>
+      <div data-from="1"><strong>Efter</strong><pre data-syntax="text">db  22590ba9417d</pre></div>
+      <pre data-from="1" data-syntax="text">total | peak | events
+    6 |  8.6 | m-101,m-102,m-103,m-104,m-105,m-106</pre>
+    </div>
+    <p data-at="0">Eksempel med forkortede id’er. Forudsig resultatet efter udskiftningen.</p>
+    <p data-at="1"><b>3 · Sammenlign.</b> Id’et er ændret. Data er stadig tilgængelige via readings. Vi har endnu ikke sammenlignet alle temperaturer.</p>
+    <p data-at="2"><b>4 · Udeluk genskrivning.</b> Hvis du kørte ingest imellem, kunne det have fyldt en tom tabel igen. Gentag i et nyt testprojekt.</p>
+  </section>
+
+  <section data-slide id="facit-sikkerhed" data-title="Hvordan frigiver vi rettelsen sikkert?" data-steps="2">
+    <header><span>Nordic ColdChain</span> Facit · 3 af 3 <b>H5 &nbsp; / &nbsp; 23</b></header>
+    <h2>Hvordan frigiver vi rettelsen sikkert?</h2>
+    <div class="quiz">
+      <div>
+        <div data-at="0"><h3>En fejlrettelse haster</h3><p>En kendt sårbarhed kan ramme gatewayens runtime. Hvad tester du, før du opdaterer resten af bilerne?</p></div>
+        <div data-at="1"><h3>5 · Begræns adgangen</h3><p>Kontrollér, at UID er forskellig fra 0. USER app styrer Linux-brugeren. PostgreSQL afgør separat, hvad databasebrugeren må.</p><p>I øvelsen er lab en lokal databaseadministrator. Opret en rolle med færre rettigheder i drift.</p></div>
+        <div data-at="2"><h3>6 · Aftal en stopregel</h3><p>Vurder eksponering i dag. Prøv begge platforme, og begynd med én ARM64-gateway. Stop ved tre fejlede prober, gendan sidste kompatible app og læs m-103.</p><p>Aftal en ansvarlig og en ny frist for rettelsen. Følg op løbende på basisimages og pakker.</p></div>
+      </div>
+      <img class="knud" src="assets/experiment.webp" alt="Knud tester en ændring">
+    </div>
+  </section>
+
+  <section data-slide id="maal" data-title="Hvad har du afprøvet?" data-steps="0">
+    <header><span>Nordic ColdChain</span> Opsamling · H5 <b>H5 &nbsp; / &nbsp; 24</b></header>
+    <h2>Hvad har du afprøvet?</h2>
+    <div class="goals">
+      <h3>16481 · Linux rettet mod server og embedded</h3>
+      <div><b>5</b><span>Byg C#-programmet med .NET SDK i et Linux-miljø, og kør resultatet.</span><strong>Afprøvet i øvelsen</strong></div>
+      <div><b>6</b><span>Brug Compose, UID, procesfejl og SQL til at efterprøve din rettelse.</span><strong>Afprøvet i øvelsen</strong></div>
+      <div><b>7</b><span>Vælg image til server og Pi. Kørsel på to fysiske Linux-platforme mangler.</span><strong>Introduceret</strong></div>
+      <h3>17683 · IoT og Embeddede Linux systemer</h3>
+      <div><b>8</b><span>Kontrollér app-brugeren. Vurdér en opdatering, og afprøv rollback i simulationen.</span><strong>Afprøvet delvist</strong></div>
+    </div>
+    <p class="fine">Status gælder, når du har udført øvelsen og simulationerne. Arbejdet dækker dele af de fire målpinde.</p>
+  </section>
+
+  <section data-slide id="kilder" data-title="Læs videre i det konkrete afsnit" data-steps="0">
+    <header><span>Nordic ColdChain</span> Opslag · Primærkilder <b>H5 &nbsp; / &nbsp; 25</b></header>
+    <h2>Læs videre i det konkrete afsnit</h2>
+    <div class="sources">
+      <div><h3>Docker Docs</h3><a href="https://docs.docker.com/learn/content/what-is-a-container/#containers-versus-virtual-machines" target="_blank" rel="noopener">Proces, container og VM</a>
+        <a href="https://docs.docker.com/build/cache/invalidation/#general-rules" target="_blank" rel="noopener">Cache og COPY</a>
+        <a href="https://docs.docker.com/build/building/multi-stage/#name-your-build-stages" target="_blank" rel="noopener">Byg i flere stadier</a>
+        <a href="https://docs.docker.com/build/building/multi-platform/#difference-between-single-platform-and-multi-platform-images" target="_blank" rel="noopener">Manifest og platform</a>
+        <a href="https://docs.docker.com/compose/how-tos/networking/#default-network-and-service-discovery" target="_blank" rel="noopener">Adresser og porte</a>
+        <a href="https://docs.docker.com/engine/storage/volumes/#a-volumes-lifecycle" target="_blank" rel="noopener">Volumets levetid</a></div>
+      <div><h3>Drift og specifikation</h3><a href="https://docs.docker.com/reference/dockerfile/#healthcheck" target="_blank" rel="noopener">Healthcheck</a>
+        <a href="https://docs.docker.com/reference/cli/docker/compose/up/#description" target="_blank" rel="noopener">Genopret med Compose</a>
+        <a href="https://compose-spec.github.io/compose-spec/workload_spec.html#depends_on" target="_blank" rel="noopener">Compose-spec. · depends_on</a>
+        <a href="https://www.postgresql.org/docs/17/app-pg-isready.html#id-1.9.4.16.7" target="_blank" rel="noopener">PostgreSQL · pg_isready</a><h3>H5-målpinde</h3><a href="https://lup.dk/notes/2c7a17e5-59cc-490b-973d-46c6cb1fefe1" target="_blank" rel="noopener">16481 · Linux</a>
+        <a href="https://lup.dk/notes/dcd54299-895c-4980-a8cc-66a7bd1826bd" target="_blank" rel="noopener">17683 · IoT</a></div>
+      <div><h3>LUP · Docker</h3><a href="https://lup.dk/notion/5ed49e85-43e1-4d14-b1d8-003cc9dc979e" target="_blank" rel="noopener">Containere og platforme</a>
+        <a href="https://lup.dk/notion/ecbdfa2d-1f5d-4b53-9740-3b035ffbf5fe" target="_blank" rel="noopener">Dockerfile og cache</a>
+        <a href="https://lup.dk/notion/c6f113a3-bbfa-492a-b606-0b82ff451e35" target="_blank" rel="noopener">Registries og digests</a>
+        <a href="https://lup.dk/notion/7886b750-a17d-44a6-a9ac-46cb6d038c61" target="_blank" rel="noopener">Compose og netværk</a>
+        <a href="https://lup.dk/notion/e0c3e2cf-cf76-43b6-9ca0-f058f39a9f74" target="_blank" rel="noopener">Volumener og konfiguration</a></div>
+    </div>
+    <label for="url">Vælg en kilde. Kopiér den markerede adresse til et nyt faneblad med netadgang.</label>
+    <input id="url" aria-label="Kildens webadresse" readonly>
+  </section>
+
+  <section data-slide id="sporgsmaal-1" data-title="Kan du se din rettelse med det samme?" data-steps="1" class="choice">
+    <header><span>Nordic ColdChain</span> Klassens svar · 1 af 3 <b>H5 &nbsp; / &nbsp; 26</b></header>
+    <h2>Kan du se din rettelse med det samme?</h2>
+    <div class="quiz">
+      <div><p class="lead">Du ændrer kun Program.cs og bygger v2 med varm cache. Hvad sker der med en kørende v1?</p>
+        <div class="answers" role="group" aria-label="Dit bud">
+          <button data-answer="0"><b>A</b>Processen bruger straks v2</button>
+          <button data-answer="1"><b>B</b>En genstart indlæser det nye image</button>
+          <button data-answer="2" data-correct><b>C</b>v1 kører videre, indtil vi erstatter den</button>
+        </div>
+      </div>
+      <img class="knud" src="assets/package.webp" alt="Knud Kernal">
+    </div>
+    <div class="reveal" data-at="0"><button data-slide-step="1" class="primary">Vis forklaring</button><span>Giv dit bud først. Brug knapperne eller svar højt.</span></div>
+    <div class="note" data-at="1" aria-live="polite"><strong>C · Opret fra v2.</strong> Projektfilen er uændret, så restore kan genbruges. Det nye program ligger i et andet image. En genstart bruger stadig v1. <button data-reset>Nulstil</button></div>
+  </section>
+
+  <section data-slide id="sporgsmaal-2" data-title="Hvilken port bruger ingest?" data-steps="1" class="choice">
+    <header><span>Nordic ColdChain</span> Klassens svar · 2 af 3 <b>H5 &nbsp; / &nbsp; 27</b></header>
+    <h2>Hvilken port bruger ingest?</h2>
+    <div class="quiz">
+      <div><p class="lead">I simulationen publiceres db som 127.0.0.1:15432:5432. Ingest kører på samme Compose-net som db. Hvilken destination vælger du?</p>
+        <div class="answers" role="group" aria-label="Dit bud">
+          <button data-answer="0"><b>A</b>localhost:15432</button>
+          <button data-answer="1" data-correct><b>B</b>db:5432</button>
+          <button data-answer="2"><b>C</b>db:15432</button>
+        </div>
+      </div>
+      <img class="knud" src="assets/network.webp" alt="Knud Kernal">
+    </div>
+    <div class="reveal" data-at="0"><button data-slide-step="1" class="primary">Vis forklaring</button><span>Giv dit bud først. Brug knapperne eller svar højt.</span></div>
+    <div class="note" data-at="1" aria-live="polite"><strong>B · db:5432.</strong> Navnet peger på databaseservicen, som lytter på 5432. Værtsporten 15432 er kun relevant på vej ind via værten. <button data-reset>Nulstil</button></div>
+  </section>
+
+  <section data-slide id="sporgsmaal-3" data-title="Hvordan redder du både service og data?" data-steps="1" class="choice">
+    <header><span>Nordic ColdChain</span> Klassens svar · 3 af 3 <b>H5 &nbsp; / &nbsp; 28</b></header>
+    <h2>Hvordan redder du både service og data?</h2>
+    <div class="quiz">
+      <div><p class="lead">En ny ingest fejler sit healthcheck på edge-07. Skemaet er uændret. Hvad gør du med m-103?</p>
+        <div class="answers" role="group" aria-label="Dit bud">
+          <button data-answer="0" data-correct><b>A</b>Gendan appen, og læs rækken fra db</button>
+          <button data-answer="1"><b>B</b>Genstart alt med et tomt volume</button>
+          <button data-answer="2"><b>C</b>Kør importen igen som bevis</button>
+        </div>
+      </div>
+      <img class="knud" src="assets/backup.webp" alt="Knud Kernal">
+    </div>
+    <div class="reveal" data-at="0"><button data-slide-step="1" class="primary">Vis forklaring</button><span>Giv dit bud først. Brug knapperne eller svar højt.</span></div>
+    <div class="note" data-at="1" aria-live="polite"><strong>A · Behold readings.</strong> Rul ingest tilbage til den kendte ARM64-udgave. Tjek forbindelsen til db:5432 og læs m-103 på 8,2 °C uden genimport. <button data-reset>Nulstil</button></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="../shared/components/containers.js"></script>
+<script src="starter.js"></script>
+<script src="labs.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

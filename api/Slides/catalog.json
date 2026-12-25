@@ -5492,5 +5492,179 @@
       }
     ],
     "cover": "previews/embedded-linux.webp"
+  },
+  {
+    "slug": "h5-docker-og-containere",
+    "title": "Docker og containere",
+    "subject": "Linux",
+    "level": "H5",
+    "description": "Følg en temperaturmåling fra kølebilen TR-07. Byg et image, spor forbindelsen mellem ingest og db, og bevis med SQL, at data overlever en ny container. Med Knud og en lokal Compose-øvelse.",
+    "characterSlugs": [
+      "knud"
+    ],
+    "keywords": [
+      "Docker",
+      "Dockerfile",
+      "Compose",
+      "Linux",
+      "H5",
+      "Knud",
+      "16481",
+      "17683",
+      "ARM64",
+      "x86-64",
+      "PostgreSQL",
+      "Nordic ColdChain",
+      "build-cache",
+      "netværk",
+      "volumes",
+      "healthcheck",
+      "rollback",
+      "edge-07",
+      "ingest"
+    ],
+    "slides": [
+      {
+        "id": "docker-og-containere",
+        "title": "Docker og containere",
+        "thumbnail": "previews/docker-og-containere.webp"
+      },
+      {
+        "id": "turen",
+        "title": "Hvad skete der i kølebilen TR-07?",
+        "thumbnail": "previews/turen.webp"
+      },
+      {
+        "id": "hypotese",
+        "title": "Hvor begynder du at lede?",
+        "thumbnail": "previews/hypotese.webp"
+      },
+      {
+        "id": "ruten",
+        "title": "Følg m-103 fra sensor til graf",
+        "thumbnail": "previews/ruten.webp"
+      },
+      {
+        "id": "isolation",
+        "title": "Hvem ejer kernen?",
+        "thumbnail": "previews/isolation.webp"
+      },
+      {
+        "id": "lag",
+        "title": "Ét image kan starte flere containere",
+        "thumbnail": "previews/lag.webp"
+      },
+      {
+        "id": "dockerfile",
+        "title": "Hvad flytter med fra byggefasen?",
+        "thumbnail": "previews/dockerfile.webp"
+      },
+      {
+        "id": "platform",
+        "title": "Samme tag på to processorer",
+        "thumbnail": "previews/platform.webp"
+      },
+      {
+        "id": "build",
+        "title": "Hvor brydes cachen?",
+        "thumbnail": "previews/build.webp"
+      },
+      {
+        "id": "compose",
+        "title": "Hvad deler de to services?",
+        "thumbnail": "previews/compose.webp"
+      },
+      {
+        "id": "net",
+        "title": "Hvor ender forbindelsen?",
+        "thumbnail": "previews/net.webp"
+      },
+      {
+        "id": "dns",
+        "title": "Hvad hvis db får en ny IP-adresse?",
+        "thumbnail": "previews/dns.webp"
+      },
+      {
+        "id": "klar",
+        "title": "Kører processen, eller er databasen klar?",
+        "thumbnail": "previews/klar.webp"
+      },
+      {
+        "id": "montering",
+        "title": "Én sti, to mulige levetider",
+        "thumbnail": "previews/montering.webp"
+      },
+      {
+        "id": "lager",
+        "title": "Kan du finde målingen igen?",
+        "thumbnail": "previews/lager.webp"
+      },
+      {
+        "id": "opdater",
+        "title": "Ville du sende v2 ud til hele flåden?",
+        "thumbnail": "previews/opdater.webp"
+      },
+      {
+        "id": "start",
+        "title": "Opret din egen testtur",
+        "thumbnail": "previews/start.webp"
+      },
+      {
+        "id": "fejl",
+        "title": "Find og ret forbindelsesfejlen",
+        "thumbnail": "previews/fejl.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Skift db ud, og sammenlign to svar",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "aflever",
+        "title": "Hvad skal din makker kunne bekræfte?",
+        "thumbnail": "previews/aflever.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Hvilken linje vil du rette?",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "facit-data",
+        "title": "Hvad beviser de to id’er?",
+        "thumbnail": "previews/facit-data.webp"
+      },
+      {
+        "id": "facit-sikkerhed",
+        "title": "Hvordan frigiver vi rettelsen sikkert?",
+        "thumbnail": "previews/facit-sikkerhed.webp"
+      },
+      {
+        "id": "maal",
+        "title": "Hvad har du afprøvet?",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Læs videre i det konkrete afsnit",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "sporgsmaal-1",
+        "title": "Kan du se din rettelse med det samme?",
+        "thumbnail": "previews/sporgsmaal-1.webp"
+      },
+      {
+        "id": "sporgsmaal-2",
+        "title": "Hvilken port bruger ingest?",
+        "thumbnail": "previews/sporgsmaal-2.webp"
+      },
+      {
+        "id": "sporgsmaal-3",
+        "title": "Hvordan redder du både service og data?",
+        "thumbnail": "previews/sporgsmaal-3.webp"
+      }
+    ],
+    "cover": "previews/docker-og-containere.webp"
   }
 ]

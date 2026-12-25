@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "title": "Fejlfind Docker og containere med Knud på H5",
+  "description": "Åbn Docker og containere i Slides, og vælg 02 Forbind. Prøv først localhost:5432 og derefter db:5432 fra ingest. Tryk på Forbind efter hvert valg, og følg pakkens vej. Under Øvelse kan du hente startscriptet til en lokal test med C# og PostgreSQL.",
+  "link": {
+    "path": "/slides/h5-docker-og-containere/#net",
+    "label": "Prøv netværksdiagrammet"
+  },
+  "after": {
+    "id": "slides-h5-docker-og-containere",
+    "alt": "En forbindelse fra ingest når PostgreSQL via db:5432 på det fælles Compose-netværk."
+  },
+  "authors": [
+    "Mathias"
+  ]
+}
