@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 478" fill="none">
+  <title>Nordic ColdChain, TR-07</title>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#416077" stroke-width="1"/></pattern>
+    <g id="tyre">
+      <circle r="49" fill="#081d32" stroke="#53687b" stroke-width="4"/><circle r="32" fill="#c6d5dc"/>
+      <circle r="23" stroke="#677f91" stroke-width="6" stroke-dasharray="6 6"/><circle r="12" fill="#354d65"/>
+    </g>
+  </defs>
+  <rect x="17" y="13" width="722" height="427" rx="40" fill="url(#grid)" opacity=".7"/>
+  <circle cx="362" cy="228" r="209" fill="#183d56" stroke="#26516b" stroke-width="2"/>
+  <path d="M12 423H749" stroke="#628897" stroke-width="3"/><path d="M49 446H181M405 446H524M658 446H710" stroke="#8ce5cd" stroke-width="5"/>
+  <path d="M50 313H686V377H50Z" fill="#406079"/><path d="M69 331H687" stroke="#081d32" stroke-width="12"/>
+  <rect x="34" y="80" width="475" height="232" rx="9" fill="#d9e7e6" stroke="#eaf7f4" stroke-width="7"/>
+  <rect x="46" y="91" width="450" height="210" rx="5" fill="#f3f6ee"/>
+  <rect x="501" y="95" width="50" height="66" rx="6" fill="#b5d1d2"/>
+  <path d="M520 110h22m-22 12h22m-22 12h22m-22 12h22" stroke="#254561" stroke-width="5"/>
+  <path d="M530 321V185q0-12 12-12h97q14 0 20 12l44 86q6 10 6 22v71h-45q-15-51-60-51h-74Z" fill="#48c4aa"/>
+  <path d="M553 197H639L677 266H553Z" fill="#112d46"/><path d="M568 204L629 204L663 257H645Z" fill="#294a60"/>
+  <path d="M686 314h23v21h-23z" fill="#ffb365"/><rect x="680" y="343" width="42" height="27" rx="4" fill="#c6d5dc"/>
+  <path d="M554 284h25m-543 6h471" stroke="#128474" stroke-width="7"/>
+  <path d="M271 349h181v31H271zm-237-7h25v28H34z" fill="#9ab2c2"/>
+  <use href="#tyre" x="125" y="373"/><use href="#tyre" x="230" y="373"/><use href="#tyre" x="604" y="373"/>
+  <text x="71" y="134" font-size="24" font-weight="700" font-family="Segoe UI, sans-serif" fill="#15354b">Nordic ColdChain</text>
+  <text x="473" y="133" font-size="20" font-weight="bold" text-anchor="end" font-family="monospace" fill="#406079">TR-07</text>
+  <path d="M71 196H471" stroke="#bb441f" stroke-dasharray="8 7" stroke-width="2.5"/>
+  <path d="M81 256 154 251 227 177 300 169 373 245 446 247" stroke="#007870" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#007870" stroke="#f3f6ee" stroke-width="4">
+    <circle cx="81" cy="256" r="10"/><circle cx="154" cy="251" r="10"/><circle cx="227" cy="177" r="11" fill="#ca5026"/><circle cx="300" cy="169" r="11" fill="#ca5026"/><circle cx="373" cy="245" r="10"/><circle cx="446" cy="247" r="10"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-26",
+  "title": "Find dobbelttællinger i Datamodellering til analyse",
+  "description": "Åbn Slides, vælg Database og derefter Datamodellering til analyse på H5. Vælg JOIN, tilføj to leverancer, og gæt antallet af rækker. Vælg Kør JOIN og Vis alle match for at følge én måling til begge leverancer. Under Øvelse finder du startfiler og facit til PostgreSQL.",
+  "link": {
+    "path": "/slides/h5-datamodellering/#leverancer",
+    "label": "Afprøv JOIN med to leverancer"
+  },
+  "after": {
+    "id": "slides-h5-datamodellering",
+    "alt": "Måling m-103 på tur T-42 er fremhævet ved både D-1 og D-2 i den simulerede forespørgsel."
+  },
+  "authors": ["Mathias"]
+}

@@ -1,0 +1,2 @@
+trip_id,truck_id,sensor_id,start_utc,end_utc
+T-42,TR-07,TC-07,2027-03-17T08:00:00Z,2027-03-17T09:00:00Z

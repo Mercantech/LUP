@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datamodellering til analyse</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="schema.css">
+</head>
+<body>
+<main id="stage">
+  <header class="rail">
+    <img src="assets/pixel-lup.svg" alt="LUP">
+    <strong>H5</strong><span>Datamodellering til analyse</span>
+    <nav aria-label="Kapitler">
+      <button data-slide-jump="sporgsmaal">Målinger</button>
+      <button data-slide-jump="sammenhaenge">Model</button>
+      <button data-slide-jump="leverancer">JOIN</button>
+      <button data-slide-jump="startfiler">Øvelse</button>
+      <button data-slide-jump="maal">Opsamling</button>
+    </nav>
+    <span class="meter"></span>
+  </header>
+
+  <section data-slide id="sporgsmaal" data-title="Datamodellering til analyse" data-steps="0" class="night">
+    <div class="opening">
+      <div>
+        <p class="eyebrow">Nordic ColdChain · Fiktiv case</p>
+        <h1>Hvorfor bliver <em>seks målinger</em> pludselig til <em>tolv rækker,</em> når vi tilføjer oplysninger om turens to leverancer?</h1>
+      </div>
+      <img src="assets/truck.svg" alt="TR-07 med en temperaturkurve fra seks målinger. To ligger over grænsen.">
+    </div>
+    <p class="baseline">Mercantec · Datatekniker med speciale i programmering <span>Brug ← og → eller vælg et kapitel</span></p>
+  </section>
+
+  <section data-slide id="beslutning" data-title="Hvilken tur skal vi undersøge?" data-steps="2">
+    <h2>På hvilke ture blev kølerummet for varmt?</h2>
+    <p class="lead">Driftslederen vil kunne finde turen og dokumentere det præcise alarmtidspunkt.</p>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <h3>Tur T-42</h3>
+        <p>Sensor TC-07 måler hvert minut i kølebilen TR-07. Vi ser på de første seks minutter fra kl. 08.00 UTC.</p>
+        <div data-from="1"><h3>Casens alarmregel</h3><p>To unikke målinger <b>over 8,0 °C</b> i to på hinanden følgende minutter fra samme sensor. Alarmen knyttes til den sidste af de to.</p></div>
+      </div>
+    </div>
+    <p class="cue" data-at="0">Hvad skal vi gemme for at kunne efterprøve en alarm?</p>
+    <p class="cue" data-at="1">Kan vi afgøre det ud fra turens højeste temperatur alene?</p>
+    <p class="cue" data-at="2"><b>Én række</b> er én unik måling fra én sensor på ét måletidspunkt, knyttet til én tur. Det er vores <b>grain</b>.</p>
+  </section>
+
+  <section data-slide id="grain" data-title="Vælg, hvad én række skal betyde" data-steps="3" data-preview="1">
+    <h2>Hvad skal én række repræsentere?</h2>
+    <div class="tools">
+      <button data-grain="event">Pr. måling</button><button data-grain="trip">Pr. tur</button><button data-grain="hour">Pr. time og sensor</button>
+      <button class="reset" data-reset>Nulstil</button>
+    </div>
+    <div class="buckets"></div>
+    <div class="capabilities" aria-live="polite"></div>
+    <p class="cue"></p>
+  </section>
+
+  <section data-slide id="temperatur" data-title="Ret beregningen af turens højeste temperatur" data-steps="2" data-preview="1">
+    <h2>Hvilken temperatur var den højeste på turen?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p class="eyebrow">Ret beregningen</p>
+        <div class="tools">
+          <button data-calc="SUM"><code data-syntax="sql">SUM</code></button>
+          <button data-calc="AVG"><code data-syntax="sql">AVG</code></button>
+          <button data-calc="MAX"><code data-syntax="sql">MAX</code></button>
+          <button class="reset" data-reset>Nulstil</button>
+        </div>
+        <pre data-syntax="sql"></pre>
+        <div class="metric"></div>
+        <p class="feedback" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="cue">Temperatur er et <b>ikke-additivt mål</b>. Antal overskridelser kan summeres på tværs af grupper uden overlap.</p>
+  </section>
+
+  <section data-slide id="fra-sensor" data-title="Følg m-103 fra sensor til rapport" data-steps="3" data-preview="2">
+    <h2>Hvor får m-103 sit turnummer?</h2>
+    <p class="lead">Følg beskeden på dens vej gennem Nordic ColdChains system. <span class="sim">Simulation</span></p>
+    <div class="route"></div>
+    <div class="split compact">
+      <pre data-syntax="json" data-syntax-theme="dark" class="terminal"></pre>
+      <div class="notes">
+        <div data-at="0"><h3>Arduino</h3><p>Sensoren leverer temperatur og måletid. Enheden giver målingen et stabilt id, som følger med ved nye forsøg.</p></div>
+        <div data-at="1"><h3>Raspberry Pi og RabbitMQ</h3><p>Pi’en sender beskeden til køen. Hvis en kvittering går tabt, kan samme besked dukke op flere gange.</p></div>
+        <div data-at="2"><h3>C#-service</h3><p>Find turen for TC-07, hvor måletiden ligger fra og med start til før slut. Her passer kun T-42. Ved nul eller flere match skal målingen undersøges.</p></div>
+        <div data-at="3"><h3>PostgreSQL og Grafana</h3><p>En tidsopdelt tabel i TimescaleDB gemmer målingerne. Grafana viser resultatet af en forespørgsel. Hvilke rækker bør den tælle?</p></div>
+      </div>
+    </div>
+    <p class="cue">TC-07 på T-42 &nbsp;·&nbsp; 08.00 ≤ måletid &lt; 09.00 UTC &nbsp;·&nbsp; 17. marts 2027</p>
+  </section>
+
+  <section data-slide id="ankomst" data-title="Fra syv beskeder til en efterprøvbar alarm" data-steps="3" data-preview="1">
+    <h2>Kom målingerne i den rigtige rækkefølge?</h2>
+    <p class="lead">TC-07 · 17. marts 2027 · UTC <span class="sim">Simulation af genlevering og forsinkelse</span></p>
+    <div class="stream"></div>
+    <div class="explanation">
+      <div data-at="0"><h3>Modtaget fra køen</h3><p>Find det gentagne id og den forsinkede besked. Hvad ville gå galt, hvis vi bare så på to nabobeskeder?</p></div>
+      <div data-at="1"><h3>Fjern dubletten på event_id</h3><p>Begge kopier af m-104 beskriver samme hændelse. Vi beholder én. Forskellige værdier med samme id ville kræve en fejlkontrol.</p></div>
+      <div data-at="2"><h3>Sortér på measured_at pr. sensor</h3><p>m-103 skifter plads med m-104. Er de to varme målinger nu naboer med præcis ét minuts afstand?</p></div>
+      <div data-at="3"><h3 class="alarm-result"></h3><p>Alarmen tilhører måletiden for m-104. I praksis kan systemet først konstatere det, når den forsinkede m-103 også er modtaget.</p></div>
+    </div>
+    <p class="cue">En overskridelse er én måling over 8,0 °C. En alarm kræver to i træk.</p>
+  </section>
+
+  <section data-slide id="alarm" data-title="Afprøv alarmen ved grænseværdien" data-steps="1">
+    <h2>Giver præcis 8,0 °C en alarm?</h2>
+    <div class="split">
+      <div class="plot"></div>
+      <div class="notes">
+        <p class="eyebrow">Simulation · TC-07</p>
+        <label for="reading">Temperatur for m-103 kl. 08.02 i °C</label>
+        <div class="tools">
+          <input id="reading" value="8,0" inputmode="decimal" maxlength="6" autocomplete="off">
+          <button data-run class="primary">Beregn</button><button data-reset class="reset">Nulstil</button>
+        </div>
+        <p class="feedback" aria-live="polite"></p>
+        <p>Prøv også 8,2 og sammenlign med de oprindelige data. Alle andre målinger er uændrede.</p>
+      </div>
+    </div>
+    <p class="cue">Alarmreglen er fiktiv og gælder kun i denne case. Brug <b>måletid</b> i UTC hele vejen.</p>
+  </section>
+
+  <section data-slide id="sammenhaenge" data-title="Tegn de konceptuelle sammenhænge" data-steps="2" data-preview="2">
+    <h2>Hvad hører til en tur?</h2>
+    <p class="lead">Den konceptuelle model beskriver virkeligheden, før vi vælger tabeller og nøgler.</p>
+    <div class="relations"></div>
+    <p class="cue" data-at="0">En tur bruger én bil. Bilen kan køre mange ture. Læs tallene i begge retninger.</p>
+    <p class="cue" data-at="1">En måling kommer fra én sensor og tilhører én tur. En tur kan have <b>nul eller flere</b> målinger.</p>
+    <p class="cue" data-at="2">Én tur kan også have mange leverancer. Der er ingen oplysning om, hvilken leverance en måling gælder.</p>
+  </section>
+
+  <section data-slide id="fakta" data-title="Fra hændelse til fakta, mål og dimensioner" data-steps="2" data-preview="2">
+    <h2>Hvilke oplysninger beskriver m-103?</h2>
+    <p class="lead">Find målingen, det tal vi vil analysere og de egenskaber vi vil gruppere efter.</p>
+    <div class="classification"></div>
+    <p class="cue" data-at="0">Hvilket felt skal vi bruge for at finde den samme hændelse igen?</p>
+    <p class="cue" data-at="1">Faktatabellen har én række pr. hændelse. <b>temp_c</b> er det målte tal. Vi kan aflede et antal ved at tælle rækker over grænsen.</p>
+    <p class="cue" data-at="2">Dimensioner beskriver sammenhængen. Vi slår tur og sensor op, så hver faktarække kan pege på de rigtige beskrivelser.</p>
+  </section>
+
+  <section data-slide id="noegler" data-title="Fra T-42 til surrogatnøglen 17" data-steps="2" data-preview="2">
+    <h2>Hvorfor peger m-103 på 17?</h2>
+    <div class="split">
+      <div class="lookup"></div>
+      <div class="notes">
+        <img class="small-guide" src="assets/foreign-key.webp" alt="Raymond med en fremmednøgle">
+        <div data-at="0"><h3>Naturlig nøgle</h3><p>T-42 identificerer turen i kildesystemet. Vi forudsætter, at dette turnummer er entydigt i kilden.</p></div>
+        <div data-at="1"><h3>Surrogatnøgle</h3><p>Analyselageret har tildelt rækken i dim_trip sin egen primærnøgle, 17. Tallet er internt og kan ikke udledes af T-42.</p></div>
+        <div data-at="2"><h3>Fremmednøgle</h3><p>Alle seks målinger gemmer 17 i trip_key. De peger på én dimensionsrække. Det giver mange til én fra fakta til dimension.</p></div>
+      </div>
+    </div>
+    <p class="cue">Primærnøglen (PK) identificerer en række. En fremmednøgle (FK) henviser til en entydig nøgle i en anden tabel.</p>
+  </section>
+
+  <section data-slide id="byg-stjernen" data-title="Byg et stjerneskema" data-steps="4" data-preview="3">
+    <h2>Placér felterne i stjernen</h2>
+    <div class="schema"></div>
+  </section>
+
+  <section data-slide id="snefnug" data-title="Fra star til snowflake med samme spørgsmål" data-steps="2" data-preview="2">
+    <h2>Hvor mange overskridelser har hver region?</h2>
+    <div class="schema"></div>
+  </section>
+
+  <section data-slide id="designvalg" data-title="Begrund dit valg af star eller snowflake" data-steps="1" class="question">
+    <h2>Hvem skal vedligeholde regionen?</h2>
+    <div class="split">
+      <div class="notes">
+        <p>Flere ture bruger samme depot. Driftslederen vil rette depotets aktuelle region ét sted. Historik er uden for opgaven.</p>
+        <div class="options">
+          <button data-answer="0">Star med region i dim_trip</button>
+          <button data-answer="1">Snowflake med et fælles depot</button>
+        </div>
+        <div class="tools"><button data-slide-step="1" class="primary">Vis forklaring</button><button data-reset class="reset">Nulstil</button></div>
+        <p class="feedback" aria-live="polite"></p>
+      </div>
+      <div class="change-example">
+        <p class="eyebrow">Tænkt udvidelse · To ture</p>
+        <div class="depots"></div>
+      </div>
+    </div>
+    <p class="cue">Hvad ville du vælge, hvis analytikeren i stedet prioriterede færrest mulige JOINs?</p>
+  </section>
+
+  <section data-slide id="leverancer" data-title="Forudsig antallet af rækker efter JOIN" data-steps="3" data-preview="1">
+    <h2>Hvor mange rækker returnerer forespørgslen?</h2>
+    <div class="tools">
+      <button data-add>Tilføj to leverancer</button>
+      <label for="prediction">Mit gæt</label><input id="prediction" inputmode="numeric" maxlength="4" placeholder="Antal" autocomplete="off">
+      <button data-join class="primary">Kør JOIN</button><button data-reset class="reset">Nulstil</button>
+      <span class="sim">Simulation · T-42</span>
+    </div>
+    <div class="pairs"></div>
+    <div class="join-result">
+      <pre data-syntax="sql">SELECT r.event_id, r.temp_c, d.delivery_id
+FROM readings r
+JOIN deliveries d USING (trip_id);</pre>
+      <div class="notes"><p class="feedback" aria-live="polite"></p><button data-all>Vis alle match</button></div>
+    </div>
+  </section>
+
+  <section data-slide id="ret-join" data-title="Ret forespørgslen efter formålet" data-steps="3" data-preview="2">
+    <h2>Hvad skal rapporten tælle?</h2>
+    <div class="tools">
+      <label for="purpose">Rapport</label>
+      <select id="purpose"><option value="eligible">Målinger på ture med leverancer</option><option value="all">Målinger på alle målte ture</option><option value="both">Både målinger og leverancer</option></select>
+      <label for="quantity">Leverancer på T-42</label>
+      <select id="quantity"><option>0</option><option>1</option><option selected>2</option></select>
+      <button data-reset class="reset">Nulstil</button>
+    </div>
+    <div class="tools methods">
+      <button data-method="join">Direkte JOIN</button><button data-method="nojoin">Uden JOIN</button>
+      <button data-method="exists">Filtrér med EXISTS</button><button data-method="group">Optæl hver tabel først</button>
+    </div>
+    <div class="repair">
+      <pre class="terminal" data-syntax="sql" data-syntax-theme="dark"></pre>
+      <div class="notes"><p class="eyebrow">Beregnet resultat · Simulation</p><div class="report"></div><p class="feedback" aria-live="polite"></p></div>
+    </div>
+  </section>
+
+  <section data-slide id="to-optaellinger" data-title="Optæl hver side før sammenkoblingen" data-steps="2" data-preview="2">
+    <h2>Hvordan tæller vi begge dele på én række?</h2>
+    <div class="split">
+      <div class="rollup"></div>
+      <div class="notes">
+        <div data-at="0"><h3>To forskellige slags rækker</h3><p>En række i readings er én måling. En række i deliveries er én leverance. Hvilket fælles niveau skal vi bruge?</p></div>
+        <div data-at="1"><h3>Gruppér hver for sig</h3><p>Optæl målinger og overskridelser pr. tur. Optæl også leverancer pr. tur. Begge resultater har nu højst én række pr. trip_id.</p></div>
+        <div data-at="2"><h3>Behold alle målte ture</h3><p>Et LEFT JOIN fra måletallene bevarer også ture uden leverancer. Konvertér det manglende antal til nul med <code data-syntax="sql">COALESCE</code>.</p></div>
+        <button data-slide-jump="ret-join">Prøv med nul leverancer</button>
+      </div>
+    </div>
+    <p class="cue">Vælg først, hvilke ture rapporten skal indeholde. Her kræver vi mindst én måling.</p>
+  </section>
+
+  <section data-slide id="distinct" data-title="Når DISTINCT skjuler en fejl" data-steps="3" data-preview="2">
+    <h2>Kan DISTINCT redde rapporten?</h2>
+    <div class="tools">
+      <button data-projection="pair">Id og leverance</button><button data-projection="event">Kun måle-id</button><button data-projection="value">Kun temperatur</button>
+      <label><input type="checkbox" id="same"> Giv m-106 samme værdi som m-105</label>
+      <button data-reset class="reset">Nulstil</button>
+    </div>
+    <pre data-syntax="sql"></pre>
+    <div class="unique"></div>
+    <p class="cue" aria-live="polite"></p>
+  </section>
+
+  <section data-slide id="diagnose" data-title="Forklar de to slags gentagelser" data-steps="2" class="night">
+    <h2>Hvor opstår gentagelsen?</h2>
+    <div class="parallel">
+      <div>
+        <p class="eyebrow">Hos modtageren</p>
+        <div class="dupes"><span>m-104</span><span>m-104</span></div>
+        <div data-from="1"><h3>Samme hændelse igen</h3><p>Syv beskeder dækker seks målinger. Behandl samme event_id én gang før optælling.</p></div>
+      </div>
+      <div>
+        <p class="eyebrow">I rapporten</p>
+        <div class="dupes"><span>m-103 · D-1</span><span>m-103 · D-2</span></div>
+        <div data-from="2"><h3>To forskellige par</h3><p>Seks målinger har hver to match på T-42. Tolv par er korrekt, hvis man leder efter par. En målerapport tæller hver måling én gang.</p></div>
+      </div>
+    </div>
+    <p class="cue">Beskriv én række i hver side med dine egne ord, før du går videre.</p>
+  </section>
+
+  <section data-slide id="startfiler" data-title="PostgreSQL · Startfiler til øvelsen" data-steps="0">
+    <h2>Start en lokal PostgreSQL-session</h2>
+    <div class="tools">
+      <button data-file="setup.sql">setup.sql</button><button data-file="readings.jsonl">readings.jsonl</button><button data-file="trips.csv">trips.csv</button>
+      <button class="primary" data-select>Markér hele filen</button>
+      <span class="copy-status" role="status">Kopiér med Ctrl+C eller ⌘C</span>
+    </div>
+    <pre class="file terminal" data-syntax="sql" data-syntax-theme="dark" tabindex="0" aria-label="Valgt startfil"></pre>
+    <p class="cue">Kør <b>setup.sql</b> i et tomt forespørgselsvindue. Behold samme forbindelse til de midlertidige tabeller. De to råfiler er til sammenligning. TimescaleDB er ikke nødvendigt.</p>
+  </section>
+
+  <section data-slide id="aflevering" data-title="Aflever en model og en kontrolleret rapport" data-steps="1">
+    <h2>Vis, at hver måling tælles én gang</h2>
+    <div class="split">
+      <div class="tasks">
+        <h3>Din aflevering</h3>
+        <p><b>01</b> Tegn trips, readings og deliveries. Markér PK, FK og kardinalitet. Skriv, hvad én række i hver tabel betyder.</p>
+        <p><b>02</b> Aflever SQL og resultat for hver tur med målinger. Vis antal målinger og antal over 8,0 °C. Medtag antal leverancer i en ekstra kolonne.</p>
+        <p><b>03</b> Dokumentér, hvordan du tjekkede id’er, måletider og alle temperaturer. Forklar den fejl, et direkte JOIN giver.</p>
+      </div>
+      <div class="notes">
+        <div data-at="0"><img class="guide" src="assets/thinking.webp" alt="Raymond tænker"><p>Hvordan opdager du en forkert rapport, der tilfældigvis har det rigtige antal rækker?</p></div>
+        <div data-at="1"><h3>Succeskriterier</h3><p>Hver målt tur optræder én gang. De seks id’er og værdier stemmer med råfilen. T-42 har to overskridelser og to leverancer.</p><p>Når leverancerne filtreres væk, skal turen stadig stå der med uændrede måletal og nul leverancer.</p></div>
+        <div class="tools"><button data-slide-jump="startfiler">Startfiler</button><button data-slide-step="1">Vis succeskriterier</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="facit-model" data-title="Facit · Tegn kildemodellen" data-steps="2" data-preview="1">
+    <h2>1. Hvor hører fremmednøglerne til?</h2>
+    <div class="relations"></div>
+    <p class="cue" data-at="0">Her arbejder vi direkte med kildetabellerne. Tegn turen i midten. Hvilke to tabeller kan hver have flere rækker pr. tur?</p>
+    <p class="cue" data-at="1"><b>event_id</b> identificerer målingen. Den sammensatte fremmednøgle sikrer, at både tur og sensor matcher samme række i trips.</p>
+    <p class="cue" data-at="2">Begge tabeller peger på <b>trips</b>. En direkte kobling på turen danner par, selv om vi kun har registreret tilhørsforhold til turen.</p>
+  </section>
+
+  <section data-slide id="facit-tal" data-title="Facit · Kontrollér hver enkelt måling" data-steps="2" data-preview="2">
+    <h2>2. Stemmer værdierne med råfilen?</h2>
+    <div class="split">
+      <div class="notes">
+        <pre data-syntax="sql">SELECT event_id,
+  measured_at AT TIME ZONE 'UTC' AS measured_utc,
+  temp_c, temp_c > 8.0 AS exceeded
+FROM readings
+WHERE trip_id = 'T-42'
+ORDER BY measured_at;</pre>
+        <p data-at="0">Kør kontrollen i samme session. Sammenlign hver række med readings.jsonl, før du tæller.</p>
+        <pre data-from="1" data-syntax="sql">SELECT trip_id, COUNT(*) AS reading_count,
+  COUNT(*) FILTER (WHERE temp_c > 8.0)
+    AS exceedance_count
+FROM readings
+GROUP BY trip_id;</pre>
+      </div>
+      <div class="notes"><div data-at="0"><img class="guide" src="assets/curious.webp" alt="Raymond undersøger en måling"></div><div class="verify" data-from="1"></div></div>
+    </div>
+    <p class="cue" data-at="0">Hvis en værdi på 8,2 var blevet til 4,2, ville antallet af målinger så advare dig?</p>
+    <p class="cue" data-at="1">Sammenlign tidspunkt og værdi for hvert id. Hvilke rækker kommer gennem FILTER?</p>
+    <p class="cue" data-at="2"><b>T-42</b> har seks målinger. m-103 og m-104 opfylder betingelsen. Det er to overskridelser og én alarm kl. 08.03 UTC.</p>
+  </section>
+
+  <section data-slide id="facit-sql" data-title="Facit · Saml og efterprøv rapporten" data-steps="2" data-preview="1">
+    <h2>3. Saml resultaterne pr. tur</h2>
+    <div class="repair">
+      <pre class="terminal" data-syntax="sql" data-syntax-theme="dark"></pre>
+      <div class="notes">
+        <p data-at="0">Byg en optælling mere med én række pr. tur i deliveries. Hvilken side skal bevares, hvis der mangler leverancer?</p>
+        <div data-from="1" class="report"></div>
+        <p data-at="1">Kør forespørgslen. Fjern nu alle leverancer fra optællingen med et filter. Forudsig resultatet først.</p>
+        <p data-at="2">Med <code data-syntax="sql">WHERE FALSE</code> i leverancedelen kommer der ingen match. Turen bevares, og måletallene er de samme. Kildedata er urørte.</p>
+        <button data-slide-jump="kontrolfil">Se hele facitfilen</button>
+      </div>
+    </div>
+    <p class="cue">Tjek både <b>én række for turen</b> og <b>værdierne i rækken</b>. Det ene kan være korrekt, mens det andet er forkert.</p>
+  </section>
+
+  <section data-slide id="kontrolfil" data-title="Facit · Kør kontrolfilen" data-steps="1">
+    <h2>4. Kør den samlede kontrol</h2>
+    <div class="tools">
+      <button data-slide-step="1">Vis solution.sql</button><button class="primary" data-from="1" data-select>Markér hele filen</button>
+      <span class="copy-status" data-from="1" role="status">Kopiér med Ctrl+C eller ⌘C</span>
+    </div>
+    <div data-at="0" class="parallel">
+      <div><h3>Inden du ser løsningen</h3><p>Forudsig, hvad der sker med begge optællinger ved et direkte JOIN. Hvorfor kan selv en korrekt optælling af unikke id’er være utilstrækkelig?</p></div>
+      <div><h3>Kør i samme vindue</h3><p>Behold forbindelsen fra setup.sql. Sammenlign din model og SQL med facitfilen. Find det trin, der afslører en forkert temperatur.</p></div>
+    </div>
+    <pre data-from="1" class="file terminal" data-syntax="sql" data-syntax-theme="dark" tabindex="0" aria-label="solution.sql"></pre>
+    <p class="cue">Brug filen til at efterprøve eksemplet. Kontrollér din egen forespørgsel ved at sammenligne med de forventede rækker.</p>
+  </section>
+
+  <section data-slide id="kilder" data-title="Primærkilder og videre læsning" data-steps="0">
+    <h2>Undersøg reglerne i kilderne</h2>
+    <div class="sources">
+      <div>
+        <h3>Datamodellering</h3>
+        <a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/">Kimball Group · Hvad betyder én række?</a>
+        <a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/">Kimball Group · Hvilke mål kan summeres?</a>
+        <a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema#surrogate-keys">Microsoft · Surrogatnøgler i stjerneskemaer</a>
+        <a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema#snowflake-dimensions">Microsoft · Opdeling af dimensioner</a>
+        <a href="https://lup.dk/notes/857b17e8-5137-4ead-940b-4f2f58175e23">LUP · Fag 20556 og målpinde</a>
+      </div>
+      <div>
+        <h3>PostgreSQL og dataflow</h3>
+        <a href="https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN">PostgreSQL · Ét resultat pr. match</a>
+        <a href="https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS">PostgreSQL · EXISTS</a>
+        <a href="https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES">PostgreSQL · COUNT og FILTER</a>
+        <a href="https://www.postgresql.org/docs/current/queries-select-lists.html#QUERIES-DISTINCT">PostgreSQL · DISTINCT</a>
+        <a href="https://www.rabbitmq.com/docs/reliability#publisher-side">RabbitMQ · Når afsenderen må prøve igen</a>
+        <a href="https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables">TimescaleDB · Tidsopdelte tabeller</a>
+      </div>
+    </div>
+    <div class="source-url"><label for="url">Vælg en kilde. Kopiér adressen til en browser med netadgang.</label><input id="url" readonly></div>
+  </section>
+
+  <section data-slide id="maal" data-title="20556 · Målpind 2 og 4" data-steps="0">
+    <h2>20556 · Big Data modeller og datamodellering</h2>
+    <div class="parallel">
+      <div>
+        <p class="eyebrow">Målpind 2 · Afprøvet</p>
+        <h3>Begrund din model</h3>
+        <p>Vis, hvad én række betyder. Tegn turens to relationer, og brug dine måleværdier til at afsløre en dobbelttælling.</p>
+        <button data-slide-jump="aflevering">Se afleveringen</button>
+      </div>
+      <div>
+        <p class="eyebrow">Målpind 4 · Delvist afprøvet</p>
+        <h3>Sammenlign arkitekturer</h3>
+        <p>Besvar samme spørgsmål i star og snowflake. Peg på de ekstra nøgler, og begrund valget ud fra depotets vedligeholdelse.</p>
+        <button data-slide-jump="snefnug">Sammenlign modellerne</button>
+      </div>
+    </div>
+    <p class="cue"><b>Introduceret under mål 4</b> · Kimballs princip om at vælge grain først. Øvelsen dækker ikke en bredere sammenligning af Kimball og Inmon.</p>
+  </section>
+
+  <section data-slide id="svar-alarm" data-title="Hvad viser en timeoversigt?" data-steps="1" class="question closing">
+    <h2>Hvad viser en timeoversigt?</h2>
+    <div class="split">
+      <div class="notes">
+        <p class="eyebrow">Spørgsmål 1 af 3 · Svar før forklaringen</p>
+        <p>Du har kun antal målinger, antal overskridelser og maksimum pr. time. Hvad kan du afgøre?</p>
+        <div class="options">
+          <button data-answer="0">Om de to varme minutter lå i træk</button>
+          <button data-answer="1">Om temperaturen kom over 8,0 °C</button>
+          <button data-answer="2">Det præcise tidspunkt for alarmen</button>
+        </div>
+        <div class="tools"><button data-slide-step="1" class="primary">Vis forklaring</button><button data-reset class="reset">Nulstil</button></div>
+      </div>
+      <div class="notes">
+        <img class="guide" src="assets/thinking.webp" alt="Raymond">
+        <p class="feedback" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="svar-region" data-title="Hvilken vej fører til regionen?" data-steps="1" class="question closing">
+    <h2>Hvilken vej fører til regionen?</h2>
+    <div class="split">
+      <div class="notes">
+        <p class="eyebrow">Spørgsmål 2 af 3 · Svar før forklaringen</p>
+        <p>Du har flyttet depot og region ud af dim_trip. Hvordan finder du regionen for en måling?</p>
+        <div class="options">
+          <button data-answer="0">Følg tur → depot → region</button>
+          <button data-answer="1">Følg sensor → region</button>
+          <button data-answer="2">Brug trip_key som region_key</button>
+        </div>
+        <div class="tools"><button data-slide-step="1" class="primary">Vis forklaring</button><button data-reset class="reset">Nulstil</button></div>
+      </div>
+      <div class="notes">
+        <img class="guide" src="assets/foreign-key.webp" alt="Raymond">
+        <p class="feedback" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slide id="svar-par" data-title="Hvorfor blev seks målinger til tolv rækker?" data-steps="1" class="question closing">
+    <h2>Hvorfor blev seks målinger til tolv rækker?</h2>
+    <div class="split">
+      <div class="notes">
+        <p class="eyebrow">Spørgsmål 3 af 3 · Svar før forklaringen</p>
+        <p>Hver måling på T-42 møder D-1 og D-2. Du skal kun tælle målinger på ture med leverancer. Hvad gør du?</p>
+        <div class="options">
+          <button data-answer="0">Tæl alle rækker efter JOIN</button>
+          <button data-answer="1">Tæl unikke temperaturer</button>
+          <button data-answer="2">Test om der findes en leverance med EXISTS</button>
+        </div>
+        <div class="tools"><button data-slide-step="1" class="primary">Vis forklaring</button><button data-reset class="reset">Nulstil</button></div>
+      </div>
+      <div class="notes">
+        <img class="guide" src="assets/join.webp" alt="Raymond">
+        <p class="feedback" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="../shared/components/table.js"></script>
+<script src="lab.js"></script>
+<script src="schema.js"></script>
+<script src="demo.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

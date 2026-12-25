@@ -4782,5 +4782,180 @@
       }
     ],
     "cover": "previews/natten.webp"
+  },
+  {
+    "slug": "h5-datamodellering",
+    "title": "Datamodellering til analyse",
+    "subject": "Database",
+    "level": "H5",
+    "description": "Følg seks temperaturmålinger i en kølebil. Vælg, hvad én række betyder, byg et stjerneskema med Raymond, og ret et JOIN, der tæller dobbelt. Inkluderer en lokal PostgreSQL-øvelse med facit.",
+    "keywords": [
+      "20556",
+      "Big Data modeller og datamodellering",
+      "grain",
+      "fakta",
+      "dimensioner",
+      "stjerneskema",
+      "star schema",
+      "snowflake",
+      "surrogatnøgle",
+      "kardinalitet",
+      "SQL",
+      "JOIN",
+      "PostgreSQL",
+      "Nordic ColdChain",
+      "Raymond"
+    ],
+    "characterSlugs": [
+      "raymond"
+    ],
+    "slides": [
+      {
+        "id": "sporgsmaal",
+        "title": "Datamodellering til analyse",
+        "thumbnail": "previews/sporgsmaal.webp"
+      },
+      {
+        "id": "beslutning",
+        "title": "Hvilken tur skal vi undersøge?",
+        "thumbnail": "previews/beslutning.webp"
+      },
+      {
+        "id": "grain",
+        "title": "Vælg, hvad én række skal betyde",
+        "thumbnail": "previews/grain.webp"
+      },
+      {
+        "id": "temperatur",
+        "title": "Ret beregningen af turens højeste temperatur",
+        "thumbnail": "previews/temperatur.webp"
+      },
+      {
+        "id": "fra-sensor",
+        "title": "Følg m-103 fra sensor til rapport",
+        "thumbnail": "previews/fra-sensor.webp"
+      },
+      {
+        "id": "ankomst",
+        "title": "Fra syv beskeder til en efterprøvbar alarm",
+        "thumbnail": "previews/ankomst.webp"
+      },
+      {
+        "id": "alarm",
+        "title": "Afprøv alarmen ved grænseværdien",
+        "thumbnail": "previews/alarm.webp"
+      },
+      {
+        "id": "sammenhaenge",
+        "title": "Tegn de konceptuelle sammenhænge",
+        "thumbnail": "previews/sammenhaenge.webp"
+      },
+      {
+        "id": "fakta",
+        "title": "Fra hændelse til fakta, mål og dimensioner",
+        "thumbnail": "previews/fakta.webp"
+      },
+      {
+        "id": "noegler",
+        "title": "Fra T-42 til surrogatnøglen 17",
+        "thumbnail": "previews/noegler.webp"
+      },
+      {
+        "id": "byg-stjernen",
+        "title": "Byg et stjerneskema",
+        "thumbnail": "previews/byg-stjernen.webp"
+      },
+      {
+        "id": "snefnug",
+        "title": "Fra star til snowflake med samme spørgsmål",
+        "thumbnail": "previews/snefnug.webp"
+      },
+      {
+        "id": "designvalg",
+        "title": "Begrund dit valg af star eller snowflake",
+        "thumbnail": "previews/designvalg.webp"
+      },
+      {
+        "id": "leverancer",
+        "title": "Forudsig antallet af rækker efter JOIN",
+        "thumbnail": "previews/leverancer.webp"
+      },
+      {
+        "id": "ret-join",
+        "title": "Ret forespørgslen efter formålet",
+        "thumbnail": "previews/ret-join.webp"
+      },
+      {
+        "id": "to-optaellinger",
+        "title": "Optæl hver side før sammenkoblingen",
+        "thumbnail": "previews/to-optaellinger.webp"
+      },
+      {
+        "id": "distinct",
+        "title": "Når DISTINCT skjuler en fejl",
+        "thumbnail": "previews/distinct.webp"
+      },
+      {
+        "id": "diagnose",
+        "title": "Forklar de to slags gentagelser",
+        "thumbnail": "previews/diagnose.webp"
+      },
+      {
+        "id": "startfiler",
+        "title": "PostgreSQL · Startfiler til øvelsen",
+        "thumbnail": "previews/startfiler.webp"
+      },
+      {
+        "id": "aflevering",
+        "title": "Aflever en model og en kontrolleret rapport",
+        "thumbnail": "previews/aflevering.webp"
+      },
+      {
+        "id": "facit-model",
+        "title": "Facit · Tegn kildemodellen",
+        "thumbnail": "previews/facit-model.webp"
+      },
+      {
+        "id": "facit-tal",
+        "title": "Facit · Kontrollér hver enkelt måling",
+        "thumbnail": "previews/facit-tal.webp"
+      },
+      {
+        "id": "facit-sql",
+        "title": "Facit · Saml og efterprøv rapporten",
+        "thumbnail": "previews/facit-sql.webp"
+      },
+      {
+        "id": "kontrolfil",
+        "title": "Facit · Kør kontrolfilen",
+        "thumbnail": "previews/kontrolfil.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Primærkilder og videre læsning",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "maal",
+        "title": "20556 · Målpind 2 og 4",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "svar-alarm",
+        "title": "Hvad viser en timeoversigt?",
+        "thumbnail": "previews/svar-alarm.webp"
+      },
+      {
+        "id": "svar-region",
+        "title": "Hvilken vej fører til regionen?",
+        "thumbnail": "previews/svar-region.webp"
+      },
+      {
+        "id": "svar-par",
+        "title": "Hvorfor blev seks målinger til tolv rækker?",
+        "thumbnail": "previews/svar-par.webp"
+      }
+    ],
+    "cover": "previews/sporgsmaal.webp"
   }
 ]
