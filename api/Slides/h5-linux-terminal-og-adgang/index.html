@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Livet i terminalen</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="access.css">
+</head>
+<body>
+  <main id="stage">
+    <section data-slide id="terminalen" data-title="Livet i terminalen" data-steps="0" class="night opening">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fejlmelding</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>01</span></header>
+
+      <div class="hero">
+        <div class="eyebrow">Mercantec &nbsp; / &nbsp; Datatekniker med speciale i programmering</div>
+        <h1>Livet i terminalen</h1>
+        <p>Du kan læse <code data-syntax="text">/var/log/coldchain/readings.log</code> via SSH. Hvorfor får servicebrugeren <code data-syntax="text">sensor-agent</code> alligevel <em>Permission denied</em>?</p>
+        <img src="assets/question.webp" alt="Knud leder efter årsagen til afvisningen.">
+        <footer>Nordic ColdChain &nbsp; · &nbsp; Fiktiv vagt på gatewayen edge-07</footer>
+      </div>
+    </section>
+
+    <section data-slide id="spor" data-title="Hvilket spor vil du følge først?" data-steps="1" class="quiz">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fejlmelding</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>02</span></header>
+      <h2>Hvilket spor vil du følge først?</h2>
+      <div class="ballot">
+        <p>Begge forsøger at læse samme sti på edge-07. Hvad kan forklare forskellen?</p>
+        <div class="choices" data-answer="1">
+          <button data-pick="0" aria-pressed="false"><b>A</b>SSH har gjort filen offentlig</button>
+          <button data-pick="1" aria-pressed="false"><b>B</b>De kører som forskellige brugere</button>
+          <button data-pick="2" aria-pressed="false"><b>C</b>Loggen er fuld af varme målinger</button></div>
+        <div class="reveal">
+        <div data-at="0"><span>Vælg et svar, eller stem i klassen.</span><button class="primary" data-slide-step="1">Vis forklaring →</button></div>
+        <div data-at="1"><strong></strong><p data-reasons="SSH åbner en session som en bestemt bruger. Forbindelsen ændrer ikke filens rettigheder.|Login og tjeneste kører med hver sin identitet. Sammenlign deres grupper og find det første sted på stien, hvor deres adgang er forskellig.|Adgangen afgøres, før programmet kan læse målingerne. Loggens temperaturer forklarer derfor ikke afvisningen."></p></div></div>
+        <button class="retry">Nulstil</button>
+    </div>
+    </section>
+
+    <section data-slide id="signalet" data-title="Følg én måling fra kølebilen" data-steps="5">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fejlmelding</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>03</span></header>
+      <h2>Følg én måling fra kølebilen</h2>
+
+      <p class="lead">TC-07 måler 8,2 °C kl. 08.02 UTC. Hvor kan målingen blive liggende, hvis agenten ikke kan læse?</p>
+      <div class="transport">
+        <div class="route">
+          <div data-station="0"><b>Arduino</b><span>Sensor TC-07</span></div>
+          <div data-station="1"><b>Raspberry Pi</b><span>edge-07</span></div>
+          <div data-station="2"><b>RabbitMQ</b><span>Beskedkø</span></div>
+          <div data-station="3"><b>C#-service</b><span>Forbruger</span></div>
+          <div data-station="4"><b>PostgreSQL</b><span>TimescaleDB</span></div>
+          <div data-station="5"><b>Grafana</b><span>Temperaturkurve</span></div></div>
+        <div class="packet"><code data-syntax="text">m-103</code></div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Arduino aflæser sensoren i TR-07 og sender værdien til turens gateway.</div>
+        <div data-at="1">Gatewayen skriver en linje i loggen. Her kan målingen ligge, selv om grafen mangler den. Agenten skal kunne åbne filen.</div>
+        <div data-at="2">Når agenten kan læse, sender den en besked med samme event_id til en kø i RabbitMQ.</div>
+        <div data-at="3">En C#-service læser beskeden fra køen og kobler målingen til tur T-42.</div>
+        <div data-at="4">Servicen gemmer tidspunkt, sensor og værdi i PostgreSQL med TimescaleDB.</div>
+        <div data-at="5">Grafana viser værdien ved 08.02. Følg m-103 baglæns, hvis punktet mangler. Hvilket led har sidst set det?</div></div>
+    </section>
+
+    <section data-slide id="loggen" data-title="Hvad tæller som en varm måling?" data-steps="2">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fejlmelding</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>04</span></header>
+      <h2>Hvad tæller som en varm måling?</h2>
+
+      <p class="lead">Grænsen i denne test er 8,0 °C. Loggeren mærker værdier på eller over grænsen med <code data-syntax="text">HOT</code>.</p>
+      <div class="log-plot">
+        <div class="record"><h3>readings.log &nbsp; / &nbsp; UTC</h3><pre data-syntax="text" data-syntax-theme="dark" id="source-lines"><span data-reading="0">08:00Z m-101 TC-07 4.1 OK</span>
+<span data-reading="1">08:01Z m-102 TC-07 4.4 OK</span>
+<span data-reading="2">08:02Z m-103 TC-07 8.2 HOT</span>
+<span data-reading="3">08:03Z m-104 TC-07 8.6 HOT</span>
+<span data-reading="4">08:04Z m-105 TC-07 4.7 OK</span>
+<span data-reading="5">08:05Z m-106 TC-07 4.6 OK</span></pre></div>
+        <div class="plot">
+          <div class="threshold">8,0 °C</div>
+          <div class="bar" data-i="0" style="--v:4.1"><b>4,1</b><span>08.00</span></div><div class="bar" data-i="1" style="--v:4.4"><b>4,4</b><span>08.01</span></div><div class="bar" data-i="2" style="--v:8.2"><b>8,2</b><span>08.02</span></div><div class="bar" data-i="3" style="--v:8.6"><b>8,6</b><span>08.03</span></div><div class="bar" data-i="4" style="--v:4.7"><b>4,7</b><span>08.04</span></div><div class="bar" data-i="5" style="--v:4.6"><b>4,6</b><span>08.05</span></div>
+        </div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Læs tværs over en linje. Tid, event_id, sensor, temperatur i °C og status. Peg på de linjer, du vil sende videre.</div>
+        <div data-at="1">m-103 er første måling over grænsen. Find det samme tidspunkt i diagrammet.</div>
+        <div data-at="2">m-104 er også varm. De to punkter er målt med ét minuts mellemrum. Vi kender ikke temperaturen mellem målingerne.</div></div>
+    </section>
+
+    <section data-slide id="ssh" data-title="Hvor kører den næste kommando?" data-steps="3">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fjernadgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>05</span></header>
+      <h2>Hvor kører den næste kommando?</h2>
+
+      <div class="hosts">
+        <article><h3>Lokal maskine</h3><pre class="console" data-syntax-theme="dark"><code data-syntax="text">student@laptop:~$ </code><code data-syntax="shell">ssh ops@edge-07</code></pre></article>
+        <article><h3>Gateway</h3><pre class="console" data-syntax-theme="dark" data-syntax="text">ops@edge-07:~$ <code data-syntax="shell">whoami</code>
+ops</pre></article>
+        <div class="cursor-tag">$_</div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Terminalen viser tekst. Din shell fortolker kommandoen og starter SSH-klienten. Hvilken bruger beder du om på gatewayen?</div>
+        <div data-at="1">Tjek serverens værtsnøgle mod et kendt fingeraftryk ved første kontakt. Stop ved en uventet ændring. Klienten skal også godkendes som ops.</div>
+        <div data-at="2">Sessionen er åben som ops. Din interaktive shell på gatewayen starter i /home/ops i casen. En eksisterende tjeneste beholder sin identitet.</div>
+        <div data-at="3">Kør <code data-syntax="shell">exit</code> i den eksterne shell. Du kommer tilbage til student på laptop i den lokale arbejdsmappe.</div></div>
+    </section>
+
+    <section data-slide id="stier" data-title="Hvilken mappe begynder du i?" data-steps="3">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fjernadgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>06</span></header>
+      <h2>Hvilken mappe begynder du i?</h2>
+
+      <div class="treeboard">
+        <div class="branch"><div>/</div><div>home</div><div>ops</div><div>var</div><div>log</div><div>coldchain</div><div>readings.log</div><i></i></div>
+        <div class="tree-cmd">
+        <div data-at="0"><pre class="console" data-syntax-theme="dark" data-syntax="shell">pwd</pre></div>
+        <div data-at="1"><pre class="console" data-syntax-theme="dark" data-syntax="shell">cd /var/log/coldchain</pre></div>
+        <div data-at="2"><pre class="console" data-syntax-theme="dark" data-syntax="shell">cat readings.log</pre></div>
+        <div data-at="3"><pre class="console" data-syntax-theme="dark" data-syntax="shell">cd ..</pre></div><p></p></div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Hjemmemappen er udgangspunktet for relative stier. Tegnet <code data-syntax="text">~</code> står her for <code data-syntax="text">/home/ops</code>.</div>
+        <div data-at="1">En sti med / først starter ved roden, uanset hvor du står. Under /var/log findes systemets og tjenesternes logfiler.</div>
+        <div data-at="2">En relativ sti starter i arbejdsmappen. Når du læser filen, bliver shellen i mappen. Den gule markering viser det navn, du slår op.</div>
+        <div data-at="3">To prikker betyder den overordnede mappe. Nu ville <code data-syntax="shell">cat readings.log</code> lede det forkerte sted.</div></div>
+    </section>
+
+    <section data-slide id="manual" data-title="Sådan finder du en option i manualen" data-steps="2" class="guide">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fjernadgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>07</span></header>
+      <h2>Sådan finder du en option i manualen</h2>
+
+      <div class="split">
+        <div><h3>Opgaven</h3><p>Du kender teksten, men er i tvivl om store og små bogstaver. Hvor finder du den rigtige option?</p>
+          <pre class="console" data-syntax-theme="dark" data-syntax="shell">man grep</pre><p class="muted">I en typisk læser som <code data-syntax="shell">less</code> kan du søge med <code data-syntax="text">/case</code> og afslutte med <code data-syntax="text">q</code>.</p></div>
+        <div class="manual" data-syntax-theme="dark"><b>grep(1)</b><pre data-syntax="text">SYNOPSIS
+  grep [OPTION...] PATTERNS [FILE...]
+
+OPTIONS
+  <mark>-i, --ignore-case</mark>
+      Ignore case when matching.</pre>
+          <div data-at="2"><pre class="console" data-syntax-theme="dark" data-syntax="shell">grep -i hot readings.log</pre></div></div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Læs først formen under SYNOPSIS. Klammerne viser valgfrie dele. Uddraget er forkortet.</div>
+        <div data-at="1">Søgningen lander ved -i. Hvilken forskel gør den, når loggen bruger HOT?</div>
+        <div data-at="2">Nu matcher hot også HOT. Find selv en anden option, som viser hvert træfs oprindelige linjenummer.</div></div>
+    </section>
+
+    <section data-slide id="pipe" data-title="Hvor ender linjerne fra grep?" data-steps="3">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Fjernadgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>08</span></header>
+      <h2>Hvor ender linjerne fra grep?</h2>
+
+      <pre class="console" data-syntax-theme="dark" data-syntax="shell">grep HOT readings.log | wc -l</pre>
+      <div class="flow">
+        <div><b>readings.log</b><small>6 linjer</small></div>
+        <div><b>grep</b><small>standardoutput</small></div>
+        <div><b>wc -l</b><small>standardinput</small></div>
+        <div><b>Terminal</b><small>standardoutput</small></div>
+        <section class="stream"><span data-row="0">m-101</span><span data-row="1">m-102</span><span data-row="2">m-103</span><span data-row="3">m-104</span><span data-row="4">m-105</span><span data-row="5">m-106</span></section>
+        <strong class="sum">2</strong>
+      </div>
+      <div class="caption">
+        <div data-at="0">Første program læser filen. Hvad flytter tegnet | mellem programmerne?</div>
+        <div data-at="1">grep vælger de to hele linjer med HOT. Diagrammet viser deres id’er. Resten af linjerne kommer ikke med.</div>
+        <div data-at="2">Shellen forbinder standardoutput fra grep med standardinput til wc. Fejl på standardfejl følger normalt en anden vej.</div>
+        <div data-at="3">wc -l tæller linjeskift. Begge linjer slutter med et linjeskift, så terminalen viser 2. Ingen filer blev ændret.</div></div>
+    </section>
+
+    <section data-slide id="shell" data-title="Log på, find filen og filtrér" data-steps="4" class="simulation">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Simulation 1 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>09</span></header>
+      <h2>Log på, find filen og filtrér</h2><div class="lab-nav"><span data-mode-label></span><button data-slide-step="0">Eget forsøg</button><button data-slide-jump="opgave">Opgave ↗</button></div>
+      <div class="lab"></div>
+    </section>
+
+    <section data-slide id="klasser" data-title="Hvilke tre bit gælder for dig?" data-steps="3">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Adgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>10</span></header>
+      <h2>Hvilke tre bit gælder for dig?</h2>
+
+      <div class="rights">
+        <div class="mode-source"><pre class="console" data-syntax-theme="dark" data-syntax="shell">ls -l readings.log</pre><span>Uddrag &nbsp; / &nbsp; ops · coldchain</span></div>
+        <div class="mode-strip"><i>−</i><div><b>rw-</b><span>Ejer · 6</span></div><div><b>r--</b><span>Gruppe · 4</span></div><div><b>---</b><span>Andre · 0</span></div><strong>0640</strong><em></em></div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Den første streg betyder almindelig fil. Derefter følger læs (4), skriv (2) og udfør (1) i hver klasse. En streg i en klasse giver 0.</div>
+        <div data-at="1">ops er ejer. Linux bruger ejerens bit. Her er læs og skriv slået til, så værdien er 4 + 2 = 6.</div>
+        <div data-at="2">En anden bruger i coldchain får gruppens tre bit. Her giver 4 læseadgang til filen, hvis processen kan nå den.</div>
+        <div data-at="3">En anden bruger uden gruppen rammer 0. Linux vælger én klasse pr. objekt. Der er ingen ekstra rettigheder at hente fra de andre klasser.</div></div>
+    </section>
+
+    <section data-slide id="soegning" data-title="Hvad er forskellen på r og x i en mappe?" data-steps="3">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Adgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>11</span></header>
+      <h2>Hvad er forskellen på r og x i en mappe?</h2>
+
+      <p class="lead">Agenten kender allerede navnet <code data-syntax="text">readings.log</code>. Hvilke mappebit skal den bruge?</p>
+      <div class="gate">
+        <div class="key"><b>r</b><span>Se navnene</span><strong>?</strong></div>
+        <div class="key"><b>x</b><span>Slå et navn op</span><strong>?</strong></div>
+        <div class="key"><b>r</b><span>Læs filen</span><strong>?</strong></div>
+        <i>Opslag</i>
+      </div>
+      <div class="caption">
+        <div data-at="0">De første to bit gælder mappen. Den sidste gælder filen. Antag søgeadgang gennem /, /var og /var/log.</div>
+        <div data-at="1">Kun r på mappen kan give en liste af navne. Uden x kan processen ikke slå det kendte navn op og åbne filen.</div>
+        <div data-at="2">Kun x på mappen er nok til opslaget. Filen kræver stadig sit eget r. Processen kan ikke liste alle navne.</div>
+        <div data-at="3">Med både x på mappen og r på filen kan agenten læse. At oprette eller fjerne navne kræver normalt både w og x på mappen.</div></div>
+    </section>
+
+    <section data-slide id="grupper" data-title="Hvornår får en proces den nye gruppe?" data-steps="2">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Adgang</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>12</span></header>
+      <h2>Hvornår får en proces den nye gruppe?</h2>
+
+      <div class="members">
+        <div><h3>Brugerdatabase</h3><pre class="console" data-syntax-theme="dark" data-syntax="shell">id -nG sensor-agent</pre><span>sensor-agent</span><b>coldchain</b></div>
+        <div><h3>Agentens proces</h3><pre class="console" data-syntax-theme="dark" data-syntax="shell">id -nG</pre><span>sensor-agent</span><b>coldchain</b></div>
+      </div>
+      <div class="caption">
+        <div data-at="0">Til venstre spørger du om kontoen. Til højre kører du id inde i agentens procesmiljø. Giv et bud på, hvad der sker ved en gruppeændring.</div>
+        <div data-at="1">Kontoen er nu medlem. En kørende proces beholder sine grupper, og dens børn arver dem normalt. En ny undershell er derfor ikke nok.</div>
+        <div data-at="2">Et nyt login indlæser grupperne. For tjenesten i casen starter drift den på ny med kontoens grupper. Kontrollér den nye proces.</div></div>
+    </section>
+
+    <section data-slide id="access" data-title="Hvor stopper opslaget?" data-steps="4" class="simulation">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Simulation 2 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>13</span></header>
+      <h2>Hvor stopper opslaget?</h2><div class="lab-nav"><span data-mode-label></span><button data-slide-step="0">Eget forsøg</button><button data-slide-jump="opgave">Opgave ↗</button></div>
+      <div class="lab"></div>
+    </section>
+
+    <section data-slide id="pakker" data-title="Hvilken udgave kan APT installere?" data-steps="2">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Pakkehåndtering</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>14</span></header>
+      <h2>Hvilken udgave kan APT installere?</h2>
+
+      <div class="split">
+        <div><h3>En test på edge-07</h3><p>Den fiktive pakke <code data-syntax="text">coldprobe</code> viser sensorstatus. Arkivet tilbyder både 1.0 og 1.1.</p>
+        <p>Gatewayens pakkeliste er fra i går. I denne model er 1.0 stadig den lokale kandidat.</p></div>
+        <div class="versions">
+          <div><span>Arkiv på serveren</span><b>1.0</b><b>1.1</b></div>
+          <div><span>Lokalt indeks</span><b>1.0</b></div>
+          <div><span>Installeret</span><b>—</b><strong>1.0</strong></div>
+        </div>
+      </div>
+      <div class="caption">
+        <div data-at="0">En kandidat er den version, APT har valgt ud fra bl.a. pakkelister og prioritet. Hvad sker der ved installation nu?</div>
+        <div data-at="1">Her installerer APT 1.0, fordi den stadig kan hentes. Et forældet indeks kan også pege på en udgave, der er væk.</div>
+        <div data-at="2">I næste forsøg skal du skelne mellem pakkelisten og den installerede version. Vi ser kun på én pakke uden konflikter.</div></div>
+    </section>
+
+    <section data-slide id="apt" data-title="Forudsig ændringen med APT" data-steps="4" class="simulation">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Simulation 3 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>15</span></header>
+      <h2>Forudsig ændringen med APT</h2><div class="lab-nav"><span data-mode-label></span><button data-slide-step="0">Eget forsøg</button><button data-slide-jump="opgave">Opgave ↗</button></div>
+      <div class="lab">
+        <div class="apt-flow">
+          <div><span>Nyeste i arkivet</span><b data-apt="archive"></b><small>Begge udgaver findes</small></div>
+          <div><span>Lokalt indeks</span><b data-apt="index"></b><small>Kandidat på edge-07</small></div>
+          <div><span>Installeret</span><b data-apt="installed"></b><b data-apt="removed"></b><small>coldprobe på disken</small></div>
+        </div>
+        <div class="apt-commands"><button data-cmd="install"><code data-syntax="shell">apt install coldprobe</code></button><button data-cmd="update"><code data-syntax="shell">apt update</code></button><button data-cmd="upgrade"><code data-syntax="shell">apt upgrade</code></button><button data-cmd="remove"><code data-syntax="shell">apt remove coldprobe</code></button><button data-apt="reset">Nulstil</button></div>
+        <div class="apt-bet"><b>Dit bud</b><button data-guess="index">Kun indeks</button><button data-guess="installed">Kun installation</button><button data-guess="both">Begge</button><button data-guess="neither">Ingen af dem</button><button data-apt="run" class="primary">Kør →</button></div>
+        <div class="apt-result" role="status"><strong data-apt="verdict"></strong><p data-apt="note"></p></div>
+        <p class="apt-foot">Som administrator i simulationen skal du prøve install → update → upgrade → remove.<b data-apt="progress"></b></p></div>
+    </section>
+
+    <section data-slide id="opgave" data-title="Gør vagtskiftet klar" data-steps="0">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Praktisk øvelse</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>16</span></header>
+      <h2>Gør vagtskiftet klar</h2>
+
+      <div class="assignment">
+        <div class="brief"><h3>Startmateriale &nbsp; / &nbsp; 15 min.</h3>
+        <p>Log ind som <code data-syntax="text">ops</code> på <code data-syntax="text">edge-07</code>. Loggen ligger i <code data-syntax="text">/var/log/coldchain</code>. Alle seks linjer og konti er klar i simulationerne.</p>
+        <pre data-syntax="text" data-syntax-theme="dark">ops:coldchain   0700  coldchain/
+ops:coldchain   0640  readings.log</pre>
+        <p>Kun ops er medlem fra start. Tjenesten kender filnavnet. Vi bruger almindelige Unix-bit uden ACL’er. Den skal kunne læse uden at liste, ændre eller dele loggen med guest.</p></div>
+        <div class="tasks">
+        <div><button data-slide-jump="shell">1 · Terminal ↗</button><p>Slå linjenumre op med man. Find de varme linjer med grep. Brug en pipe til at tælle dem.</p></div><div><button data-slide-jump="access">2 · Adgang ↗</button><p>Skift gruppe og bit. Test både sensor-agent og guest på samme opsætning.</p></div><div><button data-slide-jump="apt">3 · Pakker ↗</button><p>Installér med det gamle indeks. Forudsig og kør update og upgrade. Fjern pakken.</p></div>
+        </div>
+      </div>
+      <div class="return">Vælg <b>Eget forsøg</b> i hver scene. <b>Opgave</b> fører tilbage. Næste trin viser et separat eksempel. <button data-slide-jump="beviser">Tjek forsøg ↗</button></div>
+    </section>
+
+    <section data-slide id="beviser" data-title="Hvad kan du dokumentere?" data-steps="0">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Praktisk øvelse</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>17</span></header>
+      <h2>Hvad kan du dokumentere?</h2>
+
+      <div class="assignment">
+        <div class="brief">
+        <h3>Aflever én kort driftsnote</h3>
+        <p>Medtag kommandoer, optionens betydning, de varme id’er med linjenumre og det optalte antal.</p>
+        <p>Angiv rettigheder før og efter, første stop og begge læsetests. Forklar, hvorfor processen skulle starte på ny.</p>
+        <p>Vis indeks og installeret version efter hver APT-kommando. Sammenlign med dine to forudsigelser.</p></div>
+        <div class="evidence"><h3>Egne forsøg i dette sæt</h3>
+        <div data-proof-index="0"><b></b>Slået op i manualen til grep</div>
+          <div data-proof-index="1"><b></b>Talt begge varme linjer med en pipe</div>
+          <div data-proof-index="2"><b></b>sensor-agent kan læse</div>
+          <div data-proof-index="3"><b></b>guest afvises på samme opsætning</div>
+          <div data-proof-index="4"><b></b>Kun den nødvendige adgang</div>
+          <div data-proof-index="5"><b></b>Installeret, opdateret, opgraderet og fjernet</div></div>
+      </div>
+      <div class="return">Demonstrationer tæller ikke. Dine forsøg bevares, så længe sættet er åbent. <button data-slide-jump="opgave">Til opgaven ↗</button></div>
+    </section>
+
+    <section data-slide id="facit-shell" data-title="Find målingerne fra TR-07" data-steps="4" class="solve">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Trinvist facit</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>18</span></header>
+      <h2>Find målingerne fra TR-07</h2>
+
+      <p class="lead">Hvordan får du både linjenumre, id’er og antal?</p>
+      <div class="solutions">
+        <div data-from="1"><b>01</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">ssh ops@edge-07
+cd /var/log/coldchain</pre><p>Bekræft maskine og bruger i prompten. Kontrollér arbejdsmappen med <code data-syntax="shell">pwd</code>.</p></div>
+        <div data-from="2"><b>02</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">man grep</pre><p>Under optionen <code data-syntax="text">-n</code> står, at linjerne får deres oprindelige nummer. Første linje har nummer 1.</p></div>
+        <div data-from="3"><b>03</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">grep -n HOT readings.log</pre><p>Linje 3 er m-103 med 8,2 °C. Linje 4 er m-104 med 8,6 °C. Begge har status HOT.</p></div>
+        <div data-from="4"><b>04</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">grep -n HOT readings.log | wc -l</pre><p>Resultatet er <code data-syntax="text">2</code>. Det er antal linjeskift. Kontrollér også fejl på terminalen, hvis du får nul.</p></div></div>
+      <div data-at="0"><div class="wait-answer"><img src="assets/thinking.webp" alt="Knud afventer dit bud."><div><h3>Sammenlign med din driftsnote</h3><p>Giv dit bud, før du viser første trin.</p><button class="primary" data-slide-step="1">Vis første trin →</button></div></div></div>
+    </section>
+
+    <section data-slide id="facit-adgang" data-title="Giv adgang til ét kendt filnavn" data-steps="4" class="solve">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Trinvist facit</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>19</span></header>
+      <h2>Giv adgang til ét kendt filnavn</h2>
+
+      <p class="lead">Hvilken ændring løser sagen? Eksemplet viser en testmaskine med systemd og en ops-konto med sudo-adgang.</p>
+      <div class="solutions">
+        <div data-from="1"><b>01</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">sudo usermod -aG coldchain sensor-agent</pre><p>Tilføj gruppen. <code data-syntax="text">-a</code> bevarer de øvrige supplerende grupper. Tjenestens gamle proces har stadig sin gamle liste.</p></div>
+        <div data-from="2"><b>02</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">chmod g+x /var/log/coldchain</pre><p>Som ejer ops skifter du mappen fra 0700 til 0710. Filen forbliver 0640. Uden x ville opslaget stadig stoppe ved mappen.</p></div>
+        <div data-from="3"><b>03</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">sudo systemctl restart sensor-agent</pre><p>I casen starter systemd tjenesten igen med de opdaterede grupper. I simulationen vælger du Ny session for agenten.</p></div>
+        <div data-from="4"><b>04</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">sudo -u sensor-agent cat readings.log
+sudo -u guest cat readings.log</pre><p>Kør fra logmappen. Forvent seks linjer og derefter Permission denied. Testene starter nye processer. Tjek også den genstartede tjeneste.</p></div></div>
+      <div data-at="0"><div class="wait-answer"><img src="assets/permissions.webp" alt="Knud har fundet låsen på mappen."><div><h3>Sammenlign med din driftsnote</h3><p>Giv dit bud, før du viser første trin.</p><button class="primary" data-slide-step="1">Vis første trin →</button></div></div></div>
+    </section>
+
+    <section data-slide id="facit-apt" data-title="Følg begge versioner" data-steps="4" class="solve">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Trinvist facit</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>20</span></header>
+      <h2>Følg begge versioner</h2>
+
+      <p class="lead">Hvordan ser det lokale indeks og installationen ud efter hver handling i simulationen?</p>
+      <div class="solutions">
+        <div data-from="1"><b>01</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">apt install coldprobe</pre><p>Indeks 1.0 · installeret 1.0. Den gamle udgave er stadig tilgængelig.</p></div>
+        <div data-from="2"><b>02</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">apt update</pre><p>Indeks 1.1 · installeret 1.0. APT har hentet pakkelister fra de valgte kilder.</p></div>
+        <div data-from="3"><b>03</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">apt upgrade</pre><p>Indeks 1.1 · installeret 1.1. APT vurderer alle installerede pakker. Pakker, der kræver fjernelse af andre, holdes tilbage.</p></div>
+        <div data-from="4"><b>04</b><pre class="console" data-syntax-theme="dark" data-syntax="shell">apt remove coldprobe</pre><p>Indeks 1.1 · ingen installation. Fjernelse kan efterlade konfiguration. Gennemgå altid planen før en virkelig ændring.</p></div></div>
+      <div data-at="0"><div class="wait-answer"><img src="assets/thinking.webp" alt="Knud afventer dit bud."><div><h3>Sammenlign med din driftsnote</h3><p>Giv dit bud, før du viser første trin.</p><button class="primary" data-slide-step="1">Vis første trin →</button></div></div></div>
+    </section>
+
+    <section data-slide id="kilder-1" data-title="Terminal og kommandoer" data-steps="0" class="reading">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Opslag</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>21</span></header>
+      <h2>Terminal og kommandoer</h2>
+
+      <div class="refs">
+        <a target="_blank" rel="noopener noreferrer" href="https://www.debian.org/doc/manuals/debian-reference/ch01.en.html#_filesystem_permissions"><img src="assets/ref-0.png" alt="QR-kode til Debian Reference"><b>Debian Reference</b><span>1.2.3 · Filrettigheder</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.gnu.org/software/coreutils/manual/html_node/Mode-Structure.html#Mode-Structure"><img src="assets/ref-1.png" alt="QR-kode til GNU Coreutils"><b>GNU Coreutils</b><span>Hvad betyder hvert bit?</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://man.openbsd.org/ssh.1#VERIFYING_HOST_KEYS"><img src="assets/ref-2.png" alt="QR-kode til OpenSSH · ssh(1)"><b>OpenSSH · ssh(1)</b><span>Tjek værtsnøglen</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html#Pipelines"><img src="assets/ref-3.png" alt="QR-kode til Bash"><b>Bash</b><span>Pipelines og datastrømme</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/man-db/man.1.en.html#DESCRIPTION"><img src="assets/ref-4.png" alt="QR-kode til man(1)"><b>man(1)</b><span>Læs en manualside</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/grep/grep.1.en.html#Output_Line_Prefix_Control"><img src="assets/ref-5.png" alt="QR-kode til grep(1)"><b>grep(1)</b><span>Numre på træf</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/coreutils/wc.1.en.html#DESCRIPTION"><img src="assets/ref-6.png" alt="QR-kode til wc(1)"><b>wc(1)</b><span>Tæl linjeskift</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/coreutils/id.1.en.html#DESCRIPTION"><img src="assets/ref-7.png" alt="QR-kode til id(1)"><b>id(1)</b><span>Aktiv proces eller konto</span></a></div>
+      <div class="copy-url"><label>Scan koden, eller vælg en kilde og kopiér adressen. Opslag på nettet kræver forbindelse.
+      <input readonly aria-label="Kildens webadresse" value="https://www.debian.org/doc/manuals/debian-reference/ch01.en.html#_filesystem_permissions"></label></div>
+    </section>
+
+    <section data-slide id="kilder-2" data-title="Adgang og pakker" data-steps="0" class="reading">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Opslag</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>22</span></header>
+      <h2>Adgang og pakker</h2>
+
+      <div class="refs">
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/manpages/path_resolution.7.en.html#Step_2:_walk_along_the_path"><img src="assets/ref-8.png" alt="QR-kode til path_resolution(7)"><b>path_resolution(7)</b><span>Trin 2 · Stien led for led</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/manpages/credentials.7.en.html#User_and_group_identifiers"><img src="assets/ref-9.png" alt="QR-kode til credentials(7)"><b>credentials(7)</b><span>Proces og grupper</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/passwd/usermod.8.en.html#OPTIONS"><img src="assets/ref-10.png" alt="QR-kode til usermod(8)"><b>usermod(8)</b><span>Tilføj en ekstra gruppe</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/coreutils/chmod.1.en.html#DESCRIPTION"><img src="assets/ref-11.png" alt="QR-kode til chmod(1)"><b>chmod(1)</b><span>Ændr bit med g+x</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/sudo/sudo.8.en.html#DESCRIPTION"><img src="assets/ref-12.png" alt="QR-kode til sudo(8)"><b>sudo(8)</b><span>Kør som en anden bruger</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html#USER/GROUP_IDENTITY"><img src="assets/ref-13.png" alt="QR-kode til systemd.exec(5)"><b>systemd.exec(5)</b><span>Grupper ved opstart</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/systemd/systemctl.1.en.html#Unit_Commands_(Introspection_and_Modification)"><img src="assets/ref-14.png" alt="QR-kode til systemctl(1)"><b>systemctl(1)</b><span>Genstart en tjeneste</span></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://manpages.debian.org/trixie/apt/apt.8.en.html#DESCRIPTION"><img src="assets/ref-15.png" alt="QR-kode til apt(8)"><b>apt(8)</b><span>Indeks og pakker</span></a></div>
+      <div class="copy-url"><label>Scan koden, eller vælg en kilde og kopiér adressen. Opslag på nettet kræver forbindelse.
+      <input readonly aria-label="Kildens webadresse" value="https://manpages.debian.org/trixie/manpages/path_resolution.7.en.html#Step_2:_walk_along_the_path"></label></div>
+    </section>
+
+    <section data-slide id="maal" data-title="Hvad har du afprøvet på H5?" data-steps="0">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Opsamling</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>23</span></header>
+      <h2>Hvad har du afprøvet på H5?</h2>
+
+      <div class="goals">
+      <article><h3>16481 · Linux rettet mod server og embedded</h3>
+        <p><b>2</b><span>Find loggen fra roden, skift mappe, og forbind to kommandoer i shellen.</span></p>
+        <p><b>8</b><span>Slå en option op i den forkortede manual. Brug den, og forklar resultatet.</span></p>
+      </article>
+      <article><h3>17683 · IoT og Embeddede Linux systemer</h3>
+        <p><b>2</b><span>Forklar filstrukturen fra / til logfilen. Brug relative og absolutte stier.</span></p>
+        <p><b>4</b><span>Installér, opgradér og fjern en pakke med de simulerede APT-kommandoer.</span></p>
+        <p><b>5</b><span>Ret gruppen og mappeadgangen. Dokumentér både læsning og afvisning.</span></p>
+      </article>
+      </div>
+      <div class="intro-goal"><b>Introduceret &nbsp; / &nbsp; 17683 · 3</b><p>Du har prøvet SSH i en simulation. På en rigtig klient skal du også kontrollere værtsnøglen, logge ind og arbejde på en ekstern Linux-maskine.</p></div>
+    </section>
+
+    <section data-slide id="sporgsmaal-sti" data-title="Hvilken kontrol fejler først?" data-steps="1" class="quiz end">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Svar før forklaringen &nbsp; / &nbsp; 1 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>24</span></header>
+      <h2>Hvilken kontrol fejler først?</h2>
+      <div class="ballot">
+        <p>Agenten har gruppen. Mappen er 0740, filen 0640. Agenten kender hele stien. Hvad sker der?</p>
+        <div class="choices" data-answer="1">
+          <button data-pick="0" aria-pressed="false"><b>A</b>Den kan læse filen</button>
+          <button data-pick="1" aria-pressed="false"><b>B</b>Den stopper ved mappen</button>
+          <button data-pick="2" aria-pressed="false"><b>C</b>Den mangler skriveadgang til filen</button></div>
+        <div class="reveal">
+        <div data-at="0"><span>Vælg et svar, eller stem i klassen.</span><button class="primary" data-slide-step="1">Vis forklaring →</button></div>
+        <div data-at="1"><strong></strong><p data-reasons="Filens læsebit er tilstrækkeligt, når stien er åben. Tjek gruppens bit på mappen først.|Gruppens 4 på mappen giver r, men intet x. Agenten kan se navne, men opslaget af readings.log standser, før filens r kan bruges.|At læse kræver ingen skriveadgang. Se i stedet på gruppens bit for mappen."></p></div></div>
+        <button class="retry">Nulstil</button>
+    </div>
+    </section>
+
+    <section data-slide id="sporgsmaal-pipe" data-title="Hvad beviser et nul fra wc?" data-steps="1" class="quiz end">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Svar før forklaringen &nbsp; / &nbsp; 2 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>25</span></header>
+      <h2>Hvad beviser et nul fra wc?</h2>
+      <div class="ballot">
+        <p>grep skriver Permission denied på standardfejl. Alligevel viser wc -l et nul efter pipen. Hvad kan du slutte?</p>
+        <div class="choices" data-answer="2">
+          <button data-pick="0" aria-pressed="false"><b>A</b>Ingen målinger var varme</button>
+          <button data-pick="1" aria-pressed="false"><b>B</b>Filen må være tom</button>
+          <button data-pick="2" aria-pressed="false"><b>C</b>wc modtog ingen linjeskift</button></div>
+        <div class="reveal">
+        <div data-at="0"><span>Vælg et svar, eller stem i klassen.</span><button class="primary" data-slide-step="1">Vis forklaring →</button></div>
+        <div data-at="1"><strong></strong><p data-reasons="grep fik aldrig læst data. Et tomt output kan skyldes fejl i den første kommando.|Læsningen blev afvist. Du har ingen viden om filens størrelse ud fra denne kørsel.|Pipen tager standardoutput. Fejlen gik til standardfejl, og wc fik ingen linjer. Tjek først, at den rigtige bruger kan læse."></p></div></div>
+        <button class="retry">Nulstil</button>
+    </div>
+    </section>
+
+    <section data-slide id="sporgsmaal-apt" data-title="Hvilken version ligger på disken?" data-steps="1" class="quiz end">
+      <header><span>H5 &nbsp; / &nbsp; Linux</span><span>Svar før forklaringen &nbsp; / &nbsp; 3 af 3</span><b>TR-07 &nbsp; · &nbsp; T-42</b><span>26</span></header>
+      <h2>Hvilken version ligger på disken?</h2>
+      <div class="ballot">
+        <p>coldprobe 1.0 er installeret. Arkivet tilbyder 1.1. Du kører kun apt update. Hvad er resultatet?</p>
+        <div class="choices" data-answer="0">
+          <button data-pick="0" aria-pressed="false"><b>A</b>Indeks 1.1 og installeret 1.0</button>
+          <button data-pick="1" aria-pressed="false"><b>B</b>Indeks 1.1 og installeret 1.1</button>
+          <button data-pick="2" aria-pressed="false"><b>C</b>Begge bliver på 1.0</button></div>
+        <div class="reveal">
+        <div data-at="0"><span>Vælg et svar, eller stem i klassen.</span><button class="primary" data-slide-step="1">Vis forklaring →</button></div>
+        <div data-at="1"><strong></strong><p data-reasons="Pakkelisten er ny, men den installerede udgave er stadig 1.0. I vores model kan apt upgrade nu installere 1.1.|Det ville kræve endnu en handling. update henter oplysninger om pakkerne.|Det lokale indeks har fået oplysninger fra arkivet. Aflæs versionen i de to felter hver for sig."></p></div></div>
+        <button class="retry">Nulstil</button>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/components/syntax.js"></script>
+  <script src="shell.js"></script>
+  <script src="access.js"></script>
+  <script src="apt.js"></script>
+  <script src="demo.js"></script>
+  <script src="../shared/navigation.js"></script>
+</body>
+</html>

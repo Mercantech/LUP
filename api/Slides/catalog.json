@@ -4957,5 +4957,176 @@
       }
     ],
     "cover": "previews/sporgsmaal.webp"
+  },
+  {
+    "slug": "h5-linux-terminal-og-adgang",
+    "title": "Livet i terminalen",
+    "subject": "Linux",
+    "level": "H5",
+    "description": "Find varme målinger på en Raspberry Pi med SSH, man og en pipe. Undersøg, hvorfor sensor-agent får Permission denied, og prøv APT på gatewayen i tre simulationer med Knud.",
+    "characterSlugs": [
+      "knud"
+    ],
+    "keywords": [
+      "H5",
+      "Linux",
+      "Knud Kernal",
+      "terminal",
+      "Bash",
+      "shell",
+      "SSH",
+      "man",
+      "grep",
+      "wc",
+      "pipes",
+      "filsystem",
+      "brugere",
+      "grupper",
+      "rwx",
+      "chmod",
+      "mapperettigheder",
+      "APT",
+      "pakkehåndtering",
+      "IoT",
+      "Raspberry Pi",
+      "Nordic ColdChain",
+      "sensor-agent",
+      "edge-07",
+      "16481",
+      "17683"
+    ],
+    "slides": [
+      {
+        "id": "terminalen",
+        "title": "Livet i terminalen",
+        "thumbnail": "previews/terminalen.webp"
+      },
+      {
+        "id": "spor",
+        "title": "Hvilket spor vil du følge først?",
+        "thumbnail": "previews/spor.webp"
+      },
+      {
+        "id": "signalet",
+        "title": "Følg én måling fra kølebilen",
+        "thumbnail": "previews/signalet.webp"
+      },
+      {
+        "id": "loggen",
+        "title": "Hvad tæller som en varm måling?",
+        "thumbnail": "previews/loggen.webp"
+      },
+      {
+        "id": "ssh",
+        "title": "Hvor kører den næste kommando?",
+        "thumbnail": "previews/ssh.webp"
+      },
+      {
+        "id": "stier",
+        "title": "Hvilken mappe begynder du i?",
+        "thumbnail": "previews/stier.webp"
+      },
+      {
+        "id": "manual",
+        "title": "Sådan finder du en option i manualen",
+        "thumbnail": "previews/manual.webp"
+      },
+      {
+        "id": "pipe",
+        "title": "Hvor ender linjerne fra grep?",
+        "thumbnail": "previews/pipe.webp"
+      },
+      {
+        "id": "shell",
+        "title": "Log på, find filen og filtrér",
+        "thumbnail": "previews/shell.webp"
+      },
+      {
+        "id": "klasser",
+        "title": "Hvilke tre bit gælder for dig?",
+        "thumbnail": "previews/klasser.webp"
+      },
+      {
+        "id": "soegning",
+        "title": "Hvad er forskellen på r og x i en mappe?",
+        "thumbnail": "previews/soegning.webp"
+      },
+      {
+        "id": "grupper",
+        "title": "Hvornår får en proces den nye gruppe?",
+        "thumbnail": "previews/grupper.webp"
+      },
+      {
+        "id": "access",
+        "title": "Hvor stopper opslaget?",
+        "thumbnail": "previews/access.webp"
+      },
+      {
+        "id": "pakker",
+        "title": "Hvilken udgave kan APT installere?",
+        "thumbnail": "previews/pakker.webp"
+      },
+      {
+        "id": "apt",
+        "title": "Forudsig ændringen med APT",
+        "thumbnail": "previews/apt.webp"
+      },
+      {
+        "id": "opgave",
+        "title": "Gør vagtskiftet klar",
+        "thumbnail": "previews/opgave.webp"
+      },
+      {
+        "id": "beviser",
+        "title": "Hvad kan du dokumentere?",
+        "thumbnail": "previews/beviser.webp"
+      },
+      {
+        "id": "facit-shell",
+        "title": "Find målingerne fra TR-07",
+        "thumbnail": "previews/facit-shell.webp"
+      },
+      {
+        "id": "facit-adgang",
+        "title": "Giv adgang til ét kendt filnavn",
+        "thumbnail": "previews/facit-adgang.webp"
+      },
+      {
+        "id": "facit-apt",
+        "title": "Følg begge versioner",
+        "thumbnail": "previews/facit-apt.webp"
+      },
+      {
+        "id": "kilder-1",
+        "title": "Terminal og kommandoer",
+        "thumbnail": "previews/kilder-1.webp"
+      },
+      {
+        "id": "kilder-2",
+        "title": "Adgang og pakker",
+        "thumbnail": "previews/kilder-2.webp"
+      },
+      {
+        "id": "maal",
+        "title": "Hvad har du afprøvet på H5?",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "sporgsmaal-sti",
+        "title": "Hvilken kontrol fejler først?",
+        "thumbnail": "previews/sporgsmaal-sti.webp"
+      },
+      {
+        "id": "sporgsmaal-pipe",
+        "title": "Hvad beviser et nul fra wc?",
+        "thumbnail": "previews/sporgsmaal-pipe.webp"
+      },
+      {
+        "id": "sporgsmaal-apt",
+        "title": "Hvilken version ligger på disken?",
+        "thumbnail": "previews/sporgsmaal-apt.webp"
+      }
+    ],
+    "cover": "previews/terminalen.webp"
   }
 ]

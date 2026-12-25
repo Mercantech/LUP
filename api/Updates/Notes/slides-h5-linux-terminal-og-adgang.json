@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-26",
+  "title": "Livet i terminalen på H5",
+  "description": "Søg efter Livet i terminalen i Slides. Vælg Gør vagtskiftet klar i oversigten, og åbn 2 · Adgang. Tryk på Test adgang for at se, hvor sensor-agent bliver afvist. Prøv også terminalen og APT, og vælg Tjek forsøg i opgaven.",
+  "link": { "path": "/slides/h5-linux-terminal-og-adgang#opgave", "label": "Åbn H5-opgaven" },
+  "after": {
+    "id": "slides-h5-linux-terminal-og-adgang",
+    "alt": "Adgangstesten stopper ved mappen coldchain, selv om sensor-agent har gruppens læseadgang til readings.log."
+  }
+}

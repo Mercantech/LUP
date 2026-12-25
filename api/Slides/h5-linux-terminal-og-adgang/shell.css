@@ -1,0 +1,144 @@
+#shell .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 462px;
+    grid-template-rows: 515px 139px;
+    gap: 20px;
+}
+#shell .shell-terminal {
+    background: var(--navy);
+    color: #eff8ff;
+    border-radius: 20px;
+    display: grid;
+    grid-template-rows: 76px 1fr 86px;
+    min-height: 0;
+    overflow: hidden;
+}
+#shell .shell-top, #shell .shell-line {
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 14px;
+    background: #193850;
+}
+#shell .shell-top b { margin-right: auto; font-size: 24px; }
+#shell .shell-top label { font-size: 22px; }
+#shell .shell-top select { padding: 4px 10px; font: 24px var(--mono); background: var(--navy); color: var(--mint); border-radius: 6px; }
+#shell .shell-top button {
+    background: transparent;
+    border-color: #7093a7;
+    color: white;
+    padding: 6px 15px;
+}
+#shell .shell-top button:hover { background: #284f68; }
+#shell .shell-log {
+    padding: 12px 24px;
+    overflow: auto;
+    font: 23px/1.35 Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+#shell .shell-log > div { margin: 4px 0; }
+#shell .shell-log pre, #shell .shell-log code {
+    background: none;
+    color: inherit;
+    white-space: pre-wrap;
+    font: inherit;
+    padding: 0;
+}
+#shell .shell-log code:first-child, #shell .shell-line code {
+    color: var(--mint);
+    background: none;
+    font: 22px/1.35 Consolas, monospace;
+    white-space: nowrap;
+}
+#shell .shell-log .shell-error { color: #ffb59c; }
+#shell .shell-line input {
+    min-width: 0;
+    flex: 1;
+    color: white;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid #6c94a7;
+    padding: 9px 5px;
+    font: 23px Consolas, monospace;
+    caret-color: var(--mint);
+}
+#shell .shell-line input::placeholder { color: #c6d8df; }
+#shell .shell-line input:focus-visible { outline-color: var(--mint); }
+#shell [data-run] {
+    color: var(--navy);
+    background: var(--mint);
+    border-color: transparent;
+}
+#shell [data-run]:hover { background: #b6ffeb; }
+#shell .shell-tree {
+    background: white;
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 26px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+}
+#shell .shell-tree > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    font-size: 27px;
+    font-weight: 700;
+}
+#shell .shell-tree code { background: none; padding: 0; color: inherit; font: 25px Consolas, monospace; }
+#shell .shell-tree > div:first-child code { color: var(--teal); }
+#shell .shell-tree p { font-size: 23px; color: #425f70; }
+#shell .shell-paths { position: relative; }
+#shell .shell-paths > div {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding-left: 35px;
+    border-radius: 9px;
+}
+#shell .shell-paths > div:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    bottom: 24px;
+    width: 23px;
+    height: 24px;
+    border: solid var(--line);
+    border-width: 0 0 3px 3px;
+    border-radius: 0 0 0 7px;
+}
+#shell .shell-paths > div:nth-child(4)::before { height: 124px; }
+#shell .shell-paths [aria-current] { background: #c9f8e9; color: var(--teal); }
+#shell .shell-paths [aria-current] code { font-weight: 700; }
+#shell .shell-paths i {
+    position: absolute;
+    margin: 16px 0 0 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px #fff;
+}
+#shell .shell-file code { color: #78470c; }
+#shell .shell-feedback {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 8px;
+    background: #ddf5ee;
+    border-radius: 18px;
+    padding: 10px 24px;
+    color: var(--teal);
+    font-size: 30px;
+    text-align: center;
+}
+#shell .shell-feedback.shell-error { color: var(--red); background: #ffebe4; }
+#shell .shell-feedback p { color: var(--ink); width: 100%; font-size: 26px; line-height: 1.24; }
+#shell .shell-feedback code { color: var(--teal); font: bold 27px Consolas, monospace; background: none; }
+#shell .shell-feedback .shell-events { background: #fff; padding: 6px 16px; border-radius: 10px; white-space: pre; }
+#shell .shell-feedback strong { font-size: 35px; }
