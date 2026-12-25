@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "title": "Prøv Embedded Linux med en kølebil i en tunnel",
+  "description": "Åbn Embedded Linux i Slides. Vælg Afbryd og læs fire, Nyt forsøg, Genstart gateway og Læs resten i tunneløvelsen. Sammenlign RAM med SQLite. Vælg Tilslut igen og Genafsend for at se, hvad modtageren gemmer. Startmaterialet indeholder også en Python-øvelse uden hardware.",
+  "link": {
+    "path": "/slides/h5-embedded-linux#tunnel",
+    "label": "Prøv tunneløvelsen"
+  },
+  "after": {
+    "id": "slides-h5-embedded-linux",
+    "alt": "Efter genstart og to nye målinger har RAM to målinger i kø, mens SQLite har alle seks."
+  }
+}

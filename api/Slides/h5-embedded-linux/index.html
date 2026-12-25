@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedded Linux</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/components/syntax.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scenes.css">
+</head>
+<body>
+<main id="stage">
+  <section data-slide id="embedded-linux" data-title="Embedded Linux" data-steps="1" class="hero">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Programmering</span><span>Nordic ColdChain &nbsp; / &nbsp; 01</span></header>
+    <div class="hero-copy"><h1>Embedded Linux</h1>
+<p>Kølebilen kører ind i en tunnel. Hvordan får vi målingerne sikkert frem, når forbindelsen vender tilbage?</p></div>
+<svg viewBox="0 0 1600 515" class="landscape" aria-label="TR-07 kører mod en tunnel. Mobilforbindelsen falder ud." role="img">
+<defs>
+<g id="tree"><path d="M0 0l-28 55h13l-21 34h27v19H9V89h27L15 55h13Z" fill="#186267"/><path d="M0 0v86h-32l20-31h-13Z" fill="#238580"/></g>
+<g id="tire"><circle r="45" fill="#081f30" stroke="#264955" stroke-width="6"/><circle r="26" fill="#b7e9e3"/><circle r="15" fill="#567f83"/><path d="M0-12v24M-12 0h24" stroke="#c3ece2" stroke-width="5"/></g>
+</defs>
+<circle cx="1104" cy="112" r="87" fill="#ffb571"/>
+<path fill="#ace1dd" d="M0 153L233 45l204 164L750 65l98 48L1034 0l211 190L1600 9v380H0Z"/>
+<path fill="#f3fbf9" d="M905 78l129-78 93 83-79-29-24 25-32-26ZM652 110l98-45 75 37-76-11-17 20-30-10Z"/>
+<path fill="#69c3bc" d="M0 83l321 166 232-99 154 73L1034 0 898 183l236-82 140 58v220H0Z"/>
+<path fill="#318c8b" d="M0 210q300-100 490 40t498-61l158 8 454-72v235H0Z"/>
+<use href="#tree" x="48" y="188"/><use href="#tree" x="127" y="218"/><use href="#tree" x="917" y="201"/><use href="#tree" x="995" y="164"/><use href="#tree" x="1060" y="211"/>
+<path d="M0 299l371-44 506 47 723-74v100H0Z" fill="#14535b"/>
+<path fill="#123545" d="M0 326h1600v189H0z"/><path stroke="#cee9df" stroke-width="6" stroke-dasharray="72 50" d="M0 409h1600"/>
+<path d="M1170 326V188a164 164 0 0 1 328 0v138" fill="#0b2333"/>
+<path d="M1170 325V188a164 164 0 0 1 328 0v138" fill="none" stroke="#467982" stroke-width="22"/>
+<g id="truck"><rect x="10" y="141" width="370" height="174" rx="8" fill="#effdfa"/><path fill="#9adbd0" d="M10 283h370v30H10z"/><path d="M0 315h559v30H0z" fill="#47737c"/>
+<rect x="389" y="152" width="47" height="59" rx="7" fill="#407780"/><path fill="#ff944e" d="M392 197h102q8 0 14 12l51 68v48H392Z"/>
+<path fill="#124757" d="M420 211h70l39 55H420z"/><path d="M458 211h20l39 55h-20Z" fill="#327477"/><path stroke="#fff5c8" stroke-width="12" d="M534 297h25"/>
+<path d="M422 280h21" stroke="#193545" stroke-width="6"/>
+<g stroke="#0a7872" stroke-width="7" stroke-linecap="round" transform="translate(82 214)"><path d="M0-41v82M-36-20l72 40M-36 20l72-40M-11-32L0-21l11-11M-11 32L0 21l11 11M-33-6l15-4-4-14M33 6l-15 4 4 14M-33 6l15 4-4 14M33-6l-15-4 4-14"/></g>
+<text x="144" y="210" font-size="35" font-weight="800" fill="#103b47">Nordic</text><text x="144" y="247" font-size="38" font-weight="800" fill="#11766f">ColdChain</text>
+<text x="280" y="305" font-size="22" font-weight="700" fill="#103b47">TR-07</text>
+<use href="#tire" x="94" y="337"/><use href="#tire" x="193" y="337"/><use href="#tire" x="469" y="337"/>
+<g id="signal" fill="none" stroke="#0e4554" stroke-width="9" stroke-linecap="round"><path d="M223 110q20-18 40 0M204 90q39-34 78 0M185 70q58-50 116 0"/><circle cx="243" cy="128" r="5" fill="#0e4554"/></g>
+</g>
+<path d="M1454 326V188a120 120 0 0 0-120-120V14h266v393h-132z" fill="#19545e"/><path d="M1465 326V188a131 131 0 0 0-131-131" fill="none" stroke="#5b9696" stroke-width="32"/>
+</svg><div class="road-note"><div class="turns"><div data-at="0">T-42 &nbsp; / &nbsp; TR-07 &nbsp; · &nbsp; Fiktiv case &nbsp; · &nbsp; Datatekniker med speciale i programmering</div><div data-at="1">08.02 UTC &nbsp; · &nbsp; Ingen forbindelse. TC-07 måler 8,2 °C. Hvor ligger værdien nu?</div></div></div>
+  </section>
+
+  <section data-slide id="ruten" data-title="Følg m-103 fra bilen til grafen" data-steps="4" data-preview="1">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Nordic ColdChain &nbsp; / &nbsp; 02</span></header>
+    <h2>Følg m-103 fra bilen til grafen</h2>
+    <p class="lead">Peg på det første led, der går i stå, når bilen forlader mobilnettet.</p>
+<div class="rail" data-route="Arduino|Raspberry Pi|RabbitMQ|C#-service|PostgreSQL" data-notes="TC-07|edge-07|Beskedkø|Modtager|TimescaleDB" data-parcel="m-103"></div>
+<div class="turns"><div data-at="0">Arduino sender en linje over USB. Sensoren er koblet til bilen, også inde i tunnelen.</div><div data-at="1">Python på Pi’en læser målingen og gemmer den lokalt. Her slutter den del, som kan køre uden net.</div><div data-at="2">Uden for tunnelen kan Pi’en sende til RabbitMQ over en krypteret forbindelse.</div><div data-at="3">C#-servicen læser hændelsen fra køen. Hvad sker der, hvis den allerede har set dette id?</div><div data-at="4">PostgreSQL gemmer målingen. Grafana tegner punktet ved måletidspunktet, selv om det ankom senere.</div></div>
+<div class="row chapters"><button data-slide-jump="installation">1 · Installér Pi</button><button data-slide-jump="linjer">2 · Validér data</button><button data-slide-jump="tunnel">3 · Afbryd nettet</button><button data-slide-jump="start">Startmateriale</button><button data-slide-jump="kilder">Kilder</button></div>
+<p class="hint">Brug pilene til klassens forsøg. Prøv selv med knapperne. Tryk Esc i et felt for at give klikkeren fokus igen.</p>
+  </section>
+
+  <section data-slide id="installation" data-title="Klargør edge-07 til fjernadgang" data-steps="4" data-preview="2" class="exercise">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Installér &nbsp; / &nbsp; 03</span></header>
+    <h2>Klargør edge-07 til fjernadgang</h2>
+    <p class="lead">Raspberry Pi 4 · Kablet net · Vi kræver et 64-bit system uden skrivebord og login med nøgle.</p>
+<div class="install lab">
+<div class="settings">
+<label>Operativsystem<select name="os"><option value="lite">Raspberry Pi OS Lite</option><option value="desktop">Raspberry Pi OS Desktop</option></select></label>
+<label>Målarkitektur<select name="arch"><option value="arm64">ARM64 · 64 bit</option><option value="armhf">ARM · 32 bit</option><option value="x86">x86-64 · pc</option></select></label>
+<label>Medie<select name="disk"><option value="test">microSD · TEST-07 · 32 GB</option><option value="host">Systemdisk · 512 GB</option></select></label>
+<label>Bruger<input name="login" maxlength="24" autocomplete="off" spellcheck="false" value="student"></label>
+<label>Fjernadgang<select name="ssh"><option value="key">SSH · offentlig nøgle</option><option value="off">SSH · slået fra</option><option value="password">SSH · kun kodeord</option></select></label>
+</div>
+<div class="boot"><div class="boot-path"><div>microSD</div><div>Pi 4</div><div>SSH</div><div>Terminal</div><span class="boot-chip">OS</span></div>
+<div class="meter"><div></div></div><pre data-syntax="text" class="screen"></pre>
+<div class="feedback" aria-live="polite"></div></div></div><div class="row"><button data-run class="primary">Skriv til testmedie</button><button data-reset>Nulstil</button><span class="hint">Simulation · Ingen diske læses eller skrives.</span></div>
+  </section>
+
+  <section data-slide id="vaertsnoegle" data-title="Er det den rigtige Pi?" data-steps="1" class="fingerprint">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Installér &nbsp; / &nbsp; 04</span></header>
+    <h2>Er det den rigtige Pi?</h2>
+    <p class="lead">SSH spørger første gang. Brug den fysiske konsol og samme nøgletype. Aftrykkene er forkortet.</p><div class="pair"><div><h3>På Pi’ens skærm</h3><pre data-syntax="shell" data-syntax-theme="dark"><code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre><pre data-syntax="text" data-syntax-theme="dark"><code>256 SHA256:ab37…kr2D (ED25519)</code></pre></div><div><h3>På din computer</h3><pre data-syntax="shell" data-syntax-theme="dark"><code>ssh student@edge-07.local</code></pre><pre data-syntax="text" data-syntax-theme="dark"><code>ED25519 key fingerprint is SHA256:ab37…kx2D
+Are you sure you want to continue connecting?</code></pre></div></div>
+<div class="detect"><img src="assets/debugging.webp" alt="Knud leder efter fejlen"><div><div class="turns"><div data-at="0">Knud genkender navnet. Er det sikkert at svare ja? Udpeg forskellen.</div><div data-at="1"><strong>Stop.</strong> kr2D og kx2D er forskellige. Kontrollér enhed, IP og hele aftrykket med underviseren. Fjern aldrig en kendt nøgle på mistanke alene.</div></div></div></div>
+  </section>
+
+  <section data-slide id="medie" data-title="Fra tomt kort til første login" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Installér &nbsp; / &nbsp; 05</span></header>
+    <h2>Fra tomt kort til første login</h2>
+    <div class="pair"><div><h3>På din computer</h3><ol><li>Mærk et tomt undervisningskort TEST-07. Frakobl andre drev. Dobbelttjek navn og størrelse. Skrivning sletter indholdet.</li><li>Vælg Pi 4 og Raspberry Pi OS Lite (64-bit) i Imager. Vælg kortet. Angiv edge-07, bruger og en unik adgangskode.</li><li>Aktivér SSH med din offentlige nøgle. Behold den private på din computer. Skriv, vent på verificering og skub kortet ud.</li></ol></div><div><h3>På det aftalte øvelsesnet</h3><div class="turns"><div data-at="0">Sæt kortet i en slukket Pi. Tilslut skærm, tastatur og netkabel før strøm. Brug unikke værtsnavne ved flere grupper.</div><div data-at="1">Find adressen med hostname -I på Pi’en. Kør ssh fra din computer. Brug IP-adressen, hvis .local ikke virker. Sammenlign værtens fulde aftryk, før du accepterer.</div><div data-at="2">Se efter dit brugernavn, edge-07 og 64 bit. Skeln mellem kernens arkitektur og brugerprogrammets ordbredde.</div></div><div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark"><code>hostname -I
+ssh student@edge-07.local</code></pre></div><div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark"><code>whoami
+hostname
+uname -m
+getconf LONG_BIT</code></pre></div></div></div><p class="hint">Fysisk kontrol · Opstart, net, værtsnøgle og fjernlogin skal bevises på den faktiske enhed.</p>
+  </section>
+
+  <section data-slide id="port" data-title="Hvilken port tilhører Arduino?" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Installér &nbsp; / &nbsp; 06</span></header>
+    <h2>Hvilken port tilhører Arduino?</h2>
+    <p class="lead">Sæt USB-datakablet i. Sammenlign listen før og efter, og luk Arduino IDE’s serielle monitor.</p>
+<div class="pair"><div><pre data-syntax="shell" data-syntax-theme="dark"><code>python3 -m serial.tools.list_ports -v
+ls -l /dev/serial/by-id/
+id coldchain</code></pre><pre data-syntax="text" data-syntax-theme="dark"><code>/dev/ttyACM0
+    USB VID:PID=2341:0043
+crw-rw---- 1 root dialout 166, 0 /dev/ttyACM0</code></pre><p class="hint">Eksempel efter installation af pySerial og oprettelse af servicebrugeren. Portnavnet kan skifte.</p></div><div><div class="port-diagram"><span>Arduino Uno</span><i></i><span>edge-07</span></div><div class="turns"><div data-at="0">Hvilken identitet skal have lov til at åbne porten?</div><div data-at="1">Find gruppen på selve enheden. Her giver dialout adgang til serielle porte. Brug en særskilt servicebruger med færrest mulige rettigheder.</div><div data-at="2">Vælg den stabile sti under by-id, når den findes. Genstart tjenesten efter gruppeskift. Tjek kabel, gruppe og optaget port ved fejl.</div></div><div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark"><code>sudo systemctl restart coldchain
+journalctl -u coldchain -n 20</code></pre></div></div></div>
+  </section>
+
+  <section data-slide id="protokol" data-title="Ét linjeskift afslutter en måling" data-steps="2" class="wire-slide">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Indlæs &nbsp; / &nbsp; 07</span></header>
+    <h2>Ét linjeskift afslutter en måling</h2>
+    <p class="lead">TC-07 · 15. januar 2026 · UTC · 115200 baud · 8 databits, ingen paritet og 1 stopbit</p>
+<div class="wire"><div class="segments"><span>m-103</span>,<span>TC-07</span>,<span>2026-01-15T08:02:00Z</span>,<span>8.2</span><span>\r\n</span></div><div class="wireline"><i></i></div></div>
+<div class="pair"><div><pre data-syntax="text" data-syntax-theme="dark"><code>Serial.begin(115200);
+Serial.println(
+  "m-103,TC-07,2026-01-15T08:02:00Z,8.2"
+);</code></pre></div><div><div class="turns"><div data-at="0">Arduino afspiller en testværdi. Hvilke fire felter vil du læse?</div><div data-at="1">Læs id, sensor, måletid og temperatur i °C. Tidsstemplet følger målingen hele vejen gennem køen.</div><div data-at="2">Serial.println afslutter med CR og LF. En enkelt USB-læsning kan indeholde en del af en linje. Brug LF som grænse.</div></div></div></div>
+  </section>
+
+  <section data-slide id="timeout" data-title="Vent på resten af linjen" data-steps="2" data-preview="1">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Indlæs &nbsp; / &nbsp; 08</span></header>
+    <h2>Vent på resten af linjen</h2>
+    <p class="lead">En læsning kan få timeout midt i tallet. Hvad sker der, hvis vi allerede fortolker 8 som en hel måling?</p>
+<div class="buffer"><span>m-103,TC-07,2026-01-15T08:02:00Z,8</span><span>.2\r\n</span></div>
+<div class="pair"><div><pre data-syntax="python" data-syntax-theme="dark"><code>part = port.read_until(b"\n", size=128)
+buffer.extend(part)
+if buffer.endswith(b"\n"):
+    line = bytes(buffer)
+    buffer.clear()</code></pre></div><div><div class="turns"><div data-at="0">Vis næste trin for at lade resten af linjen ankomme.</div><div data-at="1">Behold den ufuldstændige linje. Ved næste læsning bliver 8 og .2 til én værdi.</div><div data-at="2">Fjern først linjeskiftet ved en hel linje. Sæt en længdegrænse og kassér resten frem til LF efter overløb, så en hale aldrig bliver en ny måling.</div></div></div></div>
+<p class="hint">Udsnit af princippet · Grænsen på ét læsekald begrænser ikke i sig selv den samlede buffer.</p>
+  </section>
+
+  <section data-slide id="linjer" data-title="Hvilke linjer må gå videre?" data-steps="3" data-preview="1" class="exercise">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Indlæs &nbsp; / &nbsp; 09</span></header>
+    <h2>Hvilke linjer må gå videre?</h2>
+    <div class="row switches"><button data-fault="bad">Ødelagt linje</button><button data-fault="missing">Manglende sensor</button><button data-fault="clean">Seks rene linjer</button><span>Simulation · Vælg med flueben</span></div>
+<div class="parser lab"><div class="headings"><b>USB · rå linjer</b><b>Parser</b><b>Validering → lokal kø</b></div><div class="records"></div></div>
+<div class="feedback" aria-live="polite"></div><div class="row"><button class="primary" data-run>Opdel felter</button><button data-reset>Nulstil</button><span class="hint">TC-07 · −40 til 85 °C · alarm over 8 °C i denne case.</span></div>
+  </section>
+
+  <section data-slide id="haendelse" data-title="Giv målingen en adresse" data-steps="2" data-preview="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Indlæs &nbsp; / &nbsp; 10</span></header>
+    <h2>Giv målingen en adresse</h2>
+    <p class="lead">Pi’en kender bilen og turen. Sensoren leverer identitet, tidspunkt og værdi.</p>
+<div class="envelope"><div class="origin"><h3>USB · 4 felter</h3><pre data-syntax="text" data-syntax-theme="dark"><code>m-103,TC-07,2026-01-15T08:02:00Z,8.2</code></pre><h3>Konfiguration · 3 felter</h3><pre data-syntax="text" data-syntax-theme="dark"><code>TR-07   edge-07   T-42</code></pre></div>
+<div class="json-box"><h3>Hændelse · JSON</h3><pre data-syntax="json" data-syntax-theme="dark"><code>{
+<span data-from="1">  "event_id": "m-103",
+  "sensor_id": "TC-07",
+  "measured_at": "2026-01-15T08:02:00Z",
+  "temp_c": 8.2</span><span data-from="2">,
+  "truck_id": "TR-07",
+  "gateway_id": "edge-07",
+  "trip_id": "T-42"</span>
+}</code></pre></div></div>
+<div class="turns"><div data-at="0">Hvilket felt skal overleve, hvis vi sender hændelsen to gange?</div><div data-at="1">Bevar m-103 og måletiden. Brug et tal til temperaturen, så en modtager kan sammenligne den med grænsen.</div><div data-at="2">Gem den samlede hændelse før afsendelse. Turen må ikke ændre sig i en gammel måling, fordi bilen er kørt ud på en ny tur.</div></div>
+  </section>
+
+  <section data-slide id="lokal-ko" data-title="Gem først. Send bagefter." data-steps="3" data-preview="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Levér &nbsp; / &nbsp; 11</span></header>
+    <h2>Gem først. Send bagefter.</h2>
+    <p class="lead">To opgaver på Pi’en deler en SQLite-fil. Læseren kan fortsætte, mens afsenderen venter på nettet.</p>
+<div class="rail" data-route="USB|SQLite|Pika|Kvitteret" data-notes="Læs og validér|Gem på kortet|Send til køen|Fjern lokal kopi" data-parcel="m-103"></div>
+<div class="pair"><div><pre data-syntax="python" data-syntax-theme="dark"><code>send(event_id, payload)
+with db:
+    db.execute(
+        "DELETE FROM outbox WHERE event_id = ?",
+        (event_id,))</code></pre></div><div><div class="turns"><div data-at="0">Hvad kan vi miste, hvis processen dør, før vi når det første commit?</div><div data-at="1">Først efter SQLite-commit kan den nye proces finde rækken. Et nedbrud før commit kan stadig koste en seriel linje.</div><div data-at="2">Afsenderen læser den ældste række. Ved fejl afbrydes send, så rækken bliver liggende. Overvåg fri plads og køens alder.</div><div data-at="3">Fjern først rækken, når send er lykkedes. Et nedbrud efter bekræftelsen og før sletning kan give en genlevering.</div></div></div></div>
+  </section>
+
+  <section data-slide id="kvitteringer" data-title="Hvem kvitterer for hvad?" data-steps="4" data-preview="3">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Levér &nbsp; / &nbsp; 12</span></header>
+    <h2>Hvem kvitterer for hvad?</h2>
+    <div class="ack-map"><div class="endpoints"><b>edge-07</b><b>RabbitMQ</b><b>C#-service</b><b>PostgreSQL</b></div><div class="flow-lines"></div></div>
+<div class="pair"><div><pre data-syntax="python" data-syntax-theme="dark"><code>channel.confirm_delivery()
+channel.basic_publish(
+    exchange="", routing_key="coldchain",
+    body=payload.encode(), mandatory=True,
+    properties=pika.BasicProperties(delivery_mode=2))</code></pre></div><div><div class="turns"><div data-at="0">Pi’en bruger Pika, en vedvarende besked og en eksisterende, holdbar kø. Hvad beviser et publisher confirm?</div><div data-at="1">Pi’en afleverer m-103 til RabbitMQ. Med mandatory og confirms giver en manglende rute en fejl i Pika.</div><div data-at="2">Ved positiv bekræftelse uden retur kan Pi’en fjerne sin kopi. Beskeden kan stadig vente i RabbitMQ.</div><div data-at="3">C# læser beskeden med manuel kvittering. Tjenesten gemmer id og måling i én transaktion.</div><div data-at="4">Først efter commit sender C# en ACK til RabbitMQ. Ved forbindelsesbrud før ACK kan samme besked komme igen.</div></div></div></div>
+  </section>
+
+  <section data-slide id="tunnel" data-title="Hvad overlever genstarten?" data-steps="6" data-preview="2" class="exercise">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Levér &nbsp; / &nbsp; 13</span></header>
+    <h2>Hvad overlever genstarten?</h2>
+    <div class="row network"><button data-op="cut">Afbryd net</button><button data-op="read">Læs næste</button><button data-op="retry">Prøv igen</button><button data-op="restart">Genstart</button><button data-op="connect">Tilslut igen</button><button data-op="replay">Genafsend</button><button data-reset>Nulstil</button></div>
+<div class="tunnel lab">
+<div class="dashboard"><b class="network-state"></b><span class="attempts"></span><span class="confirms"></span><span class="duplicates"></span></div>
+<div class="lane-head"><b>Simulation</b><b>På gatewayen</b><b>Net</b><b>Unikke hos modtager</b></div>
+<div class="lane" data-store="ram"></div><div class="lane" data-store="disk"></div>
+<div class="track-label"></div></div>
+<div class="feedback" aria-live="polite"></div>
+<div class="row"><button class="primary" data-run>Afbryd og læs fire</button><label>Gæt antal i RAM efter genstart <select name="prediction"><option value="">Vælg</option><option>0</option><option>2</option><option>4</option><option>6</option></select></label></div>
+  </section>
+
+  <section data-slide id="dubletter" data-title="To leveringer. Hvor mange rækker?" data-steps="2" data-preview="1">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Levér &nbsp; / &nbsp; 14</span></header>
+    <h2>To leveringer. Hvor mange rækker?</h2>
+    <p class="lead">I casen har alle hændelser et globalt unikt id. Brug en almindelig PostgreSQL-tabel med <code data-syntax="text">event_id</code> som primærnøgle.</p>
+<div class="pair"><div><pre data-syntax="sql" data-syntax-theme="dark"><code>INSERT INTO inbox (event_id)
+VALUES ($1)
+ON CONFLICT DO NOTHING
+RETURNING event_id;</code></pre><p>Kør indsættelsen og skrivningen til tidsserien i samme transaktion. Skriv kun målingen, hvis forespørgslen giver et id tilbage.</p></div><div><div class="dedup"><div class="token">m-103</div><div class="gate">inbox</div><div class="saved">0</div></div><div class="turns"><div data-at="0">Hvad giver RETURNING ved første forsøg? Hvad sker der ved gentagelse?</div><div data-at="1">Første forsøg returnerer m-103. Modtageren indsætter 8,2 °C og afslutter transaktionen.</div><div data-at="2">Andet forsøg returnerer ingen række. Resultatet er uændret. Et genbrugt id med ændrede data er derimod en fejl hos afsenderen.</div></div></div></div>
+<p class="hint">TimescaleDB kræver alle partitionskolonner i et unikt indeks på en hypertabel. En almindelig inbox kan håndhæve id alene. Brug fx UUID i drift, og behold id’er gennem hele perioden for genlevering.</p>
+  </section>
+
+  <section data-slide id="graf" data-title="Hvornår steg temperaturen?" data-steps="2" data-preview="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Levér &nbsp; / &nbsp; 15</span></header>
+    <h2>Hvornår steg temperaturen?</h2>
+    <p class="lead">TR-07 · T-42 · 15. januar 2026 · Tid i UTC · Hvilke punkter overskrider casens alarmgrænse?</p>
+<div class="graph" role="img" aria-label="Temperaturmålinger fra 08.00 til 08.05 med alarmgrænse ved otte grader"></div>
+<div class="pair"><div><pre data-syntax="sql" data-syntax-theme="dark"><code>SELECT measured_at AS time, temp_c
+FROM measurements WHERE trip_id = 'T-42'
+ORDER BY measured_at;</code></pre></div><div><div class="turns"><div data-at="0">Grafana kan vise tidsserien fra PostgreSQL. Vælg måletid som tidsakse. Vis først de fire forsinkede målinger.</div><div data-at="1">Find de to værdier over 8 °C. En høj måling er fagligt interessant, når linjen er gyldig.</div><div data-at="2">08.02 og 08.03 UTC gav 8,2 og 8,6 °C. Der er seks punkter. Vi kender ikke temperaturen mellem dem.</div></div></div></div>
+  </section>
+
+  <section data-slide id="opdater" data-title="Hvordan opdaterer vi uden at miste køen?" data-steps="3" data-preview="1">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Drift &nbsp; / &nbsp; 16</span></header>
+    <h2>Hvordan opdaterer vi uden at miste køen?</h2>
+    <div class="rail" data-route="Kort A|Testkort B|Én bil|Flåden" data-notes="Kendt version|Kopi af testdata|Mål effekten|Trinvis udgivelse" data-parcel="v2"></div>
+<div class="pair"><div><pre data-syntax="shell" data-syntax-theme="dark"><code>sudo apt update
+apt list --upgradable
+sudo apt full-upgrade</code></pre><pre data-syntax="shell" data-syntax-theme="dark"><code>systemctl is-active coldchain
+journalctl -u coldchain -n 20</code></pre></div><div><div class="turns"><div data-at="0">Aftal servicevindue og ansvar. Læs sikkerhedsrettelser og afhængigheder. Hvordan beviser vi, at en opdatering er sikker?</div><div data-at="1">Behold A. Brug officielle, signerede pakkekilder på B inden for samme hovedversion. Læs ændringerne før accept. Test nye hovedversioner på et nyt image.</div><div data-at="2">Genstart B ved behov. Verificér SSH, USB, log og seks unikke test-id’er i et isoleret miljø. Afprøv også en fyldt kø og genstart.</div><div data-at="3">Udrul i små hold, hvis der ikke er nye fejl og køen tømmes. Stop ved datatab, forkert version eller voksende kø med net. Dokumentér næste kontrol.</div></div></div></div>
+<p class="hint">Eksempel på rytme · Gennemgå sikkerhedsvarsler ugentligt. Vurdér kritiske rettelser straks. Placér ansvaret hos den driftsansvarlige.</p>
+  </section>
+
+  <section data-slide id="gendan" data-title="Kort B fejler med fire ventende målinger" data-steps="2" data-preview="1">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Drift &nbsp; / &nbsp; 17</span></header>
+    <h2>Kort B fejler med fire ventende målinger</h2>
+    <p class="lead">A viser de to målinger, som allerede er leveret. Hvad mister vi, hvis vi blot sætter A tilbage?</p>
+<div class="pair"><div><div class="recovery"><div><b>Kort A · v1</b><span>m-101</span><span>m-102</span></div><div><b>Kort B · v2</b><span>m-103</span><span>m-104</span><span>m-105</span><span>m-106</span></div></div></div><div><div class="turns"><div data-at="0">Indstil nye målinger i et aftalt vindue. Stop tjenesten. Tag en konsistent SQLite-backup af den aktuelle kø og en beskyttet kopi af konfigurationen.</div><div data-at="1">A mangler m-103 til m-106. Gendan til en separat kopi, kontrollér integritet og version. Er formatet inkompatibelt, så eksportér med v2 og genindlæs med samme id’er.</div><div data-at="2">Start kun én afsender på den kendte version. Sammenhold alle seks id’er og værdier med modtagerens data. Behold originalerne, til kontrollen er godkendt.</div></div></div></div>
+<div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark"><code>sudo systemctl stop coldchain
+sudo sqlite3 /var/lib/coldchain/broker-outbox.db ".backup '/root/queue-T42.db'"
+sudo sqlite3 /root/queue-T42.db 'PRAGMA integrity_check;'</code></pre></div><p class="hint">Eksempel med sqlite3 installeret og et nyt backupnavn. Gem også en beskyttet kopi på et andet medie. Test gendannelsen på en kopi.</p>
+  </section>
+
+  <section data-slide id="start" data-title="Startmateriale til T-42" data-steps="0">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 18</span></header>
+    <h2>Startmateriale til T-42</h2>
+    <p class="lead">Vælg en fil, tryk <b>Markér fil</b> og kopiér med Ctrl+C. Gem som UTF-8 med de viste filnavne og mapper.</p>
+<div class="kit"><div><div class="file-list"></div><button class="primary" data-select>Markér fil</button></div><div class="editor"><h3></h3><pre tabindex="0" data-syntax-theme="dark" aria-label="Filens indhold"></pre></div></div>
+<div class="row"><button data-slide-jump="afspiller">Uden hardware</button><button data-slide-jump="pi">Med Pi og Arduino</button><button data-slide-jump="central">Central modtager</button></div>
+  </section>
+
+  <section data-slide id="afspiller" data-title="Fremkald et udfald uden hardware" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 19</span></header>
+    <h2>Fremkald et udfald uden hardware</h2>
+    <p class="lead">Brug kun gateway.py og Python 3.10+ i en ny mappe. Hvert kald starter en ny proces. To SQLite-filer spiller gateway og modtager.</p>
+<div class="pair"><div><pre data-syntax="shell" data-syntax-theme="dark"><code>python gateway.py errors
+python gateway.py offline
+python gateway.py restart</code></pre><div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark"><code>python gateway.py online
+python gateway.py replay
+python gateway.py check</code></pre></div><div class="row"><button data-slide-jump="start">Åbn filerne</button></div></div><div><div class="turns"><div data-at="0">Kør de tre første kommandoer, og gem output. Hvilke id’er forventer du i outbox.db efter den simulerede genstart?</div><div data-at="1">Sammenlign køen før og efter genstart. Tilslut igen, tilføj de sidste to målinger og genafsend m-103. Hvilke rækker bør receiver.db indeholde?</div><div data-at="2">Gem bevis for hvert id og hver værdi. Gentag i en ny mappe med én ugyldig linje. Forklar afvisningen. Ændr én regel i en arbejdskopi, og vis en grænsetest.</div></div></div></div>
+<p class="hint">Simulation · Ingen netværkskald. Prøv python3 på Linux. Behold filerne som dokumentation.</p>
+  </section>
+
+  <section data-slide id="pi" data-title="Afprøv det samme program på Pi’en" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 20</span></header>
+    <h2>Afprøv det samme program på Pi’en</h2>
+    <p class="lead">Fysisk kontrol · Brug en tom øvelsesmappe på edge-07, et USB-datakabel og en Arduino Uno.</p>
+<div class="pair"><div><pre data-syntax="shell" data-syntax-theme="dark"><code>sudo apt update
+sudo apt install python3-venv
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pyserial==3.5 pika==1.3.2
+python -m serial.tools.list_ports -v</code></pre><div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark"><code>python gateway.py serial /dev/ttyACM0</code></pre></div><div data-from="2"><pre data-syntax="shell" data-syntax-theme="dark"><code>python gateway.py check</code></pre></div></div><div><div class="turns"><div data-at="0">Kopiér gateway.py til mappen. Upload coldchain.ino med Arduino IDE på din computer. Flyt USB-kablet til Pi’en. Kontrollér brugerens portadgang.</div><div data-at="1">Brug den fundne port og ingen AMQP_URL. Tryk RESET på Uno efter Listening. Den sender seks testlinjer med to sekunders pause. Her er modtageren lokal.</div><div data-at="2">Stop efter sidste bekræftelse med Ctrl+C. Kør check. Gentag med en ændret valideringsregel i en separat kopi, og dokumentér udfaldet.</div></div></div></div>
+<p class="hint">Sketchen afspiller faste værdier. En virkelig temperaturføler kræver også kontrol af tilslutning, kalibrering og tidskilde.</p>
+  </section>
+
+  <section data-slide id="central" data-title="Flyt modtageren over på serveren" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 21</span></header>
+    <h2>Flyt modtageren over på serveren</h2>
+    <p class="lead">Udvidelse · Brug et isoleret øvelsesmiljø med RabbitMQ, PostgreSQL og TimescaleDB. Se opskriften i Receiver/README.md.</p>
+<div class="pair"><div><h3>På Linux-serveren</h3><ol><li>Klargør den holdbare kø coldchain og et tomt databaseskema med schema.sql. Brug separate rettigheder til læser og afsender.</li><li>Indstil forbindelser lokalt med TLS og certifikatkontrol. Start C#-modtageren i Receiver-mappen.</li></ol><pre data-syntax="shell" data-syntax-theme="dark"><code>dotnet run</code></pre></div><div><h3>På edge-07</h3><div class="turns"><div data-at="0">Installér filerne og servicebrugeren efter README.md. Angiv SERIAL_PORT og AMQP_URL i den beskyttede miljøfil. Gem aldrig adgangsdata i kode eller aflevering.</div><div data-at="1">Start tjenesten med systemd. Kontrollér status og log, og tryk RESET på Arduino. Bekræft, at rækkerne dukker op på serveren.</div><div data-at="2">Afprøv kun udfald på øvelsesnettet. Afbryd forbindelsen til brokeren uden at miste konsoladgang. Genstart tjenesten med ventende data. Genetablér net og sammenlign.</div></div><div data-from="1"><pre data-syntax="shell" data-syntax-theme="dark"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now coldchain
+journalctl -u coldchain -f</code></pre></div></div></div>
+<div class="row"><button data-slide-jump="start">Åbn filerne</button><span class="hint">Den rigtige afsender bruger broker-outbox.db. Beviset findes på serveren.</span></div>
+  </section>
+
+  <section data-slide id="bevis" data-title="Kan seks rækker skjule en fejl?" data-steps="2">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 22</span></header>
+    <h2>Kan seks rækker skjule en fejl?</h2>
+    <p class="lead">Én række kan mangle, mens en anden forekommer to gange. Hvad afslører det?</p>
+<div class="pair"><div><pre data-syntax="sql" data-syntax-theme="dark"><code>SELECT event_id, measured_at, temp_c,
+       count(*) OVER (PARTITION BY event_id) AS copies
+FROM measurements
+WHERE trip_id = 'T-42'
+ORDER BY event_id;</code></pre><p class="hint">Server · Kør på testdatabasen med UTC som visningstid. Lokalt bruger afspilleren check på JSON-felterne i SQLite.</p></div><div><div class="turns"><div data-at="0">Kør kontrollen både før og efter genafsendelsen. Sammenlign det fulde sæt af id’er med kilden.</div><div data-at="1">Kravet er m-101 til m-106 præcis én gang hver. Kontrollér også måletid, temperatur, sensor, tur, bil og gateway.</div><div data-at="2">En tom kø fortæller ikke, om en måling forsvandt undervejs. Sammenhold log for afvisninger og kvitteringer med slutresultatet.</div></div></div></div>
+<div data-from="1"><div class="data-strip"></div></div>
+  </section>
+
+  <section data-slide id="aflevering" data-title="Aflevér et forsøg, andre kan gentage" data-steps="0">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 23</span></header>
+    <h2>Aflevér et forsøg, andre kan gentage</h2>
+    <div class="pair"><div><h3>Det skal I aflevere</h3><ol><li>Tegn køen og begge kvitteringer. Vis, hvad Pi’en gør, og hvad serveren gør.</li><li>Kodeændring med test på begge sider af en grænse. Vedlæg kommandoer, versioner og anonymiserede logs.</li><li>Tidslinje for udfald, genstart og genafsendelse samt en plan for opdatering og gendannelse.</li></ol></div><div><h3>Det er lykkedes, når …</h3><ol><li>Ugyldige linjer afvises med årsag. Begge høje temperaturer er stadig med.</li><li>I kan bevise fire ventende id’er efter genstart, seks korrekte rækker efter genafsendelse og en tom kø.</li><li>Planen angiver ansvar, tidspunkt, stopkriterium, sikkerhedskopi og test efter gendannelse.</li></ol></div></div><div class="row"><button data-slide-jump="afspiller">Gentag forsøget</button><button data-slide-jump="facit">Gå til facit</button><span class="hint">Mærk hvert bevis med simulation, fysisk Pi eller server.</span></div>
+  </section>
+
+  <section data-slide id="facit" data-title="Facit · fra første boot til sidste række" data-steps="4">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Værksted &nbsp; / &nbsp; 24</span></header>
+    <h2>Facit · fra første boot til sidste række</h2>
+    <p class="lead">Hold jeres egen log ved siden af. Vis én kontrol ad gangen.</p>
+<div class="solution">
+<div><b>01 &nbsp; Forbindelse</b><span data-from="1">Pi 4, Lite ARM64 og TEST-07. Værtsaftryk matcher. Eksempel på svar fra Pi’en: student, edge-07, aarch64 og 64.</span></div><div><b>02 &nbsp; Indlæsning</b><span data-from="2">Fire negative test afvises. Den rene tur beholder 8,2 og 8,6 °C. Begge er alarmer, ingen af dem er parserfejl.</span></div><div><b>03 &nbsp; Udfald</b><span data-from="3">m-101 til m-104 findes efter genstart. Tilslut igen. m-105 og m-106 kommer med. Genafsend m-103 med uændret id.</span></div><div><b>04 &nbsp; Gendannelse</b><span data-from="4">Rul tilbage på en kopi med kompatibel kø. Gentag kontrollen af alle seks id’er og værdier. Gem beviset, før originalerne frigives.</span></div></div>
+<div class="turns"><div data-at="0">Hvilket bevis vil I se først?</div><div data-at="1">Ved uventet værtsnøgle stopper forsøget, indtil enheden er identificeret.</div><div data-at="2">Ved en tom sensor skal samme fejl kunne forklares i både simulator og Python.</div><div data-at="3"><pre data-syntax="text" data-syntax-theme="dark"><code>Duplicate: m-103
+PASS: 6 unique events, 2 alerts, 0 pending</code></pre></div><div data-at="4">En genlevering er tilladt. En ekstra gemt måling er en fejl i resultatet.</div></div>
+  </section>
+
+  <section data-slide id="maal" data-title="Hvad har du vist på H5?" data-steps="0">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Opsamling &nbsp; / &nbsp; 25</span></header>
+    <h2>Hvad har du vist på H5?</h2>
+    <p class="lead">Datatekniker med speciale i programmering · Markér kun en handling som afprøvet, når du har et bevis.</p>
+<div class="matrix">
+<div><b>Fag · mål</b><b>Afprøvet i grundøvelsen</b><b>Introduceret indtil du har vist det</b></div>
+<div><b>16481 · 7</b><span>Kør Python som separate processer med samme vedvarende data.</span><span>Brug samme model på Linux-server og Pi. Sammenlign service, filer og I/O.</span></div>
+<div><b>17683 · 1</b><span>Vælg image, medie og login i simulationen.</span><span>Installér på et rigtigt kort og bevis adgang til Pi’en.</span></div>
+<div><b>17683 · 6</b><span>Tilpas og test en valideringsregel lokalt.</span><span>Kør din ændrede applikation på Pi’en.</span></div>
+<div><b>17683 · 7</b><span>Indlæs, behandl og lever de seks testdata til en simuleret modtager.</span><span>Kontrollér en rigtig sensor, USB og hele vejen til den centrale database.</span></div>
+<div><b>17683 · 8</b><span>Vurder nøgle, opdateringsbehov og plan for gendannelse.</span><span>Udfør opdatering og tilbagerulning på et testmedie med data.</span></div></div>
+  </section>
+
+  <section data-slide id="kilder" data-title="Slå en konkret beslutning op" data-steps="0">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Opsamling &nbsp; / &nbsp; 26</span></header>
+    <h2>Slå en konkret beslutning op</h2>
+    <p class="lead">Vælg en kilde. Kopiér adressen til en browser, eller scan QR-koden med din telefon.</p>
+<div class="references"><div class="links"><a href="https://www.raspberrypi.com/documentation/computers/os.html#introduction" target="_blank" rel="noopener noreferrer"><b>Raspberry Pi OS</b>Udgaver og arkitektur</a><a href="https://www.raspberrypi.com/documentation/computers/imager.html#write-an-image" target="_blank" rel="noopener noreferrer"><b>Raspberry Pi Imager</b>Skriv og verificér</a><a href="https://pyserial.readthedocs.io/en/latest/pyserial_api.html#serial.Serial.read_until" target="_blank" rel="noopener noreferrer"><b>pySerial</b>read_until og timeout</a><a href="https://pika.github.io/pika/latest/modules/adapters/blocking/#pika.adapters.blocking_connection.BlockingChannel.basic_publish" target="_blank" rel="noopener noreferrer"><b>Pika</b>Bekræftet afsendelse</a><a href="https://www.raspberrypi.com/documentation/computers/imager.html#customisation-remote-access" target="_blank" rel="noopener noreferrer"><b>Imager</b>SSH med offentlig nøgle</a><a href="https://man.openbsd.org/ssh.1#VERIFYING_HOST_KEYS" target="_blank" rel="noopener noreferrer"><b>OpenSSH</b>Verificér værtens nøgle</a><a href="https://www.raspberrypi.com/documentation/computers/os.html#update-software" target="_blank" rel="noopener noreferrer"><b>Raspberry Pi OS</b>Sikker opdatering</a><a href="https://www.raspberrypi.com/documentation/computers/os.html#upgrade" target="_blank" rel="noopener noreferrer"><b>Raspberry Pi OS</b>Skift hovedversion</a><a href="https://www.sqlite.org/transactional.html" target="_blank" rel="noopener noreferrer"><b>SQLite</b>Transaktioner</a><a href="https://www.rabbitmq.com/docs/confirms#relation" target="_blank" rel="noopener noreferrer"><b>RabbitMQ</b>Confirm og ACK</a><a href="https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT" target="_blank" rel="noopener noreferrer"><b>PostgreSQL</b>ON CONFLICT</a><a href="https://docs.timescale.com/use-timescale/latest/hypertables/hypertables-and-unique-indexes/" target="_blank" rel="noopener noreferrer"><b>TimescaleDB</b>Unikke indeks</a><a href="https://grafana.com/docs/grafana/latest/datasources/postgres/query-editor/#time-series-queries" target="_blank" rel="noopener noreferrer"><b>Grafana</b>Tidsserier fra PostgreSQL</a><a href="https://www.rabbitmq.com/client-libraries/dotnet-api-guide#consuming" target="_blank" rel="noopener noreferrer"><b>RabbitMQ</b>Manuel kvittering i C#</a><a href="https://lup.dk/notes/2c7a17e5-59cc-490b-973d-46c6cb1fefe1" target="_blank" rel="noopener noreferrer"><b>LUP · 16481</b>Linux · server og embedded</a><a href="https://lup.dk/notes/dcd54299-895c-4980-a8cc-66a7bd1826bd" target="_blank" rel="noopener noreferrer"><b>LUP · 17683</b>IoT og embedded Linux</a></div><div class="qr"><img src="assets/ref-0.png" alt="QR til Raspberry Pi OS · Udgaver og arkitektur"><img src="assets/ref-1.png" alt="QR til Raspberry Pi Imager · Skriv og verificér" hidden><img src="assets/ref-2.png" alt="QR til pySerial · read_until og timeout" hidden><img src="assets/ref-3.png" alt="QR til Pika · Bekræftet afsendelse" hidden><img src="assets/ref-4.png" alt="QR til Imager · SSH med offentlig nøgle" hidden><img src="assets/ref-5.png" alt="QR til OpenSSH · Verificér værtens nøgle" hidden><img src="assets/ref-6.png" alt="QR til Raspberry Pi OS · Sikker opdatering" hidden><img src="assets/ref-7.png" alt="QR til Raspberry Pi OS · Skift hovedversion" hidden><img src="assets/ref-8.png" alt="QR til SQLite · Transaktioner" hidden><img src="assets/ref-9.png" alt="QR til RabbitMQ · Confirm og ACK" hidden><img src="assets/ref-10.png" alt="QR til PostgreSQL · ON CONFLICT" hidden><img src="assets/ref-11.png" alt="QR til TimescaleDB · Unikke indeks" hidden><img src="assets/ref-12.png" alt="QR til Grafana · Tidsserier fra PostgreSQL" hidden><img src="assets/ref-13.png" alt="QR til RabbitMQ · Manuel kvittering i C#" hidden><img src="assets/ref-14.png" alt="QR til LUP · 16481 · Linux · server og embedded" hidden><img src="assets/ref-15.png" alt="QR til LUP · 17683 · IoT og embedded Linux" hidden><b></b></div></div>
+<input class="source-url" aria-label="Adresse til valgt kilde" readonly><div class="row"><button data-slide-jump="ruten">Tilbage til ruten</button><button data-slide-jump="start">Åbn startmaterialet</button><span class="hint">Eksterne kilder kræver net. Undervisning og alle filer findes i sættet.</span></div>
+  </section>
+
+  <section data-slide id="sporgsmaal-1" data-title="1 · Er 8,6 °C en fejl?" data-steps="1" class="question">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Opsamling &nbsp; / &nbsp; 27</span></header>
+    <h2>1 · Er 8,6 °C en fejl?</h2>
+    <p class="lead">TC-07 sender en hel linje med id, UTC-tid og 8,6 °C. Alarmgrænsen er 8 °C. Hvad skal gatewayen gøre?</p><div class="quiz" data-key="1"><button data-guess="0"><b>A</b>Afvis værdien som en defekt måling.</button><button data-guess="1"><b>B</b>Gem og videresend den uændret.</button><button data-guess="2"><b>C</b>Erstat den med sidste værdi under grænsen.</button></div><div class="row"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-retry>Nulstil</button></div><div class="turns"><div data-at="0">Vælg et svar og begrund det, før I ser forklaringen.</div><div data-at="1"><b class="verdict"></b> 8,6 ligger i sensorens gyldige område. Bevar målingen og markér overskridelsen. Ellers skjuler vi netop det, driften skal se.</div></div>
+  </section>
+
+  <section data-slide id="sporgsmaal-2" data-title="2 · Pi’en mangler en kvittering" data-steps="1" class="question">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Opsamling &nbsp; / &nbsp; 28</span></header>
+    <h2>2 · Pi’en mangler en kvittering</h2>
+    <p class="lead">RabbitMQ har muligvis modtaget m-103, men forbindelsen forsvandt før bekræftelsen. Hvordan handler afsenderen?</p><div class="quiz" data-key="0"><button data-guess="0"><b>A</b>Prøv igen med samme id.</button><button data-guess="1"><b>B</b>Fjern rækken fra køen.</button><button data-guess="2"><b>C</b>Tildel målingen et nyt id.</button></div><div class="row"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-retry>Nulstil</button></div><div class="turns"><div data-at="0">Vælg et svar og begrund det, før I ser forklaringen.</div><div data-at="1"><b class="verdict"></b> Behold rækken og genafsend m-103. Modtagerens unikke id og transaktion gør, at to leveringer kun giver én måling.</div></div>
+  </section>
+
+  <section data-slide id="sporgsmaal-3" data-title="3 · Kan vi nu lukke sagen?" data-steps="1" class="question">
+    <header><span>Mercantec &nbsp; / &nbsp; H5 &nbsp; · &nbsp; Embedded Linux</span><span>Opsamling &nbsp; / &nbsp; 29</span></header>
+    <h2>3 · Kan vi nu lukke sagen?</h2>
+    <p class="lead">Bilen er ude af tunnelen. Kort B er skiftet ud, og køen er tom. Hvad vil I kræve, før TR-07 er tilbage i drift?</p><div class="quiz" data-key="2"><button data-guess="0"><b>A</b>At Pi’en svarer på SSH.</button><button data-guess="1"><b>B</b>At grafen viser seks punkter.</button><button data-guess="2"><b>C</b>At alle seks id’er og værdier matcher kilden én gang hver, og at nye målinger når frem.</button></div><div class="row"><button class="primary" data-slide-step="1">Vis forklaring</button><button data-retry>Nulstil</button></div><div class="turns"><div data-at="0">Vælg et svar og begrund det, før I ser forklaringen.</div><div data-at="1"><b class="verdict"></b> Kontrollér også tid og sensor. Den vedvarende kø redder ventende data, og samme event_id beskytter resultatet ved genlevering. En ny testmåling viser, at forbindelsen stadig virker.</div></div>
+  </section>
+</main>
+<script src="../shared/components/syntax.js"></script>
+<script src="kit.js"></script>
+<script src="receiver.js"></script>
+<script src="scenes.js"></script>
+<script src="lesson.js"></script>
+<script src="../shared/navigation.js"></script>
+</body>
+</html>

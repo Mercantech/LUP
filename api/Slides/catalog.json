@@ -5128,5 +5128,190 @@
       }
     ],
     "cover": "previews/terminalen.webp"
+  },
+  {
+    "slug": "h5-embedded-linux",
+    "title": "Embedded Linux",
+    "subject": "Linux og IoT",
+    "level": "H5",
+    "description": "Få temperaturerne fra kølebilen TR-07 gennem tunnelen. Installér Raspberry Pi OS i en simulation, validér Arduino-data i Python, og afprøv en lokal kø med genstart, kvitteringer og genafsendelse.",
+    "characterSlugs": [
+      "knud"
+    ],
+    "keywords": [
+      "H5",
+      "datatekniker med speciale i programmering",
+      "16481",
+      "17683",
+      "Knud Kernal",
+      "Nordic ColdChain",
+      "embedded",
+      "Raspberry Pi Imager",
+      "Arduino",
+      "USB",
+      "pySerial",
+      "Python",
+      "SQLite",
+      "RabbitMQ",
+      "Pika",
+      "event_id",
+      "idempotens",
+      "C#",
+      "PostgreSQL",
+      "TimescaleDB",
+      "Grafana",
+      "SSH",
+      "systemd",
+      "opdatering",
+      "tilbagerulning"
+    ],
+    "slides": [
+      {
+        "id": "embedded-linux",
+        "title": "Embedded Linux",
+        "thumbnail": "previews/embedded-linux.webp"
+      },
+      {
+        "id": "ruten",
+        "title": "Følg m-103 fra bilen til grafen",
+        "thumbnail": "previews/ruten.webp"
+      },
+      {
+        "id": "installation",
+        "title": "Klargør edge-07 til fjernadgang",
+        "thumbnail": "previews/installation.webp"
+      },
+      {
+        "id": "vaertsnoegle",
+        "title": "Er det den rigtige Pi?",
+        "thumbnail": "previews/vaertsnoegle.webp"
+      },
+      {
+        "id": "medie",
+        "title": "Fra tomt kort til første login",
+        "thumbnail": "previews/medie.webp"
+      },
+      {
+        "id": "port",
+        "title": "Hvilken port tilhører Arduino?",
+        "thumbnail": "previews/port.webp"
+      },
+      {
+        "id": "protokol",
+        "title": "Ét linjeskift afslutter en måling",
+        "thumbnail": "previews/protokol.webp"
+      },
+      {
+        "id": "timeout",
+        "title": "Vent på resten af linjen",
+        "thumbnail": "previews/timeout.webp"
+      },
+      {
+        "id": "linjer",
+        "title": "Hvilke linjer må gå videre?",
+        "thumbnail": "previews/linjer.webp"
+      },
+      {
+        "id": "haendelse",
+        "title": "Giv målingen en adresse",
+        "thumbnail": "previews/haendelse.webp"
+      },
+      {
+        "id": "lokal-ko",
+        "title": "Gem først. Send bagefter.",
+        "thumbnail": "previews/lokal-ko.webp"
+      },
+      {
+        "id": "kvitteringer",
+        "title": "Hvem kvitterer for hvad?",
+        "thumbnail": "previews/kvitteringer.webp"
+      },
+      {
+        "id": "tunnel",
+        "title": "Hvad overlever genstarten?",
+        "thumbnail": "previews/tunnel.webp"
+      },
+      {
+        "id": "dubletter",
+        "title": "To leveringer. Hvor mange rækker?",
+        "thumbnail": "previews/dubletter.webp"
+      },
+      {
+        "id": "graf",
+        "title": "Hvornår steg temperaturen?",
+        "thumbnail": "previews/graf.webp"
+      },
+      {
+        "id": "opdater",
+        "title": "Hvordan opdaterer vi uden at miste køen?",
+        "thumbnail": "previews/opdater.webp"
+      },
+      {
+        "id": "gendan",
+        "title": "Kort B fejler med fire ventende målinger",
+        "thumbnail": "previews/gendan.webp"
+      },
+      {
+        "id": "start",
+        "title": "Startmateriale til T-42",
+        "thumbnail": "previews/start.webp"
+      },
+      {
+        "id": "afspiller",
+        "title": "Fremkald et udfald uden hardware",
+        "thumbnail": "previews/afspiller.webp"
+      },
+      {
+        "id": "pi",
+        "title": "Afprøv det samme program på Pi’en",
+        "thumbnail": "previews/pi.webp"
+      },
+      {
+        "id": "central",
+        "title": "Flyt modtageren over på serveren",
+        "thumbnail": "previews/central.webp"
+      },
+      {
+        "id": "bevis",
+        "title": "Kan seks rækker skjule en fejl?",
+        "thumbnail": "previews/bevis.webp"
+      },
+      {
+        "id": "aflevering",
+        "title": "Aflevér et forsøg, andre kan gentage",
+        "thumbnail": "previews/aflevering.webp"
+      },
+      {
+        "id": "facit",
+        "title": "Facit · fra første boot til sidste række",
+        "thumbnail": "previews/facit.webp"
+      },
+      {
+        "id": "maal",
+        "title": "Hvad har du vist på H5?",
+        "thumbnail": "previews/maal.webp"
+      },
+      {
+        "id": "kilder",
+        "title": "Slå en konkret beslutning op",
+        "thumbnail": "previews/kilder.webp"
+      },
+      {
+        "id": "sporgsmaal-1",
+        "title": "1 · Er 8,6 °C en fejl?",
+        "thumbnail": "previews/sporgsmaal-1.webp"
+      },
+      {
+        "id": "sporgsmaal-2",
+        "title": "2 · Pi’en mangler en kvittering",
+        "thumbnail": "previews/sporgsmaal-2.webp"
+      },
+      {
+        "id": "sporgsmaal-3",
+        "title": "3 · Kan vi nu lukke sagen?",
+        "thumbnail": "previews/sporgsmaal-3.webp"
+      }
+    ],
+    "cover": "previews/embedded-linux.webp"
   }
 ]
